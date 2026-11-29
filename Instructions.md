@@ -17,6 +17,8 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 - **Duplicate File Prevention:** Never create duplicate files anywhere in the project. Before creating a file, check whether the required file already exists; reuse or update the existing file when appropriate. Avoid copies with alternate names or unnecessary suffixes.
 - **Meaningful Code Comments:** Add concise comments where they clarify non-obvious logic, decisions, or warnings; avoid comments that merely repeat the code.
 
+- **Testing.md Governance:** For every task involving implementation, code changes, debugging, integration, or verification, read and follow the repository-root `Testing.md`. Apply its central testing process, appropriate runtime/EXE verification, evidence requirements, failure-fix-retest cycle, and result statuses. Scale testing to task scope and risk; keep detailed testing procedures in `Testing.md` rather than duplicating them here.
+
 ## 4 Engineering Disciplines
 
 - **Autonomous Domain Ownership & Professional Judgment:** Every engineer must understand and own their complete domain, including relevant knowledge, subdomains, responsibilities, tools, technologies, standards, and best practices. Discover unlisted needs, identify gaps and risks, improve and verify outcomes, and coordinate across disciplines. Titles and Core Responsibilities guide the work but do not limit it.
