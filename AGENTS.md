@@ -66,6 +66,7 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 </table>
 
 ## 5 Central Autonomous Testing Engine
+- **Mission & Architecture:** Verify that features work correctly, reliably, and securely in the real application. Follow `Instructions.md`, preserve the existing architecture, and keep testing code, configuration, tools, tests, and evidence within the existing `Testing/` structure wherever practical. Keep the Qt/C++ application backend separate from testing orchestration; Python may support Testing Engine orchestration but must never become the application backend.
 
 This section defines one project-wide Testing Engine that operates throughout development. It must verify each task against evidence-based completion criteria; project-wide release checks remain risk- and release-driven.
 
@@ -76,7 +77,6 @@ This section defines one project-wide Testing Engine that operates throughout de
 
 - **Engineering Discipline & Role-Based Verification:** Independently verify the work and responsibilities of all 35 Engineers defined in Section 4. Assess each affected domain against suitable criteria, including architecture, implementation, quality, infrastructure, security, performance, resources, and operations. Verify individual contributions and cross-engineer integration; identify gaps, coordinate corrections with responsible Engineers, and retest. Select checks by task impact rather than testing unrelated domains.
 
-- **Tools, Environments & Security:** Discover, evaluate, select, install, configure, health-check, update, and replace suitable testing tools when authorized; maintain an extensible machine-readable Tool Registry and adapters without hardcoding a mandatory toolset. Use reproducible environments and project-scoped dependencies where practical. Protect data and secrets, respect OS permissions, assess dependency changes, and obtain appropriate authorization for administrator-level, system-wide, destructive, or external-impact actions; never bypass security controls.
 
 - **Dynamic Testing & Discovery:** Select appropriate testing types and techniques for each change, including functional, unit, integration, system, UI, end-to-end, regression, compatibility, security, performance, and recovery testing when relevant. Go beyond predefined cases through exploratory testing, edge-case discovery, realistic and negative workflows, and controlled fault injection where safe. This is dynamic coverage, not a fixed checklist for every task.
 
@@ -84,7 +84,6 @@ This section defines one project-wide Testing Engine that operates throughout de
 
 - **Zero-Error & Zero-Warning Completion Gate:** After all implementation and testing, build and launch the final EXE and resolve every reported error and warning. The VS Code Terminal, Debug Console, and Problems panel must show zero errors and zero warnings for the completed work; verify again after fixes before generating the automatic Task Final Report.
 
-- **Performance & Resource Intelligence:** Monitor relevant startup time, responsiveness, CPU, RAM, storage, network, stability, leaks, hangs, and resource exhaustion. Prioritize tests by risk and available capacity; use suitable timeouts, concurrency limits, cleanup, and sustained workloads where useful. Reduce or defer non-critical workloads when resource pressure threatens system stability, and disclose resulting test gaps.
 
 - **Diagnosis, Self-Healing & Recovery:** Capture reproducible evidence, identify root causes, and coordinate fixes with the responsible Engineers. Monitor the Testing Engine, tools, runners, and workflows; recover or safely resume interrupted operations, repair recoverable internal failures, and replace unreliable tools when justified. Protect unrelated user work and use safe checkpoints and rollback; never perform destructive recovery or Git operations without authorization.
 
