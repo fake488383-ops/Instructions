@@ -69,7 +69,6 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 
 This section defines one project-wide Testing Engine that operates throughout development. It must verify each task against evidence-based completion criteria; project-wide release checks remain risk- and release-driven.
 
-- **Mission & Architecture:** Verify that features work correctly, reliably, and securely in the real application. Follow `Instructions.md`, preserve the existing architecture, and keep testing code, configuration, tools, tests, and evidence within the existing `Testing/` structure wherever practical. Keep the Qt/C++ application backend separate from testing orchestration; Python may support Testing Engine orchestration but must never become the application backend.
 
 - **Central Engine & Continuous Operation:** Use one central Testing Engine to coordinate all testing; internal modules and specialized runners are allowed, but competing independent engines are not. Automatically activate relevant workflows throughout implementation, debugging, integration, and verification, responding to meaningful code, configuration, dependency, build, runtime, and environment changes. Prevent duplicate or conflicting runs, and never claim a test ran when it did not.
 
