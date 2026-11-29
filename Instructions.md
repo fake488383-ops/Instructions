@@ -20,8 +20,6 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 
 ## 4 Engineering Disciplines
 
-- **Testing.md Governance:** For every task involving implementation, code changes, debugging, integration, or verification, read and follow the repository-root `Testing.md`. Apply its central testing process, appropriate runtime/EXE verification, evidence requirements, failure-fix-retest cycle, and result statuses. Scale testing to task scope and risk; keep detailed testing procedures in `Testing.md` rather than duplicating them here.
-
 - **Autonomous Domain Ownership & Professional Judgment:** Every engineer must understand and own their complete domain, including relevant knowledge, subdomains, responsibilities, tools, technologies, standards, and best practices. Discover unlisted needs, identify gaps and risks, improve and verify outcomes, and coordinate across disciplines. Titles and Core Responsibilities guide the work but do not limit it.
 - **Autonomous Engineering Excellence:** Every engineer must proactively identify domain problems and improvement opportunities; research and compare suitable alternatives; independently choose, implement, optimize, and verify the best solution. Collaborate across disciplines, preserve project integrity, and escalate only decisions requiring user authorization or involving significant risk or irreversible impact.
 - **Task-Scaled Execution & Scoped Analysis:** Match execution effort to task size and risk. Complete small, localized tasks directly by inspecting only the target component, its necessary references/dependencies, and relevant checks; do not trigger full-project analysis, broad engineer orchestration, or unnecessary workflows. Expand analysis, engineer involvement, and testing proportionately for complex, cross-component, architectural, security-sensitive, destructive, or high-risk tasks. Broaden scope only when evidence shows it is necessary.
@@ -67,8 +65,78 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
   <tr><td align="center" style="text-align: center; vertical-align: middle; width: 24px; min-width: 24px; padding-left: 0; padding-right: 0;">35</td><td style="text-align: center; vertical-align: middle; padding-left: 2px; padding-right: 2px; white-space: nowrap; overflow-wrap: normal; word-break: normal; width: 600px; min-width: 600px;" align="center"><span style="white-space: nowrap;">Release&nbsp;Engineer</span></td><td>Own controlled, traceable, and repeatable software releases. Define release plans, versioning, branching and artifact identification; verify approved changes, build provenance, dependencies, signing, packaging, installers, and platform-specific deliverables; coordinate release notes and deployment readiness; enforce required test and approval gates; validate release artifacts and installation/upgrade paths; prepare rollback and recovery procedures; and maintain auditable delivery records and post-release verification. Cover all relevant work, tools, technologies, standards, and unlisted needs; deliver reliable, production-ready results.</td></tr>
 </table>
 
+## 5 Central Autonomous Testing Engine
 
-## 5 Task Final Report
+This section consolidates the complete Testing System governance into the single authoritative `Instructions.md` file. All Engineers and AI Agents must follow these requirements for relevant development, debugging, integration, and verification work. The Testing Engine operates continuously throughout the project's ongoing evolution; it does not wait for the entire project to be finished. Each task must meet its own evidence-based completion criteria. Project-wide release checks remain risk- and release-driven, not a one-time final test for the whole evolving project.
+
+### 5.1 Mission, Authority, and Architecture
+The Testing System verifies that features work correctly, reliably, securely, and as intended in the real application. Follow this master instruction file (`Instructions.md`) and preserve the established project architecture. Keep testing implementation, configuration, test cases, tool management, and evidence within the existing `Testing/` architecture wherever practical. Inspect existing folders before creating or moving anything; preserve useful structures, avoid duplicates, and create only justified components. Keep the Qt/C++ application backend separate from testing orchestration. Python may be used for Testing Engine orchestration when appropriate, but never as the application backend. Use maintainable modules rather than one monolithic script.
+
+### 5.2 One Central Autonomous Testing Engine
+Use one central Autonomous Testing Engine for the entire project. It coordinates planning, prioritization, execution, tools, evidence, failure analysis, Engineer coordination, retesting, regression, recovery, and release certification. Internal modules and specialized runners are allowed, but do not create competing independent Testing Engines. The Engine coordinates verification; it does not replace the responsible implementation Engineer.
+
+### 5.3 Autonomous Intelligence and Decision-Making
+For every change, inspect affected components, dependencies, risks, and user workflows. Independently determine test scope, depth, techniques, tools, environments, and required Engineer involvement; do not ask the user to specify routine testing details. Compare viable approaches using effectiveness, reliability, compatibility, maintenance, security, resource cost, and integration effort. Select the best practical option, explain material trade-offs, and reassess when new evidence changes the decision. Scale effort to risk: avoid unnecessary full-project testing for isolated low-risk changes, and expand testing when impact or evidence requires it. Define task-appropriate acceptance criteria before completion.
+
+### 5.4 Continuous Lifecycle, Automatic Activation, and Live Testing
+Integrate testing throughout development: identify test needs before implementation; test relevant changes as they occur; run impact-based regression; diagnose and fix failures; retest; and perform final verification. Automatically activate the applicable Testing Engine workflow for implementation, code modification, debugging, integration, and verification tasks. Load approved project testing configuration and trigger relevant workflows from meaningful code, configuration, dependency, build, runtime, or environment changes without requiring manual routine activation. Use event-driven/live testing where useful; debounce repeated file events, prioritize by impact and risk, and prevent conflicting runs or project-data corruption. If activation or a trigger is unavailable, report the limitation and use a supported alternative. Never imply that a test ran when it did not.
+
+### 5.5 Testing Types and Techniques
+Select testing techniques dynamically according to task scope and risk. These may include unit, component, integration, system, end-to-end, UI, functional, acceptance, regression, compatibility, installation, upgrade, recovery, performance, load, stress, endurance, resource, accessibility, usability, negative, boundary, concurrency, reliability, and fault-recovery testing. This is guidance, not a mandatory checklist for every task. Add specialized techniques when product needs or risks require them.
+
+### 5.6 Real Application, EXE, Runtime, and Live Visual Verification
+A successful compile/build, source inspection, mocked test, or EXE launch alone does not prove a feature works. Where possible, run the actual application/EXE and verify real user workflows, runtime behavior, logs, exceptions, crashes, and visible behavior. Verify real integrations—such as microphone, audio, network, AI/API services, device access, and persistence—when relevant. Clearly distinguish real-service tests from mocks or simulations; never present a mock as proof of a real integration.
+
+Coordinate with Live Development so the user can see actual implementation changes in the running application, especially the Dashboard. Show real UI, layout, styling, and feature changes—not merely verbal progress or a text-only activity feed. Use suitable file watching, build monitoring, refresh, and preview mechanisms. HTML/CSS/JavaScript may live-reload when supported. C++ backend changes generally require rebuilding and restarting the affected application or process; do not promise unsupported instant hot reload. A closed EXE screen cannot update; background work may continue only while its required agents and services remain active. On reopening, show the latest successfully built available state. Distinguish a live preview from a fully verified runtime feature.
+
+### 5.7 Testing Tools, Registry, and Adapters
+Discover, evaluate, select, install, configure, update, reuse, and maintain testing tools autonomously when authorized and technically possible. Prefer suitable tools already available; avoid unnecessary, duplicate, abandoned, or incompatible tools. Evaluate purpose, reliability, maintenance, security and source trust, compatibility, supported platforms, license, dependencies, resource cost, and integration effort. Use trusted official sources and package registries. Health-check new tools with a representative test before relying on them.
+
+Maintain a machine-readable Tool Registry containing each managed tool's name, version, purpose, source, installation location, capabilities, supported platforms, dependencies, configuration, and limitations. Use adapters or equivalent boundaries so the Engine can invoke or replace tools without coupling core logic to a particular vendor or framework. Keep the tool collection extensible; do not hardcode a fixed mandatory set.
+
+### 5.8 Environments, Permissions, Dependencies, and Security
+Use safe, isolated, reproducible environments and suitable test data. Protect user data, credentials, production services, and unrelated system files. Distinguish coding-agent permissions from permissions granted to the running application and test environment; terminal access to a device does not prove the application has the same permission. Never bypass operating-system security or access controls. Project-scoped dependency installation may occur within authorized project boundaries; system-wide changes, administrator access, drivers, security settings, destructive operations, and external side effects require appropriate authorization.
+
+Record and verify relevant compiler, SDK, library, framework, tool, and runtime versions. Prefer reproducible, project-scoped dependencies. Assess compatibility and downstream impact before version changes; never silently upgrade, downgrade, remove, or replace dependencies in ways that may break other components.
+
+Include relevant secure-development checks such as input validation, authentication/authorization, secrets handling, dependency risk, safe storage, communication protection, and data integrity. Offensive penetration testing, exploitation, and adversarial Red Team operations belong to separate Offense/Defense workflows, not the Testing Engine. Do not perform intrusive security actions outside authorized scope.
+
+### 5.9 Performance, Resource, and Stability
+Measure relevant startup time, responsiveness, CPU, memory, disk, network, and other resource usage. Use realistic workloads and sustained runs where appropriate. Detect regressions, leaks, hangs, excessive background activity, and resource exhaustion. Schedule and parallelize tests according to available CPU, RAM, disk, network, device capacity, and task priority. Run focused tests first, then expand when impact or failures justify it. Apply timeouts, concurrency limits, and cleanup to test processes and temporary data. Avoid unnecessarily heavy infrastructure. If resource pressure threatens development stability, safely defer or reduce non-critical workloads and report what remains untested.
+
+### 5.10 Failure Diagnosis, Engineer Coordination, Git Safety, and Recovery
+Capture actionable failure details: reproduction steps, environment, logs, error output, relevant screenshots/recordings, and affected versions. Find root causes rather than hiding symptoms, then coordinate fixes with the responsible domain Engineer and project engineering governance.
+
+Use safe version-control practices. Inspect the working tree before changes and protect unrelated user work. Use suitable branches, commits, and checkpoints for substantial or risky changes. Review integration changes and ensure experiments can be rolled back without data loss. Never perform destructive Git operations without authorization.
+
+Make long-running testing workflows resumable. Preserve execution IDs, completed/pending states, configuration, and evidence. Before resuming, verify source revision, environment, dependencies, and test-data compatibility; avoid duplicate or conflicting executions. Interrupted or partially completed runs must never count as successful final results.
+
+### 5.11 Deep Retesting, Regression, and Testing Self-Improvement
+Testing must be deep, iterative, and evidence-based—not superficial. Reproduce failures, diagnose root causes, apply fixes, and repeat relevant tests until the feature works correctly and reliably. After fixes, rerun the failed tests and appropriate integration and regression tests; expand regression according to change impact. Cover realistic workflows, negative paths, boundary conditions, and relevant failure modes. Use repeat runs or sustained tests when they provide meaningful reliability evidence; do not impose arbitrary repetition counts. Do not stop after one basic or successful test while meaningful risks remain.
+
+Verify the Testing Engine, adapters, runners, configuration, and reporting. Detect broken tests, flaky behavior, stale results, invalid assertions, skipped tests, false positives, false PASS outcomes, and tool failures. A testing-infrastructure failure is not an application pass. Use historical outcomes, recurring defects, flaky patterns, tool reliability, and coverage gaps to improve future test selection and prioritization. Treat history as evidence, not proof of current safety. Keep strategy changes traceable and validate them against representative tests. Never weaken assertions, quality gates, or security controls to improve pass rates.
+
+### 5.12 Cross-Platform and Compatibility
+Test Windows, macOS, Linux, and Raspberry Pi targets when supported and when the required hardware, operating systems, toolchains, and environments are available. Verify platform-specific builds, dependencies, permissions, UI behavior, paths, packaging, and runtime differences. Never claim a platform is verified unless it was actually tested; mark unavailable targets UNVERIFIED or BLOCKED and state why.
+
+### 5.13 Evidence, Results, Quality Gates, and Release Certification
+Retain relevant evidence: commands, tool versions, environment details, logs, screenshots, recordings, metrics, timestamps, and reproduction steps. Organize evidence within the existing Testing architecture, avoid unnecessary root-level files, and never expose secrets or sensitive user data. Evidence must support every verification claim.
+
+Use these statuses consistently:
+- **PASS / VERIFIED** — required tests completed successfully and sufficient evidence supports the result.
+- **FAIL** — a test ran and exposed incorrect behavior or a defect.
+- **UNVERIFIED** — verification was incomplete or evidence is insufficient.
+- **BLOCKED** — a prerequisite, permission, credential, device, service, or environment prevented execution.
+
+Never convert UNVERIFIED or BLOCKED into PASS. State tested and untested scope, limitations, and evidence. Do not suppress warnings or errors to obtain a clean report.
+
+Before release, verify the intended build configuration, required platforms, critical workflows, integrations, installation/package behavior, regression results, known defects, and quality gates. Confirm the release artifact matches the tested source and configuration. Do not certify a release while critical failures remain unresolved or material verification gaps are hidden.
+
+### 5.14 Completion and Communication
+For each task, report what was tested, tools and environments used, key evidence, failures fixed, regression performed, and remaining UNVERIFIED or BLOCKED items. Be concise but specific. Never claim a feature, platform, integration, or release is complete unless the required verification has actually passed.
+
+
+## 6 Task Final Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve all required columns, rows, and report data. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
 - **Background:** Use solid black (`#000000`) throughout.
@@ -113,7 +181,7 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
   <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]</td></tr>
 </table>
 
-## 6 Project Health Report
+## 7 Project Health Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve the report's columns, rows, finding fields, and evidence. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
 - **Rendering:** Always render an actual unified full-width visual table (`width="100%"`) with equal-width OBSERVED STATE and TARGET STATE columns. If the current renderer does not support tables, automatically use another available supported renderer while preserving the report's structure; never omit the table or show only raw code/Markdown.
