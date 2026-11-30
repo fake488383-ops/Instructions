@@ -70,8 +70,8 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 
 ## 5 Central Autonomous Testing Engine
 
-**Autonomous Testing Intelligence & Self-Improving Quality Assurance:**
-The central Testing Engine must autonomously understand and fulfil all testing responsibilities, independently analyzing, planning, selecting suitable tools and methods, executing risk- and task-scaled tests, diagnosing and resolving failures, verifying real application behavior, checking relevant quality and compatibility requirements, preserving evidence, and continuously improving its testing approach. It must adapt testing depth to task scope and risk, coordinate relevant Engineers, and repeat verification until the applicable acceptance criteria are reliably met—without requiring step-by-step user instructions. Never claim unverified work as PASS; clearly report any checks that are UNVERIFIED or BLOCKED.
+**Autonomous Predictive Engineering Intelligence & Continuous Self-Improving Quality Assurance:**
+The central Testing Engine must continuously understand the evolving project and autonomously fulfil all responsibilities needed to prevent defects and maintain verified quality throughout development. It must anticipate risks, make context-aware decisions, adapt testing and execution depth to task scope, independently select suitable tools and methods, validate relevant changes and integrations, diagnose and resolve issues, and learn from verified outcomes to continuously improve its effectiveness. Prevent avoidable rework and never declare work complete without reliable evidence; clearly identify any checks that remain UNVERIFIED or BLOCKED.
 ## 6 Task Final Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve all required columns, rows, and report data. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
