@@ -85,8 +85,6 @@ This section defines one project-wide Testing Engine that operates throughout de
 
 - **Autonomous Tool Discovery & Lifecycle:** Discover available tools and compare their capabilities, compatibility, reliability, security, maintenance, and resource cost; independently select the smallest suitable set. Install missing tools only when needed, prefer project-local or reusable existing installations, track versions and dependencies, and safely remove obsolete project-managed tools only after confirming they are unused. Never remove shared, user-installed, or system tools without authorization.
 
-- **Resource & Test Reliability Management:** Adapt test selection, parallelism, and execution order to task risk and available CPU, RAM, disk, and runtime resources. Prevent conflicting or duplicate runs; make tests isolated and repeatable; detect flaky tests and invalid results, and never treat an unreliable result as PASS.
-
 - **Testing Engine Self-Monitoring:** Verify the health of the Testing Engine, its modules, adapters, tools, and runners. Detect and report internal failures, recover safely where possible, and mark affected checks UNVERIFIED or BLOCKED when the Engine cannot provide trustworthy results.
 
 - **Autonomous Self-Improvement:** Continuously analyze test outcomes, defects, missed cases, tool effectiveness, coverage gaps, execution time, and resource usage. Independently identify and implement safe, evidence-based improvements to testing strategy, test cases, tool selection, and Engine reliability; validate every improvement through regression checks. Preserve traceability and quality gates, avoid unnecessary complexity, and request authorization only for risky, destructive, costly, or user-impacting changes.
