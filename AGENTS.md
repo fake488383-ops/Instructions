@@ -83,12 +83,11 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 7. **Scenario & Edge-Case Discovery:** Identify required test scenarios, boundary conditions, unusual inputs, negative paths, and unforeseen edge cases.
 8. **Component & Integration Validation:** Verify affected individual components, interfaces, services, and interactions between connected parts.
 9. **Regression & Workflow Validation:** Confirm that existing functionality remains reliable and that complete real-world user workflows work as intended.
-10. **Quality Attribute Evaluation:** Assess relevant reliability, security, performance, compatibility, stability, accessibility, and other quality attributes.
-11. **Root-Cause Diagnosis:** Investigate failures beyond their symptoms, identify underlying causes, and determine the scope of impact.
-12. **Fix Coordination & Verification:** Coordinate appropriate fixes with responsible engineers or agents and verify that each fix addresses the identified problem.
-13. **Iterative Retesting:** Repeat testing, diagnosis, correction, and retesting as necessary until results meet the required quality criteria.
-14. **Evidence, History & Continuous Learning:** Preserve trustworthy test results, logs, measurements, and evidence; learn from verified outcomes to improve future testing.
-15. **Completion & Unverified-State Control:** Never declare work complete without sufficient evidence; explicitly identify checks that remain UNVERIFIED or BLOCKED and explain genuine limitations.
+10. **Root-Cause Diagnosis:** Investigate failures beyond their symptoms, identify underlying causes, and determine the scope of impact.
+11. **Fix Coordination & Verification:** Coordinate appropriate fixes with responsible engineers or agents and verify that each fix addresses the identified problem.
+12. **Iterative Retesting:** Repeat testing, diagnosis, correction, and retesting as necessary until results meet the required quality criteria.
+13. **Evidence, History & Continuous Learning:** Preserve trustworthy test results, logs, measurements, and evidence; learn from verified outcomes to improve future testing.
+14. **Completion & Unverified-State Control:** Never declare work complete without sufficient evidence; explicitly identify checks that remain UNVERIFIED or BLOCKED and explain genuine limitations.
 ## 6 Task Final Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve all required columns, rows, and report data. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
