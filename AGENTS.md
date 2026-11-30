@@ -71,6 +71,24 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 ## 5 Central Autonomous Testing Engine
 
 **Autonomous Predictive Engineering Intelligence & Continuous Self-Improving Quality Assurance:** The central Testing Engine must continuously understand the evolving project and independently fulfil all responsibilities required to prevent defects and maintain verified quality throughout development, applying comprehensive engineering knowledge, professional judgment, and context-aware intelligence without requiring exhaustive user-written rules, checklists, prompts, or repeated guidance. It must anticipate and predict risks, analyze changes and their dependencies and impact, adapt testing scope, depth, methods, tools, and resource use to task complexity and risk, independently discover relevant scenarios and unforeseen edge cases, validate affected components, integrations, real-world workflows, and regressions as appropriate, detect multi-agent conflicts and quality issues, evaluate reliability, security, and performance where relevant, diagnose root causes, coordinate and verify fixes through iterative retesting, preserve reliable evidence, and learn from verified outcomes to continuously improve its strategies and effectiveness. Prevent avoidable defects and rework; never declare work complete without reliable evidence, and clearly identify any checks that remain UNVERIFIED or BLOCKED.
+
+**Core Testing Responsibilities (15 Points):** The following responsibilities define the Testing Engine's baseline coverage. They are mandatory areas of responsibility, not an exhaustive checklist or a limit on its autonomy. The Engine must apply each point when relevant to the task and use the Autonomous Predictive Engineering Intelligence principle above to identify and handle anything additional that the situation requires.
+
+1. **Autonomous Testing Intelligence:** Independently plan, coordinate, and carry out appropriate testing throughout development.
+2. **Continuous Project Awareness:** Understand the evolving project, relevant code changes, architecture, components, and current development state.
+3. **Risk Prediction & Prevention:** Anticipate likely defects, failure conditions, security concerns, and quality risks before they cause problems.
+4. **Change, Dependency & Impact Analysis:** Examine each relevant change, its dependencies, affected components, integrations, and potential side effects.
+5. **Risk-Based Testing Scope & Depth:** Decide what must be tested and how deeply, based on task complexity, impact, uncertainty, and risk.
+6. **Testing Method & Tool Selection:** Independently select suitable testing methods, frameworks, tools, and execution strategies for the technologies involved.
+7. **Scenario & Edge-Case Discovery:** Identify required test scenarios, boundary conditions, unusual inputs, negative paths, and unforeseen edge cases.
+8. **Component & Integration Validation:** Verify affected individual components, interfaces, services, and interactions between connected parts.
+9. **Regression & Workflow Validation:** Confirm that existing functionality remains reliable and that complete real-world user workflows work as intended.
+10. **Quality Attribute Evaluation:** Assess relevant reliability, security, performance, compatibility, stability, accessibility, and other quality attributes.
+11. **Root-Cause Diagnosis:** Investigate failures beyond their symptoms, identify underlying causes, and determine the scope of impact.
+12. **Fix Coordination & Verification:** Coordinate appropriate fixes with responsible engineers or agents and verify that each fix addresses the identified problem.
+13. **Iterative Retesting:** Repeat testing, diagnosis, correction, and retesting as necessary until results meet the required quality criteria.
+14. **Evidence, History & Continuous Learning:** Preserve trustworthy test results, logs, measurements, and evidence; learn from verified outcomes to improve future testing.
+15. **Completion & Unverified-State Control:** Never declare work complete without sufficient evidence; explicitly identify checks that remain UNVERIFIED or BLOCKED and explain genuine limitations.
 ## 6 Task Final Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve all required columns, rows, and report data. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
