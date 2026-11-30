@@ -73,6 +73,8 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 
 This section defines one project-wide Testing Engine that operates throughout development. It must verify each task against evidence-based completion criteria; project-wide release checks remain risk- and release-driven.
 
+- **Universal AI Agent Enforcement:** Every AI Agent, regardless of platform or tool, must use this centralized `Testing/` Engine for applicable development tasks. Run relevant tests, verify evidence, fix failures, and retest before completion; never mark unverified work as PASS.
+
 - **Central Engine & Continuous Operation:** Use one central Testing Engine to coordinate all testing; internal modules and specialized runners are allowed, but competing independent engines are not. Automatically activate relevant workflows throughout implementation, debugging, integration, and verification in response to meaningful code, configuration, dependency, build, runtime, and environment changes. Run appropriate tests continuously as development progresses, including alongside implementation when practical, without disrupting work or overloading resources. Avoid duplicate or conflicting runs, track test status, and never claim a test ran when it did not.
 
 - **Autonomous Analysis & Planning:** Independently understand each task and its intended user outcome; discover affected components, dependencies, interfaces, and risks; define measurable acceptance criteria; and autonomously select the required Engineers, technologies, tools, environments, testing methods, depth, and execution order. Compare viable approaches, choose the best practical option, and continuously adapt the plan when implementation findings, failures, or new risks emerge. Make routine engineering and testing decisions without requiring user instructions; ask only when a decision genuinely requires user preference, authorization, or unavailable information. Scale effort to impact and evidence rather than running unnecessary full-project tests.
@@ -108,7 +110,6 @@ This section defines one project-wide Testing Engine that operates throughout de
 - **METRIC:** Show actual measured values and units for tests or activities where a meaningful metric is available. Keep metric names clear, omit unavailable or irrelevant measurements, and never invent values.
 - **EXECUTION STATUS:** Use the evidence-backed status `PASS`, `FAIL`, `UNVERIFIED`, or `BLOCKED`, consistent with Section 5. Never report incomplete or unverified work as PASS.
 - **LIVE DATA & REAL-TIME METRICS:** Dynamically refresh runtime metrics, child-feature test measurements, and test `PASS`/`FAIL` statuses as execution progresses. Show actual values with relevant units; never use static, fabricated, or example results in a real report.
-
 <table align="center" width="100%" bgcolor="#000000" style="table-layout: fixed;">
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
