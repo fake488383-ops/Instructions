@@ -96,6 +96,18 @@ Use Qt 6 for application hosting and integration, with Qt WebEngine to render th
 12. **Iterative Validation & Quality Convergence:** Apply a disciplined test–diagnose–fix–retest cycle; repeat relevant checks and broaden coverage when results, changes, or residual risks require it, continuing until the applicable acceptance and quality criteria are supported by reliable evidence or a genuine blocker is established.
 13. **Evidence Management, Traceability & Continuous Learning:** Preserve accurate, reproducible, and traceable test records, logs, outputs, measurements, defects, and decisions; connect results to the relevant changes and requirements, learn from verified outcomes, and use those lessons to improve future test strategies and effectiveness.
 14. **Completion Governance & Verification Transparency:** Declare work complete only when the required checks have passed and sufficient evidence supports the outcome; explicitly identify every relevant check that remains UNVERIFIED or BLOCKED, explain the reason and impact, and never present assumptions, skipped tests, or partial results as verified success.
+
+**Operational Implementation Requirements:** The Testing Engine must be implemented as a working, technology-aware system, not treated as instructions alone:
+
+1. **Technology-Specific Testing:** Automatically identify the actual stack and apply relevant checks, including Qt 6/CMake builds, C++ unit and runtime tests, HTML/CSS/JavaScript frontend and Qt WebEngine behavior, Python AI components, Qt WebChannel communication, and AI-to-C++ integration.
+2. **Automatic Agent Integration & Triggers:** Provide a central agent communication interface and suitable adapters for supported coding agents. Detect relevant code changes, completed builds, feature/integration completion, and agent task completion; trigger proportionate testing automatically.
+3. **Independent Verification:** Validate results independently of the coding agent's claims. Reproduce failures where possible and verify fixes, regressions, and side effects using direct evidence.
+4. **Autonomous Tool & Environment Management:** Discover suitable testing tools and dependencies, prefer existing project toolchains and project-local setup, and install/configure only what is necessary. Verify tool readiness and report genuine setup blockers.
+5. **Safe, Isolated Execution:** Use controlled test data and isolated temporary environments where appropriate. Protect user data, secrets, unrelated files, existing configurations, and the host operating system.
+6. **Testing Engine Self-Health:** Verify the Engine's own components, adapters, triggers, runners, integrations, evidence capture, and reporting so failures in the testing system cannot be mistaken for successful project verification.
+
+**Implementation Principle:** These requirements must be delivered through functioning components and integrations inside the project's designated `Testing/` directory. Written rules or an `AGENTS.md` reference alone do not create automatic detection, agent connectivity, or test execution. Keep one central Testing Engine; use adapters to connect supported agents without duplicating the Engine.
+
 ## 6 Task Final Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve all required columns, rows, and report data. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
