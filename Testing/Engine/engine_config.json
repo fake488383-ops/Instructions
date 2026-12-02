@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "engine": {
+    "name": "Central Testing Engine",
+    "mode": "supervisory",
+    "enabled": true,
+    "default_observation_mode": "read_only",
+    "require_evidence_for_pass": true,
+    "allow_simulated_sessions": false,
+    "allow_parent_summary_as_session_evidence": false,
+    "max_concurrent_checks": 4,
+    "default_timeout_seconds": 300,
+    "max_output_bytes_per_check": 1048576
+  },
+  "paths": {
+    "engineers_root": "../Engineers",
+    "testing_root": ".",
+    "adapter_root": "../Adapters",
+    "data_root": "../Data",
+    "logs_root": "../Logs"
+  },
+  "policies": {
+    "normal_tasks_use_relevant_engineers_only": true,
+    "full_35_role_audit_requires_explicit_scope": true,
+    "require_runtime_session_id": true,
+    "require_retrievable_session_output": true,
+    "independent_qa_required_for_meaningful_changes": true,
+    "never_auto_delete_or_deploy": true,
+    "never_claim_unexecuted_checks": true
+  }
+}
