@@ -26,22 +26,22 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - Follow the complete Testing Engineering framework maintained in the project-root `Testing Engine/` directory. This root-level framework is the authoritative source for the Testing Engine's architecture, responsibilities, instructions, operating procedures, supervision, and verification requirements. Read and follow all applicable instructions before using or activating the Testing Engine.
 
 
-## 5.1 Mandatory Framework Activation and Coordination
+## 6 Mandatory Framework Activation and Coordination
 
 When the user says **"Follow AGENTS.md"**, or this reusable framework is first introduced into a project or the active coding-agent host changes, the AI Agent must activate and coordinate the three framework components before ordinary development.
 
-1. Read this file and load the applicable authoritative instructions from both project-root packages: `Engineers/` and `Testing Engine/`.
-2. Follow the ownership boundary strictly:
-   - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineers/`.
-   - **Testing Engine architecture, bootstrap/preflight, host and adapter discovery, runtime connectivity, session monitoring, operational diagnosis/recovery, testing coordination, evidence, and readiness verification** must be governed by `Testing Engine/`.
-   - The AI Agent coordinates both packages, assigns work to the correct owner, supplies the required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into the other component.
-3. Let the Testing Engine perform its documented first-use bootstrap and runtime-integration procedure. Let the Engineers framework define and govern the canonical 35 specialist roles. The AI Agent must not replace either procedure with an informal summary or claim that a documented capability is operational without evidence.
-4. For each task, select the relevant Engineers according to their framework, and use the Testing Engine for the supervision, verification, and operational duties defined by its own contract. Preserve QA Testing Engineer and QA Automation Engineer as specialist Engineer roles; the Testing Engine supervises their work but does not replace them.
-5. Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, or readiness.
+- Read this file and load the applicable authoritative instructions from both project-root packages: `Engineers/` and `Testing Engine/`.
+- Follow the ownership boundary strictly:
+  - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineers/`.
+  - **Testing Engine architecture, bootstrap/preflight, host and adapter discovery, runtime connectivity, session monitoring, operational diagnosis/recovery, testing coordination, evidence, and readiness verification** must be governed by `Testing Engine/`.
+  - The AI Agent coordinates both packages, assigns work to the correct owner, supplies the required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into the other component.
+- Let the Testing Engine perform its documented first-use bootstrap and runtime-integration procedure. Let the Engineers framework define and govern the canonical 35 specialist roles. The AI Agent must not replace either procedure with an informal summary or claim that a documented capability is operational without evidence.
+- For each task, select the relevant Engineers according to their framework, and use the Testing Engine for the supervision, verification, and operational duties defined by its own contract. Preserve QA Testing Engineer and QA Automation Engineer as specialist Engineer roles; the Testing Engine supervises their work but does not replace them.
+- Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, or readiness.
 
 **Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and coordination contract only. Preserve the portable root package as exactly `AGENTS.md`, `Engineers/`, and `Testing Engine/`; do not add unrelated root-level files or folders.
 
-## 6 Task Final Report
+## 7 Task Final Report
 
 - **Automatic Task Final Report:** Whenever a task is completed, automatically generate the Task Final Report table using dynamically populated, actual values. Follow the existing report structure, fields, and instructions below; do not redefine or duplicate them.
 
@@ -83,7 +83,7 @@ When the user says **"Follow AGENTS.md"**, or this reusable framework is first i
   <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]</td></tr>
 </table>
 
-## 7 Project Health Report
+## 8 Project Health Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve the report's columns, rows, finding fields, and evidence. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
 - **Rendering:** Always render an actual unified full-width visual table (`width="100%"`) with equal-width OBSERVED STATE and TARGET STATE columns. If the current renderer does not support tables, automatically use another available supported renderer while preserving the report's structure; never omit the table or show only raw code/Markdown.
