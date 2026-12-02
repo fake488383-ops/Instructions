@@ -56,7 +56,12 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertIn("Windows 11", self.agent_instructions)
 
     def test_role_map_covers_exactly_35_engineers(self):
-        rows = re.findall(r"^\|\s*\d+\s*\|", self.role_map, flags=re.MULTILINE)
+        rows = [
+            line for line in self.role_map.splitlines()
+            if line.startswith("|")
+            and len(line.split("|")) > 2
+            and line.split("|")[1].strip().isdigit()
+        ]
         self.assertEqual(len(rows), 35)
 
     def test_task_planner_includes_canonical_project_context(self):
