@@ -11,6 +11,7 @@ import importlib.util
 import json
 import platform
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -148,6 +149,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "Engineer registry validator": root / "Engineers" / "capability_registry.py",
         "Testing Engine configuration": root / "Testing Engine" / "Engine" / "engine_config.json",
         "Adapter contract": root / "Testing Engine" / "Adapters" / "adapter_contract.json",
+        "Provider manifest schema": root / "Testing Engine" / "Adapters" / "provider_manifest.schema.json",
     }
     for label, path in required_paths.items():
         check(label, path.exists(), str(path))
@@ -181,6 +183,44 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         if path.is_file():
             _, error = _read_json(path)
             check(label, error is None, error or "Valid JSON object.")
+
+
+    json_errors = []
+    testing_root = root / "Testing Engine"
+    if testing_root.is_dir():
+        for json_path in sorted(testing_root.rglob("*.json")):
+            _, json_error = _read_json(json_path)
+            if json_error:
+                json_errors.append(f"{json_path.relative_to(root)}: {json_error}")
+    check(
+        "Testing Engine JSON configurations",
+        not json_errors,
+        f"All JSON files parsed." if not json_errors else "; ".join(json_errors),
+    )
+
+    test_dir = testing_root / "tests"
+    test_command = [
+        sys.executable, "-m", "unittest", "discover",
+        "-s", str(test_dir), "-v",
+    ]
+    try:
+        completed = subprocess.run(
+            test_command,
+            cwd=root,
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+        test_output = (completed.stdout + "\\n" + completed.stderr).strip()
+        check(
+            "Testing Engine unit/contract tests",
+            completed.returncode == 0,
+            test_output[-12000:] if test_output else f"Exit code: {completed.returncode}",
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        check("Testing Engine unit/contract tests", False, f"Could not complete test suite: {exc}")
 
     adapters_root = root / "Testing Engine" / "Adapters"
     manifests = sorted(adapters_root.rglob("runtime_capabilities.json")) if adapters_root.is_dir() else []
