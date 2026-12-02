@@ -6,7 +6,7 @@ Define the runtime architecture required to turn the canonical 35 specialist Eng
 
 This document is an implementation contract, not proof that the runtime already exists. A capability becomes operational only after implementation and end-to-end verification in the configured OpenCode environment.
 
-The canonical roster remains exactly 35 Engineers. This architecture adds no Engineer role and does not create a separate Testing Engine.
+The canonical roster remains exactly 35 specialist Engineers. The Central Testing Engine is a separate supervisory subsystem, not a 36th Engineer and not a replacement for QA Testing or QA Automation.
 
 ## 2. Core distinction
 
