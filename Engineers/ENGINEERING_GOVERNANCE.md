@@ -41,3 +41,34 @@ Every Engineer has a role-specific CAPABILITY_PROFILE.json that defines machine-
 
 ## 12. Role Instructions
 Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineers remain; no separate Testing Engine or 36th role is introduced.
+
+
+## 13 Canonical Agentic AI Project Context
+The canonical project profile is `PROJECT_PROFILE.json`. Every activated Engineer must consult it before making technology or platform decisions. Current target:
+- Overall project: `Agentic AI`.
+- Product/assistant: `OMNIXX`.
+- Primary development OS: Windows 11.
+- Application framework: Qt 6 with Qt WebEngine for rendering.
+- Frontend: separate HTML, CSS, JavaScript and TypeScript files, using only libraries/frameworks justified by the existing project.
+- Application backend: C++.
+- AI/agent intelligence and framework automation: Python.
+- QML, Qt Quick and Qt Widgets are not part of the frontend architecture.
+- Ubuntu/Linux CI and Linux-specific setup are not current project requirements.
+
+Do not replace this established stack or add a framework merely because it appears in a generic tool catalogue. Recommend a technology change only when evidence shows a material benefit, document trade-offs, and obtain approval when it changes a significant architectural commitment.
+
+## 14 Engineer Work Products and Folder Ownership
+The 35 Engineer folders in this repository contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for OMNIXX product source code. During project work, each Engineer creates or modifies product files only in the existing Agentic AI project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under `Engineers/`.
+
+Each Engineer must derive its own domain-specific deliverables, design records, implementation artifacts, checklists, tests, and evidence from the task. Do not force identical file layouts on all 35 roles, and do not create empty placeholder files just to make folders look populated.
+
+## 15 Coding-Agent Integration Contract
+`AGENTS.md` is the project-level instruction entry point where the selected coding agent supports it. Before implementation, the agent must:
+1. Read `AGENTS.md`, this governance, `PROJECT_PROFILE.json`, and the complete `ENGINEER.md` plus `CAPABILITY_PROFILE.json` for every activated Engineer.
+2. Discover the actual project structure and existing conventions; never assume an instruction file exists in a different workspace unless it has been inspected.
+3. Assign one accountable owner to each work item, define file boundaries and dependencies, and coordinate handoffs.
+4. Use the minimum relevant Engineer set for localized tasks; perform a coordinated 35-role audit only when explicitly required or justified by project-wide risk.
+5. Execute work through the configured OpenCode/Claude Code runtime and its granted tools. A candidate-selection script or documentation alone is not proof that dispatch, parallel execution, or autonomous code changes are implemented.
+6. Keep an auditable record of selected roles, decisions, changed files, checks, blockers, and actual results.
+
+OpenCode and Claude Code may require different native configuration files or explicit adapters. Do not claim both agents automatically load or enforce this contract until each integration has been configured and tested in its actual runtime.
