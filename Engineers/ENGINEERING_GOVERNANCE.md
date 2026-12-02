@@ -48,6 +48,18 @@ Use professional knowledge, project references, standards, and authoritative doc
 ## 11. Capability Profiles and Shared Tools
 Every Engineer has a role-specific CAPABILITY_PROFILE.json defining domain capabilities, task signals, inputs/outputs, tool recommendations, collaboration, and verification focus. These profiles supplement ENGINEER.md and are validated by capability_registry.py. project_technology_detector.py identifies common project technologies; tool_discovery.py checks executable availability without running tools. These utilities are read-only and do not themselves connect to OpenCode/Claude Code or execute project work. Runtime integration must be explicitly implemented and tested.
 
+### Canonical role and capability-profile governance
+
+The Engineers framework owns the definition and integrity of the complete 35-role specialist library. It must:
+- maintain the canonical role list, exact role titles, role folders, `ENGINEER.md` charters, `CAPABILITY_PROFILE.json` files, and shared role-governance documents;
+- ensure every role profile accurately describes that Engineer's own domain, task signals, inputs, outputs, collaboration boundaries, and specialist verification responsibilities;
+- maintain the capability schema, registry rules, and validation utility (`capability_registry.py`) as the authoritative Engineer-profile validation mechanism;
+- keep role definitions, profile metadata, registry expectations, and shared governance mutually consistent whenever the framework changes;
+- ensure the registry can detect missing, duplicated, malformed, or incorrectly named roles/profiles and report actionable validation errors;
+- define how Engineers derive their full domain responsibilities autonomously without taking ownership of another Engineer's specialist work.
+
+The Engineers framework defines and maintains these standards. The Central Testing Engine is responsible for invoking the registry validation during its bootstrap and health checks, recording the actual result, and reporting failures; it must not redefine Engineer responsibilities or silently rewrite role profiles to make validation pass.
+
 ## 12. Role Instructions
 Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Central Testing Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
 
