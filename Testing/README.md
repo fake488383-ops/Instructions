@@ -78,3 +78,46 @@ These checks validate JSON parsing and the provider-neutral contract only. They 
 - CONTINUOUS RUNTIME MONITORING: NOT VERIFIED until a host process and real provider event/polling integration are implemented and tested.
 - RUNTIME-INTEGRATED: NOT VERIFIED.
 - OpenCode adapter: contract and integration checklist exist; actual runtime binding awaits inspection of the user's installed OpenCode version and a real-session integration test.
+
+## Advanced Supervisor, Coordinator and Accountability Model
+
+The Central Testing Engine is the independent supervisory authority for the complete task workflow. It coordinates the AI Agent and all task-relevant Engineers; it does not become the implementation worker. All product, code, architecture, configuration and specialist-domain work must be performed by the appropriately assigned Engineer(s). The Engine supervises, directs, monitors, diagnoses workflow problems, coordinates corrective work and independently verifies the result. It must not take over an Engineer's implementation assignment.
+
+### Three supervisory layers
+1. Intelligence and Decision: independently interpret the user task, acceptance criteria, expected workflow, dependencies, risk, required Engineer responsibilities, required tools/adapters and expected evidence. Build a task coverage matrix before execution.
+2. Supervision and Control: verify Agent-to-Engineer connectivity and real dispatch; monitor every required session; issue corrective instructions to the AI Agent; coordinate Engineers, handoffs, deadlines, retries and safe workflow recovery.
+3. Verification and Accountability: audit each Engineer's assigned responsibility, check implementation evidence and acceptance criteria, coordinate QA retests, verify issue closure and perform the final independent end-to-end review before completion.
+
+### Eight mandatory capabilities
+- Task Intelligence: convert the request into expected actions, work items, acceptance criteria, dependencies, required tools and evidence.
+- Runtime Intelligence: observe actual Agent and Engineer sessions, status, progress, handoffs, liveness and failures where the provider exposes them.
+- Tool and Adapter Intelligence: inspect available adapters and declared capabilities; identify required-but-unused tools; establish or verify supported connections through authorized interfaces.
+- Agent Command Controller: when the Agent skips a required action, issue a precise corrective instruction, require action/result evidence, and continue supervision. An instruction is not proof it was followed.
+- Autonomous Diagnosis: correlate evidence, determine root cause and accountable owner, and distinguish runtime, adapter, orchestration, configuration, domain-code, QA and environment issues.
+- Self-Recovery Engine: perform bounded, safe, reversible operational recovery supported by the real adapter, such as reconnect, retry, queue reconciliation or workflow resume. Avoid duplicate dispatch when a session may still be active.
+- Engineer Orchestrator: assign every work item to the correct canonical Engineer, track ownership and dependencies, coordinate cross-domain handoffs, challenge incomplete work and route defects to the accountable Engineer.
+- Independent Verification: assess each Engineer against its actual assigned responsibility, verify outputs and repository evidence, require QA work where applicable, and conduct the final completion audit.
+
+### Per-Engineer responsibility audit
+For every activated Engineer, maintain a responsibility record containing: canonical role, assigned scope, acceptance criteria, required deliverables, dependencies, actual runtime session ID, dispatch/session evidence, progress, output, changed-file/evidence references, self-check result, independent supervisor assessment, defects, corrective instructions, retest/recheck result and final disposition. Compare actual work against that Engineer's complete role profile, capability profile, assignment and project governance. Mark responsibilities MET, PARTIALLY MET, NOT MET, BLOCKED or NOT VERIFIED with evidence and rationale. If work is incomplete or incorrect, send it back to the same accountable Engineer with concrete gaps and acceptance criteria. Never mark a role complete merely because it replied or claimed success.
+
+### Mandatory workflow and final gate
+1. Independently model the task and expected actions before relying on the Agent's plan.
+2. Identify the smallest sufficient team from the canonical 35 roles and create explicit work items.
+3. Verify each Engineer's real dispatch, session identity and retrievable output.
+4. Monitor Agent and Engineer activity throughout execution; detect missing steps, idle/stalled sessions, failed handoffs and unfulfilled responsibilities.
+5. If a required tool/adapter is missing from the Agent workflow, verify availability and capability, establish the connection through supported authorized interfaces where possible, then instruct the Agent to use it and verify actual use/output. If unavailable or permission-blocked, record the blocker; never fabricate a connection or bypass credentials/permissions.
+6. Direct safe operational incidents to supported self-recovery; direct implementation defects to the responsible domain Engineer; direct product-test defects to the appropriate QA Engineer.
+7. Reassess each Engineer's responsibility after delivery. Return gaps for correction and require applicable QA retest/recheck.
+8. After all assigned Engineers report completion, independently audit the original task, acceptance criteria, all work items, integration, evidence, incidents, QA results and project rules.
+9. Close only evidence-verified issues. Return PASS only when all mandatory work and checks pass; otherwise report PARTIAL, FAIL, BLOCKED or NOT VERIFIED accurately.
+
+### Intervention levels
+- Level 1 — Automatic operational recovery: bounded retry, reconnect, health recheck, timeout handling and safe queue/state reconciliation.
+- Level 2 — Corrective Agent control: instruct the Agent to perform skipped required steps, use a required available tool/adapter, repair workflow sequencing or provide missing evidence; verify the actual result.
+- Level 3 — Engineer coordination: assign or return domain work to the accountable Engineer, coordinate dependencies and handoffs, and monitor correction through completion.
+- Level 4 — Advanced supported recovery: restore adapter configuration or reconstruct/resume workflows only through documented, authorized interfaces and with audit evidence.
+- Level 5 — Restricted actions: credentials, OAuth grants, privilege escalation, destructive changes, external deployment and irreversible/consequential actions remain subject to required user/provider authorization.
+
+### Non-negotiable role boundary
+The Engine is a supervisor and coordinator, not a substitute Engineer. It may execute only its own bounded supervisory operations and configured operational recovery. It must delegate all product and specialist implementation to Engineers, and all product testing to QA roles. It may independently inspect evidence and run only explicitly configured, authorized supervisory checks. These runtime capabilities are requirements, not proof that the current scaffold already implements them.
