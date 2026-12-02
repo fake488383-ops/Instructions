@@ -2,6 +2,8 @@
 
 ## Purpose
 
+The project-specific source of truth is `PROJECT_PROFILE.json`: Agentic AI is the overall project, OMNIXX is its assistant, Windows 11 is the current primary development/CI target, Qt 6 + Qt WebEngine hosts the HTML/CSS/JavaScript/TypeScript frontend, C++ is the application backend, and Python owns AI/agent intelligence. QML is excluded. See `AGENT_INTEGRATION_CONTRACT.md` for the coding-agent operating contract.
+
 This document defines ten system-level capabilities that should make coding agents such as OpenCode and Claude Code more effective when they use this repository's 35-Engineer framework.
 
 These capabilities are framework requirements and architecture guidance. Their documentation does **not** mean that every capability is already implemented, connected to a coding agent, or verified at runtime. Implementation status must be tracked with evidence.
