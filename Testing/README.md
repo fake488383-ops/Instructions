@@ -49,6 +49,12 @@ The Central Testing Engine is not a 36th development Engineer and is not the pro
 9. Confirm that identified issues have been resolved and required QA retests or operational rechecks have passed.
 10. Return a truthful status and persist structured results and audit events.
 
+## Final report evidence handoff
+
+For every task, provide the coordinating AI Agent with verified, report-ready evidence for the mandatory Task Final Report defined in the project's root `AGENTS.md`. For each Engineer who actually contributed, include the exact canonical Engineer title, concise actual contribution, assigned work item, outcome, and supporting session/change/evidence references. Supply the actual deliverables and changed-file records, test executions and results, build/launch/runtime outcomes where applicable, resolved and unresolved problems, and all blocked, skipped, failed, or unverified checks.
+
+Include every material task result, not just code changes; documentation, configuration, integration, and architecture work must also be represented. Distinguish completed work from planned or claimed work. Do not invent metrics, sessions, Engineer contributions, or PASS statuses. The Testing Engine validates and hands off evidence; the coordinating AI Agent renders the final report using the required `AGENTS.md` table format.
+
 ## Problem ownership and resolution
 The Engine owns supervision, monitoring, coordination, incident tracking and operational recovery. It should autonomously resolve safe, reversible problems inside its configured authority. For code or specialist-domain defects, it must identify the correct Engineer, provide reproducible evidence, coordinate the fix, monitor progress and verify closure. It must not independently replace the domain Engineer's programming responsibility.
 
