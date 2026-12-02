@@ -20,6 +20,9 @@ Yeh framework `Agentic AI` project aur uske andar develop hone wale `OMNIXX` ass
 ## Framework governance
 [ENGINEERING_GOVERNANCE.md](./ENGINEERING_GOVERNANCE.md) ko tamam Engineers aur orchestration process follow karenge.
 
+## Agent capability architecture
+[AGENT_CAPABILITIES.md](./AGENT_CAPABILITIES.md) mein 10 system-level capabilities, unki Engineer ownership mapping, implementation boundaries aur future acceptance criteria define hain.
+
 ## 35 specialist Engineers
 1. [Requirements Engineer](./Requirements%20Engineer/ENGINEER.md)
 2. [Technical Lead Engineer](./Technical%20Lead%20Engineer/ENGINEER.md)
