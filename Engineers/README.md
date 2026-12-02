@@ -16,6 +16,7 @@ Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assista
 - Existing architecture, unrelated files aur user data protected rahenge; destructive actions ke liye applicable authorization zaroori hai.
 
 ## Project-specific configuration
+- [Agentic AI responsibility map for all 35 Engineers](./AGENTIC_AI_ENGINEERING_MAP.md)
 - [Canonical Agentic AI project profile](./PROJECT_PROFILE.json)
 - [Coding-agent integration contract](./AGENT_INTEGRATION_CONTRACT.md)
 
