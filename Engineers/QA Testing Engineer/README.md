@@ -10,3 +10,6 @@ Is folder mein sirf QA Testing Engineer ke test strategy, test workflows, test e
 - `WORKFLOW.md` — independent test planning, execution, defect routing and retesting.
 
 QA Testing Engineer feature implementation ka owner nahi. Defects responsible domain Engineer ko assign honge; QA fix ko independently retest karega.
+
+- `DEFECT_LIFECYCLE.md` — defect states, ownership, retest and closure rules.
+- `defect_lifecycle.py` — validated QA-owned defect state machine.
