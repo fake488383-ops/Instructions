@@ -3,14 +3,12 @@
 ## 1 Overview
 
 Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
-## 2 First Priority
-- **Engineer Framework Entry:** When the project-root `Engineers/` package is present, follow `Engineers/ENGINEERING_GOVERNANCE.md` for engineering discipline and specialist governance, `Engineers/AGENT_INTEGRATION_CONTRACT.md` for agent/framework integration, `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` for the development and QA lifecycle, and `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` for real multi-agent execution requirements.
-- **Project Identity:** The overall project is `Agentic AI`; `OMNIXX` is the name of the AI assistant being developed inside it. Do not use OMNIXX as the overall project name.
+## 2 Communication
 - **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
 
 ## 3 Golden Rules
 - **First-Time & As-Needed Project Analysis:** Analyze only the project areas required by the task. Reuse verified findings, inspect related dependencies and references when needed, and expand to broader or full-project analysis only when task scope, cross-component impact, uncertainty, or risk genuinely requires it. Do not repeat analysis without a concrete reason.
-- **Current Development Platform — Windows:** Windows 11 is the current primary development and verification environment for Agentic AI/OMNIXX. Use Windows-native paths, commands, toolchains, Qt kits, build configurations, and runtime checks by default. Do not introduce Ubuntu/Linux CI jobs, Linux setup steps, or Linux-specific requirements unless the user explicitly requests Linux support or a task genuinely requires it. Keep future platform support separate and opt-in.
+
 - **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
 - **File & Folder Destination Governance:** Before creating a file, determine its correct system, purpose, and destination. Reuse an existing suitable folder; if none exists and separation is appropriate, create the properly named folder first, then place the file inside it. Never place files arbitrarily or create unnecessary folders.
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
