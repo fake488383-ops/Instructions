@@ -39,3 +39,30 @@ An earlier CI run exposed an import-path error in the newly added QA defect life
 
 ## Completion rule
 The 35-Engineer framework's Python automation and CI quality gate are verified. This is not an absolute Phase 5 closure for the OMNIXX application itself. Native C++/Qt build and actual Windows EXE end-to-end behavior still require evidence from the authorized application environment.
+
+
+## Current Project Alignment Addendum — 2026-12-02
+
+The earlier verification ledger above records the repository state at the time of its original audit. It must not be interpreted as the current CI configuration.
+
+### Current project-specific corrections
+- Overall project is `Agentic AI`; `OMNIXX` is the assistant name.
+- Windows 11 is the current primary development environment.
+- CI now runs on `windows-latest` only. Ubuntu/Linux CI is not part of the current target.
+- Canonical stack is Qt 6 + Qt WebEngine, separate HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer.
+- QML, Qt Quick and Qt Widgets are excluded from the frontend architecture.
+- Added `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md` (all 35 roles), and `AGENT_INTEGRATION_CONTRACT.md`.
+- Root `AGENTS.md` no longer defines a separate Central Testing Engine. QA Automation Engineer owns automation; QA Testing Engineer owns independent QA and retesting.
+- `task_orchestrator.py` now includes the canonical project profile in its generated plan. It remains a planner/candidate selector and does not itself dispatch OpenCode or Claude Code.
+
+### Latest observed Windows verification
+- GitHub Actions run: [Run 46844120108](https://github.com/fake488383-ops/Instructions/actions/runs/46844120108)
+- Commit: `22435b63dcefbbd01137fc6b1b0027988ed97e6a`
+- Runner: Windows Server 2025 hosted runner (`windows-latest`)
+- Framework quality-gate checks: 4/4 PASS.
+- QA Automation unit tests: 31 run, 0 failures, 0 errors, 0 skipped.
+- Engineer registry: 35 folders and 35 valid capability profiles.
+- Project identity, approved technology stack, Windows-only CI, root instruction alignment and 35-role map coverage are included in the automated checks.
+
+### Remaining verification boundary
+This is framework-repository verification only. It does not build or launch the user's actual Agentic AI/OMNIXX Qt application, verify its EXE, test real WebEngine/C++/Python runtime integration, or prove OpenCode/Claude Code multi-agent dispatch. Those require the actual Agentic AI project workspace and the configured coding-agent runtime.
