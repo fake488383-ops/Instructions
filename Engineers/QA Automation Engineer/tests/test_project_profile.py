@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,8 @@ class ProjectProfileTests(unittest.TestCase):
         cls.profile = json.loads(
             (ENGINEERS_ROOT / "PROJECT_PROFILE.json").read_text(encoding="utf-8")
         )
+        cls.agent_instructions = (REPOSITORY_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        cls.role_map = (ENGINEERS_ROOT / "AGENTIC_AI_ENGINEERING_MAP.md").read_text(encoding="utf-8")
         cls.workflow = (
             REPOSITORY_ROOT / ".github" / "workflows" / "quality-gate.yml"
         ).read_text(encoding="utf-8")
@@ -44,6 +47,17 @@ class ProjectProfileTests(unittest.TestCase):
         )
         frontend_rules = " ".join(stack["frontend"]["rules"])
         self.assertIn("Do not use QML", frontend_rules)
+
+
+    def test_root_agent_instructions_use_qa_roles_not_a_separate_testing_engine(self):
+        self.assertNotIn("## 5 Central Testing Engine", self.agent_instructions)
+        self.assertIn("QA Automation Engineer", self.agent_instructions)
+        self.assertIn("QA Testing Engineer", self.agent_instructions)
+        self.assertIn("Windows 11", self.agent_instructions)
+
+    def test_role_map_covers_exactly_35_engineers(self):
+        rows = re.findall(r"^\\|\\s*\\d+\\s*\\|", self.role_map, flags=re.MULTILINE)
+        self.assertEqual(len(rows), 35)
 
     def test_task_planner_includes_canonical_project_context(self):
         import sys
