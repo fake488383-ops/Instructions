@@ -27,31 +27,47 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 6 Task Final Report
 
-After every task, automatically generate one clear, concise report table in the AI Agent's response. Include only actual work and relevant results. Do not include evidence references, session IDs, internal logs, lengthy explanations, or empty sections.
-
-- **BEFORE / AFTER:** Show the relevant feature or component names before and after the task.
-- **TESTING SUMMARY:** Include the columns `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, and `STATUS`. `MATRIX` shows the actual test setup, such as platform, build configuration, device, or browser. `TEST` briefly states what was tested. `STATUS` shows the actual result.
-- **ENGINEER SUMMARY:** List each Engineer who actually worked, using the exact canonical Engineer title and one short description of the work performed. Do not list Engineers who did not contribute.
-- **PROBLEM / SOLUTION:** Briefly state the relevant problem and the solution applied. If no problem occurred, say `None`.
-- **SUGGESTIONS:** Include only useful, relevant improvement suggestions. Do not invent suggestions or force a fixed number.
-
-Always show the report as a properly rendered table. If the preferred table renderer is unavailable, use a supported Markdown table. Keep the report simple and readable; never omit it because a task is partial, failed, blocked, or stopped.
-
-<table align="center" width="100%" style="table-layout: fixed;">
-  <tr><th align="center" colspan="2">TASK FINAL REPORT</th></tr>
-  <tr><th align="center" width="50%">BEFORE</th><th align="center" width="50%">AFTER</th></tr>
-  <tr><td align="center">[Relevant existing features]</td><td align="center">[Features changed or added]</td></tr>
-  <tr><th align="center" colspan="5">TESTING SUMMARY</th></tr>
-  <tr><th>TESTING TYPE</th><th>TESTING FEATURE</th><th>MATRIX</th><th>TEST</th><th>STATUS</th></tr>
-  <tr><td>[Testing type]</td><td>[Feature tested]</td><td>[Platform / configuration / device / browser]</td><td>[Short test description]</td><td>[PASS / FAIL / NOT RUN]</td></tr>
-  <tr><th align="center" colspan="5">ENGINEER SUMMARY</th></tr>
-  <tr><th>ENGINEER TITLE</th><th colspan="4">SHORT CONTRIBUTION</th></tr>
-  <tr><td>[Exact Engineer title]</td><td colspan="4">[Short description of actual work]</td></tr>
-  <tr><th align="center" colspan="5">PROBLEM / SOLUTION</th></tr>
-  <tr><th colspan="2">PROBLEM</th><th colspan="3">SOLUTION</th></tr>
-  <tr><td colspan="2">[Problem or None]</td><td colspan="3">[Solution or Not required]</td></tr>
-  <tr><th align="center" colspan="5">SUGGESTIONS</th></tr>
-  <tr><td colspan="5">[Relevant suggestions, or None]</td></tr>
+- **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve all required columns, rows, and report data. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
+- **Background:** Prefer a solid black (`#000000`) background when the response renderer supports it; otherwise use a clean, readable supported style without breaking the report.
+- **Rendering Style:** Always render an actual full-width, fixed-layout visual table with equal 50% BEFORE/AFTER columns and centered content. If the current renderer does not support tables, automatically use another available supported renderer; never omit the table or show only raw code/Markdown.
+- **Automatic Task Completion Report:** Whenever task execution reaches a terminal state—completed, partial, failed, blocked, or stopped—automatically generate the Task Final Report table in the agent's response. Do not require a user command or confirmation, and do not suppress the report because some work or checks remain incomplete.
+- **In-Agent Rendering:** Render the report directly in the AI agent's response; never create a report file unless explicitly requested.
+- **Complete Work Coverage:** The Task Final Report table is mandatory after every task. Account for every actual task deliverable and material change—including code, configuration, documentation, architecture, integrations, and project files—across the relevant BEFORE/AFTER, Execution Engineer Summary, Testing Summary, Execution Summary, and Problem/Solution sections. Identify the responsible Engineer and actual outcome wherever applicable. Include failed, blocked, skipped, or unverified required work with its truthful status; never omit work or invent completion.
+- **Dynamic Table:** Show only relevant, actual results; add rows as needed. Replace every template placeholder with verified content and never display unresolved placeholders, unrelated items, or empty rows.
+- **BEFORE / AFTER:** Show only feature titles in BEFORE and AFTER, one feature per cell; use `Missing` when no prior feature exists. Never add descriptions, versions, or unrelated details.
+- **EXECUTION ENGINEER SUMMARY:** Inside the Execution Summary, list every Engineer who actually contributed, using the exact canonical title from that Engineer's `ENGINEER.md` and a concise English description of the work actually completed. Include each Engineer's real contribution and outcome; do not list merely selected, planned, or inactive Engineers.
+- **TESTING SUMMARY:** Use exactly five columns in this order: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. For every AFTER feature, list each actually tested child feature separately and use full Testing Type names. `MATRIX` shows the relevant short, live-measured performance value with its unit (e.g., `420 ms`, `3.5 s`, `60 FPS`, `18% CPU`, `640 MB RAM`), or a concise actual check result when no numeric metric applies. `TEST` shows the actual number of test cases/checks executed for that row (e.g., `4 tests`); never count planned or skipped tests. `STATUS` shows the evidence-based `PASS`/`FAIL`. Show only tests actually run; never invent values or rows.
+- **EXECUTION SUMMARY:** Show each applicable configuration separately: `Debug`, `Release`, `RelWithDebInfo`, and `MinSizeRel`. For each, report actual build result, EXE launch result (launched successfully or failed), and runtime verification in chronological execution order. In `METRIC`, show short measured values and units such as build duration (`4.2 s`), EXE startup time (`1.8 s`), CPU (`18%`), RAM (`640 MB`), GPU, FPS, or stability where relevant. Put verified `PASS`/`FAIL` in `STATUS`; use `BLOCKED`/`UNVERIFIED` when a configuration or check cannot be tested. Never imply an EXE launched if it did not; omit unavailable or irrelevant measurements.
+- **PROBLEM AND SOLUTION:** Report verified problems related to the task and their actual fixes; include unrelated issues only when materially important, clearly labeling them separately. List unresolved task blockers. Use equal-width columns and concise Roman Urdu.
+- **SUGGESTION SUMMARY:** Provide exactly seven concise, useful, evidence-based feature suggestions. If fewer than seven strong opportunities are found, derive additional relevant suggestions from other genuine project improvement areas; never invent or duplicate suggestions. Number them 1–7 in one full-width cell, with each short description below its title. Include **Apply Everything** as option 8 to apply all seven suggestions together, only after user approval.
+- **METRIC:** Keep values compact and readable, always with units (`420 ms`, `3.5 s`, `60 FPS`, `18%`, `640 MB`). In Testing Summary, `MATRIX` contains the relevant test measurement; in Execution Summary, `METRIC` contains build duration, launch/startup time, and relevant runtime performance. Never fabricate or substitute estimates for measured values.
+- **EXECUTION STATUS:** Use the evidence-backed status `PASS`, `FAIL`, `UNVERIFIED`, or `BLOCKED`, consistent with Section 5. Never report incomplete or unverified work as PASS.
+- **LIVE DATA & REAL-TIME METRICS:** Dynamically refresh runtime metrics, child-feature test measurements, and test `PASS`/`FAIL` statuses as execution progresses. Show actual values with relevant units; never use static, fabricated, or example results in a real report.
+<table align="center" width="100%" bgcolor="#000000" style="table-layout: fixed;">
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Existing Features]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Updated Features]</td></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="12" bgcolor="#000000">Testing Summary</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">STATUS</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="2">[Full actual Testing Type]</td><td color="#FFFFFF" align="center" colspan="2">[Actual tested child feature]</td><td color="#FFFFFF" align="center" colspan="3">[Short measured value + unit, or concise actual check result]</td><td color="#FFFFFF" align="center" colspan="2">[Actual count, e.g. 4 tests]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="12" bgcolor="#000000">Execution Summary</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="12" bgcolor="#000000">EXECUTION ENGINEER SUMMARY</th></tr>
+  <tr>
+    <td color="#FFFFFF" align="center" colspan="4">[Exact Canonical Engineer Title]<br>[Short actual contribution in English]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Exact Canonical Engineer Title]<br>[Short actual contribution in English]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Exact Canonical Engineer Title]<br>[Short actual contribution in English]</td>
+  </tr>
+  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">METRIC</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
+  <tr>
+    <td color="#FFFFFF" align="center" colspan="4">[Configuration + Build / EXE Launch / Runtime, one event per row]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual short value + unit, e.g. 4.2 s build / 1.8 s startup / 18% CPU]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL / BLOCKED / UNVERIFIED]</td>
+  </tr>
+  <tr><th color="#FFFFFF" align="center" colspan="12" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="6">[Short Roman Urdu problem description]</td><td color="#FFFFFF" align="center" colspan="6">[Short Roman Urdu solution description]</td></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="12" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
+  <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]</td></tr>
 </table>
 
 ## 7 Project Health Report
