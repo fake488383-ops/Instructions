@@ -1,0 +1,18 @@
+{
+  "provider": "OpenCode",
+  "inspection_status": "NOT_INSPECTED",
+  "version": null,
+  "executable_path": null,
+  "inspected_at": null,
+  "capabilities": {
+    "discover_runtime": "NOT_VERIFIED",
+    "dispatch_real_agent_session": "NOT_VERIFIED",
+    "return_runtime_session_id": "NOT_VERIFIED",
+    "retrieve_session_status": "NOT_VERIFIED",
+    "retrieve_session_output": "NOT_VERIFIED",
+    "parallel_dispatch": "NOT_VERIFIED",
+    "cancel_session": "NOT_VERIFIED"
+  },
+  "evidence": [],
+  "limitations": ["Populate only from inspection of the user's actual installed OpenCode runtime."]
+}
