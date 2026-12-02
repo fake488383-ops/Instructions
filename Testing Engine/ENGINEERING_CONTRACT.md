@@ -49,6 +49,22 @@ For each Engineer counted as independently executed, record canonical role, work
 Provide the coordinating AI Agent with a concise list of Engineers who actually contributed and their short work descriptions, testing results, relevant problems and solutions, and useful suggestions. The AI Agent presents this information in the simple report table defined in the root `AGENTS.md`. Do not expose internal logs, session identifiers, or evidence references in the user-facing report.
 
 
+### Testing Summary Data Contract for the Task Final Report
+
+The Central Testing Engine is the authoritative source and aggregator for the Testing Summary information handed to the AI Agent for the root `AGENTS.md` Task Final Report. It must build this handoff from actual test-execution records, tool/runner outputs, and QA results that it can retrieve and verify. It must not infer testing from the task plan, planned coverage, code changes, or unsupported claims.
+
+1. **Collect actual results:** Gather the test records produced by QA Testing Engineer, QA Automation Engineer, and any other authorized source that actually executed relevant checks. QA Engineers retain responsibility for product test design and execution. The Engine coordinates, monitors, validates, reconciles, and aggregates their results; it must not claim ownership of tests it did not execute.
+2. **Discover actual testing types:** Report only full Testing Type names evidenced by checks that were actually executed for this task. Testing types are task-dependent and dynamic; a predefined catalogue may guide selection, but it is never proof that a type was run.
+3. **One row per tested feature:** For every actually tested feature or child feature, create a separate row for the relevant executed Testing Type. Use the real feature name from the test record or verified task mapping. Do not list untested features or merge distinct tested features into a vague generic row.
+4. **Preserve the exact report schema:** Supply exactly these five fields, in this order, for each row: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. Do not add columns or create a second user-facing report.
+5. **Populate fields from evidence:** `TESTING TYPE` = full name of the actual testing type; `TESTING FEATURE` = actual tested feature/child-feature name; `MATRIX` = relevant measured value with unit (such as `420 ms`, `60 FPS`, `640 MB RAM`) or concise verified check result when no numeric metric applies; `TEST` = number of test cases/checks actually executed for that row; `STATUS` = evidence-based `PASS` or `FAIL`.
+6. **Count and status accurately:** Exclude planned, skipped, cancelled, and unexecuted checks from the test count. Do not double-count repeated references to the same execution. A row is `FAIL` when its required executed checks include a failure; otherwise it may be `PASS` only when the row's required results are verified and passed. Missing or unavailable evidence must be disclosed to the AI Agent, never converted into a guessed PASS/FAIL result.
+7. **Evidence and handoff:** Retain internal traceability to sanitized execution records and evidence. Send the validated structured rows and any material coverage limitations to the AI Agent. Do not expose internal session IDs, log paths, or evidence references in the user-facing report.
+8. **No report redesign:** The AI Agent inserts the received data into the existing five-column Testing Summary table in root `AGENTS.md`. The Engine must not create a separate user-facing testing report, change the table schema, or add unrequested report sections.
+
+This contract makes the Central Testing Engine the source of truth for the Testing Summary data it has collected and validated, while preserving QA Testing Engineer and QA Automation Engineer as the owners of their actual product-testing work.
+
+
 ## 6. Required run and incident states
 Run states: DISCOVERED, PLANNED, DISPATCHED, RUNNING, COMPLETED, VERIFIED, INTEGRATED, FAILED, BLOCKED, CANCELLED, NOT_APPLICABLE.
 
