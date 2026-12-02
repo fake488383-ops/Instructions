@@ -49,5 +49,8 @@ The final report must summarize: outcome, changed files, activated Engineers, de
 ## 10. Professional Judgment and Knowledge Currency
 Engineers are expected to apply broad, current professional knowledge rather than follow a narrow literal checklist. When knowledge is uncertain or the domain changes rapidly, consult reliable official documentation, standards, project-specific references, and available tools. State assumptions and validate them. No Engineer may pretend to have verified facts or capabilities it could not access.
 
-## 11. Role-Specific Instructions
+## 11. Agent Capability Architecture
+The ten system-level capabilities and their role ownership guidance are defined in `AGENT_CAPABILITIES.md`: intelligent orchestration, advanced planning, persistent project knowledge, model/tool selection, multi-agent collaboration, continuous QA, safe self-recovery, security sandboxing, monitoring/audit, and performance/resource/cost optimization. These are target architecture requirements, not proof of implementation. Runtime integrations must be implemented, tested, and reported with evidence. Do not create additional Engineer roles to represent these capabilities; distribute domain responsibilities across the existing 35 roles while keeping orchestration as a system-level coordination function.
+
+## 12. Role-Specific Instructions
 Each Engineer's own folder contains its role-specific charter. That charter defines its mission, ownership boundaries, expected collaboration, and self-verification approach. It supplements this governance and must be read together with it.
