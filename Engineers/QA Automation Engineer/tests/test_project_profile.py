@@ -1,0 +1,65 @@
+"""Regression checks for the canonical Agentic AI project constraints."""
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+ENGINEERS_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = ENGINEERS_ROOT.parent
+
+
+class ProjectProfileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.profile = json.loads(
+            (ENGINEERS_ROOT / "PROJECT_PROFILE.json").read_text(encoding="utf-8")
+        )
+        cls.workflow = (
+            REPOSITORY_ROOT / ".github" / "workflows" / "quality-gate.yml"
+        ).read_text(encoding="utf-8")
+
+    def test_project_identity_is_unambiguous(self):
+        self.assertEqual(self.profile["project"]["name"], "Agentic AI")
+        self.assertEqual(self.profile["project"]["assistant_name"], "OMNIXX")
+
+    def test_windows_is_the_only_current_ci_target(self):
+        development = self.profile["development"]
+        self.assertEqual(development["primary_os"], "Windows 11")
+        self.assertEqual(development["ci_runner"], "windows-latest")
+        self.assertFalse(development["linux_ci"])
+        self.assertIn("runs-on: windows-latest", self.workflow)
+        self.assertNotIn("ubuntu-latest", self.workflow)
+        self.assertNotIn("matrix.os", self.workflow)
+
+    def test_application_stack_matches_approved_architecture(self):
+        stack = self.profile["application_stack"]
+        self.assertEqual(stack["framework"], "Qt 6")
+        self.assertEqual(stack["rendering"], "Qt WebEngine")
+        self.assertEqual(stack["application_backend"]["language"], "C++")
+        self.assertEqual(stack["ai_layer"]["language"], "Python")
+        self.assertEqual(
+            set(stack["frontend"]["languages"]),
+            {"HTML", "CSS", "JavaScript", "TypeScript"},
+        )
+        frontend_rules = " ".join(stack["frontend"]["rules"])
+        self.assertIn("Do not use QML", frontend_rules)
+
+    def test_task_planner_includes_canonical_project_context(self):
+        import sys
+
+        scripts = ENGINEERS_ROOT / "QA Automation Engineer" / "scripts"
+        sys.path.insert(0, str(ENGINEERS_ROOT))
+        sys.path.insert(0, str(scripts))
+        import task_orchestrator
+
+        plan = task_orchestrator.build_task_plan("Review a frontend UI change")
+        self.assertEqual(plan["project_context"]["project"]["name"], "Agentic AI")
+        self.assertEqual(
+            plan["project_context"]["application_stack"]["application_backend"]["language"],
+            "C++",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
