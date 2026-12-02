@@ -41,10 +41,10 @@ Always show the report as a properly rendered table. If the preferred table rend
   <tr><th align="center" colspan="2">TASK FINAL REPORT</th></tr>
   <tr><th align="center" width="50%">BEFORE</th><th align="center" width="50%">AFTER</th></tr>
   <tr><td align="center">[Relevant existing features]</td><td align="center">[Features changed or added]</td></tr>
-  <tr><th align="center" colspan="2">TESTING SUMMARY</th></tr>
+  <tr><th align="center" colspan="5">TESTING SUMMARY</th></tr>
   <tr><th>TESTING TYPE</th><th>TESTING FEATURE</th><th>MATRIX</th><th>TEST</th><th>STATUS</th></tr>
   <tr><td>[Testing type]</td><td>[Feature tested]</td><td>[Platform / configuration / device / browser]</td><td>[Short test description]</td><td>[PASS / FAIL / NOT RUN]</td></tr>
-  <tr><th align="center" colspan="2">ENGINEER SUMMARY</th></tr>
+  <tr><th align="center" colspan="5">ENGINEER SUMMARY</th></tr>
   <tr><th>ENGINEER TITLE</th><th colspan="4">SHORT CONTRIBUTION</th></tr>
   <tr><td>[Exact Engineer title]</td><td colspan="4">[Short description of actual work]</td></tr>
   <tr><th align="center" colspan="5">PROBLEM / SOLUTION</th></tr>
