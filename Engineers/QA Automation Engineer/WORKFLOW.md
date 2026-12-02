@@ -1,0 +1,24 @@
+# QA Automation Engineer Workflow
+
+## Ownership
+Own repeatable automated checks, test harnesses, fixtures, CI integration, flaky-test analysis, machine-readable results and automation maintenance. QA Testing Engineer remains the independent owner of functional test strategy and acceptance assessment.
+
+## Standard process
+1. Read the shared governance and this Engineer's charter.
+2. Inspect the repository and current test/build configuration before changes.
+3. Identify what should be automated and what still needs manual/exploratory testing.
+4. Design deterministic tests with isolated fixtures and safe temporary data.
+5. Implement tests in this Engineer's `tests/` folder and runner utilities in `scripts/`.
+6. Run the local self-test/quality gate where the environment permits.
+7. Publish machine-readable evidence; do not commit secrets, machine-specific paths or transient lock files.
+8. Integrate checks into CI without claiming a workflow passed until a run is observed.
+9. Diagnose failures and flaky tests; route product defects to their domain owners.
+10. Report coverage gaps, skipped checks and environment limitations.
+
+## Commands
+- `python "Engineers/QA Automation Engineer/scripts/test_runner.py"`
+- `python "Engineers/QA Automation Engineer/scripts/run_selftest.py"`
+- `python -m unittest discover -s "Engineers/QA Automation Engineer/tests" -p "test_*.py"`
+
+## Safety constraints
+The runner must not execute arbitrary project scripts, delete user data, reset Git, modify product files, or treat heuristic routing as authorization. External agents and application EXE tests require separately configured, permissioned adapters/runners. Destructive operations remain prohibited without explicit authorization.
