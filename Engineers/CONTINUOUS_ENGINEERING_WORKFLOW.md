@@ -10,6 +10,7 @@ This is an operating contract for the coding-agent runtime and project coordinat
 - For each normal task, assess all 35 roles for relevance, then activate the smallest sufficient set based on scope, risk, dependencies, and affected components.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
 - Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff.
+- Enforce strict specialist boundaries: one accountable owner per domain work item. Engineers perform only their own specialist work plus basic local checks of their changes; they hand off out-of-domain concerns instead of doing another Engineer's specialist analysis, implementation, profiling, optimization, audit, or sign-off.
 - The Technical Lead Engineer coordinates the overall task, resolves ownership/dependency conflicts, and remains accountable for integration.
 - A full 35-role independent audit is a separate mode. It must dispatch 35 real, distinct runtime sessions; reading 35 profiles or writing 35 role-labelled summaries is not an audit pass.
 
