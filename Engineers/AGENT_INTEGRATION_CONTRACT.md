@@ -1,7 +1,7 @@
 # Coding-Agent Integration Contract
 
 ## Purpose
-This contract defines how OpenCode or Claude Code should use the 35-Engineer framework when working on the Agentic AI project. The framework is a specialist instruction and governance system; the coding agent remains the execution runtime.
+This contract defines how the supported coding-agent host should use the 35-Engineer framework when working on the Agentic AI project. The framework is a specialist instruction and governance system; the coding agent remains the execution runtime.
 
 The required architecture for real independent specialist execution is defined in `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`. Read that document together with this contract before implementing or claiming multi-agent runtime capabilities.
 
@@ -40,7 +40,7 @@ For every Engineer counted as independently executed:
 If independent dispatch is unavailable, return BLOCKED with the detected runtime capabilities. Do not silently fall back to simulated or parent-agent-only role work.
 
 ## Runtime integration requirements
-The Agentic AI project must implement a provider-specific Agent Execution Adapter around the actual configured OpenCode runtime. Inspect the installed runtime and its supported interfaces before implementation; do not guess tool names or assume capabilities.
+The Agentic AI project must implement a provider-specific Agent Execution Adapter around the actual active coding-agent runtime. Inspect the installed runtime and its supported interfaces before implementation; do not guess tool names or assume capabilities.
 
 The execution adapter and coordinator must support capability detection, real dispatch, session identity, status retrieval, result collection, bounded concurrency, timeouts, cancellation where supported, error handling, scope controls, result validation, and auditable reporting. Preserve the read-only Instructions Adapter and safe repository sync boundary. GitHub remains the canonical source, while the complete `Engineers/` directory is synchronized as the single local runtime package at the Agentic AI project root. Do not copy the entire Instructions repository into the project and do not keep duplicate active Engineer-package trees. The adapter must load the project-root `Engineers/` package.
 
@@ -69,7 +69,7 @@ The 35 Engineers are specialist engineering roles with separate ownership, chart
 Report capability maturity separately:
 - DOCUMENTED: architecture and contract exist.
 - IMPLEMENTED: runtime adapter, orchestration, controls, validation and audit recording exist in code.
-- RUNTIME-INTEGRATED: the configured OpenCode environment successfully dispatches and collects real independent sessions.
+- RUNTIME-INTEGRATED: the configured provider environment successfully dispatches and collects real independent sessions.
 - 35-AGENT VERIFIED: all 35 sessions pass the full-team audit acceptance criteria.
 
 Do not report a higher maturity state than evidence supports.
