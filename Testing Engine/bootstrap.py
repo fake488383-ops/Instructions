@@ -213,7 +213,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
             timeout=180,
             check=False,
         )
-        test_output = (completed.stdout + "\\n" + completed.stderr).strip()
+        test_output = (completed.stdout + "\n" + completed.stderr).strip()
         check(
             "Testing Engine unit/contract tests",
             completed.returncode == 0,
