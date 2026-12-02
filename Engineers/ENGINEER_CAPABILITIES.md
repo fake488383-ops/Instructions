@@ -18,6 +18,9 @@ Every specialist folder contains a machine-readable CAPABILITY_PROFILE.json desc
 6. The coding agent still interprets evidence, researches authoritative references, chooses a solution, and performs implementation under its configured permissions.
 7. Record actual tool versions and execution results separately from availability checks.
 
+## Project-specific source of truth
+`PROJECT_PROFILE.json` defines Agentic AI / OMNIXX's current Windows-first Qt WebEngine, frontend, C++ backend, and Python AI stack. Activated Engineers must consult it and must not treat the generic technology catalogue as permission to introduce unrelated frameworks or Linux jobs. `AGENT_INTEGRATION_CONTRACT.md` defines how a configured coding agent should load and coordinate role instructions.
+
 ## Project coverage
 The catalog includes common markers for C++, Qt, Python, JavaScript/TypeScript, web, Flutter/Dart, Rust, Go, Java/Kotlin, .NET, Ruby, PHP, Swift, containers, Kubernetes, infrastructure-as-code, databases, and robotics/embedded projects. This is extensible discovery metadata, not a guarantee that every framework or environment is supported.
 
