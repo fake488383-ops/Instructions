@@ -17,3 +17,15 @@ Verify:
 Never accept a plan as proof of execution, a parent Agent's role-labelled summary as an independent session, a test name without an execution record, or stale evidence from another run as current proof.
 
 This module verifies engineering work and incident closure. It does not perform feature-level product QA; that belongs to QA Testing Engineer and QA Automation Engineer.
+
+## Per-Engineer Responsibility Audit
+
+For every activated Engineer, independently verify that the assignment matched the canonical role and capabilities; the Engineer had a genuine runtime session and retrievable role-specific output; assigned deliverables, acceptance criteria and dependencies were completed; claimed file changes/artifacts exist and match the work; self-check and specialist checks have evidence; defects/review feedback were addressed; and QA retests or cross-domain reviews were completed where applicable.
+
+Return MET, PARTIALLY MET, NOT MET, BLOCKED or NOT VERIFIED with evidence and reasons. If the verdict is not MET, keep the work item open and route concrete corrections to its accountable Engineer. Do not treat an Agent summary, role profile, session completion flag or verbal claim as proof.
+
+## Final Task Audit
+
+After all assigned Engineers finish, independently compare the original user request and acceptance criteria against the integrated result. Audit requirement coverage, every Engineer's responsibility verdict, dependencies, handoffs, implementation evidence, project rules, applicable QA results, incidents and unresolved risks. Require correction and re-verification for any gap. The final decision must be independent of the Agent's self-assessment.
+
+The supervisor does not implement features or perform QA in place of QA roles. It verifies their evidence and ensures required work is complete before PASS.
