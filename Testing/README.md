@@ -37,3 +37,22 @@ Default to read-only observation. Execute only configured commands in the author
 
 ## Integration status
 This repository defines the framework and provider-neutral contracts. The OpenCode adapter must be bound to the actual installed OpenCode runtime and verified in the user's local environment before runtime integration can be called operational. Do not claim live monitoring or agent dispatch based only on these files.
+
+## Local validation
+
+Requires Python 3.10 or newer; the core scaffold uses only the Python standard library.
+
+From the repository root:
+```powershell
+python Testing/Script/validate_configs.py
+python -m unittest discover -s Testing/tests -v
+```
+
+These checks validate JSON parsing and the provider-neutral contract only. They do not prove that OpenCode can dispatch real independent Engineer sessions or that a project application was tested.
+
+## Implementation maturity
+
+- DOCUMENTED: folder responsibilities, contracts, policies and schemas.
+- IMPLEMENTED (provider-neutral foundation): run coordinator, risk-plan helper, session-evidence validator, allowlist-only command runner, failure classifier, evidence gate, snapshot health assessor and audit event writer.
+- RUNTIME-INTEGRATED: NOT VERIFIED.
+- OpenCode adapter: contract and integration checklist exist; actual runtime binding awaits inspection of the user's installed OpenCode version and a real-session integration test.
