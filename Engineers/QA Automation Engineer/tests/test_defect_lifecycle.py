@@ -2,6 +2,7 @@ import sys, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[2]))
+sys.path.insert(0, str(HERE.parents[2] / "QA Testing Engineer"))
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 import unittest
 from defect_lifecycle import create_defect, transition_defect
