@@ -44,7 +44,7 @@ The Engine coordinates and verifies domain fixes; specialist Engineers remain re
 ## 5. Required evidence
 For each Engineer counted as independently executed, record canonical role, work item, actual runtime session ID, dispatch timestamp/result, observed runtime state, retrieved output, changed-file/claim references, evidence references and final disposition. Missing session IDs or unavailable output means NOT VERIFIED or BLOCKED, never PASS.
 
-## 5A. Final Report Evidence Handoff
+### Final Report Evidence Handoff
 
 For every task, return verified, structured evidence to the coordinating AI Agent for the mandatory Task Final Report specified in the project's root `AGENTS.md`. For each Engineer who actually contributed, provide the exact canonical Engineer title, concise actual contribution, assigned work item, outcome, and supporting runtime/change/evidence references. Include all material deliverables, changed files, integration results, executed tests, build/launch/runtime outcomes where applicable, resolved and unresolved incidents, and blocked, skipped, failed, or unverified checks.
 
