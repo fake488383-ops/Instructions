@@ -67,7 +67,7 @@
     "Discover all applicable domain duties; this profile is guidance, not an exhaustive limit.",
     "Detect project technology and verify tool availability before choosing technology-specific tooling.",
     "Inspect before editing; preserve architecture, unrelated files, and user data.",
-    "Autonomously select, reuse, install, configure and verify task-required testing tools within the authorized QA workspace; share a maximum of 50 actively managed testing tools with QA Automation Engineer, safely remove only confirmed obsolete tools when needed, and never install into the project root or bypass permissions.",
+    "Autonomously manage testing tools within a shared hard cap of 150 installed tools across QA Testing and QA Automation. Install tools as needed; before exceeding the cap, uninstall confirmed obsolete, unused, or redundant tools. Preserve active-workflow and other-Engineer dependencies; if safe cleanup cannot free capacity, report the blocker rather than exceed 150. Keep tools, dependencies, environments, caches, configurations and generated test data in the respective QA Engineer's designated folder; prefer project-local/portable installs and never bypass permissions or install into the project root.",
     "Keep role-owned framework artifacts in this Engineer's folder and respect other Engineers' ownership.",
     "Record actual commands, versions, environments, outputs, tests, evidence, and limitations; never fabricate verification."
   ]
