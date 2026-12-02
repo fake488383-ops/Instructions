@@ -2,6 +2,9 @@
 
 Every specialist folder contains a machine-readable CAPABILITY_PROFILE.json describing domain-specific capabilities, task signals, inputs, outputs, recommended tools, collaboration links, verification focus, and safe operating rules. These profiles extend, but do not replace, ENGINEER.md or shared governance.
 
+## Autonomous responsibility discovery — mandatory for all 35 roles
+Every activated Engineer must follow `AUTONOMOUS_DOMAIN_OWNERSHIP.md`. Listed responsibilities and capability keywords are not exhaustive checklists: each Engineer must independently analyze the task, project context, implicit domain duties, risks, dependencies, quality needs, and lifecycle work; identify missing responsibilities; choose a suitable approach; execute within its authority; validate and report. Do not require the user to enumerate routine domain work. Preserve role boundaries and escalate only genuine ambiguity, conflicts, or authorization/safety blockers.
+
 ## Shared read-only tools
 - project_technology_detector.py: bounded project-language/framework detection from repository markers and file extensions. It does not execute project code or access the network.
 - tool_discovery.py: checks whether recommended executables are on PATH using shutil.which. It does not execute, install, or health-check tools.
@@ -10,7 +13,7 @@ Every specialist folder contains a machine-readable CAPABILITY_PROFILE.json desc
 - ENGINEER_CAPABILITY_SCHEMA.json: profile schema contract.
 
 ## Operating workflow
-1. Read the selected Engineer's complete charter and shared governance.
+1. Read the selected Engineer's complete charter and shared governance, including `AUTONOMOUS_DOMAIN_OWNERSHIP.md`.
 2. Load its capability profile for domain signals, capabilities, tool hints, and verification focus.
 3. Detect project technologies before selecting technology-specific tooling.
 4. Check tool availability only for activated Engineers and relevant tasks.
