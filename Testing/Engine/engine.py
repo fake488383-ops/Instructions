@@ -43,7 +43,7 @@ class TestingEngine:
         run["engineer_sessions"].append(normalized)
 
     def finalize(self, run: dict) -> dict:
-        from ..Verification.gate import evaluate_run
+        from Verification.gate import evaluate_run
         decision = evaluate_run(run, self.config)
         run["status"] = decision["status"]
         run["gate_reasons"] = decision["reasons"]
