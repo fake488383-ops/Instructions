@@ -12,6 +12,7 @@ import sys
 
 HERE = Path(__file__).resolve()
 ENGINEERS_ROOT = HERE.parents[2]
+PROJECT_PROFILE_PATH = ENGINEERS_ROOT / "PROJECT_PROFILE.json"
 if str(ENGINEERS_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINEERS_ROOT))
 from defect_route import classify
@@ -28,6 +29,9 @@ def build_task_plan(task: str) -> dict[str, Any]:
     if not task.strip():
         raise ValueError("Task description must not be empty")
     engineers = discover_engineers()
+    if not PROJECT_PROFILE_PATH.is_file():
+        raise FileNotFoundError(f"Canonical project profile missing: {PROJECT_PROFILE_PATH}")
+    project_context = json.loads(PROJECT_PROFILE_PATH.read_text(encoding="utf-8"))
     roles_root = ENGINEERS_ROOT
     routing = classify(task, roles_root)
     selected = routing["selected_engineers"]
@@ -50,7 +54,8 @@ def build_task_plan(task: str) -> dict[str, Any]:
         {"phase": 5, "name": "Evidence-Based Completion Report", "outputs": ["changed-file inventory", "commands and tests actually run", "build/runtime status", "open risks and blocked checks", "completion decision"]}
     ]
     return {"schema_version": 1, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "task": task, "workflow": phases, "engineer_count_discovered": len(engineers),
+            "task": task, "project_context": project_context, "project_profile_path": str(PROJECT_PROFILE_PATH),
+            "workflow": phases, "engineer_count_discovered": len(engineers),
             "selected_engineers": selected, "responsibility_assessment": responsibilities,
             "routing": routing, "mandatory_roles": {"QA Testing Engineer": "independent functional/integration/regression verification", "QA Automation Engineer": "repeatable automated checks when suitable"},
             "safety": {"plan_only": True, "no_file_mutations": True, "no_arbitrary_shell_execution": True,
