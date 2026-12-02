@@ -78,6 +78,7 @@ For every task, preserve:
 - accountable owner, work-item ID, dependencies, and file boundaries;
 - runtime provider, model (when exposed), real session ID, dispatch and final state;
 - charter/profile version or hash loaded for each session;
+- a concise, evidence-backed contribution summary for each activated Engineer, using its exact canonical Engineer title, assigned work item, actual completed contribution, outcome, and relevant evidence references;
 - inspected and changed files;
 - commands, test names, environment, timestamps, counts, logs, artifacts, and evidence references;
 - defects, responsible owners, fixes, independent retest results, and regression outcomes;
