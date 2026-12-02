@@ -1,28 +1,31 @@
 """Evidence-based run gate."""
 VALID = {"PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT RUN", "NOT VERIFIED", "NOT APPLICABLE"}
 def evaluate_run(run: dict, config: dict) -> dict:
-    reasons = []
     checks = run.get("checks", [])
     sessions = run.get("engineer_sessions", [])
-    if any(c.get("status") == "FAIL" for c in checks):
-        return {"status": "FAIL", "reasons": ["At least one executed check failed."]}
-    if any(c.get("required", True) and c.get("status") in {"BLOCKED", "NOT RUN", "NOT VERIFIED"} for c in checks):
-        reasons.append("At least one required check is blocked, unrun or unverified.")
+    if any(c.get("required", True) and c.get("status") == "FAIL" for c in checks):
+        return {"status": "FAIL", "reasons": ["At least one required executed check failed."]}
+    if any(c.get("required", True) and c.get("status") == "BLOCKED" for c in checks):
+        return {"status": "BLOCKED", "reasons": ["At least one required check is blocked."]}
+    if any(c.get("required", True) and c.get("status") in {"NOT RUN", "NOT VERIFIED"} for c in checks):
+        return {"status": "NOT VERIFIED", "reasons": ["At least one required check is unrun or unverified."]}
     if any(c.get("required", True) and c.get("status") not in VALID for c in checks):
-        reasons.append("A required check has an invalid or missing result state.")
+        return {"status": "NOT VERIFIED", "reasons": ["A required check has an invalid or missing result state."]}
     if config.get("policies", {}).get("require_runtime_session_id", True):
-        for s in sessions:
-            if not s.get("evidence_valid"):
-                reasons.append("Engineer session evidence is incomplete or invalid.")
-                break
+        invalid = [s for s in sessions if not s.get("evidence_valid")]
+        if invalid:
+            return {"status": "NOT VERIFIED", "reasons": ["Engineer session evidence is incomplete or invalid."]}
+    expected_roles = set(run.get("required_engineer_roles", []))
+    observed_roles = {s.get("role_id") for s in sessions if s.get("evidence_valid")}
+    missing_roles = sorted(expected_roles - observed_roles)
+    if missing_roles:
+        return {"status": "NOT VERIFIED", "reasons": [f"Required Engineer sessions missing: {', '.join(missing_roles)}"]}
     if run.get("limitations"):
-        reasons.append("Run has recorded limitations.")
-    if reasons:
-        return {"status": "NOT VERIFIED", "reasons": reasons}
+        return {"status": "NOT VERIFIED", "reasons": ["Run has recorded limitations."]}
     if not checks:
         return {"status": "NOT RUN", "reasons": ["No test checks were recorded."]}
     if all(c.get("status") == "NOT APPLICABLE" for c in checks):
         return {"status": "NOT APPLICABLE", "reasons": ["No applicable checks were identified."]}
-    if all(c.get("status") == "PASS" or c.get("status") == "NOT APPLICABLE" for c in checks):
+    if all(c.get("status") in {"PASS", "NOT APPLICABLE"} for c in checks):
         return {"status": "PASS", "reasons": ["All recorded applicable checks passed."]}
     return {"status": "PARTIAL", "reasons": ["The run is incomplete."]}
