@@ -24,8 +24,8 @@ def run_unittest_suite(test_dir: Path) -> dict[str, Any]:
     started = time.time()
     suite.run(result)
     return {"tests_run": result.testsRun,
-            "failures": [str(test) + ": " + err.splitlines()[-1] for test, err in result.failures],
-            "errors": [str(test) + ": " + err.splitlines()[-1] for test, err in result.errors],
+            "failures": [str(test) + ": " + next((line for line in reversed(err.splitlines()) if line.strip()), "failure details unavailable") for test, err in result.failures],
+            "errors": [str(test) + ": " + next((line for line in reversed(err.splitlines()) if line.strip()), "error details unavailable") for test, err in result.errors],
             "skipped": [str(test) + ": " + reason for test, reason in result.skipped],
             "duration_seconds": round(time.time() - started, 3),
             "passed": result.wasSuccessful()}
