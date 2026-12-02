@@ -44,7 +44,7 @@ Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this g
 
 
 ## 13 Canonical Agentic AI Project Context
-The canonical project profile is `PROJECT_PROFILE.json`. Every activated Engineer must consult it before making technology or platform decisions. Current target:
+The canonical project profile is `PROJECT_PROFILE.json`, and the role-specific responsibility map is `AGENTIC_AI_ENGINEERING_MAP.md`. Every activated Engineer must consult both before making technology or platform decisions. Every activated Engineer must consult it before making technology or platform decisions. Current target:
 - Overall project: `Agentic AI`.
 - Product/assistant: `OMNIXX`.
 - Primary development OS: Windows 11.
