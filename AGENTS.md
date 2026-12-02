@@ -24,7 +24,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ### 4.1 Engineer Framework Entry
 - The canonical specialist framework is the complete `Engineers/` directory at the project root.
-- The independent Central Testing Engine is defined under the project-root `Testing/` directory. Read `Testing/README.md` and `Testing/ENGINEERING_CONTRACT.md` when working on monitoring, verification, QA governance, or test infrastructure.
+- The independent Central Testing Engine is defined under the project-root `Testing/` directory. Read `Testing/README.md` and `Testing/ENGINEERING_CONTRACT.md` when working on Agent/Engineer supervision, connectivity, monitoring, incident resolution, verification or QA governance.
 - Before substantial implementation, read:
   - `Engineers/PROJECT_PROFILE.json`
   - `Engineers/AGENTIC_AI_ENGINEERING_MAP.md`
@@ -46,11 +46,11 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 ### 4.3 Continuous Engineering and QA
 - Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` throughout development.
 - Engineers self-check their own domain changes during implementation.
-- The Central Testing Engine independently monitors actual AI Agent/Engineer runtime sessions, validates session identity and retrievable outputs, tracks task progress where provider signals exist, evaluates evidence-based quality gates, and maintains an audit trail. It routes defects to domain owners; it does not replace specialist implementation or QA testing.
-- Keep the provider-specific Agent Execution Adapter separate under `Testing/Adapters/`. Do not claim OpenCode runtime integration until the installed runtime has been inspected and real independent sessions have been dispatched and their outputs retrieved.
+- The Central Testing Engine independently supervises the AI Agent and every required Engineer: it verifies real Agent-to-Engineer connectivity and dispatch, monitors runtime sessions, liveness, progress, handoffs and completion where provider signals exist, diagnoses workflow/runtime problems, autonomously recovers safe operational failures within its configured authority, and tracks incidents through verified closure. For programming, architecture or specialist-domain defects, it coordinates the responsible Engineer, monitors the fix and verifies evidence; domain Engineers retain ownership of technical implementation. The Engine does not replace QA product testing.
+- Keep the provider-specific Agent Execution Adapter separate under `Testing/Adapters/`. Do not claim continuous monitoring, real Agent-to-Engineer connectivity, recovery or OpenCode runtime integration until the installed runtime has been inspected and real independent sessions have been dispatched, observed and their outputs retrieved.
 - QA Automation Engineer owns repeatable automated tests, test harnesses, and CI quality gates.
 - QA Testing Engineer independently verifies behavior, integration, regression, and user journeys; it routes defects to the responsible Engineer and independently retests fixes.
-- Do not create another QA Engineer. The Central Testing Engine in `Testing/` independently monitors AI Agent/Engineer execution, validates runtime evidence and completion claims, coordinates quality gates, and routes defects; QA Testing Engineer remains responsible for independent product testing, while QA Automation Engineer owns automated test engineering.
+- Do not create another QA Engineer. The Central Testing Engine supervises Agent/Engineer connectivity and execution, diagnoses and resolves authorized operational problems, coordinates domain Engineers on code-level fixes, validates runtime evidence and completion claims, and tracks issues until verified closure. QA Testing Engineer remains responsible for actual product/feature testing and QA Automation Engineer owns automated product test engineering.
 - Involve Release Engineer for release-bound work.
 - Run relevant checks during implementation, after integration, and before completion; scale checks to task risk.
 - Do not report a feature complete while required QA, regression, build, or runtime checks remain failed or blocked.
