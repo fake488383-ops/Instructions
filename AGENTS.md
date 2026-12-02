@@ -30,13 +30,9 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Testing Engine
 
-- **Canonical Location:** The Central Testing Engine is maintained separately in the project-root `Testing/` directory. It is a supervisory system, not a 36th Engineer, and must not replace the 35-Engineer framework or the QA Testing and QA Automation Engineers.
-- **Mandatory Context Loading:** Before using or activating the Testing Engine for a task, read `Testing/README.md` and the relevant instructions, contracts, configuration and schemas under `Testing/`. Follow the documented folder responsibilities and operating lifecycle; do not assume that reading this entry point alone is sufficient.
-- **When to Involve It:** Use the Testing Engine when the task requires supervision or coordination of the Agent/Engineer workflow, runtime/session monitoring, dispatch verification, operational diagnosis/recovery, independent completion verification, or audit evidence. For ordinary feature work, follow the applicable engineering workflow and involve the Engine wherever its documented gates or supervisory checks apply.
-- **Role Separation:** The Testing Engine supervises, coordinates, monitors and verifies workflow execution. Assign implementation and specialist fixes to the accountable domain Engineer. Assign product testing/retesting to QA Testing Engineer and test automation to QA Automation Engineer. Never let the Testing Engine take over these specialist responsibilities.
-- **Evidence-Based Execution:** Verify actual Engineer dispatch, session identity, progress, outputs, changed files, required checks and completion evidence through supported runtime integrations. A role profile, planned dispatch, instruction or agent claim is not proof of execution. Report unavailable signals and unverified capabilities honestly.
-- **Safe Operations:** Operate autonomously only within the authorized project workspace and configured capabilities. Use bounded, reversible recovery where supported. Respect OS/provider permissions and required approvals; do not bypass access controls or perform restricted, destructive, irreversible or externally consequential actions without authorization.
-- **Completion Gate:** Apply the Testing Engine's relevant verification and evidence gates before declaring the task complete. Report PASS only when required work and checks are actually verified; otherwise use the appropriate PARTIAL, FAIL, BLOCKED or NOT VERIFIED status. Never claim runtime monitoring, dispatch or recovery is operational until the real host/adapter integration has been implemented and tested.
+The Central Testing Engine is maintained in the project-root `Testing/` directory. It supervises Engineer workflows, coordinates supported operational recovery, and independently verifies task completion. It is not a 36th Engineer and does not replace the QA Testing or QA Automation Engineers.
+
+Before use, follow `Testing/README.md` and all applicable instructions, contracts, configurations, and verification requirements. Keep specialist implementation and product testing with their accountable Engineers. Report only evidence-backed execution, monitoring, recovery, and completion results; respect workspace, system, and authorization boundaries.
 
 ## 6 Task Final Report
 
