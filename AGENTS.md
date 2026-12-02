@@ -28,7 +28,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - Before implementation, follow the applicable canonical documents and load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer.
 
 
-### 4.1 Testing Engine
+## 5 Testing Engine
 
 - **Canonical Location:** The Central Testing Engine is maintained separately in the project-root `Testing/` directory. It is a supervisory system, not a 36th Engineer, and must not replace the 35-Engineer framework or the QA Testing and QA Automation Engineers.
 - **Mandatory Context Loading:** Before using or activating the Testing Engine for a task, read `Testing/README.md` and the relevant instructions, contracts, configuration and schemas under `Testing/`. Follow the documented folder responsibilities and operating lifecycle; do not assume that reading this entry point alone is sufficient.
@@ -38,7 +38,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Safe Operations:** Operate autonomously only within the authorized project workspace and configured capabilities. Use bounded, reversible recovery where supported. Respect OS/provider permissions and required approvals; do not bypass access controls or perform restricted, destructive, irreversible or externally consequential actions without authorization.
 - **Completion Gate:** Apply the Testing Engine's relevant verification and evidence gates before declaring the task complete. Report PASS only when required work and checks are actually verified; otherwise use the appropriate PARTIAL, FAIL, BLOCKED or NOT VERIFIED status. Never claim runtime monitoring, dispatch or recovery is operational until the real host/adapter integration has been implemented and tested.
 
-## 5 Task Final Report
+## 6 Task Final Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve all required columns, rows, and report data. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
 - **Background:** Prefer a solid black (`#000000`) background when the response renderer supports it; otherwise use a clean, readable supported style without breaking the report.
@@ -82,7 +82,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
   <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]</td></tr>
 </table>
 
-## 6 Project Health Report
+## 7 Project Health Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve the report's columns, rows, finding fields, and evidence. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
 - **Rendering:** Always render an actual unified full-width visual table (`width="100%"`) with equal-width OBSERVED STATE and TARGET STATE columns. If the current renderer does not support tables, automatically use another available supported renderer while preserving the report's structure; never omit the table or show only raw code/Markdown.
