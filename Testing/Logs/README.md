@@ -1,13 +1,12 @@
 # Logs
 
-Stores operational and audit records for the Testing Engine.
+Stores Testing Engine operational logs.
 
-Recommended event fields: timestamp (UTC), run_id, correlation_id, component, event_type, severity, actor/session ID, work_item_id, status, evidence_refs and redacted details.
-
-Rules:
-- append events; do not rewrite history to hide failures;
-- redact credentials, tokens, private keys and sensitive payloads;
-- bound log size and define retention explicitly;
-- keep raw tool output separate from normalized audit events;
-- record clock/time source and correlation IDs;
-- never log secrets.
+- Keep all logs inside this directory.
+- Use a configurable retention period of **30 days by default**.
+- Automatically delete expired log files at Testing Engine startup and during periodic cleanup.
+- Never delete an active log file or files outside this directory.
+- Rotate or size-limit logs to prevent unbounded growth.
+- Redact credentials, tokens, private keys, passwords, and sensitive payloads.
+- Keep timestamps and useful event context for current operational troubleshooting.
+- Retention cleanup must not remove configuration, source code, or other non-log files.
