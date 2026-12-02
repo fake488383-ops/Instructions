@@ -11,18 +11,27 @@
     "qa_automation_owner": "Engineers/QA Automation Engineer",
     "independent_qa_owner": "Engineers/QA Testing Engineer"
   },
+  "verified_ci": {
+    "workflow_run_number": 13,
+    "workflow_run_url": "https://github.com/fake488383-ops/Instructions/actions/runs/46838971960",
+    "ubuntu": {"status": "PASS", "tests_run": 16, "failures": 0, "errors": 0},
+    "windows": {"status": "PASS", "tests_run": 16, "failures": 0, "errors": 0}
+  },
   "checks": [
-    {"name": "Python unit suite", "status": "NOT RUN", "reason": "No repository checkout/runtime was available in the authoring session."},
-    {"name": "File scope lock tests", "status": "NOT RUN", "reason": "Automated tests are committed; execution evidence is pending."},
-    {"name": "Defect routing tests", "status": "NOT RUN", "reason": "Automated tests are committed; execution evidence is pending."},
-    {"name": "GitHub Actions quality gate", "status": "NOT VERIFIED", "reason": "Workflow file is committed; actual run result has not been inspected."},
-    {"name": "OMNIXX C++/Qt build", "status": "NOT RUN", "reason": "Application source/build environment is not available in this repository session."},
-    {"name": "Windows EXE end-to-end verification", "status": "BLOCKED", "reason": "Requires the actual Windows project checkout, executable and runtime environment."}
+    {"name": "35 Engineer inventory and governance", "status": "PASS", "evidence": "Automated quality gate passed on Ubuntu and Windows."},
+    {"name": "Python unit suite", "status": "PASS", "evidence": "16/16 tests passed on Ubuntu and Windows in GitHub Actions run 13."},
+    {"name": "File-scope lock behavior", "status": "PASS", "evidence": "Included in the passing 16-test suite on both operating systems."},
+    {"name": "Defect routing behavior", "status": "PASS", "evidence": "Included in the passing 16-test suite on both operating systems."},
+    {"name": "Task planning and support scripts", "status": "PASS", "evidence": "Included in the passing 16-test suite on both operating systems."},
+    {"name": "Latest post-audit GitHub Actions run", "status": "IN PROGRESS", "reason": "Latest runs after report/index commits had not all completed when this report was updated."},
+    {"name": "OMNIXX C++/Qt build", "status": "NOT RUN", "reason": "Application source/build environment is not available in this framework repository session."},
+    {"name": "Windows OMNIXX EXE end-to-end verification", "status": "BLOCKED", "reason": "Requires the actual Windows project checkout, executable and runtime environment."}
   ],
+  "runner_note": "GitHub Actions host emitted a Node.js DEP0169 deprecation warning; Python quality-gate jobs still passed.",
   "next_required_evidence": [
-    "Run the documented Python quality gate locally or inspect the GitHub Actions run.",
-    "Fix any failing test and rerun the complete suite.",
-    "Run native application build and EXE end-to-end tests in the authorized Windows project environment.",
-    "Update this report only from actual captured evidence."
+    "Inspect the latest workflow run after the final audit commit.",
+    "Run native OMNIXX C++/Qt build in the authorized application environment.",
+    "Launch the correct Windows EXE and verify complete changed user journeys.",
+    "Update overall closure only when application-level evidence is available."
   ]
 }
