@@ -1,0 +1,43 @@
+name: 35 Engineer Framework Quality Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Engineers/**"
+      - ".github/workflows/quality-gate.yml"
+  pull_request:
+    paths:
+      - "Engineers/**"
+      - ".github/workflows/quality-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  framework-tests:
+    name: Framework tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run framework quality gate
+        shell: bash
+        run: |
+          python "Engineers/QA Automation Engineer/scripts/test_runner.py" --output "quality-gate-${{ matrix.os }}.json"
+      - name: Upload quality-gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-gate-${{ matrix.os }}
+          path: quality-gate-${{ matrix.os }}.json
+          if-no-files-found: warn
