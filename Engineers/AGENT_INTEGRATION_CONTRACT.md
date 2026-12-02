@@ -33,3 +33,6 @@ Run relevant checks during implementation, then independent QA. For runnable Win
 
 ## Honest implementation status
 A documented contract, capability profile, or planning script does not itself dispatch specialist agents or execute code. Each coding-agent integration must be configured for that agent and verified in its actual runtime before it is described as operational. Do not claim autonomous multi-agent execution, parallelism, tool health, or successful application runtime without direct evidence.
+
+## What the 35 Engineers represent
+The 35 Engineers are specialist engineering roles with separate ownership, charters, capability profiles and responsibilities. Their existence does not automatically create 35 independent AI model instances or 35 parallel processes. A configured coding agent may apply the selected roles as coordinated specialist workstreams; true parallel subagent execution is available only if the chosen runtime explicitly supports it and the adapter is configured and tested. The Python task planner currently prepares a plan and candidate list only.
