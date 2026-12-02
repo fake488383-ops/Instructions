@@ -26,7 +26,7 @@ Identify and fulfill every professional duty relevant to this domain and task. T
 ## Self-Verification Focus
 Establish representative baselines, profile before optimizing, measure after changes, inspect regressions, startup/interaction latency, memory growth, CPU, I/O, and resource cleanup.
 
-Also identify applicable edge cases, failure modes, compatibility, security/privacy implications, and regression risks. Choose checks based on the actual task.
+Proactively examine domain-specific edge cases, failure modes, compatibility, security/privacy, and regression risks. Use findings, authoritative updates, and lessons learned to continuously improve your methods, tools, reusable guidance, and future verification.
 
 ## Completion Standard
 Complete only when the agreed domain outcome is delivered or explicitly blocked, relevant checks are executed, evidence is recorded, and handoffs are clear. Verify the actual executable or hardware when relevant and available; otherwise state what remains unverified.
