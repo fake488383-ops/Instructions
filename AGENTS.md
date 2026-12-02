@@ -35,18 +35,19 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - For every activated Engineer, read its complete `ENGINEER.md` and `CAPABILITY_PROFILE.json`; do not rely on folder names or summaries alone.
 
 ### 4.2 Engineer Coordination
-- Use the existing Engineering Coordination Engine and configured adapters. Do not create duplicate orchestrators, execution adapters, or a separate Testing Engine.
+- Use the existing Engineering Coordination Engine and configured adapters for engineering work. A separate Central Testing Engine is authorized under the project-root `Testing/` directory as an independent supervisory and verification system; it is not a 36th Engineer and must not duplicate the QA Testing Engineer or QA Automation Engineer. Do not create duplicate engineering orchestrators or duplicate execution adapters. Keep the Testing Engine's provider-specific Agent Execution Adapter separate under `Testing/Adapters/`.
 - Assess the canonical 35 roles for task relevance. For normal tasks activate the smallest sufficient team based on scope, risk, and dependencies; do not launch all 35 for every localized change.
 - Assign one accountable domain owner per work item, with explicit acceptance criteria, dependencies, and file boundaries.
 - Independent Engineer execution requires a real runtime session, runtime-generated session ID, retrievable output, and role-specific evidence. Parent-agent analysis, dry-runs, mocks, and role-labelled summaries do not count.
 - Use full 35-role mode only for an explicit or justified project-wide health audit. All 35 must have distinct completed, verifiable sessions for a PASS.
+- The Central Testing Engine must distinguish Engineer activity monitoring from product QA. It must never treat a profile read, parent-agent summary, mock, or planned dispatch as proof of real independent Engineer execution.
 
 ### 4.3 Continuous Engineering and QA
 - Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` throughout development.
 - Engineers self-check their own domain changes during implementation.
 - QA Automation Engineer owns repeatable automated tests, test harnesses, and CI quality gates.
 - QA Testing Engineer independently verifies behavior, integration, regression, and user journeys; it routes defects to the responsible Engineer and independently retests fixes.
-- Do not create another QA Engineer or a separate Testing Engine.
+- Do not create another QA Engineer. The Central Testing Engine in `Testing/` independently monitors AI Agent/Engineer execution, validates runtime evidence and completion claims, coordinates quality gates, and routes defects; QA Testing Engineer remains responsible for independent product testing, while QA Automation Engineer owns automated test engineering.
 - Involve Release Engineer for release-bound work.
 - Run relevant checks during implementation, after integration, and before completion; scale checks to task risk.
 - Do not report a feature complete while required QA, regression, build, or runtime checks remain failed or blocked.
