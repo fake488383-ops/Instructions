@@ -104,15 +104,31 @@ A failed Engineer responsibility must be returned for correction; an unresolved 
 
 ## 14. First-Use Bootstrap and Host Adapter Self-Integration
 
-The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project or the active coding-agent host changes. The Central Testing Engine must coordinate this sequence:
+This is the Testing Engine's authoritative operational procedure. The AI Agent triggers and coordinates it through `AGENTS.md`; the Engineers package remains authoritative for all 35 role definitions and specialist engineering responsibilities.
 
-1. Validate the three package components and all 35 Engineer capability profiles.
-2. Discover the active host from the live coding-agent context; distinguish editor/extension installation from an exposed runtime API.
-3. Inspect the exact installed host version, supported agent tools, subagent/session APIs, CLI/API documentation and permission model.
-4. Have the active integration workstream implement or complete the provider adapter inside `Adapters/<provider-id>/`; do not assume another provider's adapter is compatible.
-5. Configure through supported native interfaces and verify actual connection, dispatch, session status and output retrieval.
-6. Require at least two distinct real runtime-generated session IDs and independently retrieved outputs before marking independent dispatch verified.
-7. Run registry, adapter, Testing Engine, QA and relevant project checks. Diagnose and repair safe local issues, then repeat the failed checks.
-8. Record sanitized evidence and return a capability-by-capability readiness report.
+The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project, the framework is first introduced, or the active coding-agent host changes. The Central Testing Engine must coordinate and verify this sequence:
 
-The bootstrap script is a structural and evidence preflight, not a substitute for the active agent's provider-specific integration work. The Engine supervises and verifies; specialist Engineers own implementation; QA Testing and QA Automation own their respective product QA duties. Provider limitations, credentials, OAuth grants, permissions and unavailable interfaces must be reported honestly and never bypassed.
+1. Inspect the three package components and their contracts. Confirm the exact `AGENTS.md`, `Engineers/`, and `Testing Engine/` paths.
+2. Run `python "Testing Engine/bootstrap.py" --root .` from the project root; if Python is unavailable, record which equivalent checks were and were not possible.
+3. Invoke `python Engineers/capability_registry.py` and verify all 35 Engineer profiles. The Engineers package owns the role definitions, profile contents, schema, and registry rules; this Engine owns executing and recording the validation.
+4. Discover the active host from the live coding-agent context. Inspect its installed version, documented tools, agent/subagent/session APIs, CLI/API, and permission model. Do not infer runtime capability from editor or extension presence.
+5. Inspect and reuse existing provider adapters. Implement or complete the active provider adapter inside `Testing Engine/Adapters/<provider-id>/` using verified supported interfaces and current documentation.
+6. Configure only documented, authorized native interfaces. Keep credentials in secure stores or environment variables, never repository files or logs.
+7. Verify real connectivity and harmless runtime operations. Where independent dispatch is supported, require at least two distinct provider-generated session IDs and independently retrieved output and status for each. Preserve sanitized evidence inside `Testing Engine/Logs/`.
+8. Map actual host capabilities to the canonical Engineer profiles without changing Engineer role ownership or redefining specialist responsibilities.
+9. Run registry, adapter, Testing Engine contract/configuration, QA coordination, and relevant project checks. Diagnose failures, perform safe reversible operational repairs within authority, and rerun affected checks. Route implementation defects to their domain Engineer and product QA to the appropriate QA role.
+10. Re-run preflight, inspect evidence, and issue a capability-by-capability readiness report. Use DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED, or UNSUPPORTED. Declare `DEVELOPMENT READY` only when mandatory checks and real runtime evidence pass.
+
+The bootstrap script is a structural and evidence preflight, not a substitute for provider-specific integration. The Engine supervises and verifies; specialist Engineers own engineering implementation; QA Testing and QA Automation own their respective product QA duties. Provider limitations, credentials, OAuth grants, permissions, and unavailable interfaces must be reported honestly and never bypassed.
+
+### Host switching
+
+When the active coding-agent host changes, repeat only host discovery, the new provider adapter's supported configuration, and affected verification. Reuse the shared framework and other provider adapters; do not overwrite another adapter or rebuild shared components without a demonstrated need.
+
+### Autonomy and bounded recovery
+
+Perform routine workspace inspection, supported adapter setup, diagnostics, reconnects, retries, queue/state reconciliation, and safe reversible repairs autonomously within granted authority. Use bounded retries, timeouts, cancellation, and audit evidence. Do not duplicate a possibly-live session. Never bypass provider permissions, credentials, OAuth, OS security, or required approvals; destructive, privileged, deployment, and irreversible/external actions remain subject to authorization.
+
+### Compatibility and truthful readiness
+
+A framework instruction cannot force a host to expose unavailable APIs. If independent dispatch, session status, output retrieval, or another required capability is unsupported or permission-blocked, record the exact limitation as BLOCKED or UNSUPPORTED and continue only with supported work. Never fabricate a connection, session, test result, or readiness claim.
