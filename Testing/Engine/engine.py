@@ -35,7 +35,7 @@ class TestingEngine:
         run["checks"].append(check)
 
     def add_session(self, run: dict, session: dict) -> None:
-        from ..Agent.session_evidence import validate_session_evidence
+        from Agent.session_evidence import validate_session_evidence
         valid, reasons = validate_session_evidence(session)
         normalized = dict(session)
         normalized["evidence_valid"] = valid
