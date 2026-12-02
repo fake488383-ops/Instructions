@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "Engineers/**"
+      - "AGENTS.md"
       - ".github/workflows/quality-gate.yml"
   pull_request:
     paths:
