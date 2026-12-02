@@ -78,17 +78,18 @@ Do not report a higher maturity state than evidence supports.
 The 35 Engineers are the canonical specialist role library, not 35 pre-existing OpenAI model instances. Their instructions guide the coding-agent runtime. The runtime must create separate sessions when independent Engineer execution is required. The full execution architecture, evidence requirements, failure behavior and acceptance tests are specified in `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`.
 
 
-## Mandatory First-Use and Provider-Switch Bootstrap
+## Engineer Framework Responsibilities During Activation
 
-The user's single instruction `Follow AGENTS.md` is the trigger for complete framework initialization. The active coding agent must not stop after reading this contract or printing a plan.
+During framework activation, the Engineers package remains the authoritative source for the 35 specialist roles and their engineering responsibilities. The coding agent and Central Testing Engine must respect the following ownership:
 
-- Start with `python "Testing Engine/bootstrap.py" --root .` from the project root, then validate `Engineers/capability_registry.py`.
-- Identify the active host from the actual session, not from guesses based on installed VS Code extensions. Inspect the host's supported native tools, agent/subagent mechanism, CLI/API, version and permission model.
-- Build or finish the host-specific adapter under `Testing Engine/Adapters/<provider-id>/`; keep the shared adapter protocol provider-neutral. Reuse existing adapters and do not create duplicates.
-- Configure only documented, supported integration points. Preserve secrets in secure stores; do not write credentials into the repository.
-- Verify real connectivity and, where supported, at least two independent runtime sessions with distinct provider-generated IDs and independently retrieved outputs/status. Record sanitized evidence in `Testing Engine/Logs/`.
-- Validate all 35 Engineer profiles, role routing, ownership boundaries, Testing Engine contracts, QA workflows and applicable project tests. Fix safe local problems autonomously and rerun failed checks.
-- On a host switch, reuse all shared framework work and only discover/configure/test the new provider adapter.
-- Do not declare runtime integration or development readiness based on documentation, extension presence, a prompt, a parent summary, a mock, or a simulated session. Unsupported capabilities must be explicit.
+1. Load the canonical role map, engineering governance, autonomous domain-ownership standard, capability architecture, continuous engineering workflow, and relevant project profile.
+2. Maintain exactly the canonical 35 Engineer roles. Do not add a 36th role or treat the Central Testing Engine as an Engineer.
+3. Keep every role's complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` accurate, consistent with the shared schema and registry, and specific to that role's domain.
+4. For each task, assess the 35-role library and activate only the smallest sufficient set. Give every activated Engineer its complete charter, capability profile, project context, bounded assignment, acceptance criteria, dependencies, and file boundaries.
+5. Require each Engineer to discover and perform all routine and implicit responsibilities within its own domain, compare relevant technical alternatives, select a justified best-fit solution, and make safe domain decisions autonomously.
+6. Enforce one accountable specialist owner per work item. Engineers may collaborate and hand off, but must not take over another Engineer's specialist implementation, audit, optimization, or sign-off.
+7. Preserve the separate responsibilities of QA Testing Engineer and QA Automation Engineer. Domain Engineers perform basic self-checks; they do not replace independent QA.
+8. Keep Engineer-owned role definitions, capability profiles, shared engineering standards, and role-specific guidance inside the existing `Engineers/` package. Do not place Testing Engine bootstrap, provider-adapter, session-monitoring, or operational-recovery procedures in Engineer role instructions.
 
-The adapter implementation is the responsibility of the appropriate integration workstream and may be implemented by the active coding agent using its own exposed tools. The Central Testing Engine supervises and verifies this work; it does not fabricate provider capabilities or bypass provider controls.
+The Engineers package defines and maintains role/profile integrity. The Testing Engine invokes `Engineers/capability_registry.py` during its own bootstrap and health checks and reports the evidence-backed result. The coordinating AI Agent ensures both packages are followed, but does not merge their ownership or duplicate their detailed procedures.
+
