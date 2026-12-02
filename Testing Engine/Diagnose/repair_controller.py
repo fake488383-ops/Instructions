@@ -110,7 +110,7 @@ def classify_failure(*, permission=False, provider=False, timeout=False,
 
 
 def repair_is_authorized(action: str) -> bool:
-    """Return False for actions requiring explicit authorization."""
-    protected = {"secret_access", "privilege_escalation", "destructive_data_change",
-                 "deployment", "irreversible_external_action"}
-    return action not in protected
+    """Fail closed: only explicitly safe local actions are auto-authorized."""
+    safe = {"local_reversible_code_edit", "local_test_execution",
+            "read_workspace_file", "write_task_evidence"}
+    return action in safe
