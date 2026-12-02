@@ -21,7 +21,7 @@ class SafeRunner:
         argv = self.allowed_commands[command_id]
         if not isinstance(argv, list) or not argv:
             raise ValueError("Allowlisted command must be a non-empty argv list")
-        if any(not isinstance(arg, str) or "\\x00" in arg for arg in argv):
+        if any(not isinstance(arg, str) or "\x00" in arg for arg in argv):
             raise ValueError("Allowlisted argv contains an invalid argument")
         working_dir = Path(cwd or self.workspace_root).resolve()
         if not working_dir.is_relative_to(self.workspace_root):
