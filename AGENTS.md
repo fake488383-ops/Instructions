@@ -26,28 +26,20 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - Follow the complete Testing Engineering framework maintained in the project-root `Testing Engine/` directory. This root-level framework is the authoritative source for the Testing Engine's architecture, responsibilities, instructions, operating procedures, supervision, and verification requirements. Read and follow all applicable instructions before using or activating the Testing Engine.
 
 
-## 5.1 Mandatory One-Command Framework Bootstrap
+## 5.1 Mandatory Framework Activation and Coordination
 
-When the user says **"Follow AGENTS.md"**, or when this framework is first added to a project or the active coding-agent runtime changes, treat framework initialization and runtime integration as the first mandatory task before ordinary development.
+When the user says **"Follow AGENTS.md"**, or this reusable framework is first introduced into a project or the active coding-agent host changes, the AI Agent must activate and coordinate the three framework components before ordinary development.
 
-1. Read this complete file, then inspect the project-root `Engineers/` and `Testing Engine/` packages and their current contracts. The exact folder name is `Testing Engine/`.
-2. Run the provider-neutral preflight from the project root: `python "Testing Engine/bootstrap.py" --root .`. If Python is unavailable, perform the equivalent checks manually and report that limitation.
-3. Validate all 35 Engineer profiles using `python Engineers/capability_registry.py`; inspect the project structure and the existing runtime before changing anything.
-4. Identify the **currently active** coding-agent host from the actual runtime context and its documented interfaces. Do not confuse the VS Code editor CLI or an installed extension with an independently callable agent runtime.
-5. Automatically implement or complete the provider-specific adapter inside `Testing Engine/Adapters/<provider-id>/`, reusing existing files. Inspect the installed version, official/current documentation, local help and exposed tools/API before writing code. Never guess commands, endpoints, config paths or capabilities.
-6. Configure the adapter through the provider's supported interface and within the authorized project/workspace. Keep credentials and tokens in the provider's existing secure credential store or environment; never copy secrets into repository files.
-7. Prove the connection with harmless real runtime operations. For independent Engineer dispatch, create at least two distinct real sessions, capture provider-generated session IDs, retrieve each session's own output and status, and preserve sanitized evidence under `Testing Engine/Logs/`. A parent-agent summary, simulated session, profile read, prompt-only action or fabricated ID is not evidence.
-8. Register and validate the 35 Engineer profiles, map the active host's actual capabilities, and make the smallest supported team available for normal tasks. Preserve strict domain ownership and QA Testing / QA Automation responsibilities.
-9. Run Testing Engine contract/configuration tests, adapter tests, QA checks and relevant project checks. Diagnose failures, make safe reversible repairs, rerun the failed checks, and continue until all supported requirements pass or a genuine external blocker is reached.
-10. Re-run the bootstrap preflight and report each capability as DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED or UNSUPPORTED. Declare `DEVELOPMENT READY` only when the required adapter has real dispatch, status and output retrieval evidence, all 35 profiles validate, and mandatory checks pass. Otherwise state the exact blocker and do not pretend readiness.
+1. Read this file and load the applicable authoritative instructions from both project-root packages: `Engineers/` and `Testing Engine/`.
+2. Follow the ownership boundary strictly:
+   - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineers/`.
+   - **Testing Engine architecture, bootstrap/preflight, host and adapter discovery, runtime connectivity, session monitoring, operational diagnosis/recovery, testing coordination, evidence, and readiness verification** must be governed by `Testing Engine/`.
+   - The AI Agent coordinates both packages, assigns work to the correct owner, supplies the required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into the other component.
+3. Let the Testing Engine perform its documented first-use bootstrap and runtime-integration procedure. Let the Engineers framework define and govern the canonical 35 specialist roles. The AI Agent must not replace either procedure with an informal summary or claim that a documented capability is operational without evidence.
+4. For each task, select the relevant Engineers according to their framework, and use the Testing Engine for the supervision, verification, and operational duties defined by its own contract. Preserve QA Testing Engineer and QA Automation Engineer as specialist Engineer roles; the Testing Engine supervises their work but does not replace them.
+5. Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, or readiness.
 
-**Autonomy:** Do not ask the user to make routine engineering, adapter-design, configuration, dependency-selection or diagnostic decisions that can safely be made inside the authorized workspace. Inspect, compare alternatives, choose the best supported approach, implement, test and repair autonomously.
-
-**Provider switching:** When the active coding agent changes (for example OpenCode to Antigravity or GitHub Copilot), repeat only host discovery, provider adapter setup and affected verification. Reuse the shared Engineer framework and Testing Engine; do not rebuild the whole framework or overwrite another provider's adapter.
-
-**Compatibility boundary:** A framework instruction file cannot force an extension to expose an API it does not provide. If the host does not support external self-dispatch, session status or output retrieval, use its native in-session capabilities where appropriate, accurately mark independent multi-agent dispatch as UNSUPPORTED/BLOCKED, and continue only with work the host genuinely supports. Never bypass provider permissions, OAuth, credentials, OS security or user approval requirements.
-
-**Portability:** These three root items (`AGENTS.md`, `Engineers/`, `Testing Engine/`) are the reusable framework package. Keep provider adapters, bootstrap code, schemas, tests and runtime evidence inside the existing `Testing Engine/` package. Do not add unrelated root-level files or folders.
+**Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and coordination contract only. Preserve the portable root package as exactly `AGENTS.md`, `Engineers/`, and `Testing Engine/`; do not add unrelated root-level files or folders.
 
 ## 6 Task Final Report
 
