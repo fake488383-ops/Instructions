@@ -116,21 +116,3 @@ The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project o
 8. Record sanitized evidence and return a capability-by-capability readiness report.
 
 The bootstrap script is a structural and evidence preflight, not a substitute for the active agent's provider-specific integration work. The Engine supervises and verifies; specialist Engineers own implementation; QA Testing and QA Automation own their respective product QA duties. Provider limitations, credentials, OAuth grants, permissions and unavailable interfaces must be reported honestly and never bypassed.
-
-## 15. Autonomous Repair Loop
-
-A fixable failure must enter a bounded repair loop, not end as a report-only finding:
-
-1. Capture the failing check, logs and reproducible evidence; classify product, test, environment, toolchain, provider, permission or timeout failure.
-2. Determine root cause and the single accountable domain Engineer; collaborate across domains without transferring ownership.
-3. Give that Engineer a concrete repair task and acceptance criteria. The Engine tracks progress and evidence but does not write product code in the Engineer's place.
-4. After the fix, require QA Testing Engineer retest and relevant QA Automation Engineer regression checks. Re-run the original failing check.
-5. Close only when the original failure and required regression checks pass with evidence. Otherwise retry within configured limits or mark a genuine blocker.
-
-Use configurable attempt and time budgets, cancellation and backoff. Do not retry deterministic failures blindly. Never count an unrun, skipped, weakened or disabled test as a pass.
-
-## 16. Safe Improvement and Closure
-
-Record verified root causes, effective fixes and regression-prevention lessons in task evidence/knowledge. Reuse them on future tasks after checking relevance. Shared framework or policy changes require explicit validation and governance; do not self-modify core rules silently.
-
-Automatic repair is limited to the authorized workspace and granted tools. Preserve user changes, inspect diffs and use reversible edits where practical. Stop for credentials/secrets, permission escalation, destructive data changes, deployments or irreversible/external actions requiring authorization. A report is the final handoff—not a substitute for attempting safe repairs.

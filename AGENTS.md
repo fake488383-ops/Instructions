@@ -16,9 +16,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **File Cleanliness:** Review project files when relevant to identify unused, obsolete, redundant, or unnecessary files. Verify references, dependencies, build configurations, and runtime use before classifying any file as unnecessary. Remove a file only when its lack of need is confirmed and deletion is safe. Never delete required, user-owned, or uncertain files.
 - **Duplicate File Prevention:** Never create duplicate files anywhere in the project. Before creating a file, check whether the required file already exists; reuse or update the existing file when appropriate. Avoid copies with alternate names or unnecessary suffixes.
 
-- **Repair-First Execution:** Do not stop at reporting a fixable failure. Diagnose its root cause, assign the correct specialist Engineer, implement a safe repair, run independent QA retest and regression checks, and repeat within configured retry/time limits. Report only genuine unresolved blockers after reasonable repair attempts.
-- **Verified Learning:** Preserve reusable lessons only when supported by successful verification. Improve task procedures and knowledge safely; never silently rewrite shared governance, weaken tests, hide failures, or change security boundaries.
-
 
 ## 4 Engineering Discipline and Framework
 
