@@ -55,7 +55,7 @@ Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this g
 The canonical project profile is PROJECT_PROFILE.json, and the role-specific responsibility map is AGENTIC_AI_ENGINEERING_MAP.md. Every activated Engineer must consult both before making technology or platform decisions. Current target:
 - Overall project: Agentic AI.
 - Product/assistant: OMNIXX.
-- Primary development OS: Windows 11.
+- **Primary Development Platform — Windows 11:** Use Windows-native paths, PowerShell commands, toolchains, Qt kits, build configurations, and runtime checks by default, as defined in `PROJECT_PROFILE.json`. Do not introduce Ubuntu/Linux CI jobs, Linux setup steps, or Linux-specific requirements unless the user explicitly requests Linux support or the task genuinely requires it. Keep future platform support separate and opt-in.
 - Application framework: Qt 6 with Qt WebEngine for rendering.
 - Frontend: separate HTML, CSS, JavaScript and TypeScript files, using only libraries/frameworks justified by the existing project.
 - Application backend: C++.
