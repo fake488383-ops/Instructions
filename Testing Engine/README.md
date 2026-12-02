@@ -67,7 +67,7 @@ A role profile is not an agent session. A planned dispatch is not a real dispatc
 Operate autonomously within the explicitly authorized project workspace and configured capabilities. Use least privilege and safe defaults. Do not delete user data, access secrets, escalate privileges, deploy, or perform irreversible or externally consequential actions without the required authorization. Respect provider-native permissions and approval boundaries.
 
 ## Integration status
-This repository defines the framework and provider-neutral contracts. The OpenCode adapter must be bound to the actual installed OpenCode runtime and verified in the user's local environment before runtime integration can be called operational. Do not claim live monitoring, Engineer connectivity or agent dispatch based only on these files.
+This repository defines the framework and provider-neutral contracts. The active provider adapter must be bound to the actual installed coding-agent runtime and verified in the user's local environment before runtime integration can be called operational. Do not claim live monitoring, Engineer connectivity or agent dispatch based only on these files.
 
 ## Local validation
 Requires Python 3.10 or newer; the core scaffold uses only the Python standard library.
@@ -85,7 +85,7 @@ These checks validate JSON parsing and the provider-neutral contract only. They 
 - IMPLEMENTED (provider-neutral foundation): run coordinator, risk-plan helper, session-evidence validator, allowlist-only command runner, failure classifier, evidence gate, snapshot health assessor and audit event writer.
 - CONTINUOUS RUNTIME MONITORING: NOT VERIFIED until a host process and real provider event/polling integration are implemented and tested.
 - RUNTIME-INTEGRATED: NOT VERIFIED.
-- OpenCode adapter: contract and integration checklist exist; actual runtime binding awaits inspection of the user's installed OpenCode version and a real-session integration test.
+- Provider adapters: the shared contract and automatic first-use integration workflow exist; each selected host still requires a real local adapter implementation and session integration test.
 
 ## Advanced Supervisor, Coordinator and Accountability Model
 
