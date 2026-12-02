@@ -69,6 +69,35 @@ Operate autonomously within the explicitly authorized project workspace and conf
 ## Integration status
 This repository defines the framework and provider-neutral contracts. The active provider adapter must be bound to the actual installed coding-agent runtime and verified in the user's local environment before runtime integration can be called operational. Do not claim live monitoring, Engineer connectivity or agent dispatch based only on these files.
 
+## Mandatory First-Use Bootstrap and Runtime Integration
+
+The Central Testing Engine owns the operational bootstrap, preflight, provider-adapter integration checks, runtime verification, and readiness decision whenever the user invokes `Follow AGENTS.md`, the framework is first added to a project, or the active coding-agent host changes. This procedure is coordinated by the AI Agent, but its operational rules belong to this Testing Engine package.
+
+### Required bootstrap sequence
+
+1. **Package and instruction inspection:** inspect the project-root `AGENTS.md`, `Engineers/`, and `Testing Engine/`; confirm the exact package paths and read the applicable contracts. Do not assume a target project has these components until they are actually inspected.
+2. **Provider-neutral preflight:** from the project root, run `python "Testing Engine/bootstrap.py" --root .`. If Python is unavailable, perform only the equivalent checks that can genuinely be completed and record the limitation.
+3. **Engineer registry validation:** invoke `python Engineers/capability_registry.py` and verify all 35 canonical Engineer profiles. The Engineers package owns role definitions, charters, capability profiles, schemas, and registry rules; this Engine executes the validation and records its result. Do not silently alter Engineer profiles to conceal a failure.
+4. **Active host discovery:** identify the coding-agent host from the actual live runtime context. Inspect the installed version, documented interfaces, exposed tools, agent/subagent or session APIs, CLI/API capabilities, and permission model. An editor CLI or installed extension alone is not proof of an independently callable agent runtime.
+5. **Provider adapter:** inspect and reuse any existing adapter, then implement or complete the host-specific adapter only inside `Testing Engine/Adapters/<provider-id>/`. Base it on verified local interfaces and current provider documentation; never guess commands, endpoints, configuration paths, or capabilities.
+6. **Supported configuration and credentials:** configure through documented native interfaces and authorized workspace settings. Use the provider's secure credential store or environment for secrets. Never write tokens, passwords, OAuth secrets, or private credentials into repository files or logs.
+7. **Real connection and dispatch proof:** perform harmless real runtime operations. Where independent Engineer dispatch is supported, create at least two distinct real sessions, capture provider-generated session IDs, and retrieve each session's own output and status. Save sanitized, verifiable evidence under `Testing Engine/Logs/`. A prompt, profile read, simulated session, parent-Agent summary, or fabricated ID is not evidence.
+8. **Role-to-runtime capability mapping:** use the Engineers package's canonical 35-role definitions and capability profiles to map actual host capabilities to supported dispatch/workflow features. Keep Engineer ownership and role definitions unchanged; identify unsupported role execution or host limitations explicitly.
+9. **Testing, diagnosis, and recovery:** run registry validation, Testing Engine contract/configuration tests, adapter tests, relevant QA workflows, and applicable project checks. Diagnose failures, repair safe and reversible Testing Engine/adapter/workflow problems within authorized scope, and rerun failed checks. Route product-code defects to the accountable Engineer and product-test work to QA Testing Engineer / QA Automation Engineer.
+10. **Readiness decision:** rerun the preflight, verify evidence and outstanding incidents, and report each capability as DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED, or UNSUPPORTED. Declare `DEVELOPMENT READY` only when all mandatory framework checks pass and real dispatch/status/output evidence meets the configured acceptance criteria. Otherwise report the exact blocker and do not claim readiness.
+
+### Host switching
+
+When the active coding-agent host changes, repeat only host discovery, the new provider adapter's supported configuration, and affected runtime verification. Reuse the shared Engineers package, Testing Engine core, schemas, tests, and other provider adapters. Never overwrite another provider's adapter or rebuild the framework without a demonstrated need.
+
+### Autonomy and safety
+
+Perform routine inspection, adapter analysis, supported configuration, diagnostics, bounded retries, safe reversible repairs, and verification autonomously within the authorized workspace and granted capabilities. Use bounded retries, timeouts, cancellation, and audit records; avoid duplicate dispatch when a session may still be active. Never bypass provider permissions, OAuth grants, OS security, credentials, or required approvals. Destructive data changes, privilege escalation, deployments, and irreversible or externally consequential actions remain subject to required authorization.
+
+### Capability truthfulness
+
+A framework instruction cannot force a host to expose an API or session capability it does not provide. If independent dispatch, session status, output retrieval, or another required operation is unavailable, mark it BLOCKED or UNSUPPORTED, continue with genuinely supported work where appropriate, and state the exact limitation. Documentation, executable presence, or a successful structural preflight alone does not prove runtime integration.
+
 ## Local validation
 Requires Python 3.10 or newer; the core scaffold uses only the Python standard library.
 
