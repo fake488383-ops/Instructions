@@ -22,3 +22,5 @@ Is folder mein sirf QA Automation Engineer ke role-specific documents, Python au
 - `python "Engineers/QA Automation Engineer/scripts/task_orchestrator.py" "Task description"`
 
 Testing/QA framework is owned by the existing QA roles. This folder does not create a 36th Engineer or a separate root Testing Engine.
+
+- `tests/test_defect_lifecycle.py` — automated checks for QA defect lifecycle transitions.
