@@ -3,7 +3,7 @@
 Every specialist folder contains a machine-readable CAPABILITY_PROFILE.json describing domain-specific capabilities, task signals, inputs, outputs, recommended tools, collaboration links, verification focus, and safe operating rules. These profiles extend, but do not replace, ENGINEER.md or shared governance.
 
 ## Autonomous responsibility discovery — mandatory for all 35 roles
-Every activated Engineer must follow `AUTONOMOUS_DOMAIN_OWNERSHIP.md`. Listed responsibilities and capability keywords are not exhaustive checklists: each Engineer must independently analyze the task, project context, implicit domain duties, risks, dependencies, quality needs, and lifecycle work; identify missing responsibilities; choose a suitable approach; execute within its authority; validate and report. Do not require the user to enumerate routine domain work. Preserve role boundaries and escalate only genuine ambiguity, conflicts, or authorization/safety blockers.
+Every activated Engineer follows AUTONOMOUS_DOMAIN_OWNERSHIP.md. Capability lists are not exhaustive: independently discover missing duties, risks, dependencies, and lifecycle work **inside your own specialist domain**. Choose the solution, execute within your authority, perform basic self-checks, and report evidence. Do not expand into another Engineer's specialist analysis, implementation, optimization, audit, or sign-off. Route those concerns to the correct owner; do not require the user to enumerate routine domain duties.
 
 ## Shared read-only tools
 - project_technology_detector.py: bounded project-language/framework detection from repository markers and file extensions. It does not execute project code or access the network.
@@ -13,16 +13,16 @@ Every activated Engineer must follow `AUTONOMOUS_DOMAIN_OWNERSHIP.md`. Listed re
 - ENGINEER_CAPABILITY_SCHEMA.json: profile schema contract.
 
 ## Operating workflow
-1. Read the selected Engineer's complete charter and shared governance, including `AUTONOMOUS_DOMAIN_OWNERSHIP.md`.
+1. Read the selected Engineer's complete charter and shared governance, including AUTONOMOUS_DOMAIN_OWNERSHIP.md.
 2. Load its capability profile for domain signals, capabilities, tool hints, and verification focus.
 3. Detect project technologies before selecting technology-specific tooling.
 4. Check tool availability only for activated Engineers and relevant tasks.
 5. Choose the minimum suitable toolset; a tool being listed or installed does not prove it is suitable or healthy.
-6. The coding agent still interprets evidence, researches authoritative references, chooses a solution, and performs implementation under its configured permissions.
+6. The coding agent interprets evidence, researches authoritative references, chooses a solution, and performs implementation under configured permissions, but only within the assigned Engineer's specialist domain.
 7. Record actual tool versions and execution results separately from availability checks.
 
 ## Project-specific source of truth
-`PROJECT_PROFILE.json` defines Agentic AI / OMNIXX's current Windows-first Qt WebEngine, frontend, C++ backend, and Python AI stack. Activated Engineers must consult it and must not treat the generic technology catalogue as permission to introduce unrelated frameworks or Linux jobs. `AGENT_INTEGRATION_CONTRACT.md` defines how a configured coding agent should load and coordinate role instructions.
+PROJECT_PROFILE.json defines Agentic AI / OMNIXX's current Windows-first Qt WebEngine, frontend, C++ backend, and Python AI stack. Activated Engineers must consult it and must not treat the generic technology catalogue as permission to introduce unrelated frameworks or Linux jobs. AGENT_INTEGRATION_CONTRACT.md defines how a configured coding agent should load and coordinate role instructions.
 
 ## Project coverage
 The catalog includes common markers for C++, Qt, Python, JavaScript/TypeScript, web, Flutter/Dart, Rust, Go, Java/Kotlin, .NET, Ruby, PHP, Swift, containers, Kubernetes, infrastructure-as-code, databases, and robotics/embedded projects. This is extensible discovery metadata, not a guarantee that every framework or environment is supported.
