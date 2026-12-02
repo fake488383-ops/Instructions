@@ -27,6 +27,8 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 6 Task Final Report
 
+- **Automatic Task Final Report:** Whenever a task is completed, automatically generate the Task Final Report table using dynamically populated, actual values. Follow the existing report structure, fields, and instructions below; do not redefine or duplicate them.
+
 - **Background:** Prefer a solid black (`#000000`) background when the response renderer supports it; otherwise use a clean, readable supported style without breaking the report.
 - **Dynamic Table:** Show only relevant, actual results; add rows as needed. Replace every template placeholder with verified content and never display unresolved placeholders, unrelated items, or empty rows.
 - **BEFORE / AFTER:** Show only feature titles in BEFORE and AFTER, one feature per cell; use `Missing` when no prior feature exists. Never add descriptions, versions, or unrelated details.
