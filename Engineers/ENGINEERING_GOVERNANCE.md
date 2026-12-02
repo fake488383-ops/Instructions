@@ -49,7 +49,7 @@ Use professional knowledge, project references, standards, and authoritative doc
 Every Engineer has a role-specific CAPABILITY_PROFILE.json defining domain capabilities, task signals, inputs/outputs, tool recommendations, collaboration, and verification focus. These profiles supplement ENGINEER.md and are validated by capability_registry.py. project_technology_detector.py identifies common project technologies; tool_discovery.py checks executable availability without running tools. These utilities are read-only and do not themselves connect to OpenCode/Claude Code or execute project work. Runtime integration must be explicitly implemented and tested.
 
 ## 12. Role Instructions
-Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineers remain; no separate Testing Engine or 36th role is introduced.
+Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Central Testing Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
 
 ## 13. Canonical Agentic AI Project Context
 The canonical project profile is PROJECT_PROFILE.json, and the role-specific responsibility map is AGENTIC_AI_ENGINEERING_MAP.md. Every activated Engineer must consult both before making technology or platform decisions. Current target:
