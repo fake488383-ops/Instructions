@@ -56,3 +56,11 @@ Yeh framework `Agentic AI` project aur uske andar develop hone wale `OMNIXX` ass
 33. [QA Testing Engineer](./QA%20Testing%20Engineer/ENGINEER.md)
 34. [QA Automation Engineer](./QA%20Automation%20Engineer/ENGINEER.md)
 35. [Release Engineer](./Release%20Engineer/ENGINEER.md)
+
+## Phase workflow and quality assurance
+
+- [Phase 1–5 implementation workflow](./PHASES_1_TO_5_IMPLEMENTATION.md)
+- [Phase 5 final audit status](./FINAL_AUDIT_PHASE5.md)
+- [QA Automation Engineer](./QA%20Automation%20Engineer/README.md)
+- [QA Testing Engineer](./QA%20Testing%20Engineer/README.md)
+- [Engineering governance](./ENGINEERING_GOVERNANCE.md)
