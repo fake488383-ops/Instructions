@@ -15,6 +15,12 @@ Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assista
 - Koi test bina actually run kiye PASS claim nahi hoga.
 - Existing architecture, unrelated files aur user data protected rahenge; destructive actions ke liye applicable authorization zaroori hai.
 
+## Project-specific configuration
+- [Canonical Agentic AI project profile](./PROJECT_PROFILE.json)
+- [Coding-agent integration contract](./AGENT_INTEGRATION_CONTRACT.md)
+
+Current development target is Windows 11. The application stack is Qt 6 + Qt WebEngine, HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer. QML is not used. Ubuntu/Linux CI is not part of the current target.
+
 ## Governance and capabilities
 - [Engineering governance](./ENGINEERING_GOVERNANCE.md)
 - [10 system-level agent capabilities](./AGENT_CAPABILITIES.md)
