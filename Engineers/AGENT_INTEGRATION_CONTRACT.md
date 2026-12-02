@@ -6,7 +6,7 @@ This contract defines how OpenCode or Claude Code should use the 35-Engineer fra
 ## Mandatory context loading
 Before implementation:
 1. Read the project's root `AGENTS.md` when present and supported by the selected agent.
-2. Read `PROJECT_PROFILE.json` and `ENGINEERING_GOVERNANCE.md`.
+2. Read `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md`, and `ENGINEERING_GOVERNANCE.md`.
 3. Discover the actual project structure and relevant existing implementation.
 4. Identify the applicable Engineer folders from the canonical 35-role registry.
 5. Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Do not rely on folder names or profile summaries alone.
