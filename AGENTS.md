@@ -36,32 +36,19 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - For every activated Engineer, read its complete `ENGINEER.md` and `CAPABILITY_PROFILE.json`; do not rely on folder names or summaries alone.
 
 ### 4.2 Engineer Coordination
-- Use the existing Engineering Coordination Engine and configured adapters for engineering work. A separate Central Testing Engine is authorized under the project-root `Testing/` directory as an independent supervisory and verification system; it is not a 36th Engineer and must not duplicate the QA Testing Engineer or QA Automation Engineer. Do not create duplicate engineering orchestrators or duplicate execution adapters. Keep the Testing Engine's provider-specific Agent Execution Adapter separate under `Testing/Adapters/`.
-- Assess the canonical 35 roles for task relevance. For normal tasks activate the smallest sufficient team based on scope, risk, and dependencies; do not launch all 35 for every localized change.
-- Assign one accountable domain owner per work item, with explicit acceptance criteria, dependencies, and file boundaries.
-- Independent Engineer execution requires a real runtime session, runtime-generated session ID, retrievable output, and role-specific evidence. Parent-agent analysis, dry-runs, mocks, and role-labelled summaries do not count.
-- Use full 35-role mode only for an explicit or justified project-wide health audit. All 35 must have distinct completed, verifiable sessions for a PASS.
-- The Central Testing Engine must distinguish Engineer activity monitoring from product QA. It must never treat a profile read, parent-agent summary, mock, or planned dispatch as proof of real independent Engineer execution.
+- Follow `Engineers/AGENT_INTEGRATION_CONTRACT.md` and `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` for role selection, ownership, dispatch, runtime sessions, coordination and integration.
+- Use the canonical 35 Engineer roles; activate only the smallest team relevant to the task. The Central Testing Engine under `Testing/` is a separate supervisory system, not a 36th Engineer or a replacement for either QA role.
+- Do not create duplicate orchestrators, execution adapters or Engineer-package copies.
 
 ### 4.3 Continuous Engineering and QA
-- Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` throughout development.
-- Engineers self-check their own domain changes during implementation.
-- **Strict specialist ownership:** every work item has one accountable domain Engineer. Engineers perform only their own domain's implementation and basic local self-checks. They must not take over another specialist's analysis, implementation, profiling, optimization, audit, or sign-off. Out-of-domain concerns are documented and handed to the correct Engineer. For example, Frontend does not perform Performance Engineer's profiling; QA owns independent product testing.
-- The Central Testing Engine independently supervises the AI Agent and every required Engineer: it verifies real Agent-to-Engineer connectivity and dispatch, monitors runtime sessions, liveness, progress, handoffs and completion where provider signals exist, diagnoses workflow/runtime problems, autonomously recovers safe operational failures within its configured authority, and tracks incidents through verified closure. For programming, architecture or specialist-domain defects, it coordinates the responsible Engineer, monitors the fix and verifies evidence; domain Engineers retain ownership of technical implementation. The Engine does not replace QA product testing.
-- Keep the provider-specific Agent Execution Adapter separate under `Testing/Adapters/`. Do not claim continuous monitoring, real Agent-to-Engineer connectivity, recovery or OpenCode runtime integration until the installed runtime has been inspected and real independent sessions have been dispatched, observed and their outputs retrieved.
-- QA Automation Engineer owns repeatable automated tests, test harnesses, and CI quality gates.
-- QA Testing Engineer independently verifies behavior, integration, regression, and user journeys; it routes defects to the responsible Engineer and independently retests fixes.
-- Do not create another QA Engineer. The Central Testing Engine supervises Agent/Engineer connectivity and execution, diagnoses and resolves authorized operational problems, coordinates domain Engineers on code-level fixes, validates runtime evidence and completion claims, and tracks issues until verified closure. QA Testing Engineer remains responsible for actual product/feature testing and QA Automation Engineer owns automated product test engineering.
-- Involve Release Engineer for release-bound work.
-- Run relevant checks during implementation, after integration, and before completion; scale checks to task risk.
-- Do not report a feature complete while required QA, regression, build, or runtime checks remain failed or blocked.
+- Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` for the complete development, self-check, QA, defect-routing, retest and completion workflow.
+- Follow the individual activated Engineer's `ENGINEER.md` and `CAPABILITY_PROFILE.json` for specialist responsibilities.
+- Follow `Testing/README.md` and `Testing/ENGINEERING_CONTRACT.md` for Central Testing Engine supervision. Keep product testing and test automation under their respective QA Engineers.
+- Do not claim runtime monitoring, independent dispatch, recovery or verification capabilities without real runtime evidence.
 
 ### 4.4 Evidence and Honest Status
-- Record activated roles, work-item ownership, runtime session IDs, changed files, commands, tests, logs, artifacts, defects, retests, and unresolved risks.
-- Distinguish DISCOVERED, LOADED, ASSESSED, DISPATCHED, RUNNING, COMPLETED, VERIFIED, and INTEGRATED.
-- Use PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, NOT VERIFIED, and NOT APPLICABLE accurately.
-- Never claim an agent ran, a test passed, a build succeeded, or an executable launched without direct evidence.
-- Provider quota exhaustion, missing credentials, unavailable runtime features, and permission denials must be reported as blockers, not bypassed.
+- Follow the evidence, session-recording and status requirements in `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` and `Engineers/AGENT_INTEGRATION_CONTRACT.md`.
+- Report only directly verified work and results. Clearly identify blocked, untested or unverified work; never fabricate execution, tests, builds, metrics or evidence.
 
 ### 4.5 Safety and Project Integrity
 - Follow the existing project architecture, Windows-first Qt 6 + Qt WebEngine, HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer.
