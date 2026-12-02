@@ -4,7 +4,7 @@
 
 Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
 ## 2 First Priority
-- **Engineer Framework Entry:** When the project-root `Engineers/` package is present, follow Section 4 of this file as the single framework integration and coordination policy.
+- **Engineer Framework Entry:** When the project-root `Engineers/` package is present, follow `Engineers/ENGINEERING_GOVERNANCE.md` for engineering discipline and specialist governance, `Engineers/AGENT_INTEGRATION_CONTRACT.md` for agent/framework integration, `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` for the development and QA lifecycle, and `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` for real multi-agent execution requirements.
 - **Project Identity:** The overall project is `Agentic AI`; `OMNIXX` is the name of the AI assistant being developed inside it. Do not use OMNIXX as the overall project name.
 - **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
 
@@ -20,41 +20,14 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Meaningful Code Comments:** Add concise comments where they clarify non-obvious logic, decisions, or warnings; avoid comments that merely repeat the code.
 
 
-## 4 Engineer Framework Integration
+## 4 Engineering Discipline and Framework
 
-### 4.1 Engineer Framework Entry
-- The canonical specialist framework is the complete `Engineers/` directory at the project root.
-- The independent Central Testing Engine is defined under the project-root `Testing/` directory. Read `Testing/README.md` and `Testing/ENGINEERING_CONTRACT.md` when working on Agent/Engineer supervision, connectivity, monitoring, incident resolution, verification or QA governance.
-- Before substantial implementation, read:
-  - `Engineers/PROJECT_PROFILE.json`
-  - `Engineers/AGENTIC_AI_ENGINEERING_MAP.md`
-  - `Engineers/ENGINEERING_GOVERNANCE.md`
-  - `Engineers/AGENT_INTEGRATION_CONTRACT.md`
-  - `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md`
-  - `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md`
-- Discover the actual project structure and inspect relevant existing components before planning edits.
-- For every activated Engineer, read its complete `ENGINEER.md` and `CAPABILITY_PROFILE.json`; do not rely on folder names or summaries alone.
-
-### 4.2 Engineer Coordination
-- Follow `Engineers/AGENT_INTEGRATION_CONTRACT.md` and `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` for role selection, ownership, dispatch, runtime sessions, coordination and integration.
-- Use the canonical 35 Engineer roles; activate only the smallest team relevant to the task. The Central Testing Engine under `Testing/` is a separate supervisory system, not a 36th Engineer or a replacement for either QA role.
-- Do not create duplicate orchestrators, execution adapters or Engineer-package copies.
-
-### 4.3 Continuous Engineering and QA
-- Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` for the canonical engineering lifecycle.
-- Follow each activated Engineer's `ENGINEER.md` and `CAPABILITY_PROFILE.json` for its specialist duties.
-- Follow `Testing/README.md` and `Testing/ENGINEERING_CONTRACT.md` for Central Testing Engine responsibilities.
-
-### 4.4 Evidence and Honest Status
-- Follow `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` and `Engineers/AGENT_INTEGRATION_CONTRACT.md` for execution evidence and status requirements.
-- Report only verified results; clearly disclose blocked, untested or unverified work. Never fabricate execution, tests, builds, metrics or evidence.
-
-### 4.5 Safety and Project Integrity
-- Preserve the approved project architecture, folder structure, naming standards and root cleanliness defined in this file and the canonical project documents.
-- Follow specialist security, privacy, operational and recovery requirements in the responsible Engineer's documentation.
-- Protect user data, secrets, unrelated files and external systems. Use least privilege; do not bypass OS, provider or permission boundaries.
-- Obtain required authorization before destructive, irreversible, privileged, deployment or externally consequential actions.
-- Keep framework, Testing Engine, agent-session and application build/runtime evidence distinct. Do not claim capabilities or results without real verification.
+- The canonical engineering discipline, specialist ownership, collaboration, quality, safety and evidence rules are maintained in `Engineers/ENGINEERING_GOVERNANCE.md`.
+- Agent integration and required context loading are defined in `Engineers/AGENT_INTEGRATION_CONTRACT.md`.
+- The continuous implementation and QA lifecycle is defined in `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md`.
+- Real multi-agent execution requirements are defined in `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md`.
+- The canonical 35-Engineer framework is the project-root `Engineers/` directory. The separate Central Testing Engine is maintained under `Testing/`; it is not a 36th Engineer and does not replace either QA role.
+- Before implementation, follow the applicable canonical documents and load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer.
 
 ## 5 Task Final Report
 
