@@ -15,9 +15,9 @@
   "paths": {
     "engineers_root": "../Engineers",
     "testing_root": ".",
-    "adapter_root": "../Adapters",
-    "data_root": "../Data",
-    "logs_root": "../Logs"
+    "adapter_root": "Adapters",
+    "data_root": "Data",
+    "logs_root": "Logs"
   },
   "policies": {
     "normal_tasks_use_relevant_engineers_only": true,
