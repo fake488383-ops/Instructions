@@ -13,3 +13,9 @@ Responsibilities:
 - provide incidents and evidence to Monitoring, Diagnose and Verification modules.
 
 A role profile, planned dispatch, simulated session, parent-agent summary or fabricated session ID is not proof of a real Engineer connection or execution. Never invent heartbeats or infer liveness from stale status.
+
+## Corrective Agent Control
+
+Compare the Agent's actual actions with the independently derived expected-action model. When a required step is skipped, an Engineer is not dispatched, a handoff is missing, or an available required tool/adapter is not used: record the expected action and observed gap; verify runtime/adapter capability and connection state; issue a precise corrective instruction through the supported control interface; require the Agent to perform the missing action and return verifiable output; then monitor the resulting session/tool event and verify it against acceptance criteria.
+
+A corrective instruction is not evidence of compliance. Only observed runtime events and retrievable outputs count. If the Agent repeatedly fails, preserve the incident, use bounded escalation/retry policy and report a blocker when recovery is unsupported. The supervisor directs and monitors; Engineers perform all specialist implementation.
