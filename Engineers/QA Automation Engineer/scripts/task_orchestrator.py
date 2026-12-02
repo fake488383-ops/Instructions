@@ -8,13 +8,13 @@ from __future__ import annotations
 import argparse, json, re, time
 from pathlib import Path
 from typing import Any
-from defect_route import classify
+import sys
 
 HERE = Path(__file__).resolve()
 ENGINEERS_ROOT = HERE.parents[2]
-import sys
 if str(ENGINEERS_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINEERS_ROOT))
+from defect_route import classify
 
 def discover_engineers() -> list[dict[str, str]]:
     found = []
