@@ -41,22 +41,20 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - Do not create duplicate orchestrators, execution adapters or Engineer-package copies.
 
 ### 4.3 Continuous Engineering and QA
-- Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` for the complete development, self-check, QA, defect-routing, retest and completion workflow.
-- Follow the individual activated Engineer's `ENGINEER.md` and `CAPABILITY_PROFILE.json` for specialist responsibilities.
-- Follow `Testing/README.md` and `Testing/ENGINEERING_CONTRACT.md` for Central Testing Engine supervision. Keep product testing and test automation under their respective QA Engineers.
-- Do not claim runtime monitoring, independent dispatch, recovery or verification capabilities without real runtime evidence.
+- Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` for the canonical engineering lifecycle.
+- Follow each activated Engineer's `ENGINEER.md` and `CAPABILITY_PROFILE.json` for its specialist duties.
+- Follow `Testing/README.md` and `Testing/ENGINEERING_CONTRACT.md` for Central Testing Engine responsibilities.
 
 ### 4.4 Evidence and Honest Status
-- Follow the evidence, session-recording and status requirements in `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` and `Engineers/AGENT_INTEGRATION_CONTRACT.md`.
-- Report only directly verified work and results. Clearly identify blocked, untested or unverified work; never fabricate execution, tests, builds, metrics or evidence.
+- Follow `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md` and `Engineers/AGENT_INTEGRATION_CONTRACT.md` for execution evidence and status requirements.
+- Report only verified results; clearly disclose blocked, untested or unverified work. Never fabricate execution, tests, builds, metrics or evidence.
 
 ### 4.5 Safety and Project Integrity
-- Follow the existing project architecture, Windows-first Qt 6 + Qt WebEngine, HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer.
-- Do not introduce QML, Qt Quick, Qt Widgets, or Linux CI unless the user changes the project requirements.
-- Protect unrelated files, user data, secrets, and external systems.
-- Use least privilege. Obtain applicable authorization for destructive, irreversible, privileged, deployment, or externally consequential actions.
-- Do not create duplicate framework copies or arbitrary root-level files.
-- Keep framework CI results, local OpenCode agent-session results, and Agentic AI application build/runtime results as separate evidence categories.
+- Preserve the approved project architecture, folder structure, naming standards and root cleanliness defined in this file and the canonical project documents.
+- Follow specialist security, privacy, operational and recovery requirements in the responsible Engineer's documentation.
+- Protect user data, secrets, unrelated files and external systems. Use least privilege; do not bypass OS, provider or permission boundaries.
+- Obtain required authorization before destructive, irreversible, privileged, deployment or externally consequential actions.
+- Keep framework, Testing Engine, agent-session and application build/runtime evidence distinct. Do not claim capabilities or results without real verification.
 
 ## 5 Task Final Report
 
