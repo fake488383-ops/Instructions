@@ -100,3 +100,19 @@ Use graduated interventions: Level 1 safe bounded operational recovery; Level 2 
 After every required Engineer completes its assignment, do not accept the Agent's final summary as the completion decision. Independently revisit the original user task and verify requirement coverage; every assigned Engineer's authentic session/output and implementation evidence; dependencies, handoffs and integration; fixes and rechecks; QA Testing Engineer and QA Automation Engineer results; required configured checks and project rules; and all blockers/unverified mandatory claims.
 
 A failed Engineer responsibility must be returned for correction; an unresolved mandatory gap prevents PASS. The Engine supervises and verifies—it does not take over implementation or QA work.
+
+
+## 14. First-Use Bootstrap and Host Adapter Self-Integration
+
+The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project or the active coding-agent host changes. The Central Testing Engine must coordinate this sequence:
+
+1. Validate the three package components and all 35 Engineer capability profiles.
+2. Discover the active host from the live coding-agent context; distinguish editor/extension installation from an exposed runtime API.
+3. Inspect the exact installed host version, supported agent tools, subagent/session APIs, CLI/API documentation and permission model.
+4. Have the active integration workstream implement or complete the provider adapter inside `Adapters/<provider-id>/`; do not assume another provider's adapter is compatible.
+5. Configure through supported native interfaces and verify actual connection, dispatch, session status and output retrieval.
+6. Require at least two distinct real runtime-generated session IDs and independently retrieved outputs before marking independent dispatch verified.
+7. Run registry, adapter, Testing Engine, QA and relevant project checks. Diagnose and repair safe local issues, then repeat the failed checks.
+8. Record sanitized evidence and return a capability-by-capability readiness report.
+
+The bootstrap script is a structural and evidence preflight, not a substitute for the active agent's provider-specific integration work. The Engine supervises and verifies; specialist Engineers own implementation; QA Testing and QA Automation own their respective product QA duties. Provider limitations, credentials, OAuth grants, permissions and unavailable interfaces must be reported honestly and never bypassed.

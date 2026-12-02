@@ -124,3 +124,18 @@ The current Phase 1–5 Python tooling remains a framework-level task planner an
 - Security review confirms least privilege, safe handling of untrusted inputs, and protection of user/project data.
 - Performance and cost are measured against documented baselines.
 - Any unavailable or unverified behavior is explicitly reported rather than assumed.
+
+
+## Mandatory Bootstrap and Runtime Adapter Lifecycle
+
+The framework's default entry point is the user's instruction: **"Follow AGENTS.md"**. This instruction triggers a real initialization workflow, not a documentation-only acknowledgement.
+
+1. Load the project-root `AGENTS.md`, `Engineers/` and `Testing Engine/`.
+2. Execute the Testing Engine bootstrap preflight and validate the complete 35-role capability registry.
+3. Discover the active coding-agent host and its actual exposed runtime capabilities. VS Code, an extension being installed, or a CLI being present is not proof of an agent execution API.
+4. Create or configure the active provider's adapter inside `Testing Engine/Adapters/<provider-id>/`, using verified official/current interfaces and existing provider-native permissions.
+5. Test actual dispatch, runtime session identity, status and output retrieval. Independent multi-agent capability requires real separate sessions and independently retrievable outputs; never infer it from role prompts.
+6. Run framework, adapter, QA and relevant project checks. Autonomously repair safe local issues and repeat verification.
+7. Return DEVELOPMENT READY only when mandatory evidence-backed gates pass; otherwise return a precise BLOCKED/UNSUPPORTED/NOT VERIFIED result with the remaining action.
+
+Provider adapters are replaceable integrations around the shared 35-Engineer framework. Switching OpenCode, Antigravity, GitHub Copilot or another host must not require rebuilding Engineer definitions or the Testing Engine. Each host is supported only to the extent its actual interface permits. The framework must never claim that all VS Code extensions are interchangeable or remotely controllable.

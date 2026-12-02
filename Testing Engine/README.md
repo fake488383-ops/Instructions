@@ -55,7 +55,7 @@ Provide the coordinating AI Agent with a simple summary of the Engineers who act
 
 ## Log retention
 
-Keep Testing Engine logs within `Testing/Logs/`. Use a configurable retention period of 30 days by default. Automatically remove expired log files at startup and during periodic cleanup. Keep active log files untouched, and never delete files outside the designated log directory. Apply size limits or rotation where needed so logs cannot grow without bound.
+Keep Testing Engine logs within `Testing Engine/Logs/`. Use a configurable retention period of 30 days by default. Automatically remove expired log files at startup and during periodic cleanup. Keep active log files untouched, and never delete files outside the designated log directory. Apply size limits or rotation where needed so logs cannot grow without bound.
 
 ## Problem ownership and resolution
 The Engine owns supervision, monitoring, coordination, incident tracking and operational recovery. It should autonomously resolve safe, reversible problems inside its configured authority. For code or specialist-domain defects, it must identify the correct Engineer, provide reproducible evidence, coordinate the fix, monitor progress and verify closure. It must not independently replace the domain Engineer's programming responsibility.
@@ -74,8 +74,8 @@ Requires Python 3.10 or newer; the core scaffold uses only the Python standard l
 
 From the repository root:
 ```powershell
-python Testing/Script/validate_configs.py
-python -m unittest discover -s Testing/tests -v
+python Testing Engine/Script/validate_configs.py
+python -m unittest discover -s Testing Engine/tests -v
 ```
 
 These checks validate JSON parsing and the provider-neutral contract only. They do not prove that OpenCode can dispatch real independent Engineer sessions or that a project application was tested.
@@ -129,3 +129,21 @@ For every activated Engineer, maintain a responsibility record containing: canon
 
 ### Non-negotiable role boundary
 The Engine is a supervisor and coordinator, not a substitute Engineer. It may execute only its own bounded supervisory operations and configured operational recovery. It must delegate all product and specialist implementation to Engineers, and all product testing to QA roles. It may independently inspect evidence and run only explicitly configured, authorized supervisory checks. These runtime capabilities are requirements, not proof that the current scaffold already implements them.
+
+
+## One-Command Bootstrap and Self-Integration
+
+The reusable framework is designed to be installed as exactly these three project-root items: `AGENTS.md`, `Engineers/` and `Testing Engine/`. The user's instruction **"Follow AGENTS.md"** triggers the first-use bootstrap; no separate long integration prompt should be required when the active coding agent supports loading and following the file.
+
+Run the provider-neutral preflight:
+```powershell
+python "Testing Engine/bootstrap.py" --root .
+```
+
+The bootstrap validates package structure, all 35 Engineer profiles, Testing Engine configuration and provider-adapter manifests. It discovers common host executables only as clues; it does not mistake an editor CLI or installed extension for a callable agent runtime and does not claim a connection merely because a provider is installed.
+
+The active coding agent must then inspect its own actual runtime interface and autonomously create/configure its provider adapter under `Testing Engine/Adapters/<provider-id>/`. It must use documented operations, preserve native permissions, perform real dispatch and retrieve real session output/status where supported, write sanitized verification evidence under `Testing Engine/Logs/`, run the applicable checks, repair safe local issues and rerun them.
+
+A provider manifest is accepted only when its adapter entrypoint exists, all required execution capabilities are true, the smoke test proves at least two distinct real session IDs and independently retrieved outputs, and referenced evidence files exist inside the project workspace. Extension presence, CLI presence, prompt instructions, simulated sessions and parent-agent summaries do not satisfy this gate.
+
+The bootstrap reports `DEVELOPMENT READY` only when the framework and runtime integration gates pass. If the active host does not expose a required capability, the result remains `BLOCKED` or `UNSUPPORTED`; the system must explain the exact limitation rather than inventing an adapter connection. When the user switches coding agents, only the new host adapter and its verification need to be initialized; the 35 Engineers and shared Testing Engine remain reusable.

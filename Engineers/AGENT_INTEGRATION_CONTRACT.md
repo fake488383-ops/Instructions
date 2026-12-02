@@ -76,3 +76,19 @@ Do not report a higher maturity state than evidence supports.
 
 ## What the 35 Engineers represent
 The 35 Engineers are the canonical specialist role library, not 35 pre-existing OpenAI model instances. Their instructions guide the coding-agent runtime. The runtime must create separate sessions when independent Engineer execution is required. The full execution architecture, evidence requirements, failure behavior and acceptance tests are specified in `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`.
+
+
+## Mandatory First-Use and Provider-Switch Bootstrap
+
+The user's single instruction `Follow AGENTS.md` is the trigger for complete framework initialization. The active coding agent must not stop after reading this contract or printing a plan.
+
+- Start with `python "Testing Engine/bootstrap.py" --root .` from the project root, then validate `Engineers/capability_registry.py`.
+- Identify the active host from the actual session, not from guesses based on installed VS Code extensions. Inspect the host's supported native tools, agent/subagent mechanism, CLI/API, version and permission model.
+- Build or finish the host-specific adapter under `Testing Engine/Adapters/<provider-id>/`; keep the shared adapter protocol provider-neutral. Reuse existing adapters and do not create duplicates.
+- Configure only documented, supported integration points. Preserve secrets in secure stores; do not write credentials into the repository.
+- Verify real connectivity and, where supported, at least two independent runtime sessions with distinct provider-generated IDs and independently retrieved outputs/status. Record sanitized evidence in `Testing Engine/Logs/`.
+- Validate all 35 Engineer profiles, role routing, ownership boundaries, Testing Engine contracts, QA workflows and applicable project tests. Fix safe local problems autonomously and rerun failed checks.
+- On a host switch, reuse all shared framework work and only discover/configure/test the new provider adapter.
+- Do not declare runtime integration or development readiness based on documentation, extension presence, a prompt, a parent summary, a mock, or a simulated session. Unsupported capabilities must be explicit.
+
+The adapter implementation is the responsibility of the appropriate integration workstream and may be implemented by the active coding agent using its own exposed tools. The Central Testing Engine supervises and verifies this work; it does not fabricate provider capabilities or bypass provider controls.

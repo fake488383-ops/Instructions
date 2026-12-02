@@ -1,0 +1,251 @@
+"""Portable first-use preflight for the Agentic AI 35-Engineer framework.
+
+This script validates the package and adapter evidence. The active coding-agent host
+must implement/configure its own provider adapter; this script never fabricates one.
+Python 3.10+, standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import platform
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+ENGINE_DIR = Path(__file__).resolve().parent
+DEFAULT_ROOT = ENGINE_DIR.parent
+REQUIRED_CAPABILITIES = (
+    "discover_runtime",
+    "dispatch_real_agent_session",
+    "retrieve_session_status",
+    "retrieve_session_output",
+)
+KNOWN_HOST_EXECUTABLES = {
+    "opencode": "OpenCode CLI (presence only; not proof of runtime integration)",
+    "antigravity": "Antigravity CLI (presence only; verify its actual interface)",
+    "claude": "Claude Code CLI (presence only; verify its actual interface)",
+    "gemini": "Gemini CLI (presence only; verify its actual interface)",
+    "code": "VS Code CLI (editor/extension host only; not proof of agent dispatch)",
+    "gh": "GitHub CLI (not a coding-agent runtime by itself)",
+}
+
+
+def _read_json(path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(value, dict):
+            return None, "JSON root must be an object"
+        return value, None
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, str(exc)
+
+
+def _inside(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict[str, Any]:
+    adapters_root = (workspace_root / "Testing Engine" / "Adapters").resolve()
+    manifest_path = manifest_path.resolve()
+    result: dict[str, Any] = {
+        "manifest": str(manifest_path),
+        "valid": False,
+        "errors": [],
+        "provider_id": None,
+    }
+    if not _inside(manifest_path, adapters_root):
+        result["errors"].append("Manifest is outside Testing Engine/Adapters.")
+        return result
+
+    data, error = _read_json(manifest_path)
+    if error:
+        result["errors"].append(error)
+        return result
+
+    provider_id = data.get("provider_id")
+    result["provider_id"] = provider_id
+    if not isinstance(provider_id, str) or not provider_id.strip():
+        result["errors"].append("provider_id must be a non-empty string.")
+
+    entrypoint = data.get("adapter_entrypoint")
+    if not isinstance(entrypoint, str) or not entrypoint.strip():
+        result["errors"].append("adapter_entrypoint is required.")
+    else:
+        entrypoint_path = (adapters_root / entrypoint).resolve()
+        if not _inside(entrypoint_path, adapters_root):
+            result["errors"].append("Adapter entrypoint escapes the adapter directory.")
+        elif not entrypoint_path.is_file():
+            result["errors"].append(f"Adapter entrypoint does not exist: {entrypoint}.")
+
+    capabilities = data.get("capabilities", {})
+    if not isinstance(capabilities, dict):
+        result["errors"].append("capabilities must be an object.")
+        capabilities = {}
+    for capability in REQUIRED_CAPABILITIES:
+        if capabilities.get(capability) is not True:
+            result["errors"].append(f"Required capability is not verified: {capability}.")
+
+    execution = data.get("execution", {})
+    if not isinstance(execution, dict) or execution.get("independent_sessions_supported") is not True:
+        result["errors"].append("Independent real session dispatch is not verified.")
+
+    verification = data.get("verification", {})
+    if not isinstance(verification, dict):
+        result["errors"].append("verification must be an object.")
+        verification = {}
+    smoke = verification.get("smoke_test", {})
+    if not isinstance(smoke, dict):
+        smoke = {}
+    session_ids = smoke.get("session_ids", [])
+    if (
+        smoke.get("status") != "PASS"
+        or not isinstance(session_ids, list)
+        or len(session_ids) < 2
+        or len(set(x for x in session_ids if isinstance(x, str) and x.strip())) < 2
+        or smoke.get("outputs_retrieved") is not True
+        or smoke.get("statuses_retrieved") is not True
+    ):
+        result["errors"].append(
+            "Smoke test must prove two distinct real session IDs and retrieved outputs/statuses."
+        )
+
+    evidence_items = verification.get("evidence", [])
+    if not isinstance(evidence_items, list) or not evidence_items:
+        result["errors"].append("At least one evidence file reference is required.")
+    else:
+        for item in evidence_items:
+            if not isinstance(item, str) or not item.strip():
+                result["errors"].append("Evidence references must be non-empty relative paths.")
+                continue
+            evidence_path = (workspace_root / item).resolve()
+            if not _inside(evidence_path, workspace_root):
+                result["errors"].append(f"Evidence path escapes workspace: {item}.")
+            elif not evidence_path.is_file() or evidence_path.stat().st_size == 0:
+                result["errors"].append(f"Evidence file is missing or empty: {item}.")
+
+    result["valid"] = not result["errors"]
+    return result
+
+
+def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, Any]:
+    root = Path(workspace_root).expanduser().resolve()
+    checks: list[dict[str, Any]] = []
+
+    def check(name: str, passed: bool, detail: str) -> None:
+        checks.append({"check": name, "status": "PASS" if passed else "FAIL", "detail": detail})
+
+    required_paths = {
+        "AGENTS.md": root / "AGENTS.md",
+        "Engineers/": root / "Engineers",
+        "Testing Engine/": root / "Testing Engine",
+        "Engineer registry validator": root / "Engineers" / "capability_registry.py",
+        "Testing Engine configuration": root / "Testing Engine" / "Engine" / "engine_config.json",
+        "Adapter contract": root / "Testing Engine" / "Adapters" / "adapter_contract.json",
+    }
+    for label, path in required_paths.items():
+        check(label, path.exists(), str(path))
+
+    agents_file = root / "AGENTS.md"
+    if agents_file.is_file():
+        text = agents_file.read_text(encoding="utf-8", errors="replace")
+        check("AGENTS.md references exact Testing Engine path", "Testing Engine/" in text and "Testing Engineering/" not in text, "Expected project-root Testing Engine/ path.")
+
+    registry_path = root / "Engineers" / "capability_registry.py"
+    registry_result: dict[str, Any] | None = None
+    if registry_path.is_file():
+        try:
+            spec = importlib.util.spec_from_file_location("agentic_ai_capability_registry", registry_path)
+            if spec is None or spec.loader is None:
+                raise ImportError("Unable to load capability registry module.")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            registry_result = module.validate_registry(root / "Engineers", expected_count=35)
+            check(
+                "35 Engineer profiles",
+                bool(registry_result.get("passed")),
+                f"{registry_result.get('valid_profiles', 0)}/35 valid; errors={registry_result.get('errors', [])}",
+            )
+        except Exception as exc:
+            check("35 Engineer profiles", False, f"Registry validation failed: {exc}")
+
+    config_path = root / "Testing Engine" / "Engine" / "engine_config.json"
+    contract_path = root / "Testing Engine" / "Adapters" / "adapter_contract.json"
+    for label, path in (("Testing Engine JSON config", config_path), ("Adapter JSON contract", contract_path)):
+        if path.is_file():
+            _, error = _read_json(path)
+            check(label, error is None, error or "Valid JSON object.")
+
+    adapters_root = root / "Testing Engine" / "Adapters"
+    manifests = sorted(adapters_root.rglob("runtime_capabilities.json")) if adapters_root.is_dir() else []
+    adapter_results = [validate_adapter_manifest(path, root) for path in manifests]
+    valid_adapters = [item for item in adapter_results if item["valid"]]
+
+    discovered_hosts = []
+    for executable, description in KNOWN_HOST_EXECUTABLES.items():
+        resolved = shutil.which(executable)
+        if resolved:
+            discovered_hosts.append({
+                "executable": executable,
+                "path": resolved,
+                "description": description,
+            })
+
+    structural_pass = bool(checks) and all(item["status"] == "PASS" for item in checks)
+    runtime_ready = bool(valid_adapters)
+    if structural_pass and runtime_ready:
+        readiness = "DEVELOPMENT READY"
+    elif structural_pass:
+        readiness = "FRAMEWORK VALIDATED — ADAPTER INTEGRATION REQUIRED"
+    else:
+        readiness = "FRAMEWORK VALIDATION FAILED"
+
+    return {
+        "schema_version": "1.0.0",
+        "workspace_root": str(root),
+        "platform": platform.platform(),
+        "python_version": platform.python_version(),
+        "readiness": readiness,
+        "framework_validated": structural_pass,
+        "runtime_adapter_verified": runtime_ready,
+        "checks": checks,
+        "engineer_registry": registry_result,
+        "discovered_host_executables": discovered_hosts,
+        "adapter_manifests": adapter_results,
+        "next_required_action": (
+            "Use the verified provider adapter and continue with task-specific engineering."
+            if runtime_ready
+            else "The active coding agent must inspect its own real runtime, implement/configure its adapter under Testing Engine/Adapters/<provider-id>/, run real session tests, save evidence, and rerun this bootstrap."
+        ),
+        "truthfulness": {
+            "extension_or_cli_presence_is_not_runtime_integration": True,
+            "simulated_sessions_are_not_accepted": True,
+            "independent_dispatch_requires_two_real_sessions": True,
+            "this_script_does_not_install_or_configure_provider_software": True,
+        },
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Project root containing AGENTS.md, Engineers/ and Testing Engine/.")
+    parser.add_argument("--strict", action="store_true", help="Return a non-zero exit code unless fully DEVELOPMENT READY.")
+    parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON (default).")
+    args = parser.parse_args()
+    result = validate_framework(args.root)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    if not result["framework_validated"]:
+        return 1
+    if args.strict and not result["runtime_adapter_verified"]:
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
