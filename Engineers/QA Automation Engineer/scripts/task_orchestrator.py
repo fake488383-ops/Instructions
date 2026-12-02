@@ -12,6 +12,9 @@ from defect_route import classify
 
 HERE = Path(__file__).resolve()
 ENGINEERS_ROOT = HERE.parents[2]
+import sys
+if str(ENGINEERS_ROOT) not in sys.path:
+    sys.path.insert(0, str(ENGINEERS_ROOT))
 
 def discover_engineers() -> list[dict[str, str]]:
     found = []
