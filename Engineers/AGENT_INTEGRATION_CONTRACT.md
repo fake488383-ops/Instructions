@@ -8,7 +8,7 @@ The required architecture for real independent specialist execution is defined i
 ## Mandatory context loading
 Before implementation:
 1. Read the project's root `AGENTS.md` when present and supported by the selected agent.
-2. Read `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_CAPABILITIES.md`, `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`, and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
+2. Read `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_CAPABILITIES.md`, `AUTONOMOUS_DOMAIN_OWNERSHIP.md`, `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`, and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
 3. Discover the actual project structure and relevant existing implementation.
 4. Identify the applicable Engineer folders from the canonical 35-role registry.
 5. Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Do not rely on folder names or profile summaries alone.
@@ -19,14 +19,15 @@ Before implementation:
 - The Requirements Engineer defines scope and acceptance criteria when needed.
 - The Architecture Engineer and Systems Engineer handle system-level decisions when the task warrants them.
 - Each implementation Engineer owns its own domain and changes.
+- **Every Engineer must autonomously discover and handle the full set of responsibilities reasonably belonging to its domain; listed duties and capability keywords are not exhaustive.** Apply `AUTONOMOUS_DOMAIN_OWNERSHIP.md` to every role, merge overlapping guidance, and do not wait for the user to spell out routine domain work.
 - QA Automation Engineer owns repeatable automation, test harnesses and CI.
-- QA Testing Engineer independently verifies behavior and retests defects.\n- For meaningful feature/code changes, involve both QA roles according to the continuous workflow; do not create another QA role or a separate Testing Engine.
+- QA Testing Engineer independently verifies behavior and retests defects. For meaningful feature/code changes, involve both QA roles according to the continuous workflow; do not create another QA role or a separate Testing Engine.
 - Release Engineer evaluates release readiness when relevant.
 - Activate only relevant roles for localized tasks. A full 35-role audit is a distinct, explicitly requested workflow.
 - For a full 35-role audit, all 35 roles must receive real separate runtime sessions, including roles that may conclude NOT APPLICABLE. A role-based assessment written by the parent agent is not independent Engineer execution.
 
 ## Work execution
-For each task, produce a bounded plan containing outcomes, acceptance criteria, affected components, selected Engineers, one accountable owner per work item, dependencies, file boundaries, risks, and verification steps. Compare alternatives when the trade-off is material. Execute through the configured agent tools and permissions. Integrate changes only after ownership and interface conflicts are resolved.
+For each task, produce a bounded plan containing outcomes, acceptance criteria, affected components, selected Engineers, one accountable owner per work item, dependencies, file boundaries, risks, and verification steps. Compare alternatives when the trade-off is material. Each Engineer must expand its own domain task plan by analyzing implicit responsibilities, edge cases, standards, downstream impacts, and lifecycle obligations. Execute through configured agent tools and permissions. Integrate changes only after ownership and interface conflicts are resolved.
 
 For every Engineer counted as independently executed:
 - Dispatch through the configured runtime's real agent/subagent mechanism.
