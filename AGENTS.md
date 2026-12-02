@@ -19,19 +19,11 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Engineering Discipline and Framework
 
-- The canonical engineering discipline, specialist ownership, collaboration, quality, safety and evidence rules are maintained in `Engineers/ENGINEERING_GOVERNANCE.md`.
-- Agent integration and required context loading are defined in `Engineers/AGENT_INTEGRATION_CONTRACT.md`.
-- The continuous implementation and QA lifecycle is defined in `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md`.
-- Real multi-agent execution requirements are defined in `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md`.
-- The canonical 35-Engineer framework is the project-root `Engineers/` directory. The separate Central Testing Engine is maintained under `Testing/`; it is not a 36th Engineer and does not replace either QA role.
-- Before implementation, follow the applicable canonical documents and load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer.
-
+- Follow the complete 35-Engineer framework maintained in the project-root `Engineers/` directory. All engineering roles, responsibilities, rules, and procedures are defined within that framework.
 
 ## 5 Testing Engine
 
-The Central Testing Engine is maintained in the project-root `Testing/` directory. It supervises Engineer workflows, coordinates supported operational recovery, and independently verifies task completion. It is not a 36th Engineer and does not replace the QA Testing or QA Automation Engineers.
-
-Before use, follow `Testing/README.md` and all applicable instructions, contracts, configurations, and verification requirements. Keep specialist implementation and product testing with their accountable Engineers. Report only evidence-backed execution, monitoring, recovery, and completion results; respect workspace, system, and authorization boundaries.
+- Follow the complete Central Testing Engine framework maintained in the project-root `Testing/` directory. All Testing Engine responsibilities, architecture, instructions, and operating procedures are defined within that framework.
 
 ## 6 Task Final Report
 
