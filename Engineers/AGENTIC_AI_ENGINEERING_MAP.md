@@ -22,6 +22,18 @@ This map makes the 35 role charters specific to the actual project. It supplemen
 6. Integrate, run relevant regression checks, and report only evidence-backed outcomes.
 7. A full-team audit explicitly activates all 35 roles for a coordinated read-only review first; findings are deduplicated and assigned to owners before implementation.
 
+## Strict domain ownership and handoffs
+
+Each Engineer performs work and specialist verification only in the domain assigned in the role table below. A single accountable Engineer owns each specialist work item. Other Engineers may identify and report a concern, but must hand it to the correct owner rather than performing that specialist's analysis, implementation, optimization, audit, or sign-off.
+
+- Frontend Engineer: frontend implementation and basic frontend self-checks only. Performance Engineer owns profiling, benchmarking, and performance optimization.
+- Privacy Engineer: privacy analysis and privacy controls. Security Engineer: security analysis and security controls.
+- QA Testing Engineer: independent product testing and retesting. QA Automation Engineer: automated test engineering. Feature Engineers do basic local checks, not independent QA.
+- UI UX Engineer: experience design. Accessibility Engineer: specialist accessibility evaluation.
+- Build Toolchain Engineer: compiler/build configuration. Release Engineer: release readiness and packaging. DevOps Engineer: automation infrastructure.
+
+A basic self-check means checking your own changed code for local correctness (such as syntax, type, lint, focused unit checks, or a narrow smoke check). It does not authorize specialist testing or another Engineer's responsibilities. If an out-of-domain issue is noticed, record it and route it to its owner.
+
 ## Role-by-role project responsibilities
 
 | No. | Engineer | Agentic AI / OMNIXX responsibility |
