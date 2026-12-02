@@ -28,7 +28,7 @@ def main() -> int:
     try:
         checks = json.loads(Path(args.checks).read_text(encoding="utf-8"))
         report = build_report(args.task, checks)
-        out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+        out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2)); return 0
     except Exception as exc:
         print(f"ERROR: {exc}"); return 2
