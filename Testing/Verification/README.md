@@ -18,6 +18,10 @@ Never accept a plan as proof of execution, a parent Agent's role-labelled summar
 
 This module verifies engineering work and incident closure. It does not perform feature-level product QA; that belongs to QA Testing Engineer and QA Automation Engineer.
 
+## Final Report Evidence
+
+Return verified, structured evidence to the coordinating AI Agent for the mandatory Task Final Report in the project's root `AGENTS.md`. For every Engineer who actually contributed, provide the exact canonical role title, concise description of actual work, assigned work item, responsibility verdict, and evidence references. Include all material deliverables, changed files, integration outcomes, QA results, incidents, blockers, and unverified claims. The report must distinguish actual execution from plans or self-reported completion. Do not generate or approve unsupported contribution summaries or metrics.
+
 ## Per-Engineer Responsibility Audit
 
 For every activated Engineer, independently verify that the assignment matched the canonical role and capabilities; the Engineer had a genuine runtime session and retrievable role-specific output; assigned deliverables, acceptance criteria and dependencies were completed; claimed file changes/artifacts exist and match the work; self-check and specialist checks have evidence; defects/review feedback were addressed; and QA retests or cross-domain reviews were completed where applicable.
