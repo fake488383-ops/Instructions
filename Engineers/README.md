@@ -10,7 +10,7 @@ Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assista
 - Har Engineer apne domain ki tamam professional responsibilities khud identify karega; documented lists exhaustive limit nahi hain.
 - Har task ke liye task-specific plan aur verification checklist derive hogi.
 - Sirf relevant Engineers activate honge; cross-domain ownership clear rahegi.
-- Self-checks, integration checks aur independent QA continuous honge.
+- Self-checks, integration checks aur independent QA continuous honge. Har meaningful feature par QA Automation repeatable checks chalaye ga aur QA Testing independent verification/retesting karega; full 35-role health audit alag real-session workflow hai.
 - Runnable application par actual build, launch aur user journey verify hogi jab environment allow kare.
 - Koi test bina actually run kiye PASS claim nahi hoga.
 - Existing architecture, unrelated files aur user data protected rahenge; destructive actions ke liye applicable authorization zaroori hai.
@@ -18,7 +18,7 @@ Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assista
 ## Project-specific configuration
 - [Agentic AI responsibility map for all 35 Engineers](./AGENTIC_AI_ENGINEERING_MAP.md)
 - [Canonical Agentic AI project profile](./PROJECT_PROFILE.json)
-- [Coding-agent integration contract](./AGENT_INTEGRATION_CONTRACT.md)
+- [Coding-agent integration contract](./AGENT_INTEGRATION_CONTRACT.md)\n- [Continuous 35-Engineer development and QA workflow](./CONTINUOUS_ENGINEERING_WORKFLOW.md)\n- [Agentic AI project integration guide](./PROJECT_INTEGRATION_GUIDE.md)\n- [Root AGENTS.md integration template](./PROJECT_AGENTS_TEMPLATE.md)\n- [Framework package manifest](./FRAMEWORK_PACKAGE_MANIFEST.json)
 
 Current development target is Windows 11. The application stack is Qt 6 + Qt WebEngine, HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer. QML is not used. Ubuntu/Linux CI is not part of the current target.
 
