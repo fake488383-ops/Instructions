@@ -6,7 +6,7 @@ This workflow defines how the canonical 35 specialist roles collaborate througho
 This is an operating contract for the coding-agent runtime and project coordinator. It is not proof that the local runtime already supports every capability. Runtime features become operational only after end-to-end verification in the actual configured environment.
 
 ## 1. Team activation policy
-- Keep exactly the canonical 35 Engineer roles. Do not create a 36th Engineer or a separate Testing Engine.
+- Keep exactly the canonical 35 specialist Engineer roles. The Central Testing Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
 - For each normal task, assess all 35 roles for relevance, then activate the smallest sufficient set based on scope, risk, dependencies, and affected components.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
 - Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff.
