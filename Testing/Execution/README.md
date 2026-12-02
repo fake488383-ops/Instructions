@@ -19,3 +19,11 @@ Execution policy:
 - no destructive, deployment, privileged or external side-effect actions by default.
 
 The Engine must not auto-discover and run arbitrary project commands. Product feature tests remain owned by QA roles. Add project-specific operations only after inspecting the real project and its existing runtime/test configuration.
+
+## Supervisory Execution Boundary
+
+Execution authority exists to operate the supervisor—not to replace the engineering workforce. The Engine may run configured monitoring, evidence-collection, policy-validation and adapter-control operations, plus documented bounded recovery actions. It must delegate all product code, architecture, configuration and specialist implementation to the appropriate Engineer. It must delegate product/feature test execution to QA Testing Engineer and automated test engineering to QA Automation Engineer.
+
+Agent corrective commands and Engineer dispatches must use real supported runtime interfaces. Record the action, target session or role, timestamp, provider response, resulting runtime event and retrieved output. Sending a command is not proof that the target complied.
+
+Before recovery, verify capability, scope, authorization, idempotency and duplicate-session risk. Apply bounded retries/timeouts and audit every attempt. If the adapter cannot perform the action, do not simulate it or silently fall back to unsupported shell commands; report the blocker and coordinate the responsible Engineer/operator.
