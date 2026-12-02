@@ -19,11 +19,11 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Engineering Discipline and Framework
 
-- Follow the complete 35-Engineer framework maintained in the project-root `Engineers/` directory. All engineering roles, responsibilities, rules, and procedures are defined within that framework.
+- Follow the complete Engineering Discipline Framework maintained in the project-root `Engineers/` directory. This root-level framework is the authoritative source for the 35 Engineers, their specialist roles, responsibilities, capabilities, collaboration, governance, and engineering procedures. Read and follow all applicable framework instructions before assigning or performing engineering work.
 
 ## 5 Testing Engine
 
-- Follow the complete Central Testing Engine framework maintained in the project-root `Testing/` directory. All Testing Engine responsibilities, architecture, instructions, and operating procedures are defined within that framework.
+- Follow the complete Testing Engineering framework maintained in the project-root `Testing Engineering/` directory. This root-level framework is the authoritative source for the Testing Engine's architecture, responsibilities, instructions, operating procedures, supervision, and verification requirements. Read and follow all applicable instructions before using or activating the Testing Engine.
 
 ## 6 Task Final Report
 
