@@ -20,7 +20,7 @@ Yeh workflow existing 35-Engineer framework ka hissa hai. Ismein koi 36th Engine
 - Task ke liye relevant Engineers select karo; har small task par tamam 35 ko activate karna zaroori nahi.
 - Har selected Engineer apni complete charter aur domain knowledge se task-specific responsibilities khud derive kare.
 - Har work item ka single accountable domain owner aur explicit dependencies assign karo.
-- QA Testing Engineer aur QA Automation Engineer ko risk/task ke mutabiq involve karo.
+- Har meaningful feature/code change ke liye QA Automation Engineer ko relevant automated checks aur QA Testing Engineer ko independent verification/retesting mein involve karo. Sirf documentation ya low-risk non-functional changes mein QA scope ko proportionately reduce kiya ja sakta hai, reason record karo.
 
 **Deliverables:** selected Engineer list, ownership map, task-specific responsibility/checklist, handoff graph.
 
@@ -70,7 +70,7 @@ Select only applicable tests, but assess these ten categories for relevance:
 
 **Deliverables:** final audit, machine-readable JSON result, human-readable report, unresolved-risk list and next actions.
 
-## Execution Entry Points
+## Continuous QA Policy\nDevelopment ke dauran domain checks ko coherent implementation increments par run karo; QA Automation ko repeatable test suites aur CI quality gate chalane do; QA Testing Engineer se independent acceptance, integration, regression aur defect retesting karwao. Har defect responsible domain owner ko return hoga aur fix ke baad QA independently retest karega. Full 35-role audit normal feature task ka substitute nahi hai; use explicit, project-wide, ya scheduled health audit ke liye alag real sessions mein chalaya jayega. Detailed rules: `CONTINUOUS_ENGINEERING_WORKFLOW.md`.\n\n## Execution Entry Points
 - Task plan: `python "Engineers/QA Automation Engineer/scripts/task_orchestrator.py" "Describe the task"`
 - Quality gate: `python "Engineers/QA Automation Engineer/scripts/test_runner.py"`
 - Self-test alias: `python "Engineers/QA Automation Engineer/scripts/run_selftest.py"`

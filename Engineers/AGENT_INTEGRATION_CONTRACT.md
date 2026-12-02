@@ -8,7 +8,7 @@ The required architecture for real independent specialist execution is defined i
 ## Mandatory context loading
 Before implementation:
 1. Read the project's root `AGENTS.md` when present and supported by the selected agent.
-2. Read `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_CAPABILITIES.md`, and `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`.
+2. Read `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_CAPABILITIES.md`, `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`, and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
 3. Discover the actual project structure and relevant existing implementation.
 4. Identify the applicable Engineer folders from the canonical 35-role registry.
 5. Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Do not rely on folder names or profile summaries alone.
@@ -20,7 +20,7 @@ Before implementation:
 - The Architecture Engineer and Systems Engineer handle system-level decisions when the task warrants them.
 - Each implementation Engineer owns its own domain and changes.
 - QA Automation Engineer owns repeatable automation, test harnesses and CI.
-- QA Testing Engineer independently verifies behavior and retests defects.
+- QA Testing Engineer independently verifies behavior and retests defects.\n- For meaningful feature/code changes, involve both QA roles according to the continuous workflow; do not create another QA role or a separate Testing Engine.
 - Release Engineer evaluates release readiness when relevant.
 - Activate only relevant roles for localized tasks. A full 35-role audit is a distinct, explicitly requested workflow.
 - For a full 35-role audit, all 35 roles must receive real separate runtime sessions, including roles that may conclude NOT APPLICABLE. A role-based assessment written by the parent agent is not independent Engineer execution.
@@ -40,13 +40,13 @@ If independent dispatch is unavailable, return BLOCKED with the detected runtime
 ## Runtime integration requirements
 The Agentic AI project must implement a provider-specific Agent Execution Adapter around the actual configured OpenCode runtime. Inspect the installed runtime and its supported interfaces before implementation; do not guess tool names or assume capabilities.
 
-The execution adapter and coordinator must support capability detection, real dispatch, session identity, status retrieval, result collection, bounded concurrency, timeouts, cancellation where supported, error handling, scope controls, result validation, and auditable reporting. Preserve the existing read-only Instructions Adapter and repository sync boundary. The GitHub Engineer repository remains the canonical instruction source and must not be copied into the Agentic AI project root.
+The execution adapter and coordinator must support capability detection, real dispatch, session identity, status retrieval, result collection, bounded concurrency, timeouts, cancellation where supported, error handling, scope controls, result validation, and auditable reporting. Preserve the read-only Instructions Adapter and safe repository sync boundary. GitHub remains the canonical source, while the complete `Engineers/` directory is synchronized as the single local runtime package at the Agentic AI project root. Do not copy the entire Instructions repository into the project and do not keep duplicate active Engineer-package trees. The adapter must load the project-root `Engineers/` package.
 
 The existing Python task planner/candidate selector is not itself an execution adapter. Extend or integrate the existing Engineering Coordination Engine after inspecting its current implementation; do not create duplicate orchestrators or overwrite working components without justification.
 
 ## Execution modes
 ### Normal task
-Select the minimum relevant Engineers based on actual scope, risks and dependencies. Do not launch all 35 for every small task.
+Assess all 35 roles, then select the minimum relevant Engineers based on actual scope, risks and dependencies. Do not launch all 35 for every small task. Run domain checks during implementation, automated checks at meaningful checkpoints, and independent QA before declaring a meaningful feature complete. Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
 
 ### Explicit full-team audit
 Assess and dispatch all 35 canonical roles as separate sessions. Each role must independently assess applicability and return a role-specific result. NOT APPLICABLE is allowed only as the result of a real completed session with justification. The audit passes only when all 35 have distinct, completed, verifiable session outputs.

@@ -1,0 +1,52 @@
+{
+  "package_name": "Agentic AI 35-Engineer Framework",
+  "package_version": "1.1.0",
+  "canonical_repository": "fake488383-ops/Instructions",
+  "canonical_branch": "main",
+  "project_install_path": "Engineers/",
+  "root_instruction_template": "Engineers/PROJECT_AGENTS_TEMPLATE.md",
+  "canonical_engineer_count": 35,
+  "required_engineer_files": [
+    "ENGINEER.md",
+    "README.md",
+    "CAPABILITY_PROFILE.json"
+  ],
+  "shared_required_files": [
+    "ENGINEERING_GOVERNANCE.md",
+    "AGENT_INTEGRATION_CONTRACT.md",
+    "MULTI_AGENT_EXECUTION_ARCHITECTURE.md",
+    "CONTINUOUS_ENGINEERING_WORKFLOW.md",
+    "AGENTIC_AI_ENGINEERING_MAP.md",
+    "AGENT_CAPABILITIES.md",
+    "ENGINEER_CAPABILITIES.md",
+    "PROJECT_PROFILE.json",
+    "PROJECT_AGENTS_TEMPLATE.md",
+    "PROJECT_INTEGRATION_GUIDE.md"
+  ],
+  "qa_roles": [
+    "QA Testing Engineer",
+    "QA Automation Engineer"
+  ],
+  "testing_policy": {
+    "create_additional_qa_engineer": false,
+    "create_separate_testing_engine": false,
+    "independent_qa_required_for_meaningful_feature_changes": true,
+    "continuous_automated_checks": true,
+    "full_35_role_audit_requires_real_independent_sessions": true
+  },
+  "runtime_boundary": {
+    "instructions_adapter_reads": "project-root Engineers/",
+    "agent_execution_adapter_uses": "configured OpenCode runtime",
+    "github_actions_proves_local_agent_dispatch": false,
+    "mock_or_dry_run_counts_as_real_agent_execution": false
+  },
+  "status_values": [
+    "PASS",
+    "FAIL",
+    "PARTIAL",
+    "BLOCKED",
+    "NOT RUN",
+    "NOT VERIFIED",
+    "NOT APPLICABLE"
+  ]
+}
