@@ -149,3 +149,12 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
   <tr><th align="center">ID</th><th align="center">OBSERVED STATE</th><th align="center">TARGET STATE</th><th align="center">STATUS</th></tr>
   <tr><td>[ID]</td><td><strong>FINDING TITLE</strong><br><strong>ISSUE DESCRIPTION</strong></td><td><strong>IMPROVEMENT TITLE</strong><br><strong>IMPROVEMENT DESCRIPTION</strong></td><td>[Real-Time Status]</td></tr>
 </table>
+
+## 5 Continuous 35-Engineer Development and QA
+- When the Agentic AI project contains the synchronized project-root `Engineers/` package, follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` and `Engineers/PROJECT_INTEGRATION_GUIDE.md`.
+- Assess all 35 roles for relevance, then activate only the minimum sufficient team for normal tasks. A full 35-role audit is a separate workflow requiring 35 distinct, real, verifiable runtime sessions.
+- Run relevant domain checks during implementation. QA Automation Engineer owns repeatable automated tests and CI; QA Testing Engineer independently verifies meaningful feature changes, integration, regressions, and defect fixes.
+- Route defects to the responsible domain Engineer and require independent QA retesting before closure.
+- Do not create another QA Engineer or a separate Testing Engine.
+- Keep framework CI results, local OpenCode agent-session results, and Agentic AI application build/runtime results as separate evidence categories.
+- Never mark a role or feature complete based only on discovery, profile loading, dry-run, mock execution, or parent-agent role-labelled analysis.
