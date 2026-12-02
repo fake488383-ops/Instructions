@@ -25,12 +25,12 @@ Reading a charter, including a role in a plan, or having the main agent write a 
 
 ## 3. Required architecture
 
-Implement the runtime in the Agentic AI project, keeping the canonical Engineer instruction repository separate and connected through the existing read-only Instructions Adapter.
+Implement the runtime in the Agentic AI project. GitHub remains the canonical source of the framework, and the complete `Engineers/` directory is synchronized into the Agentic AI project root as the single local runtime package. The read-only Instructions Adapter loads that project-root package. Do not copy the entire Instructions repository or maintain duplicate active Engineer-package trees.
 
 Required logical components:
 
 - **Task Intake:** receives the user's task, constraints and requested execution mode.
-- **Instructions Adapter:** discovers the canonical 35 roles and loads complete role instructions and profiles from the synchronized repository.
+- **Instructions Adapter:** discovers the canonical 35 roles and loads complete role instructions and profiles from the synchronized project-root `Engineers/` package; validates package/profile integrity and reports stale or missing content.
 - **Task Analyzer:** derives outcomes, acceptance criteria, affected components, risks and constraints.
 - **Responsibility Assessor:** evaluates every canonical role against the task. For normal tasks it selects the minimum relevant team; for an explicit full-team audit it assesses and dispatches all 35.
 - **Work Planner:** creates bounded work items, accountable owners, dependencies, file boundaries and verification requirements.
@@ -83,7 +83,7 @@ Every Engineer must produce role-specific work. Identical generic summaries are 
 
 ### Normal task mode
 
-- Select only roles genuinely relevant to the task's scope, risks and dependencies.
+- Assess all 35 canonical roles, then select only roles genuinely relevant to the task's scope, risks and dependencies. Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md`: implementation self-checks, QA Automation at meaningful checkpoints, independent QA Testing for meaningful feature changes, defect routing, independent retesting, and impacted regression checks.
 - Mandatory QA roles are activated according to the verification needs defined in governance.
 - Do not launch all 35 agents for a small localized task unless the user explicitly requests a full-team audit or project-wide risk justifies it.
 - The Coordinator remains accountable for the integrated result; it must not claim to have independently performed a dispatched Engineer's work.
@@ -171,7 +171,7 @@ Before describing the execution system as operational, provide automated tests f
 
 Mocks may be used for isolated unit tests, but they do not prove real runtime integration. At least one end-to-end test must use the actual configured OpenCode agent/subagent mechanism and preserve verifiable runtime evidence.
 
-## 12. Completion gate
+## 12. Continuous QA and team health\n- QA Automation Engineer and QA Testing Engineer are existing roles; do not add another QA Engineer or a separate Testing Engine.\n- QA Automation owns repeatable suites and CI. QA Testing independently verifies user journeys, integration, regression, and defect fixes. Domain Engineers remain responsible for their own self-checks.\n- Run a full 35-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 35 real independent sessions with distinct IDs and role-specific evidence.\n- GitHub Actions profile/quality checks validate the framework repository only. They do not prove that local OpenCode sessions or the Agentic AI application are working.\n\n## 13. Completion gate
 
 The system may be described as IMPLEMENTED only when the adapter, orchestration, controls, result validation and audit recording exist.
 
