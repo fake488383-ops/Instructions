@@ -31,6 +31,7 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 - **BEFORE:** Show each affected feature's existing main title; write `Missing` if it does not exist.
 - **AFTER:** Show only the main titles of features added or updated. Keep both sides short; no descriptions.
 - **ENGINEER SUMMARY:** List only Engineers who actually contributed, using each exact official title and a brief description of completed work beneath it. Match entries to contributors; omit non-contributors and never invent work.
+- **EXECUTION SUMMARY:** List only actual executable/runtime events (e.g. Debug EXE Launch, Release EXE Launch, CPU Usage, RAM Usage, GPU Usage, GPU Memory Usage, Runtime Performance). `MATRIX` = actual real-time measured value with unit (e.g. startup seconds, CPU/GPU %, RAM/VRAM MB, response ms); `STATUS` = `PASS` or `FAIL`. Never list configuration/build steps or invent measurements.
 
 <table align="center" width="100%" bgcolor="#000000" style="table-layout: fixed;">
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
@@ -46,11 +47,11 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
   <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">STATUS</th></tr>
   <tr><td color="#FFFFFF" align="center" colspan="2">[Full actual Testing Type]</td><td color="#FFFFFF" align="center" colspan="2">[Actual tested child feature]</td><td color="#FFFFFF" align="center" colspan="3">[Short measured value + unit, or concise actual check result]</td><td color="#FFFFFF" align="center" colspan="2">[Actual count, e.g. 4 tests]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">EXECUTION SUMMARY</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">METRIC</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
   <tr>
-    <td color="#FFFFFF" align="center" colspan="4">[Configuration + Build / EXE Launch / Runtime, one event per row]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[Actual short value + unit, e.g. 4.2 s build / 1.8 s startup / 18% CPU]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL / BLOCKED / UNVERIFIED]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual EXE launch / resource usage / runtime event]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual real-time measured value + unit, e.g. 0.8 s / 12% / 180 MB / 45 ms]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL]</td>
   </tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
