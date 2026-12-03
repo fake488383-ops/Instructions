@@ -6,7 +6,7 @@ This workflow defines how the canonical 35 specialist roles collaborate througho
 This is an operating contract for the coding-agent runtime and project coordinator. It is not proof that the local runtime already supports every capability. Runtime features become operational only after end-to-end verification in the actual configured environment.
 
 ## 1. Team activation policy
-- Keep exactly the canonical 35 specialist Engineer roles. The Central Testing Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
+- Keep exactly the canonical 35 specialist Engineer roles. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
 - For each normal task, assess all 35 roles for relevance, then activate the smallest sufficient set based on scope, risk, dependencies, and affected components.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
 - Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff.
@@ -19,11 +19,11 @@ Repeat this loop for each meaningful implementation increment:
 1. Update the task plan, acceptance criteria, dependencies, owners, and file boundaries when evidence changes.
 2. Let each active implementation Engineer inspect before editing and work only within its assigned scope.
 3. Each Development Engineer performs basic self-testing/initial verification of its own changes and records the actual checks and results. This is not independent QA.
-4. QA Testing Engineer independently performs manual/functional verification against the original user requirements and acceptance criteria.
-5. QA Automation Engineer then runs or updates the relevant automated tests, integration checks, and regression suites. Coordinate test coverage with QA Testing Engineer without duplicating test ownership.
+4. QA Governance Engineer independently performs manual/functional verification against the original user requirements and acceptance criteria.
+5. QA Automation Engineer then runs or updates the relevant automated tests, integration checks, and regression suites. Coordinate test coverage with QA Governance Engineer without duplicating test ownership.
 6. If either QA role identifies a reproducible defect, route it to the accountable Development Engineer with evidence and expected behavior. Keep the work item open.
 7. The Development Engineer diagnoses and fixes the defect, performs its basic self-check again, and records the fix evidence.
-8. QA Testing Engineer and QA Automation Engineer each rerun their relevant tests after the fix; expand regression checks when the change affects related behavior.
+8. QA Governance Engineer and QA Automation Engineer each rerun their relevant tests after the fix; expand regression checks when the change affects related behavior.
 9. Re-run affected integration checks after cross-domain changes, then integrate only verified changes. Preserve unresolved defects and blocked checks in the task record.
 
 A feature is verified only after the required independent manual and automated QA checks pass and no unresolved critical defect remains. A Development Engineer's self-test never substitutes for either QA role. If a QA role is genuinely not applicable, record the reason and obtain the task's applicable acceptance decision rather than silently skipping it.
@@ -34,7 +34,7 @@ Continuous means throughout the task lifecycle and at meaningful checkpoints. It
 ### QA Automation Engineer
 Owns automated test strategy, test harnesses, repeatable suites, fixtures, CI quality gates, automation maintenance, and machine-readable test evidence.
 
-### QA Testing Engineer
+### QA Governance Engineer
 Owns independent test planning, functional/manual/exploratory testing, integration and regression testing, end-to-end journeys, defect reproduction, independent retesting, and QA acceptance findings.
 
 ### Domain Engineers
@@ -43,7 +43,7 @@ Own and run relevant unit/component/domain checks before handoff. They do not ap
 ### Release Engineer
 Checks release readiness, packaging, versioning, release artifacts, and release gates when a task is intended for release.
 
-QA Testing Engineer and QA Automation Engineer are existing roles in the canonical 35. Do not create another QA role or a separate Testing Engine.
+QA Governance Engineer and QA Automation Engineer are existing roles in the canonical 35. Do not create another QA role or a separate Governance Engine.
 
 ## 4. Verification gates
 Apply gates proportionately to task risk and scope:
