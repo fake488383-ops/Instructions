@@ -1,4 +1,4 @@
-"""Provider-neutral Central Testing Engine coordinator (stdlib only)."""
+"""Provider-neutral Governance Engine run-record coordinator (stdlib only)."""
 from __future__ import annotations
 import json
 from pathlib import Path
