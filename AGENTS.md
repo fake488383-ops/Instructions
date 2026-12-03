@@ -60,7 +60,7 @@ Generate this report dynamically from verified task activity and evidence collec
   <tr><td color="#FFFFFF" align="center" colspan="4">[Actual runtime event]</td><td color="#FFFFFF" align="center" colspan="4">[Value + Unit / Not Measured]</td><td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL / Not Available]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
-  <tr><td color="#FFFFFF" align="left" valign="top" colspan="6">[Numbered actual problems, or No Problems Encountered]</td><td color="#FFFFFF" align="left" valign="top" colspan="6">[Matching verified solutions / Unresolved]</td></tr>
+  <tr><td color="#FFFFFF" align="center" valign="top" colspan="6">[Problems / None]</td><td color="#FFFFFF" align="center" valign="top" colspan="6">[Solutions / Unresolved]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
   <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short evidence-based improvement and benefit]</td></tr>
 </table>
