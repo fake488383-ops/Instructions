@@ -8,7 +8,7 @@ This document defines ten system-level capabilities that should make supported c
 
 These capabilities are framework requirements and architecture guidance. Their documentation does **not** mean that every capability is already implemented, connected to a coding agent, or verified at runtime. Implementation status must be tracked with evidence.
 
-There remain exactly 35 specialist Engineers. This document does not add a 36th role, a separate Testing Engine, or a new Engineer folder. System-level orchestration is a framework/runtime responsibility, coordinated by the Technical Lead and the relevant domain Engineers.
+There remain exactly 35 specialist Engineers. This document does not add a 36th role, a separate Governance Engine, or a new Engineer folder. System-level orchestration is a framework/runtime responsibility, coordinated by the Technical Lead and the relevant domain Engineers.
 
 ## Ten target capabilities
 
@@ -56,12 +56,12 @@ There remain exactly 35 specialist Engineers. This document does not add a 36th 
 ### 6. Continuous Automated and Independent Testing Loop
 - Run relevant tests during implementation, not only at the end.
 - QA Automation Engineer owns repeatable automated suites, fixtures, test harnesses, and CI integration.
-- QA Testing Engineer independently plans and performs functional, exploratory, integration, regression, and end-to-end verification.
+- QA Governance Engineer independently plans and performs functional, exploratory, integration, regression, and end-to-end verification.
 - Route defects to the responsible domain Engineer; after the fix, QA independently retests and checks relevant regressions.
 - Test complete user journeys and actual executable behavior when relevant and available.
 - Record commands, environment, results, logs, artifacts, and limitations. Never invent test evidence.
 
-**Primary roles:** QA Testing Engineer, QA Automation Engineer, relevant domain Engineer, Build Toolchain Engineer, Release Engineer.
+**Primary roles:** QA Governance Engineer, QA Automation Engineer, relevant domain Engineer, Build Toolchain Engineer, Release Engineer.
 
 ### 7. Safe Self-Recovery and Failure Handling
 - Detect failures, classify their causes, preserve diagnostic evidence, and attempt bounded, reversible recovery where authorized.
@@ -87,7 +87,7 @@ There remain exactly 35 specialist Engineers. This document does not add a 36th 
 - Distinguish PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, and NOT VERIFIED.
 - Keep audit records understandable and proportionate to the task.
 
-**Primary roles:** Observability Engineer, Operations Incident Engineer, Data Analysis Engineer, QA Testing Engineer.
+**Primary roles:** Observability Engineer, Operations Incident Engineer, Data Analysis Engineer, QA Governance Engineer.
 
 ### 10. Performance, Resource, and Cost Optimization
 - Measure latency, throughput, CPU, memory, I/O, model usage, API usage, and relevant operational costs.
@@ -103,7 +103,7 @@ There remain exactly 35 specialist Engineers. This document does not add a 36th 
 1. The 35 Engineer folders are the specialist instruction library; coding agents execute work using the framework and available tools.
 2. Each Engineer independently discovers all professional responsibilities in its own domain. The lists above are routing guidance, not a limit on professional duties.
 3. Activate roles dynamically according to task scope, risk, and dependencies.
-4. Keep role-specific artifacts inside the owning Engineer's folder. Shared framework-level architecture documents may live directly under `Engineers/`.
+4. Keep role-specific artifacts inside the owning Engineer's folder. Shared framework-level architecture documents may live directly under `Engineering Team/`.
 5. Preserve existing project structure and unrelated work. Do not perform broad cleanup or destructive actions without appropriate authorization.
 6. Routine actions within the authorized workspace may be automated, but OS, security, privacy, external-service, and irreversible-action boundaries still apply.
 7. Report only capabilities, actions, and tests that are actually implemented or executed. Clearly label planned, implemented, integrated, and verified states separately.
@@ -130,12 +130,12 @@ The current Phase 1–5 Python tooling remains a framework-level task planner an
 
 The framework's default entry point is the user's instruction: **"Follow AGENTS.md"**. This instruction triggers a real initialization workflow, not a documentation-only acknowledgement.
 
-1. Load the project-root `AGENTS.md`, `Engineers/` and `Testing Engine/`.
-2. Execute the Testing Engine bootstrap preflight and validate the complete 35-role capability registry.
+1. Load the project-root `AGENTS.md`, `Engineering Team/` and `Governance Engine/`.
+2. Execute the Governance Engine bootstrap preflight and validate the complete 35-role capability registry.
 3. Discover the active coding-agent host and its actual exposed runtime capabilities. VS Code, an extension being installed, or a CLI being present is not proof of an agent execution API.
-4. Create or configure the active provider's adapter inside `Testing Engine/Adapters/<provider-id>/`, using verified official/current interfaces and existing provider-native permissions.
+4. Create or configure the active provider's adapter inside `Governance Engine/Adapters/<provider-id>/`, using verified official/current interfaces and existing provider-native permissions.
 5. Test actual dispatch, runtime session identity, status and output retrieval. Independent multi-agent capability requires real separate sessions and independently retrievable outputs; never infer it from role prompts.
 6. Run framework, adapter, QA and relevant project checks. Autonomously repair safe local issues and repeat verification.
 7. Return DEVELOPMENT READY only when mandatory evidence-backed gates pass; otherwise return a precise BLOCKED/UNSUPPORTED/NOT VERIFIED result with the remaining action.
 
-Provider adapters are replaceable integrations around the shared 35-Engineer framework. Switching OpenCode, Antigravity, GitHub Copilot or another host must not require rebuilding Engineer definitions or the Testing Engine. Each host is supported only to the extent its actual interface permits. The framework must never claim that all VS Code extensions are interchangeable or remotely controllable.
+Provider adapters are replaceable integrations around the shared 35-Engineer framework. Switching OpenCode, Antigravity, GitHub Copilot or another host must not require rebuilding Engineer definitions or the Governance Engine. Each host is supported only to the extent its actual interface permits. The framework must never claim that all VS Code extensions are interchangeable or remotely controllable.
