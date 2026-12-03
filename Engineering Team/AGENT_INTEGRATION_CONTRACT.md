@@ -22,7 +22,7 @@ Before implementation:
 - **Strict boundary:** each work item has one accountable specialist owner. An Engineer performs only its own domain work and basic local self-checks; it must route other specialist analysis, implementation, profiling, optimization, audits, and sign-offs to the correct Engineer. Finding a cross-domain concern does not authorize taking it over.
 - **Every Engineer must autonomously discover and handle the full set of responsibilities reasonably belonging to its domain; listed duties and capability keywords are not exhaustive.** Apply `AUTONOMOUS_DOMAIN_OWNERSHIP.md` to every role, merge overlapping guidance, and do not wait for the user to spell out routine domain work.
 - QA Automation Engineer owns repeatable automation, test harnesses and CI.
-- QA Testing Engineer independently verifies behavior and retests defects. For meaningful feature/code changes, involve both QA roles according to the continuous workflow. The separate Central Testing Engine supervises dispatch, progress, evidence and closure; it does not perform product QA or add another Engineer role.
+- QA Governance Engineer independently verifies behavior and retests defects. For meaningful feature/code changes, involve both QA roles according to the continuous workflow. The separate Governance Engine supervises dispatch, progress, evidence and closure; it does not perform product QA or add another Engineer role.
 - Release Engineer evaluates release readiness when relevant.
 - Activate only relevant roles for localized tasks. A full 35-role audit is a distinct, explicitly requested workflow.
 - For a full 35-role audit, all 35 roles must receive real separate runtime sessions, including roles that may conclude NOT APPLICABLE. A role-based assessment written by the parent agent is not independent Engineer execution.
@@ -42,7 +42,7 @@ If independent dispatch is unavailable, return BLOCKED with the detected runtime
 ## Runtime integration requirements
 The Agentic AI project must implement a provider-specific Agent Execution Adapter around the actual active coding-agent runtime. Inspect the installed runtime and its supported interfaces before implementation; do not guess tool names or assume capabilities.
 
-The execution adapter and coordinator must support capability detection, real dispatch, session identity, status retrieval, result collection, bounded concurrency, timeouts, cancellation where supported, error handling, scope controls, result validation, and auditable reporting. Preserve the read-only Instructions Adapter and safe repository sync boundary. GitHub remains the canonical source, while the complete `Engineers/` directory is synchronized as the single local runtime package at the Agentic AI project root. Do not copy the entire Instructions repository into the project and do not keep duplicate active Engineer-package trees. The adapter must load the project-root `Engineers/` package.
+The execution adapter and coordinator must support capability detection, real dispatch, session identity, status retrieval, result collection, bounded concurrency, timeouts, cancellation where supported, error handling, scope controls, result validation, and auditable reporting. Preserve the read-only Instructions Adapter and safe repository sync boundary. GitHub remains the canonical source, while the complete `Engineering Team/` directory is synchronized as the single local runtime package at the Agentic AI project root. Do not copy the entire Instructions repository into the project and do not keep duplicate active Engineer-package trees. The adapter must load the project-root `Engineering Team/` package.
 
 The existing Python task planner/candidate selector is not itself an execution adapter. Extend or integrate the existing Engineering Coordination Engine after inspecting its current implementation; do not create duplicate orchestrators or overwrite working components without justification.
 
@@ -80,16 +80,16 @@ The 35 Engineers are the canonical specialist role library, not 35 pre-existing 
 
 ## Engineer Framework Responsibilities During Activation
 
-During framework activation, the Engineers package remains the authoritative source for the 35 specialist roles and their engineering responsibilities. The coding agent and Central Testing Engine must respect the following ownership:
+During framework activation, the Engineers package remains the authoritative source for the 35 specialist roles and their engineering responsibilities. The coding agent and Governance Engine must respect the following ownership:
 
 1. Load the canonical role map, engineering governance, autonomous domain-ownership standard, capability architecture, continuous engineering workflow, and relevant project profile.
-2. Maintain exactly the canonical 35 Engineer roles. Do not add a 36th role or treat the Central Testing Engine as an Engineer.
+2. Maintain exactly the canonical 35 Engineer roles. Do not add a 36th role or treat the Governance Engine as an Engineer.
 3. Keep every role's complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` accurate, consistent with the shared schema and registry, and specific to that role's domain.
 4. For each task, assess the 35-role library and activate only the smallest sufficient set. Give every activated Engineer its complete charter, capability profile, project context, bounded assignment, acceptance criteria, dependencies, and file boundaries.
 5. Require each Engineer to discover and perform all routine and implicit responsibilities within its own domain, compare relevant technical alternatives, select a justified best-fit solution, and make safe domain decisions autonomously.
 6. Enforce one accountable specialist owner per work item. Engineers may collaborate and hand off, but must not take over another Engineer's specialist implementation, audit, optimization, or sign-off.
-7. Preserve the separate responsibilities of QA Testing Engineer and QA Automation Engineer. Domain Engineers perform basic self-checks; they do not replace independent QA.
-8. Keep Engineer-owned role definitions, capability profiles, shared engineering standards, and role-specific guidance inside the existing `Engineers/` package. Do not place Testing Engine bootstrap, provider-adapter, session-monitoring, or operational-recovery procedures in Engineer role instructions.
+7. Preserve the separate responsibilities of QA Governance Engineer and QA Automation Engineer. Domain Engineers perform basic self-checks; they do not replace independent QA.
+8. Keep Engineer-owned role definitions, capability profiles, shared engineering standards, and role-specific guidance inside the existing `Engineering Team/` package. Do not place Governance Engine bootstrap, provider-adapter, session-monitoring, or operational-recovery procedures in Engineer role instructions.
 
-The Engineers package defines and maintains role/profile integrity. The Testing Engine invokes `Engineers/capability_registry.py` during its own bootstrap and health checks and reports the evidence-backed result. The coordinating AI Agent ensures both packages are followed, but does not merge their ownership or duplicate their detailed procedures.
+The Engineers package defines and maintains role/profile integrity. The Governance Engine invokes `Engineering Team/capability_registry.py` during its own bootstrap and health checks and reports the evidence-backed result. The coordinating AI Agent ensures both packages are followed, but does not merge their ownership or duplicate their detailed procedures.
 
