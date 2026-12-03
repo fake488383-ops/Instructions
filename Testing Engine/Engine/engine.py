@@ -24,6 +24,7 @@ class TestingEngine:
             "status": "NOT VERIFIED",
             "checks": [],
             "engineer_sessions": [],
+            "required_engineer_roles": [],
             "defects": [],
             "evidence": [],
             "limitations": []
