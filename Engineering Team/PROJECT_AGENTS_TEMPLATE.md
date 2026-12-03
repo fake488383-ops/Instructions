@@ -3,21 +3,21 @@
 > Merge these rules into the existing Agentic AI root `AGENTS.md`. Do not overwrite existing Golden Rules or project-specific instructions. Preserve the project's established root cleanliness and architecture rules.
 
 ## 1. Engineer Framework Entry
-- The canonical specialist framework is the complete `Engineers/` directory at the project root.
+- The canonical specialist framework is the complete `Engineering Team/` directory at the project root.
 - Before substantial implementation, read:
-  - `Engineers/PROJECT_PROFILE.json`
-  - `Engineers/AGENTIC_AI_ENGINEERING_MAP.md`
-  - `Engineers/ENGINEERING_GOVERNANCE.md`
-  - `Engineers/AGENT_INTEGRATION_CONTRACT.md`
-  - `Engineers/AUTONOMOUS_DOMAIN_OWNERSHIP.md`
-  - `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md`
-  - `Engineers/MULTI_AGENT_EXECUTION_ARCHITECTURE.md`
+  - `Engineering Team/PROJECT_PROFILE.json`
+  - `Engineering Team/AGENTIC_AI_ENGINEERING_MAP.md`
+  - `Engineering Team/ENGINEERING_GOVERNANCE.md`
+  - `Engineering Team/AGENT_INTEGRATION_CONTRACT.md`
+  - `Engineering Team/AUTONOMOUS_DOMAIN_OWNERSHIP.md`
+  - `Engineering Team/CONTINUOUS_ENGINEERING_WORKFLOW.md`
+  - `Engineering Team/MULTI_AGENT_EXECUTION_ARCHITECTURE.md`
 - Discover the actual project structure and inspect relevant existing components before planning edits.
 - For every activated Engineer, read its complete `ENGINEER.md` and `CAPABILITY_PROFILE.json`; do not rely on folder names or summaries alone.
 - Apply the autonomous responsibility-discovery standard to every activated Engineer. Its listed duties are not an exhaustive checklist; it must infer and own all relevant work in its domain.
 
 ## 2. Engineer Coordination
-- Use the existing Engineering Coordination Engine and configured adapters. Do not create duplicate orchestrators, execution adapters, or a separate Testing Engine.
+- Use the existing Engineering Coordination Engine and configured adapters. Do not create duplicate orchestrators, execution adapters, or a separate Governance Engine.
 - Assess the canonical 35 roles for task relevance. For normal tasks activate the smallest sufficient team based on scope, risk, and dependencies; do not launch all 35 for every localized change.
 - Assign one accountable domain owner per work item, with explicit acceptance criteria, dependencies, and file boundaries.
 - Each Engineer independently analyzes the task, project context, implicit domain duties, edge cases, risks, applicable standards, dependencies, and downstream/lifecycle impacts. It chooses and executes the best proportionate solution within its role and granted permissions, then verifies and reports its work.
@@ -25,11 +25,11 @@
 - Use full 35-role mode only for an explicit or justified project-wide health audit. All 35 must have distinct completed, verifiable sessions for a PASS.
 
 ## 3. Continuous Engineering and QA
-- Follow `Engineers/CONTINUOUS_ENGINEERING_WORKFLOW.md` throughout development.
+- Follow `Engineering Team/CONTINUOUS_ENGINEERING_WORKFLOW.md` throughout development.
 - Engineers self-check their own domain changes during implementation.
 - QA Automation Engineer owns repeatable automated tests, test harnesses, and CI quality gates.
-- QA Testing Engineer independently verifies behavior, integration, regression, and user journeys; it routes defects to the responsible Engineer and independently retests fixes.
-- Do not create another QA Engineer or a separate Testing Engine.
+- QA Governance Engineer independently verifies behavior, integration, regression, and user journeys; it routes defects to the responsible Engineer and independently retests fixes.
+- Do not create another QA Engineer or a separate Governance Engine.
 - Involve Release Engineer for release-bound work.
 - Run relevant checks during implementation, after integration, and before completion; scale checks to task risk.
 - Do not report a feature complete while required QA, regression, build, or runtime checks remain failed or blocked.
