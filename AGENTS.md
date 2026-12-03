@@ -18,11 +18,11 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Engineering Team
 
-The AI Agent must fully follow the complete `Engineering Team/` framework, including all applicable engineering governance, rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. Do not skip, bypass, or contradict its authoritative instructions.
+The AI Agent must verify that the `Engineering Team/` folder exists directly in the Agentic AI project root, then fully follow its complete framework, including all applicable engineering governance, rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. Do not skip, bypass, or contradict its authoritative instructions.
 
 ## 5 Governance Engine
 
-The AI Agent must fully follow the complete `Governance Engine/` framework, including all applicable governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Do not skip, bypass, or contradict its authoritative instructions.
+The AI Agent must verify that the `Governance Engine/` folder exists directly in the Agentic AI project root, then fully follow its complete framework, including all applicable governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Do not skip, bypass, or contradict its authoritative instructions.
 
 ## 6 Task Final Report
 
