@@ -22,7 +22,7 @@ It is an automated supervisor for AI Agent and framework operation—not a produ
 
 - **Governance Engine:** verifies the AI Agent, Engineer Framework, their connections, coordination, requirement handling, workflow compliance, and operational reliability.
 - **Engineer Framework:** defines specialist Engineer roles and owns engineering analysis, decisions, and implementation within each domain.
-- **QA Governance Engineer and QA Automation Engineer:** own product and feature testing within their specialist QA responsibilities.
+- **QA Testing Engineer and QA Automation Engineer:** own product and feature testing within their specialist QA responsibilities.
 
 The Governance Engine does not test product features, write feature test cases, perform regression testing, or take over QA responsibilities. It does not replace Engineers or implement product features.
 
