@@ -18,9 +18,13 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **File Cleanliness:** Review project files when relevant to identify unused, obsolete, redundant, or unnecessary files. Verify references, dependencies, build configurations, and runtime use before classifying any file as unnecessary. Remove a file only when its lack of need is confirmed and deletion is safe. Never delete required, user-owned, or uncertain files.
 - **Duplicate File Prevention:** Never create duplicate files anywhere in the project. Before creating a file, check whether the required file already exists; reuse or update the existing file when appropriate. Avoid copies with alternate names or unnecessary suffixes.
 
-## 4 Framework Instructions
+## 4 Engineering Team
 
-The AI Agent must properly follow and enforce the applicable instructions, rules, procedures, and governance defined in both **`Engineering Team/`** and **`Governance Engine/`**. Follow `Engineering Team/` for all Engineer roles, responsibilities, domain ownership, collaboration, and engineering work. Follow `Governance Engine/` for AI Agent governance, operational processes, coordination, and supervision. Respect the defined responsibilities and boundaries of both frameworks; do not ignore, bypass, or contradict their authoritative instructions. These two folders are the sources of truth for their respective domains.
+The AI Agent must fully follow the complete `Engineering Team/` framework, including all applicable engineering governance, rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. Do not skip, bypass, or contradict its authoritative instructions.
+
+## 5 Governance Engine
+
+The AI Agent must fully follow the complete `Governance Engine/` framework, including all applicable governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Do not skip, bypass, or contradict its authoritative instructions.
 
 ## 7 Task Final Report
 
