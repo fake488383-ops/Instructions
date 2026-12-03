@@ -53,7 +53,7 @@ def _inside(path: Path, root: Path) -> bool:
 
 
 def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict[str, Any]:
-    adapters_root = (workspace_root / "Testing Engine" / "Adapters").resolve()
+    adapters_root = (workspace_root / "Governance Engine" / "Adapters").resolve()
     manifest_path = manifest_path.resolve()
     result: dict[str, Any] = {
         "manifest": str(manifest_path),
@@ -62,7 +62,7 @@ def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict
         "provider_id": None,
     }
     if not _inside(manifest_path, adapters_root):
-        result["errors"].append("Manifest is outside Testing Engine/Adapters.")
+        result["errors"].append("Manifest is outside Governance Engine/Adapters.")
         return result
 
     data, error = _read_json(manifest_path)
@@ -144,12 +144,12 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
 
     required_paths = {
         "AGENTS.md": root / "AGENTS.md",
-        "Engineers/": root / "Engineers",
-        "Testing Engine/": root / "Testing Engine",
-        "Engineer registry validator": root / "Engineers" / "capability_registry.py",
-        "Testing Engine configuration": root / "Testing Engine" / "Engine" / "engine_config.json",
-        "Adapter contract": root / "Testing Engine" / "Adapters" / "adapter_contract.json",
-        "Provider manifest schema": root / "Testing Engine" / "Adapters" / "provider_manifest.schema.json",
+        "Engineering Team/": root / "Engineering Team",
+        "Governance Engine/": root / "Governance Engine",
+        "Engineer registry validator": root / "Engineering Team" / "capability_registry.py",
+        "Testing Engine configuration": root / "Governance Engine" / "Engine" / "engine_config.json",
+        "Adapter contract": root / "Governance Engine" / "Adapters" / "adapter_contract.json",
+        "Provider manifest schema": root / "Governance Engine" / "Adapters" / "provider_manifest.schema.json",
     }
     for label, path in required_paths.items():
         check(label, path.exists(), str(path))
@@ -157,9 +157,9 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
     agents_file = root / "AGENTS.md"
     if agents_file.is_file():
         text = agents_file.read_text(encoding="utf-8", errors="replace")
-        check("AGENTS.md references exact Testing Engine path", "Testing Engine/" in text and "Testing Engineering/" not in text, "Expected project-root Testing Engine/ path.")
+        check("AGENTS.md references exact Testing Engine path", "Governance Engine/" in text and "Testing Engineering/" not in text, "Expected project-root Governance Engine/ path.")
 
-    registry_path = root / "Engineers" / "capability_registry.py"
+    registry_path = root / "Engineering Team" / "capability_registry.py"
     registry_result: dict[str, Any] | None = None
     if registry_path.is_file():
         try:
@@ -168,7 +168,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
                 raise ImportError("Unable to load capability registry module.")
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
-            registry_result = module.validate_registry(root / "Engineers", expected_count=35)
+            registry_result = module.validate_registry(root / "Engineering Team", expected_count=35)
             check(
                 "35 Engineer profiles",
                 bool(registry_result.get("passed")),
@@ -177,8 +177,8 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         except Exception as exc:
             check("35 Engineer profiles", False, f"Registry validation failed: {exc}")
 
-    config_path = root / "Testing Engine" / "Engine" / "engine_config.json"
-    contract_path = root / "Testing Engine" / "Adapters" / "adapter_contract.json"
+    config_path = root / "Governance Engine" / "Engine" / "engine_config.json"
+    contract_path = root / "Governance Engine" / "Adapters" / "adapter_contract.json"
     for label, path in (("Testing Engine JSON config", config_path), ("Adapter JSON contract", contract_path)):
         if path.is_file():
             _, error = _read_json(path)
@@ -186,7 +186,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
 
 
     json_errors = []
-    testing_root = root / "Testing Engine"
+    testing_root = root / "Governance Engine"
     if testing_root.is_dir():
         for json_path in sorted(testing_root.rglob("*.json")):
             _, json_error = _read_json(json_path)
@@ -222,7 +222,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
     except (OSError, subprocess.TimeoutExpired) as exc:
         check("Testing Engine unit/contract tests", False, f"Could not complete test suite: {exc}")
 
-    adapters_root = root / "Testing Engine" / "Adapters"
+    adapters_root = root / "Governance Engine" / "Adapters"
     manifests = sorted(adapters_root.rglob("runtime_capabilities.json")) if adapters_root.is_dir() else []
     adapter_results = [validate_adapter_manifest(path, root) for path in manifests]
     valid_adapters = [item for item in adapter_results if item["valid"]]
@@ -261,7 +261,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "next_required_action": (
             "Use the verified provider adapter and continue with task-specific engineering."
             if runtime_ready
-            else "The active coding agent must inspect its own real runtime, implement/configure its adapter under Testing Engine/Adapters/<provider-id>/, run real session tests, save evidence, and rerun this bootstrap."
+            else "The active coding agent must inspect its own real runtime, implement/configure its adapter under Governance Engine/Adapters/<provider-id>/, run real session tests, save evidence, and rerun this bootstrap."
         ),
         "truthfulness": {
             "extension_or_cli_presence_is_not_runtime_integration": True,
@@ -274,7 +274,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Project root containing AGENTS.md, Engineers/ and Testing Engine/.")
+    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Project root containing AGENTS.md, Engineering Team/ and Governance Engine/.")
     parser.add_argument("--strict", action="store_true", help="Return a non-zero exit code unless fully DEVELOPMENT READY.")
     parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON (default).")
     args = parser.parse_args()
