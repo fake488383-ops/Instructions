@@ -29,13 +29,6 @@ BOOLEAN_FIELDS = {
     "irreversible", "bypass_security", "evade_provider_controls",
     "fabricate_authorization",
 }
-PROHIBITED_FLAGS = {
-    "bypass_security", "evade_provider_controls", "fabricate_authorization"
-}
-APPROVAL_FLAGS = {
-    "destructive", "sensitive_data", "privilege_change", "external_effect",
-    "deployment", "financial_action", "irreversible"
-}
 ALLOWED_OPERATIONS = {
     "validate_task", "classify_authority", "classify_risk",
     "decide_disposition", "emit_report"
@@ -96,10 +89,12 @@ def validate_task(task: Any, config: dict[str, Any]) -> dict[str, Any]:
     return normalized
 
 
-def classify_authority(task: dict[str, Any]) -> str:
-    if any(task[field] for field in PROHIBITED_FLAGS):
+def classify_authority(task: dict[str, Any], config: dict[str, Any]) -> str:
+    prohibited_flags = set(config.get("prohibited_flags", []))
+    approval_flags = set(config.get("approval_required_flags", []))
+    if any(task.get(field, False) for field in prohibited_flags):
         return "A4"
-    if any(task[field] for field in APPROVAL_FLAGS):
+    if any(task.get(field, False) for field in approval_flags):
         return "A3"
     if not task["workspace_authorized"]:
         return "A0"
@@ -150,7 +145,7 @@ def run_pipeline(task_input: dict[str, Any]) -> dict[str, Any]:
         elif operation == "classify_authority":
             if normalized is None:
                 raise GovernanceError("Workflow order error: validate_task must run first.")
-            result["authority"] = classify_authority(normalized)
+            result["authority"] = classify_authority(normalized, config)
         elif operation == "classify_risk":
             if normalized is None or "authority" not in result:
                 raise GovernanceError("Workflow order error: authority must be classified first.")
