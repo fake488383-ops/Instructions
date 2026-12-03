@@ -7,24 +7,23 @@ This is an operating contract for the coding-agent runtime and project coordinat
 
 ## 1. Team activation policy
 - Keep exactly the canonical 35 specialist Engineer roles. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
-- For each normal task, assess all 35 roles for relevance, then activate the smallest sufficient set based on scope, risk, dependencies, and affected components.
+- For every task, assess all 35 canonical roles using the initialized role index and project context. Process roles in a deterministic, dependency-aware sequence, one relevant Engineer at a time. Each role must independently decide whether it has a concrete responsibility; record `NOT APPLICABLE` with a reason when it does not. Activate every relevant role and never silently omit one. Do not dispatch an AI session for a genuinely irrelevant role during an ordinary task; a formal full-team audit still requires 35 genuine separate sessions.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
-- Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff.
+- Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff. Complete that Engineer's inspection, implementation/review, domain self-check, evidence and handoff before activating the next relevant Engineer. Do not move on with unresolved work except for a documented dependency or blocker.
 - Enforce strict specialist boundaries: one accountable owner per domain work item. Engineers perform only their own specialist work plus basic local checks of their changes; they hand off out-of-domain concerns instead of doing another Engineer's specialist analysis, implementation, profiling, optimization, audit, or sign-off.
 - The Technical Lead Engineer coordinates the overall task, resolves ownership/dependency conflicts, and remains accountable for integration.
 - A full 35-role independent audit is a separate mode. It must dispatch 35 real, distinct runtime sessions; reading 35 profiles or writing 35 role-labelled summaries is not an audit pass.
 
 ## 2. Continuous implementation loop
-Repeat this loop for each meaningful implementation increment:
-1. Update the task plan, acceptance criteria, dependencies, owners, and file boundaries when evidence changes.
-2. Let each active implementation Engineer inspect before editing and work only within its assigned scope.
-3. Each Development Engineer performs basic self-testing/initial verification of its own changes and records the actual checks and results. This is not independent QA.
-4. QA Testing Engineer independently performs manual/functional verification against the original user requirements and acceptance criteria.
-5. QA Automation Engineer then runs or updates the relevant automated tests, integration checks, and regression suites. Coordinate test coverage with QA Testing Engineer without duplicating test ownership.
-6. If either QA role identifies a reproducible defect, route it to the accountable Development Engineer with evidence and expected behavior. Keep the work item open.
-7. The Development Engineer diagnoses and fixes the defect, performs its basic self-check again, and records the fix evidence.
-8. QA Testing Engineer and QA Automation Engineer each rerun their relevant tests after the fix; expand regression checks when the change affects related behavior.
-9. Re-run affected integration checks after cross-domain changes, then integrate only verified changes. Preserve unresolved defects and blocked checks in the task record.
+Repeat this sequence for each task and meaningful implementation increment:
+1. Build/update the task coverage matrix from the original request, acceptance criteria, dependencies, initialized project index and all 35 role profiles.
+2. Assess all 35 domains in canonical order. For each relevant Engineer, activate only that Engineer; provide its full role instructions and bounded assignment.
+3. Let the active Engineer inspect its owned scope, compare reasonable solutions, implement the requested work and necessary in-domain improvements, and perform its own domain checks. It must not expand into unrelated features or another Engineer's ownership.
+4. Require a complete handoff: changed files/artifacts, actual checks/results, remaining risks, and explicit `MET`, `PARTIALLY MET`, `NOT MET`, `BLOCKED` or `NOT APPLICABLE` status. Only then proceed to the next relevant Engineer.
+5. Route cross-domain findings to their owner and place that owner in the sequence; do not silently fix another domain's work.
+6. After all implementation/review Engineers finish, QA Testing Engineer performs independent manual testing first, including real GUI/user journeys and relevant executable configurations. QA Automation Engineer then runs/updates relevant automated, integration and regression suites.
+7. Route each reproducible defect to its accountable Engineer. Re-enter the serial Engineer queue for the fix and self-check; then require QA Testing Engineer manual retest and QA Automation Engineer automated/regression retest.
+8. Integrate only verified changes. Governance Engine independently audits the coverage matrix, every Engineer's responsibility/evidence, QA results, build/runtime outcomes and unresolved risks before completion.
 
 A feature is verified only after the required independent manual and automated QA checks pass and no unresolved critical defect remains. A Development Engineer's self-test never substitutes for either QA role. If a QA role is genuinely not applicable, record the reason and obtain the task's applicable acceptance decision rather than silently skipping it.
 
@@ -52,7 +51,7 @@ Apply gates proportionately to task risk and scope:
 - **G1 — Engineer handoff:** each activated Engineer has an accountable work item, inspected scope, changed-file list, self-check evidence, and explicit status.
 - **G2 — Automated quality:** QA Automation runs the relevant unit/component/integration suites and the repository/project quality gate. Record exact command, environment, counts, and artifacts.
 - **G3 — Independent QA:** QA Testing verifies acceptance criteria, positive/negative/boundary cases, error/recovery paths, integration, and user journeys relevant to the change.
-- **G4 — Regression and runtime:** rerun impacted regression suites; for runnable Windows application changes, build and launch the correct target and verify actual executable behavior when the environment permits.
+- **G4 — Regression and runtime:** rerun impacted regression suites; discover the actual Qt/CMake build matrix and target paths. For affected runnable Windows application changes, build and launch every supported/relevant configuration among Debug, Release, MinSizeRel and RelWithDebInfo, then exercise the changed GUI journey. These are configuration variants and may produce the same named target in separate build directories; do not assume four distinct EXE names. Record unavailable variants as BLOCKED/NOT VERIFIED.
 - **G5 — Integration/release:** resolve ownership conflicts, confirm required checks and QA sign-off, and involve Release Engineer for release-bound work.
 - **G6 — Full-team health audit:** when explicitly requested, after material framework/runtime changes, or on the configured health-audit cadence, dispatch all 35 roles as separate real sessions and verify their role-specific outputs.
 
@@ -108,14 +107,15 @@ Use these states consistently:
 For each Engineer distinguish discovered, loaded, assessed, dispatched, running, completed, verified, and integrated. A selected Engineer is not automatically dispatched; a dispatched Engineer is not automatically completed or verified.
 
 ## 8. Resource, safety, and recovery rules
-- Use dependency-aware execution waves and bounded concurrency. Select limits based on provider quotas and machine resources.
-- Do not launch all 35 agents for ordinary localized tasks.
+- Use dependency-aware ordering and serial Engineer activation by default: one relevant Engineer completes its assigned work, self-check and handoff before the next relevant Engineer starts. Parallelize only when a proven dependency/throughput need justifies it and file ownership is isolated; record the reason.
+- Assess all 35 roles, but do not launch sessions for genuinely irrelevant roles during ordinary tasks. A formal full-team audit remains a separate 35-session mode.
 - Respect provider retry-after values; do not bypass quotas, rotate identities, invent credentials, or retry non-retryable quota/auth failures.
 - Retry only bounded, genuinely retryable failures and preserve original failure evidence.
 - Use isolated workspaces/branches or verified file-scope controls for parallel write tasks. Do not treat advisory locks as security boundaries.
 - Keep audits read-only by default.
 - Protect user data, secrets, unrelated files, OS boundaries, and external systems.
 - Do not deploy, publish, perform irreversible changes, or alter external services without the required authorization.
+- QA Testing Engineer and QA Automation Engineer share a hard cap of 150 installed testing tools. Maintain one verified inventory, reuse working tools, and install only tools justified by the task. Before reaching the cap, remove only tools proven obsolete/unused/redundant after dependency and active-workflow checks; never remove shared/system tools or bypass permissions. If safe capacity cannot be freed, mark the tool need BLOCKED rather than exceeding the cap.
 - If independent dispatch is unavailable, report BLOCKED and do not simulate Engineer execution.
 
 ## 9. Completion definition
