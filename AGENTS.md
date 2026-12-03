@@ -17,50 +17,12 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Duplicate File Prevention:** Never create duplicate files anywhere in the project. Before creating a file, check whether the required file already exists; reuse or update the existing file when appropriate. Avoid copies with alternate names or unnecessary suffixes.
 
 
-## 4 Engineering Discipline and Framework
+## 4 Framework Instructions
 
-- Follow the complete Engineering Discipline Framework maintained in the project-root `Engineering Team/` directory. This root-level framework is the authoritative source for the 35 Engineers, their specialist roles, responsibilities, capabilities, collaboration, governance, and engineering procedures. Read and follow all applicable framework instructions before assigning or performing engineering work.
+- Engineering roles, responsibilities, capabilities, collaboration, and engineering procedures: follow the authoritative instructions in `Engineering Team/`.
+- AI Agent governance, operational procedures, adapters, runtime integration, execution, monitoring, and verification: follow the authoritative instructions in `Governance Engine/`.
 
-## 5 Governance Engine
-
-- Follow the complete Governance Engineering framework maintained in the project-root `Governance Engine/` directory. Its responsibility is to verify that the AI Agent correctly understands user requirements, activates and follows the Engineer Framework, connects and coordinates the required Engineers, follows the defined workflow, and keeps execution aligned with the user's requirements. It automates operational monitoring, diagnosis, safe recovery, and evidence recording. It does **not** test product features or replace QA Engineers.
-
-
-## 6 Mandatory Framework Activation and Coordination
-
-When the user says **"Follow AGENTS.md"**, or this reusable framework is first introduced into a project or the active coding-agent host changes, the AI Agent must activate and coordinate both framework packages before ordinary development.
-
-- Read this file and load the applicable authoritative instructions from the two framework packages: `Engineering Team/` and `Governance Engine/`.
-- Follow the ownership boundary strictly:
-  - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineering Team/`.
-  - **Governance Engine requirement-understanding checks, Engineer Framework activation/compliance, AI Agent-to-Engineer connectivity, task assignment and handoff verification, workflow monitoring, operational diagnosis/recovery, and evidence of Agent/framework correctness** must be governed by `Governance Engine/`. It does not perform product-feature testing.
-  - **AI Agent decision-making, decision authority, autonomy boundaries, task prioritization, cross-framework coordination, conflict resolution, risk-based escalation, exceptions, and governance accountability** must be governed by `Governance Engine/`.
-  - The AI Agent coordinates both packages, assigns work to the correct owner, supplies required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into another component.
-- Apply Governance proportionately: load its relevant policies for material decisions, cross-domain conflicts, authority or permission uncertainty, consequential changes, and risk-sensitive work. Do not add needless ceremony to routine, low-risk, reversible tasks.
-- **Governance and Operational Verification:** Read `Governance Engine/ENGINEERING_CONTRACT.md`, `Governance Engine/Engine/engine_config.json`, and all applicable policies before consequential decisions. Use the existing Governance Engine components for the checks they actually implement. Do not assume a separate `governance_engine.py` exists or claim policy automation ran unless a real executable component and its output are verified.
-- Let the Governance Engine perform its documented first-use bootstrap and runtime-integration procedure. Let the Engineers framework define and govern the canonical 35 specialist roles. Let Governance control the AI Agent's decision process without replacing either package's procedures or ownership.
-- For each task, select the relevant Engineers according to their framework, and use the Governance Engine to verify that the AI Agent and Engineer Framework are correctly connected, activated, coordinated, and following the user's requirements. QA Testing Engineer and QA Automation Engineer independently own product-feature testing within their specialist QA responsibilities; the Governance Engine does not perform or supervise that feature testing.
-- Make autonomous decisions and perform authorized, safe, reversible work without repeatedly asking the user for routine approval. Follow the Governance authority and autonomy policy for destructive, privileged, sensitive, external, deployment, financial, or irreversible actions; obtain applicable explicit authorization and never bypass security or provider controls.
-- Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, approvals, or readiness.
-
-**Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and framework-coordination contract only. Preserve the portable framework root as exactly `AGENTS.md`, `Engineering Team/`, and `Governance Engine/`; do not add unrelated root-level files or folders.
-
-## 6.1 Autonomous First-Use Setup — Agent-Owned, Not User-Operated
-
-When this framework is introduced, the user says "Follow AGENTS.md", or the active host/runtime changes, the AI Agent itself owns the complete setup and verification workflow. Do not tell the user to open PowerShell/Terminal, run commands, edit configuration, install adapters, connect tools, copy files, or perform routine setup manually.
-
-- Automatically inspect the current workspace, operating system, available executables, active coding-agent host, exposed agent/subagent tools, provider integrations, permissions, and existing adapter/configuration files using capabilities already available to the Agent.
-- Reuse and validate existing components first. Never create a second adapter, orchestrator, registry, scheduler, lock manager, or configuration when a suitable implementation already exists.
-- Inspect the actual implementation boundary before assuming orchestration exists. The current `Governance Engine/Engine/engine.py` is a run-record coordinator unless source inspection proves it can dispatch sessions. If real dispatch orchestration is missing, extend the existing `Governance Engine/Engine/` and `Governance Engine/Agent/` components to provide adapter loading, Engineer work-packet creation, real session dispatch, status/output collection, bounded concurrency/timeouts/cancellation where supported, scope controls, and evidence recording. Do not create a parallel orchestrator or treat a protocol/example manifest as an implementation.
-- Keep every provider adapter, adapter manifest, generated provider-specific JSON, test evidence, and operational log inside `Governance Engine/`. Do not create OpenCode/Claude/Antigravity folders, JSON files, or other provider configuration at the project root. Use provider-native settings only where already supported and authorized; if a provider requires a root-level file, do not create it and report the exact constraint.
-- Execute applicable bootstrap, registry, test, and diagnostic scripts yourself through the active host's authorized terminal/tool interface. Do not merely print commands for the user.
-- If an adapter or integration component is missing, inspect the installed provider's actual version and supported interfaces, then implement the provider-specific adapter in the existing `Governance Engine/Adapters/<provider-id>/` location and connect it to the existing coordinator/contract. Do not guess APIs, invent capabilities, or create a parallel execution architecture.
-- Automatically configure only supported, authorized, reversible local settings. Preserve existing user configuration and permissions. Do not install software, request elevated privileges, expose secrets, or make destructive/external changes without the authorization required by the Governance policies.
-- Run real, harmless integration checks; collect actual session IDs, status, outputs, and sanitized evidence; update capability manifests from observed results only.
-- Continue through diagnosis, safe repair, and re-verification without asking the user to repeat known requirements or manually perform steps the Agent can perform itself.
-- Ask the user only when a genuine decision, unavailable permission, required credential, destructive action, or external authorization cannot be resolved from existing project instructions and host capabilities. State the precise blocker and the minimum required user action.
-- If the active host does not expose a required capability, do not pretend that a local adapter can manufacture it. Report the exact host limitation and the closest supported operating mode; keep independent dispatch marked BLOCKED/NOT VERIFIED.
-- Do not declare setup complete merely because scripts ran or files exist. Declare framework validation, provider connection, independent dispatch, and end-to-end multi-agent readiness as separate evidence-backed states. Independent dispatch is verified only after at least two distinct real runtime sessions return their own retrievable outputs. Declare multi-agent readiness only after the adapter and coordinator both pass real integration checks under the active host; otherwise report the exact remaining work or capability blocker.
+Each package owns its own detailed instructions. Keep this file as the central direction to follow those two packages; do not duplicate their internal procedures here.
 
 ## 7 Task Final Report
 
