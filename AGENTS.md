@@ -26,6 +26,8 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 ## 6 Task Final Report
 
+- **TESTING SUMMARY:** Report actual tests performed by QA and other Engineers. `TESTING TYPE` = real test type used; `TESTING FEATURE` = exact user-facing feature or child feature tested, not code/module names; `MATRIX` = brief measured performance (e.g. ms, s, ping); `TEST` = actual test count; `STATUS` = `PASS` or `FAIL`. Use concise entries and never invent tests or results.
+
 - **BEFORE:** Show each affected feature's existing main title; write `Missing` if it does not exist.
 - **AFTER:** Show only the main titles of features added or updated. Keep both sides short; no descriptions.
 - **ENGINEER SUMMARY:** List only Engineers who actually contributed, using each exact official title and a brief description of completed work beneath it. Match entries to contributors; omit non-contributors and never invent work.
