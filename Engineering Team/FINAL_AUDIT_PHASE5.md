@@ -18,7 +18,7 @@
 - Advisory file-scope lock utility.
 - Defect candidate routing utility and QA-owned defect lifecycle state machine.
 - QA Testing strategy, workflow, defect lifecycle and self-verification documents.
-- GitHub Actions quality-gate workflow for Ubuntu and Windows Python test runs.
+- Historical GitHub Actions quality-gate runs for Ubuntu and Windows Python tests (historical evidence only; the current main tree has no committed `.github/workflows/` file).
 
 ## Verification ledger
 
