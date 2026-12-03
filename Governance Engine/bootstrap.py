@@ -147,7 +147,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "Engineering Team/": root / "Engineering Team",
         "Governance Engine/": root / "Governance Engine",
         "Engineer registry validator": root / "Engineering Team" / "capability_registry.py",
-        "Testing Engine configuration": root / "Governance Engine" / "Engine" / "engine_config.json",
+        "Governance Engine configuration": root / "Governance Engine" / "Engine" / "engine_config.json",
         "Adapter contract": root / "Governance Engine" / "Adapters" / "adapter_contract.json",
         "Provider manifest schema": root / "Governance Engine" / "Adapters" / "provider_manifest.schema.json",
     }
@@ -157,7 +157,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
     agents_file = root / "AGENTS.md"
     if agents_file.is_file():
         text = agents_file.read_text(encoding="utf-8", errors="replace")
-        check("AGENTS.md references exact Testing Engine path", "Governance Engine/" in text and "Testing Engineering/" not in text, "Expected project-root Governance Engine/ path.")
+        check("AGENTS.md references exact Governance Engine path", "Governance Engine/" in text and "Testing Engineering/" not in text, "Expected project-root Governance Engine/ path.")
 
     registry_path = root / "Engineering Team" / "capability_registry.py"
     registry_result: dict[str, Any] | None = None
@@ -179,7 +179,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
 
     config_path = root / "Governance Engine" / "Engine" / "engine_config.json"
     contract_path = root / "Governance Engine" / "Adapters" / "adapter_contract.json"
-    for label, path in (("Testing Engine JSON config", config_path), ("Adapter JSON contract", contract_path)):
+    for label, path in (("Governance Engine JSON config", config_path), ("Adapter JSON contract", contract_path)):
         if path.is_file():
             _, error = _read_json(path)
             check(label, error is None, error or "Valid JSON object.")
@@ -193,7 +193,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
             if json_error:
                 json_errors.append(f"{json_path.relative_to(root)}: {json_error}")
     check(
-        "Testing Engine JSON configurations",
+        "Governance Engine JSON configurations",
         not json_errors,
         f"All JSON files parsed." if not json_errors else "; ".join(json_errors),
     )
@@ -215,12 +215,12 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         )
         test_output = (completed.stdout + "\n" + completed.stderr).strip()
         check(
-            "Testing Engine unit/contract tests",
+            "Governance Engine unit/contract tests",
             completed.returncode == 0,
             test_output[-12000:] if test_output else f"Exit code: {completed.returncode}",
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        check("Testing Engine unit/contract tests", False, f"Could not complete test suite: {exc}")
+        check("Governance Engine unit/contract tests", False, f"Could not complete test suite: {exc}")
 
     adapters_root = root / "Governance Engine" / "Adapters"
     manifests = sorted(adapters_root.rglob("runtime_capabilities.json")) if adapters_root.is_dir() else []
