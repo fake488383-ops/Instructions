@@ -31,8 +31,6 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 ## 6 Task Final Report
 
-Generate this report dynamically from verified task activity and evidence collected during execution. Every entry must reflect actual work and real-time measurements where available; never use sample, assumed, estimated, or fabricated information. If data is unavailable or a check was not performed, state `Not Measured`, `Not Available`, or `Not Tested` rather than inventing a value. Omit empty categories when appropriate.
-
 - **REPORT SCOPE:** Automatically scale the report to the task's size, complexity, and impact. For small changes (e.g., a button text/style update), provide only a brief summary of the change and relevant verification; do not generate the full report. For major or multi-part tasks, generate the complete report with all applicable sections. Include only relevant, verified information.
 - **TABLE TEMPLATE SUPPORT:** OpenCode—GitHub-Flavored Markdown (GFM); Cline—ASCII Table; any other or newly added Agent/extension—its compatible native interface format. Preserve the full-width table, all columns, rows, findings, and evidence. The table is mandatory; never show raw markup/code or omit it.
 - **BEFORE / AFTER:** Show affected feature titles before and after the task; use `Missing` when a feature did not previously exist. Include only features actually added or changed.
