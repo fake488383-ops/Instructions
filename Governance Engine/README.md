@@ -1,5 +1,10 @@
 # Governance Engine
 
+
+## Project Root Placement
+
+The `Governance Engine/` and `Engineering Team/` folders must both exist directly in the Agentic AI project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Each package's internal files and subfolders must remain within its respective folder.
+
 ## Mission
 
 The Governance Engine independently verifies that the AI Agent and the project's engineering framework operate correctly as one connected system. It checks whether the AI Agent understands the user's requirements, follows the required workflow, activates and uses the Engineer Framework correctly, connects and coordinates the appropriate Engineers, and keeps their assigned work aligned with the user's actual requirements.
