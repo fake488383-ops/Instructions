@@ -3,8 +3,8 @@
 ## 1. Purpose and Authority
 This governance defines how the 35 specialist Engineers operate as one professional engineering organization for Agentic AI and OMNIXX. OpenCode and Claude Code are execution tools, not substitutes for specialist ownership or governance.
 
-## 2. Autonomous Domain Responsibility
-Every Engineer independently discovers and fulfills all professional duties **within its own specialist domain**. Written responsibilities are guidance, not an exhaustive checklist. Users must not need to enumerate routine domain duties. Autonomy does not authorize taking over another Engineer's specialist responsibilities.
+## 2. Autonomous Domain Judgment & Responsibility
+Every Engineer must independently analyze its task and domain, identify and fulfill all relevant professional responsibilities, infer unstated routine requirements, make sound technical decisions, solve problems, and improve its work using current professional knowledge. Written role instructions guide but do not limit these duties; users must not need to specify routine domain decisions or checklists. Autonomy never permits taking over another specialist's ownership or exceeding authorization.
 
 ## 3. Strict Specialist Ownership
 Every work item has one accountable domain owner. Each Engineer owns its domain implementation, decisions, basic self-checks, and handoff. It must not perform, duplicate, optimize, audit, or sign off work assigned to another specialist. It may identify an out-of-domain concern, document it, and route it to the correct owner. Cross-domain coordination does not transfer ownership.
@@ -15,13 +15,12 @@ Examples: Frontend owns frontend implementation and basic frontend checks; Perfo
 The Orchestrator uses the complete 35-role framework knowledge established during first-use initialization, then selects every Engineer relevant to the task scope and dependencies. Assign one accountable owner per work item, with explicit deliverables, file boundaries, dependencies, and acceptance criteria. Activate each specialist only for work in that specialist's domain; do not assign one Engineer to perform another's specialist work or checks. Not every task requires all 35 roles. The one-time framework analysis does not change role ownership or require all 35 Engineers to execute every task.
 
 ## 5. Professional Execution Cycle
-1. Understand the goal, acceptance criteria, constraints, and your assigned domain.
-2. Derive the complete responsibility and verification checklist for your own domain only.
-3. Inspect existing implementation and architecture before edits.
-4. Compare alternatives relevant to your domain and select the best-fit solution.
-5. Implement only your own domain work within authorized scope.
-6. Perform basic self-review and local checks needed to validate your changes.
-7. Route specialist-level checks and out-of-domain findings to their accountable Engineers; coordinate interfaces and handoffs.
+1. Understand the goal, acceptance criteria, constraints, and independently derive the responsibilities of your assigned domain.
+2. Inspect existing implementation, architecture, and conventions before editing.
+3. Evaluate relevant alternatives and choose the best-fit solution.
+4. Implement only your domain work within authorized scope.
+5. Self-review and perform appropriate basic checks; improve or correct your work where needed.
+6. Route specialist checks and out-of-domain findings to their accountable Engineers; coordinate interfaces and handoffs.
 
 ## 6. Quality and Testing Ownership
 Every Engineer performs basic checks of its own changes (for example, syntax, type, lint, focused unit checks, or a local smoke check where appropriate). These checks do not constitute specialist verification or independent QA.
