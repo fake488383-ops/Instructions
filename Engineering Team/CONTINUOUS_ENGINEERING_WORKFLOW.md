@@ -5,7 +5,7 @@ This workflow defines how the canonical 35 specialist roles collaborate througho
 
 This is an operating contract for the coding-agent runtime and project coordinator. It is not proof that the local runtime already supports every capability. Runtime features become operational only after end-to-end verification in the actual configured environment.
 
-## 1. Team activation policy
+## 1. Team activation and sequential specialist execution policy
 - Keep exactly the canonical 35 specialist Engineer roles. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
 - For every task, assess all 35 canonical roles using the initialized role index and project context. Process roles in a deterministic, dependency-aware sequence, one relevant Engineer at a time. Each role must independently decide whether it has a concrete responsibility; record `NOT APPLICABLE` with a reason when it does not. Activate every relevant role and never silently omit one. Do not dispatch an AI session for a genuinely irrelevant role during an ordinary task; a formal full-team audit still requires 35 genuine separate sessions.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
