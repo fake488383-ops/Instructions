@@ -74,7 +74,7 @@ Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md` for every development task:
 - involve Release Engineer for release-bound work;
 - periodically or on request run a full 35-role independent health audit using 35 real sessions.
 
-GitHub Actions validates the framework package and its repository tests. The local Agentic AI runtime separately verifies actual OpenCode agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
+The repository contains automated framework tests and a bootstrap runner that can execute them inside the active coding-agent environment. A GitHub Actions workflow is not currently present in this package, so no hosted CI pass should be assumed. The local Agentic AI runtime must separately verify actual provider agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
 
 ## 6. Installation and update acceptance checklist
 Before treating the package as integrated:
