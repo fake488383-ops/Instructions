@@ -12,7 +12,11 @@ Verify:
 - no required Engineer work or incident remains incomplete, failed or unverified;
 - operational recovery actions succeeded;
 - domain defects were fixed by the responsible Engineer and independently confirmed;
-- required QA product tests and retests were completed by the QA roles.
+- required QA product tests and retests were completed by the QA roles;
+- all 35 Engineer domains were assessed, every relevant Engineer completed its sequential assignment/self-check/handoff, and every skipped role has an evidence-based NOT APPLICABLE reason;
+- QA manual testing preceded QA automation for final acceptance, and both roles completed their respective retests after fixes;
+- the actual supported Qt/CMake build matrix was discovered and every relevant available configuration/target was built, launched and exercised, or explicitly marked BLOCKED/NOT VERIFIED;
+- QA tool selection, installation and use were justified and the shared 150-tool cap was respected.
 
 Never accept a plan as proof of execution, a parent Agent's role-labelled summary as an independent session, a test name without an execution record, or stale evidence from another run as current proof.
 
@@ -30,6 +34,6 @@ Return MET, PARTIALLY MET, NOT MET, BLOCKED or NOT VERIFIED with evidence and re
 
 ## Final Task Audit
 
-After all assigned Engineers finish, independently compare the original user request and acceptance criteria against the integrated result. Audit requirement coverage, every Engineer's responsibility verdict, dependencies, handoffs, implementation evidence, project rules, applicable QA results, incidents and unresolved risks. Require correction and re-verification for any gap. The final decision must be independent of the Agent's self-assessment.
+After all assigned Engineers finish, independently compare the original user request and acceptance criteria against the integrated result. Confirm that no relevant Engineer was omitted, each role completed its responsibility before the next was activated, and QA was not bypassed. Audit requirement coverage, every Engineer's responsibility verdict, dependencies, handoffs, implementation evidence, project rules, applicable QA results, incidents and unresolved risks. Require correction and re-verification for any gap. The final decision must be independent of the Agent's self-assessment.
 
-The supervisor does not implement features or perform QA in place of QA roles. It verifies their evidence and ensures required work is complete before PASS.
+The supervisor does not implement features or perform QA in place of QA roles. It verifies their evidence and ensures required work is complete before PASS. If a required action is missing, issue a specific corrective command through the real host, monitor the target's actual response, and repeat the independent check. The Governance Engine may repair its own safe operational components; product/domain fixes remain with their owning Engineers and product tests remain with QA.
