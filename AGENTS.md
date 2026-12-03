@@ -45,6 +45,21 @@ When the user says **"Follow AGENTS.md"**, or this reusable framework is first i
 
 **Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and framework-coordination contract only. Preserve the portable root package as exactly `AGENTS.md`, `Engineers/`, `Testing Engine/`, and `AI Agent Governance/`; do not add unrelated root-level files or folders.
 
+## 6.1 Autonomous First-Use Setup — Agent-Owned, Not User-Operated
+
+When this framework is introduced, the user says "Follow AGENTS.md", or the active host/runtime changes, the AI Agent itself owns the complete setup and verification workflow. Do not tell the user to open PowerShell/Terminal, run commands, edit configuration, install adapters, connect tools, copy files, or perform routine setup manually.
+
+- Automatically inspect the current workspace, operating system, available executables, active coding-agent host, exposed agent/subagent tools, provider integrations, permissions, and existing adapter/configuration files using capabilities already available to the Agent.
+- Reuse and validate existing components first. Never create a second adapter, orchestrator, registry, scheduler, lock manager, or configuration when a suitable implementation already exists.
+- Execute applicable bootstrap, registry, test, and diagnostic scripts yourself through the active host's authorized terminal/tool interface. Do not merely print commands for the user.
+- If an adapter or integration component is missing, inspect the installed provider's actual version and supported interfaces, then implement the provider-specific adapter in the existing `Testing Engine/Adapters/<provider-id>/` location and connect it to the existing coordinator/contract. Do not guess APIs, invent capabilities, or create a parallel execution architecture.
+- Automatically configure only supported, authorized, reversible local settings. Preserve existing user configuration and permissions. Do not install software, request elevated privileges, expose secrets, or make destructive/external changes without the authorization required by the Governance policies.
+- Run real, harmless integration checks; collect actual session IDs, status, outputs, and sanitized evidence; update capability manifests from observed results only.
+- Continue through diagnosis, safe repair, and re-verification without asking the user to repeat known requirements or manually perform steps the Agent can perform itself.
+- Ask the user only when a genuine decision, unavailable permission, required credential, destructive action, or external authorization cannot be resolved from existing project instructions and host capabilities. State the precise blocker and the minimum required user action.
+- If the active host does not expose a required capability, do not pretend that a local adapter can manufacture it. Report the exact host limitation and the closest supported operating mode; keep independent dispatch marked BLOCKED/NOT VERIFIED.
+- Do not declare setup complete merely because scripts ran or files exist. Declare readiness only at the evidence-backed maturity level defined by the Testing Engine and multi-agent execution architecture.
+
 ## 7 Task Final Report
 
 - **Owner / format:** AI Agent generates one complete report after each task, using only pure GFM headings and tables. Output nothing before or after it; no HTML, CSS, separate testing report, or extra commentary.
