@@ -26,13 +26,6 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 ## 6 Task Final Report
 
-- **BEFORE / AFTER:** Show only feature titles, one feature per cell. Use equal 50% widths, with BEFORE spanning six columns and AFTER spanning six columns. Write `Missing` when a feature did not previously exist. No descriptions or implementation details.
-- **TESTING SUMMARY:** Keep exactly five fields in this order: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. Use the 12-column grid with spans 2, 2, 3, 2, and 3 respectively. Report actual tests of user-facing features, not code, files, syntax, lint, or builds. One row per tested feature/type. Include verified measurements with units, actual executed test counts, and PASS/FAIL only. QA Engineers own product-feature test execution; Governance Engine supplies verified records. Never invent results.
-- **EXECUTION ENGINEER SUMMARY:** Place this inside Execution Summary as a full-width heading. List only Engineers who actually contributed, using exact canonical titles and concise descriptions of completed work. Each Engineer entry occupies four columns; arrange up to three entries across the 12-column row and add rows as needed.
-- **EXECUTION SUMMARY:** Use three fields: `EXECUTION`, `METRIC`, `STATUS`, each spanning four columns. Report applicable Debug, Release, RelWithDebInfo, and MinSizeRel Build, EXE Launch, and Runtime Verification results in execution order. Include only actual measured values with units. Use evidence-backed PASS, FAIL, BLOCKED, or UNVERIFIED; never estimate or fabricate.
-- **PROBLEM AND SOLUTION:** Use two equal-width fields, each spanning six columns. Include verified task-related problems and actual fixes or unresolved blockers. Keep entries concise and in Roman Urdu.
-- **SUGGESTION SUMMARY:** Keep the section full-width and provide suggestions as one concise consolidated hint only. Do not create multiple numbered suggestions or an `Apply Everything` option.
-- **Evidence and output:** Use actual project records, QA evidence, Governance Engine records, and build/runtime evidence. Omit unavailable measurements and never display unresolved placeholders in a real report. The final response contains only the report title/table, with no introduction or commentary.
 
 <table align="center" width="100%" bgcolor="#000000" style="table-layout: fixed;">
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
