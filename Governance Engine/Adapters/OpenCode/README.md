@@ -7,7 +7,7 @@ The active coding AI Agent owns this integration work. It must perform the inspe
 Before writing executable bindings:
 1. Inspect the actual installed OpenCode version and executable.
 2. Inspect the official documentation/help output for agent definitions, subagent/task tools, session listing, session status and message/output retrieval.
-3. Determine whether the current host exposes these operations to the Testing Engine process.
+3. Determine whether the current host exposes these operations to the Governance Engine process.
 4. Record exact supported operations and limitations in `runtime_capabilities.json`.
 5. Implement only verified operations and map them to `../adapter_contract.json`.
 6. Run a harmless integration test that dispatches at least two real independent role sessions, captures distinct runtime-generated session IDs, retrieves both outputs, and records evidence.
