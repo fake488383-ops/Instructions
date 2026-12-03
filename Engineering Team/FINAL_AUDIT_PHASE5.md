@@ -52,7 +52,7 @@ The earlier verification ledger above records the repository state at the time o
 - Canonical stack is Qt 6 + Qt WebEngine, separate HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer.
 - QML, Qt Quick and Qt Widgets are excluded from the frontend architecture.
 - Added `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md` (all 35 roles), and `AGENT_INTEGRATION_CONTRACT.md`.
-- Root `AGENTS.md` no longer defines a separate Central Governance Engine. QA Automation Engineer owns automation; QA Testing Engineer owns independent QA and retesting.
+- Root `AGENTS.md` delegates operational supervision to the separate `Governance Engine/` package. QA Automation Engineer owns automation; QA Testing Engineer owns independent QA and retesting.
 - `task_orchestrator.py` now includes the canonical project profile in its generated plan. It remains a planner/candidate selector and does not itself dispatch OpenCode or Claude Code.
 
 ### Latest observed Windows verification
