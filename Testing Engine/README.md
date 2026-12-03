@@ -51,22 +51,18 @@ The Central Testing Engine is not a 36th development Engineer and is not the pro
 
 ## Final report handoff
 
-Provide the coordinating AI Agent with a simple summary of the Engineers who actually worked and their short contributions, testing results, relevant problems and applied solutions, and useful suggestions. The AI Agent formats this information using the report table in the project's root `AGENTS.md`. Do not add evidence references or internal session/log details to the user-facing report.
+The AI Agent owns and generates the single complete Task Final Report in the pure GFM table format defined by the root `AGENTS.md`. The Central Testing Engine does not generate a separate user-facing report. It supplies verified testing records and any runtime measurements it actually collected.
 
+### Testing Summary data handoff
 
-### Task Final Report Testing Data Handoff
+- Collect and reconcile actual product/feature test records from QA Testing Engineer, QA Automation Engineer, and other authorized sources that genuinely executed tests. QA roles retain test design and execution ownership; the Engine coordinates, monitors, validates, and aggregates their evidence.
+- Identify only testing types actually performed. For each tested task feature and actual testing type, provide one row with exactly: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`.
+- `TESTING FEATURE` must name the user-facing/product feature tested—not a programming language, source file, function, syntax check, lint result, or code implementation activity. `MATRIX` records the verified feature outcome and relevant measured values with units; `TEST` counts executed test cases; `STATUS` is evidence-based PASS or FAIL.
+- Exclude planned, skipped, cancelled, and unexecuted tests. Deduplicate executions. Never infer coverage or invent a testing type, feature, measurement, count, or result. Disclose missing evidence to the AI Agent.
+- Retain evidence traceability internally; do not expose session IDs, log paths, or evidence references in the user-facing report.
+- Hand the verified rows to the AI Agent for insertion into the existing five-column GFM Testing Summary table. Do not create another report, add columns, or take over QA ownership.
 
-The Central Testing Engine is the authoritative source and aggregator for the **Testing Summary** data supplied to the AI Agent for the root `AGENTS.md` Task Final Report. The Engine must derive this data from actual, retrievable test-execution records and verified outputs—not from planned test cases, task descriptions, assumptions, or an Engineer's unsupported completion claim.
-
-- Collect and reconcile actual testing records from the QA Testing Engineer, QA Automation Engineer, and any other authorized test execution source involved in the task. The QA roles retain ownership of product test design/execution; the Central Testing Engine coordinates, monitors, validates, and aggregates their results.
-- Dynamically identify the full Testing Type names that were actually executed for the completed task. Do not use a fixed list of testing types as if every type ran, and do not include merely planned, skipped, unavailable, or unexecuted testing.
-- For each actually tested feature or child feature, provide a separate report row containing exactly these fields in the existing order: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`.
-- `TESTING TYPE` is the full name of the actual test type performed. `TESTING FEATURE` is the real name of the feature/child feature tested. `MATRIX` contains the relevant actual measurement and unit (for example, `420 ms`, `60 FPS`, `640 MB RAM`) or a concise verified check result when no numeric metric applies. `TEST` is the actual count of test cases/checks executed for that row. `STATUS` is evidence-based `PASS` or `FAIL`.
-- Count only executed test cases/checks. Never count planned, skipped, cancelled, or unexecuted checks. Never invent a testing type, feature, metric, count, or result. If a value cannot be verified, disclose the limitation to the AI Agent rather than guessing or silently filling it.
-- Reconcile duplicate reports and avoid double-counting the same test execution. Preserve traceability to the underlying sanitized evidence and execution records internally; do not expose internal session IDs, log paths, or evidence references in the user-facing report.
-- Send the validated, structured Testing Summary data to the coordinating AI Agent. The AI Agent must place it into the existing Testing Summary table in `AGENTS.md` without changing that table's five columns or creating a separate testing report.
-
-The Central Testing Engine is the source of truth for the collected and validated testing results; it does not replace the QA Engineers or claim that it personally executed product tests that were actually run by those roles.
+The Engine is the source of truth only for testing records and runtime measurements it actually collects and verifies. The AI Agent remains the sole owner of the complete user-facing Task Final Report.
 
 ## Log retention
 
