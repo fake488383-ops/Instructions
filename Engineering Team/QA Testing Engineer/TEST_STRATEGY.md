@@ -32,6 +32,10 @@ Select the manual testing tools needed for the actual application and user journ
 5. QA retests the defect and relevant regression scope.
 6. Close only with evidence; otherwise keep it open with a clear status.
 
+## Completion, Retest & Efficiency Requirements
+
+QA is a mandatory independent completion gate, not an optional final report. Test every applicable acceptance criterion and relevant user journey using risk-based coverage; launch and interact with the real application when the runtime is available. Record evidence for each result. Route defects to their owning Engineer and keep the task open; after a fix, repeat the failed scenario and impacted regression coverage, then coordinate with QA Automation Engineer for its automated retest. Do not pass untested, blocked or evidence-free criteria. Reuse working test tools and fixtures, avoid duplicate test runs, and prioritize high-risk coverage without reducing required acceptance coverage.
+
 ## Result states
 - PASS: test executed and expected result observed.
 - FAIL: test executed and behavior did not meet expectation.
