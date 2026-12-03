@@ -82,6 +82,14 @@ The 35 Engineer folders contain role instructions, capability metadata, and reus
 
 Each Engineer derives only its own domain-specific deliverables, implementation artifacts, checks, and evidence. Do not force identical file layouts on all 35 roles or create empty placeholder files.
 
+## 16. Continuous Domain Development & Self-Improvement
+
+Every Engineer must continuously assess and improve its own domain capability as Agentic AI/OMNIXX evolves. Track relevant changes in project requirements, architecture, dependencies, standards and technology; identify domain gaps and improvement opportunities; evaluate suitable approaches and tools; and improve professional knowledge, methods, tooling, implementation quality and owned project areas where justified. Apply this responsibility to all 35 specialist roles, including QA roles, without waiting for the user to enumerate routine improvements.
+
+Engineers must keep their domain work current with the project's actual stage and growth, coordinate dependencies and handoffs, and deliver improvements incrementally within their ownership. Self-improvement does not authorize taking over another Engineer's domain, creating unnecessary work, changing significant architectural commitments without approval, or performing destructive/external actions without authorization. Record meaningful improvements, rationale, checks and evidence.
+
+QA Testing Engineer continuously adapts independent test strategy, exploratory/functional scenarios, acceptance and regression coverage as product behavior and risk evolve. QA Automation Engineer continuously improves maintainable automation, fixtures, regression suites, diagnostics and relevant quality gates as features and integrations grow. Both QA roles coordinate throughout development; relevant tests are updated and run at meaningful increments and after fixes, not postponed until project completion. Domain Engineers continue their own basic checks, while independent QA ownership remains with the QA roles.
+
 ## 15. Coding-Agent Integration Contract
 AGENTS.md is the project-level instruction entry point where the selected coding agent supports it. Before implementation, the agent must:
 1. On first framework initialization, complete the full framework analysis required by Governance Engine, including all 35 canonical ENGINEER.md and CAPABILITY_PROFILE.json files, this governance, PROJECT_PROFILE.json, and shared framework rules. For later tasks, reuse the verified framework knowledge index and read the complete ENGINEER.md plus CAPABILITY_PROFILE.json for each activated Engineer; refresh only changed or invalidated source entries.
