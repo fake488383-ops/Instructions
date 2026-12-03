@@ -59,7 +59,7 @@ Apply gates proportionately to task risk and scope:
 A gate may be NOT APPLICABLE only with a recorded reason. If an environment, provider, quota, credential, executable, or permission blocks a check, mark it BLOCKED or NOT VERIFIED; never convert it to PASS.
 
 ## 5. Continuous framework health checks
-The framework repository's GitHub Actions quality gate validates the Engineer library and its automated tests on relevant pushes and pull requests, and on its scheduled health run. This checks repository integrity; it does not prove that local OpenCode agents can dispatch.
+The current repository tree does not contain a committed `.github/workflows/` workflow, so an active GitHub Actions quality gate must not be assumed. The Governance Engine bootstrap can run the registry and local contract tests when the active coding agent executes it. These checks validate package integrity; they do not prove that local provider agents can dispatch.
 
 The Agentic AI project runtime must separately monitor:
 - canonical role count and folder/file integrity;
