@@ -42,3 +42,8 @@ The supervisor does not implement features or perform QA in place of QA roles. I
 ## Mandatory Completion and Recovery Audit
 
 Before PASS, verify that all 35 roles were assessed, every relevant Engineer completed its full responsibility/self-check/handoff, and every skipped role has a justified NOT APPLICABLE reason. Confirm no required work item, handoff, integration, blocker, defect, QA test or retest remains open. If any gap exists, return it to its accountable Engineer through supported controls, keep the task open, monitor the correction, and require relevant manual and automated QA retests before re-auditing. Verify evidence-led self-repair and in-domain improvements without scope creep. Check that performance optimization did not bypass required work or quality gates. A status message or planned action is not proof.
+
+
+## VS Code Diagnostic Acceptance Gate
+
+Final audit must inspect the actual VS Code Terminal, Problems panel and Debug Console for relevant project/build/test sessions. Require zero project-related errors and zero actionable warnings in all three. Route every finding to its accountable Engineer, keep the task open, monitor correction, rerun affected checks and QA where applicable, then independently recheck all three surfaces. Never suppress diagnostics or weaken checks to fake a clean result. Disclose unrelated pre-existing/environment messages; inaccessible panels or missing evidence mean NOT VERIFIED/BLOCKED, not PASS.
