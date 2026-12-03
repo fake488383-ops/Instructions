@@ -1,5 +1,10 @@
 # 35-Engineer Framework
 
+
+## Project Root Placement
+
+The `Engineering Team/` and `Governance Engine/` folders must both exist directly in the Agentic AI project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Their internal files and subfolders must remain within their respective package folders.
+
 Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assistant ke engineering work ko govern karta hai.
 
 ## Maqsad
