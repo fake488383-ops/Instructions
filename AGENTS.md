@@ -26,7 +26,7 @@ The AI Agent must fully follow the complete `Engineering Team/` framework, inclu
 
 The AI Agent must fully follow the complete `Governance Engine/` framework, including all applicable governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Do not skip, bypass, or contradict its authoritative instructions.
 
-## 7 Task Final Report
+## 6 Task Final Report
 
 - **Owner / format:** AI Agent generates one complete report after each task, using only pure GFM headings and tables. Output nothing before or after it; no HTML, CSS, separate testing report, or extra commentary.
 - **BEFORE / AFTER:** One feature title per row. BEFORE shows its existing title or `Missing`; AFTER shows its resulting title only. No descriptions or implementation details.
@@ -37,7 +37,7 @@ The AI Agent must fully follow the complete `Governance Engine/` framework, incl
 - **SUGGESTION SUMMARY:** Two columns: `#`, `SUGGESTION`. Give seven concise, evidence-based suggestions. Option 8, `Apply Everything`, requires user approval.
 - **Evidence rule:** Use project records for changes and contributions, QA Engineer evidence for product-feature test results, Governance Engine evidence for AI Agent/framework operational verification, and actual build/runtime evidence for execution metrics. Omit unavailable measurements; never add placeholders, unsupported claims, or text outside the report.
 
-## 8 Project Health Report
+## 7 Project Health Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve the report's columns, rows, finding fields, and evidence. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
 - **Rendering:** Always render an actual unified full-width visual table (`width="100%"`) with equal-width OBSERVED STATE and TARGET STATE columns. If the current renderer does not support tables, automatically use another available supported renderer while preserving the report's structure; never omit the table or show only raw code/Markdown.
