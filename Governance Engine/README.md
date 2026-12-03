@@ -45,6 +45,14 @@ Automate requirement/workflow checks, framework and adapter health checks, suppo
 
 The Engine may repair its own authorized operational components. It must route engineering or product-code changes to the responsible Engineer and must not perform QA feature testing. Use bounded retries, timeouts, cancellation, and audit records; do not create duplicate sessions when an earlier session may still be active.
 
+## Operational Log and Evidence Retention
+
+Operational logs, temporary execution records, session traces, and time-limited verification evidence must use automatic, configurable retention and cleanup so they do not accumulate indefinitely. Define retention periods by record type in Governance Engine policy/configuration; expire and delete eligible records automatically after their configured period.
+
+Cleanup is strictly limited to designated Governance Engine log, temporary-record, and evidence locations. Never delete source code, project/work-product files, Engineer instructions or profiles, configuration, schemas, required reports, or user data. Protect records belonging to active runs, unresolved incidents, or an explicitly authorized investigation until their hold is released. Apply bounded, path-scoped cleanup; record cleanup outcomes without creating an endless cleanup-log cycle. Verify the cleanup policy with safe dry-run tests and controlled expiry tests before enabling unattended deletion.
+
+Engineers remain accountable for completing their assigned domain work and preserving their actual deliverables. Governance Engine owns operational-record retention; it must not use retention cleanup to conceal incomplete work or remove evidence still required for a valid verification.
+
 ## Folder map
 
 - Engine/: lifecycle coordinator, policy, configuration, and orchestration.
