@@ -25,7 +25,7 @@ The Orchestrator selects relevant Engineers according to task scope and dependen
 
 ## 6. Quality and Testing Ownership
 Every Engineer performs basic checks of its own changes (for example, syntax, type, lint, focused unit checks, or a local smoke check where appropriate). These checks do not constitute specialist verification or independent QA.
-- QA Testing Engineer owns independent manual, exploratory, functional, integration, E2E, acceptance, and regression testing.
+- QA Governance Engineer owns independent manual, exploratory, functional, integration, E2E, acceptance, and regression testing.
 - QA Automation Engineer owns automated test architecture, suites, fixtures, CI test integration, and automation reliability.
 - Performance Engineer owns profiling, benchmarks, bottleneck analysis, and performance optimization/verification.
 - Security Engineer owns specialist security assessment and security-control verification.
@@ -58,10 +58,10 @@ The Engineers framework owns the definition and integrity of the complete 35-rol
 - ensure the registry can detect missing, duplicated, malformed, or incorrectly named roles/profiles and report actionable validation errors;
 - define how Engineers derive their full domain responsibilities autonomously without taking ownership of another Engineer's specialist work.
 
-The Engineers framework defines and maintains these standards. The Central Testing Engine is responsible for invoking the registry validation during its bootstrap and health checks, recording the actual result, and reporting failures; it must not redefine Engineer responsibilities or silently rewrite role profiles to make validation pass.
+The Engineers framework defines and maintains these standards. The Governance Engine is responsible for invoking the registry validation during its bootstrap and health checks, recording the actual result, and reporting failures; it must not redefine Engineer responsibilities or silently rewrite role profiles to make validation pass.
 
 ## 12. Role Instructions
-Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Central Testing Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
+Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Governance Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Governance Engineer or QA Automation Engineer.
 
 ## 13. Canonical Agentic AI Project Context
 The canonical project profile is PROJECT_PROFILE.json, and the role-specific responsibility map is AGENTIC_AI_ENGINEERING_MAP.md. Every activated Engineer must consult both before making technology or platform decisions. Current target:
@@ -78,7 +78,7 @@ The canonical project profile is PROJECT_PROFILE.json, and the role-specific res
 Do not replace this established stack or add a framework merely because it appears in a generic tool catalogue. Recommend a technology change only when evidence shows a material benefit, document trade-offs, and obtain approval when it changes a significant architectural commitment.
 
 ## 14. Engineer Work Products and Folder Ownership
-The 35 Engineer folders contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for OMNIXX product source code. During project work, each Engineer creates or modifies product files only in the existing Agentic AI project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under Engineers/.
+The 35 Engineer folders contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for OMNIXX product source code. During project work, each Engineer creates or modifies product files only in the existing Agentic AI project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under Engineering Team/.
 
 Each Engineer derives only its own domain-specific deliverables, implementation artifacts, checks, and evidence. Do not force identical file layouts on all 35 roles or create empty placeholder files.
 
