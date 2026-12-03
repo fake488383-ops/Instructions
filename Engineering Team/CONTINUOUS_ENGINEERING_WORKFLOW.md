@@ -89,6 +89,12 @@ For every task, preserve:
 
 Do not expose secrets, API keys, access tokens, or private data in reports.
 
+## 7. Project-Growth Development and Continuous Self-Improvement
+
+The workflow must evolve with the actual project rather than remain fixed at its initial scope. At meaningful milestones and material changes to requirements, architecture, features, integrations, dependencies or risk, reassess domain ownership, Engineer capability needs, development priorities, acceptance criteria and verification coverage. Each of the 35 Engineers continuously improves its own domain knowledge, methods, tools and deliverable quality, and develops/maintains its owned project areas as the project grows. Improvements must be evidence-led, relevant to the Engineer's domain and coordinated across dependencies; they must not duplicate another specialist's ownership or create unnecessary work.
+
+QA Testing Engineer updates independent test strategy, scenarios and regression coverage as user-facing behavior and risks change. QA Automation Engineer evolves automation, fixtures, suites and quality gates alongside those changes. Relevant manual and automated testing remains integrated into meaningful development increments, cross-domain integration and defect fixes. The Governance Engine verifies this ongoing development and testing from real work/session/test evidence; it also checks and improves its own health, monitoring coverage and verification effectiveness. Do not interpret continuous improvement as running every test or dispatching all 35 Engineers after every keystroke.
+
 ## 7. Status vocabulary
 Use these states consistently:
 - **PASS:** the required check actually ran and passed with evidence.
