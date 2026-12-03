@@ -28,7 +28,7 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 - **BEFORE:** Show each affected feature's existing main title; write `Missing` if it does not exist.
 - **AFTER:** Show only the main titles of features added or updated. Keep both sides short; no descriptions.
-- **ENGINEER SUMMARY:** Include one entry for every Engineer who was actually activated and performed work during the task; exclude Engineers who were not activated or did not contribute. Use the Engineer's exact official role title from the Engineering Team framework as the entry heading, then place a very short, specific description of the actual work performed directly underneath it. Do not use generic labels such as `Engineer Title`, invent contributions, or list planned work as completed work. Add or remove entry cells to match the actual number of contributing Engineers, keeping the row balanced within the 12-column table.
+- **ENGINEER SUMMARY:** List only Engineers who actually contributed, using each exact official title and a brief description of completed work beneath it. Match entries to contributors; omit non-contributors and never invent work.
 
 <table align="center" width="100%" bgcolor="#000000" style="table-layout: fixed;">
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
