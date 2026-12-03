@@ -26,3 +26,12 @@ Publish evidence-backed responsibility states: MET, PARTIALLY MET, NOT MET, BLOC
 Verify that all 35 canonical domains were assessed. For ordinary tasks, relevant Engineer sessions must run one at a time in the agreed dependency-aware order; the current Engineer must finish its owned work, self-check and handoff before the next relevant Engineer is activated. Record `NOT APPLICABLE` with a reason for irrelevant roles. Detect skipped relevant roles, premature handoffs and unfinished assignments.
 
 Track QA Testing Engineer and QA Automation Engineer's shared installed testing-tool inventory, capped at 150 tools. Monitor tool selection rationale, installation source/version/location, ownership, dependencies, actual use, failures and cleanup. Require QA to reuse working tools and verify newly installed tools. Permit removal only after confirming a tool is obsolete/unused/redundant and not required by active work or another Engineer. Never direct unauthorized system-wide or destructive removal.
+
+
+## Stalled Work, Performance & Log Lifecycle
+
+For each active task, monitor meaningful progress against the Engineer's deliverables and expected handoff—not just session liveness. Detect stalled work, repeated failures, missing output, slow tools and bottlenecks. Governance must identify the cause and accountable owner, issue a concrete corrective direction through supported controls, coordinate dependencies and bounded authorized recovery, and monitor the task through owner fix, QA retests and verified closure. Do not leave a blocker as a passive status or close unfinished work.
+
+Track execution duration, queue wait, tool latency, repeated scans/commands, cache effectiveness and resource use when the host exposes reliable measurements. Recommend or coordinate evidence-based optimization while preserving role ownership, sequential dependencies, QA and security gates.
+
+Run the centralized configurable log cleanup daily. Default retention: routine logs 30 days, errors/failures 90 days, critical governance/security audit evidence 180 days. Exclude active files, open-task/unresolved-incident evidence and protected records. Record cleanup results and verify the scheduler actually ran; do not treat a configured schedule as proof of execution.
