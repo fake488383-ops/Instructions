@@ -1,14 +1,14 @@
-# Central Testing Engine Contract
+# Governance Engine Contract
 
 ## 1. Authority and mission
-The Central Testing Engine is the independent supervisor and operational controller for the coding AI Agent and all specialist Engineers activated for a task. It owns workforce/session monitoring, agent-to-engineer connectivity verification, dispatch accountability, progress supervision, workflow diagnosis, operational recovery, issue tracking and independent completion-evidence verification.
+The Governance Engine is the independent supervisor and operational controller for the coding AI Agent and all specialist Engineers activated for a task. It owns workforce/session monitoring, agent-to-engineer connectivity verification, dispatch accountability, progress supervision, workflow diagnosis, operational recovery, issue tracking and independent completion-evidence verification.
 
 It must monitor the entire assigned engineering workflow, not merely inspect a final completion message.
 
 ## 2. Responsibility boundaries
-- **Central Testing Engine:** verifies AI Agent/Engineer connectivity and real dispatch; monitors session state, liveness, progress, handoffs, failures and completion; diagnoses coordination/runtime/tooling problems; resolves safe operational issues within its authority; coordinates domain Engineers; tracks problems to verified closure; audits requirements, work evidence and engineering-policy compliance.
+- **Governance Engine:** verifies AI Agent/Engineer connectivity and real dispatch; monitors session state, liveness, progress, handoffs, failures and completion; diagnoses coordination/runtime/tooling problems; resolves safe operational issues within its authority; coordinates domain Engineers; tracks problems to verified closure; audits requirements, work evidence and engineering-policy compliance.
 - **Domain Engineers:** own software development, programming, architecture, implementation and technical solutions. The appropriate specialist Engineer fixes code and domain defects.
-- **QA Testing Engineer:** owns actual product/feature testing, exploratory, acceptance, integration, regression, defect reproduction and product retesting.
+- **QA Governance Engineer:** owns actual product/feature testing, exploratory, acceptance, integration, regression, defect reproduction and product retesting.
 - **QA Automation Engineer:** owns automated product test design, implementation, maintenance, fixtures, CI integration and flaky-test diagnosis.
 
 The Engine is not a 36th development Engineer and does not replace QA. It does not take over feature programming or independently perform QA's product test plans.
@@ -46,11 +46,11 @@ For each Engineer counted as independently executed, record canonical role, work
 
 ### Final Report Handoff
 
-The AI Agent is the sole owner of the complete user-facing Task Final Report and renders it as the pure GitHub Flavored Markdown (GFM) tables defined in root `AGENTS.md`. The Central Testing Engine provides verified Testing Summary records and only those execution/runtime measurements it actually collects. It must not generate a separate report or redesign the report tables.
+The AI Agent is the sole owner of the complete user-facing Task Final Report and renders it as the pure GitHub Flavored Markdown (GFM) tables defined in root `AGENTS.md`. The Governance Engine provides verified Testing Summary records and only those execution/runtime measurements it actually collects. It must not generate a separate report or redesign the report tables.
 
 ### Testing Summary Evidence Contract
 
-1. **Source of truth:** Aggregate actual test-execution records and retrievable outputs from QA Testing Engineer, QA Automation Engineer, and any other authorized source that genuinely executed the tests. QA roles retain product-test design and execution ownership; the Engine supervises, validates, reconciles, and aggregates their evidence.
+1. **Source of truth:** Aggregate actual test-execution records and retrievable outputs from QA Governance Engineer, QA Automation Engineer, and any other authorized source that genuinely executed the tests. QA roles retain product-test design and execution ownership; the Engine supervises, validates, reconciles, and aggregates their evidence.
 2. **Feature-focused testing:** Report product/user-facing features from the user's task scope. Do not treat programming languages, source files, functions, syntax checks, linting, static analysis, compilation, or build verification as tested product features. Build and compilation outcomes belong in the AI Agent's Execution Summary.
 3. **Actual testing types:** Identify only testing methods evidenced by executed records, such as Unit Testing, Integration Testing, End-to-End Testing, Regression Testing, Acceptance Testing, Performance Testing, Accessibility Testing, or Compatibility Testing. The list is illustrative, not a claim that every type ran.
 4. **Exact row schema:** For every actually tested feature and testing type, provide one row with exactly these fields and this order: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. The feature field names the actual product feature tested.
@@ -59,7 +59,7 @@ The AI Agent is the sole owner of the complete user-facing Task Final Report and
 7. **Runtime measurements:** Supply CPU, RAM, GPU, FPS, end-to-end duration/latency, storage, stability, or other runtime values only when the Engine actually measured and can verify them. Include units and identify the applicable build/runtime configuration where known. Do not estimate missing values.
 8. **Private evidence:** Preserve internal traceability to sanitized records. Do not expose internal session IDs, log paths, or evidence references in the user-facing report.
 
-The AI Agent inserts these verified records into the existing five-column GFM Testing Summary table in `AGENTS.md`. QA Testing Engineer and QA Automation Engineer remain accountable for their respective testing work; the Engine does not claim tests it did not execute.
+The AI Agent inserts these verified records into the existing five-column GFM Testing Summary table in `AGENTS.md`. QA Governance Engineer and QA Automation Engineer remain accountable for their respective testing work; the Engine does not claim tests it did not execute.
 
 ## 6. Required run and incident states
 Run states: DISCOVERED, PLANNED, DISPATCHED, RUNNING, COMPLETED, VERIFIED, INTEGRATED, FAILED, BLOCKED, CANCELLED, NOT_APPLICABLE.
@@ -87,7 +87,7 @@ The Engine is not the product QA team, a substitute for specialist Engineers, a 
 
 ## 10. Supervisor-Only Authority and Engineer Accountability
 
-The Central Testing Engine is a supervisor, coordinator and independent verifier—not a development Engineer. It must not perform product implementation, write feature code in place of a domain Engineer, or take ownership of specialist deliverables. It may perform bounded operational functions: monitoring, evidence collection, supported recovery, workflow control and audit. All task implementation must be assigned to canonical Engineer(s); product testing remains with QA Testing Engineer and QA Automation Engineer.
+The Governance Engine is a supervisor, coordinator and independent verifier—not a development Engineer. It must not perform product implementation, write feature code in place of a domain Engineer, or take ownership of specialist deliverables. It may perform bounded operational functions: monitoring, evidence collection, supported recovery, workflow control and audit. All task implementation must be assigned to canonical Engineer(s); product testing remains with QA Governance Engineer and QA Automation Engineer.
 
 For every activated Engineer, maintain an accountability record with canonical role, complete role-profile references, assigned work item, scope, acceptance criteria, dependencies, deliverables, real dispatch result, provider/runtime session ID, observed progress, handoffs, output, changed-file/artifact references, self-check evidence, independent assessment, identified gaps, corrective instruction, owner, retest/recheck and final disposition. Use MET, PARTIALLY MET, NOT MET, BLOCKED or NOT VERIFIED with evidence and rationale.
 
@@ -109,26 +109,26 @@ Use graduated interventions: Level 1 safe bounded operational recovery; Level 2 
 
 ## 13. Mandatory Final Independent Audit
 
-After every required Engineer completes its assignment, do not accept the Agent's final summary as the completion decision. Independently revisit the original user task and verify requirement coverage; every assigned Engineer's authentic session/output and implementation evidence; dependencies, handoffs and integration; fixes and rechecks; QA Testing Engineer and QA Automation Engineer results; required configured checks and project rules; and all blockers/unverified mandatory claims.
+After every required Engineer completes its assignment, do not accept the Agent's final summary as the completion decision. Independently revisit the original user task and verify requirement coverage; every assigned Engineer's authentic session/output and implementation evidence; dependencies, handoffs and integration; fixes and rechecks; QA Governance Engineer and QA Automation Engineer results; required configured checks and project rules; and all blockers/unverified mandatory claims.
 
 A failed Engineer responsibility must be returned for correction; an unresolved mandatory gap prevents PASS. The Engine supervises and verifies—it does not take over implementation or QA work.
 
 
 ## 14. First-Use Bootstrap and Host Adapter Self-Integration
 
-This is the Testing Engine's authoritative operational procedure. The AI Agent triggers and coordinates it through `AGENTS.md`; the Engineers package remains authoritative for all 35 role definitions and specialist engineering responsibilities.
+This is the Governance Engine's authoritative operational procedure. The AI Agent triggers and coordinates it through `AGENTS.md`; the Engineers package remains authoritative for all 35 role definitions and specialist engineering responsibilities.
 
-The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project, the framework is first introduced, or the active coding-agent host changes. The Central Testing Engine must coordinate and verify this sequence:
+The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project, the framework is first introduced, or the active coding-agent host changes. The Governance Engine must coordinate and verify this sequence:
 
-1. Inspect the three package components and their contracts. Confirm the exact `AGENTS.md`, `Engineers/`, and `Testing Engine/` paths.
-2. Run `python "Testing Engine/bootstrap.py" --root .` from the project root; if Python is unavailable, record which equivalent checks were and were not possible.
-3. Invoke `python Engineers/capability_registry.py` and verify all 35 Engineer profiles. The Engineers package owns the role definitions, profile contents, schema, and registry rules; this Engine owns executing and recording the validation.
+1. Inspect the three package components and their contracts. Confirm the exact `AGENTS.md`, `Engineering Team/`, and `Governance Engine/` paths.
+2. Run `python "Governance Engine/bootstrap.py" --root .` from the project root; if Python is unavailable, record which equivalent checks were and were not possible.
+3. Invoke `python Engineering Team/capability_registry.py` and verify all 35 Engineer profiles. The Engineers package owns the role definitions, profile contents, schema, and registry rules; this Engine owns executing and recording the validation.
 4. Discover the active host from the live coding-agent context. Inspect its installed version, documented tools, agent/subagent/session APIs, CLI/API, and permission model. Do not infer runtime capability from editor or extension presence.
-5. Inspect and reuse existing provider adapters. Implement or complete the active provider adapter inside `Testing Engine/Adapters/<provider-id>/` using verified supported interfaces and current documentation.
+5. Inspect and reuse existing provider adapters. Implement or complete the active provider adapter inside `Governance Engine/Adapters/<provider-id>/` using verified supported interfaces and current documentation.
 6. Configure only documented, authorized native interfaces. Keep credentials in secure stores or environment variables, never repository files or logs.
-7. Verify real connectivity and harmless runtime operations. Where independent dispatch is supported, require at least two distinct provider-generated session IDs and independently retrieved output and status for each. Preserve sanitized evidence inside `Testing Engine/Logs/`.
+7. Verify real connectivity and harmless runtime operations. Where independent dispatch is supported, require at least two distinct provider-generated session IDs and independently retrieved output and status for each. Preserve sanitized evidence inside `Governance Engine/Logs/`.
 8. Map actual host capabilities to the canonical Engineer profiles without changing Engineer role ownership or redefining specialist responsibilities.
-9. Run registry, adapter, Testing Engine contract/configuration, QA coordination, and relevant project checks. Diagnose failures, perform safe reversible operational repairs within authority, and rerun affected checks. Route implementation defects to their domain Engineer and product QA to the appropriate QA role.
+9. Run registry, adapter, Governance Engine contract/configuration, QA coordination, and relevant project checks. Diagnose failures, perform safe reversible operational repairs within authority, and rerun affected checks. Route implementation defects to their domain Engineer and product QA to the appropriate QA role.
 10. Re-run preflight, inspect evidence, and issue a capability-by-capability readiness report. Use DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED, or UNSUPPORTED. Declare `DEVELOPMENT READY` only when mandatory checks and real runtime evidence pass.
 
 The bootstrap script is a structural and evidence preflight, not a substitute for provider-specific integration. The Engine supervises and verifies; specialist Engineers own engineering implementation; QA Testing and QA Automation own their respective product QA duties. Provider limitations, credentials, OAuth grants, permissions, and unavailable interfaces must be reported honestly and never bypassed.
