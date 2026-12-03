@@ -186,3 +186,18 @@ The Governance Engine must supervise the AI Agent throughout the task lifecycle,
 - Never regard the AI Agent's plan, acknowledgement, reminder, or self-assessment as evidence that an instruction was followed. Never claim complete supervision where the host does not expose the necessary observability or control capabilities.
 
 The Governance Engine supervises both sides of the workflow: the AI Agent's compliance with instructions and the Engineers' fulfillment of assigned responsibilities. It must do both without taking over specialist implementation or QA ownership.
+
+
+## 18. Mandatory Completion, Active Recovery & Performance
+
+Assess all 35 canonical roles on every task and verify that every relevant Engineer completes its full responsibility, self-check, evidence and handoff. Irrelevant roles require a reasoned NOT APPLICABLE. Keep work open until implementation, integration, fixes, manual QA, automation, retests and independent audit are complete. When progress stalls, Governance must identify the blocker and owner, issue a specific corrective direction through supported controls, monitor actual progress, coordinate dependencies and bounded authorized recovery, and follow the issue through owner fix, QA retests and verified closure. Do not merely report a blocker or accept a verbal completion claim.
+
+Governance verifies that Engineers perform safe, reversible in-domain self-repair and evidence-led, measurable self-improvement without scope creep or unauthorized changes. Improve execution speed through valid index/cache reuse, relevant-context loading, incremental analysis, tool/session reuse, duplicate-work prevention and measured bottleneck optimization. Parallelize only independent work with isolated ownership; never bypass required specialist order, QA, security or evidence gates.
+
+### Central Log Retention
+
+Maintain one configurable, scheduled cleanup policy for Governance and operational logs. Defaults: routine logs 30 days, errors/failures 90 days, critical security/governance audit evidence 180 days. Preserve active/in-use files, open-task and unresolved-incident evidence, and records subject to required retention or legal hold. Compress/archive where useful; run cleanup daily and safely on startup after missed runs; record counts and outcomes. Never delete evidence merely to free space. Verify the actual scheduler and cleanup execution; configuration alone is not proof.
+
+### Fast-Path and Honest Status
+
+For unchanged sources and healthy integrations, reuse validated indexes and caches and inspect only changed, invalidated or risk-affected areas. Avoid redundant full bootstraps, scans, dispatches and retries. Use bounded timeouts/retries and provider-supported signals. Mark unavailable host controls or runtime capabilities BLOCKED/UNSUPPORTED; never simulate dispatch, monitoring, cleanup, tests or successful recovery.
