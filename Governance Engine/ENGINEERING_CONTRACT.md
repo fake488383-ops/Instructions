@@ -92,7 +92,7 @@ The Governance Engine is a supervisor, coordinator and independent verifier—no
 
 For every activated Engineer, maintain an accountability record with canonical role, complete role-profile references, assigned work item, scope, acceptance criteria, dependencies, deliverables, real dispatch result, provider/runtime session ID, observed progress, handoffs, output, changed-file/artifact references, self-check evidence, independent assessment, identified gaps, corrective instruction, owner, retest/recheck and final disposition. Use MET, PARTIALLY MET, NOT MET, BLOCKED or NOT VERIFIED with evidence and rationale.
 
-Assess actual work against the Engineer's role profile, assignment, acceptance criteria, dependencies and project governance—not a generic impression or the Agent's summary. If an Engineer has not fulfilled its responsibility, issue a concrete correction request to that Engineer through the supported runtime, keep the work item open, monitor the new output and reassess. Do not silently reassign accountability or mark a response complete without evidence.
+Assess actual work against the Engineer's full domain responsibilities, role profile, assignment, acceptance criteria, dependencies and project governance—including relevant routine duties the user did not spell out—not a generic impression or the Agent's summary. If an Engineer has not fulfilled its responsibility, issue a concrete correction request to that Engineer through the supported runtime, keep the work item open, monitor the new output and reassess. Do not silently reassign accountability or mark a response complete without evidence.
 
 ## 11. Task Intelligence, Agent Control and Adapter Enforcement
 
