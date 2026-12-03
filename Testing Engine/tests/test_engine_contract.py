@@ -23,6 +23,23 @@ class EngineContractTests(unittest.TestCase):
         self.assertFalse(valid)
         self.assertTrue(issues)
 
+    def test_required_engineer_role_without_session_prevents_pass(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "engineer_sessions": [],
+            "required_engineer_roles": ["QA Testing Engineer"],
+            "limitations": []
+        }, {})
+        self.assertEqual(decision["status"], "NOT VERIFIED")
+
+    def test_not_applicable_is_a_supported_final_status(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "NOT APPLICABLE"}],
+            "engineer_sessions": [],
+            "limitations": []
+        }, {})
+        self.assertEqual(decision["status"], "NOT APPLICABLE")
+
     def test_failed_required_check_fails_gate(self):
         decision = evaluate_run({"checks": [{"check_id": "t1", "required": True, "status": "FAIL"}],
                                  "engineer_sessions": [], "limitations": []}, {})
