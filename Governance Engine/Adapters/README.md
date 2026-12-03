@@ -1,8 +1,8 @@
 # Agent Execution Adapters
 
-This directory is intentionally separate from the Testing Engine core.
+This directory is intentionally separate from the Governance Engine core.
 
-An adapter bridges the provider-neutral Testing Engine contract to one real coding-agent runtime. It is responsible for capability discovery, real session dispatch, session identity, status retrieval, output collection, cancellation/timeouts where supported, and normalized evidence.
+An adapter bridges the provider-neutral Governance Engine contract to one real coding-agent runtime. It is responsible for capability discovery, real session dispatch, session identity, status retrieval, output collection, cancellation/timeouts where supported, and normalized evidence.
 
 ## Rules
 - Inspect the installed provider version and its official/current runtime interface before implementation.
@@ -26,7 +26,7 @@ When `AGENTS.md` is followed, the active coding agent must identify itself and c
 - Read current official documentation and local help. Implement only operations that are actually exposed: discovery, dispatch, provider-generated session ID, status, output retrieval, timeout/cancellation where supported.
 - Configure the provider using its documented settings and native credential store. Never place tokens, passwords, cookies or private keys in source files, logs or manifests.
 - Run a harmless real integration test. Independent dispatch is verified only after two separate real sessions return different runtime-generated IDs and their own retrievable outputs.
-- Write `runtime_capabilities.json` beside the provider adapter, following `provider_manifest.schema.json`. Store sanitized test evidence under `Testing Engine/Logs/`.
-- Run `python "Testing Engine/bootstrap.py" --root .` again. Fix local implementation/configuration problems and retest. If the provider cannot expose a required operation, mark it unsupported and do not claim full readiness.
+- Write `runtime_capabilities.json` beside the provider adapter, following `provider_manifest.schema.json`. Store sanitized test evidence under `Governance Engine/Logs/`.
+- Run `python "Governance Engine/bootstrap.py" --root .` again. Fix local implementation/configuration problems and retest. If the provider cannot expose a required operation, mark it unsupported and do not claim full readiness.
 
 The currently active agent may use its native in-session tools for ordinary work even when it cannot expose a separate dispatch API. That is not independent multi-agent execution and must be reported separately. Switching hosts must not modify or break other provider adapters.
