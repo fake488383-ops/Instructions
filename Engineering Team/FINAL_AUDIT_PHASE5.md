@@ -5,10 +5,10 @@
 ## Architecture constraints preserved
 - Exactly 35 specialist Engineer folders remain the framework.
 - No 36th Engineer was added.
-- No separate root-level Testing Engine was created.
-- QA automation, Python test scripts, automated suites and reports are owned by `Engineers/QA Automation Engineer/`.
-- Independent functional testing strategy, defect lifecycle and QA acceptance are owned by `Engineers/QA Testing Engineer/`.
-- Shared advisory file-scope and defect-candidate routing utilities are located under `Engineers/`.
+- Governance Engine is maintained as a separate supervisory package, not as an additional Engineer role.
+- QA automation, Python test scripts, automated suites and reports are owned by `Engineering Team/QA Automation Engineer/`.
+- Independent functional testing strategy, defect lifecycle and QA acceptance are owned by `Engineering Team/QA Governance Engineer/`.
+- Shared advisory file-scope and defect-candidate routing utilities are located under `Engineering Team/`.
 
 ## Implemented repository artifacts
 - Phase 1–5 workflow document.
@@ -52,7 +52,7 @@ The earlier verification ledger above records the repository state at the time o
 - Canonical stack is Qt 6 + Qt WebEngine, separate HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer.
 - QML, Qt Quick and Qt Widgets are excluded from the frontend architecture.
 - Added `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md` (all 35 roles), and `AGENT_INTEGRATION_CONTRACT.md`.
-- Root `AGENTS.md` no longer defines a separate Central Testing Engine. QA Automation Engineer owns automation; QA Testing Engineer owns independent QA and retesting.
+- Root `AGENTS.md` no longer defines a separate Central Governance Engine. QA Automation Engineer owns automation; QA Governance Engineer owns independent QA and retesting.
 - `task_orchestrator.py` now includes the canonical project profile in its generated plan. It remains a planner/candidate selector and does not itself dispatch OpenCode or Claude Code.
 
 ### Latest observed Windows verification
