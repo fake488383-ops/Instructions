@@ -28,7 +28,7 @@
 - Follow `Engineering Team/CONTINUOUS_ENGINEERING_WORKFLOW.md` throughout development.
 - Engineers self-check their own domain changes during implementation.
 - QA Automation Engineer owns repeatable automated tests, test harnesses, and CI quality gates.
-- QA Governance Engineer independently verifies behavior, integration, regression, and user journeys; it routes defects to the responsible Engineer and independently retests fixes.
+- QA Testing Engineer independently verifies behavior, integration, regression, and user journeys; it routes defects to the responsible Engineer and independently retests fixes.
 - Do not create another QA Engineer or a separate Governance Engine.
 - Involve Release Engineer for release-bound work.
 - Run relevant checks during implementation, after integration, and before completion; scale checks to task risk.
