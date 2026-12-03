@@ -10,7 +10,7 @@ Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assista
 - Har Engineer apne domain ki tamam professional responsibilities khud identify karega; documented lists exhaustive limit nahi hain.
 - Har task ke liye task-specific plan aur verification checklist derive hogi.
 - Sirf relevant Engineers activate honge; cross-domain ownership clear rahegi.
-- Har Development Engineer apne changes ka basic self-test karega. Iske baad QA Governance Engineer independent manual/functional testing karega, phir QA Automation Engineer relevant automated/regression tests chalaye ga. Defect fix ke baad dono QA roles apne relevant tests rerun karenge. Full 35-role health audit alag real-session workflow hai.
+- Har Development Engineer apne changes ka basic self-test karega. Iske baad QA Testing Engineer independent manual/functional testing karega, phir QA Automation Engineer relevant automated/regression tests chalaye ga. Defect fix ke baad dono QA roles apne relevant tests rerun karenge. Full 35-role health audit alag real-session workflow hai.
 - Runnable application par actual build, launch aur user journey verify hogi jab environment allow kare.
 - Koi test bina actually run kiye PASS claim nahi hoga.
 - Existing architecture, unrelated files aur user data protected rahenge; destructive actions ke liye applicable authorization zaroori hai.
@@ -29,6 +29,6 @@ Current development target is Windows 11. The application stack is Qt 6 + Qt Web
 - [Phase 1–5 implementation workflow](./PHASES_1_TO_5_IMPLEMENTATION.md)
 - [Phase 5 final audit](./FINAL_AUDIT_PHASE5.md)
 - [QA Automation Engineer](./QA%20Automation%20Engineer/README.md)
-- [QA Governance Engineer](./QA%20Testing%20Engineer/README.md)
+- [QA Testing Engineer](./QA%20Testing%20Engineer/README.md)
 
 Tamam 35 specialist Engineer folders mein ENGINEER.md, README.md aur CAPABILITY_PROFILE.json maujood hain. Har role ka detailed work apne folder mein hi rahega.
