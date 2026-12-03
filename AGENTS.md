@@ -35,6 +35,49 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 - **SUGGESTION SUMMARY:** Two columns: `#`, `SUGGESTION`. Give seven concise, evidence-based suggestions. Option 8, `Apply Everything`, requires user approval.
 - **Evidence rule:** Use project records for changes and contributions, QA Engineer evidence for product-feature test results, Governance Engine evidence for AI Agent/framework operational verification, and actual build/runtime evidence for execution metrics. Omit unavailable measurements; never add placeholders, unsupported claims, or text outside the report.
 
+### BEFORE / AFTER
+
+| FEATURE | BEFORE | AFTER |
+|---|---|---|
+| [Feature title] | [Existing title or Missing] | [Resulting title] |
+
+### TESTING SUMMARY
+
+| TESTING TYPE | TESTING FEATURE | MATRIX | TEST | STATUS |
+|---|---|---|---:|---|
+| [Actual testing method] | [User-facing feature] | [Verified result and measured values with units] | [Executed test count] | [PASS / FAIL] |
+
+### EXECUTION ENGINEER SUMMARY
+
+| ENGINEER | ACTUAL CONTRIBUTION |
+|---|---|
+| [Canonical Engineer title] | [Actual completed contribution] |
+
+### EXECUTION SUMMARY
+
+| EXECUTION | METRIC | STATUS |
+|---|---|---|
+| [Configuration and step: Debug/Release/etc. — Build/EXE Launch/Runtime Verification] | [Actual measured value with unit, if available] | [PASS / FAIL / NOT RUN / NOT VERIFIED / BLOCKED] |
+
+### PROBLEM AND SOLUTION
+
+| PROBLEM | SOLUTION |
+|---|---|
+| [Verified task-related problem] | [Actual fix or unresolved blocker] |
+
+### SUGGESTION SUMMARY
+
+| # | SUGGESTION |
+|---:|---|
+| 1 | [Evidence-based suggestion] |
+| 2 | [Evidence-based suggestion] |
+| 3 | [Evidence-based suggestion] |
+| 4 | [Evidence-based suggestion] |
+| 5 | [Evidence-based suggestion] |
+| 6 | [Evidence-based suggestion] |
+| 7 | [Evidence-based suggestion] |
+| 8 | Apply Everything — requires user approval |
+
 ## 7 Project Health Report
 
 - **Rendering Fallback:** If the agent or response renderer cannot render the required visual/HTML table, automatically use a **GitHub-flavored Markdown table** as the fallback. Ensure the table is valid and renders correctly in the agent's response; preserve the report's columns, rows, finding fields, and evidence. Do not output raw HTML table code, omit the table, or substitute an unrelated format when GitHub-flavored Markdown tables are supported.
