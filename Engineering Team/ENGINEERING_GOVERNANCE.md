@@ -105,3 +105,8 @@ AGENTS.md is the project-level instruction entry point where the selected coding
 6. Keep an auditable record of owners, decisions, changed files, checks, handoffs, blockers, and actual results.
 
 OpenCode and Claude Code may require different native configuration files or explicit adapters. Do not claim both agents automatically load or enforce this contract until each integration has been configured and tested in its actual runtime.
+
+
+## 8.2 VS Code Diagnostic Cleanliness
+
+Each Engineer must prevent and fix actionable diagnostics within its own domain. Before completion, Governance independently checks VS Code Terminal, Problems and Debug Console for relevant project/build/test sessions and requires zero project-related errors and zero actionable warnings in all three. Every finding is returned to its accountable Engineer; the task remains open until the fix, affected checks and applicable QA retests pass and Governance rechecks the panels. Never hide/suppress warnings or weaken checks to claim zero. Unrelated pre-existing/environment output must be disclosed; inaccessible diagnostics are NOT VERIFIED/BLOCKED.
