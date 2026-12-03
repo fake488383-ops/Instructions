@@ -78,6 +78,22 @@ A profile, prompt, installed extension, executable, or simulated session is not 
 
 Perform routine checks, monitoring, diagnosis, bounded retries, safe reconnection, and reversible operational repairs autonomously inside the authorized workspace and granted capabilities. Respect host permissions and security controls. Do not access or expose secrets, escalate privileges, delete user data, deploy, or perform irreversible or externally consequential actions without required authorization.
 
+## Current implementation boundary
+
+The repository currently contains a provider-neutral adapter protocol, configuration/contract schemas, a bootstrap validator, session-evidence validation, a run-record coordinator, a check planner, a safe allowlist subprocess runner, and verification gates. These components provide a foundation; they do not by themselves constitute a working multi-agent runtime.
+
+Verified source boundaries on this branch:
+
+- `Adapters/adapter_protocol.py` defines the provider interface only.
+- `Adapters/OpenCode/` currently contains integration instructions and an example capability manifest. It does not contain an executable OpenCode adapter or a verified `runtime_capabilities.json`.
+- `Engine/engine.py` creates and finalizes run records; it does not dispatch Engineer sessions or schedule work.
+- `Intelligence/planner.py` proposes checks from declared change signals; it is not a dependency-graph scheduler.
+- `Execution/runner.py` runs only fixed allowlisted local commands; it is not an agent-session dispatcher.
+- `Engineers/file_scope_lock.py` provides an advisory file lock, but the runtime does not automatically enforce it for agent writes. It is not a security boundary.
+- `bootstrap.py` validates package structure and supplied adapter evidence; it does not create or simulate a provider adapter.
+
+Therefore, independent OpenCode Engineer dispatch, live session monitoring, result retrieval, dependency-aware orchestration, and enforced parallel-write isolation must remain `NOT VERIFIED` or `BLOCKED` until implemented and tested against the actual installed OpenCode runtime. Do not report multi-agent runtime readiness from documentation, example manifests, mocks, or structural tests alone. Normal development may proceed using only the execution capabilities actually available in the active host; do not claim independent Engineer sessions unless real session evidence exists.
+
 ## Evidence and maturity
 
 Persist actual observations and actions; distinguish observed facts from assumptions. A planned check is not an executed check, and a framework instruction is not proof that the host supports it.
