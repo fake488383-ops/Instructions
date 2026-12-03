@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "engine": {
-    "name": "Central Testing Engine",
+    "name": "Governance Engine",
     "mode": "supervisory",
     "enabled": true,
     "default_observation_mode": "read_only",
@@ -13,8 +13,8 @@
     "max_output_bytes_per_check": 1048576
   },
   "paths": {
-    "engineers_root": "../Engineers",
-    "testing_root": ".",
+    "engineers_root": "../Engineering Team",
+    "governance_root": ".",
     "adapter_root": "Adapters",
     "data_root": "Data",
     "logs_root": "Logs"
