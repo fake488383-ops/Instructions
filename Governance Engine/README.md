@@ -24,6 +24,16 @@ It is an automated supervisor for AI Agent and framework operation—not a produ
 - **Persistent evidence:** automatically save structured status, findings, recovery actions, and audit logs in the designated Data/ and Logs/ locations.
 - **Honest status:** report PASS, FAIL, PARTIAL, BLOCKED, or NOT VERIFIED based on actual evidence. Never claim a connection, action, or successful check that did not occur.
 
+## Continuous Health, Accountability & Self-Improvement
+
+The Governance Engine must continuously assess its own operational health as well as the AI Agent and every activated Engineer. At meaningful task checkpoints and configured health-audit intervals, verify its own adapters, monitoring/watchdogs, orchestration, dispatch, evidence collection, storage, recovery and verification components; detect degraded, stale, failed or missing capabilities; diagnose causes; and safely repair and re-verify its own authorized operational components. Independently check that the AI Agent follows instructions and that every Engineer is genuinely active when required, progressing, fulfilling its complete domain responsibilities and producing verifiable work. Do not confuse profile availability or session liveness with completed work.
+
+As the project evolves, continuously reassess governance coverage, system health, coordination effectiveness, monitoring accuracy, failure handling and verification methods. Discover improvement opportunities, compare solutions, prioritize by risk and benefit, implement safe and reversible Governance Engine improvements autonomously within granted authority, and verify their actual effect. Preserve baselines and evidence; do not weaken checks merely to obtain PASS. Route product-code and specialist engineering improvements to their accountable Engineers, and keep product QA with the QA roles.
+
+## Project-Growth Engineering & Testing
+
+The Engineering Team must evolve with the actual project: every specialist continuously maintains current domain knowledge, reviews emerging project requirements and dependencies, improves its own methods/tooling/capabilities, and develops its owned project areas to the appropriate professional standard as the product grows. QA Testing Engineer and QA Automation Engineer must expand and maintain risk-based manual and automated coverage as features, integrations, platforms and complexity increase. Reassess test strategy, regression scope and quality gates at meaningful changes; run the relevant checks throughout development, not only at final delivery. The Governance Engine verifies that this evolution, Engineer accountability and testing coverage are occurring, without taking over implementation or QA ownership.
+
 ## Strict responsibility boundary
 
 - **Governance Engine:** verifies the AI Agent, Engineer Framework, their connections, coordination, requirement handling, workflow compliance, and operational reliability.
