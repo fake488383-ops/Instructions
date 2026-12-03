@@ -12,7 +12,7 @@ Every work item has one accountable domain owner. Each Engineer owns its domain 
 Examples: Frontend owns frontend implementation and basic frontend checks; Performance owns profiling and optimization; Privacy owns privacy analysis; Security owns security analysis; QA Testing owns independent product testing; QA Automation owns automated test engineering. Feature Engineers do not replace QA.
 
 ## 4. Task Routing and Collaboration
-The Orchestrator selects relevant Engineers according to task scope and dependencies. Assign one accountable owner per work item, with explicit deliverables, file boundaries, dependencies, and acceptance criteria. Activate additional specialists only for work in their domains; do not assign one Engineer to perform another's specialist checks. Not every task requires all 35 roles.
+The Orchestrator uses the complete 35-role framework knowledge established during first-use initialization, then selects every Engineer relevant to the task scope and dependencies. Assign one accountable owner per work item, with explicit deliverables, file boundaries, dependencies, and acceptance criteria. Activate each specialist only for work in that specialist's domain; do not assign one Engineer to perform another's specialist work or checks. Not every task requires all 35 roles. The one-time framework analysis does not change role ownership or require all 35 Engineers to execute every task.
 
 ## 5. Professional Execution Cycle
 1. Understand the goal, acceptance criteria, constraints, and your assigned domain.
@@ -85,10 +85,10 @@ Each Engineer derives only its own domain-specific deliverables, implementation 
 
 ## 15. Coding-Agent Integration Contract
 AGENTS.md is the project-level instruction entry point where the selected coding agent supports it. Before implementation, the agent must:
-1. Read AGENTS.md, this governance, PROJECT_PROFILE.json, and the complete ENGINEER.md plus CAPABILITY_PROFILE.json for every activated Engineer.
+1. On first framework initialization, complete the full framework analysis required by Governance Engine, including all 35 canonical ENGINEER.md and CAPABILITY_PROFILE.json files, this governance, PROJECT_PROFILE.json, and shared framework rules. For later tasks, reuse the verified framework knowledge index and read the complete ENGINEER.md plus CAPABILITY_PROFILE.json for each activated Engineer; refresh only changed or invalidated source entries.
 2. Discover the actual project structure and existing conventions; never assume an instruction file exists in a different workspace unless inspected.
 3. Assign one accountable domain owner to each work item, define file boundaries and dependencies, and coordinate handoffs.
-4. Use the minimum relevant Engineer set; activate another specialist only for work in that specialist's domain. A coordinated 35-role audit is reserved for explicitly required or justified project-wide reviews.
+4. Activate all and only the Engineers relevant to the actual task scope and dependencies. The first-use analysis covers the complete 35-role framework, but task execution remains domain-scoped: do not omit a relevant specialist and do not activate unrelated roles merely to reach 35. A coordinated all-35 execution/audit is reserved for work that genuinely spans all domains or an explicitly requested project-wide review.
 5. Execute work through the configured OpenCode/Claude Code runtime and its granted tools. Documentation or candidate-selection scripts alone do not prove dispatch, parallel execution, or autonomous code changes are implemented.
 6. Keep an auditable record of owners, decisions, changed files, checks, handoffs, blockers, and actual results.
 
