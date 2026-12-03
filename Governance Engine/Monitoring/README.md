@@ -11,7 +11,7 @@ Monitor provider-supported signals:
 - adapter, orchestration, execution and Testing Engine component health;
 - unresolved incidents and work items awaiting an Engineer or QA retest.
 
-Use event-driven updates or bounded polling. Monitoring must be stoppable, resource-bounded and transparent. If the provider exposes no heartbeat, report it as unavailable; do not invent liveness. Detecting a problem and recording a snapshot is not the same as operating a continuous monitor: a host process must explicitly start and maintain the monitoring loop.
+Use event-driven updates or bounded polling. Monitoring must be stoppable, resource-bounded and transparent. If the provider exposes no heartbeat, report it as unavailable; do not invent liveness. Detecting a problem and recording a snapshot is not the same as operating a continuous monitor: a host process must explicitly start and maintain the monitoring loop. Start the real monitor when a task begins, observe dispatch/progress/handoffs/tool use/QA and recovery events throughout the task, and stop it cleanly at task closure. If the host cannot maintain a live loop, report the exact monitoring limitation instead of describing snapshots as continuous monitoring.
 
 The Engine should autonomously recover safe operational failures within configured authority. For code/domain issues, create or route a work item to the responsible Engineer and monitor it through fix and verification.
 
@@ -20,3 +20,9 @@ The Engine should autonomously recover safe operational failures within configur
 Monitor more than session liveness. For each activated Engineer, track assigned responsibility, acceptance criteria, expected deliverables, dependencies, progress, handoffs, actual output and evidence. Compare observed work against the assignment and canonical role profile. Detect missing dispatch/session, active sessions without meaningful progress or retrievable output, missed deadlines, incomplete deliverables, skipped acceptance criteria, ownership gaps, failed handoffs, unsupported Agent claims and required tools/adapters not invoked.
 
 Publish evidence-backed responsibility states: MET, PARTIALLY MET, NOT MET, BLOCKED or NOT VERIFIED. A session marked COMPLETED does not automatically mean its responsibility was fulfilled. Keep monitoring until work is independently assessed and corrective work/retest is complete.
+
+## Sequential Work and Tool Governance
+
+Verify that all 35 canonical domains were assessed. For ordinary tasks, relevant Engineer sessions must run one at a time in the agreed dependency-aware order; the current Engineer must finish its owned work, self-check and handoff before the next relevant Engineer is activated. Record `NOT APPLICABLE` with a reason for irrelevant roles. Detect skipped relevant roles, premature handoffs and unfinished assignments.
+
+Track QA Testing Engineer and QA Automation Engineer's shared installed testing-tool inventory, capped at 150 tools. Monitor tool selection rationale, installation source/version/location, ownership, dependencies, actual use, failures and cleanup. Require QA to reuse working tools and verify newly installed tools. Permit removal only after confirming a tool is obsolete/unused/redundant and not required by active work or another Engineer. Never direct unauthorized system-wide or destructive removal.
