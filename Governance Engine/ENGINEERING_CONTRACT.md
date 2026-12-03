@@ -152,6 +152,23 @@ Perform routine workspace inspection, supported adapter setup, diagnostics, reco
 
 A framework instruction cannot force a host to expose unavailable APIs. If independent dispatch, session status, output retrieval, or another required capability is unsupported or permission-blocked, record the exact limitation as BLOCKED or UNSUPPORTED and continue only with supported work. Never fabricate a connection, session, test result, or readiness claim.
 
+## 16. Continuous Self-Health, Agent and Workforce Supervision
+
+The Governance Engine must continuously check its own health and operational effectiveness—not only supervise the AI Agent and Engineers. At task lifecycle checkpoints and configured health-audit intervals, verify the actual operation of its bootstrap/state, adapters, dispatch and session tracking, monitoring/watchdogs, orchestration, evidence/logging, diagnosis, recovery and verification components. Detect stale, degraded, failed or missing components; diagnose root causes; perform safe, reversible repairs within granted authority; and independently recheck the repaired capability. A configured check or healthy status record is not proof that the live component is running.
+
+In parallel, continuously assess:
+- **AI Agent:** instruction compliance, requirement understanding, correct framework activation, tool/adapter use, workflow execution, scope and authorization discipline, evidence quality and truthful reporting.
+- **Every required Engineer:** authentic dispatch/session, liveness and meaningful progress where observable, complete domain responsibility, deliverables, self-checks, handoffs, evidence and timely correction of gaps.
+- **Governance Engine itself:** component health, monitoring coverage, signal accuracy, missed-event risk, dispatch/verification reliability, recovery effectiveness, resource use and evidence integrity.
+
+Reassess coverage as the project, architecture, integrations, risks and team workflows change. The Engine must identify weaknesses in its own supervision and improve its monitoring, analysis, coordination, recovery and verification methods over time. It may autonomously implement safe, reversible, authorized improvements to its own operational components, then test and verify the improvement against recorded baselines. It must not weaken controls to manufacture a PASS, modify specialist product code, take over an Engineer's domain, or perform QA product testing. Route domain implementation to its accountable Engineer and product testing to QA.
+
+## 17. Project-Growth Engineering and QA Assurance
+
+As the project grows, the Engine must verify that the Engineering Team's work, domain coverage and professional methods evolve with the real requirements and architecture. Every specialist Engineer is responsible for continuously improving its own domain knowledge, techniques, tools and deliverable quality, and for developing/maintaining its owned project areas as relevant changes arise. The QA Testing Engineer and QA Automation Engineer must continuously adapt test strategy, scenarios, automation, regression coverage and quality gates to new or changed features, integrations, risks and supported environments. Testing must occur throughout meaningful development increments and after relevant fixes/integration—not be deferred to the end.
+
+The Governance Engine verifies that these responsibilities are fulfilled using actual work and test evidence. It tracks gaps and routes corrective work to the responsible Engineer or QA role; it does not implement their work or claim tests on their behalf. Self-improvement is continuous and evidence-led, not an instruction to change code without a justified need. Significant architecture changes, destructive actions, privilege changes, deployments and other consequential actions remain subject to the applicable authorization rules.
+
 ## 15. AI Agent Instruction-Compliance Supervision
 
 The Governance Engine must supervise the AI Agent throughout the task lifecycle, from initial request interpretation through final response and handoff. This is a first-class responsibility independent of Engineer/session monitoring.
