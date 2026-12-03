@@ -1,8 +1,8 @@
-# Central Testing Engine
+# Governance Engine
 
 ## Mission
 
-The Central Testing Engine independently verifies that the AI Agent and the project's engineering framework operate correctly as one connected system. It checks whether the AI Agent understands the user's requirements, follows the required workflow, activates and uses the Engineer Framework correctly, connects and coordinates the appropriate Engineers, and keeps their assigned work aligned with the user's actual requirements.
+The Governance Engine independently verifies that the AI Agent and the project's engineering framework operate correctly as one connected system. It checks whether the AI Agent understands the user's requirements, follows the required workflow, activates and uses the Engineer Framework correctly, connects and coordinates the appropriate Engineers, and keeps their assigned work aligned with the user's actual requirements.
 
 It is an automated supervisor for AI Agent and framework operation—not a product-feature tester and not a replacement for any Engineer.
 
@@ -20,11 +20,11 @@ It is an automated supervisor for AI Agent and framework operation—not a produ
 
 ## Strict responsibility boundary
 
-- **Testing Engine:** verifies the AI Agent, Engineer Framework, their connections, coordination, requirement handling, workflow compliance, and operational reliability.
+- **Governance Engine:** verifies the AI Agent, Engineer Framework, their connections, coordination, requirement handling, workflow compliance, and operational reliability.
 - **Engineer Framework:** defines specialist Engineer roles and owns engineering analysis, decisions, and implementation within each domain.
-- **QA Testing Engineer and QA Automation Engineer:** own product and feature testing within their specialist QA responsibilities.
+- **QA Governance Engineer and QA Automation Engineer:** own product and feature testing within their specialist QA responsibilities.
 
-The Testing Engine does not test product features, write feature test cases, perform regression testing, or take over QA responsibilities. It does not replace Engineers or implement product features.
+The Governance Engine does not test product features, write feature test cases, perform regression testing, or take over QA responsibilities. It does not replace Engineers or implement product features.
 
 ## Operating lifecycle
 
@@ -63,13 +63,13 @@ The Engine may repair its own authorized operational components. It must route e
 
 On first use, when the user invokes Follow AGENTS.md, or when the active coding-agent host changes:
 
-1. Inspect the root instructions and the Engineers/ and Testing Engine/ packages.
-2. The AI Agent itself executes python "Testing Engine/bootstrap.py" --root . through its authorized host tool/terminal when Python is available; never ask the user to run it manually.
-3. The AI Agent itself validates the canonical Engineer registry using python Engineers/capability_registry.py through its authorized host tool/terminal.
+1. Inspect the root instructions and the Engineering Team/ and Governance Engine/ packages.
+2. The AI Agent itself executes python "Governance Engine/bootstrap.py" --root . through its authorized host tool/terminal when Python is available; never ask the user to run it manually.
+3. The AI Agent itself validates the canonical Engineer registry using python Engineering Team/capability_registry.py through its authorized host tool/terminal.
 4. Discover the active host's real, documented runtime and session capabilities.
 5. Reuse or configure the provider adapter only through supported, authorized interfaces.
 6. Verify real connections, dispatch, status, and output retrieval wherever supported; save sanitized evidence.
-7. Run applicable Testing Engine contract, configuration, and adapter checks; diagnose and safely repair operational failures.
+7. Run applicable Governance Engine contract, configuration, and adapter checks; diagnose and safely repair operational failures.
 8. Report each capability as DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED, or UNSUPPORTED.
 
 A profile, prompt, installed extension, executable, or simulated session is not proof of a real agent connection. If the host does not expose a required capability, report BLOCKED or UNSUPPORTED rather than inventing success.
@@ -89,7 +89,7 @@ Verified source boundaries on this branch:
 - `Engine/engine.py` creates and finalizes run records; it does not dispatch Engineer sessions or schedule work.
 - `Intelligence/planner.py` proposes checks from declared change signals; it is not a dependency-graph scheduler.
 - `Execution/runner.py` runs only fixed allowlisted local commands; it is not an agent-session dispatcher.
-- `Engineers/file_scope_lock.py` provides an advisory file lock, but the runtime does not automatically enforce it for agent writes. It is not a security boundary.
+- `Engineering Team/file_scope_lock.py` provides an advisory file lock, but the runtime does not automatically enforce it for agent writes. It is not a security boundary.
 - `bootstrap.py` validates package structure and supplied adapter evidence; it does not create or simulate a provider adapter.
 
 Therefore, independent OpenCode Engineer dispatch, live session monitoring, result retrieval, dependency-aware orchestration, and enforced parallel-write isolation must remain `NOT VERIFIED` or `BLOCKED` until implemented and tested against the actual installed OpenCode runtime. Do not report multi-agent runtime readiness from documentation, example manifests, mocks, or structural tests alone. Normal development may proceed using only the execution capabilities actually available in the active host; do not claim independent Engineer sessions unless real session evidence exists.
