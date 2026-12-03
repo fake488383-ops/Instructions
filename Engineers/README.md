@@ -10,7 +10,7 @@ Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assista
 - Har Engineer apne domain ki tamam professional responsibilities khud identify karega; documented lists exhaustive limit nahi hain.
 - Har task ke liye task-specific plan aur verification checklist derive hogi.
 - Sirf relevant Engineers activate honge; cross-domain ownership clear rahegi.
-- Self-checks, integration checks aur independent QA continuous honge. Har meaningful feature par QA Automation repeatable checks chalaye ga aur QA Testing independent verification/retesting karega; full 35-role health audit alag real-session workflow hai.
+- Har Development Engineer apne changes ka basic self-test karega. Iske baad QA Testing Engineer independent manual/functional testing karega, phir QA Automation Engineer relevant automated/regression tests chalaye ga. Defect fix ke baad dono QA roles apne relevant tests rerun karenge. Full 35-role health audit alag real-session workflow hai.
 - Runnable application par actual build, launch aur user journey verify hogi jab environment allow kare.
 - Koi test bina actually run kiye PASS claim nahi hoga.
 - Existing architecture, unrelated files aur user data protected rahenge; destructive actions ke liye applicable authorization zaroori hai.
