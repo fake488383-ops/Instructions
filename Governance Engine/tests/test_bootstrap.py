@@ -15,9 +15,9 @@ class BootstrapManifestTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        self.adapters = self.root / "Testing Engine" / "Adapters" / "sample"
+        self.adapters = self.root / "Governance Engine" / "Adapters" / "sample"
         self.adapters.mkdir(parents=True)
-        self.logs = self.root / "Testing Engine" / "Logs"
+        self.logs = self.root / "Governance Engine" / "Logs"
         self.logs.mkdir(parents=True)
         (self.adapters / "adapter.py").write_text("# verified adapter entrypoint\n", encoding="utf-8")
         (self.logs / "smoke.txt").write_text("two real session IDs and retrieved outputs\n", encoding="utf-8")
@@ -47,7 +47,7 @@ class BootstrapManifestTests(unittest.TestCase):
                     "outputs_retrieved": True,
                     "statuses_retrieved": True,
                 },
-                "evidence": ["Testing Engine/Logs/smoke.txt"],
+                "evidence": ["Governance Engine/Logs/smoke.txt"],
             },
         }
 
@@ -79,7 +79,7 @@ class BootstrapManifestTests(unittest.TestCase):
 
     def test_missing_evidence_does_not_pass(self):
         data = self.manifest()
-        data["verification"]["evidence"] = ["Testing Engine/Logs/missing.txt"]
+        data["verification"]["evidence"] = ["Governance Engine/Logs/missing.txt"]
         self.manifest_path.write_text(json.dumps(data), encoding="utf-8")
         result = bootstrap.validate_adapter_manifest(self.manifest_path, self.root)
         self.assertFalse(result["valid"])
