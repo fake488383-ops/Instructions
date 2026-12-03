@@ -28,7 +28,7 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 Generate this report dynamically from verified task activity and evidence collected during execution. Every entry must reflect actual work and real-time measurements where available; never use sample, assumed, estimated, or fabricated information. If data is unavailable or a check was not performed, state `Not Measured`, `Not Available`, or `Not Tested` rather than inventing a value. Omit empty categories when appropriate.
 
-- **TABLE RENDERING:** For both Task Final Report and Project Health Report, detect the active agent/UI renderer's supported table format and render the table using that format (native table component, HTML, Markdown, or another supported structured renderer). Do not assume Markdown or HTML support. If a format is unsupported, switch automatically to a supported renderer; if no table component exists, use supported layout primitives to preserve clear rows and columns. Always display the complete table; never expose raw markup/code or omit it.
+- **TABLE RENDERING:** For both reports, prioritize the Markdown table format defined in this instruction. If the active AI agent/UI renderer cannot render Markdown tables, automatically use its supported native table format or other structured layout. Always show the complete table visibly; never expose raw markup/code or omit it.
 - **BEFORE / AFTER:** Show affected feature titles before and after the task; use `Missing` when a feature did not previously exist. Include only features actually added or changed.
 - **ENGINEER SUMMARY:** List only Engineers who actually contributed, with their exact official titles and concise, verified contributions.
 - **TESTING SUMMARY:** Include only tests actually performed by QA or other Engineers. Show the real testing type, exact user-facing feature tested, actual measured result (with unit, or concise check result), actual test count, and `PASS` / `FAIL`.
@@ -61,7 +61,7 @@ Generate this report dynamically from verified task activity and evidence collec
 
 ## 7 Project Health Report
 
-- **TABLE RENDERING:** Apply the shared TABLE RENDERING rule in Section 6. Detect and use the active renderer's supported format; do not default to Markdown or HTML. Preserve the full-width table, all columns, rows, findings, and evidence. If native tables are unavailable, build an equivalent row-and-column layout with supported UI primitives. The table is mandatory; never show raw markup/code or omit it.
+- **TABLE RENDERING:** Apply the shared TABLE RENDERING rule in Section 6. Preserve the full-width table, all columns, rows, findings, and evidence. The table is mandatory; never show raw markup/code or omit it.
 - **Engineer Selection:** `0` lists all 35 engineers vertically (`1`–`35`). Selecting a number + Enter starts a scoped audit of that engineer's discipline, bounded by relevant scope and available resources; stop when coverage is sufficient or a genuine limit is reached.
 - **Full-Team Audit:** `00` + Enter activates all 35 engineers together. They coordinate a continuous, project-wide audit, covering their respective disciplines and sharing findings without duplicates.
 - **Audit Scope:** Inspect existing and missing features, issues, bugs, risks, useless/redundant parts, and improvement opportunities. Check project code, requirements, architecture, dependencies, integrations, compatibility, quality, maintenance, and runtime behavior. Compare relevant findings with reliable, current external documentation or standards when useful.
