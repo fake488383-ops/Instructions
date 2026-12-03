@@ -23,7 +23,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Testing Engine
 
-- Follow the complete Testing Engineering framework maintained in the project-root `Testing Engine/` directory. This root-level framework is the authoritative source for the Testing Engine's architecture, responsibilities, instructions, operating procedures, supervision, and verification requirements. Read and follow all applicable instructions before using or activating the Testing Engine.
+- Follow the complete Testing Engineering framework maintained in the project-root `Testing Engine/` directory. Its responsibility is to verify that the AI Agent correctly understands user requirements, activates and follows the Engineer Framework, connects and coordinates the required Engineers, follows the defined workflow, and keeps execution aligned with the user's requirements. It automates operational monitoring, diagnosis, safe recovery, and evidence recording. It does **not** test product features or replace QA Engineers.
 
 
 ## 6 Mandatory Framework Activation and Coordination
@@ -33,13 +33,13 @@ When the user says **"Follow AGENTS.md"**, or this reusable framework is first i
 - Read this file and load the applicable authoritative instructions from the project-root packages: `Engineers/`, `Testing Engine/`, and `AI Agent Governance/`.
 - Follow the ownership boundary strictly:
   - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineers/`.
-  - **Testing Engine architecture, bootstrap/preflight, host and adapter discovery, runtime connectivity, session monitoring, operational diagnosis/recovery, testing coordination, evidence, and readiness verification** must be governed by `Testing Engine/`.
+  - **Testing Engine requirement-understanding checks, Engineer Framework activation/compliance, AI Agent-to-Engineer connectivity, task assignment and handoff verification, workflow monitoring, operational diagnosis/recovery, and evidence of Agent/framework correctness** must be governed by `Testing Engine/`. It does not perform product-feature testing.
   - **AI Agent decision-making, decision authority, autonomy boundaries, task prioritization, cross-framework coordination, conflict resolution, risk-based escalation, exceptions, and governance accountability** must be governed by `AI Agent Governance/`.
   - The AI Agent coordinates all three packages, assigns work to the correct owner, supplies required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into another component.
 - Apply Governance proportionately: load its relevant policies for material decisions, cross-domain conflicts, authority or permission uncertainty, consequential changes, and risk-sensitive work. Do not add needless ceremony to routine, low-risk, reversible tasks.
 - **Governance Automation:** For material or risk-sensitive tasks, use `AI Agent Governance/governance_engine.py` with a task-input JSON file when Python 3.10+ and its declared dependency are available. Treat its output as a structured policy evaluation, not proof of permission or a substitute for reading the applicable Markdown policies. If the runtime/dependency is unavailable, follow the written Governance workflow manually and report the limitation; never claim the engine ran when it did not.
 - Let the Testing Engine perform its documented first-use bootstrap and runtime-integration procedure. Let the Engineers framework define and govern the canonical 35 specialist roles. Let Governance control the AI Agent's decision process without replacing either package's procedures or ownership.
-- For each task, select the relevant Engineers according to their framework, and use the Testing Engine for the supervision, verification, and operational duties defined by its own contract. Preserve QA Testing Engineer and QA Automation Engineer as specialist Engineer roles; the Testing Engine supervises their work but does not replace them.
+- For each task, select the relevant Engineers according to their framework, and use the Testing Engine to verify that the AI Agent and Engineer Framework are correctly connected, activated, coordinated, and following the user's requirements. QA Testing Engineer and QA Automation Engineer independently own product-feature testing within their specialist QA responsibilities; the Testing Engine does not perform or supervise that feature testing.
 - Make autonomous decisions and perform authorized, safe, reversible work without repeatedly asking the user for routine approval. Follow the Governance authority and autonomy policy for destructive, privileged, sensitive, external, deployment, financial, or irreversible actions; obtain applicable explicit authorization and never bypass security or provider controls.
 - Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, approvals, or readiness.
 
@@ -54,7 +54,7 @@ When the user says **"Follow AGENTS.md"**, or this reusable framework is first i
 - **EXECUTION SUMMARY:** Three columns: `EXECUTION`, `METRIC`, `STATUS`. Show applicable Debug, Release, RelWithDebInfo, and MinSizeRel Build, EXE Launch, and Runtime Verification results. Include only measured values with units (e.g. duration, CPU, RAM, GPU, FPS, end-to-end time, storage, stability). Mark unrun or unverified checks honestly; never estimate or fabricate.
 - **PROBLEM AND SOLUTION:** Two columns: `PROBLEM`, `SOLUTION`. Include verified task-related issues and actual fixes or unresolved blockers; keep entries concise and in Roman Urdu.
 - **SUGGESTION SUMMARY:** Two columns: `#`, `SUGGESTION`. Give seven concise, evidence-based suggestions. Option 8, `Apply Everything`, requires user approval.
-- **Evidence rule:** Use project records for changes and contributions, Testing Engine handoff for test results, and actual build/runtime evidence for execution metrics. Omit unavailable measurements; never add placeholders, unsupported claims, or text outside the report.
+- **Evidence rule:** Use project records for changes and contributions, QA Engineer evidence for product-feature test results, Testing Engine evidence for AI Agent/framework operational verification, and actual build/runtime evidence for execution metrics. Omit unavailable measurements; never add placeholders, unsupported claims, or text outside the report.
 
 ## 8 Project Health Report
 
