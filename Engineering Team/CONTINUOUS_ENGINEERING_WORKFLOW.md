@@ -118,6 +118,15 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 - QA Testing Engineer and QA Automation Engineer share a hard cap of 150 installed testing tools. Maintain one verified inventory, reuse working tools, and install only tools justified by the task. Before reaching the cap, remove only tools proven obsolete/unused/redundant after dependency and active-workflow checks; never remove shared/system tools or bypass permissions. If safe capacity cannot be freed, mark the tool need BLOCKED rather than exceeding the cap.
 - If independent dispatch is unavailable, report BLOCKED and do not simulate Engineer execution.
 
+## 8.1 Mandatory Progress, Recovery & Performance Control
+
+- Assess all 35 roles; every relevant Engineer must finish its owned work, self-check, evidence and handoff. No relevant role may be silently skipped. Irrelevant roles are `NOT APPLICABLE` with reasons, not dispatched merely to inflate the count.
+- Keep the task open until all required implementation, integration, defect fixes, manual QA, automation, retests and Governance verification pass.
+- When work stalls or fails, Governance identifies the cause and owner, issues a specific supported corrective direction, monitors actual progress, coordinates dependencies and authorized bounded recovery, then requires owner verification and both applicable QA retests. Never leave a blocker as a passive note or report success without evidence.
+- Engineers perform safe, reversible in-domain self-repair and evidence-led, task-relevant self-improvement. Assess impact/dependencies, protect recovery points, verify changes and avoid scope creep or unauthorized destructive actions.
+- Optimize speed through valid cache/index reuse, incremental changed-area analysis, relevant-context loading, existing-tool reuse, duplicate-work prevention and measured bottleneck removal. Parallelize only independent work with isolated ownership; never trade away required role coverage, QA or safety.
+- Apply the centralized configurable log-retention policy: daily cleanup; defaults of 30 days for routine logs, 90 days for error logs and 180 days for critical audit evidence; preserve active tasks, unresolved incidents and protected evidence.
+
 ## 9. Completion definition
 A task is complete only when its acceptance criteria are met, relevant domain checks pass, required independent QA and regression checks pass, accepted work is integrated, and the final report includes evidence and remaining limitations.
 
