@@ -1,12 +1,12 @@
 # Agentic AI Project Integration Guide — 35-Engineer Package
 
 ## 1. Intended project layout
-The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 35-Engineer framework. The complete `Engineers/` directory from this repository is intended to be present at the Agentic AI project root:
+The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 35-Engineer framework. The complete `Engineering Team/` directory from this repository is intended to be present at the Agentic AI project root:
 
 ```text
 Agentic_AI/
 ├── AGENTS.md
-├── Engineers/
+├── Engineering Team/
 │   ├── [35 canonical Engineer folders]
 │   ├── ENGINEERING_GOVERNANCE.md
 │   ├── AGENT_INTEGRATION_CONTRACT.md
@@ -26,17 +26,17 @@ Preserve the existing Agentic AI project structure. The list above illustrates t
 
 ## 2. Source of truth and local package
 - GitHub `main` remains the canonical, version-controlled source for Engineer charters, capability profiles, shared governance, schemas, and framework tests.
-- The project-root `Engineers/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
-- Keep exactly one active runtime copy of the 35 Engineer package in the project. Do not create a second duplicate `Engineers/` tree elsewhere in the project.
+- The project-root `Engineering Team/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
+- Keep exactly one active runtime copy of the 35 Engineer package in the project. Do not create a second duplicate `Engineering Team/` tree elsewhere in the project.
 - Synchronize updates from GitHub using the project's safe, reviewed sync mechanism. Check the source revision, validate the package, and update the project-root package without force-resetting or discarding unrelated user changes.
-- Do not copy the entire Instructions repository into the Agentic AI project. Copy/synchronize its complete `Engineers/` directory only.
+- Do not copy the entire Instructions repository into the Agentic AI project. Copy/synchronize its complete `Engineering Team/` directory only.
 - Keep product source code in its existing Agentic AI architecture, not in this instruction package.
 
 ## 3. Root AGENTS.md
 The Agentic AI project must have a root `AGENTS.md` when the selected coding agent supports it. Use `PROJECT_AGENTS_TEMPLATE.md` as the source for the project-level framework entry rules, then merge them carefully with existing project-specific Golden Rules.
 
 The root file should:
-1. identify `Engineers/` as the local framework package;
+1. identify `Engineering Team/` as the local framework package;
 2. require reading the project profile, engineering map, governance, integration contract, continuous workflow, and multi-agent architecture before substantial work;
 3. require reading the complete charter and capability profile for each activated Engineer;
 4. invoke the existing Engineering Coordination Engine and existing adapters rather than creating duplicate orchestrators;
@@ -48,7 +48,7 @@ Do not copy all 35 role charters into root `AGENTS.md`. Keep specialized rules i
 
 ## 4. Adapter responsibilities
 ### Instructions Adapter
-- Reads the local project-root `Engineers/` package.
+- Reads the local project-root `Engineering Team/` package.
 - Discovers exactly the canonical 35 roles.
 - Loads the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for each activated role.
 - Validates profile/schema/version compatibility and reports missing, stale, or malformed instructions.
@@ -62,7 +62,7 @@ Do not copy all 35 role charters into root `AGENTS.md`. Keep specialized rules i
 - Does not silently replace independent execution with parent-agent simulation.
 
 ### Existing project engines
-Reuse the existing Engineering Coordination Engine, Instructions Adapter, Agent Execution Adapter, Result Validator, Audit Recorder, and Testing integration. Inspect actual project files before implementation. Extend sound components; do not create duplicate engines or a separate Testing Engine.
+Reuse the existing Engineering Coordination Engine, Instructions Adapter, Agent Execution Adapter, Result Validator, Audit Recorder, and Testing integration. Inspect actual project files before implementation. Extend sound components; do not create duplicate engines or a separate Governance Engine.
 
 ## 5. Continuous testing and coordination
 Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md` for every development task:
@@ -78,13 +78,13 @@ GitHub Actions validates the framework package and its repository tests. The loc
 
 ## 6. Installation and update acceptance checklist
 Before treating the package as integrated:
-- [ ] Complete `Engineers/` directory is present at the project root.
+- [ ] Complete `Engineering Team/` directory is present at the project root.
 - [ ] Exactly 35 canonical Engineer folders are discovered.
 - [ ] Every role has `ENGINEER.md`, `README.md`, and `CAPABILITY_PROFILE.json`.
 - [ ] All 35 capability profiles parse and pass schema/registry validation.
 - [ ] Shared governance, project profile, responsibility map, integration contract, and continuous workflow are present.
 - [ ] Root `AGENTS.md` has been created or safely merged from the template.
-- [ ] Instructions Adapter reads from project-root `Engineers/`, not a stale or duplicate copy.
+- [ ] Instructions Adapter reads from project-root `Engineering Team/`, not a stale or duplicate copy.
 - [ ] Execution Adapter capability detection is run against the actual OpenCode installation.
 - [ ] A real single-Engineer smoke test completes with a runtime session ID and retrievable output.
 - [ ] An independent QA Engineer session verifies the smoke-test result where provider capacity permits.
