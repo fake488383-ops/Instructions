@@ -7,7 +7,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 
-class TestingEngine:
+class GovernanceEngine:
     def __init__(self, config_path: str | Path | None = None):
         self.config_path = Path(config_path) if config_path else ROOT / "Engine" / "engine_config.json"
         self.config = json.loads(self.config_path.read_text(encoding="utf-8"))
@@ -50,3 +50,7 @@ class TestingEngine:
         run["gate_reasons"] = decision["reasons"]
         run["finished_at"] = datetime.now(timezone.utc).isoformat()
         return run
+
+
+# Backward-compatible alias for callers using the previous internal class name.
+TestingEngine = GovernanceEngine
