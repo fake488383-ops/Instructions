@@ -18,13 +18,15 @@ This is an operating contract for the coding-agent runtime and project coordinat
 Repeat this loop for each meaningful implementation increment:
 1. Update the task plan, acceptance criteria, dependencies, owners, and file boundaries when evidence changes.
 2. Let each active implementation Engineer inspect before editing and work only within its assigned scope.
-3. Run the smallest relevant domain checks immediately after a coherent change; do not wait until the end.
-4. QA Automation Engineer updates/runs repeatable tests for changed behavior and regression risks.
-5. QA Testing Engineer independently verifies the integrated behavior at agreed checkpoints, not merely the implementer's self-review.
-6. Route each reproducible defect to its accountable domain owner with evidence and expected behavior.
-7. The owner fixes the defect and records the change; QA independently retests the fix and relevant regressions.
-8. Re-run affected integration tests after cross-domain changes.
-9. Integrate only verified changes; preserve unresolved defects and blocked checks in the task record.
+3. Each Development Engineer performs basic self-testing/initial verification of its own changes and records the actual checks and results. This is not independent QA.
+4. QA Testing Engineer independently performs manual/functional verification against the original user requirements and acceptance criteria.
+5. QA Automation Engineer then runs or updates the relevant automated tests, integration checks, and regression suites. Coordinate test coverage with QA Testing Engineer without duplicating test ownership.
+6. If either QA role identifies a reproducible defect, route it to the accountable Development Engineer with evidence and expected behavior. Keep the work item open.
+7. The Development Engineer diagnoses and fixes the defect, performs its basic self-check again, and records the fix evidence.
+8. QA Testing Engineer and QA Automation Engineer each rerun their relevant tests after the fix; expand regression checks when the change affects related behavior.
+9. Re-run affected integration checks after cross-domain changes, then integrate only verified changes. Preserve unresolved defects and blocked checks in the task record.
+
+A feature is verified only after the required independent manual and automated QA checks pass and no unresolved critical defect remains. A Development Engineer's self-test never substitutes for either QA role. If a QA role is genuinely not applicable, record the reason and obtain the task's applicable acceptance decision rather than silently skipping it.
 
 Continuous means throughout the task lifecycle and at meaningful checkpoints. It does not mean launching every test or all 35 agents after every keystroke.
 
