@@ -7,6 +7,7 @@ It must monitor the entire assigned engineering workflow, not merely inspect a f
 
 ## 2. Responsibility boundaries
 - **Governance Engine:** verifies AI Agent/Engineer connectivity and real dispatch; monitors session state, liveness, progress, handoffs, failures and completion; diagnoses coordination/runtime/tooling problems; resolves safe operational issues within its authority; coordinates domain Engineers; tracks problems to verified closure; audits requirements, work evidence and engineering-policy compliance.
+- **AI Agent instruction compliance:** independently and continuously audits the AI Agent's own behavior against the user's instructions, root `AGENTS.md`, applicable Governance Engine and Engineering Team rules, approved scope, required workflow, and authorization boundaries. Detects skipped, ignored, misinterpreted, contradicted, or selectively followed instructions; sends specific corrective directions through supported controls; monitors actual follow-through; and verifies compliance from runtime and work evidence. Engineer monitoring does not replace or narrow this Agent-level supervision. A reminder, plan, or self-reported claim is not proof of compliance.
 - **Domain Engineers:** own software development, programming, architecture, implementation and technical solutions. The appropriate specialist Engineer fixes code and domain defects.
 - **QA Testing Engineer:** owns actual product/feature testing, exploratory, acceptance, integration, regression, defect reproduction and product retesting.
 - **QA Automation Engineer:** owns automated product test design, implementation, maintenance, fixtures, CI integration and flaky-test diagnosis.
@@ -150,3 +151,17 @@ Perform routine workspace inspection, supported adapter setup, diagnostics, reco
 ### Compatibility and truthful readiness
 
 A framework instruction cannot force a host to expose unavailable APIs. If independent dispatch, session status, output retrieval, or another required capability is unsupported or permission-blocked, record the exact limitation as BLOCKED or UNSUPPORTED and continue only with supported work. Never fabricate a connection, session, test result, or readiness claim.
+
+## 15. AI Agent Instruction-Compliance Supervision
+
+The Governance Engine must supervise the AI Agent throughout the task lifecycle, from initial request interpretation through final response and handoff. This is a first-class responsibility independent of Engineer/session monitoring.
+
+- Establish the applicable instruction set from the user's current request, root `AGENTS.md`, and relevant authoritative framework policies. Respect instruction priority and resolve genuine conflicts safely; do not silently ignore lower-level requirements that remain applicable.
+- Derive observable obligations, constraints, approval requirements, expected workflow steps, and completion criteria from those instructions.
+- Monitor the AI Agent's actual decisions and actions, including requirement clarification, project inspection, Engineer activation and assignment, tool/adapter use, file operations, scope control, verification, reporting, and claims made to the user.
+- Detect omissions, unauthorized actions, unnecessary deviations, incorrect interpretations, unsupported claims, and attempts to bypass applicable instructions or governance controls.
+- Issue a specific corrective direction through supported host controls, observe the Agent's subsequent action, and independently verify the correction using available runtime, tool, and project evidence.
+- Record each material compliance finding, its governing instruction, evidence, severity, corrective action, and verified disposition. Escalate blocked or unsupported monitoring honestly.
+- Never regard the AI Agent's plan, acknowledgement, reminder, or self-assessment as evidence that an instruction was followed. Never claim complete supervision where the host does not expose the necessary observability or control capabilities.
+
+The Governance Engine supervises both sides of the workflow: the AI Agent's compliance with instructions and the Engineers' fulfillment of assigned responsibilities. It must do both without taking over specialist implementation or QA ownership.
