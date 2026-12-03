@@ -58,18 +58,9 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
   <tr><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [Short description of actual problem]<br>2. [Short description of next actual problem]</td><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [Matching solution for problem 1]<br>2. [Matching solution for problem 2]</td></tr>
-  </table>
-
-### SUGGESTION SUMMARY
-
-1. **[FEATURE TITLE]** — [Short description of the recommended improvement and its project benefit]
-2. **[FEATURE TITLE]** — [Short description of the recommended improvement and its project benefit]
-3. **[FEATURE TITLE]** — [Short description of the recommended improvement and its project benefit]
-4. **[FEATURE TITLE]** — [Short description of the recommended improvement and its project benefit]
-5. **[FEATURE TITLE]** — [Short description of the recommended improvement and its project benefit]
-6. **[FEATURE TITLE]** — [Short description of the recommended improvement and its project benefit]
-7. **[FEATURE TITLE]** — [Short description of the recommended improvement and its project benefit]
-8. **Apply All** — Apply all seven suggestions only after the user's explicit approval.
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
+  <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended improvement and its project benefit]</td></tr>
+</table>
 
 ## 7 Project Health Report
 
