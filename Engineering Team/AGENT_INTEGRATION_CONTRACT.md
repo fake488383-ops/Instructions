@@ -9,10 +9,11 @@ The required architecture for real independent specialist execution is defined i
 Before implementation:
 1. Read the project's root `AGENTS.md` when present and supported by the selected agent.
 2. Read `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_CAPABILITIES.md`, `AUTONOMOUS_DOMAIN_OWNERSHIP.md`, `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`, and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
-3. Discover the actual project structure and relevant existing implementation.
-4. Identify the applicable Engineer folders from the canonical 35-role registry.
-5. Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Do not rely on folder names or profile summaries alone.
-6. Read related Engineer charters when dependencies or risks cross domains.
+3. On first initialization, perform a complete project baseline analysis: inventory the full project structure, architecture, source/configuration files, dependencies, integrations, build system, all supported build configurations and runnable targets, existing test systems, and project-specific runtime constraints. Validate and persist a versioned project-knowledge/configuration index with source fingerprints in the existing designated state location. Reuse it on later tasks and refresh only changed or invalidated areas. Do not repeat the full scan for every small task.
+4. Discover the actual project structure and relevant existing implementation.
+5. Identify all 35 domains from the canonical registry and assess each for task relevance.
+6. Process relevant Engineers one at a time in dependency-aware order. Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` before activating each Engineer; require inspection, owned work, self-check, evidence and handoff before moving to the next. Record irrelevant roles as `NOT APPLICABLE` with reasons; never omit a relevant specialist.
+7. Read related Engineer charters when dependencies or risks cross domains.
 
 ## Team operating model
 - The Technical Lead Engineer coordinates the work and resolves ownership/dependency conflicts.
@@ -24,7 +25,7 @@ Before implementation:
 - QA Automation Engineer owns repeatable automation, test harnesses and CI.
 - QA Testing Engineer independently verifies behavior and retests defects. For meaningful feature/code changes, involve both QA roles according to the continuous workflow. The separate Governance Engine supervises dispatch, progress, evidence and closure; it does not perform product QA or add another Engineer role.
 - Release Engineer evaluates release readiness when relevant.
-- Activate only relevant roles for localized tasks. A full 35-role audit is a distinct, explicitly requested workflow.
+- Assess all 35 roles for every task, but activate only relevant roles. Complete each relevant Engineer's work and handoff before moving to the next. A full 35-role independent-session audit is a distinct workflow and is not required for ordinary localized tasks.
 - For a full 35-role audit, all 35 roles must receive real separate runtime sessions, including roles that may conclude NOT APPLICABLE. A role-based assessment written by the parent agent is not independent Engineer execution.
 
 ## Work execution
@@ -57,7 +58,7 @@ Assess and dispatch all 35 canonical roles as separate sessions. Each role must 
 Use the project's `PROJECT_PROFILE.json` as the source of truth. Current primary environment is Windows 11. Current stack is Qt 6 + Qt WebEngine, HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer. Do not use QML, Qt Quick, Qt Widgets, or Ubuntu/Linux CI unless the user explicitly changes the project requirements.
 
 ## Verification and evidence
-Run relevant checks during implementation, then independent QA. For runnable Windows application changes, build and launch the correct executable and test the changed user journey when the environment is available. Report unavailable checks as BLOCKED, NOT RUN, or NOT VERIFIED. Preserve commands, environment, test counts, logs, artifacts, and defect/retest links.
+Run domain self-checks during implementation, then QA Testing Engineer manual GUI/E2E testing, followed by QA Automation Engineer automated/regression testing. For runnable Windows application changes, discover the actual configured Qt/CMake build matrix and build/launch every supported, relevant variant among Debug, Release, MinSizeRel and RelWithDebInfo. Exercise the changed user journey in each applicable variant when available. These are configuration variants, not necessarily four differently named EXEs. Report unavailable checks as BLOCKED, NOT RUN, or NOT VERIFIED. Preserve commands, environment, test counts, logs, artifacts, and defect/retest links.
 
 For multi-agent execution, record each Engineer's canonical identity, work-item ID, real runtime session ID, dispatch/final state, charter/profile version or hash, assigned responsibility, inspected/changed files, findings, tests, evidence references, handoffs, and final status. Parent task reports must separate discovered, loaded, assessed, dispatched, completed, verified, and integrated counts.
 
