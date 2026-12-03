@@ -19,10 +19,30 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Framework Instructions
 
-- Engineering roles, responsibilities, capabilities, collaboration, and engineering procedures: follow the authoritative instructions in `Engineering Team/`.
-- AI Agent governance, operational procedures, adapters, runtime integration, execution, monitoring, and verification: follow the authoritative instructions in `Governance Engine/`.
+These three framework components work together: this `AGENTS.md` is the entry point, `Engineering Team/` is the authority for all 35 specialist Engineers, and `Governance Engine/` is the authority for AI Agent operations and framework supervision. Do not treat this file or a README summary as a substitute for the full authoritative instructions.
 
-Each package owns its own detailed instructions. Keep this file as the central direction to follow those two packages; do not duplicate their internal procedures here.
+### First-Time Framework Initialization
+
+When this framework is first introduced, or when `Follow AGENTS.md` is invoked and no valid initialization state exists, the AI Agent must coordinate one complete framework analysis before ordinary task execution:
+
+1. Read this complete `AGENTS.md`.
+2. Analyze the complete `Engineering Team/` framework: shared governance and project context, the canonical 35-role registry, and **every one of the 35 Engineers' complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` files**. Understand each role's domain, full responsibility, capabilities, boundaries, collaboration, dependencies, and verification ownership. Do not analyze only the roles expected for the first task.
+3. Analyze the complete `Governance Engine/` instructions and relevant implementation: mission, responsibility boundaries, lifecycle, contracts, policies, bootstrap, registries/state, adapters, runtime integration, execution, monitoring, verification, evidence, and safety. Inspect existing mechanisms rather than assuming documented capabilities are already implemented.
+4. Follow the Governance Engine's authoritative bootstrap, host-discovery, adapter-integration, and verification procedures. Use only real host capabilities and granted permissions; never claim a connection or execution that has not been verified.
+5. Build or refresh the persistent framework-knowledge index using the existing Governance Engine registry/state mechanisms, as directed by Governance Engine. Preserve authoritative source references and source fingerprints. Do not create a duplicate registry or replace the original role instructions with cached summaries.
+6. Mark initialization complete only after the required analysis, validation, and available runtime checks have actual evidence. Clearly record anything blocked, unsupported, or not verified.
+
+### Subsequent Task Execution
+
+After successful initialization, use the verified framework knowledge and change-detection state rather than repeating the complete framework analysis on every task. For each task, identify and activate **every Engineer relevant to the actual scope and dependencies**—not automatically all 35, and not fewer than the task requires. Give every activated Engineer its complete authoritative role instructions and assign work according to the existing domain-ownership rules in `Engineering Team/`. Each Engineer independently completes its own specialist responsibility; do not duplicate, merge, or transfer domain ownership.
+
+Use the Governance Engine's fast-task procedure: check initialization validity and source fingerprints, refresh only changed or invalidated framework entries, and perform only the operational checks required for the current task. Do not rerun full bootstrap, full framework analysis, or adapter setup without a concrete trigger. Repeat full initialization when required by first use, material framework changes, invalid/corrupt state, a relevant host/provider change, an explicit full audit, or a genuine integrity/security concern.
+
+### Authority and Non-Duplication
+
+- `Engineering Team/` exclusively owns specialist role definitions, domain responsibilities, professional execution, collaboration, and engineering procedures.
+- `Governance Engine/` exclusively owns AI Agent governance, initialization, persistent framework knowledge, adapters, runtime operations, supervision, monitoring, and operational verification.
+- This file only establishes the entry point, mandatory reading sequence, and routing between those packages. Do not restate their detailed rules here.
 
 ## 7 Task Final Report
 
