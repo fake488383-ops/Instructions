@@ -3,12 +3,14 @@
 ## 1 Overview
 
 Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
+
 ## 2 Communication
+
 - **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
 
 ## 3 Golden Rules
-- **First-Time & As-Needed Project Analysis:** Analyze only the project areas required by the task. Reuse verified findings, inspect related dependencies and references when needed, and expand to broader or full-project analysis only when task scope, cross-component impact, uncertainty, or risk genuinely requires it. Do not repeat analysis without a concrete reason.
 
+- **First-Time & As-Needed Project Analysis:** Analyze only the project areas required by the task. Reuse verified findings, inspect related dependencies and references when needed, and expand to broader or full-project analysis only when task scope, cross-component impact, uncertainty, or risk genuinely requires it. Do not repeat analysis without a concrete reason.
 - **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
 - **File & Folder Destination Governance:** Before creating a file, determine its correct system, purpose, and destination. Reuse an existing suitable folder; if none exists and separation is appropriate, create the properly named folder first, then place the file inside it. Never place files arbitrarily or create unnecessary folders.
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
@@ -16,33 +18,9 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **File Cleanliness:** Review project files when relevant to identify unused, obsolete, redundant, or unnecessary files. Verify references, dependencies, build configurations, and runtime use before classifying any file as unnecessary. Remove a file only when its lack of need is confirmed and deletion is safe. Never delete required, user-owned, or uncertain files.
 - **Duplicate File Prevention:** Never create duplicate files anywhere in the project. Before creating a file, check whether the required file already exists; reuse or update the existing file when appropriate. Avoid copies with alternate names or unnecessary suffixes.
 
-
 ## 4 Framework Instructions
 
-These three framework components work together: this `AGENTS.md` is the entry point, `Engineering Team/` is the authority for all 35 specialist Engineers, and `Governance Engine/` is the authority for AI Agent operations and framework supervision. Do not treat this file or a README summary as a substitute for the full authoritative instructions.
-
-### First-Time Framework Initialization
-
-When this framework is first introduced, or when `Follow AGENTS.md` is invoked and no valid initialization state exists, the AI Agent must coordinate one complete framework analysis before ordinary task execution:
-
-1. Read this complete `AGENTS.md`.
-2. Analyze the complete `Engineering Team/` framework: shared governance and project context, the canonical 35-role registry, and **every one of the 35 Engineers' complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` files**. Understand each role's domain, full responsibility, capabilities, boundaries, collaboration, dependencies, and verification ownership. Do not analyze only the roles expected for the first task.
-3. Analyze the complete `Governance Engine/` instructions and relevant implementation: mission, responsibility boundaries, lifecycle, contracts, policies, bootstrap, registries/state, adapters, runtime integration, execution, monitoring, verification, evidence, and safety. Inspect existing mechanisms rather than assuming documented capabilities are already implemented.
-4. Follow the Governance Engine's authoritative bootstrap, host-discovery, adapter-integration, and verification procedures. Use only real host capabilities and granted permissions; never claim a connection or execution that has not been verified.
-5. Build or refresh the persistent framework-knowledge index using the existing Governance Engine registry/state mechanisms, as directed by Governance Engine. Preserve authoritative source references and source fingerprints. Do not create a duplicate registry or replace the original role instructions with cached summaries.
-6. Mark initialization complete only after the required analysis, validation, and available runtime checks have actual evidence. Clearly record anything blocked, unsupported, or not verified.
-
-### Subsequent Task Execution
-
-After successful initialization, use the verified framework knowledge and change-detection state rather than repeating the complete framework analysis on every task. For each task, identify and activate **every Engineer relevant to the actual scope and dependencies**—not automatically all 35, and not fewer than the task requires. Give every activated Engineer its complete authoritative role instructions and assign work according to the existing domain-ownership rules in `Engineering Team/`. Each Engineer independently completes its own specialist responsibility; do not duplicate, merge, or transfer domain ownership.
-
-Use the Governance Engine's fast-task procedure: check initialization validity and source fingerprints, refresh only changed or invalidated framework entries, and perform only the operational checks required for the current task. Do not rerun full bootstrap, full framework analysis, or adapter setup without a concrete trigger. Repeat full initialization when required by first use, material framework changes, invalid/corrupt state, a relevant host/provider change, an explicit full audit, or a genuine integrity/security concern.
-
-### Authority and Non-Duplication
-
-- `Engineering Team/` exclusively owns specialist role definitions, domain responsibilities, professional execution, collaboration, and engineering procedures.
-- `Governance Engine/` exclusively owns AI Agent governance, initialization, persistent framework knowledge, adapters, runtime operations, supervision, monitoring, and operational verification.
-- This file only establishes the entry point, mandatory reading sequence, and routing between those packages. Do not restate their detailed rules here.
+The AI Agent must properly follow and enforce the applicable instructions, rules, procedures, and governance defined in both **`Engineering Team/`** and **`Governance Engine/`**. Follow `Engineering Team/` for all Engineer roles, responsibilities, domain ownership, collaboration, and engineering work. Follow `Governance Engine/` for AI Agent governance, operational processes, coordination, and supervision. Respect the defined responsibilities and boundaries of both frameworks; do not ignore, bypass, or contradict their authoritative instructions. These two folders are the sources of truth for their respective domains.
 
 ## 7 Task Final Report
 
