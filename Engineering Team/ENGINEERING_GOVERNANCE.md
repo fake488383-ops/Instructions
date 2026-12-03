@@ -25,7 +25,7 @@ The Orchestrator selects relevant Engineers according to task scope and dependen
 
 ## 6. Quality and Testing Ownership
 Every Engineer performs basic checks of its own changes (for example, syntax, type, lint, focused unit checks, or a local smoke check where appropriate). These checks do not constitute specialist verification or independent QA.
-- QA Governance Engineer owns independent manual, exploratory, functional, integration, E2E, acceptance, and regression testing.
+- QA Testing Engineer owns independent manual, exploratory, functional, integration, E2E, acceptance, and regression testing.
 - QA Automation Engineer owns automated test architecture, suites, fixtures, CI test integration, and automation reliability.
 - Performance Engineer owns profiling, benchmarks, bottleneck analysis, and performance optimization/verification.
 - Security Engineer owns specialist security assessment and security-control verification.
@@ -61,7 +61,7 @@ The Engineers framework owns the definition and integrity of the complete 35-rol
 The Engineers framework defines and maintains these standards. The Governance Engine is responsible for invoking the registry validation during its bootstrap and health checks, recording the actual result, and reporting failures; it must not redefine Engineer responsibilities or silently rewrite role profiles to make validation pass.
 
 ## 12. Role Instructions
-Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Governance Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Governance Engineer or QA Automation Engineer.
+Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Governance Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
 
 ## 13. Canonical Agentic AI Project Context
 The canonical project profile is PROJECT_PROFILE.json, and the role-specific responsibility map is AGENTIC_AI_ENGINEERING_MAP.md. Every activated Engineer must consult both before making technology or platform decisions. Current target:
