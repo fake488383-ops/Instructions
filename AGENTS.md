@@ -19,7 +19,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Engineering Discipline and Framework
 
-- Follow the complete Engineering Discipline Framework maintained in the project-root `Engineers/` directory. This root-level framework is the authoritative source for the 35 Engineers, their specialist roles, responsibilities, capabilities, collaboration, governance, and engineering procedures. Read and follow all applicable framework instructions before assigning or performing engineering work.
+- Follow the complete Engineering Discipline Framework maintained in the project-root `Engineering Team/` directory. This root-level framework is the authoritative source for the 35 Engineers, their specialist roles, responsibilities, capabilities, collaboration, governance, and engineering procedures. Read and follow all applicable framework instructions before assigning or performing engineering work.
 
 ## 5 Testing Engine
 
@@ -30,9 +30,9 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 When the user says **"Follow AGENTS.md"**, or this reusable framework is first introduced into a project or the active coding-agent host changes, the AI Agent must activate and coordinate all three framework packages before ordinary development.
 
-- Read this file and load the applicable authoritative instructions from the project-root packages: `Engineers/`, `Testing Engine/`, and `AI Agent Governance/`.
+- Read this file and load the applicable authoritative instructions from the project-root packages: `Engineering Team/`, `Testing Engine/`, and `AI Agent Governance/`.
 - Follow the ownership boundary strictly:
-  - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineers/`.
+  - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineering Team/`.
   - **Testing Engine requirement-understanding checks, Engineer Framework activation/compliance, AI Agent-to-Engineer connectivity, task assignment and handoff verification, workflow monitoring, operational diagnosis/recovery, and evidence of Agent/framework correctness** must be governed by `Testing Engine/`. It does not perform product-feature testing.
   - **AI Agent decision-making, decision authority, autonomy boundaries, task prioritization, cross-framework coordination, conflict resolution, risk-based escalation, exceptions, and governance accountability** must be governed by `AI Agent Governance/`.
   - The AI Agent coordinates all three packages, assigns work to the correct owner, supplies required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into another component.
@@ -43,7 +43,7 @@ When the user says **"Follow AGENTS.md"**, or this reusable framework is first i
 - Make autonomous decisions and perform authorized, safe, reversible work without repeatedly asking the user for routine approval. Follow the Governance authority and autonomy policy for destructive, privileged, sensitive, external, deployment, financial, or irreversible actions; obtain applicable explicit authorization and never bypass security or provider controls.
 - Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, approvals, or readiness.
 
-**Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and framework-coordination contract only. Preserve the portable root package as exactly `AGENTS.md`, `Engineers/`, `Testing Engine/`, and `AI Agent Governance/`; do not add unrelated root-level files or folders.
+**Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and framework-coordination contract only. Preserve the portable root package as exactly `AGENTS.md`, `Engineering Team/`, `Testing Engine/`, and `AI Agent Governance/`; do not add unrelated root-level files or folders.
 
 ## 6.1 Autonomous First-Use Setup — Agent-Owned, Not User-Operated
 
