@@ -122,7 +122,7 @@ The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project, 
 
 1. Inspect the three package components and their contracts. Confirm the exact `AGENTS.md`, `Engineering Team/`, and `Governance Engine/` paths.
 2. Run `python "Governance Engine/bootstrap.py" --root .` from the project root; if Python is unavailable, record which equivalent checks were and were not possible.
-3. Invoke `python Engineering Team/capability_registry.py` and verify all 35 Engineer profiles. The Engineers package owns the role definitions, profile contents, schema, and registry rules; this Engine owns executing and recording the validation.
+3. Invoke `python Engineering Team/capability_registry.py` and verify all 35 Engineer profiles. During this first initialization, fully analyze every canonical Engineer charter/profile and the shared Engineering Team governance, together with the Governance Engine's own policies, contracts, architecture, and existing registry/adapter mechanisms. Persist a compact, versioned framework-knowledge index in the existing Governance Engine Data/ and registry/state mechanisms, including source fingerprints and authoritative references. Reuse/extend existing mechanisms; do not create a duplicate registry or replace source documents. The Engineers package owns the role definitions, profile contents, schema, and registry rules; this Engine owns executing and recording the validation.
 4. Discover the active host from the live coding-agent context. Inspect its installed version, documented tools, agent/subagent/session APIs, CLI/API, and permission model. Do not infer runtime capability from editor or extension presence.
 5. Inspect and reuse existing provider adapters. Implement or complete the active provider adapter inside `Governance Engine/Adapters/<provider-id>/` using verified supported interfaces and current documentation.
 6. Configure only documented, authorized native interfaces. Keep credentials in secure stores or environment variables, never repository files or logs.
@@ -132,6 +132,12 @@ The bootstrap is mandatory whenever `AGENTS.md` is first followed in a project, 
 10. Re-run preflight, inspect evidence, and issue a capability-by-capability readiness report. Use DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED, or UNSUPPORTED. Declare `DEVELOPMENT READY` only when mandatory checks and real runtime evidence pass.
 
 The bootstrap script is a structural and evidence preflight, not a substitute for provider-specific integration. The Engine supervises and verifies; specialist Engineers own engineering implementation; QA Testing and QA Automation own their respective product QA duties. Provider limitations, credentials, OAuth grants, permissions, and unavailable interfaces must be reported honestly and never bypassed.
+
+### Subsequent task activation and cache validity
+
+After successful first-use analysis, use the persisted framework-knowledge index to select every Engineer relevant to each task's domain and dependencies. Each selected Engineer remains accountable for its own complete domain responsibility and must receive its full authoritative role instructions. Do not activate unrelated Engineers, and do not omit relevant specialists to minimize the team. All 35 roles are analyzed during initialization; all 35 are not automatically dispatched for every task.
+
+For unchanged framework sources and a healthy, unchanged host/adapter, use the fast task path: validate compact state/fingerprints, resolve the relevant Engineer set, load their complete role instructions, and perform only task-relevant operational checks. Do not repeat full framework analysis, full registry/bootstrap, or adapter setup on every task. Refresh only changed/invalidated source entries. Repeat full initialization when sources materially change, the cache is invalid/corrupt, the host/provider changes in a way that affects integration, an explicit full audit is requested, or a material integrity/security concern requires it. Cache state is not proof of live connectivity, dispatch, session execution, or completion; those still require actual runtime evidence.
 
 ### Host switching
 
