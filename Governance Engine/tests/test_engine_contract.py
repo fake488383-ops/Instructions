@@ -4,13 +4,13 @@ from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from Engine.engine import TestingEngine
+from Engine.engine import GovernanceEngine
 from Agent.session_evidence import validate_session_evidence
 from Verification.gate import evaluate_run
 
 class EngineContractTests(unittest.TestCase):
     def test_new_run_starts_unverified(self):
-        run = TestingEngine().new_run("smoke-1")
+        run = GovernanceEngine().new_run("smoke-1")
         self.assertEqual(run["status"], "NOT VERIFIED")
         self.assertTrue(run["run_id"])
 
