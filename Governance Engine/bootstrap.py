@@ -157,7 +157,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
     agents_file = root / "AGENTS.md"
     if agents_file.is_file():
         text = agents_file.read_text(encoding="utf-8", errors="replace")
-        check("AGENTS.md references exact Governance Engine path", "Governance Engine/" in text and "Testing Engineering/" not in text, "Expected project-root Governance Engine/ path.")
+        check("AGENTS.md references exact Governance Engine path", "Governance Engine/" in text and "Governance Engineering/" not in text, "Expected project-root Governance Engine/ path.")
 
     registry_path = root / "Engineering Team" / "capability_registry.py"
     registry_result: dict[str, Any] | None = None
