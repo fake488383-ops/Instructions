@@ -85,4 +85,3 @@ Generate this report dynamically from verified task activity and evidence collec
 </table>
 
 
-- **VS Code Zero-Diagnostic Completion Gate:** Before declaring a task complete, Governance must inspect the actual VS Code Terminal, Problems panel, and Debug Console for the task's relevant project/build/test sessions. The required final state is zero project-related errors and zero warnings in all three. Diagnose each finding, route it to the accountable domain Engineer, keep the task open, and coordinate the fix; then rerun the affected checks/build/debug flow and recheck all three surfaces. Do not suppress, hide, or downgrade diagnostics merely to obtain zero. Distinguish unrelated pre-existing/environmental output and report it transparently; if a panel/runtime cannot be accessed, mark the gate NOT VERIFIED/BLOCKED, never PASS.
