@@ -6,6 +6,17 @@ This package governs how the AI Agent makes, prioritizes, explains, coordinates,
 
 The framework is a governance layer—not another Engineer, not a replacement for the Engineers Framework, and not a second Testing Engine.
 
+## Package contents
+
+This framework uses four complementary formats:
+
+- **Markdown (`.md`)** — human-readable governance rules, policies, and operating guidance.
+- **Python (`.py`)** — executable governance decision engine.
+- **JSON (`.json`)** — structured, machine-readable policy configuration.
+- **YAML (`.yaml`)** — declarative workflow that defines the engine's ordered governance steps.
+
+The Python engine reads the JSON policy and YAML workflow, validates a task input, classifies authority and risk, and emits a structured governance disposition. The workflow is deliberately allowlisted: it cannot run arbitrary shell commands or arbitrary code from YAML.
+
 ## Mandatory reading order
 
 For governance-sensitive work, load:
@@ -16,6 +27,41 @@ For governance-sensitive work, load:
 5. `RISK_AND_CHANGE_CONTROL.md` — risk classification, safeguards, and change controls.
 6. `ACCOUNTABILITY_AND_AUDIT.md` — decision records, evidence, exceptions, and review.
 7. `TASK_GOVERNANCE_WORKFLOW.md` — how to apply governance before, during, and after a task.
+
+## Automation setup
+
+Use Python 3.10 or newer. From this directory, install the declared dependency:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Create a task input JSON file, for example `task_input.json`:
+
+```json
+{
+  "task": "Review and update an authorized local documentation file",
+  "workspace_authorized": true,
+  "reversible": true
+}
+```
+
+Run the governance evaluator:
+
+```bash
+python governance_engine.py --task-file task_input.json
+```
+
+The engine prints a JSON report containing validation status, authority level, risk level, disposition, reasons, and an explicit indication that no project action was executed.
+
+## Automation boundaries
+
+- The Python engine executes the governance evaluation workflow; it does not execute the requested project task.
+- `APPROVED` means the declared task flags satisfy this evaluator's configured checks. It is not proof of external permissions, user approval, host capability, or legal authorization.
+- The AI Agent must still follow `AGENTS.md`, the relevant Engineer instructions, Testing Engine procedures, tool permissions, and the full written Governance policies.
+- A task marked `ESCALATED` or `REJECTED` must not be treated as authorized execution.
+- Never provide secrets in task input files. Keep task inputs temporary or in an approved private location; do not commit sensitive task data.
+- The evaluator is a decision-support and policy-enforcement component, not a substitute for the AI Agent's reasoning, specialist ownership, QA, or runtime verification.
 
 ## Activation
 
