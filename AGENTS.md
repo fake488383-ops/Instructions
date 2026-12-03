@@ -26,33 +26,41 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 ## 6 Task Final Report
 
-- **Owner / format:** AI Agent generates one complete report after each task, using exactly one continuous, unified GFM table. All report sections and their columns must remain inside this single table; never split them into separate tables. Output nothing before or after it; no HTML, CSS, separate testing report, or extra commentary.
-- **Unified table columns:** Keep this exact single header row: `REPORT SECTION`, `ITEM`, `BEFORE`, `AFTER`, `DETAILS / MATRIX / METRIC`, `TEST / STATUS`, `ENGINEER / PROBLEM / #`, `CONTRIBUTION / SOLUTION / SUGGESTION`. Use the relevant columns for each report section and `—` in inapplicable cells. Do not create section-specific tables or change the unified column structure.
-- **BEFORE / AFTER:** One feature title per row. BEFORE shows its existing title or `Missing`; AFTER shows its resulting title only. No descriptions or implementation details.
-- **TESTING SUMMARY:** Report actual testing methods (e.g. Unit, Integration, End-to-End, Regression) against actual user-facing features—not code, files, syntax, lint, or builds. One row per tested feature/type. DETAILS / MATRIX / METRIC contains verified outcomes and measured values with units; TEST / STATUS contains executed test count and PASS/FAIL. Governance Engine provides verified records; QA Engineers retain test execution ownership. Never invent or infer results.
-- **EXECUTION ENGINEER SUMMARY:** List only Engineers who contributed, using canonical titles in ENGINEER / PROBLEM / # and short descriptions of completed work in CONTRIBUTION / SOLUTION / SUGGESTION.
-- **EXECUTION SUMMARY:** Show applicable Debug, Release, RelWithDebInfo, and MinSizeRel Build, EXE Launch, and Runtime Verification results. Include only measured values with units (e.g. duration, CPU, RAM, GPU, FPS, end-to-end time, storage, stability). Mark unrun or unverified checks honestly in TEST / STATUS; never estimate or fabricate.
-- **PROBLEM AND SOLUTION:** Put verified task-related issues in ENGINEER / PROBLEM / # and actual fixes or unresolved blockers in CONTRIBUTION / SOLUTION / SUGGESTION; keep entries concise and in Roman Urdu.
-- **SUGGESTION SUMMARY:** Put suggestion numbers in ENGINEER / PROBLEM / # and seven concise, evidence-based suggestions in CONTRIBUTION / SOLUTION / SUGGESTION. Option 8, `Apply Everything`, requires user approval.
-- **Evidence rule:** Use project records for changes and contributions, QA Engineer evidence for product-feature test results, Governance Engine evidence for AI Agent/framework operational verification, and actual build/runtime evidence for execution metrics. Omit unavailable measurements; never add placeholders, unsupported claims, or text outside the report.
+- **Owner / format:** After every completed task, the AI Agent generates one complete, full-width visual HTML table using the exact 12-column merged-cell design below. Keep every report section inside this single connected table; use merged cells (`colspan`) for full-width section headings and grouped columns. Do not split sections into separate tables or replace this design with a flat table. If HTML rendering is unavailable, use GitHub-flavored Markdown tables as a fallback while preserving all sections, fields, and report data.
+- **BEFORE / AFTER:** Show only feature titles, one feature per cell. Use equal 50% widths, with BEFORE spanning six columns and AFTER spanning six columns. Write `Missing` when a feature did not previously exist. No descriptions or implementation details.
+- **TESTING SUMMARY:** Keep exactly five fields in this order: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. Use the 12-column grid with spans 2, 2, 3, 2, and 3 respectively. Report actual tests of user-facing features, not code, files, syntax, lint, or builds. One row per tested feature/type. Include verified measurements with units, actual executed test counts, and PASS/FAIL only. QA Engineers own product-feature test execution; Governance Engine supplies verified records. Never invent results.
+- **EXECUTION ENGINEER SUMMARY:** Place this inside Execution Summary as a full-width heading. List only Engineers who actually contributed, using exact canonical titles and concise descriptions of completed work. Each Engineer entry occupies four columns; arrange up to three entries across the 12-column row and add rows as needed.
+- **EXECUTION SUMMARY:** Use three fields: `EXECUTION`, `METRIC`, `STATUS`, each spanning four columns. Report applicable Debug, Release, RelWithDebInfo, and MinSizeRel Build, EXE Launch, and Runtime Verification results in execution order. Include only actual measured values with units. Use evidence-backed PASS, FAIL, BLOCKED, or UNVERIFIED; never estimate or fabricate.
+- **PROBLEM AND SOLUTION:** Use two equal-width fields, each spanning six columns. Include verified task-related problems and actual fixes or unresolved blockers. Keep entries concise and in Roman Urdu.
+- **SUGGESTION SUMMARY:** Keep the section full-width. Number seven concise, evidence-based suggestions. Add `8 — Apply Everything` as an approval-gated option only; never apply suggestions without user approval.
+- **Evidence and output:** Use actual project records, QA evidence, Governance Engine records, and build/runtime evidence. Omit unavailable measurements and never display unresolved placeholders in a real report. The final response contains only the report title/table, with no introduction or commentary.
 
-### Unified Task Final Report
-
-| REPORT SECTION | ITEM | BEFORE | AFTER | DETAILS / MATRIX / METRIC | TEST / STATUS | ENGINEER / PROBLEM / # | CONTRIBUTION / SOLUTION / SUGGESTION |
-|---|---|---|---|---|---|---|---|
-| BEFORE / AFTER | [Feature title] | [Existing title or Missing] | [Resulting title] | — | — | — | — |
-| TESTING SUMMARY | [User-facing feature] | — | — | [Testing type; verified result and measured values with units] | [Executed test count; PASS / FAIL] | — | — |
-| EXECUTION ENGINEER SUMMARY | — | — | — | — | — | [Canonical Engineer title] | [Actual completed contribution] |
-| EXECUTION SUMMARY | [Configuration and step: Debug/Release/etc. — Build/EXE Launch/Runtime Verification] | — | — | [Actual measured value with unit, if available] | [PASS / FAIL / NOT RUN / NOT VERIFIED / BLOCKED] | — | — |
-| PROBLEM AND SOLUTION | — | — | — | — | — | [Verified task-related problem] | [Actual fix or unresolved blocker] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 1 | [Evidence-based suggestion] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 2 | [Evidence-based suggestion] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 3 | [Evidence-based suggestion] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 4 | [Evidence-based suggestion] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 5 | [Evidence-based suggestion] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 6 | [Evidence-based suggestion] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 7 | [Evidence-based suggestion] |
-| SUGGESTION SUMMARY | — | — | — | — | — | 8 | Apply Everything — requires user approval |
+<table align="center" width="100%" bgcolor="#000000" style="table-layout: fixed;">
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Existing Features]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Updated Features]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Testing Summary</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">STATUS</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="2">[Full actual Testing Type]</td><td color="#FFFFFF" align="center" colspan="2">[Actual tested child feature]</td><td color="#FFFFFF" align="center" colspan="3">[Short measured value + unit, or concise actual check result]</td><td color="#FFFFFF" align="center" colspan="2">[Actual count, e.g. 4 tests]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Execution Summary</th></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">EXECUTION ENGINEER SUMMARY</th></tr>
+  <tr>
+    <td color="#FFFFFF" align="center" colspan="4">[Exact Canonical Engineer Title]<br>[Short actual contribution in English]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Exact Canonical Engineer Title]<br>[Short actual contribution in English]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Exact Canonical Engineer Title]<br>[Short actual contribution in English]</td>
+  </tr>
+  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">METRIC</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
+  <tr>
+    <td color="#FFFFFF" align="center" colspan="4">[Configuration + Build / EXE Launch / Runtime, one event per row]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual short value + unit, e.g. 4.2 s build / 1.8 s startup / 18% CPU]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL / BLOCKED / UNVERIFIED]</td>
+  </tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="6">[Short Roman Urdu problem description]</td><td color="#FFFFFF" align="center" colspan="6">[Short Roman Urdu solution description]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
+  <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]<br>2.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]<br>3.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]<br>4.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]<br>5.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]<br>6.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]<br>7.&nbsp;&nbsp;<strong>[Feature Title]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended feature and its expected benefit]<br>8.&nbsp;&nbsp;<strong>Apply Everything</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Apply all seven suggestions together only after user approval]</td></tr>
+</table>
 
 ## 7 Project Health Report
 
