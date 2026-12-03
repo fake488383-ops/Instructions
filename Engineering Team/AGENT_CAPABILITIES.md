@@ -56,12 +56,12 @@ There remain exactly 35 specialist Engineers. This document does not add a 36th 
 ### 6. Continuous Automated and Independent Testing Loop
 - Run relevant tests during implementation, not only at the end.
 - QA Automation Engineer owns repeatable automated suites, fixtures, test harnesses, and CI integration.
-- QA Governance Engineer independently plans and performs functional, exploratory, integration, regression, and end-to-end verification.
+- QA Testing Engineer independently plans and performs functional, exploratory, integration, regression, and end-to-end verification.
 - Route defects to the responsible domain Engineer; after the fix, QA independently retests and checks relevant regressions.
 - Test complete user journeys and actual executable behavior when relevant and available.
 - Record commands, environment, results, logs, artifacts, and limitations. Never invent test evidence.
 
-**Primary roles:** QA Governance Engineer, QA Automation Engineer, relevant domain Engineer, Build Toolchain Engineer, Release Engineer.
+**Primary roles:** QA Testing Engineer, QA Automation Engineer, relevant domain Engineer, Build Toolchain Engineer, Release Engineer.
 
 ### 7. Safe Self-Recovery and Failure Handling
 - Detect failures, classify their causes, preserve diagnostic evidence, and attempt bounded, reversible recovery where authorized.
@@ -87,7 +87,7 @@ There remain exactly 35 specialist Engineers. This document does not add a 36th 
 - Distinguish PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, and NOT VERIFIED.
 - Keep audit records understandable and proportionate to the task.
 
-**Primary roles:** Observability Engineer, Operations Incident Engineer, Data Analysis Engineer, QA Governance Engineer.
+**Primary roles:** Observability Engineer, Operations Incident Engineer, Data Analysis Engineer, QA Testing Engineer.
 
 ### 10. Performance, Resource, and Cost Optimization
 - Measure latency, throughput, CPU, memory, I/O, model usage, API usage, and relevant operational costs.
