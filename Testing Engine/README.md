@@ -64,8 +64,8 @@ The Engine may repair its own authorized operational components. It must route e
 On first use, when the user invokes Follow AGENTS.md, or when the active coding-agent host changes:
 
 1. Inspect the root instructions and the Engineers/ and Testing Engine/ packages.
-2. Run python "Testing Engine/bootstrap.py" --root . when Python is available.
-3. Validate the canonical Engineer registry using python Engineers/capability_registry.py.
+2. The AI Agent itself executes python "Testing Engine/bootstrap.py" --root . through its authorized host tool/terminal when Python is available; never ask the user to run it manually.
+3. The AI Agent itself validates the canonical Engineer registry using python Engineers/capability_registry.py through its authorized host tool/terminal.
 4. Discover the active host's real, documented runtime and session capabilities.
 5. Reuse or configure the provider adapter only through supported, authorized interfaces.
 6. Verify real connections, dispatch, status, and output retrieval wherever supported; save sanitized evidence.
