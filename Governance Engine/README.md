@@ -9,6 +9,7 @@ It is an automated supervisor for AI Agent and framework operation—not a produ
 ## Core responsibilities
 
 - **Requirement verification:** check that the AI Agent has correctly understood the user's request, identified missing or ambiguous details, and established the intended outcome before execution.
+- **AI Agent instruction-compliance monitoring:** continuously verify the AI Agent's own actions—not only Engineer activity—against the user's instructions, root `AGENTS.md`, applicable Governance Engine and Engineering Team rules, approved scope, and required workflow. Detect ignored, skipped, misinterpreted, or conflicting instructions; issue a precise corrective instruction, monitor the Agent's actual follow-through, and independently verify the resulting evidence. Do not treat reminders or the Agent's own claims as proof of compliance.
 - **Framework verification:** confirm that the Engineer Framework is discovered, loaded, activated, and followed according to its instructions.
 - **Connectivity verification:** check that the AI Agent, Engineer Framework, and required Engineer agents/components are properly connected through capabilities actually supported by the active host.
 - **Coordination verification:** monitor correct Engineer selection, task assignment, communication, handoffs, dependencies, and workflow progress.
