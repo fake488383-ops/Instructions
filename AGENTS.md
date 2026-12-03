@@ -30,7 +30,7 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 - **BEFORE:** Show each affected feature's existing main title; write `Missing` if it does not exist.
 - **AFTER:** Show only the main titles of features added or updated. Keep both sides short; no descriptions.
-- **PROBLEM AND SOLUTION:** In `PROBLEM`, list the `FEATURE TITLE` for each feature where an actual problem occurred; in `SOLUTION`, show its matching numbered, short solution description. Keep both as horizontal side-by-side lists, aligned point by point. Report only actual problems and resolutions; clearly mark unresolved issues and never invent them.
+- **PROBLEM AND SOLUTION:** List each actual task-execution problem as a separate numbered, short description in `PROBLEM`; show its matching numbered solution on the same row in `SOLUTION`. Keep both as horizontal side-by-side lists, aligned point by point. Report only encountered problems and actual resolutions; mark unresolved problems clearly and never invent issues or fixes.
 - **ENGINEER SUMMARY:** List only Engineers who actually contributed, using each exact official title and a brief description of completed work beneath it. Match entries to contributors; omit non-contributors and never invent work.
 - **EXECUTION SUMMARY:** List only actual executable/runtime events (e.g. Debug EXE Launch, Release EXE Launch, CPU Usage, RAM Usage, GPU Usage, GPU Memory Usage, Runtime Performance). `MATRIX` = actual real-time measured value with unit (e.g. startup seconds, CPU/GPU %, RAM/VRAM MB, response ms); `STATUS` = `PASS` or `FAIL`. Never list configuration/build steps or invent measurements.
 - **SUGGESTION SUMMARY:** Provide exactly seven project-relevant future improvement suggestions based on completed work. Show each in a numbered list with a concise `FEATURE TITLE` and a short description of the recommended improvement and its benefit. Item 8 must be `Apply All`; never apply suggestions without the user's explicit approval. Do not use a table.
@@ -57,7 +57,7 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
   </tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
-  <tr><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [FEATURE TITLE]<br>2. [FEATURE TITLE]</td><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [Short solution description for feature 1]<br>2. [Short solution description for feature 2]</td></tr>
+  <tr><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [Short description of actual problem]<br>2. [Short description of next actual problem]</td><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [Matching solution for problem 1]<br>2. [Matching solution for problem 2]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
   <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended improvement and its project benefit]</td></tr>
 </table>
