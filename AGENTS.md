@@ -67,7 +67,7 @@ Generate this report dynamically from verified task activity and evidence collec
 
 ## 7 Project Health Report
 
-- **TABLE RENDERING:** Apply the shared TABLE RENDERING rule in Section 6. Preserve the full-width table, all columns, rows, findings, and evidence. The table is mandatory; never show raw markup/code or omit it.
+- **TABLE TEMPLATE SUPPORT:** Use the exact renderer selected by Section 6's shared **TABLE TEMPLATE SUPPORT** rule: OpenCode—GitHub-Flavored Markdown (GFM); Cline—ASCII Table; any other or newly added Agent/extension—its compatible native interface format. Preserve the full-width table, all columns, rows, findings, and evidence. The table is mandatory; never show raw markup/code or omit it.
 - **Engineer Selection:** `0` lists all 35 engineers vertically (`1`–`35`). Selecting a number + Enter starts a scoped audit of that engineer's discipline, bounded by relevant scope and available resources; stop when coverage is sufficient or a genuine limit is reached.
 - **Full-Team Audit:** `00` + Enter activates all 35 engineers together. They coordinate a continuous, project-wide audit, covering their respective disciplines and sharing findings without duplicates.
 - **Audit Scope:** Inspect existing and missing features, issues, bugs, risks, useless/redundant parts, and improvement opportunities. Check project code, requirements, architecture, dependencies, integrations, compatibility, quality, maintenance, and runtime behavior. Compare relevant findings with reliable, current external documentation or standards when useful.
