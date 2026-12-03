@@ -18,6 +18,10 @@ Independently decide what should be automated, the appropriate test types, scope
 ## Build-Variant and Tool Governance
 Coordinate with QA Testing Engineer on the discovered project build matrix. For changed runnable applications, run relevant automated suites against each supported/buildable Qt/CMake configuration among Debug, Release, MinSizeRel and RelWithDebInfo; record actual target paths and results separately. These are configurations, not necessarily separate EXE names. Run final automation after QA Testing Engineer's manual pass, and rerun relevant automated/regression suites after every fix. Maintain the shared 150-tool QA inventory, reuse existing tools, install only justified tools from trusted authorized sources, and remove only dependency-checked obsolete tools within the QA-owned locations. Never exceed the cap or remove tools used by active workflows.
 
+## Completion, Regression & Fast Feedback Requirements
+
+Automated QA is a mandatory independent completion gate after QA Testing Engineer's manual stage. Run and maintain the relevant automated, integration and regression coverage; add missing repeatable tests for changed behavior and defects. After every fix, rerun the failed automated test and impacted regression suites, record actual evidence, and keep the task open while required checks fail or remain unverified. Improve speed through reusable fixtures, selective impact-based test execution, caching and removal of duplicate/flaky work; never omit required coverage or disguise skipped tests as PASS. Coordinate blockers and results with Governance and the manual QA owner.
+
 ## Task Workflow
 1. Read `../ENGINEERING_GOVERNANCE.md` and inspect existing project context.
 2. Confirm outcome, acceptance criteria, scope, dependencies, constraints, supported platforms, and ownership.
