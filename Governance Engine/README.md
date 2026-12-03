@@ -61,41 +61,22 @@ The Engine may repair its own authorized operational components. It must route e
 
 ## Bootstrap and runtime integration
 
+The Governance Engine owns the complete first-use setup, active-host discovery, provider-adapter integration, operational checks, and evidence-based readiness process. This detailed procedure belongs here—not in root `AGENTS.md`. The AI Agent is responsible for carrying it out through the active host's authorized tools; do not ask the user to perform routine terminal commands, install/configure adapters, or edit provider settings manually when the Agent can do the work itself.
+
 On first use, when the user invokes Follow AGENTS.md, or when the active coding-agent host changes:
 
-1. Inspect the root instructions and the Engineering Team/ and Governance Engine/ packages.
-2. The AI Agent itself executes python "Governance Engine/bootstrap.py" --root . through its authorized host tool/terminal when Python is available; never ask the user to run it manually.
-3. The AI Agent itself validates the canonical Engineer registry using python Engineering Team/capability_registry.py through its authorized host tool/terminal.
-4. Discover the active host's real, documented runtime and session capabilities.
-5. Reuse or configure the provider adapter only through supported, authorized interfaces.
-6. Verify real connections, dispatch, status, and output retrieval wherever supported; save sanitized evidence.
-7. Run applicable Governance Engine contract, configuration, and adapter checks; diagnose and safely repair operational failures.
-8. Report each capability as DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED, or UNSUPPORTED.
+1. Inspect the root instructions and the `Engineering Team/` and `Governance Engine/` packages.
+2. The AI Agent itself executes `python "Governance Engine/bootstrap.py" --root .` through its authorized host tool/terminal when Python is available; never ask the user to run it manually.
+3. The AI Agent itself validates the canonical Engineer registry using `python Engineering Team/capability_registry.py` through its authorized host tool/terminal.
+4. Discover the active host's real identity, installed version, documented tools, agent/subagent/session APIs, CLI/API, and permission model. Do not infer runtime capability from editor or extension presence.
+5. Inspect and reuse existing provider adapters. Implement or complete the active provider adapter inside `Governance Engine/Adapters/<provider-id>/` using verified supported interfaces and current documentation. Keep provider-specific code, manifests, generated configuration, evidence, and logs inside `Governance Engine/`; do not create provider-specific files or folders at the project root.
+6. Configure only documented, authorized native interfaces. Keep credentials in secure stores or environment variables, never repository files or logs.
+7. Verify real connectivity and harmless runtime operations. Where independent dispatch is supported, require at least two distinct provider-generated session IDs and independently retrieved output and status for each. Preserve sanitized evidence inside `Governance Engine/Logs/`.
+8. Map actual host capabilities to the canonical Engineer profiles without changing Engineer role ownership or redefining specialist responsibilities.
+9. Run registry, adapter, Governance Engine contract/configuration, QA coordination, and relevant project checks. Diagnose failures, perform safe reversible operational repairs within authority, and rerun affected checks. Route implementation defects to their domain Engineer and product QA to the appropriate QA role.
+10. Re-run preflight, inspect evidence, and issue a capability-by-capability readiness report. Use DISCOVERED, CONFIGURED, CONNECTED, EXECUTION-VERIFIED, BLOCKED, or UNSUPPORTED. Declare `DEVELOPMENT READY` only when mandatory checks and real runtime evidence pass.
 
-A profile, prompt, installed extension, executable, or simulated session is not proof of a real agent connection. If the host does not expose a required capability, report BLOCKED or UNSUPPORTED rather than inventing success.
+The bootstrap script is a structural and evidence preflight, not a substitute for provider-specific integration. The Engine supervises and verifies; specialist Engineers own engineering implementation; QA Testing and QA Automation own their respective product QA duties. Provider limitations, credentials, OAuth grants, permissions, and unavailable interfaces must be reported honestly and never bypassed.
 
-## Safety and autonomy
+A provider adapter is not considered integrated because its folder, documentation, protocol, or example manifest exists. Verify actual host operations and real runtime evidence. If the host does not expose independent dispatch or another required capability, report the exact limitation as BLOCKED or UNSUPPORTED rather than simulating success.
 
-Perform routine checks, monitoring, diagnosis, bounded retries, safe reconnection, and reversible operational repairs autonomously inside the authorized workspace and granted capabilities. Respect host permissions and security controls. Do not access or expose secrets, escalate privileges, delete user data, deploy, or perform irreversible or externally consequential actions without required authorization.
-
-## Current implementation boundary
-
-The repository currently contains a provider-neutral adapter protocol, configuration/contract schemas, a bootstrap validator, session-evidence validation, a run-record coordinator, a check planner, a safe allowlist subprocess runner, and verification gates. These components provide a foundation; they do not by themselves constitute a working multi-agent runtime.
-
-Verified source boundaries on this branch:
-
-- `Adapters/adapter_protocol.py` defines the provider interface only.
-- `Adapters/OpenCode/` currently contains integration instructions and an example capability manifest. It does not contain an executable OpenCode adapter or a verified `runtime_capabilities.json`.
-- `Engine/engine.py` creates and finalizes run records; it does not dispatch Engineer sessions or schedule work.
-- `Intelligence/planner.py` proposes checks from declared change signals; it is not a dependency-graph scheduler.
-- `Execution/runner.py` runs only fixed allowlisted local commands; it is not an agent-session dispatcher.
-- `Engineering Team/file_scope_lock.py` provides an advisory file lock, but the runtime does not automatically enforce it for agent writes. It is not a security boundary.
-- `bootstrap.py` validates package structure and supplied adapter evidence; it does not create or simulate a provider adapter.
-
-Therefore, independent OpenCode Engineer dispatch, live session monitoring, result retrieval, dependency-aware orchestration, and enforced parallel-write isolation must remain `NOT VERIFIED` or `BLOCKED` until implemented and tested against the actual installed OpenCode runtime. Do not report multi-agent runtime readiness from documentation, example manifests, mocks, or structural tests alone. Normal development may proceed using only the execution capabilities actually available in the active host; do not claim independent Engineer sessions unless real session evidence exists.
-
-## Evidence and maturity
-
-Persist actual observations and actions; distinguish observed facts from assumptions. A planned check is not an executed check, and a framework instruction is not proof that the host supports it.
-
-The repository may define provider-neutral contracts and automation, but live connectivity, continuous monitoring, and self-recovery are only operational when implemented and verified against the actual local host. Never claim runtime readiness based only on documentation or structural validation.
