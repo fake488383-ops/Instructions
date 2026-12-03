@@ -26,57 +26,33 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 ## 6 Task Final Report
 
-- **Owner / format:** AI Agent generates one complete report after each task, using only pure GFM headings and tables. Output nothing before or after it; no HTML, CSS, separate testing report, or extra commentary.
+- **Owner / format:** AI Agent generates one complete report after each task, using exactly one continuous, unified GFM table. All report sections and their columns must remain inside this single table; never split them into separate tables. Output nothing before or after it; no HTML, CSS, separate testing report, or extra commentary.
+- **Unified table columns:** Keep this exact single header row: `REPORT SECTION`, `ITEM`, `BEFORE`, `AFTER`, `DETAILS / MATRIX / METRIC`, `TEST / STATUS`, `ENGINEER / PROBLEM / #`, `CONTRIBUTION / SOLUTION / SUGGESTION`. Use the relevant columns for each report section and `—` in inapplicable cells. Do not create section-specific tables or change the unified column structure.
 - **BEFORE / AFTER:** One feature title per row. BEFORE shows its existing title or `Missing`; AFTER shows its resulting title only. No descriptions or implementation details.
-- **TESTING SUMMARY:** Keep exactly five columns: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. Report actual testing methods performed (e.g. Unit, Integration, End-to-End, Regression) against actual user-facing features—not code, files, syntax, lint, or builds. One row per tested feature/type. Use verified outcomes/measurements with units, executed test counts, and PASS/FAIL only. Governance Engine provides verified records; QA Engineers retain test execution ownership. Never invent or infer results.
-- **EXECUTION ENGINEER SUMMARY:** Two columns: `ENGINEER`, `ACTUAL CONTRIBUTION`. List only Engineers who contributed, using canonical titles and short descriptions of completed work.
-- **EXECUTION SUMMARY:** Three columns: `EXECUTION`, `METRIC`, `STATUS`. Show applicable Debug, Release, RelWithDebInfo, and MinSizeRel Build, EXE Launch, and Runtime Verification results. Include only measured values with units (e.g. duration, CPU, RAM, GPU, FPS, end-to-end time, storage, stability). Mark unrun or unverified checks honestly; never estimate or fabricate.
-- **PROBLEM AND SOLUTION:** Two columns: `PROBLEM`, `SOLUTION`. Include verified task-related issues and actual fixes or unresolved blockers; keep entries concise and in Roman Urdu.
-- **SUGGESTION SUMMARY:** Two columns: `#`, `SUGGESTION`. Give seven concise, evidence-based suggestions. Option 8, `Apply Everything`, requires user approval.
+- **TESTING SUMMARY:** Report actual testing methods (e.g. Unit, Integration, End-to-End, Regression) against actual user-facing features—not code, files, syntax, lint, or builds. One row per tested feature/type. DETAILS / MATRIX / METRIC contains verified outcomes and measured values with units; TEST / STATUS contains executed test count and PASS/FAIL. Governance Engine provides verified records; QA Engineers retain test execution ownership. Never invent or infer results.
+- **EXECUTION ENGINEER SUMMARY:** List only Engineers who contributed, using canonical titles in ENGINEER / PROBLEM / # and short descriptions of completed work in CONTRIBUTION / SOLUTION / SUGGESTION.
+- **EXECUTION SUMMARY:** Show applicable Debug, Release, RelWithDebInfo, and MinSizeRel Build, EXE Launch, and Runtime Verification results. Include only measured values with units (e.g. duration, CPU, RAM, GPU, FPS, end-to-end time, storage, stability). Mark unrun or unverified checks honestly in TEST / STATUS; never estimate or fabricate.
+- **PROBLEM AND SOLUTION:** Put verified task-related issues in ENGINEER / PROBLEM / # and actual fixes or unresolved blockers in CONTRIBUTION / SOLUTION / SUGGESTION; keep entries concise and in Roman Urdu.
+- **SUGGESTION SUMMARY:** Put suggestion numbers in ENGINEER / PROBLEM / # and seven concise, evidence-based suggestions in CONTRIBUTION / SOLUTION / SUGGESTION. Option 8, `Apply Everything`, requires user approval.
 - **Evidence rule:** Use project records for changes and contributions, QA Engineer evidence for product-feature test results, Governance Engine evidence for AI Agent/framework operational verification, and actual build/runtime evidence for execution metrics. Omit unavailable measurements; never add placeholders, unsupported claims, or text outside the report.
 
-### BEFORE / AFTER
+### Unified Task Final Report
 
-| FEATURE | BEFORE | AFTER |
-|---|---|---|
-| [Feature title] | [Existing title or Missing] | [Resulting title] |
-
-### TESTING SUMMARY
-
-| TESTING TYPE | TESTING FEATURE | MATRIX | TEST | STATUS |
-|---|---|---|---:|---|
-| [Actual testing method] | [User-facing feature] | [Verified result and measured values with units] | [Executed test count] | [PASS / FAIL] |
-
-### EXECUTION ENGINEER SUMMARY
-
-| ENGINEER | ACTUAL CONTRIBUTION |
-|---|---|
-| [Canonical Engineer title] | [Actual completed contribution] |
-
-### EXECUTION SUMMARY
-
-| EXECUTION | METRIC | STATUS |
-|---|---|---|
-| [Configuration and step: Debug/Release/etc. — Build/EXE Launch/Runtime Verification] | [Actual measured value with unit, if available] | [PASS / FAIL / NOT RUN / NOT VERIFIED / BLOCKED] |
-
-### PROBLEM AND SOLUTION
-
-| PROBLEM | SOLUTION |
-|---|---|
-| [Verified task-related problem] | [Actual fix or unresolved blocker] |
-
-### SUGGESTION SUMMARY
-
-| # | SUGGESTION |
-|---:|---|
-| 1 | [Evidence-based suggestion] |
-| 2 | [Evidence-based suggestion] |
-| 3 | [Evidence-based suggestion] |
-| 4 | [Evidence-based suggestion] |
-| 5 | [Evidence-based suggestion] |
-| 6 | [Evidence-based suggestion] |
-| 7 | [Evidence-based suggestion] |
-| 8 | Apply Everything — requires user approval |
+| REPORT SECTION | ITEM | BEFORE | AFTER | DETAILS / MATRIX / METRIC | TEST / STATUS | ENGINEER / PROBLEM / # | CONTRIBUTION / SOLUTION / SUGGESTION |
+|---|---|---|---|---|---|---|---|
+| BEFORE / AFTER | [Feature title] | [Existing title or Missing] | [Resulting title] | — | — | — | — |
+| TESTING SUMMARY | [User-facing feature] | — | — | [Testing type; verified result and measured values with units] | [Executed test count; PASS / FAIL] | — | — |
+| EXECUTION ENGINEER SUMMARY | — | — | — | — | — | [Canonical Engineer title] | [Actual completed contribution] |
+| EXECUTION SUMMARY | [Configuration and step: Debug/Release/etc. — Build/EXE Launch/Runtime Verification] | — | — | [Actual measured value with unit, if available] | [PASS / FAIL / NOT RUN / NOT VERIFIED / BLOCKED] | — | — |
+| PROBLEM AND SOLUTION | — | — | — | — | — | [Verified task-related problem] | [Actual fix or unresolved blocker] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 1 | [Evidence-based suggestion] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 2 | [Evidence-based suggestion] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 3 | [Evidence-based suggestion] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 4 | [Evidence-based suggestion] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 5 | [Evidence-based suggestion] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 6 | [Evidence-based suggestion] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 7 | [Evidence-based suggestion] |
+| SUGGESTION SUMMARY | — | — | — | — | — | 8 | Apply Everything — requires user approval |
 
 ## 7 Project Health Report
 
