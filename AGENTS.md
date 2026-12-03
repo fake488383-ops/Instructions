@@ -26,40 +26,36 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 ## 6 Task Final Report
 
-- **TESTING SUMMARY:** Report actual tests performed by QA and other Engineers. `TESTING TYPE` = real test type used; `TESTING FEATURE` = exact user-facing feature or child feature tested, not code/module names; `MATRIX` = brief measured performance (e.g. ms, s, ping); `TEST` = actual test count; `STATUS` = `PASS` or `FAIL`. Use concise entries and never invent tests or results.
+Generate this report dynamically from verified task activity and evidence collected during execution. Every entry must reflect actual work and real-time measurements where available; never use sample, assumed, estimated, or fabricated information. If data is unavailable or a check was not performed, state `Not Measured`, `Not Available`, or `Not Tested` rather than inventing a value. Omit empty categories when appropriate.
 
-- **BEFORE:** Show each affected feature's existing main title; write `Missing` if it does not exist.
-- **AFTER:** Show only the main titles of features added or updated. Keep both sides short; no descriptions.
-- **PROBLEM AND SOLUTION:** List each actual task-execution problem as a separate numbered, short description in `PROBLEM`; show its matching numbered solution on the same row in `SOLUTION`. Keep both as horizontal side-by-side lists, aligned point by point. Report only encountered problems and actual resolutions; mark unresolved problems clearly and never invent issues or fixes.
-- **ENGINEER SUMMARY:** List only Engineers who actually contributed, using each exact official title and a brief description of completed work beneath it. Match entries to contributors; omit non-contributors and never invent work.
-- **EXECUTION SUMMARY:** List only actual executable/runtime events (e.g. Debug EXE Launch, Release EXE Launch, CPU Usage, RAM Usage, GPU Usage, GPU Memory Usage, Runtime Performance). `MATRIX` = actual real-time measured value with unit (e.g. startup seconds, CPU/GPU %, RAM/VRAM MB, response ms); `STATUS` = `PASS` or `FAIL`. Never list configuration/build steps or invent measurements.
-- **SUGGESTION SUMMARY:** Provide exactly seven project-relevant future improvement suggestions based on completed work. Show each in a numbered list with a concise `FEATURE TITLE` and a short description of the recommended improvement and its benefit. Item 8 must be `Apply All`; never apply suggestions without the user's explicit approval. Do not use a table.
+- **BEFORE / AFTER:** Show affected feature titles before and after the task; use `Missing` when a feature did not previously exist. Include only features actually added or changed.
+- **ENGINEER SUMMARY:** List only Engineers who actually contributed, with their exact official titles and concise, verified contributions.
+- **TESTING SUMMARY:** Include only tests actually performed by QA or other Engineers. Show the real testing type, exact user-facing feature tested, actual measured result (with unit, or concise check result), actual test count, and `PASS` / `FAIL`.
+- **EXECUTION SUMMARY:** Include only actual executable/runtime events and telemetry, such as Debug/Release EXE launches, CPU/RAM/GPU usage, GPU memory, and runtime performance. Show real-time measured values with units and `PASS` / `FAIL`; never list setup/build steps as runtime events.
+- **PROBLEM AND SOLUTION:** Show each encountered task-execution problem beside its matching actual solution, numbered and aligned. Include only problems and fixes supported by execution evidence; clearly mark unresolved problems. If none occurred, state `No Problems Encountered`.
+- **SUGGESTION SUMMARY:** Generate exactly seven relevant future improvements from the completed work, each with a concise `FEATURE TITLE` and short benefit description. Item 8 must be `Apply All`. Suggestions are recommendations only and must not be implemented without the user's explicit approval.
 
 <table align="center" width="100%" bgcolor="#000000" style="table-layout: fixed;">
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Existing Feature Titles / Missing]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Added / Updated Feature Titles]</td></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Existing Feature Titles / Missing]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Added / Updated Feature Titles]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">ENGINEER SUMMARY</th></tr>
   <tr>
-    <td color="#FFFFFF" align="center" colspan="4">Engineer Title<br>[Short actual contribution in English]</td>
-    <td color="#FFFFFF" align="center" colspan="4">Engineer Title<br>[Short actual contribution in English]</td>
-    <td color="#FFFFFF" align="center" colspan="4">Engineer Title<br>[Short actual contribution in English]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
   </tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">TESTING SUMMARY</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">STATUS</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="2">[Full actual Testing Type]</td><td color="#FFFFFF" align="center" colspan="2">[Actual tested child feature]</td><td color="#FFFFFF" align="center" colspan="3">[Short measured value + unit, or concise actual check result]</td><td color="#FFFFFF" align="center" colspan="2">[Actual count, e.g. 4 tests]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="2">[Actual test type]</td><td color="#FFFFFF" align="center" colspan="2">[Actual user-facing feature tested]</td><td color="#FFFFFF" align="center" colspan="3">[Measured result + unit / actual check result]</td><td color="#FFFFFF" align="center" colspan="2">[Actual test count]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">EXECUTION SUMMARY</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
-  <tr>
-    <td color="#FFFFFF" align="center" colspan="4">[Actual EXE launch / resource usage / runtime event]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[Actual real-time measured value + unit, e.g. 0.8 s / 12% / 180 MB / 45 ms]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL]</td>
-  </tr>
+  <tr><td color="#FFFFFF" align="center" colspan="4">[Actual runtime event]</td><td color="#FFFFFF" align="center" colspan="4">[Real-time measured value + unit / Not Measured]</td><td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL / Not Available]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
-  <tr><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [Short description of actual problem]<br>2. [Short description of next actual problem]</td><td color="#FFFFFF" align="left" valign="top" colspan="6">1. [Matching solution for problem 1]<br>2. [Matching solution for problem 2]</td></tr>
+  <tr><td color="#FFFFFF" align="left" valign="top" colspan="6">[Numbered actual problems, or No Problems Encountered]</td><td color="#FFFFFF" align="left" valign="top" colspan="6">[Matching verified solutions / Unresolved]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
-  <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short description of the recommended improvement and its project benefit]</td></tr>
+  <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short evidence-based improvement and benefit]</td></tr>
 </table>
 
 ## 7 Project Health Report
