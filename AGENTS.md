@@ -28,18 +28,21 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 6 Mandatory Framework Activation and Coordination
 
-When the user says **"Follow AGENTS.md"**, or this reusable framework is first introduced into a project or the active coding-agent host changes, the AI Agent must activate and coordinate the three framework components before ordinary development.
+When the user says **"Follow AGENTS.md"**, or this reusable framework is first introduced into a project or the active coding-agent host changes, the AI Agent must activate and coordinate all three framework packages before ordinary development.
 
-- Read this file and load the applicable authoritative instructions from both project-root packages: `Engineers/` and `Testing Engine/`.
+- Read this file and load the applicable authoritative instructions from the project-root packages: `Engineers/`, `Testing Engine/`, and `AI Agent Governance/`.
 - Follow the ownership boundary strictly:
   - **Engineer responsibilities, specialist role definitions, domain decisions, engineering procedures, and Engineer capability/profile requirements** must be governed by `Engineers/`.
   - **Testing Engine architecture, bootstrap/preflight, host and adapter discovery, runtime connectivity, session monitoring, operational diagnosis/recovery, testing coordination, evidence, and readiness verification** must be governed by `Testing Engine/`.
-  - The AI Agent coordinates both packages, assigns work to the correct owner, supplies the required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into the other component.
-- Let the Testing Engine perform its documented first-use bootstrap and runtime-integration procedure. Let the Engineers framework define and govern the canonical 35 specialist roles. The AI Agent must not replace either procedure with an informal summary or claim that a documented capability is operational without evidence.
+  - **AI Agent decision-making, decision authority, autonomy boundaries, task prioritization, cross-framework coordination, conflict resolution, risk-based escalation, exceptions, and governance accountability** must be governed by `AI Agent Governance/`.
+  - The AI Agent coordinates all three packages, assigns work to the correct owner, supplies required project context, follows their instructions, and verifies that their responsibilities are fulfilled. It must not move one component's operational rules into another component.
+- Apply Governance proportionately: load its relevant policies for material decisions, cross-domain conflicts, authority or permission uncertainty, consequential changes, and risk-sensitive work. Do not add needless ceremony to routine, low-risk, reversible tasks.
+- Let the Testing Engine perform its documented first-use bootstrap and runtime-integration procedure. Let the Engineers framework define and govern the canonical 35 specialist roles. Let Governance control the AI Agent's decision process without replacing either package's procedures or ownership.
 - For each task, select the relevant Engineers according to their framework, and use the Testing Engine for the supervision, verification, and operational duties defined by its own contract. Preserve QA Testing Engineer and QA Automation Engineer as specialist Engineer roles; the Testing Engine supervises their work but does not replace them.
-- Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, or readiness.
+- Make autonomous decisions and perform authorized, safe, reversible work without repeatedly asking the user for routine approval. Follow the Governance authority and autonomy policy for destructive, privileged, sensitive, external, deployment, financial, or irreversible actions; obtain applicable explicit authorization and never bypass security or provider controls.
+- Follow the active host's real supported capabilities and permissions. If a required runtime capability is unavailable, unsupported, or permission-blocked, report the exact limitation honestly. Never fabricate dispatch, session activity, test results, approvals, or readiness.
 
-**Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and coordination contract only. Preserve the portable root package as exactly `AGENTS.md`, `Engineers/`, and `Testing Engine/`; do not add unrelated root-level files or folders.
+**Ownership and non-duplication:** Each component's detailed instructions belong in its own package. Keep `AGENTS.md` as the central entry point and framework-coordination contract only. Preserve the portable root package as exactly `AGENTS.md`, `Engineers/`, `Testing Engine/`, and `AI Agent Governance/`; do not add unrelated root-level files or folders.
 
 ## 7 Task Final Report
 
