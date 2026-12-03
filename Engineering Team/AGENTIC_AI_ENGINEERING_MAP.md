@@ -28,7 +28,7 @@ Each Engineer performs work and specialist verification only in the domain assig
 
 - Frontend Engineer: frontend implementation and basic frontend self-checks only. Performance Engineer owns profiling, benchmarking, and performance optimization.
 - Privacy Engineer: privacy analysis and privacy controls. Security Engineer: security analysis and security controls.
-- QA Governance Engineer: independent product testing and retesting. QA Automation Engineer: automated test engineering. Feature Engineers do basic local checks, not independent QA.
+- QA Testing Engineer: independent product testing and retesting. QA Automation Engineer: automated test engineering. Feature Engineers do basic local checks, not independent QA.
 - UI UX Engineer: experience design. Accessibility Engineer: specialist accessibility evaluation.
 - Build Toolchain Engineer: compiler/build configuration. Release Engineer: release readiness and packaging. DevOps Engineer: automation infrastructure.
 
@@ -70,14 +70,14 @@ A basic self-check means checking your own changed code for local correctness (s
 | 30 | Data Science Engineer | Develop statistical/ML evaluation, experiments, model-quality analysis, datasets and measurable improvement methods for AI behavior. |
 | 31 | Code Review-Edit Engineer | Independently review diffs, correctness, maintainability, architecture alignment, security, duplication and regression risks; propose scoped edits or review findings. |
 | 32 | Operations Incident Engineer | Diagnose crashes, hangs, failed tasks, provider outages, corrupted state and production incidents; coordinate containment, recovery and post-incident actions. |
-| 33 | QA Governance Engineer | Independently test requirements, UI journeys, C++/Python integration, WebChannel behavior, Windows EXE runtime, security, regression and end-to-end flows. |
+| 33 | QA Testing Engineer | Independently test requirements, UI journeys, C++/Python integration, WebChannel behavior, Windows EXE runtime, security, regression and end-to-end flows. |
 | 34 | QA Automation Engineer | Build and maintain Python-based test runners, fixtures, UI/API automation where feasible, CI quality gates, evidence reports and regression automation. |
 | 35 | Release Engineer | Coordinate Windows Debug/Release validation, versioning, packaging, installer/update behavior, release artifacts, rollback readiness and release evidence. |
 
 ## Domain boundaries and conditional roles
 - Frontend Engineer owns frontend implementation; UI UX Engineer owns experience design; Accessibility Engineer independently evaluates accessibility.
 - Backend Engineer owns C++ application implementation; AI ML Engineer owns Python AI behavior. Systems/Architecture define cross-layer contracts.
-- QA Automation Engineer builds automation; QA Governance Engineer independently assesses product quality. Neither silently takes over feature fixes.
+- QA Automation Engineer builds automation; QA Testing Engineer independently assesses product quality. Neither silently takes over feature fixes.
 - Build Toolchain Engineer owns compiler/build configuration; Release Engineer owns release readiness and artifact coordination; DevOps Engineer owns automation infrastructure.
 - Cloud, Robotics and other conditional domains are activated only when the actual project feature requires them. Their presence in the 35-role roster does not authorize new infrastructure or hardware scope.
 
