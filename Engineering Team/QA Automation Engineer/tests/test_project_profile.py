@@ -49,11 +49,14 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertIn("Do not use QML", frontend_rules)
 
 
-    def test_root_agent_instructions_use_qa_roles_not_a_separate_testing_engine(self):
+    def test_root_framework_instructions_do_not_override_project_technology(self):
         self.assertNotIn("## 5 Central Testing Engine", self.agent_instructions)
         self.assertIn("QA Automation Engineer", self.agent_instructions)
         self.assertIn("QA Testing Engineer", self.agent_instructions)
-        self.assertIn("Windows 11", self.agent_instructions)
+        self.assertNotIn("Windows 11", self.agent_instructions)
+        self.assertNotIn("Qt 6", self.agent_instructions)
+        self.assertEqual(self.profile["development"]["primary_os"], "Windows 11")
+        self.assertEqual(self.profile["application_stack"]["framework"], "Qt 6")
 
     def test_role_map_covers_exactly_35_engineers(self):
         rows = [
@@ -64,7 +67,7 @@ class ProjectProfileTests(unittest.TestCase):
         ]
         self.assertEqual(len(rows), 35)
 
-    def test_task_planner_includes_canonical_project_context(self):
+    def test_task_planner_does_not_assume_unverified_project_profile(self):
         import sys
 
         scripts = ENGINEERS_ROOT / "QA Automation Engineer" / "scripts"
@@ -73,11 +76,8 @@ class ProjectProfileTests(unittest.TestCase):
         import task_orchestrator
 
         plan = task_orchestrator.build_task_plan("Review a frontend UI change")
-        self.assertEqual(plan["project_context"]["project"]["name"], "Agentic AI")
-        self.assertEqual(
-            plan["project_context"]["application_stack"]["application_backend"]["language"],
-            "C++",
-        )
+        self.assertFalse(plan["project_context"]["profile_used"])
+        self.assertTrue(plan["project_context"]["profile_status"].startswith("IGNORED"))
 
 
 if __name__ == "__main__":
