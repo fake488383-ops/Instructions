@@ -1,4 +1,4 @@
-"""Portable first-use preflight for the Agentic AI 35-Engineer framework.
+"""Portable first-use preflight for the 35-Engineer framework.
 
 This script validates the package and adapter evidence. The active coding-agent host
 must implement/configure its own provider adapter; this script never fabricates one.
@@ -132,6 +132,8 @@ def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict
                 result["errors"].append(f"Evidence file is missing or empty: {item}.")
 
     result["valid"] = not result["errors"]
+    result["runtime_verified"] = False
+    result["verification_scope"] = "manifest_structure_only; live provider execution is not independently verified"
     return result
 
 
@@ -238,9 +240,13 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
             })
 
     structural_pass = bool(checks) and all(item["status"] == "PASS" for item in checks)
-    runtime_ready = bool(valid_adapters)
-    if structural_pass and runtime_ready:
-        readiness = "DEVELOPMENT READY"
+    adapter_manifest_ready = bool(valid_adapters)
+    # A manifest is self-reported metadata, not proof of live provider execution.
+    # This bootstrap has no authenticated provider control channel, so it must never
+    # promote a manifest claim to runtime-verified or DEVELOPMENT READY.
+    runtime_ready = False
+    if structural_pass and adapter_manifest_ready:
+        readiness = "FRAMEWORK VALIDATED — ADAPTER MANIFEST VALID; LIVE RUNTIME NOT VERIFIED"
     elif structural_pass:
         readiness = "FRAMEWORK VALIDATED — ADAPTER INTEGRATION REQUIRED"
     else:
@@ -253,6 +259,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "python_version": platform.python_version(),
         "readiness": readiness,
         "framework_validated": structural_pass,
+        "adapter_manifest_validated": adapter_manifest_ready,
         "runtime_adapter_verified": runtime_ready,
         "checks": checks,
         "engineer_registry": registry_result,
