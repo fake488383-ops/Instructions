@@ -16,7 +16,7 @@ Verify:
 - all 35 Engineer domains were assessed, every relevant Engineer completed its sequential assignment/self-check/handoff, and every skipped role has an evidence-based NOT APPLICABLE reason;
 - QA manual testing preceded QA automation for final acceptance, and both roles completed their respective retests after fixes;
 - the actual supported Qt/CMake build matrix was discovered and every relevant available configuration/target was built, launched and exercised, or explicitly marked BLOCKED/NOT VERIFIED;
-- QA tool selection, installation and use were justified and the shared 150-tool cap was respected.
+- QA tool selection was justified; PATH availability checks respected the 150-unique-tool cap. Installation, actual use and removal claims require independent host evidence; PATH presence alone is not proof.
 
 Never accept a plan as proof of execution, a parent Agent's role-labelled summary as an independent session, a test name without an execution record, or stale evidence from another run as current proof.
 
