@@ -10,6 +10,10 @@ Yeh framework project ke engineering work ko govern karta hai.
 ## Maqsad
 35 specialist Engineers ki domain expertise ko coordinated engineering process mein organize karna. Configured coding-agent runtime implementation execute karta hai; Engineer framework planning, domain ownership, collaboration, verification aur delivery govern karta hai.
 
+## MANDATORY ENGINEERING TEAM INTEGRATION — NON-OPTIONAL
+
+Every AI coding agent using this framework MUST discover, load, and follow the Engineering Team rules whenever this package is present in the project root and the root `AGENTS.md` is being followed. This is compulsory for every task; the Agent MUST NOT treat the 35-Engineer framework as optional, bypass it for small tasks, or replace its domain-ownership rules with ad-hoc implementation. The Agent MUST consult the Governance Engine, expose the canonical Engineer registry/capabilities, select all and only the relevant specialists, and route their work through a verified host adapter. Each required specialist assignment must have real execution evidence. If the active host cannot provide a required capability, the Agent must report the precise BLOCKED/NOT VERIFIED status rather than pretending the Engineer was activated. No Engineer profile is considered activated merely because it was read.
+
 ## Governance Engine Integration Contract
 
 The Engineering Team is a governed execution capability, not a collection of profiles that become active merely by being read. On the user's instruction "Follow AGENTS.md", expose the canonical 35-Engineer registry and capability metadata to the Governance Engine. Governance Engine chooses only relevant roles and dispatches assignments through its verified active-host adapter.
