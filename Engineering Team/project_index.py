@@ -16,9 +16,10 @@ IGNORED_DIRS = {
     ".git", ".cache", ".venv", "venv", "env", "__pycache__", "node_modules",
     "build", "builds", "dist", "target", "vendor", "Pods", "DerivedData",
     ".idea", ".next", ".dart_tool", ".pytest_cache", ".mypy_cache",
+    ".ssh", ".aws", ".azure", ".gnupg", "secrets", "credentials",
 }
 SENSITIVE_NAMES = {
-    ".env", ".env.local", ".env.production", "credentials.json",
+    ".env", ".env.local", ".env.production", ".env.development", "credentials.json",
     "secrets.json", "id_rsa", "id_ed25519",
 }
 TEXT_SUFFIXES = {
@@ -86,7 +87,7 @@ def build_project_index(
                 truncated = True
                 break
             path = current_path / filename
-            if path.is_symlink() or filename.lower() in SENSITIVE_NAMES:
+            if path.is_symlink() or filename.lower() in SENSITIVE_NAMES or filename.lower().endswith((".pem", ".key", ".p12", ".pfx", ".keystore", ".jks")):
                 continue
             try:
                 stat = path.stat()
