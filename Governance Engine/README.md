@@ -5,6 +5,20 @@
 
 The `Governance Engine/` and `Engineering Team/` folders must both exist directly in the project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Each package's internal files and subfolders must remain within its respective folder.
 
+## Automatic Agent-to-Governance Connection (Root AGENTS.md Section 5A)
+
+## 5A Automatic Agent-to-Governance Connection
+
+When the user says "Follow AGENTS.md", treat that as activation of the complete root framework, not as a request to read instructions only. Discover and load the root `Governance Engine/` and `Engineering Team/` packages, validate their manifests and required files, and initialize the Governance Engine before implementation begins.
+
+The Governance Engine must identify the active AI-agent host/runtime and use its supported integration surface. The Adapter Factory in `Governance Engine/Agent/adapter_factory.py` must discover and validate an existing provider adapter, reuse it when compatible, or create a provider-specific implementation under `Governance Engine/Adapters/<provider-id>/` when the host's documented API/SDK and permissions make that possible. Register and initialize the adapter, perform a real runtime handshake, and verify real dispatch, session status, and output retrieval before reporting the connection as CONNECTED.
+
+The Engineering Team must expose its canonical 35-role registry and capability metadata to Governance Engine. Governance Engine selects only relevant Engineers, assigns scoped work through verified host dispatch, tracks runtime-issued session IDs, coordinates handoffs, and independently checks evidence and completion.
+
+A host with no supported dispatch API, extension hook, connector, credentials, or permission cannot be made connected by instructions or generated files alone. In that case, report BLOCKED or NOT VERIFIED, state the exact missing host capability, and do not simulate sessions, invent IDs, claim DEVELOPMENT READY, or claim successful Engineer activation. Never overwrite a working adapter or weaken security/host permissions to force a connection.
+
+Framework readiness is DEVELOPMENT READY only after structural validation, required automated tests, a real supported host handshake, at least one real Engineer dispatch, and verified retrieval of that session's status and output. If the current environment cannot perform those runtime checks, report the framework and runtime readiness separately.
+
 ## MANDATORY GOVERNANCE ACTIVATION — NON-OPTIONAL
 
 Every AI coding agent that reads or is instructed to follow the root `AGENTS.md` MUST initialize and use this Governance Engine for every task. This requirement is compulsory, not a suggestion, optional workflow, or preference. The Agent MUST NOT skip Governance Engine discovery, bootstrap, host-adapter checks, instruction-compliance monitoring, Engineer coordination, or evidence-based completion checks because the task appears small or because the Agent believes it can work alone. For a genuinely unsupported or blocked capability, the Agent must attempt the supported checks, record the exact blocker, and report BLOCKED/NOT VERIFIED; it must never silently bypass the Governance Engine or fabricate success. These mandatory rules apply whenever this package is present in the project root.
