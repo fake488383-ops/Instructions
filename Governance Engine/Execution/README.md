@@ -1,6 +1,6 @@
 # Controlled Operational Execution
 
-Runs configured, authorized Testing Engine operations and checks through a controlled execution boundary.
+Runs configured, authorized Governance Engine operations and checks through a controlled execution boundary.
 
 Supported operational uses may include:
 - provider/adapter health probes;
