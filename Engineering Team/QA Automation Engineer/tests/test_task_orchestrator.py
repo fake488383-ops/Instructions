@@ -34,9 +34,9 @@ class TaskOrchestratorTests(unittest.TestCase):
             plan = build_task_plan("Review a documentation change", project_root=tmp)
             self.assertEqual(plan["project_context"]["profile_status"], "NOT PRESENT")
             self.assertFalse(plan["project_context"]["profile_used"])
-            self.assertFalse(plan["project_context"]["technology_detection_required"])
-            self.assertTrue(plan["project_context"]["technology_detection_performed"])
-            self.assertIsNotNone(plan["project_context"]["technology_detection"])
+            self.assertFalse(plan["project_context"]["technology_detection_required"], repr(plan["project_context"]))
+            self.assertTrue(plan["project_context"]["technology_detection_performed"], repr(plan["project_context"]))
+            self.assertIsNotNone(plan["project_context"]["technology_detection"], repr(plan["project_context"]))
 
     def test_unverified_profile_is_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:
