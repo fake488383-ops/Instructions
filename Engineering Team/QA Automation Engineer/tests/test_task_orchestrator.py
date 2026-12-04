@@ -78,6 +78,9 @@ class TaskOrchestratorTests(unittest.TestCase):
         self.assertNotIn("QA Testing Engineer", plan["selected_engineers"])
         self.assertNotIn("QA Automation Engineer", plan["selected_engineers"])
         self.assertEqual(plan["mandatory_roles"], {})
+        mixed = build_task_plan("Update docs and refactor backend code")
+        self.assertFalse(mixed["documentation_only"])
+        self.assertIn("QA Testing Engineer", mixed["selected_engineers"])
 
     def test_project_index_caches_and_refreshes_changed_files(self):
         with tempfile.TemporaryDirectory() as tmp:
