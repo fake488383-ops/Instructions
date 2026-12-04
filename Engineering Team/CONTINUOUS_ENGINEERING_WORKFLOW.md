@@ -21,9 +21,10 @@ Repeat this sequence for each task and meaningful implementation increment:
 3. Let the active Engineer inspect its owned scope, compare reasonable solutions, implement the requested work and necessary in-domain improvements, and perform its own domain checks. It must not expand into unrelated features or another Engineer's ownership.
 4. Require a complete handoff: changed files/artifacts, actual checks/results, remaining risks, and explicit `MET`, `PARTIALLY MET`, `NOT MET`, `BLOCKED` or `NOT APPLICABLE` status. Only then proceed to the next relevant Engineer.
 5. Route cross-domain findings to their owner and place that owner in the sequence; do not silently fix another domain's work.
-6. After all implementation/review Engineers finish, QA Testing Engineer performs independent manual testing first, including real GUI/user journeys and relevant executable configurations. QA Automation Engineer then runs/updates relevant automated, integration and regression suites.
-7. Route each reproducible defect to its accountable Engineer. Re-enter the serial Engineer queue for the fix and self-check; then require QA Testing Engineer manual retest and QA Automation Engineer automated/regression retest.
-8. Integrate only verified changes. Governance Engine independently audits the coverage matrix, every Engineer's responsibility/evidence, QA results, build/runtime outcomes and unresolved risks before completion.
+6. For Qt/CMake GUI projects, Build Toolchain Engineer owns the discovered build matrix and must build and launch every supported/relevant configuration among Debug, Release, MinSizeRel and RelWithDebInfo, recording each actual target path and startup result. The Engineer implementing a Qt/UI change must also launch the affected application/configuration and perform a basic visual/interaction self-check (UI appears, changed control is present, basic action works) before handoff. These checks are domain self-checks, not independent QA.
+7. After all implementation/review Engineers finish, QA Testing Engineer performs independent manual testing first, including real GUI/user journeys and relevant executable configurations. QA Automation Engineer then runs/updates relevant automated, integration and regression suites.
+8. Route each reproducible defect to its accountable Engineer. Re-enter the serial Engineer queue for the fix and self-check; then require QA Testing Engineer manual retest and QA Automation Engineer automated/regression retest.
+9. Integrate only verified changes. Governance Engine independently audits the coverage matrix, every Engineer's responsibility/evidence, QA results, build/runtime outcomes and unresolved risks before completion.
 
 A feature is verified only after the required independent manual and automated QA checks pass and no unresolved critical defect remains. A Development Engineer's self-test never substitutes for either QA role. If a QA role is genuinely not applicable, record the reason and obtain the task's applicable acceptance decision rather than silently skipping it.
 
@@ -39,6 +40,9 @@ Owns independent test planning, functional/manual/exploratory testing, integrati
 ### Domain Engineers
 Own and run relevant unit/component/domain checks before handoff. They do not approve their own work as independent QA.
 
+### Build Toolchain Engineer
+Owns Qt/CMake toolchain and build-matrix discovery. For affected runnable Qt applications, builds and launches every supported/relevant configuration among Debug, Release, MinSizeRel and RelWithDebInfo, records actual executable paths and startup/smoke-test evidence, and reports unavailable configurations as BLOCKED/NOT VERIFIED. This does not replace the implementing Engineer's UI self-check or QA Testing Engineer's independent manual GUI testing.
+
 ### Release Engineer
 Checks release readiness, packaging, versioning, release artifacts, and release gates when a task is intended for release.
 
@@ -51,7 +55,10 @@ Apply gates proportionately to task risk and scope:
 - **G1 — Engineer handoff:** each activated Engineer has an accountable work item, inspected scope, changed-file list, self-check evidence, and explicit status.
 - **G2 — Automated quality:** QA Automation runs the relevant unit/component/integration suites and the repository/project quality gate. Record exact command, environment, counts, and artifacts.
 - **G3 — Independent QA:** QA Testing verifies acceptance criteria, positive/negative/boundary cases, error/recovery paths, integration, and user journeys relevant to the change.
-- **G4 — Regression and runtime:** rerun impacted regression suites; discover the actual Qt/CMake build matrix and target paths. For affected runnable Windows application changes, build and launch every supported/relevant configuration among Debug, Release, MinSizeRel and RelWithDebInfo, then exercise the changed GUI journey. These are configuration variants and may produce the same named target in separate build directories; do not assume four distinct EXE names. Record unavailable variants as BLOCKED/NOT VERIFIED.
+- **G4 — Domain build/runtime self-check:** for Qt/CMake projects, Build Toolchain Engineer builds and launches every supported/relevant configuration among Debug, Release, MinSizeRel and RelWithDebInfo; the Engineer implementing the Qt/UI change launches the affected app and checks that the UI and changed interaction appear/work at a basic level. Record each actual executable path and result. These are configuration variants and may produce the same named target in separate build directories; do not assume four distinct EXE names.
+- **G5 — Independent QA:** QA Testing Engineer manually verifies acceptance criteria and real GUI/user journeys; QA Automation Engineer then runs relevant automated/integration/regression suites. QA retests both stages after fixes.
+- **G6 — Integration/release:** resolve ownership conflicts, confirm required checks and QA sign-off, and involve Release Engineer for release-bound work.
+- **G7 — Full-team health audit:** when explicitly requested, after material framework/runtime changes, or on the configured health-audit cadence, dispatch all 35 roles as separate real sessions and verify their role-specific outputs.
 - **G5 — Integration/release:** resolve ownership conflicts, confirm required checks and QA sign-off, and involve Release Engineer for release-bound work.
 - **G6 — Full-team health audit:** when explicitly requested, after material framework/runtime changes, or on the configured health-audit cadence, dispatch all 35 roles as separate real sessions and verify their role-specific outputs.
 
@@ -114,7 +121,7 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 - Use isolated workspaces/branches or verified file-scope controls for parallel write tasks. Do not treat advisory locks as security boundaries.
 - Keep audits read-only by default.
 - Protect user data, secrets, unrelated files, OS boundaries, and external systems.
-- Do not deploy, publish, perform irreversible changes, or alter external services without the required authorization.
+- The user has granted standing approval for actions necessary to complete an explicitly requested task within its scope; do not pause for repeated step-by-step approval. Do not expand into unrelated work, expose credentials, bypass host/security permissions, or incur paid commitments. External deployments, publications, or shared-service changes must be directly within the user's explicit task intent.
 - QA Testing Engineer and QA Automation Engineer share a hard cap of 150 installed testing tools. Maintain one verified inventory, reuse working tools, and install only tools justified by the task. Before reaching the cap, remove only tools proven obsolete/unused/redundant after dependency and active-workflow checks; never remove shared/system tools or bypass permissions. If safe capacity cannot be freed, mark the tool need BLOCKED rather than exceeding the cap.
 - If independent dispatch is unavailable, report BLOCKED and do not simulate Engineer execution.
 
