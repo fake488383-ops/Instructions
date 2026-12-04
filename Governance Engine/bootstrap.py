@@ -193,7 +193,7 @@ def validate_package_manifest(workspace_root: str | Path = DEFAULT_ROOT) -> dict
                 result["errors"].append(f"{label} file is missing: {entry}.")
 
     qa_roles = manifest.get("qa_roles", [])
-    if not isinstance(qa_roles, list) or set(qa_roles) != {"QA Testing Engineer", "QA Automation Engineer"}:
+    if not isinstance(qa_roles, list) or any(not isinstance(role, str) for role in qa_roles) or set(qa_roles) != {"QA Testing Engineer", "QA Automation Engineer"}:
         result["errors"].append("qa_roles must contain exactly QA Testing Engineer and QA Automation Engineer.")
     testing_policy = manifest.get("testing_policy", {})
     if not isinstance(testing_policy, dict):
@@ -211,6 +211,8 @@ def validate_package_manifest(workspace_root: str | Path = DEFAULT_ROOT) -> dict
         result["errors"].append("GitHub Actions must not be treated as proof of local agent dispatch.")
     if runtime_boundary.get("mock_or_dry_run_counts_as_real_agent_execution") is not False:
         result["errors"].append("Mock/dry-run execution must not count as real agent execution.")
+    if runtime_boundary.get("host_adapter_required_for_live_dispatch") is not True:
+        result["errors"].append("A verified host adapter must be required for live dispatch.")
 
     result["valid"] = not result["errors"]
     return result
