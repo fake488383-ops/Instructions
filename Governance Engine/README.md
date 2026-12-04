@@ -81,7 +81,7 @@ Engineers remain accountable for completing their assigned domain work and prese
 - Script/: reusable command-line entry points and safe automation.
 - Data/: schemas and structured task, status, incident, and evidence records.
 - Logs/: append-only operational and audit records.
-- Adapters/: permanent shared parent folder for multiple provider-specific adapters. Create or reuse `Adapters/<provider-id>/` automatically only when the detected AI Agent genuinely requires that provider's runtime adapter.
+- Adapters/: permanent shared parent for integrations. Keep `Adapters/_template/` as the reusable scaffold for external service adapters (for example Azure DevOps). When the user requests a service integration, instantiate `Adapters/<service-id>/`, implement its real documented API/auth/capability mapping, and verify actual requests; renaming alone is not a working adapter. Keep AI Agent runtime adapters distinct: create/reuse `Adapters/<runtime-provider-id>/` only when the detected coding-agent runtime genuinely requires it and implement the `Agent/adapter_protocol.py` contract.
 
 ## One-Time Framework Analysis and Fast Task Operation
 
