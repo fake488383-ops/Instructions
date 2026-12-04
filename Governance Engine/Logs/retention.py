@@ -92,8 +92,12 @@ def apply_cleanup(plan: dict[str, Any], logs_root: str | Path) -> dict[str, Any]
     deleted = []
     errors = []
     for item in plan.get("candidates", []):
-        path = Path(item["path"]).resolve()
-        if not _inside(path, root) or path.is_symlink() or not path.is_file() or path.suffix.lower() not in LOG_EXTENSIONS:
+        raw_path = Path(item["path"])
+        if raw_path.is_symlink():
+            errors.append({"path": str(raw_path), "error": "Symbolic-link targets are never deleted."})
+            continue
+        path = raw_path.resolve()
+        if not _inside(path, root) or not path.is_file() or path.suffix.lower() not in LOG_EXTENSIONS:
             errors.append({"path": str(path), "error": "Path changed or escaped the authorized log root."})
             continue
         try:
