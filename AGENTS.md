@@ -1,91 +1,88 @@
-# Project Agent Instructions
+# Enterprise Level Software Engineering AI Instruction
 
-## 1. Communication
-User se natural, simple Roman Urdu mein baat karo. Technical terms, code, commands, file names aur proper nouns original form mein rakho. Urdu/Hindi scripts use na karo jab tak user specifically na kahe.
+## 1 Overview
 
-## 2. Project Discovery and Architecture
-- Task shuru karne se pehle existing project structure, source files, build configuration aur documentation inspect karo.
-- Technology stack assume ya impose na karo. Agar `Engineering Team/PROJECT_PROFILE.json` ho to verify karo ke woh isi project se match karta hai; stale/mismatched profile apply na karo. Profile na ho to actual project files se technology detect karo.
-- Existing architecture, naming, folder destinations aur root cleanliness preserve karo. Files sirf unki designated locations mein create karo; duplicate registries, orchestrators ya parallel systems na banao.
+Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
 
-## 3. Required Frameworks
-Project root mein `Engineering Team/` aur `Governance Engine/` sibling folders verify karo. Dono ke authoritative README, integration contracts aur applicable policies follow karo. Exactly 35 canonical Engineers maintain karo; Governance Engine supervisor hai, Engineer nahi.
-- Engineering Team tamam specialist roles, ownership, engineering decisions aur implementation define karti hai.
-- Governance Engine Agent/framework compliance, coordination, connectivity, progress, recovery aur evidence supervise karta hai; product QA ya feature implementation ka replacement nahi.
-- Task ke liye tamam 35 roles assess karo, sirf relevant Engineers activate karo. Har activated Engineer apna domain work aur basic self-check kare. QA Testing Engineer independent manual product testing ka owner hai; QA Automation Engineer automated testing ka owner hai.
-- Serial execution default hai. Parallel execution sirf independent ownership, clear interfaces aur verified runtime support par.
+## 2 Communication
 
-## 4. Autonomous Integration and Adapter Lifecycle
-- Framework ko operational requirement samjho, sirf documentation nahi. Missing required components identify karo aur existing architecture mein implement karo.
-- Active AI Agent/provider ko actual host context aur supported capabilities se detect karo. Sirf CLI/editor ki presence ko runtime connection na samjho.
-- `Governance Engine/Adapters/` permanent parent folder hai. Reusable provider-neutral `_template/` ko preserve karo. User jab external platform/service integration maange, template se `Adapters/<service-id>/` automatically instantiate karo, documented API/auth/capabilities ke mutabiq implement karo aur real requests se verify karo. Sirf folder/file rename karna complete adapter nahi.
-- AI Agent runtime adapter ko external service adapter se alag rakho. Runtime adapter sirf tab create/reuse karo jab detected host ko waqai zaroorat ho; supported host interfaces aur `Governance Engine/Agent/adapter_protocol.py` contract follow karo.
-- Existing adapter/configuration reuse karo; duplicate systems na banao. Credentials secure stores/environment variables mein rakho, repository ya logs mein nahi.
-- Connection, authentication, dispatch ya configuration failure aaye to root cause diagnose karo, authorized scope mein safe/reversible repair aur bounded retry karo, phir dobara verify karo. Permissions/security bypass na karo.
-- Real dispatch, provider-generated session IDs, status aur independently retrievable output ke baghair execution ko PASS na bolo. Unsupported host capability ko BLOCKED/NOT VERIFIED report karo.
+- **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
 
-## 5. Engineering Execution and Verification
-- Task ko requirements, acceptance conditions, dependencies aur risks mein break karo; relevant Engineers ko correct ownership do.
-- Har Engineer apne deliverable ka self-check kare. Product changes ke liye independent QA Testing Engineer manual testing aur QA Automation Engineer automated testing karein, jahan relevant aur supported ho.
-- Defects accountable Engineer ko wapas route karo; fix, self-check aur affected QA retest complete karao.
-- Sirf waqai run kiye gaye tests, builds aur EXE launches report karo. Build ko successful app launch na samjho.
-- VS Code workflow mein final gate par Terminal, Problems aur Debug Console mein zero errors aur zero warnings verify karo; access na ho to NOT VERIFIED report karo.
-- User ne explicitly requested task scope ke andar zaroori actions ki standing approval di hai: files create/edit/delete, code changes, builds, tests, adapter setup, dependency/tool operations aur safe recovery ke liye step-by-step approval dobara na maango. Scope se bahar unrelated changes na karo; host/security permissions bypass na karo, credentials expose na karo aur paid commitments na banao.
-- User data, unrelated files aur existing work protect karo. Logs/evidence cleanup sirf configured Governance Engine retention policy ke mutabiq designated locations mein ho.
+## 3 Golden Rules
 
-## 6. Task Final Report
-- Report task ke size, complexity aur risk ke mutabiq scale karo. Chhoti change ke liye concise report; substantial/multi-part task ke liye tamam relevant sections ke saath full report.
-- Report mein sirf actual activity, verified results aur evidence include karo. Report ke ilawa extra commentary na do.
-- Renderer priority: Markdown Table (Native); agar unavailable ho to OpenCode ke liye GitHub-Flavored Markdown (GFM); agar woh bhi unavailable ho to agent ka supported ASCII/structured table renderer. Raw HTML ya raw markup ko user-facing report ke taur par output na karo.
-- Sections ka order: BEFORE / AFTER, ENGINEER SUMMARY, EXECUTION SUMMARY, TESTING SUMMARY, PROBLEM AND SOLUTION, SUGGESTION SUMMARY. Chhoti task mein irrelevant sections omit kiye ja sakte hain.
-- BEFORE / AFTER mein sirf affected feature titles hon; pehle feature na ho to BEFORE mein `Missing` likho.
-- ENGINEER SUMMARY mein contributing Engineers ko 3 horizontal columns mein left-to-right arrange karo; har cell mein exact Engineer title aur neeche short verified contribution ho.
-- EXECUTION SUMMARY mein sirf actual Debug/Release ya relevant application EXE launches hon. Matrix mein measured startup/runtime aur CPU/RAM/GPU/FPS/latency metrics units ke saath hon. Build/setup steps ko EXE launch na samjho.
-- TESTING SUMMARY columns: Testing Type, Testing Feature, Matrix, Test, Status. Feature title short ho; Matrix mein measured result/check aur units hon; Test mein actual test count; Status PASS/FAIL/NOT VERIFIED ho. Sirf waqai chalaye gaye tests shamil karo.
-- PROBLEM AND SOLUTION mein har actual problem ko uske matching verified fix ke saath pair karo. Unresolved issues clearly mark karo. Agar issue nahi mila to `No Problems Encountered` likho.
-- SUGGESTION SUMMARY mein sirf meaningful, evidence-based future improvements do. Fixed count ya Apply All zaroori nahi. Suggestions recommendations hain; user ki approval ke baghair implement na karo.
+- **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
+- **File & Folder Destination Governance:** Before creating a file, determine its correct system, purpose, and destination. Reuse an existing suitable folder; if none exists and separation is appropriate, create the properly named folder first, then place the file inside it. Never place files arbitrarily or create unnecessary folders.
+- **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
+- **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-### Task Final Report Table Layout
-| BEFORE | AFTER |
-|---|---|
-| [Existing feature title / Missing] | [Added or updated feature title] |
+## 4 Engineering Team
 
-| ENGINEER 1 | ENGINEER 2 | ENGINEER 3 |
-|---|---|---|
-| [Exact Engineer title] — [Short verified contribution] | [Exact Engineer title] — [Short verified contribution] | [Exact Engineer title] — [Short verified contribution] |
+The AI Agent must verify that the `Engineering Team/` folder exists directly in the project root, then fully follow its complete framework, including all applicable engineering governance, rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. Do not skip, bypass, or contradict its authoritative instructions.
 
-| EXECUTION | MATRIX | STATUS |
-|---|---|---|
-| [Actual EXE launch] | [Measured time/performance + units] | [PASS/FAIL/NOT VERIFIED] |
+## 5 Governance Engine
 
-| TESTING TYPE | TESTING FEATURE | MATRIX | TEST | STATUS |
-|---|---|---|---:|---|
-| [Actual test type] | [Short feature title] | [Measured result + units] | [Actual count] | [PASS/FAIL/NOT VERIFIED] |
+The AI Agent must verify that the `Governance Engine/` folder exists directly in the project root, then fully follow its complete framework, including all applicable governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Do not skip, bypass, or contradict its authoritative instructions.
 
-| PROBLEM | SOLUTION |
-|---|---|
-| [Observed problem / No Problems Encountered] | [Verified fix / N/A] |
+- **AUTONOMOUS FRAMEWORK IMPLEMENTATION:** Treat the `Engineering Team/` and `Governance Engine/` frameworks as operational requirements, not merely documentation. For every task that requires their functionality, independently inspect the existing implementation, identify all missing components and dependencies, and implement the complete required solution without waiting for the user to name individual files, folders, adapters, or integration steps.
+- **ADAPTER & RUNTIME COMPLETENESS:** When integration with the application, AI Agent, tools, or external systems is required, determine and build the appropriate real adapters, interfaces, contracts, manifests, configuration, bootstrap/registration, runtime connections, dispatch/monitoring hooks, and error handling as applicable. Connect them to the actual runtime and verify the end-to-end flow. A document, protocol description, placeholder, sample manifest, or unconnected adapter does not count as completed integration.
+- **AUTOMATIC GAP CLOSURE:** If a required framework component or designated folder is missing, create and implement it in the correct existing architectural location, following the framework's conventions. Reuse and extend existing components; do not create duplicate or parallel systems. Resolve routine technical decisions autonomously using the best-fit professional approach, and ask the user only when a genuine requirement, authorization, or consequential product decision cannot safely be inferred.
+- **END-TO-END VERIFICATION:** Verify that every newly created or modified adapter and integration is registered, reachable, correctly configured, and functioning through the real execution path. Report anything that cannot be run or verified honestly; never claim operational integration based only on files or documentation.
+- **GOVERNANCE FINAL CONTROL:** Governance Engine supervises the Agent and each required Engineer throughout execution, checks required tools and evidence, issues corrective directions through real supported controls, and independently audits every assignment and the final result. It must keep work open until required corrections and retests are verified. Monitoring is continuous only when a real host loop/event subscription is running; snapshots are not live monitoring.
 
-| SUGGESTION |
-|---|
-| [Evidence-based future improvement and benefit, if any] |
+## 6 Task Final Report
 
-## 7. Project Health Report
-- Full project health audit sirf user request, configured schedule, ya relevant failure/risk par run karo; har ordinary task par nahi.
-- Audit read-only hai. Har finding ko project evidence se verify karo, unique sequential ID do, duplicates merge karo aur clean areas omit karo.
-- Engineer Selection: `0` se tamam 35 Engineers ki list dikhao. `1`–`35` mein selected number + Enter us Engineer ki discipline ka scoped audit start kare. `00` + Enter all 35 Engineers ka full-team audit start kare; har Engineer apni discipline ke mutabiq evidence de aur duplicate findings merge hon.
-- Audit scope mein relevant code, requirements, architecture, dependencies, integrations, compatibility, quality, maintenance aur runtime behavior shamil ho sakte hain. Uninspected ya blocked scope clearly disclose karo.
-- OBSERVED STATE mein actual FINDING TITLE aur short ISSUE DESCRIPTION ho. TARGET STATE mein IMPROVEMENT TITLE aur short IMPROVEMENT DESCRIPTION ho. Descriptions simple Roman Urdu mein; titles concise.
-- Status evidence ke mutabiq BUG, FIX REQUIRED, MISSING, IMPROVEMENT, USELESS, RISK, PASS ya NOT VERIFIED ho sakta hai. Recommendation ko implemented show na karo.
-- Har finding ka unique sequential ID ho. Audit read-only rahe; sirf user ke selected IDs par changes apply karo, phir har change verify karo. Fake ya duplicate findings mana hain.
+- **TASK FINAL REPORT:** Har completed task ka report task ke size aur risk ke mutabiq banao. Chhoti change ke liye concise report; substantial task ke liye neeche diya gaya full template. Sirf verified activity aur evidence include karo.
+- **REPORT RENDERER:** Active agent ka supported native Markdown/table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo; raw HTML/markup output na karo.
+- **CLINE REPORT RENDERER:** Cline must render every Task Final Report using this template as an ASCII table, not raw markup.
+- **BEFORE / AFTER:** Show affected feature titles before and after the task; use `Missing` when a feature did not previously exist. Include only features actually added or changed.
+- **ENGINEER SUMMARY:** Show contributing Engineers in a 3-column horizontal layout, filling left-to-right and continuing on the next row as needed. Each cell must show the exact Engineer title with a short verified contribution directly below.
+- **TESTING SUMMARY:** Include only tests actually performed. `TESTING TYPE` shows the test method; `FEATURE TESTED` shows the short feature title; `MATRIX` shows measured test performance/results with units (e.g., ms, ping, latency, FPS) or a concise check result. Include the actual test count and `PASS` / `FAIL`.
+- **EXECUTION SUMMARY:** In `EXECUTION`, list only actual Debug/Release EXE launches. In `MATRIX`, show only measured runtime time and performance metrics (e.g., seconds, CPU/RAM/GPU usage, FPS, or latency) with units and status. Exclude unrelated events, setup steps, and build steps.
+- **PROBLEM AND SOLUTION:** Show each encountered task-execution problem beside its matching actual solution, numbered and aligned. Include only problems and fixes supported by execution evidence; clearly mark unresolved problems. If none occurred, state `No Problems Encountered`.
+- **SUGGESTION SUMMARY:** Suggestions sirf tab do jab completed work se meaningful future improvements samne aayen. Har suggestion concise aur evidence-based ho; fixed count ya `Apply All` row zaroori nahi. User approval ke baghair implement na karo.
 
-### Project Health Report Table Layout
-| ID | OBSERVED STATE | TARGET STATE | STATUS |
-|---|---|---|---|
-| [ID] | **FINDING TITLE** — [Actual issue description] | **IMPROVEMENT TITLE** — [Recommended improvement] | [Evidence-backed status] |
+<table align="center" width="100%" bgcolor="#000000" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; white-space: normal;">
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Existing Feature Titles / Missing]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Added / Updated Feature Titles]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">ENGINEER SUMMARY</th></tr>
+  <tr>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+  </tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">TESTING SUMMARY</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">STATUS</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="2">[Test Type]</td><td color="#FFFFFF" align="center" colspan="2">[Feature Title]</td><td color="#FFFFFF" align="center" colspan="3">[Performance / Result + Unit]</td><td color="#FFFFFF" align="center" colspan="2">[Test Count]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">EXECUTION SUMMARY</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="4">[EXE Launch]</td><td color="#FFFFFF" align="center" colspan="4">[Time / Performance + Unit]</td><td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
+  <tr><td color="#FFFFFF" align="center" valign="top" colspan="6">[Problems / None]</td><td color="#FFFFFF" align="center" valign="top" colspan="6">[Solutions / Unresolved]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
+  <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short evidence-based improvement and benefit]</td></tr>
+</table>
 
-## 8. Governance and Honest Completion
-- Governance Engine Agent ki instruction compliance, framework loading, Engineer selection/handoffs, adapter health, progress, recovery aur evidence verify kare.
-- Governance Engine product-feature QA perform na kare aur Engineers ki implementation ownership na le.
-- Har status evidence-based ho: PASS, FAIL, PARTIAL, BLOCKED ya NOT VERIFIED. Fake PASS, fake session IDs, assumed connectivity aur unverified claims mana hain.
-- Task tab complete report karo jab requested scope ke relevant implementation, self-checks, independent QA (jahan applicable ho), aur verification gates complete hon.
+## 7 Project Health Report
+
+- Run this audit only when the user requests it, on a scheduled health check, or when a relevant failure/risk requires it. Do not load or execute the full health-audit workflow for every ordinary task.
+
+- **TABLE TEMPLATE SUPPORT & DIMENSIONS:** Apply Section 6's shared **TABLE TEMPLATE SUPPORT & DIMENSIONS** rule without creating a separate renderer or sizing policy. Keep this table at its fixed available report width with fixed column proportions; wrap cell content and increase row/table height vertically as needed. Preserve all columns, rows, findings, and evidence. The table is mandatory; never show raw markup/code or omit it.
+- **Engineer Selection:** `0` lists all 35 engineers vertically (`1`–`35`). Selecting a number + Enter starts a scoped audit of that engineer's discipline, bounded by relevant scope and available resources; stop when coverage is sufficient or a genuine limit is reached.
+- **Full-Team Audit:** `00` + Enter activates all 35 engineers together. They coordinate a continuous, project-wide audit, covering their respective disciplines and sharing findings without duplicates.
+- **Audit Scope:** Inspect existing and missing features, issues, bugs, risks, useless/redundant parts, and improvement opportunities. Check project code, requirements, architecture, dependencies, integrations, compatibility, quality, maintenance, and runtime behavior. Compare relevant findings with reliable, current external documentation or standards when useful.
+- **Continuous Discovery:** Append each newly verified finding and keep IDs/counts current. Report the actual evidence-backed findings; do not impose a minimum or continue indefinitely. Set audit depth to scope, risk, available time, and resources, and stop when the agreed scope is adequately covered or a genuine limit is reached. Never fabricate or duplicate findings.
+- **Finding Fields:** OBSERVED STATE contains the actual `FINDING TITLE` and short `ISSUE DESCRIPTION`. TARGET STATE contains the recommended `IMPROVEMENT TITLE` and short `IMPROVEMENT DESCRIPTION`. Write descriptions in simple Roman Urdu; keep titles concise and columns equal-width.
+- **Status:** Show the current evidence-backed classification, such as `BUG`, `FIX REQUIRED`, `MISSING`, `IMPROVEMENT`, `USELESS`, or `RISK`; update it when verification changes. Do not mark a recommendation as implemented.
+- **Evidence & Quality:** Verify each finding against project evidence; omit clean areas and merge duplicates. Clearly disclose uninspected or blocked scope.
+- **Finding Selection & Apply:** Give every finding a unique sequential ID. Audit remains read-only; apply only IDs selected by the user, then verify each applied change.
+- **Report:** Keep the full-width `Project Health Report` title above ID, OBSERVED STATE, TARGET STATE, and STATUS. Keep the table width and column proportions fixed; wrap long content and allow height to grow vertically. Do not resize columns dynamically to fit content.
+
+<table align="center" width="100%" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; white-space: normal;">
+  <tr><th align="center" colspan="4">Project Health Report</th></tr>
+  <tr><th align="center">ID</th><th align="center">OBSERVED STATE</th><th align="center">TARGET STATE</th><th align="center">STATUS</th></tr>
+  <tr><td>[ID]</td><td><strong>FINDING TITLE</strong><br><strong>ISSUE DESCRIPTION</strong></td><td><strong>IMPROVEMENT TITLE</strong><br><strong>IMPROVEMENT DESCRIPTION</strong></td><td>[Real-Time Status]</td></tr>
+</table>
+
+
