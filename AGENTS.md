@@ -29,17 +29,9 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 - **END-TO-END VERIFICATION:** Verify that every newly created or modified adapter and integration is registered, reachable, correctly configured, and functioning through the real execution path. Report anything that cannot be run or verified honestly; never claim operational integration based only on files or documentation.
 - **GOVERNANCE FINAL CONTROL:** Governance Engine supervises the Agent and each required Engineer throughout execution, checks required tools and evidence, issues corrective directions through real supported controls, and independently audits every assignment and the final result. It must keep work open until required corrections and retests are verified. Monitoring is continuous only when a real host loop/event subscription is running; snapshots are not live monitoring.
 
-## 5A Automatic Agent-to-Governance Connection
+## 5A Governance Engine Connection Authority
 
-When the user says "Follow AGENTS.md", treat that as activation of the complete root framework, not as a request to read instructions only. Discover and load the root `Governance Engine/` and `Engineering Team/` packages, validate their manifests and required files, and initialize the Governance Engine before implementation begins.
-
-The Governance Engine must identify the active AI-agent host/runtime and use its supported integration surface. The Adapter Factory in `Governance Engine/Agent/adapter_factory.py` must discover and validate an existing provider adapter, reuse it when compatible, or create a provider-specific implementation under `Governance Engine/Adapters/<provider-id>/` when the host's documented API/SDK and permissions make that possible. Register and initialize the adapter, perform a real runtime handshake, and verify real dispatch, session status, and output retrieval before reporting the connection as CONNECTED.
-
-The Engineering Team must expose its canonical 35-role registry and capability metadata to Governance Engine. Governance Engine selects only relevant Engineers, assigns scoped work through verified host dispatch, tracks runtime-issued session IDs, coordinates handoffs, and independently checks evidence and completion.
-
-A host with no supported dispatch API, extension hook, connector, credentials, or permission cannot be made connected by instructions or generated files alone. In that case, report BLOCKED or NOT VERIFIED, state the exact missing host capability, and do not simulate sessions, invent IDs, claim DEVELOPMENT READY, or claim successful Engineer activation. Never overwrite a working adapter or weaken security/host permissions to force a connection.
-
-Framework readiness is DEVELOPMENT READY only after structural validation, required automated tests, a real supported host handshake, at least one real Engineer dispatch, and verified retrieval of that session's status and output. If the current environment cannot perform those runtime checks, report the framework and runtime readiness separately.
+The mandatory automatic Agent-to-Governance connection procedure is owned and maintained in `Governance Engine/README.md` under **Automatic Agent-to-Governance Connection (Root AGENTS.md Section 5A)**. Whenever this root file is followed, the Agent MUST load and obey that Governance Engine procedure before starting task execution. The Governance Engine README is the single source of truth for the detailed connection and runtime-verification workflow.
 
 ## 6 Task Final Report
 
