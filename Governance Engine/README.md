@@ -125,6 +125,6 @@ The repository currently provides framework/bootstrap validation, Engineer regis
 - The bootstrap validates package structure and manifest declarations. It cannot independently authenticate a live provider session, so it never marks runtime connectivity as verified.
 - The run coordinator and helper modules require host orchestration; they do not automatically dispatch Engineers or run as a background service.
 - `Monitoring/health.py` is snapshot-based. Continuous monitoring requires a real host event loop, polling task, or event subscription.
-- Log retention settings define policy only. A host scheduler must actually invoke the scoped cleanup operation and record its result; a configured daily schedule is not proof that cleanup ran.
+- A dry-run-first scoped log cleanup utility exists at `Logs/retention.py`. A host scheduler must invoke it with `--apply` for daily cleanup; the repository does not include or claim an active background scheduler.
 
 Report these capabilities as NOT IMPLEMENTED, BLOCKED, or NOT VERIFIED until the corresponding host integration and live evidence exist.
