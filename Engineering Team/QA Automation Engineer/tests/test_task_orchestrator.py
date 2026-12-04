@@ -80,6 +80,7 @@ class TaskOrchestratorTests(unittest.TestCase):
         self.assertNotIn("QA Testing Engineer", plan["selected_engineers"])
         self.assertNotIn("QA Automation Engineer", plan["selected_engineers"])
         self.assertEqual(plan["mandatory_roles"], {})
+        self.assertEqual(plan["execution_policy"]["qa_sequence"], [])
         mixed = build_task_plan("Update docs and refactor backend code")
         self.assertFalse(mixed["documentation_only"])
         self.assertIn("QA Testing Engineer", mixed["selected_engineers"])
