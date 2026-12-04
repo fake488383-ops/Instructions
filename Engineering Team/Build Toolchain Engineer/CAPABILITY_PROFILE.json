@@ -2,7 +2,7 @@
   "schema_version": 1,
   "engineer": "Build Toolchain Engineer",
   "profile_id": "build-toolchain",
-  "domain_summary": "build compiler CMake Ninja linker toolchain compile package",
+  "domain_summary": "build compiler CMake Ninja linker toolchain compile package Qt 6 Qt WebEngine build matrix executable launch",
   "task_keywords": [
     "build",
     "compiler",
@@ -11,14 +11,27 @@
     "linker",
     "toolchain",
     "compile",
-    "package"
+    "package",
+    "Qt 6",
+    "Qt6",
+    "Qt WebEngine",
+    "QWebEngineView",
+    "qmake",
+    "build matrix",
+    "Debug build",
+    "Release build",
+    "MinSizeRel",
+    "RelWithDebInfo",
+    "EXE launch",
+    "executable launch"
   ],
   "capabilities": [
     "Discover compilers and SDKs",
     "configure build systems",
     "resolve dependencies",
     "ensure reproducible Debug/Release builds",
-    "diagnose linker and runtime packaging"
+    "diagnose linker and runtime packaging",
+    "Discover and verify Qt/CMake build configurations and launchable application targets"
   ],
   "inputs": [
     "User task and acceptance criteria",
@@ -58,7 +71,14 @@
     "reproducibility",
     "warnings",
     "packaging",
-    "launchability"
+    "launchability",
+    "Qt configuration matrix",
+    "Debug",
+    "Release",
+    "MinSizeRel",
+    "RelWithDebInfo",
+    "GUI startup smoke test",
+    "executable launch"
   ],
   "operating_rules": [
     "Read this Engineer's ENGINEER.md and shared ENGINEERING_GOVERNANCE.md before work.",
