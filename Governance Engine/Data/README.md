@@ -1,6 +1,9 @@
 # Data
 
-Stores structured test definitions, run records, evidence indexes and defect references.
+Stores structured test definitions, run records, evidence indexes, defect references and generated framework cache metadata.
+
+- The 35-Engineer capability index is fingerprinted and cached under `.cache/role_index.json`.
+- Cache files are generated, ignored by Git and rebuilt when any Engineer charter, README or capability profile changes.
 
 Rules:
 - use versioned JSON schemas;
