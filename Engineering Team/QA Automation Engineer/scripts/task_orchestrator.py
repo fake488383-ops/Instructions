@@ -18,6 +18,7 @@ DEFAULT_PROJECT_ROOT = ENGINEERS_ROOT.parent
 if str(ENGINEERS_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINEERS_ROOT))
 from defect_route import classify
+from role_index import build_role_index
 
 
 def discover_engineers() -> list[dict[str, str]]:
@@ -75,15 +76,34 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
     if not isinstance(task, str) or not task.strip():
         raise ValueError("Task description must not be empty")
     engineers = discover_engineers()
+    root = Path(project_root or DEFAULT_PROJECT_ROOT).expanduser().resolve()
+    cache_path = root / "Governance Engine" / "Data" / ".cache" / "role_index.json"
+    role_index = build_role_index(ENGINEERS_ROOT, cache_path=cache_path, expected_count=35)
+
     roles_root = ENGINEERS_ROOT
     routing = classify(task, roles_root)
     selected = list(routing["selected_engineers"])
+    task_lower = task.lower()
+    documentation_only = (
+        any(term in task_lower for term in ("documentation-only", "docs-only", "readme update", "documentation change", "typo", "spelling"))
+        and not any(term in task_lower for term in ("implement", "code change", "bug fix", "feature", "runtime", "build", "test behavior"))
+    )
+    profile_matches = []
+    for role in role_index["roles"]:
+        keywords = role.get("task_keywords", [])
+        hits = [word for word in keywords if isinstance(word, str) and word.strip() and word.lower() in task_lower]
+        if hits:
+            profile_matches.append({"engineer": role["name"], "matched_keywords": hits})
+            if role["name"] not in selected:
+                selected.append(role["name"])
 
-    meaningful_change = True
-    if "QA Testing Engineer" not in selected:
-        selected.append("QA Testing Engineer")
-    if meaningful_change and "QA Automation Engineer" not in selected:
-        selected.append("QA Automation Engineer")
+    if documentation_only:
+        selected = [name for name in selected if name not in {"QA Testing Engineer", "QA Automation Engineer"}]
+    else:
+        if "QA Testing Engineer" not in selected:
+            selected.append("QA Testing Engineer")
+        if "QA Automation Engineer" not in selected:
+            selected.append("QA Automation Engineer")
 
     selected_docs = [e for e in engineers if e["name"] in selected]
     responsibilities = {}
@@ -104,7 +124,6 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         {"phase": 4, "name": "Risk-Based Verification", "outputs": ["selected test categories", "self-check evidence", "independent QA findings", "defect and retest records"]},
         {"phase": 5, "name": "Evidence-Based Completion Report", "outputs": ["changed-file inventory", "commands and tests actually run", "build/runtime status", "open risks and blocked checks", "completion decision"]},
     ]
-    root = project_root or DEFAULT_PROJECT_ROOT
     context = _project_context(root)
     return {
         "schema_version": 2,
@@ -114,14 +133,24 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         "project_profile_path": context.get("profile_path"),
         "workflow": phases,
         "engineer_count_discovered": len(engineers),
-        "all_roles_assessed_via_registry": len(engineers) == 35,
+        "all_roles_assessed_via_registry": len(engineers) == 35 and role_index["engineer_count"] == 35,
+        "role_index": {
+            "cache_status": role_index["cache_status"],
+            "engineer_count": role_index["engineer_count"],
+            "cache_path": str(cache_path),
+            "full_charters_loaded_only_for_selected_roles": True,
+        },
+        "profile_keyword_matches": profile_matches,
+        "documentation_only": documentation_only,
         "selected_engineers": selected,
         "responsibility_assessment": responsibilities,
         "routing": routing,
-        "mandatory_roles": {
-            "QA Testing Engineer": "independent functional/integration/regression verification",
-            "QA Automation Engineer": "repeatable automated checks when suitable",
-        },
+        "mandatory_roles": (
+            {} if documentation_only else {
+                "QA Testing Engineer": "independent functional/integration/regression verification",
+                "QA Automation Engineer": "repeatable automated checks when suitable",
+            }
+        ),
         "execution_boundary": {
             "plan_only": True,
             "provider_dispatch": "requires a separately verified active-host adapter",
