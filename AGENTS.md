@@ -12,7 +12,7 @@ Project root mein `Engineering Team/` aur `Governance Engine/` sibling folders v
 ## Autonomous Integration
 - Framework ko operational requirement samjho; missing required components identify karo aur existing architecture mein implement karo.
 - Active AI Agent/provider ko uske actual host context aur supported capabilities se detect karo. Sirf CLI/editor ki presence ko runtime connection na samjho.
-- `Governance Engine/Adapters/` permanent parent folder hai. `Adapters/<provider-id>/` sirf tab create/reuse karo jab detected runtime ko dedicated adapter ki genuine zaroorat ho.
+- `Governance Engine/Adapters/` permanent parent folder hai. Ismein reusable provider-neutral `_template/` rakho. User jab kisi external platform/service (misal: Azure DevOps) ko integrate/follow karne ko kahe, template se `Adapters/<service-id>/` automatically instantiate karo, actual API/auth/capabilities ke mutabiq implement aur verify karo; sirf folder/file ka naam badalna complete adapter nahi. AI Agent runtime adapter bhi sirf detected runtime ko genuine zaroorat par create/reuse karo.
 - Real dispatch, runtime-generated session IDs, status aur independently retrievable output ke baghair Engineer execution ko PASS na bolo. Unsupported host capability ko honestly BLOCKED/NOT VERIFIED report karo.
 - Existing components reuse karo; duplicate orchestrators, adapters, registries ya root-level files create na karo.
 
