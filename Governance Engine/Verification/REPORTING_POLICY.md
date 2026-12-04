@@ -21,13 +21,13 @@
 |---|---|---|
 | [Engineer title] — [Short verified contribution] | [Engineer title] — [Short verified contribution] | [Engineer title] — [Short verified contribution] |
 
-| TESTING TYPE | FEATURE TESTED | MATRIX | TEST COUNT | STATUS |
-|---|---|---|---:|---|
-| [Actual test] | [Feature] | [Result + unit] | [Count] | [PASS/FAIL] |
-
 | EXECUTION | MATRIX | STATUS |
 |---|---|---|
 | [Actual EXE launch] | [Measured time/performance] | [PASS/FAIL] |
+
+| TESTING TYPE | TESTING FEATURE | MATRIX | TEST | STATUS |
+|---|---|---|---:|---|
+| [Actual test] | [Feature] | [Result + unit] | [Actual count] | [PASS/FAIL] |
 
 | PROBLEM | SOLUTION |
 |---|---|
