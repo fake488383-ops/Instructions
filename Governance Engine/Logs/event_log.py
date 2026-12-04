@@ -47,7 +47,9 @@ def append_event(path: str | Path, event: dict, logs_root: str | Path = LOG_ROOT
         resolved.relative_to(root)
     except ValueError as exc:
         raise PermissionError("Log path must remain inside the authorized Logs directory.") from exc
+    if resolved.suffix.lower() not in {".log", ".jsonl", ".ndjson", ".out", ".trace"}:
+        raise ValueError("Audit log target must use an approved log file extension.")
     resolved.parent.mkdir(parents=True, exist_ok=True)
-    record = {"timestamp": datetime.now(timezone.utc).isoformat(), **redact(event)}
+    record = {**redact(event), "timestamp": datetime.now(timezone.utc).isoformat()}
     with resolved.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(record, ensure_ascii=False) + "\n")
