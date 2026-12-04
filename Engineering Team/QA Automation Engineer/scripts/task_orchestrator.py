@@ -87,9 +87,9 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
     selected = list(routing["selected_engineers"])
     task_lower = task.lower()
     documentation_only = (
-        bool(re.search(r"\\b(documentation|docs|readme|markdown|typo|spelling)\\b", task_lower))
+        bool(re.search(r"\b(documentation|docs|readme|markdown|typo|spelling)\b", task_lower))
         and not bool(re.search(
-            r"\\b(implement|code|bug|fix|feature|runtime|build|test|refactor|api|ui|frontend|backend|database|integration|deploy|release)\\b",
+            r"\b(implement|code|bug|fix|feature|runtime|build|test|refactor|api|ui|frontend|backend|database|integration|deploy|release)\b",
             task_lower,
         ))
     )
