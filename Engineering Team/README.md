@@ -10,6 +10,14 @@ Yeh framework project ke engineering work ko govern karta hai.
 ## Maqsad
 35 specialist Engineers ki domain expertise ko coordinated engineering process mein organize karna. Configured coding-agent runtime implementation execute karta hai; Engineer framework planning, domain ownership, collaboration, verification aur delivery govern karta hai.
 
+## Governance Engine Integration Contract
+
+The Engineering Team is a governed execution capability, not a collection of profiles that become active merely by being read. On the user's instruction "Follow AGENTS.md", expose the canonical 35-Engineer registry and capability metadata to the Governance Engine. Governance Engine chooses only relevant roles and dispatches assignments through its verified active-host adapter.
+
+Each dispatched Engineer must have a real host/runtime session identity, scoped assignment, observable status, retrievable output, and evidence of its domain work. Engineers must follow their own role instructions and ownership boundaries. The Governance Engine coordinates and verifies; it does not become a 36th Engineer or replace specialist implementation/QA responsibilities.
+
+If the host adapter cannot perform real dispatch or retrieve status/output, report the relevant Engineer activation as BLOCKED or NOT VERIFIED. Profile loading, simulated sessions, and parent-agent summaries are not proof of Engineer execution. Do not report DEVELOPMENT READY until the actual host-to-Governance-to-Engineer path has passed end-to-end verification.
+
 ## Core rules
 - Har Engineer ka apna separate folder, ENGINEER.md aur CAPABILITY_PROFILE.json hai.
 - Har Engineer apne domain ki tamam professional responsibilities khud identify karega; documented lists exhaustive limit nahi hain.
