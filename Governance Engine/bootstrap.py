@@ -24,7 +24,7 @@ REQUIRED_CAPABILITIES = (
     "retrieve_session_status",
     "retrieve_session_output",
 )
-KNOWN_HOST_EXECUTABLES = {
+KNOWN_HOST_CLI_HINTS = {
     "opencode": "OpenCode CLI (presence only; not proof of runtime integration)",
     "antigravity": "Antigravity CLI (presence only; verify its actual interface)",
     "claude": "Claude Code CLI (presence only; verify its actual interface)",
@@ -91,11 +91,11 @@ def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict
         capabilities = {}
     for capability in REQUIRED_CAPABILITIES:
         if capabilities.get(capability) is not True:
-            result["errors"].append(f"Required capability is not verified: {capability}.")
+            result["errors"].append(f"Required capability is not declared true: {capability}.")
 
     execution = data.get("execution", {})
     if not isinstance(execution, dict) or execution.get("independent_sessions_supported") is not True:
-        result["errors"].append("Independent real session dispatch is not verified.")
+        result["errors"].append("Manifest does not declare independent session support.")
 
     verification = data.get("verification", {})
     if not isinstance(verification, dict):
@@ -114,7 +114,7 @@ def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict
         or smoke.get("statuses_retrieved") is not True
     ):
         result["errors"].append(
-            "Smoke test must prove two distinct real session IDs and retrieved outputs/statuses."
+            "Manifest must declare two distinct session IDs and output/status retrieval claims; live execution is not verified here."
         )
 
     evidence_items = verification.get("evidence", [])
@@ -230,7 +230,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
     valid_adapters = [item for item in adapter_results if item["valid"]]
 
     discovered_hosts = []
-    for executable, description in KNOWN_HOST_EXECUTABLES.items():
+    for executable, description in KNOWN_HOST_CLI_HINTS.items():
         resolved = shutil.which(executable)
         if resolved:
             discovered_hosts.append({
@@ -263,7 +263,8 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "runtime_adapter_verified": runtime_ready,
         "checks": checks,
         "engineer_registry": registry_result,
-        "discovered_host_executables": discovered_hosts,
+        "available_cli_hints": discovered_hosts,
+        "runtime_detection_scope": "CLI presence only; the active host context is authoritative for provider identity and capabilities.",
         "adapter_manifests": adapter_results,
         "next_required_action": (
             "Use the verified provider adapter and continue with task-specific engineering."
