@@ -31,7 +31,7 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 
 ## 6 Task Final Report
 
-- **REPORT SCOPE:** Automatically scale the report to the task's size, complexity, and impact. For small changes (e.g., a button text/style update), provide only a brief summary of the change and relevant verification; do not generate the full report. For major or multi-part tasks, generate the complete report with all applicable sections. Include only relevant, verified information.
+- **TASK FINAL REPORT:** After completing every task, the AI Agent must generate a Task Final Report.
 - **OPENCODE REPORT RENDERER:** OpenCode must render every Task Final Report using this template in GitHub-Flavored Markdown (GFM), not raw markup.
 - **CLINE REPORT RENDERER:** Cline must render every Task Final Report using this template as an ASCII table, not raw markup.
 - **BEFORE / AFTER:** Show affected feature titles before and after the task; use `Missing` when a feature did not previously exist. Include only features actually added or changed.
