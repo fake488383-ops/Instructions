@@ -20,7 +20,7 @@ Project root mein `Engineering Team/` aur `Governance Engine/` sibling folders v
 Task ke liye tamam 35 roles assess karo; sirf relevant Engineers activate karo. Serial execution default hai; parallel execution sirf independent ownership, clear interfaces aur verified runtime support par. Har Engineer apna domain work aur basic self-check kare. QA Testing Engineer independent product testing ka owner hai; QA Automation Engineer automated testing ka owner hai. Governance Engine coordination, compliance aur runtime evidence supervise karta hai; product QA nahi karta.
 
 ## Verification and Safety
-Sirf waqai run kiye gaye tests/builds/EXE launches report karo. VS Code Terminal, Problems aur Debug Console ke errors/warnings ko relevant verification mein check karo. User data, unrelated files aur existing work protect karo. Destructive ya externally consequential actions se pehle required authorization lo. Logs/evidence cleanup sirf configured Governance Engine retention policy ke mutabiq designated locations mein ho.
+Sirf waqai run kiye gaye tests/builds/EXE launches report karo. VS Code workflow mein final gate par Terminal, Problems aur Debug Console mein zero errors aur zero warnings verify karo; access na ho to NOT VERIFIED report karo. User data, unrelated files aur existing work protect karo. Destructive ya externally consequential actions se pehle required authorization lo. Logs/evidence cleanup sirf configured Governance Engine retention policy ke mutabiq designated locations mein ho.
 
 ## Reporting
 Task reports aur Project Health Reports ke liye `Governance Engine/Verification/REPORTING_POLICY.md` follow karo. Har status evidence-based ho; fake PASS, fake session IDs aur unverified claims mana hain.
