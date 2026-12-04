@@ -1,27 +1,100 @@
-"""Check PATH availability for tools recommended by activated Engineer profiles."""
+"""Bounded, read-only tool availability discovery for activated Engineers."""
 from __future__ import annotations
-import argparse,json,shutil
+import argparse
+import json
+import shutil
 from pathlib import Path
 from typing import Any
-HERE=Path(__file__).resolve()
-ROOT=HERE.parent
 
-def discover_tools(engineer_names:list[str])->dict[str,Any]:
- if not engineer_names: raise ValueError("At least one --engineer is required")
- results=[]
- for name in engineer_names:
-  profile_path=ROOT/name/"CAPABILITY_PROFILE.json"
-  if not profile_path.is_file(): raise FileNotFoundError(f"Profile missing: {name}")
-  profile=json.loads(profile_path.read_text(encoding="utf-8"))
-  checks=[]
-  for executable in profile["recommended_tools"]:
-   resolved=shutil.which(executable)
-   checks.append({"executable":executable,"available":resolved is not None,"resolved_path":resolved})
-  results.append({"engineer":name,"tools":checks,"available_count":sum(x["available"] for x in checks),"total_count":len(checks)})
- return {"schema_version":1,"mode":"availability-only","engineers":results,"safety":{"executes_commands":False,"installs_tools":False,"network_access":False,"availability_is_not_health_check":True}}
+ROOT = Path(__file__).resolve().parent
+DEFAULT_TOOL_LIMIT = 150
 
-def main()->int:
- p=argparse.ArgumentParser(description=__doc__); p.add_argument("--engineer",action="append",required=True); a=p.parse_args()
- try: print(json.dumps(discover_tools(a.engineer),indent=2)); return 0
- except Exception as exc: print(f"ERROR: {exc}"); return 2
-if __name__=="__main__": raise SystemExit(main())
+
+def discover_tools(engineer_names: list[str], max_tools: int = DEFAULT_TOOL_LIMIT) -> dict[str, Any]:
+    if not engineer_names:
+        raise ValueError("At least one --engineer is required")
+    if max_tools < 1:
+        raise ValueError("max_tools must be at least 1")
+
+    profiles = []
+    unique = []
+    seen = set()
+    for name in engineer_names:
+        profile_path = ROOT / name / "CAPABILITY_PROFILE.json"
+        if not profile_path.is_file():
+            raise FileNotFoundError(f"Profile missing: {name}")
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        recommended = profile.get("recommended_tools", [])
+        if not isinstance(recommended, list):
+            raise ValueError(f"recommended_tools must be a list: {name}")
+        normalized = []
+        for executable in recommended:
+            if not isinstance(executable, str) or not executable.strip():
+                continue
+            if executable not in seen:
+                seen.add(executable)
+                unique.append(executable)
+            normalized.append(executable)
+        profiles.append({"engineer": name, "recommended_tools": normalized})
+
+    selected = unique[:max_tools]
+    availability = {
+        executable: shutil.which(executable)
+        for executable in selected
+    }
+    results = []
+    for profile in profiles:
+        checks = [
+            {
+                "executable": executable,
+                "available": availability.get(executable) is not None,
+                "resolved_path": availability.get(executable),
+                "inspected": executable in availability,
+            }
+            for executable in profile["recommended_tools"]
+        ]
+        results.append({
+            "engineer": profile["engineer"],
+            "tools": checks,
+            "available_count": sum(item["available"] for item in checks),
+            "total_count": len(checks),
+        })
+
+    exceeded = len(unique) > max_tools
+    return {
+        "schema_version": 2,
+        "mode": "bounded-availability-only",
+        "engineers": results,
+        "tool_inventory": {
+            "unique_recommended_tools": len(unique),
+            "maximum_inspection_limit": max_tools,
+            "inspected_tools": len(selected),
+            "uninspected_tools": max(0, len(unique) - len(selected)),
+            "status": "LIMIT_EXCEEDED" if exceeded else "WITHIN_LIMIT",
+        },
+        "safety": {
+            "executes_commands": False,
+            "installs_tools": False,
+            "uninstalls_tools": False,
+            "network_access": False,
+            "availability_is_not_health_check": True,
+            "tool_cleanup_requires_explicit_user_approval": True,
+        },
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--engineer", action="append", required=True)
+    parser.add_argument("--max-tools", type=int, default=DEFAULT_TOOL_LIMIT)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(discover_tools(args.engineer, args.max_tools), indent=2))
+        return 0
+    except Exception as exc:
+        print(f"ERROR: {exc}")
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
