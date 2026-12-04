@@ -1,19 +1,19 @@
 # Coding-Agent Integration Contract
 
 ## Purpose
-This contract defines how the supported coding-agent host should use the 35-Engineer framework when working on the Agentic AI project. The framework is a specialist instruction and governance system; the coding agent remains the execution runtime.
+This contract defines how a supported coding-agent host uses the 35-Engineer framework in a project. The framework is a specialist instruction and governance system; the coding agent remains the execution runtime.
 
 The required architecture for real independent specialist execution is defined in `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`. Read that document together with this contract before implementing or claiming multi-agent runtime capabilities.
 
 ## Mandatory context loading
 Before implementation:
 1. Read the project's root `AGENTS.md` when present and supported by the selected agent.
-2. Read `PROJECT_PROFILE.json`, `AGENTIC_AI_ENGINEERING_MAP.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_CAPABILITIES.md`, `AUTONOMOUS_DOMAIN_OWNERSHIP.md`, `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`, and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
+2. On first setup, read the core project profile/map, governance, integration contract, ownership, multi-agent architecture, and continuous workflow. Load other shared documents only when the task needs them.
 3. On first initialization, perform a complete project baseline analysis: inventory the full project structure, architecture, source/configuration files, dependencies, integrations, build system, all supported build configurations and runnable targets, existing test systems, and project-specific runtime constraints. Validate and persist a versioned project-knowledge/configuration index with source fingerprints in the existing designated state location. Reuse it on later tasks and refresh only changed or invalidated areas. Do not repeat the full scan for every small task.
 4. Discover the actual project structure and relevant existing implementation.
-5. Identify all 35 domains from the canonical registry and assess each for task relevance.
-6. Process relevant Engineers one at a time in dependency-aware order. Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` before activating each Engineer; require inspection, owned work, self-check, evidence and handoff before moving to the next. Record irrelevant roles as `NOT APPLICABLE` with reasons; never omit a relevant specialist.
-7. Read related Engineer charters when dependencies or risks cross domains.
+5. Use the cached canonical role index to assess all 35 domains for relevance; refresh it only when registry/profile fingerprints change.
+6. Load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` only for activated Engineers. Record relevant ownership and handoffs; do not dispatch irrelevant roles.
+7. Use serial execution by default. Parallelize only independent work with isolated file ownership, clear interfaces, and confirmed host support.
 
 ## Team operating model
 - The Technical Lead Engineer coordinates the work and resolves ownership/dependency conflicts.
@@ -25,7 +25,7 @@ Before implementation:
 - QA Automation Engineer owns repeatable automation, test harnesses and CI.
 - QA Testing Engineer independently verifies behavior and retests defects. For meaningful feature/code changes, involve both QA roles according to the continuous workflow. The separate Governance Engine supervises dispatch, progress, evidence and closure; it does not perform product QA or add another Engineer role.
 - Release Engineer evaluates release readiness when relevant.
-- Assess all 35 roles for every task, but activate only relevant roles. Complete each relevant Engineer's work and handoff before moving to the next. A full 35-role independent-session audit is a distinct workflow and is not required for ordinary localized tasks.
+- Assess all 35 roles through the cached role index, but activate only relevant roles. Serial execution is the default; safe independent work may run in parallel when ownership and runtime support are verified. A full 35-role independent-session audit is separate and not required for ordinary tasks.
 - For a full 35-role audit, all 35 roles must receive real separate runtime sessions, including roles that may conclude NOT APPLICABLE. A role-based assessment written by the parent agent is not independent Engineer execution.
 
 ## Work execution
@@ -41,7 +41,7 @@ For every Engineer counted as independently executed:
 If independent dispatch is unavailable, return BLOCKED with the detected runtime capabilities. Do not silently fall back to simulated or parent-agent-only role work.
 
 ## Runtime integration requirements
-The Agentic AI project must implement a provider-specific Agent Execution Adapter around the actual active coding-agent runtime. Inspect the installed runtime and its supported interfaces before implementation; do not guess tool names or assume capabilities.
+The project may use a provider-specific Agent Execution Adapter around the detected active coding-agent runtime. Inspect the installed runtime and its supported interfaces before implementation; do not guess tool names or assume capabilities.
 
 The execution adapter and coordinator must support capability detection, real dispatch, session identity, status retrieval, result collection, bounded concurrency, timeouts, cancellation where supported, error handling, scope controls, result validation, and auditable reporting. Preserve the read-only Instructions Adapter and safe repository sync boundary. GitHub remains the canonical source, while the complete `Engineering Team/` directory is synchronized as the single local runtime package at the Agentic AI project root. Do not copy the entire Instructions repository into the project and do not keep duplicate active Engineer-package trees. The adapter must load the project-root `Engineering Team/` package.
 
