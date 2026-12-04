@@ -16,7 +16,12 @@
     "framework": "Qt 6",
     "rendering": "Qt WebEngine",
     "frontend": {
-      "languages": ["HTML", "CSS", "JavaScript", "TypeScript"],
+      "languages": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "TypeScript"
+      ],
       "rules": [
         "Keep HTML, CSS, JavaScript and TypeScript concerns separated.",
         "Use only frontend libraries/frameworks justified by the existing project.",
@@ -25,14 +30,29 @@
     },
     "application_backend": {
       "language": "C++",
-      "responsibilities": ["core application logic", "native/system integration", "performance-sensitive processing"]
+      "responsibilities": [
+        "core application logic",
+        "native/system integration",
+        "performance-sensitive processing"
+      ]
     },
     "ai_layer": {
       "language": "Python",
-      "responsibilities": ["AI/ML", "agent intelligence", "AI workflows", "framework automation where appropriate"],
-      "not_responsible_for": ["replacing the C++ application backend"]
+      "responsibilities": [
+        "AI/ML",
+        "agent intelligence",
+        "AI workflows",
+        "framework automation where appropriate"
+      ],
+      "not_responsible_for": [
+        "replacing the C++ application backend"
+      ]
     },
-    "integration": ["Qt WebEngine", "Qt WebChannel when required"]
+    "integration": [
+      "Qt WebEngine",
+      "Qt WebChannel when required"
+    ],
+    "rendering_role": "Qt WebEngine is the frontend rendering engine only. It does not replace the Qt 6 application framework, the C++ application backend, or the Python AI layer."
   },
   "engineering_constraints": [
     "Inspect the existing Agentic AI project before proposing or creating product files.",
