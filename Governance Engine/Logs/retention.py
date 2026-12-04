@@ -60,7 +60,7 @@ def plan_cleanup(
             protected.append({"path": str(path), "reason": "unresolved-incident protection"})
             continue
 
-        category = "critical" if any(word in name for word in ("critical", "security", "audit")) else (
+        category = "critical" if any(word in name for word in ("critical", "security", "audit", "governance")) else (
             "failure" if any(word in name for word in ("fail", "error", "exception")) else "routine"
         )
         age_days = max(0.0, (current.timestamp() - path.stat().st_mtime) / 86400)
