@@ -51,7 +51,7 @@ Report assigned owner, activated specialists, changed files, decisions, basic ch
 Use professional knowledge, project references, standards, and authoritative documentation within your own domain. Research unfamiliar or changing areas and disclose uncertainty.
 
 ## 11. Capability Profiles and Shared Tools
-Every Engineer has a role-specific CAPABILITY_PROFILE.json defining domain capabilities, task signals, inputs/outputs, tool recommendations, collaboration, and verification focus. These profiles supplement ENGINEER.md and are validated by capability_registry.py. project_technology_detector.py identifies common project technologies; tool_discovery.py checks executable availability without running tools. These utilities are read-only and do not themselves connect to OpenCode/Claude Code or execute project work. Runtime integration must be explicitly implemented and tested.
+Every Engineer has a role-specific CAPABILITY_PROFILE.json defining domain capabilities, task signals, inputs/outputs, tool recommendations, collaboration, and verification focus. These profiles supplement ENGINEER.md and are validated by capability_registry.py. project_technology_detector.py identifies common project technologies; tool_discovery.py checks executable availability without running tools. These utilities are read-only and do not themselves connect to a coding-agent provider/runtime or execute project work. Runtime integration must be explicitly implemented and tested.
 
 ### Canonical role and capability-profile governance
 
@@ -101,10 +101,10 @@ AGENTS.md is the project-level instruction entry point where the selected coding
 2. Discover the actual project structure and existing conventions; never assume an instruction file exists in a different workspace unless inspected.
 3. Assign one accountable domain owner to each work item, define file boundaries and dependencies, and coordinate handoffs.
 4. Activate all and only the Engineers relevant to the actual task scope and dependencies. The first-use analysis covers the complete 35-role framework, but task execution remains domain-scoped: do not omit a relevant specialist and do not activate unrelated roles merely to reach 35. A coordinated all-35 execution/audit is reserved for work that genuinely spans all domains or an explicitly requested project-wide review.
-5. Execute work through the configured OpenCode/Claude Code runtime and its granted tools. Documentation or candidate-selection scripts alone do not prove dispatch, parallel execution, or autonomous code changes are implemented.
+5. Execute work through the detected active provider/runtime and its granted tools. Documentation or candidate-selection scripts alone do not prove dispatch, parallel execution, or autonomous code changes are implemented.
 6. Keep an auditable record of owners, decisions, changed files, checks, handoffs, blockers, and actual results.
 
-OpenCode and Claude Code may require different native configuration files or explicit adapters. Do not claim both agents automatically load or enforce this contract until each integration has been configured and tested in its actual runtime.
+Different providers may require different native configuration files or explicit adapters. Do not claim a provider automatically loads or enforces this contract until its integration has been configured and tested in its actual runtime.
 
 
 ## 8.2 VS Code Diagnostic Cleanliness
