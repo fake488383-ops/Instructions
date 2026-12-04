@@ -7,6 +7,7 @@ sys.path.insert(0, str(HERE.parents[2]))
 import unittest
 from task_orchestrator import build_task_plan, discover_engineers
 from role_index import build_role_index
+from project_index import build_project_index
 
 
 class TaskOrchestratorTests(unittest.TestCase):
@@ -33,7 +34,9 @@ class TaskOrchestratorTests(unittest.TestCase):
             plan = build_task_plan("Review a documentation change", project_root=tmp)
             self.assertEqual(plan["project_context"]["profile_status"], "NOT PRESENT")
             self.assertFalse(plan["project_context"]["profile_used"])
-            self.assertTrue(plan["project_context"]["technology_detection_required"])
+            self.assertFalse(plan["project_context"]["technology_detection_required"])
+            self.assertTrue(plan["project_context"]["technology_detection_performed"])
+            self.assertIsNotNone(plan["project_context"]["technology_detection"])
 
     def test_unverified_profile_is_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -75,6 +78,22 @@ class TaskOrchestratorTests(unittest.TestCase):
         self.assertNotIn("QA Testing Engineer", plan["selected_engineers"])
         self.assertNotIn("QA Automation Engineer", plan["selected_engineers"])
         self.assertEqual(plan["mandatory_roles"], {})
+
+    def test_project_index_caches_and_refreshes_changed_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "project"
+            root.mkdir()
+            (root / "README.md").write_text("initial", encoding="utf-8")
+            cache = root / "Governance Engine" / "Data" / ".cache" / "project_index.json"
+            first = build_project_index(root, cache_path=cache)
+            second = build_project_index(root, cache_path=cache)
+            self.assertEqual(first["cache_status"], "REBUILT")
+            self.assertEqual(second["cache_status"], "HIT")
+            (root / "main.py").write_text("print('hello')", encoding="utf-8")
+            third = build_project_index(root, cache_path=cache)
+            self.assertEqual(third["cache_status"], "PARTIAL_REFRESH")
+            self.assertIn("main.py", third["changes"]["added"])
+            self.assertTrue(third["technology_detection"]["safety"]["read_only"])
 
     def test_empty_task_is_rejected(self):
         with self.assertRaises(ValueError):
