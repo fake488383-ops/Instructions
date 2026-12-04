@@ -4,7 +4,7 @@
 User se natural, simple Roman Urdu mein baat karo. Technical terms, code, commands, file names aur proper nouns original form mein rakho. Urdu/Hindi scripts use na karo jab tak user specifically na kahe.
 
 ## Project Context
-Pehle existing project structure, source files, build configuration aur documentation inspect karo. Technology stack assume ya impose na karo. Agar project mein `Engineering Team/PROJECT_PROFILE.json` maujood ho to usay project-specific source of truth samjho; warna actual project files se technology detect karo. Existing architecture ko preserve karo.
+Pehle existing project structure, source files, build configuration aur documentation inspect karo. Technology stack assume ya impose na karo. Agar project mein `Engineering Team/PROJECT_PROFILE.json` ho to pehle verify karo ke woh isi project se match karta hai; stale ya mismatched profile ko apply na karo. Profile na ho to actual project files se technology detect karo. Existing architecture ko preserve karo.
 
 ## Required Frameworks
 Project root mein `Engineering Team/` aur `Governance Engine/` sibling folders verify karo. Dono ke authoritative README, integration contracts aur applicable policies follow karo. Exactly 35 canonical Engineers maintain karo; Governance Engine supervisor hai, Engineer nahi.
