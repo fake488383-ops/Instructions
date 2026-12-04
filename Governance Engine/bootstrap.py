@@ -1,6 +1,6 @@
 """Portable first-use preflight for the 35-Engineer framework.
 
-This script validates the package and adapter evidence. The active coding-agent host
+This script validates package integrity and adapter-manifest structure only. The active coding-agent host
 must implement/configure its own provider adapter; this script never fabricates one.
 Python 3.10+, standard library only.
 """
@@ -266,11 +266,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "available_cli_hints": discovered_hosts,
         "runtime_detection_scope": "CLI presence only; the active host context is authoritative for provider identity and capabilities.",
         "adapter_manifests": adapter_results,
-        "next_required_action": (
-            "Use the verified provider adapter and continue with task-specific engineering."
-            if runtime_ready
-            else "The active host must independently execute real provider sessions and retrieve their status/output. A valid manifest or evidence file alone does not verify live runtime connectivity."
-        ),
+        "next_required_action": "The active host must independently execute real provider sessions and retrieve their status/output. A valid manifest or evidence file alone does not verify live runtime connectivity.",
         "truthfulness": {
             "extension_or_cli_presence_is_not_runtime_integration": True,
             "simulated_sessions_are_not_accepted": True,
@@ -283,7 +279,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Project root containing AGENTS.md, Engineering Team/ and Governance Engine/.")
-    parser.add_argument("--strict", action="store_true", help="Return a non-zero exit code unless fully DEVELOPMENT READY.")
+    parser.add_argument("--strict", action="store_true", help="Fail closed unless live provider runtime verification is independently available; this bootstrap currently cannot verify it.")
     parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON (default).")
     args = parser.parse_args()
     result = validate_framework(args.root)
