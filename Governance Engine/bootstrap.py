@@ -137,6 +137,75 @@ def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict
     return result
 
 
+
+def validate_package_manifest(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, Any]:
+    root = Path(workspace_root).expanduser().resolve()
+    engineers_root = root / "Engineering Team"
+    manifest_path = engineers_root / "FRAMEWORK_PACKAGE_MANIFEST.json"
+    result: dict[str, Any] = {"valid": False, "errors": [], "engineer_count": 0}
+    manifest, error = _read_json(manifest_path)
+    if error:
+        result["errors"].append(f"Manifest invalid: {error}")
+        return result
+
+    expected_count = manifest.get("canonical_engineer_count")
+    if expected_count != 35:
+        result["errors"].append("canonical_engineer_count must be exactly 35.")
+
+    required_engineer_files = manifest.get("required_engineer_files", [])
+    if not isinstance(required_engineer_files, list) or not required_engineer_files:
+        result["errors"].append("required_engineer_files must be a non-empty list.")
+        required_engineer_files = []
+
+    role_folders = sorted(
+        path for path in engineers_root.iterdir()
+        if path.is_dir() and (path / "ENGINEER.md").is_file()
+    ) if engineers_root.is_dir() else []
+    result["engineer_count"] = len(role_folders)
+    if len(role_folders) != expected_count:
+        result["errors"].append(f"Expected {expected_count} Engineer folders; found {len(role_folders)}.")
+
+    for folder in role_folders:
+        for filename in required_engineer_files:
+            if not isinstance(filename, str) or not filename.strip() or not (folder / filename).is_file():
+                result["errors"].append(f"{folder.name}: required file missing or invalid: {filename!r}.")
+
+    for label, entries, base in (
+        ("shared_required_files", manifest.get("shared_required_files", []), engineers_root),
+        ("required_root_files", manifest.get("required_root_files", []), root),
+        ("required_sibling_files", manifest.get("required_sibling_files", []), engineers_root),
+    ):
+        if not isinstance(entries, list):
+            result["errors"].append(f"{label} must be a list.")
+            continue
+        for entry in entries:
+            if not isinstance(entry, str) or not entry.strip():
+                result["errors"].append(f"{label} contains an invalid path.")
+                continue
+            target = (base / entry).resolve()
+            if not _inside(target, root):
+                result["errors"].append(f"{label} path escapes project root: {entry}.")
+            elif not target.is_file():
+                result["errors"].append(f"{label} file is missing: {entry}.")
+
+    qa_roles = manifest.get("qa_roles", [])
+    if set(qa_roles) != {"QA Testing Engineer", "QA Automation Engineer"}:
+        result["errors"].append("qa_roles must contain exactly QA Testing Engineer and QA Automation Engineer.")
+    testing_policy = manifest.get("testing_policy", {})
+    if testing_policy.get("create_additional_qa_engineer") is not False:
+        result["errors"].append("A 36th/additional QA Engineer must not be created.")
+    if testing_policy.get("create_separate_testing_engine") is not False:
+        result["errors"].append("A separate Testing Engine must not be created.")
+    runtime_boundary = manifest.get("runtime_boundary", {})
+    if runtime_boundary.get("github_actions_proves_local_agent_dispatch") is not False:
+        result["errors"].append("GitHub Actions must not be treated as proof of local agent dispatch.")
+    if runtime_boundary.get("mock_or_dry_run_counts_as_real_agent_execution") is not False:
+        result["errors"].append("Mock/dry-run execution must not count as real agent execution.")
+
+    result["valid"] = not result["errors"]
+    return result
+
+
 def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, Any]:
     root = Path(workspace_root).expanduser().resolve()
     checks: list[dict[str, Any]] = []
@@ -150,6 +219,11 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "Governance Engine/": root / "Governance Engine",
         "Engineer registry validator": root / "Engineering Team" / "capability_registry.py",
         "Framework package manifest": root / "Engineering Team" / "FRAMEWORK_PACKAGE_MANIFEST.json",
+        "Engineer role index": root / "Engineering Team" / "role_index.py",
+        "Project baseline index": root / "Engineering Team" / "project_index.py",
+        "Tool discovery": root / "Engineering Team" / "tool_discovery.py",
+        "Adapter protocol": root / "Governance Engine" / "Agent" / "adapter_protocol.py",
+        "Log retention utility": root / "Governance Engine" / "Logs" / "retention.py",
         "Reporting policy": root / "Governance Engine" / "Verification" / "REPORTING_POLICY.md",
         "Governance Engine configuration": root / "Governance Engine" / "Engine" / "engine_config.json",
         "Adapter contract": root / "Governance Engine" / "Agent" / "adapter_contract.json",
@@ -157,6 +231,9 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
     }
     for label, path in required_paths.items():
         check(label, path.exists(), str(path))
+
+    manifest_result = validate_package_manifest(root)
+    check("Framework package manifest contract", manifest_result["valid"], json.dumps(manifest_result, ensure_ascii=False))
 
     agents_file = root / "AGENTS.md"
     if agents_file.is_file():
