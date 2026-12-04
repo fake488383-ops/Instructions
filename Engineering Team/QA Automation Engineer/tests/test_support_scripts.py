@@ -29,7 +29,7 @@ class SupportScriptTests(unittest.TestCase):
             self.assertEqual(result["engineer_count"], 0)
 
     def test_project_discovery_uses_canonical_sibling_paths(self):
-        repo = Path(__file__).resolve().parents[4]
+        repo = Path(__file__).resolve().parents[3]
         result = discover(repo)
         self.assertTrue(result["framework_root_present"])
         self.assertEqual(result["engineer_count"], 35)
