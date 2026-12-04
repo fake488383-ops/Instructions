@@ -79,9 +79,9 @@ def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict
     if not isinstance(entrypoint, str) or not entrypoint.strip():
         result["errors"].append("adapter_entrypoint is required.")
     else:
-        entrypoint_path = (adapters_root / entrypoint).resolve()
-        if not _inside(entrypoint_path, adapters_root):
-            result["errors"].append("Adapter entrypoint escapes the adapter directory.")
+        entrypoint_path = (manifest_path.parent / entrypoint).resolve()
+        if not _inside(entrypoint_path, manifest_path.parent):
+            result["errors"].append("Adapter entrypoint escapes its provider directory.")
         elif not entrypoint_path.is_file():
             result["errors"].append(f"Adapter entrypoint does not exist: {entrypoint}.")
 
