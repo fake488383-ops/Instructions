@@ -32,6 +32,14 @@ TEXT_SUFFIXES = {
 }
 
 
+def _inside(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def _hash_file(path: Path) -> str | None:
     try:
         if path.stat().st_size > MAX_HASH_BYTES:
@@ -55,6 +63,8 @@ def build_project_index(
     cache = Path(cache_path).expanduser().resolve() if cache_path else (
         root / "Governance Engine" / "Data" / ".cache" / "project_index.json"
     )
+    if not _inside(cache, root):
+        raise PermissionError("Project index cache must remain inside the project root.")
 
     previous = None
     if cache.is_file():
