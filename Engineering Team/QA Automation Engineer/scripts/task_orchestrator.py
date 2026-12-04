@@ -162,6 +162,17 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         },
         "profile_keyword_matches": profile_matches,
         "documentation_only": documentation_only,
+        "execution_policy": {
+            "default_mode": "SERIAL",
+            "parallel_allowed_only_when": [
+                "work items are independent",
+                "file ownership is isolated",
+                "interfaces and dependencies are clear",
+                "the active host has verified parallel-session support",
+            ],
+            "handoff_rule": "Each Engineer completes its owned work and self-check before the next dependent Engineer is activated.",
+            "qa_sequence": [] if documentation_only else ["QA Testing Engineer", "QA Automation Engineer"],
+        },
         "selected_engineers": selected,
         "responsibility_assessment": responsibilities,
         "routing": routing,
