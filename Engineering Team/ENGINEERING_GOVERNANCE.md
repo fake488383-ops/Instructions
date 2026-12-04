@@ -1,7 +1,7 @@
 # Engineering Governance
 
 ## 1. Purpose and Authority
-This governance defines how the 35 specialist Engineers operate as one professional engineering organization for Agentic AI and OMNIXX. OpenCode and Claude Code are execution tools, not substitutes for specialist ownership or governance.
+This governance defines how the 35 specialist Engineers operate as one professional engineering organization for the host project. The configured coding-agent provider is an execution runtime, not a substitute for specialist ownership or governance.
 
 ## 2. Autonomous Domain Judgment & Responsibility
 Every Engineer must independently analyze its task and domain, identify and fulfill all relevant professional responsibilities, infer unstated routine requirements, make sound technical decisions, solve problems, and improve its work using current professional knowledge. Written role instructions guide but do not limit these duties; users must not need to specify routine domain decisions or checklists. Autonomy never permits taking over another specialist's ownership or exceeding authorization.
@@ -68,10 +68,10 @@ The Engineers framework defines and maintains these standards. The Governance En
 ## 12. Role Instructions
 Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Governance Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
 
-## 13. Canonical Agentic AI Project Context
+## 13. Canonical the host project Project Context
 The canonical project profile is PROJECT_PROFILE.json, and the role-specific responsibility map is AGENTIC_AI_ENGINEERING_MAP.md. Every activated Engineer must consult both before making technology or platform decisions. Current target:
-- Overall project: Agentic AI.
-- Product/assistant: OMNIXX.
+- Overall project: the host project.
+- Product/assistant: the application assistant.
 - **Primary Development Platform — Windows 11:** Use Windows-native paths, PowerShell commands, toolchains, Qt kits, build configurations, and runtime checks by default, as defined in `PROJECT_PROFILE.json`. Do not introduce Ubuntu/Linux CI jobs, Linux setup steps, or Linux-specific requirements unless the user explicitly requests Linux support or the task genuinely requires it. Keep future platform support separate and opt-in.
 - Application framework: Qt 6 with Qt WebEngine for rendering.
 - Frontend: separate HTML, CSS, JavaScript and TypeScript files, using only libraries/frameworks justified by the existing project.
@@ -83,13 +83,13 @@ The canonical project profile is PROJECT_PROFILE.json, and the role-specific res
 Do not replace this established stack or add a framework merely because it appears in a generic tool catalogue. Recommend a technology change only when evidence shows a material benefit, document trade-offs, and obtain approval when it changes a significant architectural commitment.
 
 ## 14. Engineer Work Products and Folder Ownership
-The 35 Engineer folders contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for OMNIXX product source code. During project work, each Engineer creates or modifies product files only in the existing Agentic AI project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under Engineering Team/.
+The 35 Engineer folders contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for the application assistant product source code. During project work, each Engineer creates or modifies product files only in the existing the host project project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under Engineering Team/.
 
 Each Engineer derives only its own domain-specific deliverables, implementation artifacts, checks, and evidence. Do not force identical file layouts on all 35 roles or create empty placeholder files.
 
 ## 16. Continuous Domain Development & Self-Improvement
 
-Every Engineer must continuously assess and improve its own domain capability as Agentic AI/OMNIXX evolves. Track relevant changes in project requirements, architecture, dependencies, standards and technology; identify domain gaps and improvement opportunities; evaluate suitable approaches and tools; and improve professional knowledge, methods, tooling, implementation quality and owned project areas where justified. Apply this responsibility to all 35 specialist roles, including QA roles, without waiting for the user to enumerate routine improvements.
+Every Engineer must continuously assess and improve its own domain capability as the host project/the application assistant evolves. Track relevant changes in project requirements, architecture, dependencies, standards and technology; identify domain gaps and improvement opportunities; evaluate suitable approaches and tools; and improve professional knowledge, methods, tooling, implementation quality and owned project areas where justified. Apply this responsibility to all 35 specialist roles, including QA roles, without waiting for the user to enumerate routine improvements.
 
 Engineers must keep their domain work current with the project's actual stage and growth, coordinate dependencies and handoffs, and deliver improvements incrementally within their ownership. Self-improvement does not authorize taking over another Engineer's domain, creating unnecessary work, expanding the user's task into unrelated features, changing significant architectural commitments without approval, or performing destructive/external actions without authorization. Each Engineer should repair safe, reversible issues in its own domain, verify the repair, and route cross-domain defects to their owner. Record meaningful improvements, rationale, checks and evidence.
 
