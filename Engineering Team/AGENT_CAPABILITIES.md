@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The project-specific source of truth is `PROJECT_PROFILE.json`: Agentic AI is the overall project, OMNIXX is its assistant, Windows 11 is the current primary development/CI target, Qt 6 + Qt WebEngine hosts the HTML/CSS/JavaScript/TypeScript frontend, C++ is the application backend, and Python owns AI/agent intelligence. QML is excluded. See `AGENT_INTEGRATION_CONTRACT.md` for the coding-agent operating contract.
+The project-specific source of truth is `PROJECT_PROFILE.json`; follow its current technology and platform constraints. See `AGENT_INTEGRATION_CONTRACT.md` for the coding-agent operating contract.
 
 This document defines ten system-level capabilities that should make supported coding-agent hosts and extensions more effective when they use this repository's 35-Engineer framework.
 
@@ -112,7 +112,7 @@ There remain exactly 35 specialist Engineers. This document does not add a 36th 
 
 The ten capabilities are now part of the framework's target architecture and governance guidance. This documentation update alone does not implement a full runtime orchestrator, persistent memory service, dynamic model router, multi-agent execution engine, sandbox, monitoring stack, or self-recovery controller.
 
-The current Phase 1–5 Python tooling remains a framework-level task planner and quality-gate utility. It does not by itself launch OpenCode/Claude Code or build and test the OMNIXX native application. Those integrations must be implemented and verified as separate, explicitly scoped work.
+Framework planning and quality-gate tools do not prove provider dispatch or product runtime behavior; verify those separately in the actual configured environment.
 
 ## Acceptance criteria for future implementation
 
@@ -126,16 +126,6 @@ The current Phase 1–5 Python tooling remains a framework-level task planner an
 - Any unavailable or unverified behavior is explicitly reported rather than assumed.
 
 
-## Mandatory Bootstrap and Runtime Adapter Lifecycle
+## Runtime bootstrap and adapters
 
-The framework's default entry point is the user's instruction: **"Follow AGENTS.md"**. This instruction triggers a real initialization workflow, not a documentation-only acknowledgement.
-
-1. Load the project-root `AGENTS.md`, `Engineering Team/` and `Governance Engine/`.
-2. Execute the Governance Engine bootstrap preflight and validate the complete 35-role capability registry.
-3. Discover the active coding-agent host and its actual exposed runtime capabilities. VS Code, an extension being installed, or a CLI being present is not proof of an agent execution API.
-4. Create or configure the active provider's adapter inside `Governance Engine/Adapters/<provider-id>/`, using verified official/current interfaces and existing provider-native permissions.
-5. Test actual dispatch, runtime session identity, status and output retrieval. Independent multi-agent capability requires real separate sessions and independently retrievable outputs; never infer it from role prompts.
-6. Run framework, adapter, QA and relevant project checks. Autonomously repair safe local issues and repeat verification.
-7. Return DEVELOPMENT READY only when mandatory evidence-backed gates pass; otherwise return a precise BLOCKED/UNSUPPORTED/NOT VERIFIED result with the remaining action.
-
-Provider adapters are replaceable integrations around the shared 35-Engineer framework. Switching OpenCode, Antigravity, GitHub Copilot or another host must not require rebuilding Engineer definitions or the Governance Engine. Each host is supported only to the extent its actual interface permits. The framework must never claim that all VS Code extensions are interchangeable or remotely controllable.
+Bootstrap, provider detection, adapter creation, dispatch, session tracking and runtime verification are governed by `Governance Engine/README.md`. Keep lifecycle rules in that single source of truth; this document defines the ten target capabilities only.
