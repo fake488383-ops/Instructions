@@ -1,10 +1,10 @@
 {
-  "package_name": "Agentic AI 35-Engineer Framework",
+  "package_name": "Provider-Neutral 35-Engineer Framework",
   "package_version": "1.1.0",
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
-  "project_install_path": "Engineers/",
-  "root_instruction_template": "Engineers/PROJECT_AGENTS_TEMPLATE.md",
+  "project_install_path": "Engineering Team/",
+  "root_instruction_template": "Engineering Team/PROJECT_AGENTS_TEMPLATE.md",
   "canonical_engineer_count": 35,
   "required_engineer_files": [
     "ENGINEER.md",
@@ -16,10 +16,8 @@
     "AGENT_INTEGRATION_CONTRACT.md",
     "MULTI_AGENT_EXECUTION_ARCHITECTURE.md",
     "CONTINUOUS_ENGINEERING_WORKFLOW.md",
-    "AGENTIC_AI_ENGINEERING_MAP.md",
     "AGENT_CAPABILITIES.md",
     "ENGINEER_CAPABILITIES.md",
-    "PROJECT_PROFILE.json",
     "PROJECT_AGENTS_TEMPLATE.md",
     "PROJECT_INTEGRATION_GUIDE.md"
   ],
@@ -35,8 +33,8 @@
     "full_35_role_audit_requires_real_independent_sessions": true
   },
   "runtime_boundary": {
-    "instructions_adapter_reads": "project-root Engineers/",
-    "agent_execution_adapter_uses": "configured OpenCode runtime",
+    "instructions_adapter_reads": "project-root Engineering Team/",
+    "agent_execution_adapter_uses": "detected active provider/runtime through verified host interfaces",
     "github_actions_proves_local_agent_dispatch": false,
     "mock_or_dry_run_counts_as_real_agent_execution": false
   },
@@ -48,5 +46,9 @@
     "NOT RUN",
     "NOT VERIFIED",
     "NOT APPLICABLE"
+  ],
+  "optional_project_overlays": [
+    "PROJECT_PROFILE.json",
+    "AGENTIC_AI_ENGINEERING_MAP.md"
   ]
 }
