@@ -13,8 +13,8 @@ DEFAULT_TOOL_LIMIT = 150
 def discover_tools(engineer_names: list[str], max_tools: int = DEFAULT_TOOL_LIMIT) -> dict[str, Any]:
     if not engineer_names:
         raise ValueError("At least one --engineer is required")
-    if max_tools < 1:
-        raise ValueError("max_tools must be at least 1")
+    if max_tools < 1 or max_tools > DEFAULT_TOOL_LIMIT:
+        raise ValueError(f"max_tools must be between 1 and {DEFAULT_TOOL_LIMIT}")
 
     profiles = []
     unique = []
