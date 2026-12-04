@@ -116,3 +116,15 @@ The bootstrap script is a structural and evidence preflight, not a substitute fo
 
 A provider adapter is not considered integrated because its folder, documentation, protocol, or example manifest exists. Verify actual host operations and real runtime evidence. If the host does not expose independent dispatch or another required capability, report the exact limitation as BLOCKED or UNSUPPORTED rather than simulating success.
 
+
+## Current Implementation Boundary
+
+The repository currently provides framework/bootstrap validation, Engineer registry validation, provider-adapter contracts, run-record/evidence validation, allowlisted command execution, planning/classification helpers, and snapshot-based health checks. These components are not yet a fully wired autonomous supervisor service.
+
+- No concrete provider adapter is bundled; the active host must detect its real runtime and implement the required adapter under `Adapters/<provider-id>/` only when needed.
+- The bootstrap validates package structure and manifest declarations. It cannot independently authenticate a live provider session, so it never marks runtime connectivity as verified.
+- The run coordinator and helper modules require host orchestration; they do not automatically dispatch Engineers or run as a background service.
+- `Monitoring/health.py` is snapshot-based. Continuous monitoring requires a real host event loop, polling task, or event subscription.
+- Log retention settings define policy only. A host scheduler must actually invoke the scoped cleanup operation and record its result; a configured daily schedule is not proof that cleanup ran.
+
+Report these capabilities as NOT IMPLEMENTED, BLOCKED, or NOT VERIFIED until the corresponding host integration and live evidence exist.
