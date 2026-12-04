@@ -26,6 +26,9 @@ Each dispatched Engineer must have a real host/runtime session identity, scoped 
 
 If the host adapter cannot perform real dispatch or retrieve status/output, report the relevant Engineer activation as BLOCKED or NOT VERIFIED. Profile loading, simulated sessions, and parent-agent summaries are not proof of Engineer execution. Do not report DEVELOPMENT READY until the actual host-to-Governance-to-Engineer path has passed end-to-end verification.
 
+## Technology Architecture & Frontend Flexibility
+- Frontend HTML/CSS/JavaScript/TypeScript ke saath requirement ke mutabiq additional languages, libraries aur frameworks use kar sakta hai; lekin fixed architecture barqarar rahe: Qt 6 application framework, C++ backend, Python AI layer, aur Qt WebEngine sirf frontend rendering ke liye. Koi additional frontend technology in core responsibilities ko replace nahi karegi.
+
 ## Core rules
 - Har Engineer ka apna separate folder, ENGINEER.md aur CAPABILITY_PROFILE.json hai.
 - Har Engineer apne domain ki tamam professional responsibilities khud identify karega; documented lists exhaustive limit nahi hain.
