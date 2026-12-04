@@ -213,6 +213,15 @@ def validate_package_manifest(workspace_root: str | Path = DEFAULT_ROOT) -> dict
         result["errors"].append("Mock/dry-run execution must not count as real agent execution.")
     if runtime_boundary.get("host_adapter_required_for_live_dispatch") is not True:
         result["errors"].append("A verified host adapter must be required for live dispatch.")
+    tool_policy = manifest.get("tool_policy", {})
+    if not isinstance(tool_policy, dict) or tool_policy.get("max_unique_tools") != 150:
+        result["errors"].append("tool_policy must enforce exactly 150 unique tools.")
+    elif (
+        tool_policy.get("auto_install") is not False
+        or tool_policy.get("auto_uninstall") is not False
+        or tool_policy.get("requires_explicit_approval_for_removal") is not True
+    ):
+        result["errors"].append("Tool installation/removal must remain non-destructive and approval-gated.")
 
     result["valid"] = not result["errors"]
     return result
