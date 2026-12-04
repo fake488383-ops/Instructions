@@ -28,6 +28,8 @@ class TaskOrchestratorTests(unittest.TestCase):
         self.assertIn("QA Automation Engineer", plan["selected_engineers"])
         self.assertTrue(plan["safety"]["no_file_mutations"])
         self.assertFalse(plan["execution_boundary"]["live_execution_claimed"])
+        self.assertEqual(plan["execution_policy"]["default_mode"], "SERIAL")
+        self.assertEqual(plan["execution_policy"]["qa_sequence"], ["QA Testing Engineer", "QA Automation Engineer"])
 
     def test_missing_project_profile_is_not_a_planning_blocker(self):
         with tempfile.TemporaryDirectory() as tmp:
