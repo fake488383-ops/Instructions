@@ -20,7 +20,7 @@ class BootstrapManifestTests(unittest.TestCase):
         self.logs = self.root / "Governance Engine" / "Logs"
         self.logs.mkdir(parents=True)
         (self.adapters / "adapter.py").write_text("# verified adapter entrypoint\n", encoding="utf-8")
-        (self.logs / "smoke.txt").write_text("two real session IDs and retrieved outputs\n", encoding="utf-8")
+        (self.logs / "smoke.txt").write_text("test fixture only; not evidence of live provider execution\n", encoding="utf-8")
         self.manifest_path = self.adapters / "runtime_capabilities.json"
 
     def tearDown(self):
@@ -43,7 +43,7 @@ class BootstrapManifestTests(unittest.TestCase):
                 "verified_at": "test-only",
                 "smoke_test": {
                     "status": "PASS",
-                    "session_ids": ["real-session-a", "real-session-b"],
+                    "session_ids": ["test-session-a", "test-session-b"],
                     "outputs_retrieved": True,
                     "statuses_retrieved": True,
                 },
@@ -51,10 +51,12 @@ class BootstrapManifestTests(unittest.TestCase):
             },
         }
 
-    def test_valid_manifest_passes(self):
+    def test_valid_manifest_is_structurally_valid_but_not_runtime_verified(self):
         self.manifest_path.write_text(json.dumps(self.manifest()), encoding="utf-8")
         result = bootstrap.validate_adapter_manifest(self.manifest_path, self.root)
         self.assertTrue(result["valid"], result["errors"])
+        self.assertFalse(result["runtime_verified"])
+        self.assertIn("manifest_structure_only", result["verification_scope"])
 
     def test_single_session_does_not_prove_independent_dispatch(self):
         data = self.manifest()
