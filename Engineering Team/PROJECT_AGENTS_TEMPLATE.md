@@ -7,8 +7,7 @@
 Keep the root file concise: point to the canonical framework and load detailed documents incrementally. This template does not replace the root `AGENTS.md` or integration contract.
 - The canonical specialist framework is the complete `Engineering Team/` directory at the project root.
 - Before substantial implementation, read:
-  - `Engineering Team/PROJECT_PROFILE.json`
-  - `Engineering Team/AGENTIC_AI_ENGINEERING_MAP.md`
+  - If present, `Engineering Team/PROJECT_PROFILE.json` and the project responsibility map; treat them as project-specific overlays and verify they match the current project.
   - `Engineering Team/ENGINEERING_GOVERNANCE.md`
   - `Engineering Team/AGENT_INTEGRATION_CONTRACT.md`
   - `Engineering Team/AUTONOMOUS_DOMAIN_OWNERSHIP.md`
@@ -44,8 +43,8 @@ Keep the root file concise: point to the canonical framework and load detailed d
 - Provider quota exhaustion, missing credentials, unavailable runtime features, and permission denials must be reported as blockers, not bypassed.
 
 ## 5. Safety and Project Integrity
-- Follow the existing project architecture, Windows-first Qt 6 + Qt WebEngine, HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer.
-- Do not introduce QML, Qt Quick, Qt Widgets, or Linux CI unless the user changes the project requirements.
+- Follow the existing project architecture and its verified technology profile. Never impose the example Qt/C++/Python stack on another project.
+- Do not introduce or prohibit technologies based on another project's profile; follow the current project's verified requirements.
 - Protect unrelated files, user data, secrets, and external systems.
 - Use least privilege. Obtain applicable authorization for destructive, irreversible, privileged, deployment, or externally consequential actions.
 - Do not create duplicate framework copies or arbitrary root-level files.
