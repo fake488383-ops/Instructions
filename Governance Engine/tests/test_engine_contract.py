@@ -7,8 +7,19 @@ sys.path.insert(0, str(ROOT))
 from Engine.engine import GovernanceEngine
 from Agent.session_evidence import validate_session_evidence
 from Verification.gate import evaluate_run
+from Agent.adapter_protocol import AgentExecutionAdapter, OptionalAgentExecutionControls
 
 class EngineContractTests(unittest.TestCase):
+    def test_adapter_protocol_matches_required_and_optional_contracts(self):
+        required = {
+            "discover_runtime", "report_runtime_version",
+            "report_supported_agent_dispatch", "dispatch_real_agent_session",
+            "retrieve_session_status", "retrieve_session_output",
+        }
+        optional = {"cancel_session"}
+        self.assertTrue(required.issubset(set(AgentExecutionAdapter.__annotations__) | set(dir(AgentExecutionAdapter))))
+        self.assertTrue(optional.issubset(set(dir(OptionalAgentExecutionControls))))
+
     def test_new_run_starts_unverified(self):
         run = GovernanceEngine().new_run("smoke-1")
         self.assertEqual(run["status"], "NOT VERIFIED")
