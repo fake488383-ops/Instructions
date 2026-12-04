@@ -1,4 +1,4 @@
-# Agentic AI Project Integration Guide — 35-Engineer Package
+# Project Integration Guide — 35-Engineer Package
 
 ## 1. Intended project layout
 The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 35-Engineer framework. The complete `Engineering Team/` directory from this repository is intended to be present at the Agentic AI project root:
@@ -33,11 +33,11 @@ Preserve the existing Agentic AI project structure. The list above illustrates t
 - Keep product source code in its existing Agentic AI architecture, not in this instruction package.
 
 ## 3. Root AGENTS.md
-The Agentic AI project must have a root `AGENTS.md` when the selected coding agent supports it. Use `PROJECT_AGENTS_TEMPLATE.md` as the source for the project-level framework entry rules, then merge them carefully with existing project-specific Golden Rules.
+The project may use a root `AGENTS.md` when its coding agent supports it. `PROJECT_AGENTS_TEMPLATE.md` is an optional template/reference only; never load it as a second active instruction file alongside the root `AGENTS.md`.
 
 The root file should:
 1. identify `Engineering Team/` as the local framework package;
-2. require reading the project profile, engineering map, governance, integration contract, continuous workflow, and multi-agent architecture before substantial work;
+2. load the core profile, map, governance and workflow on first setup; reuse the validated index and load task-relevant details incrementally;
 3. require reading the complete charter and capability profile for each activated Engineer;
 4. invoke the existing Engineering Coordination Engine and existing adapters rather than creating duplicate orchestrators;
 5. require QA Automation and independent QA Testing according to the continuous workflow;
@@ -55,7 +55,7 @@ Do not copy all 35 role charters into root `AGENTS.md`. Keep specialized rules i
 - Does not execute agents and does not modify the GitHub source.
 
 ### Agent Execution Adapter
-- Connects the Engineering Coordination Engine to the actual configured OpenCode runtime.
+- Connects the Engineering Coordination Engine to the detected active provider/runtime through verified supported interfaces.
 - Detects supported agent/subagent capabilities rather than guessing.
 - Dispatches genuinely separate sessions, captures runtime-generated session IDs, retrieves status/results, and reports unsupported operations.
 - Applies bounded concurrency, timeouts, permission/scope controls, failure classification, and evidence collection.
@@ -85,7 +85,7 @@ Before treating the package as integrated:
 - [ ] Shared governance, project profile, responsibility map, integration contract, and continuous workflow are present.
 - [ ] Root `AGENTS.md` has been created or safely merged from the template.
 - [ ] Instructions Adapter reads from project-root `Engineering Team/`, not a stale or duplicate copy.
-- [ ] Execution Adapter capability detection is run against the actual OpenCode installation.
+- [ ] Adapter capability detection is run against the actually detected provider/runtime.
 - [ ] A real single-Engineer smoke test completes with a runtime session ID and retrievable output.
 - [ ] An independent QA Engineer session verifies the smoke-test result where provider capacity permits.
 - [ ] QA Automation quality gate passes.
