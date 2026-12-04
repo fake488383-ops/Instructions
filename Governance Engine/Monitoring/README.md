@@ -25,7 +25,7 @@ Publish evidence-backed responsibility states: MET, PARTIALLY MET, NOT MET, BLOC
 
 Verify that all 35 canonical domains were assessed. For ordinary tasks, relevant Engineer sessions must run one at a time in the agreed dependency-aware order; the current Engineer must finish its owned work, self-check and handoff before the next relevant Engineer is activated. Record `NOT APPLICABLE` with a reason for irrelevant roles. Detect skipped relevant roles, premature handoffs and unfinished assignments.
 
-Track QA Testing Engineer and QA Automation Engineer's shared installed testing-tool inventory, capped at 150 tools. Monitor tool selection rationale, installation source/version/location, ownership, dependencies, actual use, failures and cleanup. Require QA to reuse working tools and verify newly installed tools. Permit removal only after confirming a tool is obsolete/unused/redundant and not required by active work or another Engineer. Never direct unauthorized system-wide or destructive removal.
+The current `Engineering Team/tool_discovery.py` checks PATH availability for recommended executables and enforces a hard limit of 150 unique tools per inventory scan. This does not prove installation health or provide a complete installed-tool inventory. Full inventory, installation source/version/location, ownership, dependencies, actual use and cleanup require host-level evidence. Never install or remove tools automatically; require explicit authorization and verify that a tool is obsolete and unused before approved removal.
 
 
 ## Stalled Work, Performance & Log Lifecycle
