@@ -5,11 +5,11 @@ This workflow defines how the canonical 35 specialist roles collaborate througho
 
 This is an operating contract for the coding-agent runtime and project coordinator. It is not proof that the local runtime already supports every capability. Runtime features become operational only after end-to-end verification in the actual configured environment.
 
-## 1. Team activation and sequential specialist execution policy
+## 1. Team activation and execution policy
 - Keep exactly the canonical 35 specialist Engineer roles. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
-- For every task, assess all 35 canonical roles using the initialized role index and project context. Process roles in a deterministic, dependency-aware sequence, one relevant Engineer at a time. Each role must independently decide whether it has a concrete responsibility; record `NOT APPLICABLE` with a reason when it does not. Activate every relevant role and never silently omit one. Do not dispatch an AI session for a genuinely irrelevant role during an ordinary task; a formal full-team audit still requires 35 genuine separate sessions.
+- For every task, assess all 35 canonical roles using the initialized role index and project context. Use the cached role index to assess all roles; refresh only when registry/profile fingerprints change. Process relevant work in dependency-aware order. Serial execution is the default; parallelize only independent assignments with isolated file ownership and verified host support. Record `NOT APPLICABLE` when a role has no concrete responsibility. Do not dispatch an AI session for a genuinely irrelevant role during an ordinary task; a formal full-team audit still requires 35 genuine separate sessions.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
-- Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff. Complete that Engineer's inspection, implementation/review, domain self-check, evidence and handoff before activating the next relevant Engineer. Do not move on with unresolved work except for a documented dependency or blocker.
+- Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff. Each Engineer must complete its inspection, owned work, self-check, evidence and handoff. Do not proceed past unresolved work except for a documented dependency or blocker.
 - Enforce strict specialist boundaries: one accountable owner per domain work item. Engineers perform only their own specialist work plus basic local checks of their changes; they hand off out-of-domain concerns instead of doing another Engineer's specialist analysis, implementation, profiling, optimization, audit, or sign-off.
 - The Technical Lead Engineer coordinates the overall task, resolves ownership/dependency conflicts, and remains accountable for integration.
 - A full 35-role independent audit is a separate mode. It must dispatch 35 real, distinct runtime sessions; reading 35 profiles or writing 35 role-labelled summaries is not an audit pass.
@@ -17,7 +17,7 @@ This is an operating contract for the coding-agent runtime and project coordinat
 ## 2. Continuous implementation loop
 Repeat this sequence for each task and meaningful implementation increment:
 1. Build/update the task coverage matrix from the original request, acceptance criteria, dependencies, initialized project index and all 35 role profiles.
-2. Assess all 35 domains in canonical order. For each relevant Engineer, activate only that Engineer; provide its full role instructions and bounded assignment.
+2. Assess all 35 domains from the cached index. Activate relevant Engineers with full role instructions and bounded assignments; use serial execution by default and parallel execution only under the safeguards in Section 1.
 3. Let the active Engineer inspect its owned scope, compare reasonable solutions, implement the requested work and necessary in-domain improvements, and perform its own domain checks. It must not expand into unrelated features or another Engineer's ownership.
 4. Require a complete handoff: changed files/artifacts, actual checks/results, remaining risks, and explicit `MET`, `PARTIALLY MET`, `NOT MET`, `BLOCKED` or `NOT APPLICABLE` status. Only then proceed to the next relevant Engineer.
 5. Route cross-domain findings to their owner and place that owner in the sequence; do not silently fix another domain's work.
@@ -107,7 +107,7 @@ Use these states consistently:
 For each Engineer distinguish discovered, loaded, assessed, dispatched, running, completed, verified, and integrated. A selected Engineer is not automatically dispatched; a dispatched Engineer is not automatically completed or verified.
 
 ## 8. Resource, safety, and recovery rules
-- Use dependency-aware ordering and serial Engineer activation by default: one relevant Engineer completes its assigned work, self-check and handoff before the next relevant Engineer starts. Parallelize only when a proven dependency/throughput need justifies it and file ownership is isolated; record the reason.
+- Use dependency-aware ordering. Serial activation is the default; parallelize only independent work with isolated file ownership, clear interfaces and verified runtime support. Record the reason and integration checks.
 - Assess all 35 roles, but do not launch sessions for genuinely irrelevant roles during ordinary tasks. A formal full-team audit remains a separate 35-session mode.
 - Respect provider retry-after values; do not bypass quotas, rotate identities, invent credentials, or retry non-retryable quota/auth failures.
 - Retry only bounded, genuinely retryable failures and preserve original failure evidence.
