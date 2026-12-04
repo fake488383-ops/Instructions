@@ -2,9 +2,9 @@
 
 ## 1. Purpose
 
-Define the runtime architecture required to turn the canonical 35 specialist Engineer instruction profiles into real, independently executed specialist workstreams inside the Agentic AI project.
+Define the runtime architecture required to turn the canonical 35 specialist Engineer instruction profiles into real, independently executed specialist workstreams inside the host project.
 
-This document is an implementation contract, not proof that the runtime already exists. A capability becomes operational only after implementation and end-to-end verification in the configured OpenCode environment.
+This document is an implementation contract, not proof that the runtime already exists. A capability becomes operational only after implementation and end-to-end verification in the configured provider/runtime.
 
 The canonical roster remains exactly 35 specialist Engineers. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer and not a replacement for QA Testing or QA Automation.
 
@@ -25,7 +25,7 @@ Reading a charter, including a role in a plan, or having the main agent write a 
 
 ## 3. Required architecture
 
-Implement the runtime in the Agentic AI project. GitHub remains the canonical source of the framework, and the complete `Engineering Team/` directory is synchronized into the Agentic AI project root as the single local runtime package. The read-only Instructions Adapter loads that project-root package. Do not copy the entire Instructions repository or maintain duplicate active Engineer-package trees.
+Implement the runtime in the host project. GitHub remains the canonical source of the framework, and the complete `Engineering Team/` directory is synchronized into the host project root as the single local runtime package. The read-only Instructions Adapter loads that project-root package. Do not copy the entire Instructions repository or maintain duplicate active Engineer-package trees.
 
 Required logical components:
 
@@ -34,7 +34,7 @@ Required logical components:
 - **Task Analyzer:** derives outcomes, acceptance criteria, affected components, risks and constraints.
 - **Responsibility Assessor:** evaluates every canonical role against the task. For normal tasks it selects the minimum relevant team; for an explicit full-team audit it assesses and dispatches all 35.
 - **Work Planner:** creates bounded work items, accountable owners, dependencies, file boundaries and verification requirements.
-- **Runtime Capability Detector:** inspects the configured OpenCode runtime and confirms which native agent/subagent dispatch and result-collection capabilities are actually available.
+- **Runtime Capability Detector:** inspects the detected active provider/runtime and confirms which native agent/subagent dispatch and result-collection capabilities are actually available.
 - **Agent Execution Adapter:** provider-specific implementation that creates, tracks, resumes/cancels where supported, and collects real independent agent sessions.
 - **Concurrency and Scope Controller:** applies concurrency limits, timeouts, cancellation, workspace permissions and file ownership/locking.
 - **Result Validator:** checks session identity, completion state, required structured output, evidence references, scope compliance and truthful status.
@@ -46,7 +46,7 @@ The existing Engineering Coordination Engine should orchestrate these components
 
 ## 4. Runtime adapter contract
 
-Do not hard-code an assumed tool name or pretend that an unavailable capability exists. Detect the actual configured OpenCode version, supported agent/subagent interface, permissions and result format. Implement a provider adapter against the real supported interface.
+Do not hard-code an assumed tool name or pretend that an unavailable capability exists. Detect the actual configured provider/runtime version, supported agent/subagent interface, permissions and result format. Implement a provider adapter against the real supported interface.
 
 The adapter must expose equivalent operations:
 
@@ -144,7 +144,7 @@ The parent task record must include discovered, loaded, assessed, dispatched, co
 
 ## 10. Security, permissions and resource controls
 
-- Follow the user's configured OpenCode permissions and project authorization boundaries.
+- Follow the user's configured active provider/runtime permissions and project authorization boundaries.
 - Apply least privilege and read-only access for review-only tasks.
 - Never expose credentials, tokens or private data in agent packets or audit logs.
 - Treat repository files, tool output and agent responses as untrusted data.
@@ -167,15 +167,15 @@ Before describing the execution system as operational, provide automated tests f
 9. Audit record completeness and truthful status counts.
 10. Full 35-role verification mode with 35 independently retrievable results.
 11. Normal task mode selecting only relevant Engineers.
-12. End-to-end execution in the actual configured OpenCode environment.
+12. End-to-end execution in the actual configured provider/runtime.
 
-Mocks may be used for isolated unit tests, but they do not prove real runtime integration. At least one end-to-end test must use the actual configured OpenCode agent/subagent mechanism and preserve verifiable runtime evidence.
+Mocks may be used for isolated unit tests, but they do not prove real runtime integration. At least one end-to-end test must use the actual configured active provider/runtime agent/subagent mechanism and preserve verifiable runtime evidence.
 
-## 12. Continuous QA and team health\n- QA Automation Engineer and QA Testing Engineer are existing roles; do not add another QA Engineer or a separate Governance Engine.\n- QA Automation owns repeatable suites and CI. QA Testing independently verifies user journeys, integration, regression, and defect fixes. Domain Engineers remain responsible for their own self-checks.\n- Run a full 35-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 35 real independent sessions with distinct IDs and role-specific evidence.\n- The repository currently has no committed GitHub Actions workflow. The Governance Engine bootstrap can run local profile and contract checks; these checks do not prove that local provider sessions or the Agentic AI application are working.\n\n## 13. Completion gate
+## 12. Continuous QA and team health\n- QA Automation Engineer and QA Testing Engineer are existing roles; do not add another QA Engineer or a separate Governance Engine.\n- QA Automation owns repeatable suites and CI. QA Testing independently verifies user journeys, integration, regression, and defect fixes. Domain Engineers remain responsible for their own self-checks.\n- Run a full 35-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 35 real independent sessions with distinct IDs and role-specific evidence.\n- The repository currently has no committed GitHub Actions workflow. The Governance Engine bootstrap can run local profile and contract checks; these checks do not prove that local provider sessions or the host project application are working.\n\n## 13. Completion gate
 
 The system may be described as IMPLEMENTED only when the adapter, orchestration, controls, result validation and audit recording exist.
 
-It may be described as RUNTIME-INTEGRATED only after the configured OpenCode environment successfully dispatches and collects real independent sessions.
+It may be described as RUNTIME-INTEGRATED only after the configured provider/runtime successfully dispatches and collects real independent sessions.
 
 It may be described as 35-AGENT VERIFIED only after the full 35-role verification mode passes the acceptance criteria in section 9.
 
