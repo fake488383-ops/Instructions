@@ -148,8 +148,8 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "Governance Engine/": root / "Governance Engine",
         "Engineer registry validator": root / "Engineering Team" / "capability_registry.py",
         "Governance Engine configuration": root / "Governance Engine" / "Engine" / "engine_config.json",
-        "Adapter contract": root / "Governance Engine" / "Adapters" / "adapter_contract.json",
-        "Provider manifest schema": root / "Governance Engine" / "Adapters" / "provider_manifest.schema.json",
+        "Adapter contract": root / "Governance Engine" / "Agent" / "adapter_contract.json",
+        "Provider manifest schema": root / "Governance Engine" / "Data" / "provider_manifest.schema.json",
     }
     for label, path in required_paths.items():
         check(label, path.exists(), str(path))
@@ -178,7 +178,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
             check("35 Engineer profiles", False, f"Registry validation failed: {exc}")
 
     config_path = root / "Governance Engine" / "Engine" / "engine_config.json"
-    contract_path = root / "Governance Engine" / "Adapters" / "adapter_contract.json"
+    contract_path = root / "Governance Engine" / "Agent" / "adapter_contract.json"
     for label, path in (("Governance Engine JSON config", config_path), ("Adapter JSON contract", contract_path)):
         if path.is_file():
             _, error = _read_json(path)
