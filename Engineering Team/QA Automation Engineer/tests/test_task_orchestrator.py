@@ -6,6 +6,7 @@ sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 sys.path.insert(0, str(HERE.parents[2]))
 import unittest
 from task_orchestrator import build_task_plan, discover_engineers
+from role_index import build_role_index
 
 
 class TaskOrchestratorTests(unittest.TestCase):
@@ -45,6 +46,22 @@ class TaskOrchestratorTests(unittest.TestCase):
             plan = build_task_plan("Review a frontend change", project_root=tmp)
             self.assertFalse(plan["project_context"]["profile_used"])
             self.assertTrue(plan["project_context"]["profile_status"].startswith("IGNORED"))
+
+    def test_role_index_cache_reuses_unchanged_profiles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "role-index.json"
+            first = build_role_index(HERE.parents[2], cache_path=cache)
+            second = build_role_index(HERE.parents[2], cache_path=cache)
+            self.assertEqual(first["cache_status"], "REBUILT")
+            self.assertEqual(second["cache_status"], "HIT")
+            self.assertEqual(second["engineer_count"], 35)
+
+    def test_documentation_only_task_does_not_force_product_qa(self):
+        plan = build_task_plan("Documentation-only README update")
+        self.assertTrue(plan["documentation_only"])
+        self.assertNotIn("QA Testing Engineer", plan["selected_engineers"])
+        self.assertNotIn("QA Automation Engineer", plan["selected_engineers"])
+        self.assertEqual(plan["mandatory_roles"], {})
 
     def test_empty_task_is_rejected(self):
         with self.assertRaises(ValueError):
