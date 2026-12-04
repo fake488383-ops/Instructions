@@ -28,6 +28,7 @@ Yeh framework project ke engineering work ko govern karta hai.
 - [Project integration guide](./PROJECT_INTEGRATION_GUIDE.md)
 - [Root AGENTS.md integration template](./PROJECT_AGENTS_TEMPLATE.md)
 - [Framework package manifest](./FRAMEWORK_PACKAGE_MANIFEST.json)
+- [Governance Engine reporting and health-audit policy](../Governance%20Engine/Verification/REPORTING_POLICY.md)
 
 Project OS, technology stack, platform constraints and product-specific ownership belong in the target project's own PROJECT_PROFILE.json and responsibility map. Never assume this example profile applies to another project.
 
