@@ -1,8 +1,10 @@
-# Agentic AI — Root AGENTS.md Framework Integration Template
+# Optional Root AGENTS.md Integration Template
 
-> Merge these rules into the existing Agentic AI root `AGENTS.md`. Do not overwrite existing Golden Rules or project-specific instructions. Preserve the project's established root cleanliness and architecture rules.
+> Optional reference only. Use when creating or updating a project's root `AGENTS.md`; do not load this template as active instructions when a root `AGENTS.md` already exists. Preserve project-specific rules.
 
 ## 1. Engineer Framework Entry
+
+Keep the root file concise: point to the canonical framework and load detailed documents incrementally. This template does not replace the root `AGENTS.md` or integration contract.
 - The canonical specialist framework is the complete `Engineering Team/` directory at the project root.
 - Before substantial implementation, read:
   - `Engineering Team/PROJECT_PROFILE.json`
