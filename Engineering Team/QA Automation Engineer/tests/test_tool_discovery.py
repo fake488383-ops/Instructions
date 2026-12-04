@@ -14,6 +14,7 @@ class ToolDiscoveryTests(unittest.TestCase):
         self.assertEqual(result["tool_inventory"]["maximum_inspection_limit"], 2)
         self.assertEqual(result["tool_inventory"]["inspected_tools"], 2)
         self.assertEqual(result["tool_inventory"]["status"], "LIMIT_EXCEEDED")
+        self.assertIn("explicit approval", result["tool_inventory"]["next_action"])
         self.assertFalse(result["safety"]["uninstalls_tools"])
 
     def test_limit_cannot_be_raised_above_150(self):
