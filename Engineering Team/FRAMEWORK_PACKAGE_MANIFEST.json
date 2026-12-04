@@ -75,5 +75,12 @@
     "../Governance Engine/Monitoring/health.py",
     "../Governance Engine/Verification/gate.py",
     "../Governance Engine/Logs/event_log.py"
-  ]
+  ],
+  "tool_policy": {
+    "max_unique_tools": 150,
+    "auto_install": false,
+    "auto_uninstall": false,
+    "requires_explicit_approval_for_removal": true,
+    "availability_scan_is_not_health_verification": true
+  }
 }
