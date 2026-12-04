@@ -20,7 +20,8 @@ IGNORED_DIRS = {
 }
 SENSITIVE_NAMES = {
     ".env", ".env.local", ".env.production", ".env.development", "credentials.json",
-    "secrets.json", "id_rsa", "id_ed25519",
+    "secrets.json", "id_rsa", "id_ed25519", ".npmrc", ".pypirc", ".netrc",
+    "service-account.json", "secrets.yaml", "secrets.yml",
 }
 TEXT_SUFFIXES = {
     ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".html", ".css",
@@ -87,7 +88,7 @@ def build_project_index(
                 truncated = True
                 break
             path = current_path / filename
-            if path.is_symlink() or filename.lower() in SENSITIVE_NAMES or filename.lower().endswith((".pem", ".key", ".p12", ".pfx", ".keystore", ".jks")):
+            if path.is_symlink() or (filename.lower() in SENSITIVE_NAMES or filename.lower().startswith(".env")) or filename.lower().endswith((".pem", ".key", ".p12", ".pfx", ".keystore", ".jks")):
                 continue
             try:
                 stat = path.stat()
