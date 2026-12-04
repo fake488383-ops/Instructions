@@ -268,7 +268,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "next_required_action": (
             "Use the verified provider adapter and continue with task-specific engineering."
             if runtime_ready
-            else "The active coding agent must inspect its own real runtime, implement/configure its adapter under Governance Engine/Adapters/<provider-id>/, run real session tests, save evidence, and rerun this bootstrap."
+            else "The active host must independently execute real provider sessions and retrieve their status/output. A valid manifest or evidence file alone does not verify live runtime connectivity."
         ),
         "truthfulness": {
             "extension_or_cli_presence_is_not_runtime_integration": True,
