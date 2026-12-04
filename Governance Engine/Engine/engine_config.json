@@ -25,7 +25,21 @@
     "require_runtime_session_id": true,
     "require_retrievable_session_output": true,
     "independent_qa_required_for_meaningful_changes": true,
-    "never_auto_delete_or_deploy": true,
-    "never_claim_unexecuted_checks": true
+    "never_claim_unexecuted_checks": true,
+    "never_delete_project_files_or_deploy": true,
+    "allow_scoped_log_retention_cleanup": true
+  },
+  "retention": {
+    "enabled": true,
+    "schedule": "daily",
+    "routine_logs_days": 30,
+    "failure_logs_days": 90,
+    "critical_governance_security_evidence_days": 180,
+    "cleanup_scope": [
+      "Logs/"
+    ],
+    "dry_run_before_activation": true,
+    "protect_active_runs": true,
+    "protect_unresolved_incidents": true
   }
 }
