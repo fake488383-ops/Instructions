@@ -55,6 +55,15 @@ class RetentionTests(unittest.TestCase):
         self.assertTrue(routine.exists())
         self.assertFalse(plan["deletion_performed"])
 
+    def test_changed_file_is_not_deleted_after_dry_run(self):
+        target = self._aged("old.log", 40)
+        plan = plan_cleanup(self.root, self.policy, self.now)
+        target.write_text("newer content changed after scan", encoding="utf-8")
+        result = apply_cleanup(plan, self.root)
+        self.assertEqual(result["deleted_count"], 0)
+        self.assertTrue(target.exists())
+        self.assertTrue(result["errors"])
+
     def test_apply_deletes_only_planned_files_inside_log_root(self):
         expired = self._aged("old.log", 40)
         plan = plan_cleanup(self.root, self.policy, self.now)
