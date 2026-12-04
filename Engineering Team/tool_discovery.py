@@ -71,6 +71,10 @@ def discover_tools(engineer_names: list[str], max_tools: int = DEFAULT_TOOL_LIMI
             "inspected_tools": len(selected),
             "uninspected_tools": max(0, len(unique) - len(selected)),
             "status": "LIMIT_EXCEEDED" if exceeded else "WITHIN_LIMIT",
+            "next_action": (
+                "Pause new tool additions; inspect the host-level installed inventory and propose obsolete candidates. Remove only after explicit approval."
+                if exceeded else "Continue within the 150-tool ceiling; this scan verifies availability only."
+            ),
         },
         "safety": {
             "executes_commands": False,
