@@ -50,6 +50,12 @@ Do not copy all 35 role charters into root `AGENTS.md`. Keep specialized rules i
 - Applies bounded concurrency, timeouts, permission/scope controls, failure classification, and evidence collection.
 - Does not silently replace independent execution with parent-agent simulation.
 
+### External Service Adapter
+- Use `Governance Engine/Adapters/_template/` as the reusable starting point for requested integrations such as Azure DevOps.
+- Instantiate `Adapters/<service-id>/` and implement the actual documented API, authentication, resource mapping, supported operations, pagination, rate limits, and error handling. A folder/name change alone is not an adapter.
+- Keep service integrations separate from the Agent Execution Adapter: a service adapter accesses platform resources; the Agent Execution Adapter dispatches real Engineer sessions.
+- Verify a real authenticated request and read-after-write evidence before reporting the service as connected or a write as successful. Store secrets only in the host secret manager/environment.
+
 ### Existing project engines
 Reuse the existing Engineering Coordination Engine, Instructions Adapter, Agent Execution Adapter, Result Validator, Audit Recorder, and Testing integration. Inspect actual project files before implementation. Extend sound components; do not create duplicate engines or a separate Governance Engine.
 
