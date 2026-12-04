@@ -22,7 +22,13 @@
     "PROJECT_INTEGRATION_GUIDE.md",
     "role_index.py",
     "project_index.py",
-    "tool_discovery.py"
+    "tool_discovery.py",
+    "capability_registry.py",
+    "defect_route.py",
+    "file_scope_lock.py",
+    "project_technology_detector.py",
+    "TOOLCHAIN_CATALOG.json",
+    "ENGINEER_CAPABILITY_SCHEMA.json"
   ],
   "qa_roles": [
     "QA Testing Engineer",
@@ -62,6 +68,12 @@
     "../Governance Engine/README.md",
     "../Governance Engine/Verification/REPORTING_POLICY.md",
     "../Governance Engine/Agent/adapter_protocol.py",
-    "../Governance Engine/Logs/retention.py"
+    "../Governance Engine/Logs/retention.py",
+    "../Governance Engine/Engine/engine.py",
+    "../Governance Engine/Execution/runner.py",
+    "../Governance Engine/Intelligence/planner.py",
+    "../Governance Engine/Monitoring/health.py",
+    "../Governance Engine/Verification/gate.py",
+    "../Governance Engine/Logs/event_log.py"
   ]
 }
