@@ -57,8 +57,9 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertIn("Qt WebEngine to render the frontend", self.agent_instructions)
         self.assertIn("Use C++ for the core application backend", self.agent_instructions)
         self.assertIn("Use Python for AI/agent intelligence", self.agent_instructions)
-        self.assertNotIn("QML", self.agent_instructions)
-        self.assertNotIn("Qt Widgets", self.agent_instructions)
+        self.assertIn("Do not use QML", self.agent_instructions)
+        self.assertIn("Qt Quick", self.agent_instructions)
+        self.assertIn("Qt Widgets", self.agent_instructions)
         stack = self.profile["application_stack"]
         self.assertEqual(stack["framework"], "Qt 6")
         self.assertEqual(stack["rendering"], "Qt WebEngine")
