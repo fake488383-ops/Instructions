@@ -56,6 +56,19 @@ class TaskOrchestratorTests(unittest.TestCase):
             self.assertEqual(second["cache_status"], "HIT")
             self.assertEqual(second["engineer_count"], 35)
 
+    def test_role_index_refreshes_only_changed_engineer_entry(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "role-index.json"
+            first = build_role_index(HERE.parents[2], cache_path=cache)
+            payload = json.loads(cache.read_text(encoding="utf-8"))
+            payload["fingerprints"]["Backend Engineer"]["ENGINEER.md"] = "changed-fingerprint"
+            cache.write_text(json.dumps(payload), encoding="utf-8")
+            refreshed = build_role_index(HERE.parents[2], cache_path=cache)
+            self.assertEqual(first["cache_status"], "REBUILT")
+            self.assertEqual(refreshed["cache_status"], "PARTIAL_REFRESH")
+            self.assertEqual(refreshed["refreshed_roles"], ["Backend Engineer"])
+
     def test_documentation_only_task_does_not_force_product_qa(self):
         plan = build_task_plan("Documentation-only README update")
         self.assertTrue(plan["documentation_only"])
