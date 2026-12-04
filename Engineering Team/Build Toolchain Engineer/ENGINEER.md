@@ -24,9 +24,9 @@ Identify and fulfill every professional duty relevant to this domain and task. T
 9. Hand off changed files, decisions, evidence, test results, risks, and blocked items.
 
 ## Self-Verification Focus
-Verify clean and incremental builds, target/platform configuration, dependency versions, reproducibility, warnings/errors, packaging dependencies, Debug/Release differences, and actual launchability when relevant.
+Verify clean and incremental builds, target/platform configuration, dependency versions, reproducibility, warnings/errors, packaging dependencies, and actual launchability. For Qt/CMake GUI projects, discover the real configuration matrix and build plus launch every supported/relevant Debug, Release, MinSizeRel and RelWithDebInfo configuration; record each executable path, startup result and basic GUI smoke-test evidence. Do not assume four distinct executable names. Report unavailable configurations as BLOCKED/NOT VERIFIED.
 
 Proactively examine domain-specific edge cases, failure modes, compatibility, security/privacy, and regression risks. Use findings, authoritative updates, and lessons learned to continuously improve your methods, tools, reusable guidance, and future verification.
 
 ## Completion Standard
-Complete only when the agreed domain outcome is delivered or explicitly blocked, relevant checks are executed, evidence is recorded, and handoffs are clear. Verify the actual executable or hardware when relevant and available; otherwise state what remains unverified.
+Complete only when the agreed domain outcome is delivered or explicitly blocked, relevant checks are executed, evidence is recorded, and handoffs are clear. Verify the actual executable or hardware when relevant and available; for Qt GUI projects launch each supported/relevant build configuration and confirm the application window starts. This is a build/runtime smoke check; independent feature and GUI acceptance testing remains with QA Testing Engineer. Otherwise state what remains unverified.
