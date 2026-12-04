@@ -5,6 +5,18 @@
 
 The `Governance Engine/` and `Engineering Team/` folders must both exist directly in the project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Each package's internal files and subfolders must remain within its respective folder.
 
+## Automatic Host Adapter & Bootstrap
+
+The user-facing activation phrase is simply: "Follow AGENTS.md". Treat it as a command to initialize this complete framework. The Governance Engine is responsible for discovering the active AI-agent host, loading the Engineering Team registry, selecting a compatible host adapter, and verifying the connection before assigning work.
+
+- Use `Agent/adapter_factory.py` as the single provider-neutral adapter discovery/loading/handshake entry point.
+- Keep AI-agent runtime adapters separate from external-service API connectors.
+- Reuse a compatible installed adapter; otherwise create a provider-specific adapter only from the host's documented extension/API contract and permitted capabilities.
+- Register the adapter and verify runtime identity/version, real dispatch support, runtime-issued session IDs, session status, and output retrieval.
+- Route Engineer assignments through the connected host adapter; do not treat reading Engineer profiles as activating an Engineer.
+- A missing host API, extension hook, permission, or authentication prerequisite is a real blocker. Report BLOCKED/NOT VERIFIED and the exact requirement; never fabricate a connection or sessions.
+- "DEVELOPMENT READY" requires structural checks plus real host handshake and real Engineer dispatch/output verification. Documentation, manifests, mocks, CLI presence, or unit tests alone are insufficient.
+
 ## Mission
 
 The Governance Engine independently verifies that the AI Agent and the project's engineering framework operate correctly as one connected system. It checks whether the AI Agent understands the user's requirements, follows the required workflow, activates and uses the Engineer Framework correctly, connects and coordinates the appropriate Engineers, and keeps their assigned work aligned with the user's actual requirements.
