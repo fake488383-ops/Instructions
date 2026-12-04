@@ -44,26 +44,43 @@ def build_role_index(
         }
 
     cache = Path(cache_path).expanduser().resolve() if cache_path else None
+    existing = None
     if cache and cache.is_file():
         try:
-            existing = json.loads(cache.read_text(encoding="utf-8"))
+            candidate = json.loads(cache.read_text(encoding="utf-8"))
             if (
-                existing.get("schema_version") == SCHEMA_VERSION
-                and existing.get("engineers_root") == str(root)
-                and existing.get("fingerprints") == fingerprints
-                and len(existing.get("roles", [])) == expected_count
+                candidate.get("schema_version") == SCHEMA_VERSION
+                and candidate.get("engineers_root") == str(root)
+                and isinstance(candidate.get("fingerprints"), dict)
+                and isinstance(candidate.get("roles"), list)
             ):
-                return {**existing, "cache_status": "HIT"}
+                existing = candidate
         except (OSError, json.JSONDecodeError, AttributeError):
-            pass
+            existing = None
 
+    previous_fingerprints = existing.get("fingerprints", {}) if existing else {}
+    previous_roles = {
+        item.get("name"): item
+        for item in (existing.get("roles", []) if existing else [])
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    }
     roles = []
+    refreshed_roles = []
     for folder in folders:
+        name = folder.name
+        if (
+            existing
+            and previous_fingerprints.get(name) == fingerprints[name]
+            and name in previous_roles
+        ):
+            roles.append(previous_roles[name])
+            continue
+
         profile = json.loads((folder / "CAPABILITY_PROFILE.json").read_text(encoding="utf-8"))
-        if profile.get("engineer") != folder.name:
-            raise ValueError(f"Engineer identity mismatch in {folder.name}/CAPABILITY_PROFILE.json")
+        if profile.get("engineer") != name:
+            raise ValueError(f"Engineer identity mismatch in {name}/CAPABILITY_PROFILE.json")
         roles.append({
-            "name": folder.name,
+            "name": name,
             "profile_id": profile.get("profile_id"),
             "domain_summary": profile.get("domain_summary", ""),
             "task_keywords": profile.get("task_keywords", []),
@@ -71,6 +88,14 @@ def build_role_index(
             "collaborates_with": profile.get("collaborates_with", []),
             "verification_focus": profile.get("verification_focus", []),
         })
+        refreshed_roles.append(name)
+
+    if existing and not refreshed_roles and len(previous_roles) == expected_count:
+        cache_status = "HIT"
+    elif existing:
+        cache_status = "PARTIAL_REFRESH"
+    else:
+        cache_status = "REBUILT"
 
     result = {
         "schema_version": SCHEMA_VERSION,
@@ -78,7 +103,8 @@ def build_role_index(
         "engineer_count": len(roles),
         "fingerprints": fingerprints,
         "roles": roles,
-        "cache_status": "REBUILT",
+        "cache_status": cache_status,
+        "refreshed_roles": refreshed_roles,
         "cache_scope": "role metadata only; full Engineer charters load only after role activation",
     }
     if cache:
