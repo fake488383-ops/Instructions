@@ -15,8 +15,12 @@ def evaluate_run(run: dict, config: dict) -> dict:
         invalid = [s for s in sessions if not s.get("evidence_valid")]
         if invalid:
             return {"status": "NOT VERIFIED", "reasons": ["Engineer session evidence is incomplete or invalid."]}
+    valid_sessions = [s for s in sessions if s.get("evidence_valid")]
+    session_ids = [s.get("runtime_session_id") for s in valid_sessions]
+    if len(session_ids) != len(set(session_ids)):
+        return {"status": "NOT VERIFIED", "reasons": ["Duplicate runtime session IDs cannot prove independent Engineer execution."]}
     expected_roles = set(run.get("required_engineer_roles", []))
-    observed_roles = {s.get("role_id") for s in sessions if s.get("evidence_valid")}
+    observed_roles = {s.get("role_id") for s in valid_sessions if s.get("dispatch_state") == "COMPLETED"}
     missing_roles = sorted(expected_roles - observed_roles)
     if missing_roles:
         return {"status": "NOT VERIFIED", "reasons": [f"Required Engineer sessions missing: {', '.join(missing_roles)}"]}
