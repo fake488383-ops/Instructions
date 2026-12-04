@@ -1,4 +1,4 @@
-"""Validate Testing Engine JSON configuration and schemas using Python stdlib."""
+"""Validate Governance Engine JSON configuration and schemas using Python stdlib."""
 import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
