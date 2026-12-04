@@ -45,7 +45,7 @@ class AdapterFactoryTests(unittest.TestCase):
             factory = AdapterFactory(root)
             discovered = factory.discover()
             self.assertEqual(len(discovered), 1)
-            self.assertEqual(Path(discovered[0]["module_path"]), provider / "adapter.py")
+            self.assertTrue(Path(discovered[0]["module_path"]).samefile(provider / "adapter.py"))
             adapter = factory.load("sample-host")
             self.assertTrue(factory.connect(adapter)["connected"])
             self.assertEqual(factory.dispatch(adapter, "qa", {"task": "check"})["runtime_session_id"], "real-session")
