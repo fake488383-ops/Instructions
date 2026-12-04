@@ -1,4 +1,5 @@
 import sys
+import tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
@@ -6,22 +7,49 @@ sys.path.insert(0, str(HERE.parents[2]))
 import unittest
 from task_orchestrator import build_task_plan, discover_engineers
 
+
 class TaskOrchestratorTests(unittest.TestCase):
-    def test_discovers_35_charters(self):
+    def test_discovers_35_charters_without_loading_every_charter(self):
         engineers = discover_engineers()
         self.assertEqual(len(engineers), 35)
         self.assertTrue(all(Path(item["charter"]).is_file() for item in engineers))
+        self.assertTrue(all(Path(item["capability_profile"]).is_file() for item in engineers))
+        self.assertNotIn("content", engineers[0])
 
-    def test_plan_has_five_phases_and_qa(self):
+    def test_plan_has_five_phases_and_separate_qa_roles(self):
         plan = build_task_plan("Fix frontend CSS layout and test responsive behavior")
         self.assertEqual(len(plan["workflow"]), 5)
+        self.assertEqual(plan["engineer_count_discovered"], 35)
+        self.assertTrue(plan["all_roles_assessed_via_registry"])
         self.assertIn("Frontend Engineer", plan["selected_engineers"])
         self.assertIn("QA Testing Engineer", plan["selected_engineers"])
-        self.assertTrue(plan["safety"]["plan_only"])
+        self.assertIn("QA Automation Engineer", plan["selected_engineers"])
+        self.assertTrue(plan["safety"]["no_file_mutations"])
+        self.assertFalse(plan["execution_boundary"]["live_execution_claimed"])
+
+    def test_missing_project_profile_is_not_a_planning_blocker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = build_task_plan("Review a documentation change", project_root=tmp)
+            self.assertEqual(plan["project_context"]["profile_status"], "NOT PRESENT")
+            self.assertFalse(plan["project_context"]["profile_used"])
+            self.assertTrue(plan["project_context"]["technology_detection_required"])
+
+    def test_unverified_profile_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile_dir = Path(tmp) / "Engineering Team"
+            profile_dir.mkdir()
+            (profile_dir / "PROJECT_PROFILE.json").write_text(
+                '{"project":{"name":"Unrelated","root_markers":["missing.marker"]}}',
+                encoding="utf-8",
+            )
+            plan = build_task_plan("Review a frontend change", project_root=tmp)
+            self.assertFalse(plan["project_context"]["profile_used"])
+            self.assertTrue(plan["project_context"]["profile_status"].startswith("IGNORED"))
 
     def test_empty_task_is_rejected(self):
         with self.assertRaises(ValueError):
             build_task_plan("  ")
+
 
 if __name__ == "__main__":
     unittest.main()
