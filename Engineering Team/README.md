@@ -18,6 +18,7 @@ Yeh framework project ke engineering work ko govern karta hai.
 - Har Development Engineer apne changes ka basic self-test karega. Iske baad QA Testing Engineer independent manual/functional testing karega, phir QA Automation Engineer relevant automated/regression tests chalaye ga. Defect fix ke baad dono QA roles apne relevant tests rerun karenge. Full 35-role health audit alag real-session workflow hai.
 - Runnable application par actual build, launch aur user journey verify hogi jab environment allow kare.
 - Koi test bina actually run kiye PASS claim nahi hoga.
+- Tool discovery maximum 150 unique recommended executables tak limited hai; yeh sirf PATH availability check karta hai, install/uninstall nahi. Tool removal ya installation se pehle explicit approval zaroori hai.
 - Existing architecture, unrelated files aur user data protected rahenge; destructive actions ke liye applicable authorization zaroori hai.
 
 ## Optional project-specific configuration
