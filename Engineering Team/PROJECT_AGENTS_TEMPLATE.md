@@ -7,7 +7,7 @@
 Keep the root file concise: point to the canonical framework and load detailed documents incrementally. This template does not replace the root `AGENTS.md` or integration contract.
 - The canonical specialist framework is the complete `Engineering Team/` directory at the project root.
 - Before substantial implementation, read:
-  - If present, `Engineering Team/PROJECT_PROFILE.json` and the project responsibility map; treat them as project-specific overlays and verify they match the current project.
+  - If present, `Engineering Team/PROJECT_PROFILE.json` and the project responsibility map; verify they match the current project and ignore stale/mismatched overlays.
   - `Engineering Team/ENGINEERING_GOVERNANCE.md`
   - `Engineering Team/AGENT_INTEGRATION_CONTRACT.md`
   - `Engineering Team/AUTONOMOUS_DOMAIN_OWNERSHIP.md`
