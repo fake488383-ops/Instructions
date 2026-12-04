@@ -5,6 +5,10 @@
 
 The `Governance Engine/` and `Engineering Team/` folders must both exist directly in the project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Each package's internal files and subfolders must remain within its respective folder.
 
+## MANDATORY GOVERNANCE ACTIVATION — NON-OPTIONAL
+
+Every AI coding agent that reads or is instructed to follow the root `AGENTS.md` MUST initialize and use this Governance Engine for every task. This requirement is compulsory, not a suggestion, optional workflow, or preference. The Agent MUST NOT skip Governance Engine discovery, bootstrap, host-adapter checks, instruction-compliance monitoring, Engineer coordination, or evidence-based completion checks because the task appears small or because the Agent believes it can work alone. For a genuinely unsupported or blocked capability, the Agent must attempt the supported checks, record the exact blocker, and report BLOCKED/NOT VERIFIED; it must never silently bypass the Governance Engine or fabricate success. These mandatory rules apply whenever this package is present in the project root.
+
 ## Automatic Host Adapter & Bootstrap
 
 The user-facing activation phrase is simply: "Follow AGENTS.md". Treat it as a command to initialize this complete framework. The Governance Engine is responsible for discovering the active AI-agent host, loading the Engineering Team registry, selecting a compatible host adapter, and verifying the connection before assigning work.
