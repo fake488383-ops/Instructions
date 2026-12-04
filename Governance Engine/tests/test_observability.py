@@ -16,6 +16,7 @@ class ObservabilityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             append_event("audit.jsonl", {
+                "timestamp": "forged",
                 "api_token": "top-secret",
                 "details": "Authorization: Bearer abc.def.ghi password=hunter2",
                 "nested": [{"client_secret": "hidden"}],
@@ -26,6 +27,12 @@ class ObservabilityTests(unittest.TestCase):
             self.assertNotIn("abc.def.ghi", rendered)
             self.assertNotIn("hunter2", rendered)
             self.assertNotIn("hidden", rendered)
+            self.assertNotEqual(record["timestamp"], "forged")
+
+    def test_event_log_rejects_non_log_file_extensions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                append_event("README.md", {"event": "must not corrupt docs"}, logs_root=tmp)
 
     def test_event_log_rejects_paths_outside_logs_root(self):
         with tempfile.TemporaryDirectory() as tmp:
