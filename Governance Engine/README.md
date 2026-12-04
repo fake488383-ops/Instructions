@@ -3,7 +3,7 @@
 
 ## Project Root Placement
 
-The `Governance Engine/` and `Engineering Team/` folders must both exist directly in the Agentic AI project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Each package's internal files and subfolders must remain within its respective folder.
+The `Governance Engine/` and `Engineering Team/` folders must both exist directly in the project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Each package's internal files and subfolders must remain within its respective folder.
 
 ## Mission
 
