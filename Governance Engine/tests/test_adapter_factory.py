@@ -1,6 +1,10 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+AGENT_DIR = Path(__file__).resolve().parents[1] / "Agent"
+sys.path.insert(0, str(AGENT_DIR))
 
 from adapter_factory import AdapterFactory, AdapterFactoryError
 
