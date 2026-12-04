@@ -3,7 +3,7 @@
 Stores structured test definitions, run records, evidence indexes, defect references and generated framework cache metadata.
 
 - The 35-Engineer capability index is fingerprinted and cached under `.cache/role_index.json`.
-- Cache files are generated, ignored by Git and rebuilt when any Engineer charter, README or capability profile changes.
+- Cache files are generated and ignored by Git. Source fingerprints are checked each run; only Engineer entries whose charter, README or capability profile changed are refreshed.
 
 Rules:
 - use versioned JSON schemas;
