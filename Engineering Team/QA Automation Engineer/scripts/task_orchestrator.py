@@ -87,8 +87,11 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
     selected = list(routing["selected_engineers"])
     task_lower = task.lower()
     documentation_only = (
-        any(term in task_lower for term in ("documentation-only", "docs-only", "readme update", "documentation change", "typo", "spelling"))
-        and not any(term in task_lower for term in ("implement", "code change", "bug fix", "feature", "runtime", "build", "test behavior"))
+        bool(re.search(r"\\b(documentation|docs|readme|markdown|typo|spelling)\\b", task_lower))
+        and not bool(re.search(
+            r"\\b(implement|code|bug|fix|feature|runtime|build|test|refactor|api|ui|frontend|backend|database|integration|deploy|release)\\b",
+            task_lower,
+        ))
     )
     profile_matches = []
     for role in role_index["roles"]:
