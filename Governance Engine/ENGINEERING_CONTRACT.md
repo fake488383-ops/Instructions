@@ -60,7 +60,7 @@ The AI Agent is the sole owner of the complete user-facing Task Final Report and
 7. **Runtime measurements:** Supply CPU, RAM, GPU, FPS, end-to-end duration/latency, storage, stability, or other runtime values only when the Engine actually measured and can verify them. Include units and identify the applicable build/runtime configuration where known. Do not estimate missing values.
 8. **Private evidence:** Preserve internal traceability to sanitized records. Do not expose internal session IDs, log paths, or evidence references in the user-facing report.
 
-The AI Agent inserts these verified records into the existing five-column GFM Testing Summary table in `AGENTS.md`. QA Testing Engineer and QA Automation Engineer remain accountable for their respective testing work; the Engine does not claim tests it did not execute.
+The AI Agent inserts these verified records into the five-column GFM Testing Summary layout defined in `Governance Engine/Verification/REPORTING_POLICY.md`. QA Testing Engineer and QA Automation Engineer remain accountable for their respective testing work; the Engine does not claim tests it did not execute.
 
 ## 6. Required run and incident states
 Run states: DISCOVERED, PLANNED, DISPATCHED, RUNNING, COMPLETED, VERIFIED, INTEGRATED, FAILED, BLOCKED, CANCELLED, NOT_APPLICABLE.
