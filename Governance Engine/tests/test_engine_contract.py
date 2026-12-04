@@ -32,6 +32,27 @@ class EngineContractTests(unittest.TestCase):
         }, {})
         self.assertEqual(decision["status"], "NOT VERIFIED")
 
+    def test_failed_session_does_not_satisfy_required_engineer(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "engineer_sessions": [{"evidence_valid": True, "role_id": "Backend Engineer", "runtime_session_id": "s1", "dispatch_state": "FAILED"}],
+            "required_engineer_roles": ["Backend Engineer"],
+            "limitations": []
+        }, {})
+        self.assertEqual(decision["status"], "NOT VERIFIED")
+
+    def test_duplicate_session_ids_do_not_prove_independent_execution(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "engineer_sessions": [
+                {"evidence_valid": True, "role_id": "Backend Engineer", "runtime_session_id": "same", "dispatch_state": "COMPLETED"},
+                {"evidence_valid": True, "role_id": "QA Testing Engineer", "runtime_session_id": "same", "dispatch_state": "COMPLETED"}
+            ],
+            "required_engineer_roles": ["Backend Engineer", "QA Testing Engineer"],
+            "limitations": []
+        }, {})
+        self.assertEqual(decision["status"], "NOT VERIFIED")
+
     def test_not_applicable_is_a_supported_final_status(self):
         decision = evaluate_run({
             "checks": [{"check_id": "t1", "required": True, "status": "NOT APPLICABLE"}],
