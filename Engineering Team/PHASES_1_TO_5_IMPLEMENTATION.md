@@ -77,4 +77,4 @@ Select only applicable tests, but assess these ten categories for relevance:
 - Defect routing: `python Engineering Team/defect_route.py defect.json --roles-root "Engineering Team"`
 - Advisory file lock: `python Engineering Team/file_scope_lock.py --help`
 
-These scripts provide local planning and framework-level checks. They do not claim to run OpenCode/Claude Code, build the OMNIXX application, or verify a Windows EXE unless those integrations and environments are explicitly configured and actually executed.
+These scripts provide local planning and framework-level checks. They do not prove provider dispatch, application builds, or EXE behavior unless those integrations and environments are configured and actually tested.
