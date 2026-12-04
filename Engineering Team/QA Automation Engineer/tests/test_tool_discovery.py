@@ -6,6 +6,16 @@ sys.path.insert(0,str(ENGINEERS_ROOT))
 from tool_discovery import discover_tools
 
 class ToolDiscoveryTests(unittest.TestCase):
+    def test_unique_tool_inventory_respects_default_150_limit(self):
+        result = discover_tools([
+            "AI ML Engineer", "Backend Engineer", "Frontend Engineer",
+            "QA Automation Engineer", "QA Testing Engineer",
+        ], max_tools=2)
+        self.assertEqual(result["tool_inventory"]["maximum_inspection_limit"], 2)
+        self.assertEqual(result["tool_inventory"]["inspected_tools"], 2)
+        self.assertEqual(result["tool_inventory"]["status"], "LIMIT_EXCEEDED")
+        self.assertFalse(result["safety"]["uninstalls_tools"])
+
     def test_availability_check_does_not_execute(self):
         with patch("tool_discovery.shutil.which",side_effect=lambda name:"/usr/bin/pytest" if name=="pytest" else None):
             result=discover_tools(["QA Automation Engineer"])
