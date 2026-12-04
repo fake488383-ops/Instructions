@@ -49,18 +49,16 @@ Checks release readiness, packaging, versioning, release artifacts, and release 
 QA Testing Engineer and QA Automation Engineer are existing roles in the canonical 35. Do not create another QA role or a separate Governance Engine.
 
 ## 4. Verification gates
-Apply gates proportionately to task risk and scope:
+Apply gates proportionately to task risk and scope, in this order:
 
 - **G0 — Framework integrity:** exactly 35 canonical role folders; required role files present; every capability profile parses and validates; shared schemas and governance references are consistent.
-- **G1 — Engineer handoff:** each activated Engineer has an accountable work item, inspected scope, changed-file list, self-check evidence, and explicit status.
-- **G2 — Automated quality:** QA Automation runs the relevant unit/component/integration suites and the repository/project quality gate. Record exact command, environment, counts, and artifacts.
-- **G3 — Independent QA:** QA Testing verifies acceptance criteria, positive/negative/boundary cases, error/recovery paths, integration, and user journeys relevant to the change.
-- **G4 — Domain build/runtime self-check:** for Qt/CMake projects, Build Toolchain Engineer builds and launches every supported/relevant configuration among Debug, Release, MinSizeRel and RelWithDebInfo; the Engineer implementing the Qt/UI change launches the affected app and checks that the UI and changed interaction appear/work at a basic level. Record each actual executable path and result. These are configuration variants and may produce the same named target in separate build directories; do not assume four distinct EXE names.
-- **G5 — Independent QA:** QA Testing Engineer manually verifies acceptance criteria and real GUI/user journeys; QA Automation Engineer then runs relevant automated/integration/regression suites. QA retests both stages after fixes.
+- **G1 — Engineer handoff and self-check:** each activated Engineer has an accountable work item, inspected scope, changed-file list, relevant domain self-check evidence, and explicit status.
+- **G2 — Qt/CMake build and runtime self-check:** for affected runnable Qt/CMake applications, Build Toolchain Engineer discovers the actual build matrix, builds and launches every supported/relevant configuration among Debug, Release, MinSizeRel and RelWithDebInfo, and records each executable path and startup result. The Engineer implementing the Qt/UI change separately launches the affected app and checks that the UI, changed control and basic interaction work. These configuration variants may use the same target name in separate build directories; do not assume four distinct EXE names.
+- **G3 — Independent manual QA:** QA Testing Engineer verifies acceptance criteria, positive/negative/boundary cases, error/recovery paths, integration, real GUI/user journeys and relevant executable configurations. Record exact environment and evidence.
+- **G4 — Automated QA:** after the manual QA stage, QA Automation Engineer runs the relevant unit/component/integration/UI/regression suites and repository/project quality gate. Record exact commands, environment, counts and artifacts.
+- **G5 — Defect correction and retest:** route each defect to its accountable Engineer for correction and self-check, then repeat affected QA Testing manual checks and QA Automation regression checks. Keep the task open while required checks fail or remain unverified.
 - **G6 — Integration/release:** resolve ownership conflicts, confirm required checks and QA sign-off, and involve Release Engineer for release-bound work.
 - **G7 — Full-team health audit:** when explicitly requested, after material framework/runtime changes, or on the configured health-audit cadence, dispatch all 35 roles as separate real sessions and verify their role-specific outputs.
-- **G5 — Integration/release:** resolve ownership conflicts, confirm required checks and QA sign-off, and involve Release Engineer for release-bound work.
-- **G6 — Full-team health audit:** when explicitly requested, after material framework/runtime changes, or on the configured health-audit cadence, dispatch all 35 roles as separate real sessions and verify their role-specific outputs.
 
 A gate may be NOT APPLICABLE only with a recorded reason. If an environment, provider, quota, credential, executable, or permission blocks a check, mark it BLOCKED or NOT VERIFIED; never convert it to PASS.
 
