@@ -1,4 +1,4 @@
-name: Quality Gate
+name: Framework Quality Gate
 
 on:
   push:
@@ -10,7 +10,12 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  validate:
+    name: Validate framework (Windows, Python ${{ matrix.python-version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -18,8 +23,10 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Run 35-Engineer QA Automation suite
+          python-version: ${{ matrix.python-version }}
+      - name: Validate all 35 Engineer profiles
+        run: python "Engineering Team/capability_registry.py"
+      - name: Run QA Automation quality gate
         run: python "Engineering Team/QA Automation Engineer/scripts/test_runner.py"
-      - name: Run Governance Engine bootstrap and contract tests
+      - name: Validate Governance Engine and run contract tests
         run: python "Governance Engine/bootstrap.py" --root .
