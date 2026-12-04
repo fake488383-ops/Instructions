@@ -20,12 +20,16 @@ Yeh framework project ke engineering work ko govern karta hai.
 - Koi test bina actually run kiye PASS claim nahi hoga.
 - Existing architecture, unrelated files aur user data protected rahenge; destructive actions ke liye applicable authorization zaroori hai.
 
-## Project-specific configuration
-- [Agentic AI responsibility map for all 35 Engineers](./AGENTIC_AI_ENGINEERING_MAP.md)
-- [Canonical Agentic AI project profile](./PROJECT_PROFILE.json)
-- [Coding-agent integration contract](./AGENT_INTEGRATION_CONTRACT.md)\n- [Continuous 35-Engineer development and QA workflow](./CONTINUOUS_ENGINEERING_WORKFLOW.md)\n- [Agentic AI project integration guide](./PROJECT_INTEGRATION_GUIDE.md)\n- [Root AGENTS.md integration template](./PROJECT_AGENTS_TEMPLATE.md)\n- [Framework package manifest](./FRAMEWORK_PACKAGE_MANIFEST.json)
+## Optional project-specific configuration
+- [Example project responsibility map (adapt before reuse)](./AGENTIC_AI_ENGINEERING_MAP.md)
+- [Optional project-specific profile (adapt before reuse)](./PROJECT_PROFILE.json)
+- [Coding-agent integration contract](./AGENT_INTEGRATION_CONTRACT.md)
+- [Continuous 35-Engineer development and QA workflow](./CONTINUOUS_ENGINEERING_WORKFLOW.md)
+- [Project integration guide](./PROJECT_INTEGRATION_GUIDE.md)
+- [Root AGENTS.md integration template](./PROJECT_AGENTS_TEMPLATE.md)
+- [Framework package manifest](./FRAMEWORK_PACKAGE_MANIFEST.json)
 
-Current development target is Windows 11. The application stack is Qt 6 + Qt WebEngine, HTML/CSS/JavaScript/TypeScript frontend, C++ application backend, and Python AI layer. QML is not used. Ubuntu/Linux CI is not part of the current target.
+Project OS, technology stack, platform constraints and product-specific ownership belong in the target project's own PROJECT_PROFILE.json and responsibility map. Never assume this example profile applies to another project.
 
 ## Governance and capabilities
 - [Engineering governance](./ENGINEERING_GOVERNANCE.md)
