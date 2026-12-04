@@ -50,7 +50,3 @@ class GovernanceEngine:
         run["gate_reasons"] = decision["reasons"]
         run["finished_at"] = datetime.now(timezone.utc).isoformat()
         return run
-
-
-# Backward-compatible alias for callers using the previous internal class name.
-TestingEngine = GovernanceEngine
