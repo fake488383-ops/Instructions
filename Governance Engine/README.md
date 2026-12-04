@@ -81,7 +81,7 @@ Engineers remain accountable for completing their assigned domain work and prese
 - Script/: reusable command-line entry points and safe automation.
 - Data/: schemas and structured task, status, incident, and evidence records.
 - Logs/: append-only operational and audit records.
-- Adapters/: provider-specific runtime adapters.
+- Adapters/: created automatically on first use only when the detected AI Agent requires a provider-specific runtime adapter; it is not pre-created or required for framework initialization.
 
 ## One-Time Framework Analysis and Fast Task Operation
 
@@ -105,7 +105,7 @@ On first use, when the user invokes Follow AGENTS.md, or when the active coding-
 2. The AI Agent itself executes `python "Governance Engine/bootstrap.py" --root .` through its authorized host tool/terminal when Python is available; never ask the user to run it manually.
 3. The AI Agent itself validates the canonical Engineer registry using `python Engineering Team/capability_registry.py` through its authorized host tool/terminal.
 4. Discover the active host's real identity, installed version, documented tools, agent/subagent/session APIs, CLI/API, and permission model. Do not infer runtime capability from editor or extension presence.
-5. Inspect and reuse existing provider adapters. Implement or complete the active provider adapter inside `Governance Engine/Adapters/<provider-id>/` using verified supported interfaces and current documentation. Keep provider-specific code, manifests, generated configuration, evidence, and logs inside `Governance Engine/`; do not create provider-specific files or folders at the project root.
+5. Detect the active AI Agent and its real runtime first. Do not keep a pre-created `Adapters/` folder or provider-specific adapter in the repository. Only when an adapter is genuinely required, automatically create `Governance Engine/Adapters/<provider-id>/` and implement it using verified supported interfaces and current documentation. Reuse that provider folder on later runs; never create provider-specific files or folders at the project root.
 6. Configure only documented, authorized native interfaces. Keep credentials in secure stores or environment variables, never repository files or logs.
 7. Verify real connectivity and harmless runtime operations. Where independent dispatch is supported, require at least two distinct provider-generated session IDs and independently retrieved output and status for each. Preserve sanitized evidence inside `Governance Engine/Logs/`.
 8. Map actual host capabilities to the canonical Engineer profiles without changing Engineer role ownership or redefining specialist responsibilities.
