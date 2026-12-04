@@ -167,13 +167,17 @@ def validate_package_manifest(workspace_root: str | Path = DEFAULT_ROOT) -> dict
 
     for folder in role_folders:
         for filename in required_engineer_files:
-            if not isinstance(filename, str) or not filename.strip() or not (folder / filename).is_file():
-                result["errors"].append(f"{folder.name}: required file missing or invalid: {filename!r}.")
+            if not isinstance(filename, str) or not filename.strip():
+                result["errors"].append(f"{folder.name}: invalid required filename: {filename!r}.")
+                continue
+            target = (folder / filename).resolve()
+            if not _inside(target, folder) or not target.is_file():
+                result["errors"].append(f"{folder.name}: required file missing or escapes Engineer folder: {filename!r}.")
 
-    for label, entries, base in (
-        ("shared_required_files", manifest.get("shared_required_files", []), engineers_root),
-        ("required_root_files", manifest.get("required_root_files", []), root),
-        ("required_sibling_files", manifest.get("required_sibling_files", []), engineers_root),
+    for label, entries, base, allowed_root in (
+        ("shared_required_files", manifest.get("shared_required_files", []), engineers_root, engineers_root),
+        ("required_root_files", manifest.get("required_root_files", []), root, root),
+        ("required_sibling_files", manifest.get("required_sibling_files", []), engineers_root, root),
     ):
         if not isinstance(entries, list):
             result["errors"].append(f"{label} must be a list.")
@@ -183,20 +187,26 @@ def validate_package_manifest(workspace_root: str | Path = DEFAULT_ROOT) -> dict
                 result["errors"].append(f"{label} contains an invalid path.")
                 continue
             target = (base / entry).resolve()
-            if not _inside(target, root):
-                result["errors"].append(f"{label} path escapes project root: {entry}.")
+            if not _inside(target, allowed_root):
+                result["errors"].append(f"{label} path escapes its allowed package scope: {entry}.")
             elif not target.is_file():
                 result["errors"].append(f"{label} file is missing: {entry}.")
 
     qa_roles = manifest.get("qa_roles", [])
-    if set(qa_roles) != {"QA Testing Engineer", "QA Automation Engineer"}:
+    if not isinstance(qa_roles, list) or set(qa_roles) != {"QA Testing Engineer", "QA Automation Engineer"}:
         result["errors"].append("qa_roles must contain exactly QA Testing Engineer and QA Automation Engineer.")
     testing_policy = manifest.get("testing_policy", {})
+    if not isinstance(testing_policy, dict):
+        result["errors"].append("testing_policy must be an object.")
+        testing_policy = {}
     if testing_policy.get("create_additional_qa_engineer") is not False:
         result["errors"].append("A 36th/additional QA Engineer must not be created.")
     if testing_policy.get("create_separate_testing_engine") is not False:
         result["errors"].append("A separate Testing Engine must not be created.")
     runtime_boundary = manifest.get("runtime_boundary", {})
+    if not isinstance(runtime_boundary, dict):
+        result["errors"].append("runtime_boundary must be an object.")
+        runtime_boundary = {}
     if runtime_boundary.get("github_actions_proves_local_agent_dispatch") is not False:
         result["errors"].append("GitHub Actions must not be treated as proof of local agent dispatch.")
     if runtime_boundary.get("mock_or_dry_run_counts_as_real_agent_execution") is not False:
