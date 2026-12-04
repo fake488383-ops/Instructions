@@ -29,10 +29,6 @@ The AI Agent must verify that the `Governance Engine/` folder exists directly in
 - **END-TO-END VERIFICATION:** Verify that every newly created or modified adapter and integration is registered, reachable, correctly configured, and functioning through the real execution path. Report anything that cannot be run or verified honestly; never claim operational integration based only on files or documentation.
 - **GOVERNANCE FINAL CONTROL:** Governance Engine supervises the Agent and each required Engineer throughout execution, checks required tools and evidence, issues corrective directions through real supported controls, and independently audits every assignment and the final result. It must keep work open until required corrections and retests are verified. Monitoring is continuous only when a real host loop/event subscription is running; snapshots are not live monitoring.
 
-## 5A Governance Engine Connection Authority
-
-The mandatory automatic Agent-to-Governance connection procedure is owned and maintained in `Governance Engine/README.md` under **Automatic Agent-to-Governance Connection (Root AGENTS.md Section 5A)**. Whenever this root file is followed, the Agent MUST load and obey that Governance Engine procedure before starting task execution. The Governance Engine README is the single source of truth for the detailed connection and runtime-verification workflow.
-
 ## 6 Task Final Report
 
 - **TASK FINAL REPORT:** Har completed task ka report task ke size aur risk ke mutabiq banao. Chhoti change ke liye concise report; substantial task ke liye neeche diya gaya full template. Sirf verified activity aur evidence include karo.
