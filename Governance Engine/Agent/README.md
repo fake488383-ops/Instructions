@@ -1,6 +1,6 @@
 # AI Agent and Engineer Supervision
 
-This module verifies the real connection and execution relationship between the coding AI Agent and each assigned specialist Engineer.
+This module defines the connection/execution contract and validates session evidence between the coding AI Agent and each assigned specialist Engineer. It does not create provider connections or dispatch sessions by itself; a concrete adapter and active-host integration are required.
 
 Responsibilities:
 - verify that the Agent can discover and dispatch the required Engineer through the configured provider adapter;
