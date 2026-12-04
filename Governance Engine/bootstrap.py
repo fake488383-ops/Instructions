@@ -199,7 +199,7 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
             if json_error:
                 json_errors.append(f"{json_path.relative_to(root)}: {json_error}")
     check(
-        "Governance Engine JSON configurations",
+        "Framework JSON configurations",
         not json_errors,
         f"All JSON files parsed." if not json_errors else "; ".join(json_errors),
     )
