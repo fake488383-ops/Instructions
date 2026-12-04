@@ -1,6 +1,6 @@
 {
   "package_name": "Provider-Neutral 35-Engineer Framework",
-  "package_version": "1.1.0",
+  "package_version": "1.2.0",
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
   "project_install_path": "Engineering Team/",
@@ -19,7 +19,10 @@
     "AGENT_CAPABILITIES.md",
     "ENGINEER_CAPABILITIES.md",
     "PROJECT_AGENTS_TEMPLATE.md",
-    "PROJECT_INTEGRATION_GUIDE.md"
+    "PROJECT_INTEGRATION_GUIDE.md",
+    "role_index.py",
+    "project_index.py",
+    "tool_discovery.py"
   ],
   "qa_roles": [
     "QA Testing Engineer",
@@ -36,7 +39,8 @@
     "instructions_adapter_reads": "project-root Engineering Team/",
     "agent_execution_adapter_uses": "detected active provider/runtime through verified host interfaces",
     "github_actions_proves_local_agent_dispatch": false,
-    "mock_or_dry_run_counts_as_real_agent_execution": false
+    "mock_or_dry_run_counts_as_real_agent_execution": false,
+    "host_adapter_required_for_live_dispatch": true
   },
   "status_values": [
     "PASS",
@@ -56,6 +60,8 @@
   ],
   "required_sibling_files": [
     "../Governance Engine/README.md",
-    "../Governance Engine/Verification/REPORTING_POLICY.md"
+    "../Governance Engine/Verification/REPORTING_POLICY.md",
+    "../Governance Engine/Agent/adapter_protocol.py",
+    "../Governance Engine/Logs/retention.py"
   ]
 }
