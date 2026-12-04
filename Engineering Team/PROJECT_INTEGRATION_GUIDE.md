@@ -1,36 +1,25 @@
 # Project Integration Guide — 35-Engineer Package
 
 ## 1. Intended project layout
-The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 35-Engineer framework. The complete `Engineering Team/` directory from this repository is intended to be present at the Agentic AI project root:
+The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 35-Engineer framework. The complete `Engineering Team/` directory from this repository is intended to be present at the target project root:
 
 ```text
-Agentic_AI/
+ProjectRoot/
 ├── AGENTS.md
 ├── Engineering Team/
-│   ├── [35 canonical Engineer folders]
-│   ├── ENGINEERING_GOVERNANCE.md
-│   ├── AGENT_INTEGRATION_CONTRACT.md
-│   ├── MULTI_AGENT_EXECUTION_ARCHITECTURE.md
-│   ├── CONTINUOUS_ENGINEERING_WORKFLOW.md
-│   ├── PROJECT_AGENTS_TEMPLATE.md
-│   ├── PROJECT_INTEGRATION_GUIDE.md
-│   ├── PROJECT_PROFILE.json
-│   └── ...
-├── Governance/
-├── Infrastructure/
-├── OmniCore/
-└── Testing/
+├── Governance Engine/
+└── [existing project folders and files]
 ```
 
-Preserve the existing Agentic AI project structure. The list above illustrates the framework integration boundary; it does not authorize creating or renaming unrelated project folders.
+Preserve the existing host project structure. The diagram shows only the framework integration boundary; preserve all existing project folders and do not create or rename unrelated folders.
 
 ## 2. Source of truth and local package
 - GitHub `main` remains the canonical, version-controlled source for Engineer charters, capability profiles, shared governance, schemas, and framework tests.
 - The project-root `Engineering Team/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
 - Keep exactly one active runtime copy of the 35 Engineer package in the project. Do not create a second duplicate `Engineering Team/` tree elsewhere in the project.
 - Synchronize updates from GitHub using the project's safe, reviewed sync mechanism. Check the source revision, validate the package, and update the project-root package without force-resetting or discarding unrelated user changes.
-- Do not copy the entire Instructions repository into the Agentic AI project. Copy/synchronize its complete `Engineering Team/` directory only.
-- Keep product source code in its existing Agentic AI architecture, not in this instruction package.
+- Do not copy the entire Instructions repository into the host project. Copy/synchronize its complete `Engineering Team/` directory only.
+- Keep product source code in its existing host project architecture, not in this instruction package.
 
 ## 3. Root AGENTS.md
 The project may use a root `AGENTS.md` when its coding agent supports it. `PROJECT_AGENTS_TEMPLATE.md` is an optional template/reference only; never load it as a second active instruction file alongside the root `AGENTS.md`.
@@ -74,7 +63,7 @@ Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md` for every development task:
 - involve Release Engineer for release-bound work;
 - periodically or on request run a full 35-role independent health audit using 35 real sessions.
 
-The repository contains automated framework tests and a bootstrap runner that can execute them inside the active coding-agent environment. A GitHub Actions workflow is not currently present in this package, so no hosted CI pass should be assumed. The local Agentic AI runtime must separately verify actual provider agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
+The repository contains automated framework tests and a bootstrap runner that can execute them inside the active coding-agent environment. A GitHub Actions workflow is not currently present in this package, so no hosted CI pass should be assumed. The local host project runtime must separately verify actual provider agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
 
 ## 6. Installation and update acceptance checklist
 Before treating the package as integrated:
@@ -94,4 +83,4 @@ Before treating the package as integrated:
 A checked box requires evidence. If a provider quota, credential, permission, or runtime feature blocks a step, record BLOCKED with the exact reason.
 
 ## 7. Important boundaries
-This guide defines the package and integration contract; it does not claim that the user's local project has already been modified, that the adapter has been reconfigured, or that 35 real agents are currently executing. Those claims require inspection and tests in the actual Agentic AI workspace.
+This guide defines the package and integration contract; it does not claim that the user's local project has already been modified, that the adapter has been reconfigured, or that 35 real agents are currently executing. Those claims require inspection and tests in the actual host project workspace.
