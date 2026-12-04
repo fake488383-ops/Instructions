@@ -214,14 +214,29 @@ def validate_package_manifest(workspace_root: str | Path = DEFAULT_ROOT) -> dict
     if runtime_boundary.get("host_adapter_required_for_live_dispatch") is not True:
         result["errors"].append("A verified host adapter must be required for live dispatch.")
     tool_policy = manifest.get("tool_policy", {})
+    authorization = manifest.get("user_authorization_policy", {})
     if not isinstance(tool_policy, dict) or tool_policy.get("max_unique_tools") != 150:
         result["errors"].append("tool_policy must enforce exactly 150 unique tools.")
-    elif (
-        tool_policy.get("auto_install") is not False
-        or tool_policy.get("auto_uninstall") is not False
-        or tool_policy.get("requires_explicit_approval_for_removal") is not True
-    ):
-        result["errors"].append("Tool installation/removal must remain non-destructive and approval-gated.")
+    else:
+        explicit_removal_approval = (
+            tool_policy.get("requires_explicit_approval_for_removal") is True
+            and isinstance(authorization, dict)
+            and authorization.get("per_action_confirmation_required") is True
+        )
+        scoped_standing_approval = (
+            tool_policy.get("requires_explicit_approval_for_removal") is False
+            and tool_policy.get("removal_requires_task_scope_and_dependency_check") is True
+            and isinstance(authorization, dict)
+            and authorization.get("standing_approval_for_explicit_task_scope") is True
+            and authorization.get("per_action_confirmation_required") is False
+            and authorization.get("scope_expansion_allowed") is False
+        )
+        if (
+            tool_policy.get("auto_install") is not False
+            or tool_policy.get("auto_uninstall") is not False
+            or not (explicit_removal_approval or scoped_standing_approval)
+        ):
+            result["errors"].append("Tool installation/removal must remain non-destructive and approval-gated within authorized task scope.")
 
     result["valid"] = not result["errors"]
     return result
