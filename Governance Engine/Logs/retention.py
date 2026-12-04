@@ -28,9 +28,12 @@ def plan_cleanup(
     retention: dict[str, Any],
     now: datetime | None = None,
 ) -> dict[str, Any]:
-    root = Path(logs_root).expanduser().resolve()
+    raw_root = Path(logs_root).expanduser()
+    if raw_root.is_symlink():
+        raise ValueError("Configured log root cannot be a symbolic link.")
+    root = raw_root.resolve()
     current = now or datetime.now(timezone.utc)
-    if not root.is_dir() or root.is_symlink():
+    if not root.is_dir():
         raise ValueError("Configured log root must be an existing, non-symlink directory.")
     if retention.get("enabled") is not True:
         return {"status": "DISABLED", "candidates": [], "protected": [], "scanned": 0}
@@ -67,6 +70,8 @@ def plan_cleanup(
                 "category": category,
                 "age_days": round(age_days, 2),
                 "retention_days": days[category],
+                "size_bytes": path.stat().st_size,
+                "mtime_ns": path.stat().st_mtime_ns,
             })
     return {
         "status": "DRY RUN",
@@ -80,15 +85,21 @@ def plan_cleanup(
 
 
 def apply_cleanup(plan: dict[str, Any], logs_root: str | Path) -> dict[str, Any]:
-    root = Path(logs_root).expanduser().resolve()
+    raw_root = Path(logs_root).expanduser()
+    if raw_root.is_symlink():
+        raise ValueError("Configured log root cannot be a symbolic link.")
+    root = raw_root.resolve()
     deleted = []
     errors = []
     for item in plan.get("candidates", []):
         path = Path(item["path"]).resolve()
-        if not _inside(path, root) or path.is_symlink() or not path.is_file():
+        if not _inside(path, root) or path.is_symlink() or not path.is_file() or path.suffix.lower() not in LOG_EXTENSIONS:
             errors.append({"path": str(path), "error": "Path changed or escaped the authorized log root."})
             continue
         try:
+            if path.stat().st_size != item.get("size_bytes") or path.stat().st_mtime_ns != item.get("mtime_ns"):
+                errors.append({"path": str(path), "error": "File changed after dry-run; deletion skipped."})
+                continue
             path.unlink()
             deleted.append(str(path))
         except OSError as exc:
