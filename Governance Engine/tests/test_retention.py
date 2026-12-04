@@ -45,13 +45,13 @@ class RetentionTests(unittest.TestCase):
         readme.write_text("keep", encoding="utf-8")
 
         plan = plan_cleanup(self.root, self.policy, self.now)
-        paths = {Path(item["path"]) for item in plan["candidates"]}
-        self.assertIn(routine, paths)
-        self.assertIn(failure, paths)
-        self.assertNotIn(recent_security, paths)
-        self.assertNotIn(active, paths)
-        self.assertNotIn(incident, paths)
-        self.assertNotIn(readme, paths)
+        paths = {Path(item["path"]).resolve() for item in plan["candidates"]}
+        self.assertIn(routine.resolve(), paths)
+        self.assertIn(failure.resolve(), paths)
+        self.assertNotIn(recent_security.resolve(), paths)
+        self.assertNotIn(active.resolve(), paths)
+        self.assertNotIn(incident.resolve(), paths)
+        self.assertNotIn(readme.resolve(), paths)
         self.assertTrue(routine.exists())
         self.assertFalse(plan["deletion_performed"])
 
