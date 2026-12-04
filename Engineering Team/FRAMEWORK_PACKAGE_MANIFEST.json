@@ -50,5 +50,12 @@
   "optional_project_overlays": [
     "PROJECT_PROFILE.json",
     "AGENTIC_AI_ENGINEERING_MAP.md"
+  ],
+  "required_root_files": [
+    "AGENTS.md"
+  ],
+  "required_sibling_files": [
+    "../Governance Engine/README.md",
+    "../Governance Engine/Verification/REPORTING_POLICY.md"
   ]
 }
