@@ -124,6 +124,8 @@ The repository currently provides framework/bootstrap validation, Engineer regis
 - No concrete provider adapter is bundled; the active host must detect its real runtime and implement the required adapter under `Adapters/<provider-id>/` only when needed.
 - The bootstrap validates package structure and manifest declarations. It cannot independently authenticate a live provider session, so it never marks runtime connectivity as verified.
 - The run coordinator and helper modules require host orchestration; they do not automatically dispatch Engineers or run as a background service.
+- `Engineering Team/role_index.py` maintains the incremental 35-role capability cache; `Engineering Team/project_index.py` maintains a bounded project baseline and technology-evidence cache.
+- `Engineering Team/tool_discovery.py` checks PATH availability for recommended executables with a hard 150-unique-tool inspection limit. It does not install, uninstall, or verify tool health; actual installed-tool inventory and cleanup require host integration and explicit authorization.
 - `Monitoring/health.py` is snapshot-based. Continuous monitoring requires a real host event loop, polling task, or event subscription.
 - A dry-run-first scoped log cleanup utility exists at `Logs/retention.py`. A host scheduler must invoke it with `--apply` for daily cleanup; the repository does not include or claim an active background scheduler.
 
