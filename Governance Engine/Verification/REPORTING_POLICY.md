@@ -17,9 +17,9 @@
 |---|---|
 | [Existing feature / Missing] | [Added or updated feature] |
 
-| ENGINEER SUMMARY | CONTRIBUTION | ENGINEER SUMMARY |
+| ENGINEER 1 | ENGINEER 2 | ENGINEER 3 |
 |---|---|---|
-| [Engineer title] | [Short verified contribution] | [Engineer title + contribution] |
+| [Engineer title] — [Short verified contribution] | [Engineer title] — [Short verified contribution] | [Engineer title] — [Short verified contribution] |
 
 | TESTING TYPE | FEATURE TESTED | MATRIX | TEST COUNT | STATUS |
 |---|---|---|---:|---|
