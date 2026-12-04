@@ -31,7 +31,7 @@ class BootstrapManifestTests(unittest.TestCase):
             "schema_version": "1.0.0",
             "provider_id": "sample",
             "provider_version": "1.2.3",
-            "adapter_entrypoint": "sample/adapter.py",
+            "adapter_entrypoint": "adapter.py",
             "execution": {"mode": "native-tools", "independent_sessions_supported": True},
             "capabilities": {
                 "discover_runtime": True,
