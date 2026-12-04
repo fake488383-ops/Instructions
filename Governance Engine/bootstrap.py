@@ -149,6 +149,8 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "Engineering Team/": root / "Engineering Team",
         "Governance Engine/": root / "Governance Engine",
         "Engineer registry validator": root / "Engineering Team" / "capability_registry.py",
+        "Framework package manifest": root / "Engineering Team" / "FRAMEWORK_PACKAGE_MANIFEST.json",
+        "Reporting policy": root / "Governance Engine" / "Verification" / "REPORTING_POLICY.md",
         "Governance Engine configuration": root / "Governance Engine" / "Engine" / "engine_config.json",
         "Adapter contract": root / "Governance Engine" / "Agent" / "adapter_contract.json",
         "Provider manifest schema": root / "Governance Engine" / "Data" / "provider_manifest.schema.json",
@@ -189,8 +191,10 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
 
     json_errors = []
     testing_root = root / "Governance Engine"
-    if testing_root.is_dir():
-        for json_path in sorted(testing_root.rglob("*.json")):
+    json_roots = [testing_root, root / "Engineering Team"]
+    for json_root in json_roots:
+      if json_root.is_dir():
+        for json_path in sorted(json_root.rglob("*.json")):
             _, json_error = _read_json(json_path)
             if json_error:
                 json_errors.append(f"{json_path.relative_to(root)}: {json_error}")
