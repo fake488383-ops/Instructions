@@ -51,6 +51,11 @@ class BootstrapManifestTests(unittest.TestCase):
             },
         }
 
+    def test_repository_package_manifest_validates_canonical_layout(self):
+        result = bootstrap.validate_package_manifest(SCRIPT.parents[1])
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["engineer_count"], 35)
+
     def test_valid_manifest_is_structurally_valid_but_not_runtime_verified(self):
         self.manifest_path.write_text(json.dumps(self.manifest()), encoding="utf-8")
         result = bootstrap.validate_adapter_manifest(self.manifest_path, self.root)
