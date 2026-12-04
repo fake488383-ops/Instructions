@@ -49,14 +49,23 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertIn("Do not use QML", frontend_rules)
 
 
-    def test_root_framework_instructions_do_not_override_project_technology(self):
+    def test_root_framework_preserves_the_approved_project_technology(self):
         self.assertNotIn("## 5 Central Testing Engine", self.agent_instructions)
         self.assertIn("QA Automation Engineer", self.agent_instructions)
         self.assertIn("QA Testing Engineer", self.agent_instructions)
-        self.assertNotIn("Windows 11", self.agent_instructions)
-        self.assertNotIn("Qt 6", self.agent_instructions)
+        self.assertIn("Use Qt 6 as the application framework", self.agent_instructions)
+        self.assertIn("Qt WebEngine to render the frontend", self.agent_instructions)
+        self.assertIn("Use C++ for the core application backend", self.agent_instructions)
+        self.assertIn("Use Python for AI/agent intelligence", self.agent_instructions)
+        self.assertNotIn("QML", self.agent_instructions)
+        self.assertNotIn("Qt Widgets", self.agent_instructions)
+        stack = self.profile["application_stack"]
+        self.assertEqual(stack["framework"], "Qt 6")
+        self.assertEqual(stack["rendering"], "Qt WebEngine")
+        self.assertIn("rendering engine only", stack["rendering_role"])
+        self.assertEqual(stack["application_backend"]["language"], "C++")
+        self.assertEqual(stack["ai_layer"]["language"], "Python")
         self.assertEqual(self.profile["development"]["primary_os"], "Windows 11")
-        self.assertEqual(self.profile["application_stack"]["framework"], "Qt 6")
 
     def test_role_map_covers_exactly_35_engineers(self):
         rows = [
