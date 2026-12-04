@@ -16,6 +16,10 @@ class ToolDiscoveryTests(unittest.TestCase):
         self.assertEqual(result["tool_inventory"]["status"], "LIMIT_EXCEEDED")
         self.assertFalse(result["safety"]["uninstalls_tools"])
 
+    def test_limit_cannot_be_raised_above_150(self):
+        with self.assertRaises(ValueError):
+            discover_tools(["QA Automation Engineer"], max_tools=151)
+
     def test_availability_check_does_not_execute(self):
         with patch("tool_discovery.shutil.which",side_effect=lambda name:"/usr/bin/pytest" if name=="pytest" else None):
             result=discover_tools(["QA Automation Engineer"])
