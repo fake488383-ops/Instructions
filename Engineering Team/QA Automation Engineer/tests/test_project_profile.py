@@ -18,6 +18,7 @@ class ProjectProfileTests(unittest.TestCase):
         )
         cls.agent_instructions = (REPOSITORY_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         cls.role_map = (ENGINEERS_ROOT / "AGENTIC_AI_ENGINEERING_MAP.md").read_text(encoding="utf-8")
+        cls.engineering_readme = (ENGINEERS_ROOT / "README.md").read_text(encoding="utf-8")
         cls.workflow = (
             REPOSITORY_ROOT / ".github" / "workflows" / "quality-gate.yml"
         ).read_text(encoding="utf-8")
@@ -51,8 +52,8 @@ class ProjectProfileTests(unittest.TestCase):
 
     def test_root_framework_preserves_the_approved_project_technology(self):
         self.assertNotIn("## 5 Central Testing Engine", self.agent_instructions)
-        self.assertIn("QA Automation Engineer", self.agent_instructions)
-        self.assertIn("QA Testing Engineer", self.agent_instructions)
+        self.assertIn("QA Automation Engineer", self.engineering_readme)
+        self.assertIn("QA Testing Engineer", self.engineering_readme)
         self.assertIn("Use Qt 6 as the application framework", self.agent_instructions)
         self.assertIn("Qt WebEngine to render the frontend", self.agent_instructions)
         self.assertIn("Use C++ for the core application backend", self.agent_instructions)
