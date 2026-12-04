@@ -19,6 +19,7 @@ if str(ENGINEERS_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINEERS_ROOT))
 from defect_route import classify
 from role_index import build_role_index
+from project_index import build_project_index
 
 
 def discover_engineers() -> list[dict[str, str]]:
@@ -79,6 +80,7 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
     root = Path(project_root or DEFAULT_PROJECT_ROOT).expanduser().resolve()
     cache_path = root / "Governance Engine" / "Data" / ".cache" / "role_index.json"
     role_index = build_role_index(ENGINEERS_ROOT, cache_path=cache_path, expected_count=35)
+    project_index = build_project_index(root, cache_path=root / "Governance Engine" / "Data" / ".cache" / "project_index.json")
 
     roles_root = ENGINEERS_ROOT
     routing = classify(task, roles_root)
@@ -125,6 +127,10 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         {"phase": 5, "name": "Evidence-Based Completion Report", "outputs": ["changed-file inventory", "commands and tests actually run", "build/runtime status", "open risks and blocked checks", "completion decision"]},
     ]
     context = _project_context(root)
+    if not context["profile_used"]:
+        context["technology_detection"] = project_index.get("technology_detection")
+        context["technology_detection_performed"] = project_index.get("technology_detection") is not None
+        context["technology_detection_required"] = not context["technology_detection_performed"]
     return {
         "schema_version": 2,
         "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -134,8 +140,19 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         "workflow": phases,
         "engineer_count_discovered": len(engineers),
         "all_roles_assessed_via_registry": len(engineers) == 35 and role_index["engineer_count"] == 35,
+        "project_index": {
+            "cache_status": project_index["cache_status"],
+            "file_count": project_index["file_count"],
+            "directory_count": project_index["directory_count"],
+            "added_count": len(project_index["changes"]["added"]),
+            "changed_count": len(project_index["changes"]["changed"]),
+            "removed_count": len(project_index["changes"]["removed"]),
+            "scan_truncated": project_index["scan_truncated"],
+            "technology_detection_performed": project_index.get("technology_detection") is not None,
+        },
         "role_index": {
             "cache_status": role_index["cache_status"],
+            "refreshed_roles": role_index["refreshed_roles"],
             "engineer_count": role_index["engineer_count"],
             "cache_path": str(cache_path),
             "full_charters_loaded_only_for_selected_roles": True,
