@@ -3,12 +3,12 @@
 
 ## Project Root Placement
 
-The `Engineering Team/` and `Governance Engine/` folders must both exist directly in the Agentic AI project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Their internal files and subfolders must remain within their respective package folders.
+The `Engineering Team/` and `Governance Engine/` folders must both exist directly in the project root as sibling folders. Do not nest either folder inside the other or move them into another directory. Their internal files and subfolders must remain within their respective package folders.
 
-Yeh framework Agentic AI project aur uske andar develop hone wale OMNIXX assistant ke engineering work ko govern karta hai.
+Yeh framework project ke engineering work ko govern karta hai.
 
 ## Maqsad
-35 specialist Engineers ki domain expertise ko coordinated engineering process mein organize karna. OpenCode aur Claude Code implementation execute karte hain; Engineer framework planning, domain ownership, decisions, collaboration, verification aur delivery ko govern karta hai.
+35 specialist Engineers ki domain expertise ko coordinated engineering process mein organize karna. Configured coding-agent runtime implementation execute karta hai; Engineer framework planning, domain ownership, collaboration, verification aur delivery govern karta hai.
 
 ## Core rules
 - Har Engineer ka apna separate folder, ENGINEER.md aur CAPABILITY_PROFILE.json hai.
