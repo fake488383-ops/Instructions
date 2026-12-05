@@ -81,14 +81,15 @@ Every Engineer must produce role-specific work. Identical generic summaries are 
 
 ## 6. Execution modes
 
-### Normal task mode — mandatory 35-role serial assessment
+### Normal task mode — selective relevant-Engineer assessment
 
-- For every user task, dispatch all 35 canonical Engineers one by one in a strict serial assessment wave. Each must receive the task, relevant project context and its complete role profile, independently inspect its own domain, and return an evidence-backed assessment of applicable responsibilities, risks, defects and useful improvements. It must return `NOT APPLICABLE` with a reason when no contribution is justified.
-- The assessment wave is read-only. Do not let all 35 Engineers edit files. After every assessment is collected and verified, create implementation work only for relevant Engineers, with one accountable owner per work item and explicit dependencies/file boundaries.
-- A keyword match, cached role index, profile read, parent-agent analysis or role-labelled paragraph is not a completed assessment session. Every one of the 35 requires a real provider-generated session ID and independently retrievable output.
-- Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md`: each implementation Engineer performs its own basic self-test, then QA Testing Engineer performs manual product verification, then QA Automation Engineer performs automated/backend verification, with Governance supervising all stages and coordinating fixes/retests.
+- For every user task, Governance must assess all 35 canonical capability profiles against the request, project context, dependencies and risk. This assessment does not require 35 runtime sessions.
+- Select and dispatch only the relevant Engineers through real, distinct provider sessions, in dependency-aware serial order by default. Give each selected Engineer its complete role profile, bounded work item, acceptance criteria and file boundaries. Record why non-selected roles are not needed; do not dispatch them merely to produce a session count.
+- The assessment is read-only until Governance has verified role relevance and ownership. Implementation work is assigned only to selected, relevant Engineers, with one accountable owner per work item.
+- A keyword match, cached role index, profile read, parent-agent analysis or role-labelled paragraph is not a completed Engineer session. Every selected Engineer counted as dispatched requires a real provider-generated session ID and independently retrievable output.
+- Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md`: each implementation Engineer performs its own basic self-check and handoff; QA Testing Engineer performs applicable independent manual/product verification; QA Automation Engineer performs applicable automated/backend/regression verification; Governance supervises evidence, fixes and retests.
 - The Coordinator remains accountable for the integrated result; it must not claim to have independently performed a dispatched Engineer's work.
-- If the active provider cannot create or collect all 35 sessions, report the exact completed/blocked counts and stop short of PASS. Never silently revert to relevant-only activation.
+- If the active provider cannot create or collect a required selected-Engineer session, report exact completed/blocked counts and stop short of PASS for that work. Continue other safe, supported work where possible; never simulate dispatch.
 
 ### Explicit full-team audit mode
 
@@ -106,6 +107,7 @@ When explicitly requested, use the same 35-role serial assessment protocol but e
 - Use dependency-aware waves for tasks that require sequential handoffs.
 - Assign one accountable owner per work item and explicit file/path boundaries.
 - Prevent conflicting writes through workspace isolation, scoped permissions, file locks or an equivalent reliable mechanism.
+- When parallel write tasks share a workspace and isolated worktrees are unavailable, Governance must use the existing advisory helper `Engineering Team/file_scope_lock.py`: acquire a lock for every assigned repository-relative path before dispatch, retain each returned token, and release only that Engineer's locks after its handoff or a verified cancellation/failure cleanup. Example: `python "Engineering Team/file_scope_lock.py" acquire "relative/path" --owner "task-id/engineer-role" --ttl 900 --repo .`; release with the same path and returned token. If lock acquisition or reliable isolation is unavailable, serialize the conflicting work instead of allowing concurrent writes. Advisory locks are coordination, not a security boundary.
 - Prefer read-only sessions for audits and assessments.
 - For implementation work, use isolated worktrees/branches or another verified conflict-control mechanism where supported.
 - The Coordinator must inspect diffs and resolve conflicts before integration.
@@ -170,7 +172,11 @@ Before describing the execution system as operational, provide automated tests f
 
 Mocks may be used for isolated unit tests, but they do not prove real runtime integration. At least one end-to-end test must use the actual configured active provider/runtime agent/subagent mechanism and preserve verifiable runtime evidence.
 
-## 12. Continuous QA and team health\n- QA Automation Engineer and QA Testing Engineer are existing roles; do not add another QA Engineer or a separate Governance Engine.\n- QA Automation owns repeatable suites and CI. QA Testing independently verifies user journeys, integration, regression, and defect fixes. Domain Engineers remain responsible for their own self-checks.\n- Run a full 35-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 35 real independent sessions with distinct IDs and role-specific evidence.\n- The repository currently has no committed GitHub Actions workflow. The Governance Engine bootstrap can run local profile and contract checks; these checks do not prove that local provider sessions or the host project application are working.\n\n## 13. Completion gate
+## 12. Continuous QA and team health
+- QA Automation Engineer and QA Testing Engineer are existing roles; do not add another QA Engineer or a separate Governance Engine.
+- QA Automation owns repeatable suites and CI. QA Testing independently verifies user journeys, integration, regression, and defect fixes. Domain Engineers remain responsible for their own self-checks.
+- Run a full 35-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 35 real independent sessions with distinct IDs and role-specific evidence.
+- The repository includes `.github/workflows/quality-gate.yml` for framework JSON/Python/quality-gate validation. A passing GitHub Actions workflow validates the committed framework checks only; it does not prove live provider connectivity, independent Engineer dispatch, or the host project's application runtime.
 
 The system may be described as IMPLEMENTED only when the adapter, orchestration, controls, result validation and audit recording exist.
 
