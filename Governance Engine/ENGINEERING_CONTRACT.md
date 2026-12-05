@@ -1,5 +1,14 @@
 # Governance Engine Contract
 
+## MANDATORY PRE-WORK FRAMEWORK GATE
+
+**MANDATORY — BEFORE ANY TASK PLANNING, TOOL EXECUTION, FILE MODIFICATION OR DEVELOPMENT:** The AI Agent must first read and understand the project's root `AGENTS.md`, this `Governance Engine/ENGINEERING_CONTRACT.md`, and the required `Engineering Team/` framework instructions. At minimum, this includes `Engineering Team/AGENT_INTEGRATION_CONTRACT.md`, `Engineering Team/MULTI_AGENT_EXECUTION_ARCHITECTURE.md`, `Engineering Team/CONTINUOUS_ENGINEERING_WORKFLOW.md`, the canonical 35-role registry/map, and the shared engineering-governance rules. It must then load each Engineer's complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for the mandatory serial assessment.
+
+The Governance Engine is responsible for enforcing this gate on every task. It must verify that the required instructions were actually loaded and understood through available runtime evidence, and must block planning/implementation execution until the gate is satisfied. A reminder, checklist entry, cached role index, or self-reported claim alone is not proof. If a required file is missing, unreadable, unsupported by the host, or cannot be verified, stop the affected workflow and report the exact `BLOCKED` / `NOT VERIFIED` reason; do not silently skip the requirement.
+
+The `Engineering Team/` package remains the authoritative owner of the 35 Engineer roles, profiles and specialist engineering standards. This mandatory enforcement rule lives in the Governance Engine so Governance can supervise compliance; it does not transfer role-definition ownership or authorize duplicate Engineer packages.
+
+
 ## 1. Authority and mission
 The Governance Engine is the independent supervisor and operational controller for the coding AI Agent and all specialist Engineers activated for a task. It owns workforce/session monitoring, agent-to-engineer connectivity verification, dispatch accountability, progress supervision, workflow diagnosis, operational recovery, issue tracking and independent completion-evidence verification.
 
