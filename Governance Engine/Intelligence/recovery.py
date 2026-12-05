@@ -1,7 +1,6 @@
 """Bounded recovery planning and persistent failed-strategy memory.
 
 Planning only: this module never executes commands, edits project files, or dispatches agents.
-The host must explicitly approve and execute each proposed strategy.
 """
 from __future__ import annotations
 
@@ -17,6 +16,17 @@ _LOCK = RLock()
 _BLOCKERS = {"permission", "credential", "credentials", "authentication",
              "authorization", "quota", "rate_limit", "provider_unavailable",
              "approval_required", "destructive_approval", "billing"}
+_SECRET_PATTERNS = (
+    re.compile(r"(?i)\b(api[_-]?key|access[_-]?token|refresh[_-]?token|password|secret)\b\s*[:=]\s*[^\s,;]+"),
+    re.compile(r"\b(sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{12,})\b"),
+)
+
+
+def _sanitize_reason(value: str) -> str:
+    cleaned = re.sub(r"\s+", " ", value).strip()
+    for pattern in _SECRET_PATTERNS:
+        cleaned = pattern.sub("[REDACTED]", cleaned)
+    return cleaned[:500]
 
 
 def task_fingerprint(task: dict[str, Any]) -> str:
@@ -32,7 +42,7 @@ def task_fingerprint(task: dict[str, Any]) -> str:
 
 
 class FailureMemory:
-    """Append-only JSONL memory; records sanitized failure metadata, not secrets or full logs."""
+    """Append-only JSONL memory; stores sanitized failure metadata, never full logs."""
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser().resolve()
@@ -65,7 +75,7 @@ class FailureMemory:
             "schema_version": 1,
             "task_fingerprint": task_fingerprint(task),
             "strategy_id": strategy_id.strip(),
-            "reason": re.sub(r"\s+", " ", reason).strip()[:500],
+            "reason": _sanitize_reason(reason),
             "error_category": re.sub(r"[^a-zA-Z0-9_.-]", "_", error_category)[:80],
             "recorded_at": datetime.now(timezone.utc).isoformat()
         }
@@ -87,7 +97,8 @@ def plan_recovery(task: dict[str, Any], strategies: list[dict[str, Any]],
     fingerprint = task_fingerprint(task)
     history = memory.records(fingerprint)
     used = {item.get("strategy_id") for item in history}
-    if blocker and blocker.strip().lower() in _BLOCKERS:
+    normalized_blocker = re.sub(r"[^a-z0-9_]+", "_", (blocker or "").strip().lower()).strip("_")
+    if normalized_blocker in _BLOCKERS:
         return {"status": "BLOCKED", "next_strategy": None, "attempts_used": len(history),
                 "max_attempts": max_attempts, "reason": "External permission, access, quota or approval blocker; human intervention required."}
     if len(history) >= max_attempts:
