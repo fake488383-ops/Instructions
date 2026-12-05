@@ -47,3 +47,8 @@ Maintain a feature/component-to-test dependency map and keep it current as code 
 ## Dynamic Test Discovery & Coverage Mapping
 
 Derive automation from the actual project implementation and QA Testing Engineer's discovered scenarios, not from a fixed product-specific test catalogue. Inspect source changes, existing tests, build/test configuration, dependency impact and runtime capabilities; maintain a fingerprint-aware component-to-test map and refresh it when relevant files or dependencies change. Create or update automation only for repeatable, meaningful scenarios supported by the real feature. Do not invent UI controls, endpoints, voice flows or test cases from examples. Discovery, test generation, test execution and passing evidence are separate states; never report a discovered or generated test as executed.
+
+
+## Artifact ownership and report destination (mandatory)
+
+Keep QA Automation Engineer-owned test code and fixtures in the project's existing canonical test structure; keep this framework's own tests inside this Engineer's existing `tests/` folder. Store automation run reports, logs and evidence inside this Engineer's `reports/` or evidence subfolder (create a needed subfolder here only). Never create test files, reports, logs, caches or temporary artifacts in the project root, and never create a duplicate test tree. The ordinary final report is rendered in the Agent interface; save a persistent automation report only when explicitly required, inside this QA Automation Engineer folder.
