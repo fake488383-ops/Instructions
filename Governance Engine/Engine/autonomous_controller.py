@@ -284,11 +284,172 @@ class AutonomousGovernanceController:
         return report
 
 
+
+    def _framework_audit(self) -> dict[str, Any]:
+        """Run the existing framework validator and return evidence-backed findings."""
+        import importlib.util
+        validator = self.root / "Governance Engine" / "bootstrap.py"
+        if not validator.is_file():
+            raise RuntimeError("Governance Engine/bootstrap.py is missing; self-improvement audit cannot run.")
+        spec = importlib.util.spec_from_file_location("governance_bootstrap_validator", validator)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Unable to load the framework validator.")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        result = module.validate_framework(self.root)
+        if not isinstance(result, dict) or not isinstance(result.get("checks"), list):
+            raise RuntimeError("Framework validator returned an invalid result.")
+        findings = [
+            {"check": item.get("check", "Unnamed check"),
+             "detail": item.get("detail", ""),
+             "status": item.get("status", "UNKNOWN")}
+            for item in result["checks"] if item.get("status") != "PASS"
+        ]
+        return {"audit": result, "findings": findings}
+
+    @staticmethod
+    def _rank_owners(findings: list[dict[str, Any]], roles: list[dict[str, Any]]) -> list[tuple[dict[str, Any], str]]:
+        """Map each finding to the strongest existing Engineer profile; never invent roles."""
+        assignments: list[tuple[dict[str, Any], str]] = []
+        used: set[str] = set()
+        for finding in findings:
+            words = set((str(finding.get("check", "")) + " " +
+                         str(finding.get("detail", ""))).lower().replace("/", " ").replace("_", " ").split())
+            ranked = []
+            for role in roles:
+                if role["role_id"] in used:
+                    continue
+                profile = role["profile"]
+                corpus = " ".join([
+                    role["role_id"], str(profile.get("domain_summary", "")),
+                    " ".join(map(str, profile.get("task_keywords", []))),
+                    " ".join(map(str, profile.get("capabilities", []))),
+                ]).lower()
+                tokens = set(corpus.replace("/", " ").replace("_", " ").split())
+                score = len(words & tokens)
+                if score:
+                    ranked.append((score, role["role_id"], role))
+            if ranked:
+                ranked.sort(key=lambda item: (-item[0], item[1]))
+                owner = ranked[0][2]
+                used.add(owner["role_id"])
+                assignments.append((finding, owner["role_id"]))
+        return assignments
+
+    def autonomous_improvement_cycle(self, *, max_repairs: int = 5) -> dict[str, Any]:
+        """Audit the project, delegate bounded fixes to real Engineers, then re-audit."""
+        initial = self._framework_audit()
+        report: dict[str, Any] = {
+            "started_at": _now(),
+            "mode": "AUTONOMOUS_SELF_IMPROVEMENT",
+            "initial_audit_status": "PASS" if not initial["findings"] else "ISSUES_FOUND",
+            "initial_findings": initial["findings"],
+            "delegations": [],
+            "final_audit": None,
+            "status": "NOT VERIFIED",
+            "limitations": [],
+        }
+        if not initial["findings"]:
+            report["final_audit"] = {"status": "PASS", "findings": []}
+            report["status"] = "PASS"
+            report["finished_at"] = _now()
+            return report
+
+        connection = self.discover_and_connect()
+        providers = connection.pop("_connected")
+        report["provider_attempts"] = connection["connection_attempts"]
+        if not providers:
+            report["status"] = "BLOCKED"
+            report["limitations"].append(
+                "Audit found improvement work, but no live host adapter completed a real handshake. "
+                "No Engineer work was simulated or claimed."
+            )
+            report["finished_at"] = _now()
+            return report
+
+        roles = _load_roles(self.root / "Engineering Team")
+        assignments = self._rank_owners(initial["findings"], roles)[:max(1, min(int(max_repairs), 10))]
+        if not assignments:
+            report["status"] = "BLOCKED"
+            report["limitations"].append(
+                "No existing Engineer profile could be matched confidently to the detected findings."
+            )
+            report["finished_at"] = _now()
+            return report
+
+        provider_id, adapter = providers[0]
+        report["provider_id"] = provider_id
+        for index, (finding, role_id) in enumerate(assignments, start=1):
+            packet = {
+                "work_item_id": f"self-improvement-{index:02d}",
+                "task": "Autonomous project and Governance Engine self-improvement",
+                "objective": (
+                    "Investigate and correct this evidence-backed framework finding: "
+                    + str(finding.get("check")) + ". Details: " + str(finding.get("detail"))
+                ),
+                "acceptance_criteria": [
+                    "Fix the underlying cause, not merely suppress the failed check.",
+                    "Preserve existing architecture, user data, required files and security controls.",
+                    "Do not create duplicate systems or unnecessary root-level files/folders.",
+                    "Run relevant tests and report exact changed paths and test evidence.",
+                    "If the fix is unsafe, ambiguous, or requires unavailable permissions, explain and stop."
+                ],
+                "scope": {"finding": finding, "workspace_root": str(self.root)},
+                "mode": "BOUNDED_IMPLEMENTATION",
+                "read_only": False,
+                "allow_file_changes": True,
+                "destructive_actions_allowed": False,
+                "external_actions_allowed": False,
+            }
+            entry = {"finding": finding, "role_id": role_id}
+            try:
+                dispatched = self.factory.dispatch(adapter, role_id, packet)
+                session_id = dispatched["runtime_session_id"]
+                entry["runtime_session_id"] = session_id
+                entry["dispatch_state"] = dispatched.get("dispatch_state", "ACCEPTED")
+                observed = self._wait_for_result(adapter, session_id)
+                entry.update({key: value for key, value in observed.items() if key != "output"})
+                entry["output"] = observed.get("output")
+                report["delegations"].append(entry)
+                if observed.get("status") != "COMPLETED" or not observed.get("output_retrieved"):
+                    report["limitations"].append(
+                        f"{role_id} did not return a completed, retrievable result; remaining work stopped."
+                    )
+                    break
+            except Exception as exc:
+                entry["status"] = "FAILED"
+                entry["error"] = f"{type(exc).__name__}: {exc}"
+                report["delegations"].append(entry)
+                report["limitations"].append("Engineer dispatch failed; remaining work stopped.")
+                break
+
+        # Re-run the same independent validator; Engineer claims alone never count as a fix.
+        final = self._framework_audit()
+        report["final_audit"] = {
+            "status": "PASS" if not final["findings"] else "ISSUES_REMAIN",
+            "findings": final["findings"],
+            "framework_validated": final["audit"].get("framework_validated", False),
+        }
+        completed = all(item.get("status") == "COMPLETED" and item.get("output_retrieved")
+                        for item in report["delegations"])
+        if not final["findings"] and completed:
+            report["status"] = "PASS"
+        elif report["delegations"]:
+            report["status"] = "PARTIAL"
+        else:
+            report["status"] = "BLOCKED"
+        report["finished_at"] = _now()
+        return report
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=str(PROJECT_ROOT))
     parser.add_argument("--self-check", action="store_true",
                         help="Check adapters and verify two real independent Engineer sessions.")
+    parser.add_argument("--autonomous-cycle", action="store_true",
+                        help="Audit the framework, delegate bounded fixes to real Engineers, then independently re-audit.")
+    parser.add_argument("--max-repairs", type=int, default=5,
+                        help="Maximum distinct Engineer repair tasks in one bounded cycle (1-10).")
     parser.add_argument("--assess-task-json",
                         help="JSON object describing a task; dispatches 35 serial read-only assessments.")
     parser.add_argument("--timeout", type=int, default=300)
@@ -298,7 +459,13 @@ def main() -> int:
         args.root, timeout_seconds=args.timeout,
         poll_interval_seconds=args.poll_interval,
     )
-    if args.assess_task_json:
+    if args.autonomous_cycle:
+        try:
+            result = controller.autonomous_improvement_cycle(max_repairs=args.max_repairs)
+        except Exception as exc:
+            print(json.dumps({"status": "BLOCKED", "error": f"{type(exc).__name__}: {exc}"}, indent=2))
+            return 2
+    elif args.assess_task_json:
         try:
             task = json.loads(args.assess_task_json)
             result = controller.assess_all_engineers(task)
@@ -308,7 +475,7 @@ def main() -> int:
     elif args.self_check:
         result = controller.self_check()
     else:
-        parser.error("Choose --self-check or --assess-task-json.")
+        parser.error("Choose --self-check, --autonomous-cycle or --assess-task-json.")
     print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
     return 0 if result.get("overall_status", result.get("status")) == "PASS" else 2
 
