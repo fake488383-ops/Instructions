@@ -80,3 +80,8 @@ The host Agent creates every provider-specific adapter file only inside `Governa
 - Persist sanitized failure metadata; never repeat an identical failed strategy. Recovery is bounded (default three attempts), proposes materially different alternatives, and escalates when exhausted.
 - Stop and request human intervention for credentials, permissions, provider quota/rate limits, destructive actions or missing approvals.
 - Policies and planning APIs do not replace real runtime dispatch, automated test execution, continuous monitoring or independent product QA. Report these as NOT VERIFIED until runtime evidence exists.
+
+
+## Artifact destination rule
+
+All Governance-owned adapters, state, receipts, logs and evidence stay under their matching folders inside `Governance Engine/`. QA reports and test artifacts stay with their owning QA Engineer or the project's existing test structure. Engineer-specific artifacts stay inside that Engineer's folder. The project root must not receive generated reports, tests, logs, evidence, caches, temporary files or build outputs. Render ordinary final reports in the Agent interface; persist them only when explicitly required and only in the responsible owner's designated folder.
