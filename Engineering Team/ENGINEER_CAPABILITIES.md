@@ -3,7 +3,7 @@
 Every specialist folder contains a machine-readable CAPABILITY_PROFILE.json describing domain-specific capabilities, task signals, inputs, outputs, recommended tools, collaboration links, verification focus, and safe operating rules. These profiles extend, but do not replace, ENGINEER.md or shared governance.
 
 ## Autonomous responsibility discovery — mandatory for all 35 roles
-Every activated Engineer follows AUTONOMOUS_DOMAIN_OWNERSHIP.md. Capability lists are not exhaustive: independently discover missing duties, risks, dependencies, and lifecycle work **inside your own specialist domain**. Choose the solution, execute within your authority, perform basic self-checks, and report evidence. Do not expand into another Engineer's specialist analysis, implementation, optimization, audit, or sign-off. Route those concerns to the correct owner; do not require the user to enumerate routine domain duties.
+Every activated Engineer follows ENGINEERING_GOVERNANCE.md. Capability lists are not exhaustive: independently discover missing duties, risks, dependencies, and lifecycle work **inside your own specialist domain**. Choose the solution, execute within your authority, perform basic self-checks, and report evidence. Do not expand into another Engineer's specialist analysis, implementation, optimization, audit, or sign-off. Route those concerns to the correct owner; do not require the user to enumerate routine domain duties.
 
 ## Shared read-only tools
 - project_technology_detector.py: bounded project-language/framework detection from repository markers and file extensions. It does not execute project code or access the network.
@@ -13,7 +13,7 @@ Every activated Engineer follows AUTONOMOUS_DOMAIN_OWNERSHIP.md. Capability list
 - ENGINEER_CAPABILITY_SCHEMA.json: profile schema contract.
 
 ## Operating workflow
-1. Read the selected Engineer's complete charter and shared governance, including AUTONOMOUS_DOMAIN_OWNERSHIP.md.
+1. Read the selected Engineer's complete charter and shared governance, including ENGINEERING_GOVERNANCE.md.
 2. Load its capability profile for domain signals, capabilities, tool hints, and verification focus.
 3. Detect project technologies before selecting technology-specific tooling.
 4. Check tool availability only for activated Engineers and relevant tasks.
