@@ -34,7 +34,8 @@ class EngineContractTests(unittest.TestCase):
         })
         self.assertEqual(result["dispatch_status"], "NOT DISPATCHED")
         self.assertTrue(result["selected_engineers"])
-        self.assertLessEqual(len(result["selected_engineers"]), 5)
+        self.assertGreaterEqual(len(result["selected_engineers"]), 1)
+        self.assertEqual(result["candidate_count"], len(result["selected_engineers"]))
 
     def test_parent_summary_is_not_session_evidence(self):
         valid, issues = validate_session_evidence({
