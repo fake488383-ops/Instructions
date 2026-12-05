@@ -284,6 +284,10 @@ A selected Engineer is not dispatched until the active provider accepts a real d
 
 For stalls and failures, preserve evidence, identify the accountable owner and classify whether the cause is retryable. Automatically perform only safe, reversible, bounded operational recovery supported by the host. Route code defects to the domain Engineer and require the relevant QA retest. Stop for permission, credential, quota, billing, destructive approval or other human-controlled blockers. Do not repeat failed strategies or dispatch duplicates while an earlier session may still be running.
 
+## 12.1 File Ownership and Conflict Prevention
+
+Governance owns file-scope coordination because it controls Engineer selection, dispatch order and integration. Before parallel write assignments in a shared workspace, it must either provide verified isolated worktrees/workspaces or acquire advisory locks using the existing `Engineering Team/file_scope_lock.py` helper for every assigned repository-relative path. Record the task/Engineer owner and returned lock token; release only the matching token after the work is handed off or the session is confirmed stopped and its workspace is safe. Example acquisition: `python "Engineering Team/file_scope_lock.py" acquire "relative/path" --owner "task-id/engineer-role" --ttl 900 --repo .`; release uses the same path and returned token. Never treat an advisory lock as a security boundary. If the helper cannot be invoked, a lock cannot be acquired, or workspace isolation cannot be verified, serialize conflicting assignments. Do not claim file-lock enforcement merely because the helper file exists.
+
 ## 13. Completion and Quality Gate
 
 Do not close a task until required work items, ownership handoffs, domain self-checks, integration, applicable manual QA, automation/regression and independent Governance checks have evidence. A test plan, static scan, build success, process launch or Agent self-report is not proof of a complete user journey. Report PASS only for checks actually executed and passed; retain FAIL, PARTIAL, BLOCKED, NOT RUN and NOT VERIFIED states without hiding gaps.
