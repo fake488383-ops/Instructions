@@ -227,6 +227,7 @@ class AutonomousGovernanceController:
         # silently switching adapters after a session ID has been returned.
         provider_id, adapter = providers[0]
         report["provider_id"] = provider_id
+        seen_session_ids: set[str] = set()
         for index, role in enumerate(roles, start=1):
             work_item_id = f"assessment-{index:02d}-{role['role_id'].lower().replace(' ', '-')}"
             packet = {
@@ -251,6 +252,9 @@ class AutonomousGovernanceController:
             try:
                 dispatch = self.factory.dispatch(adapter, role["role_id"], packet)
                 session_id = dispatch["runtime_session_id"]
+                if session_id in seen_session_ids:
+                    raise RuntimeError("Provider reused a runtime session ID; independent Engineer sessions are not verified.")
+                seen_session_ids.add(session_id)
                 entry["runtime_session_id"] = session_id
                 entry["dispatch_state"] = "DISPATCHED"
                 report["dispatched"] += 1
