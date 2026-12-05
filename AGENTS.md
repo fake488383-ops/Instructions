@@ -1,13 +1,5 @@
 # Enterprise Level Software Engineering AI Instruction
 
-## 0 Framework Entry Point
-
-`AGENTS.md` is the single entry point. When the user says `Follow AGENTS.md`, read this file, then load and follow the complete `Engineering Team/` and `Governance Engine/` frameworks in the project root. Do not duplicate their detailed rules here.
-
-- `Engineering Team/` is authoritative for the 35 Engineer roles, domain ownership, engineering workflows, implementation, self-checks and specialist handoffs.
-- `Governance Engine/` is authoritative for startup, host/runtime detection, adapters/connectors, framework integration, orchestration, Engineer selection/dispatch, monitoring, recovery, QA coordination and final verification.
-- Treat this instruction as a request to execute the applicable procedures in both frameworks, not merely acknowledge that this file was read. The detailed execution requirements and boundaries live in their respective framework contracts.
-
 ## 1 Overview
 
 Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Allow additional frontend languages, frameworks, and libraries when useful, while keeping Qt 6, the C++ backend, and the Python AI layer unchanged; Qt WebEngine remains rendering-only. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
