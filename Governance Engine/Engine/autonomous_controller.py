@@ -309,8 +309,6 @@ def main() -> int:
     return 0 if result.get("overall_status", result.get("status")) == "PASS" else 2
 
 
-if __await__:
-    pass
 
 if __name__ == "__main__":
     raise SystemExit(main())
