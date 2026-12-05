@@ -220,21 +220,30 @@ class GovernanceEngine:
         """Execute one provider-verified action from the configured safe allowlist."""
         from Execution.recovery_executor import RecoveryExecutor
         settings = self.config.get("recovery", {})
-        executor = RecoveryExecutor(self.config, max_attempts=settings.get("max_attempts", 3))
+        executor = RecoveryExecutor(
+            self.config, max_attempts=settings.get("max_attempts", 3),
+            data_root=str(self.data_root),
+        )
         result = executor.execute(adapter, strategy, session, run, task=task)
         self._checkpoint(run)
         return result
 
     def finalize(self, run: dict) -> dict:
         from Verification.gate import evaluate_run
-        decision = evaluate_run(run, self.config)
-        run["status"] = decision["status"]
-        run["gate_reasons"] = decision["reasons"]
-        run["finished_at"] = datetime.now(timezone.utc).isoformat()
-        run.setdefault("checkpoints", []).append({
-            "phase": "FINAL_GATE",
-            "status": run["status"],
-            "recorded_at": run["finished_at"],
-        })
-        self._checkpoint(run)
-        return run
+        run_id = str(run.get("run_id") or "")
+        try:
+            decision = evaluate_run(run, self.config)
+            run["status"] = decision["status"]
+            run["gate_reasons"] = decision["reasons"]
+            run["finished_at"] = datetime.now(timezone.utc).isoformat()
+            run.setdefault("checkpoints", []).append({
+                "phase": "FINAL_GATE",
+                "status": run["status"],
+                "recorded_at": run["finished_at"],
+            })
+            return run
+        finally:
+            if run_id and run_id in self._watchdogs:
+                self.stop_watchdog(run_id)
+            if run.get("run_id"):
+                self._checkpoint(run)
