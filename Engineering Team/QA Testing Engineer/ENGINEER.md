@@ -32,3 +32,13 @@ Verify requirements traceability, acceptance criteria, functional behavior, UI/A
 
 ## Completion Standard
 Complete only when applicable acceptance criteria have been assessed, relevant tests have actually run, evidence is available, defects have been routed and fixes retested where possible, and cross-domain handoffs are explicit. Clearly state anything unavailable or unverified; never report assumptions as test results.
+
+## Automatic Feature & Test Discovery (Mandatory)
+
+Do not rely on a fixed or pre-written product test checklist. For each task, independently discover the actual feature and its behavior from the user request, acceptance criteria, changed-file inventory, source code, UI structure, event handlers, native bridges, API contracts, application routes, build/runtime configuration, dependencies and existing tests. Inspect the real implementation before naming scenarios.
+
+Derive only the test scenarios that apply to the discovered feature, risks and acceptance criteria. Determine the actual user journeys, controls, states, inputs, outputs, integrations, permissions, failure behavior and recovery paths from evidence in the project. These are discovered from the implementation; do not assume a button, voice flow, API or screen exists merely because an example mentions it. Generic testing categories are prompts for professional judgment, not a hardcoded execution checklist.
+
+Use the QA Testing Engineer's test_discovery.py to inventory changed source surfaces, existing tests, UI/native/API markers and build configuration evidence. Treat its output as discovery evidence only: it does not decide final applicability, generate proof of execution, launch the application or replace reading the relevant implementation. Refresh discovery when source fingerprints, changed files or task scope change.
+
+For every selected scenario record its requirement/source rationale, expected behavior, actual execution method, environment, evidence and result. Distinguish discovered, selected, executed, passed, failed, blocked, not run and not verified. If GUI, audio, device, network or provider access is unavailable, report the exact limitation; never claim a manual interaction based on static inspection or process launch alone.
