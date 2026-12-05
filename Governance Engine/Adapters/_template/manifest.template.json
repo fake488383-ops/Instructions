@@ -1,29 +1,21 @@
 {
-  "adapter_type": "external_service",
-  "service_id": "replace-with-service-id",
-  "display_name": "Replace with service name",
-  "status": "SCAFFOLD_ONLY",
-  "api": {
-    "base_url": "DOCUMENT_FROM_OFFICIAL_SERVICE_API",
-    "version": "DOCUMENTED_API_VERSION"
-  },
-  "authentication": {
-    "method": "DOCUMENTED_AUTH_METHOD",
-    "secret_reference": "HOST_SECRET_STORE_REFERENCE",
-    "never_store_secret_in_repository": true
-  },
-  "capabilities": {
-    "validate_connection": false,
-    "discover_capabilities": false,
-    "list_projects": false,
-    "get_work_items": false,
-    "create_work_item": false,
-    "update_work_item": false,
-    "link_work_items": false
+  "schema_version": "1.0.0",
+  "adapter_type": "agent_execution",
+  "provider_id": "replace-with-detected-provider-id",
+  "display_name": "Detected coding-agent runtime",
+  "adapter_entrypoint": "adapter.py",
+  "config": { "bridge_module": "bridge.py" },
+  "required_protocol": "Governance Engine/Agent/adapter_contract.json",
+  "generation_policy": {
+    "generate_only_after_runtime_detection": true,
+    "bridge_must_use_documented_host_interfaces": true,
+    "no_placeholder_or_simulated_dispatch": true,
+    "no_credentials_in_repository": true
   },
   "verification": {
-    "real_authenticated_request_required": true,
-    "read_after_write_required": true,
-    "mock_or_dry_run_is_not_connection_evidence": true
+    "manifest_is_not_connection_evidence": true,
+    "real_handshake_required": true,
+    "real_session_id_required": true,
+    "retrievable_session_output_required": true
   }
 }

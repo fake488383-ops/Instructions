@@ -261,7 +261,6 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
         "Adapter protocol": root / "Governance Engine" / "Agent" / "adapter_protocol.py",
         "Log retention utility": root / "Governance Engine" / "Logs" / "retention.py",
         "Governance Engine run coordinator": root / "Governance Engine" / "Engine" / "engine.py",
-        "Autonomous Governance runtime controller": root / "Governance Engine" / "Engine" / "autonomous_controller.py",
         "Safe execution runner": root / "Governance Engine" / "Execution" / "runner.py",
         "Risk planner": root / "Governance Engine" / "Intelligence" / "planner.py",
         "Snapshot health monitor": root / "Governance Engine" / "Monitoring" / "health.py",

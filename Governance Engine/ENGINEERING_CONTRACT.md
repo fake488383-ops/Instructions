@@ -8,6 +8,22 @@ If no supported host adapter exists, the Agent must inspect documented host inte
 
 Before authorizing file creation, require evidence that the exact file/folder is needed, does not already exist, has no suitable existing destination, and belongs to the assigned Engineer. Generic mentions of HTML/CSS/JavaScript or testing do not authorize new product files/folders. QA Testing Engineer performs read-only discovery and real product verification; it must not create product UI, demo files, or duplicate language/test folders. QA Automation Engineer may add necessary automated tests only after inspecting and reusing the existing test structure.
 
+## First-time framework readiness mode — mandatory on first Follow AGENTS.md
+
+The first `Follow AGENTS.md` triggers a one-time readiness run before any product task. This is not a feature request and must not create or modify product code.
+
+- **Bootstrap before adapter:** invoke local Governance through the host's supported Python/terminal mechanism first. This entry point must not require a provider adapter; otherwise adapter creation depends on the connection it is meant to establish.
+- **Host discovery:** identify the actual host/runtime/version and enumerate only capabilities confirmed by its live runtime and documented interfaces. Distinguish tools available to the parent Agent from APIs callable by a Python subprocess.
+- **Adapter creation:** reuse a verified adapter. If none exists and a documented bridgeable API is exposed, generate the provider folder inside the existing `Adapters/` using the canonical wrapper and manifest template, plus a provider-specific `bridge.py`. The bridge must implement every method in `Agent/adapter_contract.json`, preserve host permissions, keep secrets outside the repository, and return authentic runtime session IDs/results.
+- **Connection gate:** require a live handshake and a harmless read-only smoke session with observed completion and retrievable output. A manifest, file, import, CLI presence or self-reported flag is not connection evidence.
+- **35-role readiness:** after connection passes, validate exactly 35 canonical profiles and dispatch one read-only readiness probe to each Engineer serially. Require 35 unique runtime IDs, completed states, retrievable role-specific outputs and Governance receipt/coordination.
+- **Readiness scope:** no feature coding, product-file creation, build, installation or project-structure changes. Only safe framework configuration corrections in existing framework locations are allowed.
+- **Self-correction:** fix safe, reversible framework defects automatically and rerun affected checks. Never bypass authentication, permission, quota, unavailable API or destructive-action gates.
+- **Report:** show package integrity, Governance bootstrap, host detection, adapter generation/loading, handshake, smoke dispatch, Engineer discovered/loaded/dispatched/completed/verified counts, coordination, report generation and exact blockers.
+- **One-time behavior:** persist a versioned receipt in the existing Governance evidence/state location. Reuse only while framework, host, adapter and capability fingerprints match; otherwise revalidate affected layers. Do not create root-level framework packages or duplicate adapters.
+
+If the host exposes no documented interface callable by the bridge for independent dispatch and result retrieval, mark that layer BLOCKED/NOT VERIFIED. Parent-Agent role simulation is never a substitute.
+
 ## 1. Authority and mission
 The Governance Engine is the independent supervisor and operational controller for the coding AI Agent and all specialist Engineers activated for a task. It owns workforce/session monitoring, agent-to-engineer connectivity verification, dispatch accountability, progress supervision, workflow diagnosis, operational recovery, issue tracking and independent completion-evidence verification.
 

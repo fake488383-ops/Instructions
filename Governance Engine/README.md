@@ -3,12 +3,27 @@
 ## Purpose
 Provider-neutral supervisor for the 35-Engineer framework. It analyzes tasks, ranks relevant roles, coordinates host-adapter dispatch, tracks progress/evidence, plans bounded recovery and applies final verification. It is not Engineer #36 and does not perform product QA.
 
+## First-time initialization — one user instruction
+
+The first `Follow AGENTS.md` triggers framework readiness, not product development. The host Agent owns the process; never ask the user to run internal commands or configure routine adapter files.
+
+1. Load and validate all three root packages without changing the project tree.
+2. Start the local Governance controller through the host's supported Python/terminal capability. This bootstrap must work before an adapter exists.
+3. Detect the actual host product, runtime/version, permissions and documented agent/subagent APIs from runtime evidence, not product-name guesses or CLI presence.
+4. Reuse a compatible adapter or generate `Adapters/<provider-id>/adapter.py`, `bridge.py` and `runtime_capabilities.json` from the canonical template. Generate the bridge only from documented interfaces genuinely exposed to, and callable by, the active host.
+5. Require a live handshake and a harmless read-only smoke dispatch with a real session ID, observed completion and retrievable output.
+6. Only after the connection gate, run a serial read-only readiness probe for all 35 Engineers. Require 35 distinct runtime-issued IDs, completed states, role-specific outputs and Governance receipt. No product edits, builds, installs or product folders during this test.
+7. Run framework validators and report generation checks. Correct safe framework-only defects in existing framework locations and rerun affected checks.
+8. Persist a versioned readiness receipt in the existing Governance evidence/state location. Revalidate when framework, host, adapter or capability fingerprints change.
+
+A generated adapter or manifest is not a connection. If no documented bridgeable host API exists, report the exact limitation as BLOCKED/NOT VERIFIED. Never invent APIs, credentials, sessions or PASS results.
+
 ## Operational truth
 - The host coding-agent runtime executes work; this package cannot create capabilities the host does not expose.
 - Capability ranking is implemented by `Engineering Team/role_selector.py`; Governance loads the canonical 35 profiles and returns ranked candidates. The mandatory serial assessment wave must use real host sessions; project context is supplied by the active Agent as task context, not as a separate user approval step.
 - Bounded recovery and persistent failed-strategy memory are implemented in `Intelligence/recovery.py`. `Engine/autonomous_controller.py` adds executable adapter discovery, real runtime handshakes, two-session smoke verification, and serial read-only assessment dispatch for all 35 Engineers. Recovery remains bounded and never fabricates a provider capability.
 - A real Engineer dispatch still requires a host-specific adapter, runtime-generated session ID, observable status, retrievable session output and role-specific evidence.
-- This repository contains an adapter protocol and template, not a bundled provider-specific live adapter. Live runtime integration remains BLOCKED/NOT VERIFIED until a concrete host adapter is implemented and tested.
+- The repository supplies a canonical host-bridge wrapper and manifest template. The active host Agent must generate its provider-specific bridge from APIs actually exposed by that host, then pass real handshake and dispatch/result tests. This automates packaging and verification where a documented bridge exists; it cannot manufacture a missing host API.
 - Bootstrap and local framework tests do not prove live provider connectivity, real dispatch or product runtime behavior.
 
 ## Components
@@ -50,7 +65,7 @@ The controller dispatches each canonical Engineer one by one and collects each r
 
 The active coding Agent must invoke Governance internally before making product changes. The required order is: load all three root frameworks; discover and verify the real host adapter connection; perform the real serial read-only assessment of all 35 canonical Engineers; select only relevant implementation owners; inspect the existing project architecture and file destinations; then authorize the smallest necessary implementation. QA discovery must not create product files. Reuse existing project/test folders and files; create new assets only when a verified task requirement needs them.
 
-The current repository does **not** bundle a provider-specific live adapter. Therefore, a copied framework package alone cannot connect to an arbitrary host Agent. The host adapter must be implemented against that host's documented, actually available interface and pass a real handshake/dispatch/result test. If unsupported, report BLOCKED/NOT VERIFIED; do not bypass the gate or simulate Engineer sessions. The user must not be asked to run internal controller commands.
+The host Agent generates the provider-specific `bridge.py` inside the existing adapter folder using only its documented, actually callable interfaces. The canonical wrapper loads it through the manifest configuration. If the host cannot expose dispatch and result retrieval to that bridge, report BLOCKED/NOT VERIFIED; do not bypass the gate or simulate sessions. The user must not be asked to configure routine files.
 
 ## Authoritative contract
 `ENGINEERING_CONTRACT.md` is the detailed operational policy. This README is an overview and navigation page.

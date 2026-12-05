@@ -81,18 +81,19 @@ Every Engineer must produce role-specific work. Identical generic summaries are 
 
 ## 6. Execution modes
 
-### Normal task mode — mandatory 35-role serial assessment
+### Normal task mode
 
-- For every user task, dispatch all 35 canonical Engineers one by one in a strict serial assessment wave. Each must receive the task, relevant project context and its complete role profile, independently inspect its own domain, and return an evidence-backed assessment of applicable responsibilities, risks, defects and useful improvements. It must return `NOT APPLICABLE` with a reason when no contribution is justified.
-- The assessment wave is read-only. Do not let all 35 Engineers edit files. After every assessment is collected and verified, create implementation work only for relevant Engineers, with one accountable owner per work item and explicit dependencies/file boundaries.
-- A keyword match, cached role index, profile read, parent-agent analysis or role-labelled paragraph is not a completed assessment session. Every one of the 35 requires a real provider-generated session ID and independently retrievable output.
-- Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md`: each implementation Engineer performs its own basic self-test, then QA Testing Engineer performs manual product verification, then QA Automation Engineer performs automated/backend verification, with Governance supervising all stages and coordinating fixes/retests.
+- Assess all 35 canonical roles, then select only roles genuinely relevant to the task's scope, risks and dependencies. Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md`: implementation self-checks, QA Automation at meaningful checkpoints, independent QA Testing for meaningful feature changes, defect routing, independent retesting, and impacted regression checks.
+- Mandatory QA roles are activated according to the verification needs defined in governance.
+- Do not launch all 35 agents for a small localized task unless the user explicitly requests a full-team audit or project-wide risk justifies it.
 - The Coordinator remains accountable for the integrated result; it must not claim to have independently performed a dispatched Engineer's work.
-- If the active provider cannot create or collect all 35 sessions, report the exact completed/blocked counts and stop short of PASS. Never silently revert to relevant-only activation.
 
-### Explicit full-team audit mode
+### Full 35-Engineer verification/audit mode
 
-When explicitly requested, use the same 35-role serial assessment protocol but expand the scope to a project-wide audit rather than the current task. Dispatch a separate runtime session for each role, including roles expected to conclude that their domain is not applicable.
+When explicitly requested:
+
+- Assess all 35 canonical roles.
+- Dispatch a separate runtime session for each of the 35 roles, including roles expected to conclude that their domain is not applicable.
 - Each session must perform its own applicability assessment and return a role-specific evidence-backed result.
 - NOT APPLICABLE is a valid domain conclusion, but it still requires a real completed session and justification.
 - All 35 sessions must have distinct runtime identifiers and independently retrievable outputs.

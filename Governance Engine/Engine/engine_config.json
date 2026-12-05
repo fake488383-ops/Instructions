@@ -18,13 +18,7 @@
     "parallel_execution_requires_independence": true,
     "incremental_builds_preferred": true,
     "reuse_verified_context": true,
-    "max_selected_engineers": 5,
-    "assess_all_35_engineers_serially": true,
-    "implementation_engineers_must_be_relevant_only": true,
-    "runtime_self_check_on_task_start": true,
-    "runtime_self_check_before_task_close": true,
-    "runtime_self_check_after_incident": true,
-    "max_serial_assessment_sessions": 35
+    "max_selected_engineers": 5
   },
   "paths": {
     "engineers_root": "../Engineering Team",
@@ -34,6 +28,7 @@
     "logs_root": "Logs"
   },
   "policies": {
+    "normal_tasks_use_relevant_engineers_only": true,
     "full_35_role_audit_requires_explicit_scope": true,
     "require_runtime_session_id": true,
     "require_retrievable_session_output": true,
@@ -47,9 +42,7 @@
     "incremental_impact_based_testing": true,
     "full_regression_when_impact_unknown": true,
     "prevent_shared_file_parallel_conflicts": true,
-    "reuse_validated_artifacts_only": true,
-    "assess_all_35_engineers_serially_for_every_task": true,
-    "implement_with_relevant_engineers_only": true
+    "reuse_validated_artifacts_only": true
   },
   "retention": {
     "enabled": true,

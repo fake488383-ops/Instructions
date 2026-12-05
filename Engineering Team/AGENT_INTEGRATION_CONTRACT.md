@@ -5,6 +5,21 @@ This contract defines how a supported coding-agent host uses the 35-Engineer fra
 
 The required architecture for real independent specialist execution is defined in `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`. Read that document together with this contract before implementing or claiming multi-agent runtime capabilities.
 
+## First-time one-prompt initialization
+
+The first user instruction `Follow AGENTS.md` means initialize and verify the frameworks, not implement a feature.
+
+1. Load the three root packages and run local structural/profile validation.
+2. Invoke local Governance bootstrap before adapter discovery; this bootstrap must not depend on a connected provider.
+3. Detect the actual host/runtime/version, permissions and documented agent/subagent APIs. Do not assume product names imply capabilities.
+4. Reuse a compatible adapter or generate the provider adapter folder from the Governance template. Generate the provider bridge only from documented interfaces genuinely available and callable by the host.
+5. Verify adapter loading, live handshake, real read-only smoke dispatch, status and output retrieval.
+6. Verify all 35 Engineers serially with independent read-only readiness sessions. Require distinct runtime IDs, completed states and role-specific retrievable outputs; verify Governance receives and records every result.
+7. Run local validators and readiness-report generation. Correct safe framework configuration defects and retest.
+8. Do not create or modify product files, build/test scaffolding or project architecture during first-time readiness.
+
+Persist a versioned readiness receipt in the existing Governance state/evidence location. Reuse it only while framework, host, adapter and capability fingerprints remain unchanged. If independent dispatch/result retrieval is unavailable, report the exact capability as BLOCKED/NOT VERIFIED. Never simulate Engineers or ask the user to configure routine adapter files.
+
 ## Mandatory context loading
 Before implementation:
 1. Read the project's root `AGENTS.md` when present and supported by the selected agent.
