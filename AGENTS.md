@@ -15,13 +15,13 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 4 MANDATORY — Engineering Team Framework
+## 4. Engineering Team Framework — **MANDATORY: MUST FOLLOW**
 
-Whenever an AI Agent follows this root `AGENTS.md`, it is MANDATORY to also follow the complete `Engineering Team/` framework in the project root, including its authoritative rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. This requirement is part of following `AGENTS.md`; it is not optional. Do not skip, bypass, or contradict the framework.
+**MANDATORY:** This Engineering Team point MUST be followed whenever the AI Agent follows `AGENTS.md`. The Agent MUST follow the complete `Engineering Team/` framework in the project root, including its authoritative rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. Skipping, bypassing, or contradicting this point is not allowed.
 
-## 5 MANDATORY — Governance Engine Framework
+## 5. Governance Engine Framework — **MANDATORY: MUST FOLLOW**
 
-Whenever an AI Agent follows this root `AGENTS.md`, it is MANDATORY to also follow the complete `Governance Engine/` framework in the project root, including its authoritative governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. This requirement is part of following `AGENTS.md`; it is not optional. Do not skip, bypass, or contradict the framework.
+**MANDATORY:** This Governance Engine point MUST be followed whenever the AI Agent follows `AGENTS.md`. The Agent MUST follow the complete `Governance Engine/` framework in the project root, including its authoritative governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Skipping, bypassing, or contradicting this point is not allowed.
 
 - **AUTONOMOUS FRAMEWORK IMPLEMENTATION:** Treat the `Engineering Team/` and `Governance Engine/` frameworks as operational requirements, not merely documentation. For every task that requires their functionality, independently inspect the existing implementation, identify all missing components and dependencies, and implement the complete required solution without waiting for the user to name individual files, folders, adapters, or integration steps.
 - **ADAPTER & RUNTIME COMPLETENESS:** When integration with the application, AI Agent, tools, or external systems is required, determine and build the appropriate real adapters, interfaces, contracts, manifests, configuration, bootstrap/registration, runtime connections, dispatch/monitoring hooks, and error handling as applicable. Connect them to the actual runtime and verify the end-to-end flow. A document, protocol description, placeholder, sample manifest, or unconnected adapter does not count as completed integration.
