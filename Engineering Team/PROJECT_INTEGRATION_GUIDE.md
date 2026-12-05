@@ -69,7 +69,7 @@ Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md` for every development task:
 - involve Release Engineer for release-bound work;
 - periodically or on request run a full 35-role independent health audit using 35 real sessions.
 
-The repository contains automated framework tests and a bootstrap runner that can execute them inside the active coding-agent environment. A GitHub Actions workflow is not currently present in this package, so no hosted CI pass should be assumed. The local host project runtime must separately verify actual provider agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
+The repository contains automated framework tests, a bootstrap runner, and a GitHub Actions quality-gate workflow. A workflow file's presence does not prove that a run passed; verify the actual workflow run and commit status separately. Local framework tests, hosted CI, provider agent dispatch, and product build/runtime behavior are separate verification boundaries. The local host project runtime must separately verify actual provider agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
 
 ## 6. Installation and update acceptance checklist
 Before treating the package as integrated:
