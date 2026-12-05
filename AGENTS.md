@@ -14,10 +14,15 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 5 Mandatory Framework Loading
+## 5 Engineering Team
 
-- **MANDATORY:** Load and connect to `Engineering Team/` and `Governance Engine/`, then follow their instructions.
-## 6 Task Final Report
+- **MANDATORY:** Load `Engineering Team/` once at Agent startup and follow its instructions. Reuse the loaded framework across tasks; reload only if its files change or the context is lost.
+
+## 6 Governance Engine
+
+- **MANDATORY:** Load and connect to `Governance Engine/` once at Agent startup. It coordinates the Engineering Team and governs task execution; reuse the connection across tasks and reconnect only if it is lost.
+
+## 7 Task Final Report
 
 - **TASK FINAL REPORT:** Har completed task ka report task ke size aur risk ke mutabiq banao. Chhoti change ke liye concise report; substantial task ke liye neeche diya gaya full template. Sirf verified activity aur evidence include karo.
 - **OPENCODE REPORT RENDERER:** Active agent ka supported native Markdown/table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo; raw HTML/markup output na karo.
@@ -52,7 +57,7 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
   <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short evidence-based improvement and benefit]</td></tr>
 </table>
 
-## 7 Project Health Report
+## 8 Project Health Report
 
 - On every task, Governance performs a lightweight, task-relevant health and self-improvement scan as part of its automatic lifecycle. Run the full project-wide 35-Engineer health audit only when the user requests it, on a configured scheduled audit, or when a serious cross-project failure/risk justifies it. Do not burden ordinary tasks with an unrelated full-project audit.
 
