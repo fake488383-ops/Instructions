@@ -87,7 +87,7 @@ class FailureMemory:
             "task_fingerprint": task_fingerprint(task),
             "strategy_id": strategy_id.strip(),
             "approach_fingerprint": hashlib.sha256(
-                re.sub(r"\\s+", " ", (approach or strategy_id).strip().lower()).encode("utf-8")
+                re.sub(r"\s+", " ", (approach or strategy_id).strip().lower()).encode("utf-8")
             ).hexdigest(),
             "reason": _sanitize_reason(reason),
             "error_category": re.sub(r"[^a-zA-Z0-9_.-]", "_", error_category)[:80],
@@ -131,7 +131,7 @@ def plan_recovery(task: dict[str, Any], strategies: list[dict[str, Any]],
     next_item = next((item for item in candidates
                       if item["strategy_id"] not in used
                       and hashlib.sha256(
-                          re.sub(r"\\s+", " ", item["approach"].strip().lower()).encode("utf-8")
+                          re.sub(r"\s+", " ", item["approach"].strip().lower()).encode("utf-8")
                       ).hexdigest() not in used_approaches), None)
     if next_item is None:
         return {"status": "ESCALATE", "next_strategy": None, "attempts_used": len(history),
