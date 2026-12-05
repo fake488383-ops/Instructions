@@ -1,0 +1,49 @@
+name: Framework Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-quality-gate:
+    name: Windows Framework Validation
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Validate framework JSON files
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path "Engineering Team", "Governance Engine" -Recurse -Filter "*.json" -File
+          foreach ($file in $files) {
+            python -m json.tool "$($file.FullName)" | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+              throw "Invalid JSON: $($file.FullName)"
+            }
+          }
+
+      - name: Compile framework Python
+        run: python -m compileall -q "Engineering Team" "Governance Engine"
+
+      - name: Run Engineering Team quality gate
+        run: python "Engineering Team/QA Automation Engineer/scripts/run_selftest.py"
+
+      - name: Run shared Engineering Team tests
+        run: python -m unittest discover -s "Engineering Team/tests" -p "test_*.py" -v
+
+      - name: Run Governance Engine tests
+        run: python -m unittest discover -s "Governance Engine/tests" -p "test_*.py" -v
