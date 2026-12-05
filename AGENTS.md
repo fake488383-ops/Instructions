@@ -1,22 +1,13 @@
 # Enterprise Level Software Engineering AI Instruction
 
-## 0 Mandatory Framework Startup — triggered by Follow AGENTS.md
+## 0 Framework Entry Point
 
-**This phrase is the user's only setup instruction. It is not permission to stop after reading this file or to return an acknowledgement.**
+`AGENTS.md` is the single entry point. When the user says `Follow AGENTS.md`, read this file, then load and follow the complete `Engineering Team/` and `Governance Engine/` frameworks in the project root. Do not duplicate their detailed rules here.
 
-On the first Follow AGENTS.md in a project, and whenever the saved readiness receipt is missing or stale, the active AI Agent MUST autonomously:
+- `Engineering Team/` is authoritative for the 35 Engineer roles, domain ownership, engineering workflows, implementation, self-checks and specialist handoffs.
+- `Governance Engine/` is authoritative for startup, host/runtime detection, adapters/connectors, framework integration, orchestration, Engineer selection/dispatch, monitoring, recovery, QA coordination and final verification.
+- Treat this instruction as a request to execute the applicable procedures in both frameworks, not merely acknowledge that this file was read. The detailed execution requirements and boundaries live in their respective framework contracts.
 
-1. Load this file and the complete existing root Engineering Team/ and Governance Engine/ instructions. Treat all three as one required framework, not optional references.
-2. Use its own native terminal/runtime tools to run the Governance bootstrap entry point from the project root: `python "Governance Engine/bootstrap.py" --initialize --root .`. If the host uses a different Python launcher, use that equivalent. Do not ask the user to run it.
-3. Continue the initialization workflow itself. Inspect the actual host Agent/runtime's documented, callable APIs and available tools. Reuse an existing compatible adapter or implement the real provider bridge only inside the existing Governance Engine/Adapters/<provider-id>/ location when those APIs are genuinely accessible. A generic Python subprocess must not be assumed to have access to the parent Agent's private tools or session APIs.
-4. Run initialization again after adapter setup. Require a real handshake and two distinct, completed, read-only runtime sessions with retrievable outputs. Then validate the canonical 35 Engineer profiles and complete the applicable first-time readiness checks defined by Governance Engine/ENGINEERING_CONTRACT.md.
-5. Save/reuse the versioned readiness receipt only in the existing Governance state/evidence location. On later tasks, reuse it only when framework, host, adapter and capability fingerprints still match; otherwise refresh the affected checks.
-6. Do not stop at a plan, documentation summary, CLI detection, manifest, placeholder adapter, simulated session or self-reported PASS. Continue all safe setup/integration work without another user prompt. Stop only at a genuine authentication, permission, unavailable-API, quota, external-provider or destructive-action boundary; record the exact blocker and evidence as BLOCKED/NOT VERIFIED.
-7. After first-time readiness, every ordinary task automatically enters the Governance task lifecycle and Governance-selected Engineer workflow. The user must never need to separately request adapter setup, connector creation, Engineer activation, monitoring, QA, correction or final verification.
-
-**Host integration responsibility:** The bootstrap script validates the packages and exercises configured adapters; it cannot manufacture access to undocumented host APIs. The active Agent is responsible for using its own real host interfaces to create/configure the adapter. Never claim the adapter was generated or connected by the bootstrap script.
-
-**Response compliance:** Before every user-facing response, follow the communication rules in this file, including natural Roman Urdu. If the response violates a mandatory rule, correct it before sending.
 ## 1 Overview
 
 Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS/JavaScript (TypeScript where already supported), use C++ for the application backend, and Python only for AI/agent intelligence and automation. Keep layers modular and use Qt WebChannel when needed. Additional frontend technologies are allowed, but retain the Qt 6, C++ backend, and Python AI architecture. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
