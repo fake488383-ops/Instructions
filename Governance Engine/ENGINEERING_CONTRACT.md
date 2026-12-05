@@ -67,9 +67,9 @@ The Engine coordinates and verifies domain fixes; specialist Engineers remain re
 ## 5. Required evidence
 For each Engineer counted as independently executed, record canonical role, work item, actual runtime session ID, dispatch timestamp/result, observed runtime state, retrieved output, changed-file/claim references, evidence references and final disposition. Missing session IDs or unavailable output means NOT VERIFIED or BLOCKED, never PASS.
 
-### Final Report Handoff
+### Final Report Handoff and File Location
 
-The AI Agent is the sole owner of the complete user-facing Task Final Report and renders it as the pure GitHub Flavored Markdown (GFM) tables defined in root `AGENTS.md`. The Governance Engine provides verified Testing Summary records and only those execution/runtime measurements it actually collects. It must not generate a separate report or redesign the report tables.
+The AI Agent renders the user-facing Task Final Report in its own interface using the GFM format defined in root `AGENTS.md`. **Never create task report files (`.md`, `.doc`, `.docx`, `.txt`, or similar) in the project root.** Governance Engine owns and stores any required consolidated report files inside its existing `Governance Engine/` area. QA Testing Engineer stores only its raw test reports and test evidence inside its own existing Engineer area; Governance validates and aggregates that evidence. Do not create extra root folders or duplicate reports. If the interface can display the report directly, no report file is required.
 
 ### Testing Summary Evidence Contract
 
