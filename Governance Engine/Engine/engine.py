@@ -96,14 +96,18 @@ class GovernanceEngine:
         )
         return controller.self_check()
 
-    def assess_all_engineers(self, task: dict, workspace_root: str | Path | None = None) -> dict:
-        """Dispatch the mandatory serial, read-only assessment wave through a live adapter."""
+    def assess_selected_engineers(self, task: dict, workspace_root: str | Path | None = None) -> dict:
+        """Evaluate all profiles and dispatch only Governance-selected Engineers."""
         from Engine.autonomous_controller import AutonomousGovernanceController
         controller = AutonomousGovernanceController(
             workspace_root or PROJECT_ROOT,
             timeout_seconds=int(self.config.get("engine", {}).get("default_timeout_seconds", 300)),
         )
-        return controller.assess_all_engineers(task)
+        return controller.assess_selected_engineers(task)
+
+    def assess_all_engineers(self, task: dict, workspace_root: str | Path | None = None) -> dict:
+        """Backward-compatible alias; ordinary task execution uses selective activation."""
+        return self.assess_selected_engineers(task, workspace_root)
 
     def finalize(self, run: dict) -> dict:
         from Verification.gate import evaluate_run
