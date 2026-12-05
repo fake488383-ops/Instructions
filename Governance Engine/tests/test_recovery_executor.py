@@ -22,6 +22,8 @@ class RecoveryExecutorTests(unittest.TestCase):
     def setUp(self):
         self.config = {"recovery": {
             "enabled": True, "automatic_execution_enabled": True,
+            "execute_allowlisted_actions": True,
+            "auto_execute_only_safe_reversible_authorized_actions": True,
             "allowed_actions": ["refresh_session_status", "retrieve_session_output", "resume_existing_session"],
             "require_provider_capability_advertisement": True,
         }}
