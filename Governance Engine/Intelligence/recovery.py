@@ -65,6 +65,16 @@ class FailureMemory:
                 result.append(item)
         return result
 
+    def failure_patterns(self, fingerprint: str | None = None) -> list[dict[str, Any]]:
+        """Summarize recurring failure categories without changing project policy."""
+        counts: dict[str, int] = {}
+        for item in self.records(fingerprint):
+            category = item.get("error_category", "unknown")
+            if isinstance(category, str):
+                counts[category] = counts.get(category, 0) + 1
+        return [{"category": key, "occurrences": counts[key]}
+                for key in sorted(counts) if counts[key] >= 2]
+
     def record_failure(self, task: dict[str, Any], strategy_id: str, reason: str,
                        *, approach: str | None = None,
                        error_category: str = "execution_failure") -> dict[str, Any]:
@@ -133,5 +143,9 @@ def plan_recovery(task: dict[str, Any], strategies: list[dict[str, Any]],
                           "rationale": next_item.get("rationale", "")},
         "attempts_used": len(history), "max_attempts": max_attempts,
         "failed_strategy_ids": sorted(x for x in used if isinstance(x, str)),
+        "recurring_failure_patterns": memory.failure_patterns(fingerprint),
+        "learning_note": ("Recurring failure categories were found; adjust the next plan and verification checks."
+                          if memory.failure_patterns(fingerprint) else
+                          "No repeated failure category is established yet."),
         "reason": "Select a materially different, previously untried strategy; execution is not automatic."
     }
