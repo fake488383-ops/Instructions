@@ -1,0 +1,52 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from Intelligence.recovery import FailureMemory, plan_recovery, task_fingerprint
+
+
+class RecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.memory = FailureMemory(Path(self.temp.name) / "failure-memory.jsonl")
+        self.task = {"title": "Fix API timeout", "target": "gateway",
+                     "acceptance_criteria": ["request succeeds"]}
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_fingerprint_is_stable(self):
+        self.assertEqual(task_fingerprint(self.task), task_fingerprint(dict(self.task)))
+
+    def test_failed_strategy_is_not_repeated(self):
+        self.memory.record_failure(self.task, "retry_same", "Timed out")
+        result = plan_recovery(self.task, [
+            {"strategy_id": "retry_same", "approach": "Repeat identical request"},
+            {"strategy_id": "reduce_payload", "approach": "Reduce payload and isolate timeout"}
+        ], self.memory)
+        self.assertEqual(result["status"], "READY_FOR_APPROVAL")
+        self.assertEqual(result["next_strategy"]["strategy_id"], "reduce_payload")
+
+    def test_recovery_is_bounded(self):
+        for sid in ("one", "two", "three"):
+            self.memory.record_failure(self.task, sid, "Failed")
+        result = plan_recovery(self.task, [
+            {"strategy_id": "four", "approach": "New approach"}
+        ], self.memory, max_attempts=3)
+        self.assertEqual(result["status"], "ESCALATE")
+        self.assertIsNone(result["next_strategy"])
+
+    def test_external_blocker_stops_recovery(self):
+        result = plan_recovery(self.task, [
+            {"strategy_id": "one", "approach": "Try again"}
+        ], self.memory, blocker="quota")
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_corrupt_memory_line_is_ignored(self):
+        self.memory.path.write_text("{bad json}\n", encoding="utf-8")
+        self.assertEqual(self.memory.records(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
