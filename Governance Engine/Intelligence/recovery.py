@@ -1,6 +1,8 @@
-"""Bounded recovery planning and persistent failed-strategy memory.
+"""Bounded recovery planning, safety classification and failed-strategy memory.
 
-Planning only: this module never executes commands, edits project files, or dispatches agents.
+This module never executes commands, edits project files, or dispatches agents.
+The controller may automatically execute only strategies explicitly marked safe,
+reversible and authorized; all other strategies remain approval-gated.
 """
 from __future__ import annotations
 
@@ -136,16 +138,27 @@ def plan_recovery(task: dict[str, Any], strategies: list[dict[str, Any]],
     if next_item is None:
         return {"status": "ESCALATE", "next_strategy": None, "attempts_used": len(history),
                 "max_attempts": max_attempts, "reason": "No unused alternative strategy remains."}
+    safety_verified = all(next_item.get(key) is True
+                           for key in ("safe", "reversible", "authorized"))
     return {
-        "status": "READY_FOR_APPROVAL",
+        "status": "READY_FOR_AUTONOMOUS_EXECUTION" if safety_verified else "READY_FOR_APPROVAL",
+        "approval_required": not safety_verified,
+        "automatic_execution_eligible": safety_verified,
         "next_strategy": {"strategy_id": next_item["strategy_id"],
                           "approach": next_item["approach"],
-                          "rationale": next_item.get("rationale", "")},
+                          "rationale": next_item.get("rationale", ""),
+                          "safety": {
+                              "safe": next_item.get("safe") is True,
+                              "reversible": next_item.get("reversible") is True,
+                              "authorized": next_item.get("authorized") is True,
+                          }},
         "attempts_used": len(history), "max_attempts": max_attempts,
         "failed_strategy_ids": sorted(x for x in used if isinstance(x, str)),
         "recurring_failure_patterns": memory.failure_patterns(fingerprint),
         "learning_note": ("Recurring failure categories were found; adjust the next plan and verification checks."
                           if memory.failure_patterns(fingerprint) else
                           "No repeated failure category is established yet."),
-        "reason": "Select a materially different, previously untried strategy; execution is not automatic."
+        "reason": ("All three explicit safety flags are verified; execution still requires a live controller and post-action verification."
+                   if safety_verified else
+                   "Safety, reversibility and authorization are not all verified; human approval is required.")
     }
