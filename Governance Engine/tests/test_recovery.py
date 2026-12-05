@@ -44,6 +44,12 @@ class RecoveryTests(unittest.TestCase):
         ], self.memory, blocker="quota")
         self.assertEqual(result["status"], "BLOCKED")
 
+    def test_secret_like_values_are_redacted(self):
+        item = self.memory.record_failure(self.task, "strategy", "API_KEY=abc123 password:topsecret")
+        self.assertNotIn("abc123", item["reason"])
+        self.assertNotIn("topsecret", item["reason"])
+        self.assertIn("[REDACTED]", item["reason"])
+
     def test_corrupt_memory_line_is_ignored(self):
         self.memory.path.write_text("{bad json}\\n", encoding="utf-8")
         self.assertEqual(self.memory.records(), [])
