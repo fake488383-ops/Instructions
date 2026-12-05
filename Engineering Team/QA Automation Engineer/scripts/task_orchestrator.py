@@ -129,6 +129,31 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         {"phase": 4, "name": "Risk-Based Verification", "outputs": ["selected test categories", "self-check evidence", "independent QA findings", "defect and retest records"]},
         {"phase": 5, "name": "Evidence-Based Completion Report", "outputs": ["changed-file inventory", "commands and tests actually run", "build/runtime status", "open risks and blocked checks", "completion decision"]},
     ]
+    qa_discovery = None
+    qa_discovery_error = None
+    if not documentation_only:
+        discovery_path = ENGINEERS_ROOT / "QA Testing Engineer" / "qa_scope_discovery.py"
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("qa_scope_discovery", discovery_path)
+            if spec is None or spec.loader is None:
+                raise RuntimeError("Unable to load QA scope discovery utility")
+            discovery_module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(discovery_module)
+            qa_discovery = discovery_module.discover_test_scope(
+                root, task_description=task
+            )
+        except Exception as exc:
+            qa_discovery_error = f"{type(exc).__name__}: {exc}"
+            qa_discovery = {
+                "status": "BLOCKED",
+                "reason": qa_discovery_error,
+                "scope_mode": "UNKNOWN",
+                "limitations": ["Automatic QA discovery failed; do not narrow regression based on missing discovery."],
+            }
+
+    if qa_discovery is not None:
+        phases[3]["outputs"].append("automatically discovered project-specific QA scope")
     context = _project_context(root)
     if not context["profile_used"]:
         context["technology_detection"] = project_index.get("technology_detection")
@@ -175,6 +200,8 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         },
         "selected_engineers": selected,
         "responsibility_assessment": responsibilities,
+        "qa_discovery": qa_discovery,
+        "qa_discovery_error": qa_discovery_error,
         "routing": routing,
         "mandatory_roles": (
             {} if documentation_only else {
