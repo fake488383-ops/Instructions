@@ -1,5 +1,13 @@
 # Governance Engine Contract
 
+## Mandatory pre-coding sequence and architecture gate
+
+The Governance Engine must be initialized and its real host adapter connection verified before the AI Agent makes product changes. The task sequence is: load all three root frameworks; verify the host adapter handshake and actual dispatch/result capabilities; conduct the real serial read-only assessment of all 35 canonical Engineers; select only relevant implementation owners; inspect the existing project architecture, file tree, ownership and test structure; approve exact change destinations; then supervise implementation and QA. No instruction read, manifest, CLI executable, or self-reported connection counts as a live connection.
+
+If no supported host adapter exists, the Agent must inspect documented host interfaces and may implement a real adapter only in the existing `Governance Engine/Adapters/` location. It must not invent provider APIs or create duplicate orchestration systems. If the host does not expose the required capability, record BLOCKED/NOT VERIFIED and never simulate independent Engineer sessions. Do not silently bypass mandatory governance and start product coding as if the gate passed.
+
+Before authorizing file creation, require evidence that the exact file/folder is needed, does not already exist, has no suitable existing destination, and belongs to the assigned Engineer. Generic mentions of HTML/CSS/JavaScript or testing do not authorize new product files/folders. QA Testing Engineer performs read-only discovery and real product verification; it must not create product UI, demo files, or duplicate language/test folders. QA Automation Engineer may add necessary automated tests only after inspecting and reusing the existing test structure.
+
 ## 1. Authority and mission
 The Governance Engine is the independent supervisor and operational controller for the coding AI Agent and all specialist Engineers activated for a task. It owns workforce/session monitoring, agent-to-engineer connectivity verification, dispatch accountability, progress supervision, workflow diagnosis, operational recovery, issue tracking and independent completion-evidence verification.
 
