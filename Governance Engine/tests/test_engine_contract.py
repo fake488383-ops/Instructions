@@ -2,12 +2,14 @@
 import unittest
 from pathlib import Path
 import sys
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from Engine.engine import GovernanceEngine
 from Agent.session_evidence import validate_session_evidence
 from Verification.gate import evaluate_run
 from Agent.adapter_protocol import AgentExecutionAdapter, OptionalAgentExecutionControls
+
 
 class EngineContractTests(unittest.TestCase):
     def test_adapter_protocol_matches_required_and_optional_contracts(self):
@@ -76,6 +78,23 @@ class EngineContractTests(unittest.TestCase):
         decision = evaluate_run({"checks": [{"check_id": "t1", "required": True, "status": "FAIL"}],
                                  "engineer_sessions": [], "limitations": []}, {})
         self.assertEqual(decision["status"], "FAIL")
+
+    def test_unresolved_critical_defect_fails_gate(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "engineer_sessions": [], "limitations": [],
+            "defects": [{"severity": "CRITICAL", "status": "OPEN"}]
+        }, {})
+        self.assertEqual(decision["status"], "FAIL")
+
+    def test_resolved_high_defect_does_not_block_pass(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "engineer_sessions": [], "limitations:": [],
+            "defects": [{"severity": "HIGH", "status": "CLOSED"}]
+        }, {"policies": {"require_runtime_session_id": False}})
+        self.assertEqual(decision["status"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()
