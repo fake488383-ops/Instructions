@@ -107,7 +107,7 @@ During framework activation, the Engineers package remains the authoritative sou
 1. Load the canonical role map, engineering governance, autonomous domain-ownership standard, capability architecture, continuous engineering workflow, and relevant project profile.
 2. Maintain exactly the canonical 35 Engineer roles. Do not add a 36th role or treat the Governance Engine as an Engineer.
 3. Keep every role's complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` accurate, consistent with the shared schema and registry, and specific to that role's domain.
-4. For each task, assess the 35-role library and activate only the smallest sufficient set. Give every activated Engineer its complete charter, capability profile, project context, bounded assignment, acceptance criteria, dependencies, and file boundaries.
+4. For every task, complete the mandatory serial read-only assessment of all 35 roles, then activate only the smallest sufficient set of relevant implementation Engineers. Give every implementation Engineer its complete charter, capability profile, project context, bounded assignment, acceptance criteria, dependencies, and file boundaries.
 5. Require each Engineer to discover and perform all routine and implicit responsibilities within its own domain, compare relevant technical alternatives, select a justified best-fit solution, and make safe domain decisions autonomously.
 6. Enforce one accountable specialist owner per work item. Engineers may collaborate and hand off, but must not take over another Engineer's specialist implementation, audit, optimization, or sign-off.
 7. Preserve the separate responsibilities of QA Testing Engineer and QA Automation Engineer. Domain Engineers perform basic self-checks; they do not replace independent QA.
