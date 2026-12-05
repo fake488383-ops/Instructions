@@ -126,7 +126,7 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
 
     phases = [
         {"phase": 1, "name": "Task Analysis and Decomposition", "outputs": ["task summary", "acceptance criteria", "scope and constraints", "dependencies", "risk assumptions"]},
-        {"phase": 2, "name": "Engineer Responsibility Assessment", "outputs": ["all 35 role candidates assessed", "relevant Engineer candidates", "domain ownership", "task-specific responsibility checklists", "handoff dependencies"]},
+        {"phase": 2, "name": "Engineer Responsibility Assessment", "outputs": ["all 35 capability profiles evaluated by Governance", "selected Engineer activation roster", "domain ownership", "task-specific responsibility checklists", "handoff dependencies"]},
         {"phase": 3, "name": "Coordination and Progress Observation", "outputs": ["change observations", "scope checks", "progress events", "dependency and conflict alerts"]},
         {"phase": 4, "name": "Risk-Based Verification", "outputs": ["selected test categories", "self-check evidence", "independent QA findings", "defect and retest records"]},
         {"phase": 5, "name": "Evidence-Based Completion Report", "outputs": ["changed-file inventory", "commands and tests actually run", "build/runtime status", "open risks and blocked checks", "completion decision"]},
@@ -169,30 +169,30 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         "project_profile_path": context.get("profile_path"),
         "workflow": phases,
         "engineer_count_discovered": len(engineers),
-        "mandatory_serial_assessment": {
-            "mode": "ALL_35_ONE_BY_ONE",
-            "required_count": 35,
-            "assessment_sequence": [
+        "governance_role_selection": {
+            "authority": "GOVERNANCE_ENGINE",
+            "mode": "EVALUATE_ALL_PROFILES_ACTIVATE_RELEVANT_ONLY",
+            "profiles_evaluated": role_index["engineer_count"],
+            "expected_profiles": 35,
+            "selected_engineers": [
                 {
                     "sequence": index + 1,
-                    "engineer": engineer["name"],
-                    "assessment": "REQUIRED",
-                    "implementation": "ONLY_IF_DOMAIN_RELEVANT",
-                    "initial_dispatch_status": "PENDING_REAL_PROVIDER_DISPATCH",
+                    "engineer": name,
+                    "activation": "REQUIRED_REAL_PROVIDER_DISPATCH",
+                    "implementation": "ONLY_WITHIN_ASSIGNED_DOMAIN",
                 }
-                for index, engineer in enumerate(engineers)
+                for index, name in enumerate(selected)
             ],
-            "required_result_per_engineer": [
-                "real_provider_session_id",
-                "independent_domain_assessment",
-                "evidence_or_project_paths_inspected",
-                "task_relevance_and_improvement_opportunities",
-                "implementation_work_item_or_justified_NOT_APPLICABLE",
+            "non_selected_roles": [
+                role["name"] for role in role_index["roles"]
+                if role["name"] not in selected
             ],
-            "serial_rule": "Complete and collect each Engineer assessment before dispatching the next; begin implementation only after all 35 assessments are verified.",
-            "runtime_note": "This planner records the required sequence only. It does not dispatch sessions; the active provider adapter must perform and verify real dispatch.",
+            "selection_rule": "Governance evaluates all 35 capability profiles against task scope, project context, dependencies and risk; it alone approves and activates relevant Engineers. Non-selected roles receive no runtime session for routine tasks.",
+            "serial_rule": "Dispatch selected Engineers serially by default; parallelize only independent assignments with isolated ownership and verified host support.",
+            "full_team_audit": "All 35 real assessment sessions are reserved for explicit full-team audit or a defined one-time readiness check.",
+            "runtime_note": "This planner evaluates profiles and prepares the roster only. The active host adapter must perform real dispatch and verify each selected session and output.",
         },
-        "all_roles_assessed_via_registry": len(engineers) == 35 and role_index["engineer_count"] == 35,
+        "all_role_profiles_available": len(engineers) == 35 and role_index["engineer_count"] == 35,
         "project_index": {
             "cache_status": project_index["cache_status"],
             "file_count": project_index["file_count"],
@@ -214,8 +214,8 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         "documentation_only": documentation_only,
         "execution_policy": {
             "default_mode": "SERIAL",
-            "assessment_mode": "ALL_35_ONE_BY_ONE",
-            "implementation_mode": "RELEVANT_ENGINEERS_ONLY_AFTER_ALL_35_ASSESSMENTS",
+            "assessment_mode": "GOVERNANCE_PROFILE_EVALUATION_SELECTIVE_REAL_DISPATCH",
+            "implementation_mode": "GOVERNANCE_SELECTED_RELEVANT_ENGINEERS_ONLY",
             "parallel_allowed_only_when": [
                 "work items are independent",
                 "file ownership is isolated",
