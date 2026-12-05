@@ -71,8 +71,8 @@ class TaskOrchestratorTests(unittest.TestCase):
     def test_role_index_cache_reuses_unchanged_profiles(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp) / "role-index.json"
-            first = build_role_index(HERE.parents[2], cache_path=cache)
-            second = build_role_index(HERE.parents[2], cache_path=cache)
+            first = build_role_index(HERE.parents[2] / "Engineering Team", cache_path=cache)
+            second = build_role_index(HERE.parents[2] / "Engineering Team", cache_path=cache)
             self.assertEqual(first["cache_status"], "REBUILT")
             self.assertEqual(second["cache_status"], "HIT")
             self.assertEqual(second["engineer_count"], 35)
@@ -81,11 +81,11 @@ class TaskOrchestratorTests(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp) / "role-index.json"
-            first = build_role_index(HERE.parents[2], cache_path=cache)
+            first = build_role_index(HERE.parents[2] / "Engineering Team", cache_path=cache)
             payload = json.loads(cache.read_text(encoding="utf-8"))
             payload["fingerprints"]["Backend Engineer"]["ENGINEER.md"] = "changed-fingerprint"
             cache.write_text(json.dumps(payload), encoding="utf-8")
-            refreshed = build_role_index(HERE.parents[2], cache_path=cache)
+            refreshed = build_role_index(HERE.parents[2] / "Engineering Team", cache_path=cache)
             self.assertEqual(first["cache_status"], "REBUILT")
             self.assertEqual(refreshed["cache_status"], "PARTIAL_REFRESH")
             self.assertEqual(refreshed["refreshed_roles"], ["Backend Engineer"])
