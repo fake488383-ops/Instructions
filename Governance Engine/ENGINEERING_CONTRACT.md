@@ -330,14 +330,13 @@ The host's task lifecycle must invoke this controller without a second user prom
 - Do not claim continuous background monitoring when only task-bounded polling or snapshots are available. Use the strongest real monitoring mechanism exposed by the host and report its actual scope.
 
 
-## Mandatory artifact ownership and file destinations
+## Governance-owned file and folder destinations
 
-Every generated or modified artifact must be routed by ownership before creation. The project root is not a scratch, report, test, log, evidence, cache or build-output directory.
+The Governance Engine owns the placement and lifecycle of its own operational artifacts. Before creating or modifying anything, inspect the existing Governance Engine structure and reuse its designated locations.
 
-- Governance runtime code, adapters, manifests, readiness receipts, state, logs and governance evidence stay inside the matching existing subfolders of `Governance Engine/`; adapters stay exclusively under `Governance Engine/Adapters/<provider-id>/`.
-- Engineer-specific artifacts stay inside `Engineering Team/<Engineer Name>/`; shared role registry/contracts stay in their existing shared `Engineering Team/` locations.
-- Product source stays in existing product source locations. Product tests use the existing project test structure. Governance's own tests use `Governance Engine/tests/`; Engineer framework tests use their existing `Engineering Team/.../tests/` locations. Never create duplicate test trees.
-- Manual QA reports/results/evidence belong to `Engineering Team/QA Testing Engineer/` (use its `reports/` or evidence subfolder); automated test assets and reports belong to `Engineering Team/QA Automation Engineer/` (use its `tests/` and `reports/` subfolders). If these purpose-specific subfolders do not exist and are genuinely needed, create them inside the owning QA Engineer folder, not at the project root.
-- Render the normal Task Final Report in the host Agent interface. Save a report file only when explicitly required by the project/user; route QA reports to the responsible QA folder and readiness/governance reports to Governance's designated evidence/report location.
-- Use existing project build/temp/cache locations for build outputs and temporary data. Never create these at the root.
-- Before final closure, audit the changed-file list and verify every new artifact's ownership and path and that the project root has no newly generated files. Do not move/delete pre-existing user files without authorization.
+- Governance code, policies, contracts, configuration, bootstrap/readiness state, receipts, runtime records, logs and governance evidence must remain inside the appropriate existing `Governance Engine/` subfolders.
+- Provider-specific adapters and all adapter assets must exist only in `Governance Engine/Adapters/<provider-id>/`.
+- Governance tests belong in the Governance Engine's existing test location. Do not create duplicate test, report, evidence, state or adapter directories.
+- Governance must not store Engineer-owned role files, QA-owned test reports, product source files or ordinary task reports in its own folders. Respect the owning framework's destination rules.
+- The Governance Engine must enforce destination ownership as part of its pre-change approval and final changed-file audit. The project root must remain free of newly generated operational artifacts.
+- Never move or delete pre-existing user files without authorization.
