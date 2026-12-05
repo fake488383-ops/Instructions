@@ -38,3 +38,11 @@ See also:
 - [Adapter protocol](./Agent/adapter_protocol.py)
 - [Bootstrap](./bootstrap.py)
 - [Framework tests](./tests/)
+
+## Development efficiency
+- Break large tasks into small work items with clear owners, acceptance criteria and dependencies.
+- Dispatch only relevant Engineers. Parallelize only explicitly independent work; serialize shared-file or dependency-conflicting work. The configured concurrency ceiling is three and must be reduced when host resources require it.
+- Reuse verified project context and artifacts only while their source/dependency fingerprints remain valid; invalidate stale results.
+- Prefer incremental builds and dependency-aware regression. Run impacted tests when the dependency map is complete; run broader/full regression when impact is unknown, the map is stale, or risk requires it.
+- Avoid duplicate analysis, repeated tests and unbounded retries. Never improve speed by skipping required QA, security checks or evidence.
+- These settings express policy; live parallel dispatch, caching, resource enforcement and provider integration require implementation and runtime evidence before they can be reported as operational.
