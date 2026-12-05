@@ -58,6 +58,17 @@ class RecoveryTests(unittest.TestCase):
         self.assertNotIn("topsecret", item["reason"])
         self.assertIn("[REDACTED]", item["reason"])
 
+    def test_recurring_failure_categories_are_surfaced(self):
+        self.memory.record_failure(self.task, "first", "Connection failed",
+                                   error_category="network")
+        self.memory.record_failure(self.task, "second", "Connection failed again",
+                                   error_category="network")
+        result = plan_recovery(self.task, [
+            {"strategy_id": "third", "approach": "Use a different transport"}
+        ], self.memory)
+        self.assertEqual(result["recurring_failure_patterns"],
+                         [{"category": "network", "occurrences": 2}])
+
     def test_corrupt_memory_line_is_ignored(self):
         self.memory.path.write_text("{bad json}\\n", encoding="utf-8")
         self.assertEqual(self.memory.records(), [])
