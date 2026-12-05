@@ -1,0 +1,49 @@
+name: Framework Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: framework-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  framework-validation:
+    name: Framework validation (Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate Governance Engine and all 35 Engineer profiles
+        run: python "Governance Engine/bootstrap.py" --root .
+
+      - name: Test dynamic QA discovery
+        run: python -m unittest discover -s "Engineering Team/QA Testing Engineer/tests" -p "test_*.py" -v
+
+      - name: Run Engineering Team quality gate and QA Automation tests
+        run: python "Engineering Team/QA Automation Engineer/scripts/test_runner.py"
+
+      - name: Run Governance Engine unit and contract tests
+        run: python -m unittest discover -s "Governance Engine/tests" -p "test_*.py" -v
+
+      - name: Run Engineering Team role-selection tests
+        run: python -m unittest discover -s "Engineering Team/tests" -p "test_*.py" -v

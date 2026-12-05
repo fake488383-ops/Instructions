@@ -66,14 +66,24 @@ class AdapterFactory:
             raise AdapterFactoryError("provider_id is required")
 
         selected = Path(module_path).expanduser().resolve() if module_path else None
+        manifest: dict[str, Any] = {}
         if selected is None:
             match = next((item for item in self.discover()
                           if item["provider_id"] == provider_id), None)
             if match is None:
                 raise AdapterFactoryError(
-                    f"No installed adapter for '{provider_id}'. A host-specific adapter is required."
+                    f"No installed adapter for '{provider_id}'. A host-specific bridge is required."
                 )
             selected = Path(match["module_path"])
+            manifest_path = Path(match["manifest_path"]).resolve()
+            if not self._is_inside(manifest_path, self.adapters_root):
+                raise AdapterFactoryError("Adapter manifest must remain inside Governance Engine/Adapters.")
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise AdapterFactoryError(f"Unable to read adapter manifest: {exc}") from exc
+            if manifest.get("provider_id") != provider_id:
+                raise AdapterFactoryError("Adapter manifest provider_id does not match the requested provider.")
 
         if not selected.is_file():
             raise AdapterFactoryError(f"Adapter module does not exist: {selected}")
@@ -91,7 +101,11 @@ class AdapterFactory:
         create_adapter = getattr(module, "create_adapter", None)
         if not callable(create_adapter):
             raise AdapterFactoryError("Adapter module must expose create_adapter(config).")
-        adapter = create_adapter(dict(config or {}))
+        manifest_config = manifest.get("config", {})
+        if not isinstance(manifest_config, dict):
+            raise AdapterFactoryError("Adapter manifest config must be a JSON object.")
+        effective_config = {**manifest_config, **dict(config or {})}
+        adapter = create_adapter(effective_config)
         missing = [name for name in REQUIRED_METHODS if not callable(getattr(adapter, name, None))]
         if missing:
             raise AdapterFactoryError("Adapter does not implement required protocol methods: " + ", ".join(missing))

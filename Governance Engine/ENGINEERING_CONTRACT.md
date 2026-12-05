@@ -1,9 +1,33 @@
 # Governance Engine Contract
 
+## Mandatory pre-coding sequence and architecture gate
+
+The Governance Engine must be initialized and its real host adapter connection verified before the AI Agent makes product changes. The task sequence is: load all three root frameworks; verify the host adapter handshake and actual dispatch/result capabilities; conduct the real serial read-only assessment of all 35 canonical Engineers; select only relevant implementation owners; inspect the existing project architecture, file tree, ownership and test structure; approve exact change destinations; then supervise implementation and QA. No instruction read, manifest, CLI executable, or self-reported connection counts as a live connection.
+
+If no supported host adapter exists, the Agent must inspect documented host interfaces and may implement a real adapter only in the existing `Governance Engine/Adapters/` location. It must not invent provider APIs or create duplicate orchestration systems. If the host does not expose the required capability, record BLOCKED/NOT VERIFIED and never simulate independent Engineer sessions. Do not silently bypass mandatory governance and start product coding as if the gate passed.
+
+Before authorizing file creation, require evidence that the exact file/folder is needed, does not already exist, has no suitable existing destination, and belongs to the assigned Engineer. Generic mentions of HTML/CSS/JavaScript or testing do not authorize new product files/folders. QA Testing Engineer performs read-only discovery and real product verification; it must not create product UI, demo files, or duplicate language/test folders. QA Automation Engineer may add necessary automated tests only after inspecting and reusing the existing test structure.
+
+## First-time framework readiness mode — mandatory on first Follow AGENTS.md
+
+The first `Follow AGENTS.md` triggers a one-time readiness run before any product task. This is not a feature request and must not create or modify product code.
+
+- **Bootstrap before adapter:** invoke local Governance through the host's supported Python/terminal mechanism first. This entry point must not require a provider adapter; otherwise adapter creation depends on the connection it is meant to establish.
+- **Host discovery:** identify the actual host/runtime/version and enumerate only capabilities confirmed by its live runtime and documented interfaces. Distinguish tools available to the parent Agent from APIs callable by a Python subprocess.
+- **Adapter creation:** reuse a verified adapter. If none exists and a documented bridgeable API is exposed, create/reuse only `Governance Engine/Adapters/<provider-id>/` for that provider. Keep `adapter.py`, `bridge.py`, `runtime_capabilities.json` and all provider-specific adapter assets inside that folder. `Governance Engine/Adapters/` is the exclusive adapter location: never create adapter files in the project root or elsewhere, and never create duplicate provider folders/files. Use the canonical wrapper and manifest template. The bridge must implement every method in `Agent/adapter_contract.json`, preserve host permissions, keep secrets outside the repository, and return authentic runtime session IDs/results.
+- **Connection gate:** require a live handshake and a harmless read-only smoke session with observed completion and retrievable output. A manifest, file, import, CLI presence or self-reported flag is not connection evidence.
+- **35-role readiness:** after connection passes, validate exactly 35 canonical profiles and dispatch one read-only readiness probe to each Engineer serially. Require 35 unique runtime IDs, completed states, retrievable role-specific outputs and Governance receipt/coordination.
+- **Readiness scope:** no feature coding, product-file creation, build, installation or project-structure changes. Only safe framework configuration corrections in existing framework locations are allowed.
+- **Self-correction:** fix safe, reversible framework defects automatically and rerun affected checks. Never bypass authentication, permission, quota, unavailable API or destructive-action gates.
+- **Report:** show package integrity, Governance bootstrap, host detection, adapter generation/loading, handshake, smoke dispatch, Engineer discovered/loaded/dispatched/completed/verified counts, coordination, report generation and exact blockers.
+- **One-time behavior:** persist a versioned receipt in the existing Governance evidence/state location. Reuse only while framework, host, adapter and capability fingerprints match; otherwise revalidate affected layers. Do not create root-level framework packages or duplicate adapters. On ordinary development tasks, reuse a matching receipt and do not repeat first-time bootstrap, adapter setup or the 35-role readiness wave; run the separate task-specific 35-role assessment required by the normal workflow.
+
+If the host exposes no documented interface callable by the bridge for independent dispatch and result retrieval, mark that layer BLOCKED/NOT VERIFIED. Parent-Agent role simulation is never a substitute.
+
 ## 1. Authority and mission
 The Governance Engine is the independent supervisor and operational controller for the coding AI Agent and all specialist Engineers activated for a task. It owns workforce/session monitoring, agent-to-engineer connectivity verification, dispatch accountability, progress supervision, workflow diagnosis, operational recovery, issue tracking and independent completion-evidence verification.
 
-It must monitor the entire assigned engineering workflow, not merely inspect a final completion message. For each task, it must independently verify that all 35 Engineer domains were assessed, every relevant Engineer was activated in the required sequence, each completed its own responsibility and handoff, and each irrelevant role was justified as NOT APPLICABLE.
+It must monitor the entire assigned engineering workflow, not merely inspect a final completion message. For every task, it must independently verify that all 35 Engineers were activated one by one in a serial assessment wave, each independently checked its own domain for useful task-related work, and each returned either an evidence-backed implementation proposal or justified NOT APPLICABLE. It then verifies that relevant implementation Engineers completed their own responsibilities and handoffs. The assessment wave is mandatory for every task; it is not limited to explicit full-team audits.
 
 ## 2. Responsibility boundaries
 - **Governance Engine:** verifies AI Agent/Engineer connectivity and real dispatch; monitors session state, liveness, progress, handoffs, failures and completion; diagnoses coordination/runtime/tooling problems; resolves safe operational issues within its authority; coordinates domain Engineers; tracks problems to verified closure; audits requirements, work evidence and engineering-policy compliance.
@@ -25,9 +49,31 @@ For every required Engineer, track:
 - files/change references and evidence supporting completion claims;
 - failures, retries, timeout/cancellation and final disposition.
 
-A role is not connected or active merely because its profile exists, it was selected in a plan, or the parent Agent says it started. Missing runtime evidence must be reported as NOT VERIFIED or BLOCKED.
+A role is not connected or active merely because its profile exists, it was selected in a plan, or the parent Agent says it started. Each of the 35 assessment activations requires a real provider dispatch, unique session ID, observed runtime state and independently retrievable role-specific output. Missing runtime evidence must be reported as NOT VERIFIED or BLOCKED.
 
 ## 4. Diagnosis, recovery and issue ownership
+
+### Autonomous correction and alternative-strategy loop
+
+For every task, the Engine must keep execution moving without requiring the user to issue a second prompt for routine corrections. When an Engineer, Agent, tool, adapter, test or workflow fails or stalls, the Engine must:
+1. Detect the failure from real runtime/output/evidence and classify the cause and accountable owner.
+2. Send a precise corrective work instruction to the existing responsible AI Agent or Engineer through the supported runtime; do not merely tell the user what prompt to send.
+3. Observe the real corrective action and collect its output/evidence.
+4. If the same approach fails, diagnose why and select a materially different safe alternative (supported tool, command, adapter path, test strategy, dependency order or recovery method) based on verified capabilities and documentation.
+5. Retry only within configured attempt/time/resource limits, preserve every failure, avoid duplicate live sessions, and stop when a permission, provider, quota, destructive-action or external-dependency boundary requires user authorization.
+6. Route code/domain defects to their owning Engineer, then require the relevant self-check and QA retests before closure.
+7. Keep the task open until the correction is independently verified; otherwise report BLOCKED/PARTIAL with the exact remaining limitation.
+
+A corrective message, retry plan or alternative proposal is not proof of recovery. The Engine must observe the actual execution and verify the outcome.
+
+### Governance Engine self-health and self-improvement
+
+At task start, during execution after a governance/runtime incident, and before final closure, run a bounded self-health check of the Governance Engine's own active components: bootstrap/configuration, provider adapter connectivity, dispatch/result collection, monitoring lifecycle, recovery controls, state consistency, policy/contract compliance, evidence collection and completion gates. Compare implemented behavior with the authoritative contracts and real host capabilities.
+
+When a defect or missing capability is found, the Engine must create an owned corrective work item and dispatch it to the appropriate existing Engineer (for example, the relevant architecture, infrastructure, integration, reliability or automation owner). It must not act as a 36th Engineer or silently rewrite its own policy. It may autonomously perform safe, reversible operational recovery within its authority. For code or architecture changes, the responsible Engineer implements the fix, performs its basic self-test, QA Automation runs applicable automated checks, QA Testing performs manual product/runtime verification where applicable, and Governance independently verifies the evidence. Recheck the self-health item and retain unresolved gaps as BLOCKED/NOT VERIFIED.
+
+Do not run an expensive full framework audit on every small task. Reuse valid fingerprints and health evidence, but refresh any component affected by the current task, a failure, a provider change or stale evidence.
+
 The Engine must classify each incident, identify evidence and likely owner, assign severity/priority, record recovery actions and maintain an issue until closure.
 
 The Engine should autonomously handle safe, reversible operational recovery within configured authority, including supported reconnect/retry, redispatch after confirmed failure, queue/state reconciliation, adapter health recovery and workflow resumption. Avoid duplicate dispatch when the original session may still be running.
@@ -45,9 +91,9 @@ The Engine coordinates and verifies domain fixes; specialist Engineers remain re
 ## 5. Required evidence
 For each Engineer counted as independently executed, record canonical role, work item, actual runtime session ID, dispatch timestamp/result, observed runtime state, retrieved output, changed-file/claim references, evidence references and final disposition. Missing session IDs or unavailable output means NOT VERIFIED or BLOCKED, never PASS.
 
-### Final Report Handoff
+### Final Report Handoff and File Location
 
-The AI Agent is the sole owner of the complete user-facing Task Final Report and renders it as the pure GitHub Flavored Markdown (GFM) tables defined in root `AGENTS.md`. The Governance Engine provides verified Testing Summary records and only those execution/runtime measurements it actually collects. It must not generate a separate report or redesign the report tables.
+The AI Agent renders the user-facing Task Final Report in its own interface using the GFM format defined in root `AGENTS.md`. **Never create task report files (`.md`, `.doc`, `.docx`, `.txt`, or similar) in the project root.** Governance Engine owns and stores any required consolidated report files inside its existing `Governance Engine/` area. QA Testing Engineer stores only its raw test reports and test evidence inside its own existing Engineer area; Governance validates and aggregates that evidence. Do not create extra root folders or duplicate reports. If the interface can display the report directly, no report file is required.
 
 ### Testing Summary Evidence Contract
 
@@ -66,7 +112,6 @@ The AI Agent inserts these verified records into the five-column GFM Testing Sum
 Run states: DISCOVERED, PLANNED, DISPATCHED, RUNNING, COMPLETED, VERIFIED, INTEGRATED, FAILED, BLOCKED, CANCELLED, NOT_APPLICABLE.
 
 Incident states: DETECTED, TRIAGED, ASSIGNED, RECOVERING, AWAITING_ENGINEER, AWAITING_QA, RECHECKING, RESOLVED, CLOSED, BLOCKED.
-
 Result states: PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, NOT VERIFIED, NOT APPLICABLE.
 
 ## 7. Completion gate
@@ -166,7 +211,6 @@ In parallel, continuously assess:
 - **Governance Engine itself:** component health, monitoring coverage, signal accuracy, missed-event risk, dispatch/verification reliability, recovery effectiveness, resource use and evidence integrity.
 
 The Engine must verify the QA tool inventory and installation lifecycle: QA Testing Engineer and QA Automation Engineer share a maximum of 150 installed testing tools. Check tool identity, version, location, purpose, owner, dependencies, last use and active-workflow references. Direct QA to reuse suitable tools or install a justified missing tool through authorized, trusted sources. Before the cap is reached, request removal only of confirmed obsolete/unused/redundant tools after dependency checks; never uninstall tools required by active work, shared/system tools, or tools outside authorized QA locations. If safe capacity is unavailable, mark the need BLOCKED rather than exceed the cap. Verify actual installation and test use; a recommendation or install log alone is not proof.
-
 Reassess coverage as the project, architecture, integrations, risks and team workflows change. The Engine must identify weaknesses in its own supervision and improve its monitoring, analysis, coordination, recovery and verification methods over time. It may autonomously implement safe, reversible, authorized improvements to its own operational components, then test and verify the improvement against recorded baselines. It must not weaken controls to manufacture a PASS, modify specialist product code, take over an Engineer's domain, or perform QA product testing. Route domain implementation to its accountable Engineer and product testing to QA.
 
 ## 17. Project-Growth Engineering and QA Assurance
@@ -200,6 +244,18 @@ Governance verifies that Engineers perform safe, reversible in-domain self-repai
 
 Maintain one configurable, scheduled cleanup policy for Governance and operational logs. Defaults: routine logs 30 days, errors/failures 90 days, critical security/governance audit evidence 180 days. Preserve active/in-use files, open-task and unresolved-incident evidence, and records subject to required retention or legal hold. Compress/archive where useful; run cleanup daily and safely on startup after missed runs; record counts and outcomes. Never delete evidence merely to free space. Verify the actual scheduler and cleanup execution; configuration alone is not proof.
 
+### Autonomous Self-Improvement and Operational Excellence
+
+The Governance Engine must continuously identify and improve whatever is limiting the health, reliability, security, maintainability, efficiency, quality or autonomy of the project and its own operating framework. This responsibility is general and ongoing; it is not restricted to file cleanup, reports, logs, temporary files or any predefined list of issues.
+
+At task start, during execution when signals indicate a problem, after meaningful changes, and during bounded maintenance cycles, independently inspect relevant project and framework state. Discover weaknesses, failures, technical debt, duplicated or obsolete assets, missing capabilities, inefficient workflows, stale dependencies, inadequate tests, documentation gaps, configuration drift, resource waste, security risks and opportunities to improve engineering quality. Base findings on actual project evidence, current usage, dependency/reference analysis, runtime signals and verified requirements—not assumptions or file age alone.
+
+For every worthwhile finding, determine impact, risk, priority, accountable domain and acceptance criteria. Create a tracked improvement item and assign implementation or validation to the appropriate existing Engineer. Governance coordinates, monitors and independently verifies; it does not become a 36th Engineer or take over specialist implementation or QA. The responsible Engineer investigates, proposes the safest effective improvement, implements it within its domain, performs its self-check and supplies evidence. QA roles perform applicable independent testing. Governance verifies the outcome and checks that the improvement did not introduce regressions.
+
+The Engine may autonomously perform safe, reversible, authorized operational improvements and maintenance. This includes removing confirmed unnecessary artifacts, consolidating generated clutter, refreshing invalid indexes, repairing supported operational state and optimizing verified workflows. Before changing or removing anything, verify ownership, dependencies, references, active use, recoverability and evidence-retention requirements. Preserve unique source, user data, required documentation/configuration, active work and security/audit evidence. Use reversible changes or the existing approved archive/quarantine mechanism where possible. Obtain authorization for ambiguous, destructive, privileged, external or irreversible actions.
+
+Self-improvement must be evidence-led, continuous, measurable and bounded. Prioritize improvements by impact and risk; avoid unnecessary churn, speculative refactoring, endless audits and creating extra files or parallel systems. Reuse valid state and inspect only affected or stale areas when possible. Record findings, decisions, actions, verification and measurable outcomes in existing designated records; do not create separate reports or clutter the project root. Automatically invoke this lifecycle through the real host task and maintenance runtime. A policy, checklist or script that is not actually executed is not proof of autonomy. Report implemented capability and verified live operation separately; unresolved host limitations remain BLOCKED/NOT VERIFIED.
+
 ### Fast-Path and Honest Status
 
 For unchanged sources and healthy integrations, reuse validated indexes and caches and inspect only changed, invalidated or risk-affected areas. Avoid redundant full bootstraps, scans, dispatches and retries. Use bounded timeouts/retries and provider-supported signals. Mark unavailable host controls or runtime capabilities BLOCKED/UNSUPPORTED; never simulate dispatch, monitoring, cleanup, tests or successful recovery.
@@ -208,3 +264,67 @@ For unchanged sources and healthy integrations, reuse validated indexes and cach
 ## 19. VS Code Zero-Error / Zero-Warning Gate
 
 Before task completion, independently inspect the actual VS Code **Terminal**, **Problems** panel, and **Debug Console** for the relevant project execution, build, debug and test sessions. Completion requires zero project-related errors and zero warnings across all three. Governance must capture each finding, identify its domain owner, issue a concrete corrective assignment, monitor the fix, and require affected checks/build/debug/tests to be rerun before rechecking all three surfaces. Keep the task OPEN until clean. Never hide/suppress diagnostics, weaken compiler/linter settings, or relabel warnings to manufacture a clean result. Separate unrelated pre-existing or environment-only messages and disclose them; if a surface is inaccessible or its state cannot be verified, record NOT VERIFIED/BLOCKED rather than PASS. Governance coordinates and audits; the responsible Engineer fixes the issue, and QA repeats affected product tests.
+
+## 10. Provider-Neutral Startup and Real Capability Negotiation
+
+At task start, detect the active AI Agent/provider and inspect its documented host interfaces. Negotiate and verify the capabilities actually available: instruction discovery, tool invocation, independent agent dispatch, runtime-generated session IDs, status/output retrieval, progress events, cancellation, repository access, terminal/build execution and desktop/GUI interaction. Do not infer capabilities from provider branding, installed executables or documentation alone. Use the matching adapter only after its contract is validated. If a host lacks a capability, continue only with a safe supported workflow and mark the unsupported portion BLOCKED/NOT VERIFIED; never fabricate Engineer sessions or claim universal support.
+
+## 11. Independent Task Model and Dynamic Verification Discovery
+
+Before dispatch, construct an expected-action and coverage matrix independently from the parent Agent's plan. Map each user requirement to acceptance criteria, a responsible Engineer, dependencies, expected artifacts, verification method and evidence. Monitor actual dispatch, tool, file-change, test and handoff events against this matrix. Detect missing work before final review.
+
+QA plans must be discovered from the real project and task: inspect changed files, source code, UI entry points, event handlers, native bridges, API contracts, build configurations, executable targets, dependencies, existing tests and host capabilities. QA Testing Engineer derives concrete feature-specific scenarios from that evidence. Do not encode a fixed product-specific list of buttons, voice features, pages, APIs or test cases into Governance or QA policy. Generic categories are prompts only. Discovery results are not test execution and do not establish PASS.
+
+## 12. Evidence-Based Dispatch, Monitoring and Recovery
+
+A selected Engineer is not dispatched until the active provider accepts a real dispatch and returns an authentic runtime session identifier. Track each assignment through accepted, running, progress observed, output retrieved, completed, independently verified and integrated states. Use real provider events or an explicitly started bounded polling loop for continuous monitoring. If only snapshots are available, label them as snapshots.
+
+For stalls and failures, preserve evidence, identify the accountable owner and classify whether the cause is retryable. Automatically perform only safe, reversible, bounded operational recovery supported by the host. Route code defects to the domain Engineer and require the relevant QA retest. Stop for permission, credential, quota, billing, destructive approval or other human-controlled blockers. Do not repeat failed strategies or dispatch duplicates while an earlier session may still be running.
+
+## 13. Completion and Quality Gate
+
+Do not close a task until required work items, ownership handoffs, domain self-checks, integration, applicable manual QA, automation/regression and independent Governance checks have evidence. A test plan, static scan, build success, process launch or Agent self-report is not proof of a complete user journey. Report PASS only for checks actually executed and passed; retain FAIL, PARTIAL, BLOCKED, NOT RUN and NOT VERIFIED states without hiding gaps.
+
+## 20. Executable Autonomous Runtime Controller
+
+The Python runtime controller at `Governance Engine/Engine/autonomous_controller.py` is the executable entry point for Governance self-check and real Engineer assessment orchestration. The host integration must invoke it automatically at task start; users must not be asked to manually request routine governance checks.
+
+Required startup sequence:
+1. Discover every structurally valid provider adapter under `Governance Engine/Adapters/<provider-id>/`.
+2. Attempt a real handshake with each available adapter; do not stop at the first broken provider if another configured provider can be checked safely.
+3. For a connected provider, run two read-only independent-session probes using distinct QA Engineer roles. Verify distinct runtime-issued session IDs, terminal success states and retrievable non-empty outputs before reporting the dispatch channel healthy.
+4. If no provider passes, diagnose the failed stage from observed adapter results, preserve the incident, and return BLOCKED/NOT VERIFIED with the exact missing capability. Do not infer connectivity from a manifest or installed CLI.
+5. For each user task, load all 35 canonical Engineer charters and capability profiles, then dispatch one read-only domain assessment session per Engineer in strict serial order. Collect and validate each result before dispatching the next. A failed/uncertain session stops the wave; do not create duplicate sessions by switching providers while a prior dispatch may still be active.
+6. After all 35 assessments complete, assign implementation only to relevant Engineers. Keep the existing single-owner, domain-boundary, QA and evidence rules.
+7. Re-run the affected self-check after a runtime incident, adapter change or controller change, and before final closure.
+
+Commands from the project root:
+
+```bash
+python "Governance Engine/Engine/autonomous_controller.py" --root . --self-check
+python "Governance Engine/Engine/autonomous_controller.py" --root . --assess-task-json "{\"title\":\"Task title\",\"acceptance_criteria\":[\"Criterion\"]}"
+```
+
+The controller supports bounded polling and timeouts. It may perform only read-only probes and assessments in these modes; it must not edit product files, install tools, alter permissions, or execute destructive recovery. Domain implementation remains assigned to Engineers through the real host runtime. Any corrective message, retry, alternate adapter or session cancellation must use a verified provider control and be recorded; if the adapter does not expose that control, report it as unsupported rather than pretending the action occurred.
+
+The host's task lifecycle must invoke this controller without a second user prompt. A script that exists but is never invoked is DOCUMENTED/IMPLEMENTED code, not autonomous runtime integration. Live readiness requires a provider-specific adapter and successful end-to-end evidence in the actual host.
+
+
+## User Interaction and Automatic Task Lifecycle
+
+### One-time setup and ongoing user workflow
+- The user's only framework setup action is to place `AGENTS.md`, `Governance Engine/`, and `Engineering Team/` in the project root and issue `Follow AGENTS.md` once.
+- After this initialization, the user submits ordinary feature/task prompts only. The user is not responsible for launching scripts, activating Engineers, requesting QA, asking for UI checks, asking for fixes, or triggering reports.
+- The active coding Agent owns every internal command, tool call, runtime integration, controller invocation, Engineer dispatch, monitoring cycle, test run, correction, retest, and final evidence collection. Internal commands must never be presented as required user actions.
+- At the start of every task, the Agent must automatically load the root instructions and both framework packages, derive the task scope, and invoke the existing controller through its supported host terminal/Python/runtime tool. Pass the actual task context internally; do not require the user to construct JSON or repeat governance instructions.
+- The controller performs the required 35-role serial read-only assessment wave. Only relevant Engineers receive implementation assignments. Reuse cached project/framework indexes where valid, refreshing only stale or changed areas.
+- During implementation, Governance supervises progress and compliance. Engineers perform domain self-checks. For meaningful feature changes, QA Testing Engineer independently performs applicable manual/UI/acceptance/E2E verification, followed by QA Automation Engineer's applicable automated/backend/regression verification. For runnable product changes, verify the relevant configured build and launch matrix, including Debug and Release where present.
+- When any required check fails, Governance diagnoses the evidence, assigns correction to the responsible Engineer, observes the actual change, and repeats affected verification. The task remains open until all required checks pass or a genuine external blocker is documented.
+- At task completion, Governance independently checks acceptance criteria, changed-file scope, test evidence, unresolved blockers, and the final result. The Agent prepares the Task Final Report directly in its interface according to root `AGENTS.md`. It then launches the configured Release-mode EXE as the final runtime check and updates the report with the observed launch result; if no Release target exists or launch is blocked, record the exact reason. No report file is created unless an existing project requirement explicitly requires one.
+- The host Agent must make these lifecycle calls automatically on every user task after the one-time setup, reusing valid readiness state and avoiding repeated first-time initialization. A command documented in this contract but not invoked by the host is not an implemented workflow.
+
+### Host capability boundary
+- This contract defines the required user experience; it does not magically grant a host runtime capabilities it does not expose. The Agent must inspect the active host's real tools and supported interfaces and implement/configure the appropriate adapter when feasible.
+- If the host supports local terminal/Python execution but no separate subagent sessions, it must still run available governance, project inspection, builds, tests, and QA itself while honestly marking independent Engineer sessions as BLOCKED/NOT VERIFIED. It must not invent sessions or claim 35-Agent verification.
+- If a capability is unavailable, the Agent must continue all other safe and possible work, state the exact blocked capability and evidence, and never shift routine setup or testing responsibility back to the user.
+- Do not claim continuous background monitoring when only task-bounded polling or snapshots are available. Use the strongest real monitoring mechanism exposed by the host and report its actual scope.

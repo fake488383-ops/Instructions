@@ -1,49 +1,61 @@
-"""Provider-neutral scaffold for external engineering/service integrations.
+"""Host bridge wrapper for a detected coding-agent runtime.
 
-Copy this file into Adapters/<service-id>/ and implement only capabilities
-supported by that service's documented API. This scaffold performs no network
-requests and is not a connected adapter.
+The host Agent generates bridge.py only from interfaces it can actually access.
+This wrapper is provider-neutral; it does not invent APIs or simulate sessions.
 """
 from __future__ import annotations
+import importlib.util
+from pathlib import Path
+from typing import Any
 
-from typing import Any, Protocol
+REQUIRED_METHODS = (
+    "discover_runtime", "report_runtime_version",
+    "report_supported_agent_dispatch", "dispatch_real_agent_session",
+    "retrieve_session_status", "retrieve_session_output",
+)
 
+class HostBridgeAdapter:
+    """Delegate to the provider-specific bridge generated from real host APIs."""
+    def __init__(self, config: dict[str, Any]):
+        bridge_name = config.get("bridge_module", "bridge.py")
+        if not isinstance(bridge_name, str) or not bridge_name.strip():
+            raise RuntimeError("config.bridge_module must name a provider bridge file.")
+        provider_dir = Path(__file__).resolve().parent
+        bridge_path = (provider_dir / bridge_name).resolve()
+        try:
+            bridge_path.relative_to(provider_dir)
+        except ValueError as exc:
+            raise RuntimeError("Provider bridge must remain inside its adapter directory.") from exc
+        if not bridge_path.is_file():
+            raise RuntimeError(f"Provider bridge is missing: {bridge_path}")
+        spec = importlib.util.spec_from_file_location(
+            f"governance_host_bridge_{provider_dir.name.replace('-', '_')}", bridge_path
+        )
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Unable to load provider bridge module.")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        create_bridge = getattr(module, "create_bridge", None)
+        if not callable(create_bridge):
+            raise RuntimeError("bridge.py must expose create_bridge(config).")
+        self.bridge = create_bridge(config)
+        missing = [name for name in REQUIRED_METHODS
+                   if not callable(getattr(self.bridge, name, None))]
+        if missing:
+            raise RuntimeError("Provider bridge is missing required methods: " + ", ".join(missing))
 
-class ExternalServiceAdapter(Protocol):
-    """Common integration surface; unsupported operations must be explicit."""
+    def discover_runtime(self) -> dict[str, Any]:
+        return self.bridge.discover_runtime()
+    def report_runtime_version(self) -> dict[str, Any]:
+        return self.bridge.report_runtime_version()
+    def report_supported_agent_dispatch(self) -> dict[str, Any]:
+        return self.bridge.report_supported_agent_dispatch()
+    def dispatch_real_agent_session(self, role_id: str, work_item: dict[str, Any]) -> dict[str, Any]:
+        return self.bridge.dispatch_real_agent_session(role_id, work_item)
+    def retrieve_session_status(self, runtime_session_id: str) -> dict[str, Any]:
+        return self.bridge.retrieve_session_status(runtime_session_id)
+    def retrieve_session_output(self, runtime_session_id: str) -> dict[str, Any]:
+        return self.bridge.retrieve_session_output(runtime_session_id)
 
-    def validate_connection(self) -> dict[str, Any]:
-        """Make a harmless authenticated check and return evidence."""
-        ...
-
-    def discover_capabilities(self) -> dict[str, Any]:
-        """Return service-supported operations and API/version information."""
-        ...
-
-    def list_projects(self, **filters: Any) -> dict[str, Any]:
-        """List projects/teams/workspaces where the service supports them."""
-        ...
-
-    def get_work_items(self, **filters: Any) -> dict[str, Any]:
-        """Read work items, issues, tickets, or equivalent resources."""
-        ...
-
-    def create_work_item(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """Create a resource only when authorized by the task scope."""
-        ...
-
-    def update_work_item(
-        self, resource_id: str, payload: dict[str, Any]
-    ) -> dict[str, Any]:
-        """Update a resource only when authorized by the task scope."""
-        ...
-
-    def link_work_items(
-        self, source_id: str, target_id: str, relationship: str
-    ) -> dict[str, Any]:
-        """Link resources when the service supports that relationship."""
-        ...
-
-
-class AdapterNotImplementedError(NotImplementedError):
-    """Raised when a service does not support a template operation."""
+def create_adapter(config: dict[str, Any]) -> HostBridgeAdapter:
+    return HostBridgeAdapter(dict(config or {}))

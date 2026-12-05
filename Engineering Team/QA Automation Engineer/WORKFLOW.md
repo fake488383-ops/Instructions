@@ -22,3 +22,7 @@ Own repeatable automated checks, test harnesses, fixtures, CI integration, flaky
 
 ## Safety constraints
 The runner must not execute arbitrary project scripts, delete user data, reset Git, modify product files, or treat heuristic routing as authorization. External agents and application EXE tests require separately configured, permissioned adapters/runners. Destructive operations remain prohibited without explicit authorization.
+
+## Dynamic Discovery & Change Impact
+
+Use project discovery and the current changed-file/dependency evidence to find the affected implementation and existing tests. Derive the automation scope from real acceptance criteria and QA Testing Engineer's independently discovered scenarios. Update the component-to-test map when coverage changes. A stale or incomplete impact map requires broader regression. Do not hardcode a fixed set of product tests or treat a generic category list as an execution plan. Keep discovered, selected, generated, executed and passed tests separately identifiable in evidence.
