@@ -36,6 +36,33 @@ class AutonomousControllerTests(unittest.TestCase):
             self.assertEqual(len(roles), 35)
             self.assertEqual(roles[0]["role_id"], "Engineer 00")
 
+    def test_task_selection_evaluates_35_profiles_but_does_not_dispatch_irrelevant_roles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            engineers = root / "Engineering Team"
+            engineers.mkdir()
+            for index in range(35):
+                name = f"Engineer {index:02d}"
+                role = engineers / name
+                role.mkdir()
+                (role / "ENGINEER.md").write_text(f"# {name}", encoding="utf-8")
+                profile = {
+                    "engineer": name, "profile_id": f"role-{index}",
+                    "domain_summary": "backend REST API development" if index == 0 else f"unrelated domain {index}",
+                    "task_keywords": ["backend", "REST", "API"] if index == 0 else [f"topic{index}"],
+                    "capabilities": ["API implementation"] if index == 0 else [f"skill{index}"],
+                }
+                (role / "CAPABILITY_PROFILE.json").write_text(json.dumps(profile), encoding="utf-8")
+            (root / "Governance Engine" / "Adapters").mkdir(parents=True)
+            result = AutonomousGovernanceController(root).assess_selected_engineers(
+                {"title": "Fix backend REST API implementation"}
+            )
+            self.assertEqual(result["profiles_evaluated"], 35)
+            self.assertIn("Engineer 00", result["selected_engineers"])
+            self.assertNotIn("Engineer 01", result["selected_engineers"])
+            self.assertEqual(result["dispatched"], 0)
+            self.assertEqual(result["status"], "BLOCKED")
+
     def test_role_loader_rejects_incomplete_roster(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
