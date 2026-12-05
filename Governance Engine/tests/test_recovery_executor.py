@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,13 +26,14 @@ class RecoveryExecutorTests(unittest.TestCase):
             "require_provider_capability_advertisement": True,
         }}
         self.session = {"runtime_session_id": "session-1"}
+        self.temp = tempfile.TemporaryDirectory()
         self.run = {"recovery_attempts": []}
         self.strategy = {"action_id": "resume_existing_session",
                          "safe": True, "reversible": True, "authorized": True,
                          "runtime_session_id": "session-1"}
 
     def test_safe_allowlisted_resume_is_executed_and_verified(self):
-        result = RecoveryExecutor(self.config).execute(
+        result = RecoveryExecutor(self.config, data_root=self.temp.name).execute(
             FakeAdapter(), self.strategy, self.session, self.run
         )
         self.assertEqual(result["status"], "VERIFIED")
@@ -49,6 +51,21 @@ class RecoveryExecutorTests(unittest.TestCase):
             FakeAdapter(), strategy, self.session, self.run
         )
         self.assertEqual(result["status"], "APPROVAL_REQUIRED")
+
+    def test_failed_strategy_is_not_repeated(self):
+        class FailedAdapter(FakeAdapter):
+            def resume_session(self, session_id, work_item):
+                return {"accepted": False}
+        executor = RecoveryExecutor(self.config, data_root=self.temp.name)
+        first = executor.execute(FailedAdapter(), self.strategy, self.session, self.run,
+                                 task={"title": "task-a"})
+        second = executor.execute(FakeAdapter(), self.strategy, self.session, self.run,
+                                  task={"title": "task-a"})
+        self.assertEqual(first["status"], "FAILED")
+        self.assertEqual(second["status"], "SKIPPED_DUPLICATE")
+
+    def tearDown(self):
+        self.temp.cleanup()
 
 
 if __name__ == "__main__":
