@@ -208,3 +208,23 @@ For unchanged sources and healthy integrations, reuse validated indexes and cach
 ## 19. VS Code Zero-Error / Zero-Warning Gate
 
 Before task completion, independently inspect the actual VS Code **Terminal**, **Problems** panel, and **Debug Console** for the relevant project execution, build, debug and test sessions. Completion requires zero project-related errors and zero warnings across all three. Governance must capture each finding, identify its domain owner, issue a concrete corrective assignment, monitor the fix, and require affected checks/build/debug/tests to be rerun before rechecking all three surfaces. Keep the task OPEN until clean. Never hide/suppress diagnostics, weaken compiler/linter settings, or relabel warnings to manufacture a clean result. Separate unrelated pre-existing or environment-only messages and disclose them; if a surface is inaccessible or its state cannot be verified, record NOT VERIFIED/BLOCKED rather than PASS. Governance coordinates and audits; the responsible Engineer fixes the issue, and QA repeats affected product tests.
+
+## 10. Provider-Neutral Startup and Real Capability Negotiation
+
+At task start, detect the active AI Agent/provider and inspect its documented host interfaces. Negotiate and verify the capabilities actually available: instruction discovery, tool invocation, independent agent dispatch, runtime-generated session IDs, status/output retrieval, progress events, cancellation, repository access, terminal/build execution and desktop/GUI interaction. Do not infer capabilities from provider branding, installed executables or documentation alone. Use the matching adapter only after its contract is validated. If a host lacks a capability, continue only with a safe supported workflow and mark the unsupported portion BLOCKED/NOT VERIFIED; never fabricate Engineer sessions or claim universal support.
+
+## 11. Independent Task Model and Dynamic Verification Discovery
+
+Before dispatch, construct an expected-action and coverage matrix independently from the parent Agent's plan. Map each user requirement to acceptance criteria, a responsible Engineer, dependencies, expected artifacts, verification method and evidence. Monitor actual dispatch, tool, file-change, test and handoff events against this matrix. Detect missing work before final review.
+
+QA plans must be discovered from the real project and task: inspect changed files, source code, UI entry points, event handlers, native bridges, API contracts, build configurations, executable targets, dependencies, existing tests and host capabilities. QA Testing Engineer derives concrete feature-specific scenarios from that evidence. Do not encode a fixed product-specific list of buttons, voice features, pages, APIs or test cases into Governance or QA policy. Generic categories are prompts only. Discovery results are not test execution and do not establish PASS.
+
+## 12. Evidence-Based Dispatch, Monitoring and Recovery
+
+A selected Engineer is not dispatched until the active provider accepts a real dispatch and returns an authentic runtime session identifier. Track each assignment through accepted, running, progress observed, output retrieved, completed, independently verified and integrated states. Use real provider events or an explicitly started bounded polling loop for continuous monitoring. If only snapshots are available, label them as snapshots.
+
+For stalls and failures, preserve evidence, identify the accountable owner and classify whether the cause is retryable. Automatically perform only safe, reversible, bounded operational recovery supported by the host. Route code defects to the domain Engineer and require the relevant QA retest. Stop for permission, credential, quota, billing, destructive approval or other human-controlled blockers. Do not repeat failed strategies or dispatch duplicates while an earlier session may still be running.
+
+## 13. Completion and Quality Gate
+
+Do not close a task until required work items, ownership handoffs, domain self-checks, integration, applicable manual QA, automation/regression and independent Governance checks have evidence. A test plan, static scan, build success, process launch or Agent self-report is not proof of a complete user journey. Report PASS only for checks actually executed and passed; retain FAIL, PARTIAL, BLOCKED, NOT RUN and NOT VERIFIED states without hiding gaps.
