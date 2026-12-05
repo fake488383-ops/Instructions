@@ -158,11 +158,14 @@ class GovernanceEngine:
         current = self._watchdogs.get(run_id)
         if current is not None and current.is_running:
             return current
+        incident_handler = on_incident or (
+            lambda incident: self._automatic_recovery_for_incident(run, adapter, incident)
+        )
         watchdog = ContinuousWatchdog(
             run, adapter,
             poll_interval_seconds=settings.get("watchdog_poll_interval_seconds", 15),
             stale_after_seconds=settings.get("watchdog_stale_after_seconds", 900),
-            on_incident=on_incident,
+            on_incident=incident_handler,
         )
         self._watchdogs[run_id] = watchdog.start()
         return watchdog
@@ -176,6 +179,41 @@ class GovernanceEngine:
         if not stopped:
             raise RuntimeError(f"Watchdog did not stop cleanly for run {run_id}")
         return True
+
+
+    def _automatic_recovery_for_incident(self, run: dict, adapter: Any,
+                                         incident: dict) -> dict | None:
+        """Attempt configured safe recovery for a real failed/stale session."""
+        if incident.get("kind") not in {"SESSION_FAILURE", "STALE_SESSION"}:
+            return None
+        session_id = incident.get("runtime_session_id")
+        session = next((item for item in run.get("engineer_sessions", [])
+                        if isinstance(item, dict)
+                        and item.get("runtime_session_id") == session_id), None)
+        if session is None:
+            return None
+        strategy = {
+            "action_id": "resume_existing_session",
+            "strategy_id": f"resume-existing-{session_id}",
+            "runtime_session_id": session_id,
+            "work_item": session.get("work_item", {}),
+            "safe": True,
+            "reversible": True,
+            "authorized": True,
+            "approach": "Resume the same existing provider session without creating a duplicate.",
+        }
+        result = self.execute_recovery(
+            adapter, strategy, session, run,
+            task={"title": run.get("task_id", "active task")},
+        )
+        run.setdefault("watchdog_events", []).append({
+            "kind": "AUTOMATIC_RECOVERY_RESULT",
+            "runtime_session_id": session_id,
+            "recovery_status": result.get("status"),
+            "recovery_result": result,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+        })
+        return result
 
     def execute_recovery(self, adapter: Any, strategy: dict, session: dict,
                          run: dict, *, task: dict | None = None) -> dict:
