@@ -1,0 +1,116 @@
+"""Bounded recovery planning and persistent failed-strategy memory.
+
+Planning only: this module never executes commands, edits project files, or dispatches agents.
+The host must explicitly approve and execute each proposed strategy.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from threading import RLock
+from typing import Any
+
+_LOCK = RLock()
+_BLOCKERS = {"permission", "credential", "credentials", "authentication",
+             "authorization", "quota", "rate_limit", "provider_unavailable",
+             "approval_required", "destructive_approval", "billing"}
+
+
+def task_fingerprint(task: dict[str, Any]) -> str:
+    """Stable identity for equivalent task/target combinations."""
+    identity = {
+        "task": re.sub(r"\s+", " ", str(task.get("description") or task.get("title") or "")).strip().lower(),
+        "target": str(task.get("target") or task.get("component") or "").strip().lower(),
+        "acceptance": sorted(str(x).strip().lower() for x in task.get("acceptance_criteria", [])
+                             if isinstance(x, str))
+    }
+    raw = json.dumps(identity, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+class FailureMemory:
+    """Append-only JSONL memory; records sanitized failure metadata, not secrets or full logs."""
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path).expanduser().resolve()
+
+    def records(self, fingerprint: str | None = None) -> list[dict[str, Any]]:
+        if not self.path.is_file():
+            return []
+        result = []
+        with _LOCK:
+            try:
+                lines = self.path.read_text(encoding="utf-8").splitlines()
+            except OSError:
+                return []
+        for line in lines:
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(item, dict) and (fingerprint is None or item.get("task_fingerprint") == fingerprint):
+                result.append(item)
+        return result
+
+    def record_failure(self, task: dict[str, Any], strategy_id: str, reason: str,
+                       *, error_category: str = "execution_failure") -> dict[str, Any]:
+        if not isinstance(strategy_id, str) or not strategy_id.strip():
+            raise ValueError("strategy_id is required")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("reason is required")
+        item = {
+            "schema_version": 1,
+            "task_fingerprint": task_fingerprint(task),
+            "strategy_id": strategy_id.strip(),
+            "reason": re.sub(r"\s+", " ", reason).strip()[:500],
+            "error_category": re.sub(r"[^a-zA-Z0-9_.-]", "_", error_category)[:80],
+            "recorded_at": datetime.now(timezone.utc).isoformat()
+        }
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with _LOCK:
+            with self.path.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(item, sort_keys=True) + "\n")
+        return item
+
+
+def plan_recovery(task: dict[str, Any], strategies: list[dict[str, Any]],
+                  memory: FailureMemory, *, max_attempts: int = 3,
+                  blocker: str | None = None) -> dict[str, Any]:
+    """Choose the next untried, materially distinct strategy or stop safely."""
+    if not isinstance(task, dict):
+        raise ValueError("task must be an object")
+    if max_attempts < 1 or max_attempts > 5:
+        raise ValueError("max_attempts must be between 1 and 5")
+    fingerprint = task_fingerprint(task)
+    history = memory.records(fingerprint)
+    used = {item.get("strategy_id") for item in history}
+    if blocker and blocker.strip().lower() in _BLOCKERS:
+        return {"status": "BLOCKED", "next_strategy": None, "attempts_used": len(history),
+                "max_attempts": max_attempts, "reason": "External permission, access, quota or approval blocker; human intervention required."}
+    if len(history) >= max_attempts:
+        return {"status": "ESCALATE", "next_strategy": None, "attempts_used": len(history),
+                "max_attempts": max_attempts, "reason": "Bounded recovery limit reached; do not repeat attempts."}
+
+    candidates = []
+    for item in strategies:
+        if not isinstance(item, dict):
+            continue
+        sid, approach = item.get("strategy_id"), item.get("approach")
+        if isinstance(sid, str) and sid.strip() and isinstance(approach, str) and approach.strip():
+            candidates.append(item)
+    next_item = next((item for item in candidates if item["strategy_id"] not in used), None)
+    if next_item is None:
+        return {"status": "ESCALATE", "next_strategy": None, "attempts_used": len(history),
+                "max_attempts": max_attempts, "reason": "No unused alternative strategy remains."}
+    return {
+        "status": "READY_FOR_APPROVAL",
+        "next_strategy": {"strategy_id": next_item["strategy_id"],
+                          "approach": next_item["approach"],
+                          "rationale": next_item.get("rationale", "")},
+        "attempts_used": len(history), "max_attempts": max_attempts,
+        "failed_strategy_ids": sorted(x for x in used if isinstance(x, str)),
+        "reason": "Select a materially different, previously untried strategy; execution is not automatic."
+    }
