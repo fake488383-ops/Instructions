@@ -7,7 +7,7 @@ This is an operating contract for the coding-agent runtime and project coordinat
 
 ## 1. Team activation and execution policy
 - Keep exactly the canonical 35 specialist Engineer roles. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
-- For every task, assess all 35 canonical roles using the initialized role index and project context. Use the cached role index to assess all roles; refresh only when registry/profile fingerprints change. Process relevant work in dependency-aware order. Serial execution is the default; parallelize only independent assignments with isolated file ownership and verified host support. Record `NOT APPLICABLE` when a role has no concrete responsibility. Do not dispatch an AI session for a genuinely irrelevant role during an ordinary task; a formal full-team audit still requires 35 genuine separate sessions.
+- For every task, dispatch all 35 canonical Engineers one by one in a strict serial, read-only assessment wave. Each Engineer must independently inspect the task and relevant project evidence, evaluate its own domain's responsibilities, risks, defects and useful improvements, and return either a scoped work proposal or evidence-backed `NOT APPLICABLE`. The cached role index is for roster discovery only; it does not replace real assessment sessions. After all 35 assessments are verified, assign implementation only to relevant Engineers. Do not let irrelevant Engineers make unnecessary changes. Serial execution is the default; parallelize implementation only when assignments are independent, file ownership is isolated and host support is verified.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
 - Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff. Each Engineer must complete its inspection, owned work, self-check, evidence and handoff. Do not proceed past unresolved work except for a documented dependency or blocker.
 - Enforce strict specialist boundaries: one accountable owner per domain work item. Engineers perform only their own specialist work plus basic local checks of their changes; they hand off out-of-domain concerns instead of doing another Engineer's specialist analysis, implementation, profiling, optimization, audit, or sign-off.
@@ -17,7 +17,7 @@ This is an operating contract for the coding-agent runtime and project coordinat
 ## 2. Continuous implementation loop
 Repeat this sequence for each task and meaningful implementation increment:
 1. Build/update the task coverage matrix from the original request, acceptance criteria, dependencies, initialized project index and all 35 role profiles.
-2. Assess all 35 domains from the cached index. Activate relevant Engineers with full role instructions and bounded assignments; use serial execution by default and parallel execution only under the safeguards in Section 1.
+2. Activate and assess all 35 Engineers sequentially using separate real provider sessions. Load each complete role profile, collect its independent domain assessment and record its real session ID. Only after all 35 have returned verified assessments, activate relevant Engineers for bounded implementation assignments; use serial execution by default and parallel execution only under the safeguards in Section 1.
 3. Let the active Engineer inspect its owned scope, compare reasonable solutions, implement the requested work and necessary in-domain improvements, and perform its own domain checks. It must not expand into unrelated features or another Engineer's ownership.
 4. Require a complete handoff: changed files/artifacts, actual checks/results, remaining risks, and explicit `MET`, `PARTIALLY MET`, `NOT MET`, `BLOCKED` or `NOT APPLICABLE` status. Only then proceed to the next relevant Engineer.
 5. Route cross-domain findings to their owner and place that owner in the sequence; do not silently fix another domain's work.
@@ -113,7 +113,7 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 
 ## 8. Resource, safety, and recovery rules
 - Use dependency-aware ordering. Serial activation is the default; parallelize only independent work with isolated file ownership, clear interfaces and verified runtime support. Record the reason and integration checks.
-- Assess all 35 roles, but do not launch sessions for genuinely irrelevant roles during ordinary tasks. A formal full-team audit remains a separate 35-session mode.
+- Every task requires 35 real serial domain-assessment sessions. This is separate from implementation: irrelevant roles return NOT APPLICABLE and do not receive code-change assignments.
 - Respect provider retry-after values; do not bypass quotas, rotate identities, invent credentials, or retry non-retryable quota/auth failures.
 - Retry only bounded, genuinely retryable failures and preserve original failure evidence.
 - Use isolated workspaces/branches or verified file-scope controls for parallel write tasks. Do not treat advisory locks as security boundaries.
@@ -125,7 +125,7 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 
 ## 8.1 Mandatory Progress, Recovery & Performance Control
 
-- Assess all 35 roles; every relevant Engineer must finish its owned work, self-check, evidence and handoff. No relevant role may be silently skipped. Irrelevant roles are `NOT APPLICABLE` with reasons, not dispatched merely to inflate the count.
+- All 35 assessment sessions must be completed and verified; every relevant implementation Engineer must finish its owned work, basic self-check, evidence and handoff. Irrelevant roles must provide a reasoned `NOT APPLICABLE` result from their own session.
 - Keep the task open until all required implementation, integration, defect fixes, manual QA, automation, retests and Governance verification pass.
 - When work stalls or fails, Governance identifies the cause and owner, issues a specific supported corrective direction, monitors actual progress, coordinates dependencies and authorized bounded recovery, then requires owner verification and both applicable QA retests. Never leave a blocker as a passive note or report success without evidence.
 - Engineers perform safe, reversible in-domain self-repair and evidence-led, task-relevant self-improvement. Assess impact/dependencies, protect recovery points, verify changes and avoid scope creep or unauthorized destructive actions.
