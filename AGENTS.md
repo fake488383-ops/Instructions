@@ -17,8 +17,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Mandatory Framework Loading
 
-- **MANDATORY:** Load and connect to both existing root frameworks: `Engineering Team/` and `Governance Engine/`. Follow their instructions for all remaining responsibilities and workflows.
-
+- **MANDATORY:** Load and connect to `Engineering Team/` and `Governance Engine/`, then follow their instructions.
 ## 6 Task Final Report
 
 - **TASK FINAL REPORT:** Har completed task ka report task ke size aur risk ke mutabiq banao. Chhoti change ke liye concise report; substantial task ke liye neeche diya gaya full template. Sirf verified activity aur evidence include karo.
