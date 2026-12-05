@@ -60,9 +60,7 @@ For every task, follow this order. Do not start product implementation before co
 - **PROBLEM AND SOLUTION:** Show each encountered task-execution problem beside its matching actual solution, numbered and aligned. Include only problems and fixes supported by execution evidence; clearly mark unresolved problems. If none occurred, state `No Problems Encountered`.
 - **SUGGESTION SUMMARY:** Suggestions sirf tab do jab completed work se meaningful future improvements samne aayen. Har suggestion concise aur evidence-based ho; fixed count ya `Apply All` row zaroori nahi. User approval ke baghair implement na karo.
 
-| TASK | RESULT |
-|---|---|
-| [Short task title] | [Passed]/[Total] PASS |
+| TASK RESULT | [Passed]/[Total] TESTS PASS |
 
 | **BEFORE** | **AFTER** |
 | [Verified Existing Feature Titles / Missing] | [Verified Added / Updated Feature Titles] |
