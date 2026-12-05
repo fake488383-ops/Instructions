@@ -284,3 +284,23 @@ python "Governance Engine/Engine/autonomous_controller.py" --root . --assess-tas
 The controller supports bounded polling and timeouts. It may perform only read-only probes and assessments in these modes; it must not edit product files, install tools, alter permissions, or execute destructive recovery. Domain implementation remains assigned to Engineers through the real host runtime. Any corrective message, retry, alternate adapter or session cancellation must use a verified provider control and be recorded; if the adapter does not expose that control, report it as unsupported rather than pretending the action occurred.
 
 The host's task lifecycle must invoke this controller without a second user prompt. A script that exists but is never invoked is DOCUMENTED/IMPLEMENTED code, not autonomous runtime integration. Live readiness requires a provider-specific adapter and successful end-to-end evidence in the actual host.
+
+
+## User Interaction and Automatic Task Lifecycle
+
+### One-time setup and ongoing user workflow
+- The user's only framework setup action is to place `AGENTS.md`, `Governance Engine/`, and `Engineering Team/` in the project root and issue `Follow AGENTS.md` once.
+- After this initialization, the user submits ordinary feature/task prompts only. The user is not responsible for launching scripts, activating Engineers, requesting QA, asking for UI checks, asking for fixes, or triggering reports.
+- The active coding Agent owns every internal command, tool call, runtime integration, controller invocation, Engineer dispatch, monitoring cycle, test run, correction, retest, and final evidence collection. Internal commands must never be presented as required user actions.
+- At the start of every task, the Agent must automatically load the root instructions and both framework packages, derive the task scope, and invoke the existing controller through its supported host terminal/Python/runtime tool. Pass the actual task context internally; do not require the user to construct JSON or repeat governance instructions.
+- The controller performs the required 35-role serial read-only assessment wave. Only relevant Engineers receive implementation assignments. Reuse cached project/framework indexes where valid, refreshing only stale or changed areas.
+- During implementation, Governance supervises progress and compliance. Engineers perform domain self-checks. For meaningful feature changes, QA Testing Engineer independently performs applicable manual/UI/acceptance/E2E verification, followed by QA Automation Engineer's applicable automated/backend/regression verification. For runnable product changes, verify the relevant configured build and launch matrix, including Debug and Release where present.
+- When any required check fails, Governance diagnoses the evidence, assigns correction to the responsible Engineer, observes the actual change, and repeats affected verification. The task remains open until all required checks pass or a genuine external blocker is documented.
+- At task completion, Governance independently checks acceptance criteria, changed-file scope, test evidence, unresolved blockers, and the final result. The Agent renders the Task Final Report directly in its interface according to root `AGENTS.md`; no report file is created unless an existing project requirement explicitly requires one.
+- The host Agent must make these lifecycle calls automatically on every user task after the one-time setup. A command documented in this contract but not invoked by the host is not an implemented workflow.
+
+### Host capability boundary
+- This contract defines the required user experience; it does not magically grant a host runtime capabilities it does not expose. The Agent must inspect the active host's real tools and supported interfaces and implement/configure the appropriate adapter when feasible.
+- If the host supports local terminal/Python execution but no separate subagent sessions, it must still run available governance, project inspection, builds, tests, and QA itself while honestly marking independent Engineer sessions as BLOCKED/NOT VERIFIED. It must not invent sessions or claim 35-Agent verification.
+- If a capability is unavailable, the Agent must continue all other safe and possible work, state the exact blocked capability and evidence, and never shift routine setup or testing responsibility back to the user.
+- Do not claim continuous background monitoring when only task-bounded polling or snapshots are available. Use the strongest real monitoring mechanism exposed by the host and report its actual scope.
