@@ -22,7 +22,7 @@ Preserve the existing host project structure. The diagram shows only the framewo
 - Keep product source code in its existing host project architecture, not in this instruction package.
 
 ## 3. Root AGENTS.md
-The project may use a root `AGENTS.md` when its coding agent supports it. `PROJECT_AGENTS_TEMPLATE.md` is an optional template/reference only; never load it as a second active instruction file alongside the root `AGENTS.md`.
+The target project owns its root `AGENTS.md`; preserve it unless the project owner explicitly requests a change. This package does not require or bundle a second root-instruction template. Never load a copied template as a second active instruction file.
 
 The root file should:
 1. identify `Engineering Team/` as the local framework package;
