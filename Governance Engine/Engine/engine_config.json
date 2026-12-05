@@ -26,7 +26,7 @@
     "require_structured_test_evidence": true,
     "require_acceptance_criterion_traceability": true,
     "enforce_path_ownership_before_write_dispatch": true,
-    "watchdog_enabled_during_active_runs": false,
+    "watchdog_enabled_during_active_runs": true,
     "watchdog_stale_after_seconds": 900,
     "watchdog_poll_interval_seconds": 15,
     "max_recovery_attempts": 3,
@@ -35,7 +35,9 @@
     "runtime_self_check_before_task_close": true,
     "runtime_self_check_after_incident": true,
     "max_serial_assessment_sessions": 35,
-    "watchdog_requires_host_scheduler": true
+    "watchdog_requires_host_scheduler": true,
+    "watchdog_mode": "task_scoped_bounded_polling",
+    "watchdog_stop_on_task_close": true
   },
   "paths": {
     "engineers_root": "../Engineering Team",
@@ -95,6 +97,16 @@
     "require_explicit_safety_metadata_for_auto_execution": true,
     "never_repeat_failed_strategy": true,
     "stop_on_external_blocker": true,
-    "persist_failure_metadata": true
+    "persist_failure_metadata": true,
+    "automatic_execution_enabled": true,
+    "execute_allowlisted_actions": true,
+    "allowed_actions": [
+      "refresh_session_status",
+      "retrieve_session_output",
+      "resume_existing_session"
+    ],
+    "require_provider_capability_advertisement": true,
+    "never_create_duplicate_sessions": true,
+    "verify_after_every_action": true
   }
 }
