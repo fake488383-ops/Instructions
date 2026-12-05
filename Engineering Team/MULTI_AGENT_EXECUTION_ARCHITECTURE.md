@@ -32,7 +32,7 @@ Required logical components:
 - **Task Intake:** receives the user's task, constraints and requested execution mode.
 - **Instructions Adapter:** discovers the canonical 35 roles and loads complete role instructions and profiles from the synchronized project-root `Engineering Team/` package; validates package/profile integrity and reports stale or missing content.
 - **Task Analyzer:** derives outcomes, acceptance criteria, affected components, risks and constraints.
-- **Responsibility Assessor:** evaluates every canonical role against the task. For normal tasks it selects the minimum relevant team; for an explicit full-team audit it assesses and dispatches all 35.
+- **Responsibility Assessor:** dispatches all 35 canonical roles for serial read-only assessment on every task. After collecting all 35 results, it selects the minimum relevant implementation team. An explicit full-team audit expands the assessment scope from the current task to the whole project; it does not change the 35-role dispatch requirement.
 - **Work Planner:** creates bounded work items, accountable owners, dependencies, file boundaries and verification requirements.
 - **Runtime Capability Detector:** inspects the detected active provider/runtime and confirms which native agent/subagent dispatch and result-collection capabilities are actually available.
 - **Agent Execution Adapter:** provider-specific implementation that creates, tracks, resumes/cancels where supported, and collects real independent agent sessions.
