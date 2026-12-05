@@ -42,7 +42,7 @@ Required logical components:
 - **Independent QA Gate:** coordinates QA Automation and QA Testing responsibilities where relevant; QA Testing must not be replaced by the implementation agent's self-review.
 - **Audit Recorder:** stores a machine-readable execution record and human-readable summary with traceable evidence.
 
-The existing Engineering Coordination Engine should orchestrate these components rather than remain only a keyword-based candidate selector. Preserve and reuse existing adapter and coordinator code where sound; inspect before replacing anything.
+The Responsibility Assessor must dispatch all 35 canonical Engineers one by one for a read-only assessment on every task. The Work Planner may create implementation work only for relevant Engineers after the full assessment results are collected. The existing Engineering Coordination Engine should orchestrate these components rather than remain only a keyword-based candidate selector. Preserve and reuse existing adapter and coordinator code where sound; inspect before replacing anything.
 
 ## 4. Runtime adapter contract
 
@@ -165,7 +165,7 @@ Before describing the execution system as operational, provide automated tests f
 8. File ownership/conflict prevention.
 9. Audit record completeness and truthful status counts.
 10. Full 35-role verification mode with 35 independently retrievable results.
-11. Normal task mode selecting only relevant Engineers.
+11. Normal task mode completing all 35 serial read-only assessments, then selecting only relevant Engineers for implementation.
 12. End-to-end execution in the actual configured provider/runtime.
 
 Mocks may be used for isolated unit tests, but they do not prove real runtime integration. At least one end-to-end test must use the actual configured active provider/runtime agent/subagent mechanism and preserve verifiable runtime evidence.
