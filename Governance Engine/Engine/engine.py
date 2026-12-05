@@ -1,0 +1,96 @@
+"""Provider-neutral Governance Engine coordinator (stdlib only)."""
+from __future__ import annotations
+import importlib.util
+import json
+from pathlib import Path
+from datetime import datetime, timezone
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = ROOT.parent
+
+
+class GovernanceEngine:
+    def __init__(self, config_path: str | Path | None = None):
+        self.config_path = Path(config_path) if config_path else ROOT / "Engine" / "engine_config.json"
+        self.config = json.loads(self.config_path.read_text(encoding="utf-8"))
+        self.policy = self.config.get("policies", {})
+
+    def new_run(self, task_id: str) -> dict:
+        if not task_id or not task_id.strip():
+            raise ValueError("task_id must be non-empty")
+        return {
+            "run_id": str(uuid4()), "task_id": task_id,
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "finished_at": None, "status": "NOT VERIFIED", "checks": [],
+            "engineer_sessions": [], "required_engineer_roles": [],
+            "defects": [], "evidence": [], "limitations": []
+        }
+
+    def select_engineers(self, task: dict, engineers_root: str | Path | None = None) -> dict:
+        """Load the 35 capability profiles and rank relevant roles; never claims dispatch."""
+        root = Path(engineers_root).resolve() if engineers_root else PROJECT_ROOT / "Engineering Team"
+        profiles = []
+        for folder in sorted(root.iterdir()):
+            profile_path = folder / "CAPABILITY_PROFILE.json"
+            if folder.is_dir() and profile_path.is_file():
+                profile = json.loads(profile_path.read_text(encoding="utf-8"))
+                if profile.get("engineer") != folder.name:
+                    raise ValueError(f"Engineer profile identity mismatch: {folder.name}")
+                profiles.append({
+                    "name": folder.name, "profile_id": profile.get("profile_id"),
+                    "domain_summary": profile.get("domain_summary", ""),
+                    "task_keywords": profile.get("task_keywords", []),
+                    "capabilities": profile.get("capabilities", []),
+                    "verification_focus": profile.get("verification_focus", [])
+                })
+        if len(profiles) != 35:
+            raise ValueError(f"Expected exactly 35 Engineer profiles; found {len(profiles)}")
+        selector_path = root / "role_selector.py"
+        if not selector_path.is_file():
+            raise FileNotFoundError(f"Missing capability selector: {selector_path}")
+        spec = importlib.util.spec_from_file_location("engineering_role_selector", selector_path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Unable to load Engineer role selector")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.rank_engineers(task, profiles, limit=int(self.config.get("engine", {}).get("max_selected_engineers", 5)))
+
+    def plan_recovery(self, task: dict, strategies: list[dict], *, blocker: str | None = None) -> dict:
+        """Return an untried alternative; approval and real execution remain host responsibilities."""
+        from Intelligence.recovery import FailureMemory, plan_recovery
+        data_root = ROOT / self.config.get("paths", {}).get("data_root", "Data")
+        memory = FailureMemory(data_root / "failure-memory.jsonl")
+        max_attempts = int(self.config.get("recovery", {}).get("max_attempts", 3))
+        return plan_recovery(task, strategies, memory, max_attempts=max_attempts, blocker=blocker)
+
+    def record_failed_strategy(self, task: dict, strategy_id: str, reason: str,
+                               *, approach: str | None = None,
+                               error_category: str = "execution_failure") -> dict:
+        """Persist sanitized failure metadata so an identical strategy is not proposed again."""
+        from Intelligence.recovery import FailureMemory
+        data_root = ROOT / self.config.get("paths", {}).get("data_root", "Data")
+        return FailureMemory(data_root / "failure-memory.jsonl").record_failure(
+            task, strategy_id, reason, approach=approach, error_category=error_category
+        )
+
+    def add_check(self, run: dict, check: dict) -> None:
+        if not isinstance(check, dict) or not check.get("check_id"):
+            raise ValueError("check must be an object with check_id")
+        run["checks"].append(check)
+
+    def add_session(self, run: dict, session: dict) -> None:
+        from Agent.session_evidence import validate_session_evidence
+        valid, reasons = validate_session_evidence(session)
+        normalized = dict(session)
+        normalized["evidence_valid"] = valid
+        normalized["evidence_issues"] = reasons
+        run["engineer_sessions"].append(normalized)
+
+    def finalize(self, run: dict) -> dict:
+        from Verification.gate import evaluate_run
+        decision = evaluate_run(run, self.config)
+        run["status"] = decision["status"]
+        run["gate_reasons"] = decision["reasons"]
+        run["finished_at"] = datetime.now(timezone.utc).isoformat()
+        return run

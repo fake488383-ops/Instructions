@@ -1,0 +1,29 @@
+{
+  "adapter_type": "external_service",
+  "service_id": "replace-with-service-id",
+  "display_name": "Replace with service name",
+  "status": "SCAFFOLD_ONLY",
+  "api": {
+    "base_url": "DOCUMENT_FROM_OFFICIAL_SERVICE_API",
+    "version": "DOCUMENTED_API_VERSION"
+  },
+  "authentication": {
+    "method": "DOCUMENTED_AUTH_METHOD",
+    "secret_reference": "HOST_SECRET_STORE_REFERENCE",
+    "never_store_secret_in_repository": true
+  },
+  "capabilities": {
+    "validate_connection": false,
+    "discover_capabilities": false,
+    "list_projects": false,
+    "get_work_items": false,
+    "create_work_item": false,
+    "update_work_item": false,
+    "link_work_items": false
+  },
+  "verification": {
+    "real_authenticated_request_required": true,
+    "read_after_write_required": true,
+    "mock_or_dry_run_is_not_connection_evidence": true
+  }
+}

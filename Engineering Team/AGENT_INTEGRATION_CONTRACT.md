@@ -1,0 +1,96 @@
+# Coding-Agent Integration Contract
+
+## Purpose
+This contract defines how a supported coding-agent host uses the 35-Engineer framework in a project. The framework is a specialist instruction and governance system; the coding agent remains the execution runtime.
+
+The required architecture for real independent specialist execution is defined in `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`. Read that document together with this contract before implementing or claiming multi-agent runtime capabilities.
+
+## Mandatory context loading
+Before implementation:
+1. Read the project's root `AGENTS.md` when present and supported by the selected agent.
+2. On first setup, read the core project profile/map, governance, integration contract, ownership, multi-agent architecture, and continuous workflow. Load other shared documents only when the task needs them.
+3. On first initialization, perform a complete project baseline analysis: inventory the full project structure, architecture, source/configuration files, dependencies, integrations, build system, all supported build configurations and runnable targets, existing test systems, and project-specific runtime constraints. Validate and persist a versioned project-knowledge/configuration index with source fingerprints in the existing designated state location. Reuse it on later tasks and refresh only changed or invalidated areas. Do not repeat the full scan for every small task.
+4. Discover the actual project structure and relevant existing implementation.
+5. Use the cached canonical role index to assess all 35 domains for relevance; refresh it only when registry/profile fingerprints change.
+6. Load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` only for activated Engineers. Record relevant ownership and handoffs; do not dispatch irrelevant roles.
+7. Use serial execution by default. Parallelize only independent work with isolated file ownership, clear interfaces, and confirmed host support.
+
+## Team operating model
+- The Technical Lead Engineer coordinates the work and resolves ownership/dependency conflicts.
+- The Requirements Engineer defines scope and acceptance criteria when needed.
+- The Architecture Engineer and Systems Engineer handle system-level decisions when the task warrants them.
+- Each implementation Engineer owns its own domain and changes.
+- **Strict boundary:** each work item has one accountable specialist owner. An Engineer performs only its own domain work and basic local self-checks; it must route other specialist analysis, implementation, profiling, optimization, audits, and sign-offs to the correct Engineer. Finding a cross-domain concern does not authorize taking it over.
+- **Every Engineer must autonomously discover and handle the full set of responsibilities reasonably belonging to its domain; listed duties and capability keywords are not exhaustive.** Apply `ENGINEERING_GOVERNANCE.md` to every role, merge overlapping guidance, and do not wait for the user to spell out routine domain work.
+- QA Automation Engineer owns repeatable automation, test harnesses and CI.
+- QA Testing Engineer independently verifies behavior and retests defects. For meaningful feature/code changes, involve both QA roles according to the continuous workflow. The separate Governance Engine supervises dispatch, progress, evidence and closure; it does not perform product QA or add another Engineer role.
+- Release Engineer evaluates release readiness when relevant.
+- Assess all 35 roles through the cached role index, but activate only relevant roles. Serial execution is the default; safe independent work may run in parallel when ownership and runtime support are verified. A full 35-role independent-session audit is separate and not required for ordinary tasks.
+- For a full 35-role audit, all 35 roles must receive real separate runtime sessions, including roles that may conclude NOT APPLICABLE. A role-based assessment written by the parent agent is not independent Engineer execution.
+
+## Work execution
+For each task, produce a bounded plan containing outcomes, acceptance criteria, affected components, selected Engineers, one accountable owner per work item, dependencies, file boundaries, risks, and verification steps. Compare alternatives when the trade-off is material. Each Engineer must expand its own domain task plan by analyzing implicit responsibilities, edge cases, standards, downstream impacts, and lifecycle obligations. Execute through configured agent tools and permissions. Integrate changes only after ownership and interface conflicts are resolved.
+
+For every Engineer counted as independently executed:
+- Dispatch through the configured runtime's real agent/subagent mechanism.
+- Record the runtime-generated session/run ID and actual runtime state.
+- Collect that session's own output and role-specific evidence.
+- Validate the result before counting it as completed.
+- Do not substitute parent-agent analysis, role-labelled prose, mocks, or profile reads for a real session.
+
+If independent dispatch is unavailable, return BLOCKED with the detected runtime capabilities. Do not silently fall back to simulated or parent-agent-only role work.
+
+## Runtime integration requirements
+The project may use a provider-specific Agent Execution Adapter around the detected active coding-agent runtime. Inspect the installed runtime and its supported interfaces before implementation; do not guess tool names or assume capabilities.
+
+The execution adapter and coordinator must support capability detection, real dispatch, session identity, status retrieval, result collection, bounded concurrency, timeouts, cancellation where supported, error handling, scope controls, result validation, and auditable reporting. Preserve the read-only Instructions Adapter and safe repository sync boundary. GitHub remains the canonical source, while the complete `Engineering Team/` directory is synchronized as the single local runtime package at the host project root. Do not copy the entire Instructions repository into the project and do not keep duplicate active Engineer-package trees. The adapter must load the project-root `Engineering Team/` package.
+
+The existing Python task planner/candidate selector is not itself an execution adapter. Extend or integrate the existing Engineering Coordination Engine after inspecting its current implementation; do not create duplicate orchestrators or overwrite working components without justification.
+
+## Execution modes
+### Normal task
+Assess all 35 roles, then select the minimum relevant Engineers based on actual scope, risks and dependencies. Do not launch all 35 for every small task. Run domain checks during implementation, automated checks at meaningful checkpoints, and independent QA before declaring a meaningful feature complete. Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
+
+### Explicit full-team audit
+Assess and dispatch all 35 canonical roles as separate sessions. Each role must independently assess applicability and return a role-specific result. NOT APPLICABLE is allowed only as the result of a real completed session with justification. The audit passes only when all 35 have distinct, completed, verifiable session outputs.
+
+## Project technology constraints
+Use the project's `PROJECT_PROFILE.json` as the source of truth. Current primary environment is Windows 11. Current stack is Qt 6 as the application framework; Qt WebEngine is used only to render the HTML/CSS/JavaScript/TypeScript frontend. C++ remains the core application backend, and Python remains the AI/agent layer. Keep frontend libraries separate from backend and AI responsibilities. Do not use QML, Qt Quick, Qt Widgets, or Ubuntu/Linux CI unless the user explicitly changes the project requirements.
+
+## Verification and evidence
+Run domain self-checks during implementation, then QA Testing Engineer manual GUI/E2E testing, followed by QA Automation Engineer automated/regression testing. For runnable Windows application changes, discover the actual configured Qt/CMake build matrix and build/launch every supported, relevant variant among Debug, Release, MinSizeRel and RelWithDebInfo. Exercise the changed user journey in each applicable variant when available. These are configuration variants, not necessarily four differently named EXEs. Report unavailable checks as BLOCKED, NOT RUN, or NOT VERIFIED. Preserve commands, environment, test counts, logs, artifacts, and defect/retest links.
+
+For multi-agent execution, record each Engineer's canonical identity, work-item ID, real runtime session ID, dispatch/final state, charter/profile version or hash, assigned responsibility, inspected/changed files, findings, tests, evidence references, handoffs, and final status. Parent task reports must separate discovered, loaded, assessed, dispatched, completed, verified, and integrated counts.
+
+## Honest implementation status
+A documented contract, capability profile, or planning script does not itself dispatch specialist agents or execute code. Each coding-agent integration must be configured for that agent and verified in its actual runtime before it is described as operational. Do not claim autonomous multi-agent execution, parallelism, tool health, or successful application runtime without direct evidence.
+
+The 35 Engineers are specialist engineering roles with separate ownership, charters, capability profiles and responsibilities. Their existence does not automatically create 35 independent AI model instances or 35 parallel processes. A configured coding agent may apply selected roles as coordinated specialist workstreams; actual independent execution exists only when the configured runtime creates separate agent sessions and returns verifiable outputs for them.
+
+Report capability maturity separately:
+- DOCUMENTED: architecture and contract exist.
+- IMPLEMENTED: runtime adapter, orchestration, controls, validation and audit recording exist in code.
+- RUNTIME-INTEGRATED: the configured provider environment successfully dispatches and collects real independent sessions.
+- 35-AGENT VERIFIED: all 35 sessions pass the full-team audit acceptance criteria.
+
+Do not report a higher maturity state than evidence supports.
+
+## What the 35 Engineers represent
+The 35 Engineers are the canonical specialist role library, not 35 pre-existing OpenAI model instances. Their instructions guide the coding-agent runtime. The runtime must create separate sessions when independent Engineer execution is required. The full execution architecture, evidence requirements, failure behavior and acceptance tests are specified in `MULTI_AGENT_EXECUTION_ARCHITECTURE.md`.
+
+
+## Engineer Framework Responsibilities During Activation
+
+During framework activation, the Engineers package remains the authoritative source for the 35 specialist roles and their engineering responsibilities. The coding agent and Governance Engine must respect the following ownership:
+
+1. Load the canonical role map, engineering governance, autonomous domain-ownership standard, capability architecture, continuous engineering workflow, and relevant project profile.
+2. Maintain exactly the canonical 35 Engineer roles. Do not add a 36th role or treat the Governance Engine as an Engineer.
+3. Keep every role's complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` accurate, consistent with the shared schema and registry, and specific to that role's domain.
+4. For each task, assess the 35-role library and activate only the smallest sufficient set. Give every activated Engineer its complete charter, capability profile, project context, bounded assignment, acceptance criteria, dependencies, and file boundaries.
+5. Require each Engineer to discover and perform all routine and implicit responsibilities within its own domain, compare relevant technical alternatives, select a justified best-fit solution, and make safe domain decisions autonomously.
+6. Enforce one accountable specialist owner per work item. Engineers may collaborate and hand off, but must not take over another Engineer's specialist implementation, audit, optimization, or sign-off.
+7. Preserve the separate responsibilities of QA Testing Engineer and QA Automation Engineer. Domain Engineers perform basic self-checks; they do not replace independent QA.
+8. Keep Engineer-owned role definitions, capability profiles, shared engineering standards, and role-specific guidance inside the existing `Engineering Team/` package. Do not place Governance Engine bootstrap, provider-adapter, session-monitoring, or operational-recovery procedures in Engineer role instructions.
+
+The Engineers package defines and maintains role/profile integrity. The Governance Engine invokes `Engineering Team/capability_registry.py` during its own bootstrap and health checks and reports the evidence-backed result. The coordinating AI Agent ensures both packages are followed, but does not merge their ownership or duplicate their detailed procedures.
+

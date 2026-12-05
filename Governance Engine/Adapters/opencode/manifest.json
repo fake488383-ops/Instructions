@@ -1,0 +1,27 @@
+{
+  "provider_id": "opencode",
+  "adapter_entrypoint": "adapter.py",
+  "capabilities": {
+    "discover_runtime": true,
+    "report_runtime_version": true,
+    "report_supported_agent_dispatch": true,
+    "dispatch_real_agent_session": true,
+    "retrieve_session_status": true,
+    "retrieve_session_output": true
+  },
+  "execution": {
+    "independent_sessions_supported": true
+  },
+  "verification": {
+    "smoke_test": {
+      "status": "ADAPTER_IMPLEMENTED",
+      "session_ids": [],
+      "outputs_retrieved": false,
+      "statuses_retrieved": false
+    }
+  },
+  "evidence": [
+    "Adapters/opencode/adapter.py",
+    "Adapters/opencode/manifest.json"
+  ]
+}
