@@ -17,7 +17,7 @@ Is folder mein sirf QA Automation Engineer ke role-specific documents, Python au
 - `reports/` — generated evidence destination.
 
 ## Run
-- `python "Engineers/QA Automation Engineer/scripts/test_runner.py"`
+- `python "Engineering Team/QA Automation Engineer/scripts/test_runner.py"`
 - Governance task planning is owned by `Governance Engine/Intelligence/task_orchestrator.py`; QA Automation owns test automation only.
 
 Testing/QA framework is owned by the existing QA roles. This folder does not create a 36th Engineer or a separate root Testing Engine.
