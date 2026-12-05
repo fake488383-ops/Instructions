@@ -14,7 +14,7 @@ The first `Follow AGENTS.md` triggers framework readiness, not product developme
 5. Require a live handshake and a harmless read-only smoke dispatch with a real session ID, observed completion and retrievable output.
 6. Only after the connection gate, run a serial read-only readiness probe for all 35 Engineers. Require 35 distinct runtime-issued IDs, completed states, role-specific outputs and Governance receipt. No product edits, builds, installs or product folders during this test.
 7. Run framework validators and report generation checks. Correct safe framework-only defects in existing framework locations and rerun affected checks.
-8. Persist a versioned readiness receipt in the existing Governance evidence/state location. Revalidate when framework, host, adapter or capability fingerprints change.
+8. Persist a versioned readiness receipt in the existing Governance evidence/state location. Revalidate when framework, host, adapter or capability fingerprints change. On later development tasks, reuse a matching receipt; do not repeat first-time readiness probes or adapter setup. The normal task-specific 35-role assessment remains separate.
 
 A generated adapter or manifest is not a connection. If no documented bridgeable host API exists, report the exact limitation as BLOCKED/NOT VERIFIED. Never invent APIs, credentials, sessions or PASS results.
 
@@ -52,6 +52,8 @@ The controller also provides a bounded autonomous self-improvement cycle. It run
 **Host-internal operation only — not a user setup step.** After the one-time `Follow AGENTS.md` initialization, the active coding Agent invokes this controller itself through its supported terminal/Python/runtime tool whenever the automatic task lifecycle requires a bounded self-improvement cycle. The Agent supplies task context and handles all command execution internally; the user must never be asked to run this command.
 
 The cycle is bounded to a configurable 1-10 Engineer repair tasks (default 5). If no verified provider adapter is connected, the audit still runs and findings are returned, but implementation is reported BLOCKED rather than claimed complete. This is a task-bounded cycle, not a background daemon; continuous lifecycle coverage requires automatic host invocation and the strongest real event/polling mechanism the host supports.
+
+For later user tasks, reuse the valid first-time readiness receipt and run only the normal task-specific 35-role assessment; rerun first-time readiness only when its fingerprints are invalidated. After preparing the final report, launch the configured Release EXE as the last runtime check and update the report with the observed result (or the exact BLOCKED/NOT VERIFIED reason).
 
 For a user task, the active host can invoke the serial 35-role read-only assessment through the controller:
 
