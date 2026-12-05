@@ -7,7 +7,6 @@
   "canonical_engineer_count": 35,
   "required_engineer_files": [
     "ENGINEER.md",
-    "README.md",
     "CAPABILITY_PROFILE.json"
   ],
   "shared_required_files": [
@@ -87,5 +86,8 @@
     "per_action_confirmation_required": false,
     "scope_expansion_allowed": false,
     "host_security_and_permission_boundaries_must_be_respected": true
-  }
+  },
+  "optional_engineer_files": [
+    "README.md"
+  ]
 }
