@@ -29,14 +29,12 @@ def _tokens(value: Any) -> set[str]:
 
 
 def rank_engineers(task: dict[str, Any], profiles: list[dict[str, Any]],
-                   *, limit: int = 5, minimum_score: float = 0.08) -> dict[str, Any]:
+                   *, limit: int | None = None, minimum_score: float = 0.08) -> dict[str, Any]:
     """Rank role profiles using task/profile keyword and capability overlap."""
     if not isinstance(task, dict):
         raise ValueError("task must be an object")
     if not isinstance(profiles, list):
         raise ValueError("profiles must be a list")
-    if limit < 1:
-        raise ValueError("limit must be positive")
 
     task_terms = _tokens([
         task.get("title", ""), task.get("description", ""),
@@ -71,7 +69,7 @@ def rank_engineers(task: dict[str, Any], profiles: list[dict[str, Any]],
                 "matched_capabilities": sorted(task_terms & capabilities)
             })
     ranked.sort(key=lambda item: (-item["score"], item["name"].casefold()))
-    selected = ranked[:limit]
+    selected = ranked if limit is None else ranked[:limit]
     return {
         "selected_engineers": selected,
         "candidate_count": len(ranked),
@@ -80,6 +78,7 @@ def rank_engineers(task: dict[str, Any], profiles: list[dict[str, Any]],
         "dispatch_status": "NOT DISPATCHED",
         "limitations": [
             "Ranking is advisory and does not prove role activation or real runtime dispatch.",
+            "No fixed total-role cap is applied by default; Governance must retain every relevant candidate and resolve relevance from evidence.",
             "Governance must review dependencies, ownership and project context before dispatch.",
             "Always add independent QA roles when the task changes user-visible or production behavior."
         ]
