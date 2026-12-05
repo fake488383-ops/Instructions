@@ -18,12 +18,23 @@
     "parallel_execution_requires_independence": true,
     "incremental_builds_preferred": true,
     "reuse_verified_context": true,
-    "assess_all_35_engineers_serially": true,
+    "evaluate_all_35_profiles_for_every_task": true,
+    "full_35_session_audit_requires_explicit_scope": true,
+    "normal_tasks_use_selective_engineer_activation": true,
+    "persist_task_checkpoints": true,
+    "resume_incomplete_runs_without_duplicate_dispatch": true,
+    "require_structured_test_evidence": true,
+    "require_acceptance_criterion_traceability": true,
+    "enforce_path_ownership_before_write_dispatch": true,
+    "watchdog_enabled_during_active_runs": true,
+    "watchdog_stale_after_seconds": 900,
+    "watchdog_poll_interval_seconds": 15,
+    "max_recovery_attempts": 3,
     "implementation_engineers_must_be_relevant_only": true,
     "runtime_self_check_on_task_start": true,
     "runtime_self_check_before_task_close": true,
     "runtime_self_check_after_incident": true,
-    "max_serial_assessment_sessions": 35
+    "max_serial_assessment_sessions": 0
   },
   "paths": {
     "engineers_root": "../Engineering Team",
@@ -47,7 +58,9 @@
     "full_regression_when_impact_unknown": true,
     "prevent_shared_file_parallel_conflicts": true,
     "reuse_validated_artifacts_only": true,
-    "assess_all_35_engineers_serially_for_every_task": true,
+    "evaluate_all_35_engineer_profiles_for_every_task": true,
+    "full_35_serial_sessions_only_for_explicit_audit": true,
+    "implement_with_relevant_engineers_only": true,
     "implement_with_relevant_engineers_only": true
   },
   "retention": {
@@ -66,7 +79,9 @@
   "recovery": {
     "enabled": true,
     "max_attempts": 3,
-    "require_approval_before_execution": true,
+    "require_approval_before_execution": false,
+    "auto_execute_only_safe_reversible_authorized_actions": true,
+    "require_explicit_safety_metadata_for_auto_execution": true,
     "never_repeat_failed_strategy": true,
     "stop_on_external_blocker": true,
     "persist_failure_metadata": true
