@@ -46,6 +46,12 @@ python "Governance Engine/Engine/autonomous_controller.py" --root . --assess-tas
 
 The controller dispatches each canonical Engineer one by one and collects each real result before moving to the next. Only relevant Engineers should receive implementation work after assessment. A missing adapter, unsupported dispatch, timeout or missing output returns BLOCKED/PARTIAL/NOT VERIFIED; it never simulates success. Implement and verify the active host adapter under `Governance Engine/Adapters/<provider-id>/` before expecting live operation.
 
+## Mandatory task-start sequence
+
+The active coding Agent must invoke Governance internally before making product changes. The required order is: load all three root frameworks; discover and verify the real host adapter connection; perform the real serial read-only assessment of all 35 canonical Engineers; select only relevant implementation owners; inspect the existing project architecture and file destinations; then authorize the smallest necessary implementation. QA discovery must not create product files. Reuse existing project/test folders and files; create new assets only when a verified task requirement needs them.
+
+The current repository does **not** bundle a provider-specific live adapter. Therefore, a copied framework package alone cannot connect to an arbitrary host Agent. The host adapter must be implemented against that host's documented, actually available interface and pass a real handshake/dispatch/result test. If unsupported, report BLOCKED/NOT VERIFIED; do not bypass the gate or simulate Engineer sessions. The user must not be asked to run internal controller commands.
+
 ## Authoritative contract
 `ENGINEERING_CONTRACT.md` is the detailed operational policy. This README is an overview and navigation page.
 
