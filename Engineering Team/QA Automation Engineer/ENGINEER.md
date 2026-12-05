@@ -43,3 +43,7 @@ Complete only when the automation outcome is delivered or explicitly blocked, re
 
 ## Fast, Impact-Based Regression
 Maintain a feature/component-to-test dependency map and keep it current as code and tests change. For each change, select tests covering changed components and their direct/transitive dependants; avoid rerunning unrelated suites when impact is known. If the map is missing, stale or incomplete, or the change affects shared/core interfaces, broaden regression or run the full suite. Prefer incremental builds, reusable deterministic fixtures and safe test-result caching keyed by source, dependency and environment versions. Parallelize tests only when isolation and resource limits make it safe. Never reuse stale results, skip required coverage or report unrun tests as PASS.
+
+## Dynamic Test Discovery & Coverage Mapping
+
+Derive automation from the actual project implementation and QA Testing Engineer's discovered scenarios, not from a fixed product-specific test catalogue. Inspect source changes, existing tests, build/test configuration, dependency impact and runtime capabilities; maintain a fingerprint-aware component-to-test map and refresh it when relevant files or dependencies change. Create or update automation only for repeatable, meaningful scenarios supported by the real feature. Do not invent UI controls, endpoints, voice flows or test cases from examples. Discovery, test generation, test execution and passing evidence are separate states; never report a discovered or generated test as executed.
