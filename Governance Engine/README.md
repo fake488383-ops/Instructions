@@ -13,7 +13,7 @@ Provider-neutral supervisory runtime for the Engineering Team's 35 specialist ro
 2. Run Governance preflight and detect the actual host/runtime and its documented capabilities.
 3. Reuse a compatible adapter or implement a provider bridge only when the host exposes documented, callable APIs. The current `Agent/adapter_factory.py` discovers and loads existing adapters; it does not generate provider bridges.
 4. Verify a real handshake and harmless read-only dispatch, including a runtime-issued session ID, completed status and retrievable output. Otherwise report the exact stage as `BLOCKED/NOT VERIFIED`.
-5. Complete the required serial read-only assessment of all 35 Engineers. Assign implementation only to relevant domain owners.
+5. Evaluate all 35 capability profiles, then select and activate only relevant Engineers through real provider sessions. Full 35-session activation is reserved for explicit full-team audit/readiness mode.
 6. Monitor real work, handoffs, self-checks and independent QA; route defects to their owners and retest affected scope.
 7. Apply evidence-based final gates and report only checks actually performed. Never treat plans, manifests, mock sessions, repository CI or parent summaries as proof of live host execution.
 
