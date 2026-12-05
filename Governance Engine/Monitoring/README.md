@@ -45,3 +45,20 @@ Monitoring coverage is capability-specific. If the active AI Agent cannot dispat
 ## Dynamic QA Coverage Observation
 
 Compare the discovered project/task coverage matrix with actual QA evidence. QA scenarios are derived dynamically from the changed feature and implementation; the monitor checks that each selected scenario has an execution record and a valid result, not that a hardcoded example list was followed. Detect missing scenario ownership, tests discovered but never executed, failed retests, and user-visible behavior that lacks independent verification.
+
+## Executable Continuous Watchdog
+
+`Monitoring/watchdog.py` provides the task-scoped polling watchdog. The host/controller must start it immediately after a run becomes active and stop/join it on every task-close path. It polls only authentic runtime session IDs already recorded for that run, records provider-returned state and timestamps, detects terminal failures, and flags a session stale only when the provider supplies a usable progress/update timestamp. Missing heartbeat or timestamp data is recorded as unavailable, never fabricated.
+
+The watchdog is enabled by default through `Engine/engine_config.json`. Polling interval, stale threshold and shutdown behavior are configuration-driven. Polling is bounded, stoppable and exception-isolated. A host that cannot keep the task-scoped monitor alive must report the watchdog as BLOCKED/NOT VERIFIED; a configuration flag alone is not runtime evidence.
+
+## Automatic Recovery Execution
+
+`Execution/recovery_executor.py` executes the configured recovery allowlist instead of stopping at a plan. The supported action IDs are:
+- `refresh_session_status` — read-only status refresh;
+- `retrieve_session_output` — read-only output recovery;
+- `resume_existing_session` — resume the same provider session, never create a duplicate session.
+
+Automatic execution requires all three explicit strategy flags (`safe`, `reversible`, `authorized`), action membership in the configured allowlist, and provider advertisement of that exact recovery capability. Each action is bounded, audited and followed by a fresh status/output verification. Failed strategies are persisted and never repeated. External permission, credential, quota, billing or approval blockers stop automatic recovery. Code defects remain assigned to the responsible Engineer and must pass QA retesting.
+
+The framework now contains the complete watchdog lifecycle and automatic allowlist execution path. Actual live operation still depends on the active host invoking start/stop and the concrete provider adapter advertising and implementing the required controls; missing host/provider support is reported honestly, not simulated.
