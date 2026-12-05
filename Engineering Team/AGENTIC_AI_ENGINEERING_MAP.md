@@ -15,12 +15,12 @@ This map makes the 35 role charters specific to the actual project. It supplemen
 
 ## How the team works
 1. The Technical Lead coordinates; Requirements, Systems and Architecture roles contribute when scope requires them.
-2. Assess all 35 roles in the required serial, read-only pass for each task. Use the evidence from those assessments to activate only relevant Engineers for implementation; do not assign implementation to unrelated roles.
+2. Governance evaluates all 35 `CAPABILITY_PROFILE.json` files in a read-only selection pass for every task. This is profile review only: it does not start 35 Engineer sessions. Use the evidence to dispatch only the relevant Engineers for implementation; do not assign implementation to unrelated roles.
 3. Each selected Engineer reads its full charter, capability profile, project profile and this map, then derives additional professional duties autonomously.
 4. Every work item has one accountable domain owner, clear file boundaries, dependencies and acceptance criteria.
 5. Implementation roles own their changes and self-checks. QA Automation owns repeatable automated checks; QA Testing independently verifies behavior and retests fixes.
 6. Integrate, run relevant regression checks, and report only evidence-backed outcomes.
-7. The 35-role assessment is a required read-only governance pass, not an instruction for all 35 roles to change files. A coordinated all-domain implementation/audit is used only when the task genuinely spans all domains or the user explicitly requests it.
+7. Reviewing all 35 capability profiles is mandatory, but opening Engineer sessions is selective. Start sessions only for roles required by the task. Activate all 35 Engineers only when the task genuinely spans all domains or the user explicitly requests a full 35-Engineer audit.
 
 ## Strict domain ownership and handoffs
 
