@@ -16,11 +16,13 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 
 ## 5 Engineering Team
 
-- **MANDATORY:** `Engineering Team/` is an existing framework folder located directly in the project root. Load it once at Agent startup and follow its instructions. Reuse it across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
+- **MANDATORY:** At Agent startup, load and follow the existing `Engineering Team/` framework located in the project root. Its folder contains its own engineering roles, responsibilities, and working instructions.
 
 ## 6 Governance Engine
 
-- **MANDATORY:** `Governance Engine/` is an existing framework folder located directly in the project root. Load and connect to it once at Agent startup. It governs task execution and coordinates the Engineering Team. Reuse the loaded framework and connection across tasks; reload or reconnect only if its files change, the context is lost, or the connection breaks. Do not recreate, move, or duplicate this folder.
+- **MANDATORY:** At Agent startup, load and follow the existing `Governance Engine/` framework located in the project root. Its folder contains its own governance, coordination, and execution instructions.
+
+- Keep this roadmap as a direction only. Follow each framework's own folder for all detailed rules and procedures; do not duplicate those details here.
 
 ## 7 Task Final Report
 
