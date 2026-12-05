@@ -34,13 +34,9 @@ The self-check discovers configured provider adapters, performs a live handshake
 
 The controller also provides a bounded autonomous self-improvement cycle. It runs the existing framework validator, maps failed checks to existing Engineer capability profiles, dispatches up to five real implementation tasks through a verified host adapter, waits for retrievable session results, and independently reruns the validator. It does not simulate dispatch, invent Engineer roles, or perform destructive/external actions.
 
-Run it from the project root:
+**Host-internal operation only — not a user setup step.** After the one-time `Follow AGENTS.md` initialization, the active coding Agent invokes this controller itself through its supported terminal/Python/runtime tool whenever the automatic task lifecycle requires a bounded self-improvement cycle. The Agent supplies task context and handles all command execution internally; the user must never be asked to run this command.
 
-```bash
-python "Governance Engine/Engine/autonomous_controller.py" --root . --autonomous-cycle
-```
-
-Use `--max-repairs 1` through `--max-repairs 10` to bound the number of Engineer repair tasks. If no verified provider adapter is connected, the audit still runs and findings are returned, but implementation is reported BLOCKED rather than claimed complete. This is a bounded on-demand cycle, not a background daemon; the active host must invoke it at task start/close and after incidents for continuous lifecycle coverage.
+The cycle is bounded to a configurable 1-10 Engineer repair tasks (default 5). If no verified provider adapter is connected, the audit still runs and findings are returned, but implementation is reported BLOCKED rather than claimed complete. This is a task-bounded cycle, not a background daemon; continuous lifecycle coverage requires automatic host invocation and the strongest real event/polling mechanism the host supports.
 
 For a user task, the active host can invoke the serial 35-role read-only assessment through the controller:
 
