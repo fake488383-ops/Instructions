@@ -35,3 +35,13 @@ For each active task, monitor meaningful progress against the Engineer's deliver
 Track execution duration, queue wait, tool latency, repeated scans/commands, cache effectiveness and resource use when the host exposes reliable measurements. Recommend or coordinate evidence-based optimization while preserving role ownership, sequential dependencies, QA and security gates.
 
 Run the centralized configurable log cleanup daily. Default retention: routine logs 30 days, errors/failures 90 days, critical governance/security audit evidence 180 days. Exclude active files, open-task/unresolved-incident evidence and protected records. Record cleanup results and verify the scheduler actually ran; do not treat a configured schedule as proof of execution.
+
+## Provider-Aware Monitoring Contract
+
+The host must explicitly start and supervise the monitoring lifecycle for each task. Prefer provider event subscriptions; otherwise use bounded polling with configured intervals, timeouts and shutdown. Capture provider identity, authentic session ID, last observed state/time, progress/output changes, tool events, file changes, handoffs and QA state only when the host actually exposes them. Missing heartbeat/progress APIs must remain unavailable rather than synthesized. A one-time health snapshot is never represented as a continuous monitor.
+
+Monitoring coverage is capability-specific. If the active AI Agent cannot dispatch independent sessions, retrieve status/output, cancel sessions or expose desktop interaction, record the exact unsupported capability and its impact. Do not emulate a provider response or mark an Engineer active from a plan alone.
+
+## Dynamic QA Coverage Observation
+
+Compare the discovered project/task coverage matrix with actual QA evidence. QA scenarios are derived dynamically from the changed feature and implementation; the monitor checks that each selected scenario has an execution record and a valid result, not that a hardcoded example list was followed. Detect missing scenario ownership, tests discovered but never executed, failed retests, and user-visible behavior that lacks independent verification.
