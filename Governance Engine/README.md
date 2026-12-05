@@ -6,7 +6,7 @@ Provider-neutral supervisor for the 35-Engineer framework. It analyzes tasks, ra
 ## Operational truth
 - The host coding-agent runtime executes work; this package cannot create capabilities the host does not expose.
 - Capability ranking is implemented by `Engineering Team/role_selector.py`; Governance loads the canonical 35 profiles and returns ranked candidates. Human/project-context review remains required before dispatch.
-- Bounded recovery and persistent failed-strategy memory are implemented in `Intelligence/recovery.py`. Recovery proposes an untried strategy and stops at the configured attempt limit; it does not autonomously execute risky actions.
+- Bounded recovery and persistent failed-strategy memory are implemented in `Intelligence/recovery.py`. `Engine/autonomous_controller.py` adds executable adapter discovery, real runtime handshakes, two-session smoke verification, and serial read-only assessment dispatch for all 35 Engineers. Recovery remains bounded and never fabricates a provider capability.
 - A real Engineer dispatch still requires a host-specific adapter, runtime-generated session ID, observable status, retrievable session output and role-specific evidence.
 - This repository contains an adapter protocol and template, not a bundled provider-specific live adapter. Live runtime integration remains BLOCKED/NOT VERIFIED until a concrete host adapter is implemented and tested.
 - Bootstrap and local framework tests do not prove live provider connectivity, real dispatch or product runtime behavior.
@@ -23,20 +23,29 @@ Provider-neutral supervisor for the 35-Engineer framework. It analyzes tasks, ra
 - `tests/`: framework contract tests.
 
 ## Setup and verification
-From the project root, run:
+From the project root, run the structural preflight and then the real runtime self-check:
 
 ```bash
 python "Governance Engine/bootstrap.py" --root .
+python "Governance Engine/Engine/autonomous_controller.py" --root . --self-check
 ```
 
-For strict readiness, use `--strict`; it intentionally returns non-zero while live runtime verification is unavailable. Implement the active host's adapter under `Governance Engine/Adapters/<provider-id>/` and verify real independent sessions before claiming dispatch readiness.
+The self-check discovers configured provider adapters, performs a live handshake, then dispatches two read-only Engineer probes and verifies distinct runtime session IDs, completed states and retrievable outputs. It does not treat CLI presence or a manifest as a connection.
+
+For a user task, the active host can invoke the serial 35-role read-only assessment through the controller:
+
+```bash
+python "Governance Engine/Engine/autonomous_controller.py" --root . --assess-task-json "{\"title\":\"Describe the task\",\"acceptance_criteria\":[\"Expected outcome\"]}"
+```
+
+The controller dispatches each canonical Engineer one by one and collects each real result before moving to the next. Only relevant Engineers should receive implementation work after assessment. A missing adapter, unsupported dispatch, timeout or missing output returns BLOCKED/PARTIAL/NOT VERIFIED; it never simulates success. Implement and verify the active host adapter under `Governance Engine/Adapters/<provider-id>/` before expecting live operation.
 
 ## Authoritative contract
 `ENGINEERING_CONTRACT.md` is the detailed operational policy. This README is an overview and navigation page.
 
 ## Development efficiency and safety
 - Break large tasks into scoped work items with one accountable owner and explicit dependencies.
-- Assess all 35 profiles, activate only relevant roles, and parallelize only independent work (maximum configured concurrency: three).
+- Dispatch all 35 Engineers one by one for read-only domain assessment on every task; after collecting all 35 real outputs, assign implementation only to relevant Engineers. Parallelize independent implementation work only (maximum configured concurrency: three).
 - Reuse verified context/artifacts only while source and dependency fingerprints remain valid.
 - Prefer incremental builds and impact-based regression only when the dependency map is complete and current; unknown/stale impact requires broader regression.
 - Persist sanitized failure metadata; never repeat an identical failed strategy. Recovery is bounded (default three attempts), proposes materially different alternatives, and escalates when exhausted.
