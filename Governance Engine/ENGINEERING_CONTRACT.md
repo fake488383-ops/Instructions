@@ -248,3 +248,27 @@ For stalls and failures, preserve evidence, identify the accountable owner and c
 ## 13. Completion and Quality Gate
 
 Do not close a task until required work items, ownership handoffs, domain self-checks, integration, applicable manual QA, automation/regression and independent Governance checks have evidence. A test plan, static scan, build success, process launch or Agent self-report is not proof of a complete user journey. Report PASS only for checks actually executed and passed; retain FAIL, PARTIAL, BLOCKED, NOT RUN and NOT VERIFIED states without hiding gaps.
+
+## 20. Executable Autonomous Runtime Controller
+
+The Python runtime controller at `Governance Engine/Engine/autonomous_controller.py` is the executable entry point for Governance self-check and real Engineer assessment orchestration. The host integration must invoke it automatically at task start; users must not be asked to manually request routine governance checks.
+
+Required startup sequence:
+1. Discover every structurally valid provider adapter under `Governance Engine/Adapters/<provider-id>/`.
+2. Attempt a real handshake with each available adapter; do not stop at the first broken provider if another configured provider can be checked safely.
+3. For a connected provider, run two read-only independent-session probes using distinct QA Engineer roles. Verify distinct runtime-issued session IDs, terminal success states and retrievable non-empty outputs before reporting the dispatch channel healthy.
+4. If no provider passes, diagnose the failed stage from observed adapter results, preserve the incident, and return BLOCKED/NOT VERIFIED with the exact missing capability. Do not infer connectivity from a manifest or installed CLI.
+5. For each user task, load all 35 canonical Engineer charters and capability profiles, then dispatch one read-only domain assessment session per Engineer in strict serial order. Collect and validate each result before dispatching the next. A failed/uncertain session stops the wave; do not create duplicate sessions by switching providers while a prior dispatch may still be active.
+6. After all 35 assessments complete, assign implementation only to relevant Engineers. Keep the existing single-owner, domain-boundary, QA and evidence rules.
+7. Re-run the affected self-check after a runtime incident, adapter change or controller change, and before final closure.
+
+Commands from the project root:
+
+```bash
+python "Governance Engine/Engine/autonomous_controller.py" --root . --self-check
+python "Governance Engine/Engine/autonomous_controller.py" --root . --assess-task-json "{\"title\":\"Task title\",\"acceptance_criteria\":[\"Criterion\"]}"
+```
+
+The controller supports bounded polling and timeouts. It may perform only read-only probes and assessments in these modes; it must not edit product files, install tools, alter permissions, or execute destructive recovery. Domain implementation remains assigned to Engineers through the real host runtime. Any corrective message, retry, alternate adapter or session cancellation must use a verified provider control and be recorded; if the adapter does not expose that control, report it as unsupported rather than pretending the action occurred.
+
+The host's task lifecycle must invoke this controller without a second user prompt. A script that exists but is never invoked is DOCUMENTED/IMPLEMENTED code, not autonomous runtime integration. Live readiness requires a provider-specific adapter and successful end-to-end evidence in the actual host.
