@@ -4,7 +4,7 @@
 
 Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Allow additional frontend languages, frameworks, and libraries when useful, while keeping Qt 6, the C++ backend, and the Python AI layer unchanged; Qt WebEngine remains rendering-only. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
 
-## 2 Communication
+## 2 First Priority
 
 - **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
 
@@ -15,13 +15,13 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 4. **MANDATORY — CORE ENGINEERING ROLE**: Engineering Team Framework
+## 4 Engineering Team
 
-**MANDATORY:** This Engineering Team point MUST be followed whenever the AI Agent follows `AGENTS.md`. The Agent MUST follow the complete `Engineering Team/` framework in the project root, including its authoritative rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. Skipping, bypassing, or contradicting this point is not allowed.
+Follow the complete `Engineering Team/` framework in the project root for Engineer roles, responsibilities, domain ownership, collaboration, implementation procedures, and professional standards.
 
-## 5. **MANDATORY — CORE GOVERNANCE ROLE**: Governance Engine Framework
+## 5 Governance Engine
 
-**MANDATORY:** This Governance Engine point MUST be followed whenever the AI Agent follows `AGENTS.md`. The Agent MUST follow the complete `Governance Engine/` framework in the project root, including its authoritative governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Skipping, bypassing, or contradicting this point is not allowed.
+Follow the complete `Governance Engine/` framework in the project root for governance rules, orchestration, coordination, supervision, runtime oversight, and verification responsibilities.
 
 - **AUTONOMOUS FRAMEWORK IMPLEMENTATION:** Treat the `Engineering Team/` and `Governance Engine/` frameworks as operational requirements, not merely documentation. For every task that requires their functionality, independently inspect the existing implementation, identify all missing components and dependencies, and implement the complete required solution without waiting for the user to name individual files, folders, adapters, or integration steps.
 - **ADAPTER & RUNTIME COMPLETENESS:** When integration with the application, AI Agent, tools, or external systems is required, determine and build the appropriate real adapters, interfaces, contracts, manifests, configuration, bootstrap/registration, runtime connections, dispatch/monitoring hooks, and error handling as applicable. Connect them to the actual runtime and verify the end-to-end flow. A document, protocol description, placeholder, sample manifest, or unconnected adapter does not count as completed integration.
@@ -36,17 +36,28 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5A MANDATORY PRE-CODING EXECUTION ORDER AND CHANGE GATE
 
-For every task, follow this order. Do not start product implementation before completing the applicable earlier gates:
-1. **Load:** Read this `AGENTS.md` and relevant contracts in both root frameworks. Confirm the three framework locations; never create replacement packages.
+For every task, complete these separate framework responsibilities in the stated order. Product implementation must not begin until the applicable pre-coding gates are complete.
+
+### Governance Engine
+
+1. **Load and locate frameworks:** Read this `AGENTS.md` and the relevant contracts in both root frameworks. Confirm the existing framework locations; never create replacement or duplicate packages.
 2. **Initialize or reuse Governance:** On first activation, bootstrap Governance, detect the host, verify a real adapter handshake, and complete first-time readiness. On later tasks, reuse the valid receipt and verify fingerprints; repeat only invalidated checks. A manifest or CLI presence is not a connection.
 3. **Resolve runtime limits:** If an adapter/capability is missing or stale, inspect documented host interfaces and implement only a genuinely supported adapter inside `Governance Engine/Adapters/<provider-id>/`. Never invent APIs, duplicate controllers, fabricate sessions, or bypass a blocked gate.
-4. **Assess the task:** For each development task, complete the required real, serial, read-only assessment of all 35 canonical Engineers. Collect authentic session IDs and retrievable outputs, then select only relevant implementation owners. This task assessment is separate from the one-time readiness wave.
-5. **Inspect the project before changing it:** Use the existing project inventory/profile and inspect the actual folder tree, relevant source files, build configuration, tests, naming conventions, and file ownership. Identify the exact existing file and designated destination for every proposed change. Refresh stale inventory before relying on it.
-6. **Approve a minimal change plan:** Map each requested outcome to existing files and the accountable Engineer. Prefer editing/reusing existing files and folders. Create a new file or folder only when the requested feature or a verified technical requirement genuinely needs it, no suitable existing location exists, and the responsible Engineer records the reason and destination.
-7. **Implement only the requested scope:** Do not create demo/prototype/mock HTML, CSS, JavaScript, or other product files merely to explore, test, satisfy a generic stack description, or demonstrate progress. Never create a second `JS`/`JavaScript` folder when one already exists. QA discovery is read-only; QA Testing Engineer tests the real existing product and does not implement product features. QA Automation Engineer may add only necessary automated test assets in the project's existing test structure after inspecting it; no duplicate test folders or dummy UI files.
-8. **Verify and close:** Require domain self-checks, relevant manual product QA, relevant automation/regression, and Governance's independent evidence check. Fix and retest verified defects. Report blocked capabilities honestly and render the final report in the Agent interface.
+4. **Governance oversight:** Track task progress, framework compliance, Engineer coordination, runtime/dispatch health, and blockers throughout execution. Do not claim live monitoring unless a real host loop/event subscription is running.
 
-**Hard stop against premature file creation:** No product file/folder may be created or moved until steps 1-6 establish the runtime state, project architecture, ownership, necessity, and exact destination. Existing architecture always takes precedence over generic examples in these frameworks.
+### Engineering Team
+
+5. **Assess the task:** For each development task, complete the required real, serial, read-only assessment of all 35 canonical Engineers. Collect authentic session IDs and retrievable outputs, then select only relevant implementation owners. This task assessment is separate from the one-time readiness wave.
+6. **Inspect the project before changing it:** Use the existing project inventory/profile and inspect the actual folder tree, relevant source files, build configuration, tests, naming conventions, and file ownership. Identify the exact existing file and designated destination for every proposed change. Refresh stale inventory before relying on it.
+7. **Approve a minimal change plan:** Map each requested outcome to existing files and the accountable Engineer. Prefer editing/reusing existing files and folders. Create a new file or folder only when the requested feature or a verified technical requirement genuinely needs it, no suitable existing location exists, and the responsible Engineer records the reason and destination.
+8. **Implement only the requested scope:** Do not create demo/prototype/mock HTML, CSS, JavaScript, or other product files merely to explore, test, satisfy a generic stack description, or demonstrate progress. Never create a second `JS`/`JavaScript` folder when one already exists. QA discovery is read-only; QA Testing Engineer tests the real existing product and does not implement product features. QA Automation Engineer may add only necessary automated test assets in the project's existing test structure after inspecting it; no duplicate test folders or dummy UI files.
+9. **Domain self-checks:** Each Engineer performs the checks relevant to their own changes and records the actual results. Engineers must stay within their defined domain ownership and hand off work that belongs to another role.
+
+### Governance Engine — Final Verification and Closure
+
+10. **Verify and close:** Governance checks the evidence for relevant manual product QA, relevant automation/regression, Engineer self-checks, and required runtime launches. Assign verified defects to the appropriate Engineer and require fixes and retests. Report blocked capabilities honestly and render the final report in the Agent interface.
+
+**Hard stop against premature file creation:** No product file/folder may be created or moved until Governance has completed the applicable runtime/framework gates and the Engineering Team has established the project architecture, ownership, necessity, and exact destination. Existing architecture always takes precedence over generic examples in these frameworks.
 
 ## 6 Task Final Report
 
