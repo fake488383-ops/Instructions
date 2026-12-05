@@ -7,11 +7,12 @@
 Keep `Engineering Team/` and `Governance Engine/` as sibling folders in the project root. Preserve the host project's existing structure.
 
 ## Operating rules
-- Assess all 35 roles for each task; activate only relevant Engineers.
+- Assess all 35 capability profiles for each task; rank and activate only relevant Engineers.
 - Load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for each activated role.
+- `role_selector.py` provides deterministic capability-based ranking; it is advisory and does not itself start an agent session.
 - Give each work item one accountable domain owner. Engineers stay within their specialist boundaries.
 - Use real host/runtime sessions for independent Engineer execution. A profile read, mock, dry run or parent-agent summary is not dispatch evidence.
-- Governance coordinates selection, dispatch, monitoring and evidence; it is not Engineer #36 and does not replace product QA.
+- Governance coordinates selection, dispatch, monitoring, recovery and evidence; it is not Engineer #36 and does not replace product QA.
 - Development Engineers perform domain self-checks. QA Testing Engineer independently verifies product behavior; QA Automation Engineer owns repeatable automated tests and CI.
 - Report unsupported dispatch, missing output, unrun tests and inaccessible diagnostics honestly as BLOCKED or NOT VERIFIED. Never fabricate PASS.
 
