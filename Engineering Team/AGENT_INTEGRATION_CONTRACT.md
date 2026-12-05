@@ -129,13 +129,15 @@ The Engineers package defines and maintains role/profile integrity. The Governan
 - Recovery must be bounded, idempotent where possible, and based on observed failure. Automatically retry only safe, reversible, retryable operational failures within configured authority. Never retry permission, authentication, quota, billing, destructive-approval or other human-controlled blockers by bypassing controls.
 
 
-## Mandatory artifact ownership and destination routing
+## Engineering Team file and folder ownership
 
-Before any file operation, the Agent and assigned Engineer must classify the artifact by owner and purpose and use its existing designated location. The project root must remain free of generated reports, test files, logs, evidence, caches, temporary data and build outputs.
+The Engineering Team owns the placement and lifecycle of its framework and Engineer-specific artifacts. Before creating or modifying a file, inspect the existing package and reuse its designated location.
 
-- Governance artifacts stay inside the appropriate `Governance Engine/` subfolder; provider adapters stay only in `Governance Engine/Adapters/<provider-id>/`.
-- Engineer-specific work products stay inside that Engineer's `Engineering Team/<Engineer Name>/` folder. Shared framework files stay in existing shared `Engineering Team/` locations.
-- Product source and product tests stay in the project's existing source and test structures. Framework tests stay in their owning framework's existing `tests/` folder. Never create duplicate test directories.
-- Manual QA reports/results/evidence go under `Engineering Team/QA Testing Engineer/reports/` (or its existing evidence folder). Automated test assets and reports go under `Engineering Team/QA Automation Engineer/tests/` and `reports/`, respectively. Create a missing purpose-specific subfolder only inside the owning QA Engineer folder when needed.
-- The normal final report is displayed in the Agent interface, not written into the project root. If a persistent report is explicitly required, route it to the owning QA or Governance report/evidence folder according to its purpose.
-- Before task closure, inspect changed files and confirm all new artifacts are correctly routed and no generated file was left in the project root. Never move or delete pre-existing user files without authorization.
+- Shared Engineer registry, role schemas, shared engineering policies, coordination contracts and team-level utilities belong in their existing shared locations inside `Engineering Team/`.
+- An Engineer's charter, capability profile, role-specific notes, work records and Engineer-owned supporting artifacts belong inside that Engineer's own folder: `Engineering Team/<Engineer Name>/`.
+- QA Testing Engineer's manual scenarios, screenshots, test results and reports belong inside `Engineering Team/QA Testing Engineer/`, using its existing evidence or `reports/` location.
+- QA Automation Engineer's framework-owned test code, fixtures, automation logs and reports belong inside `Engineering Team/QA Automation Engineer/`, using its existing `tests/` or `reports/` location. Product regression tests, when they are part of the product repository, must remain in the product's existing canonical test structure.
+- Product source code is not copied into the Engineer framework. The accountable Engineer edits the product's existing source location according to the inspected project architecture; do not create parallel source trees or duplicate folders.
+- The ordinary final task report is rendered in the host Agent interface. Save a persistent report only when explicitly required, inside the folder owned by the report's purpose.
+- Do not create files, folders, reports, logs, tests, evidence, caches or temporary artifacts directly in the project root. Do not create duplicate test/report folders. Use existing designated locations and create a new subfolder only inside the correct owning package when genuinely necessary.
+- Before handoff, verify every created or modified artifact's owner and destination. Never move or delete pre-existing user files without authorization.
