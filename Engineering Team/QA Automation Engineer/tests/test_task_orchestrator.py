@@ -23,6 +23,22 @@ class TaskOrchestratorTests(unittest.TestCase):
         self.assertEqual(len(plan["workflow"]), 5)
         self.assertEqual(plan["engineer_count_discovered"], 35)
         self.assertTrue(plan["all_roles_assessed_via_registry"])
+        assessment = plan["mandatory_serial_assessment"]
+        self.assertEqual(assessment["mode"], "ALL_35_ONE_BY_ONE")
+        self.assertEqual(assessment["required_count"], 35)
+        self.assertEqual(len(assessment["assessment_sequence"]), 35)
+        self.assertEqual(
+            [item["sequence"] for item in assessment["assessment_sequence"]],
+            list(range(1, 36)),
+        )
+        self.assertEqual(
+            len({item["engineer"] for item in assessment["assessment_sequence"]}),
+            35,
+        )
+        self.assertTrue(all(
+            item["implementation"] == "ONLY_IF_DOMAIN_RELEVANT"
+            for item in assessment["assessment_sequence"]
+        ))
         self.assertIn("Frontend Engineer", plan["selected_engineers"])
         self.assertIn("QA Testing Engineer", plan["selected_engineers"])
         self.assertIn("QA Automation Engineer", plan["selected_engineers"])

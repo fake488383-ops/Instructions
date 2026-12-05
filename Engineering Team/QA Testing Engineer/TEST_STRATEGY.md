@@ -49,3 +49,9 @@ Capture test ID, requirement/acceptance criterion, environment, build/artifact i
 
 ## Executable rule
 When the task changes a runnable application, test the actual target executable and complete changed user journey when the correct runtime environment is available. Compilation, static analysis, or a unit test is not a substitute for runtime verification. If the EXE cannot be built or launched here, report exactly why and leave runtime status BLOCKED/NOT VERIFIED.
+
+## Dynamic Discovery Policy — No Fixed Product Test Lists
+
+The catalogue above describes broad professional testing disciplines only. It is not a hardcoded list of tests or product features, and QA must not mechanically run every item. For each task, discover the actual changed feature and derive its concrete scenarios from requirements, source/UI/API/native implementation, dependencies, build variants, existing tests, runtime capabilities and risk. Feature-specific test names, journeys, states and expected results must come from inspected project evidence.
+
+Use qa_scope_discovery.py to identify source/test inventory and candidate UI, native bridge, API and build surfaces. Then inspect the relevant code and determine what is genuinely applicable. Add newly discovered test scenarios to the task plan and reusable automated coverage where appropriate; do not assume that the discovery script itself has validated behavior. If discovery is incomplete or impact is unknown, broaden regression rather than silently narrowing scope.

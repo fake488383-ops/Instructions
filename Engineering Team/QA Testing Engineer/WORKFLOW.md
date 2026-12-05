@@ -12,3 +12,7 @@
 10. Report acceptance status with PASS/FAIL/PARTIAL/BLOCKED/NOT RUN/NOT VERIFIED distinctions.
 
 A build passing is not equivalent to functional acceptance. A button responding is not proof that the full user journey works.
+
+## Dynamic Discovery Gate
+
+Before writing or executing a test plan, inspect the actual project and invoke qa_scope_discovery.py against the verified project root. Use its changed-file and source-surface evidence to guide deeper inspection. Derive the test scenarios dynamically from the changed implementation and acceptance criteria; do not copy a fixed example checklist or assume example features exist. Re-run discovery when implementation changes invalidate the earlier scope. Discovery is not execution: record separate evidence for every scenario actually performed, and mark unavailable host capabilities BLOCKED/NOT VERIFIED.

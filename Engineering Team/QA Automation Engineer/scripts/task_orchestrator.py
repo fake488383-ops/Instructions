@@ -129,6 +129,31 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         {"phase": 4, "name": "Risk-Based Verification", "outputs": ["selected test categories", "self-check evidence", "independent QA findings", "defect and retest records"]},
         {"phase": 5, "name": "Evidence-Based Completion Report", "outputs": ["changed-file inventory", "commands and tests actually run", "build/runtime status", "open risks and blocked checks", "completion decision"]},
     ]
+    qa_discovery = None
+    qa_discovery_error = None
+    if not documentation_only:
+        discovery_path = ENGINEERS_ROOT / "QA Testing Engineer" / "qa_scope_discovery.py"
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("qa_scope_discovery", discovery_path)
+            if spec is None or spec.loader is None:
+                raise RuntimeError("Unable to load QA scope discovery utility")
+            discovery_module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(discovery_module)
+            qa_discovery = discovery_module.discover_test_scope(
+                root, task_description=task
+            )
+        except Exception as exc:
+            qa_discovery_error = f"{type(exc).__name__}: {exc}"
+            qa_discovery = {
+                "status": "BLOCKED",
+                "reason": qa_discovery_error,
+                "scope_mode": "UNKNOWN",
+                "limitations": ["Automatic QA discovery failed; do not narrow regression based on missing discovery."],
+            }
+
+    if qa_discovery is not None:
+        phases[3]["outputs"].append("automatically discovered project-specific QA scope")
     context = _project_context(root)
     if not context["profile_used"]:
         context["technology_detection"] = project_index.get("technology_detection")
@@ -142,6 +167,29 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         "project_profile_path": context.get("profile_path"),
         "workflow": phases,
         "engineer_count_discovered": len(engineers),
+        "mandatory_serial_assessment": {
+            "mode": "ALL_35_ONE_BY_ONE",
+            "required_count": 35,
+            "assessment_sequence": [
+                {
+                    "sequence": index + 1,
+                    "engineer": engineer["name"],
+                    "assessment": "REQUIRED",
+                    "implementation": "ONLY_IF_DOMAIN_RELEVANT",
+                    "initial_dispatch_status": "PENDING_REAL_PROVIDER_DISPATCH",
+                }
+                for index, engineer in enumerate(engineers)
+            ],
+            "required_result_per_engineer": [
+                "real_provider_session_id",
+                "independent_domain_assessment",
+                "evidence_or_project_paths_inspected",
+                "task_relevance_and_improvement_opportunities",
+                "implementation_work_item_or_justified_NOT_APPLICABLE",
+            ],
+            "serial_rule": "Complete and collect each Engineer assessment before dispatching the next; begin implementation only after all 35 assessments are verified.",
+            "runtime_note": "This planner records the required sequence only. It does not dispatch sessions; the active provider adapter must perform and verify real dispatch.",
+        },
         "all_roles_assessed_via_registry": len(engineers) == 35 and role_index["engineer_count"] == 35,
         "project_index": {
             "cache_status": project_index["cache_status"],
@@ -164,6 +212,8 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         "documentation_only": documentation_only,
         "execution_policy": {
             "default_mode": "SERIAL",
+            "assessment_mode": "ALL_35_ONE_BY_ONE",
+            "implementation_mode": "RELEVANT_ENGINEERS_ONLY_AFTER_ALL_35_ASSESSMENTS",
             "parallel_allowed_only_when": [
                 "work items are independent",
                 "file ownership is isolated",
@@ -175,6 +225,8 @@ def build_task_plan(task: str, project_root: str | Path | None = None) -> dict[s
         },
         "selected_engineers": selected,
         "responsibility_assessment": responsibilities,
+        "qa_discovery": qa_discovery,
+        "qa_discovery_error": qa_discovery_error,
         "routing": routing,
         "mandatory_roles": (
             {} if documentation_only else {
