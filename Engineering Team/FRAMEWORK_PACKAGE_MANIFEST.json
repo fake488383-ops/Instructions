@@ -4,7 +4,6 @@
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
   "project_install_path": "Engineering Team/",
-  "root_instruction_template": "Engineering Team/PROJECT_AGENTS_TEMPLATE.md",
   "canonical_engineer_count": 35,
   "required_engineer_files": [
     "ENGINEER.md",
@@ -18,7 +17,6 @@
     "CONTINUOUS_ENGINEERING_WORKFLOW.md",
     "AGENT_CAPABILITIES.md",
     "ENGINEER_CAPABILITIES.md",
-    "PROJECT_AGENTS_TEMPLATE.md",
     "PROJECT_INTEGRATION_GUIDE.md",
     "role_index.py",
     "project_index.py",
