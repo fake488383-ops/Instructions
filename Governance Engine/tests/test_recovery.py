@@ -46,6 +46,24 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(result["status"], "ESCALATE")
         self.assertIsNone(result["next_strategy"])
 
+    def test_only_explicitly_safe_reversible_authorized_strategy_is_auto_eligible(self):
+        safe = plan_recovery(self.task, [{
+            "strategy_id": "safe_retry",
+            "approach": "Use a bounded read-only diagnostic",
+            "safe": True,
+            "reversible": True,
+            "authorized": True,
+        }], self.memory)
+        self.assertEqual(safe["status"], "READY_FOR_AUTONOMOUS_EXECUTION")
+        self.assertFalse(safe["approval_required"])
+
+        unknown = plan_recovery(self.task, [{
+            "strategy_id": "unknown_safety",
+            "approach": "Change runtime configuration",
+        }], self.memory)
+        self.assertEqual(unknown["status"], "READY_FOR_APPROVAL")
+        self.assertTrue(unknown["approval_required"])
+
     def test_external_blocker_stops_recovery(self):
         result = plan_recovery(self.task, [
             {"strategy_id": "one", "approach": "Try again"}
