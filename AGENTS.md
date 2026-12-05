@@ -16,13 +16,11 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 
 ## 5 Engineering Team
 
-- **MANDATORY:** At Agent startup, load and follow the existing `Engineering Team/` framework located in the project root. Its folder contains its own engineering roles, responsibilities, and working instructions.
+- **MANDATORY:** At Agent startup, load and follow the existing `Engineering Team/` folder in the project root as the authoritative source for all Engineer roles, domain responsibilities, engineering workflows, and related instructions. Keep the detailed rules in that framework; this roadmap only directs the Agent to it.
 
 ## 6 Governance Engine
 
-- **MANDATORY:** At Agent startup, load and follow the existing `Governance Engine/` framework located in the project root. Its folder contains its own governance, coordination, and execution instructions.
-
-- Keep this roadmap as a direction only. Follow each framework's own folder for all detailed rules and procedures; do not duplicate those details here.
+- **MANDATORY:** At Agent startup, load and follow the existing `Governance Engine/` folder in the project root as the authoritative source for governance, Agent coordination, framework orchestration, task execution, and related procedures. Keep the detailed rules in that framework; this roadmap only directs the Agent to it.
 
 ## 7 Task Final Report
 
