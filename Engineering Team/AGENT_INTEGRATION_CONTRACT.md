@@ -21,7 +21,7 @@ Before implementation:
 - The Architecture Engineer and Systems Engineer handle system-level decisions when the task warrants them.
 - Each implementation Engineer owns its own domain and changes.
 - **Strict boundary:** each work item has one accountable specialist owner. An Engineer performs only its own domain work and basic local self-checks; it must route other specialist analysis, implementation, profiling, optimization, audits, and sign-offs to the correct Engineer. Finding a cross-domain concern does not authorize taking it over.
-- **Every Engineer must autonomously discover and handle the full set of responsibilities reasonably belonging to its domain; listed duties and capability keywords are not exhaustive.** Apply `AUTONOMOUS_DOMAIN_OWNERSHIP.md` to every role, merge overlapping guidance, and do not wait for the user to spell out routine domain work.
+- **Every Engineer must autonomously discover and handle the full set of responsibilities reasonably belonging to its domain; listed duties and capability keywords are not exhaustive.** Apply `ENGINEERING_GOVERNANCE.md` to every role, merge overlapping guidance, and do not wait for the user to spell out routine domain work.
 - QA Automation Engineer owns repeatable automation, test harnesses and CI.
 - QA Testing Engineer independently verifies behavior and retests defects. For meaningful feature/code changes, involve both QA roles according to the continuous workflow. The separate Governance Engine supervises dispatch, progress, evidence and closure; it does not perform product QA or add another Engineer role.
 - Release Engineer evaluates release readiness when relevant.
