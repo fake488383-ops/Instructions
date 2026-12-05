@@ -26,7 +26,7 @@
     "require_structured_test_evidence": true,
     "require_acceptance_criterion_traceability": true,
     "enforce_path_ownership_before_write_dispatch": true,
-    "watchdog_enabled_during_active_runs": true,
+    "watchdog_enabled_during_active_runs": false,
     "watchdog_stale_after_seconds": 900,
     "watchdog_poll_interval_seconds": 15,
     "max_recovery_attempts": 3,
@@ -34,7 +34,8 @@
     "runtime_self_check_on_task_start": true,
     "runtime_self_check_before_task_close": true,
     "runtime_self_check_after_incident": true,
-    "max_serial_assessment_sessions": 0
+    "max_serial_assessment_sessions": 35,
+    "watchdog_requires_host_scheduler": true
   },
   "paths": {
     "engineers_root": "../Engineering Team",
@@ -61,7 +62,17 @@
     "evaluate_all_35_engineer_profiles_for_every_task": true,
     "full_35_serial_sessions_only_for_explicit_audit": true,
     "implement_with_relevant_engineers_only": true,
-    "implement_with_relevant_engineers_only": true
+    "require_structured_test_evidence": true,
+    "require_acceptance_criterion_traceability": true,
+    "required_independent_qa_roles": [
+      "QA Testing Engineer",
+      "QA Automation Engineer"
+    ],
+    "full_35_session_audit_requires_explicit_scope": true,
+    "normal_tasks_use_selective_engineer_activation": true,
+    "persist_task_checkpoints": true,
+    "resume_incomplete_runs_without_duplicate_dispatch": true,
+    "enforce_path_ownership_before_write_dispatch": true
   },
   "retention": {
     "enabled": true,
