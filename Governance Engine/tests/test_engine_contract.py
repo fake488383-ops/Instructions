@@ -18,7 +18,11 @@ class EngineContractTests(unittest.TestCase):
             "report_supported_agent_dispatch", "dispatch_real_agent_session",
             "retrieve_session_status", "retrieve_session_output",
         }
-        optional = {"cancel_session"}
+        optional = {
+            "cancel_session", "send_session_message", "resume_session",
+            "subscribe_session_events", "claim_workspace_paths",
+            "release_workspace_paths",
+        }
         self.assertTrue(required.issubset(set(AgentExecutionAdapter.__annotations__) | set(dir(AgentExecutionAdapter))))
         self.assertTrue(optional.issubset(set(dir(OptionalAgentExecutionControls))))
 
