@@ -40,3 +40,6 @@ Check meaningful coverage, determinism, isolation, fixture/data correctness, set
 
 ## Completion Standard
 Complete only when the automation outcome is delivered or explicitly blocked, relevant tests have actually executed, results and evidence are recorded, failures and limitations are explained, and CI integration is verified where applicable. Never claim checks that were not run.
+
+## Fast, Impact-Based Regression
+Maintain a feature/component-to-test dependency map and keep it current as code and tests change. For each change, select tests covering changed components and their direct/transitive dependants; avoid rerunning unrelated suites when impact is known. If the map is missing, stale or incomplete, or the change affects shared/core interfaces, broaden regression or run the full suite. Prefer incremental builds, reusable deterministic fixtures and safe test-result caching keyed by source, dependency and environment versions. Parallelize tests only when isolation and resource limits make it safe. Never reuse stale results, skip required coverage or report unrun tests as PASS.
