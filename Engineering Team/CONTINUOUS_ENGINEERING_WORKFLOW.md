@@ -113,7 +113,7 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 
 ## 8. Resource, safety, and recovery rules
 - Use dependency-aware ordering. Serial activation is the default; parallelize only independent work with isolated file ownership, clear interfaces and verified runtime support. Record the reason and integration checks.
-- Every task requires 35 real serial domain-assessment sessions. This is separate from implementation: irrelevant roles return NOT APPLICABLE and do not receive code-change assignments.
+- Every task requires Governance to evaluate all 35 capability profiles; it does not require 35 real sessions. Only relevant selected Engineers receive real dispatches. A full-team audit is the separate mode that activates all 35.
 - Respect provider retry-after values; do not bypass quotas, rotate identities, invent credentials, or retry non-retryable quota/auth failures.
 - Retry only bounded, genuinely retryable failures and preserve original failure evidence.
 - Use isolated workspaces/branches or verified file-scope controls for parallel write tasks. Do not treat advisory locks as security boundaries.
@@ -125,7 +125,7 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 
 ## 8.1 Mandatory Progress, Recovery & Performance Control
 
-- All 35 assessment sessions must be completed and verified; every relevant implementation Engineer must finish its owned work, basic self-check, evidence and handoff. Irrelevant roles must provide a reasoned `NOT APPLICABLE` result from their own session.
+- All 35 role profiles must be evaluated by Governance, and every selected Engineer session must be completed and verified. Every relevant implementation Engineer must finish its owned work, basic self-check, evidence and handoff. Non-selected roles do not need runtime sessions.
 - Keep the task open until all required implementation, integration, defect fixes, manual QA, automation, retests and Governance verification pass.
 - When work stalls or fails, Governance identifies the cause and owner, issues a specific supported corrective direction, monitors actual progress, coordinates dependencies and authorized bounded recovery, then requires owner verification and both applicable QA retests. Never leave a blocker as a passive note or report success without evidence.
 - Engineers perform safe, reversible in-domain self-repair and evidence-led, task-relevant self-improvement. Assess impact/dependencies, protect recovery points, verify changes and avoid scope creep or unauthorized destructive actions.
