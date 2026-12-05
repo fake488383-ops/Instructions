@@ -16,7 +16,12 @@ def _tokens(value: Any) -> set[str]:
     if isinstance(value, str):
         values = [value]
     elif isinstance(value, (list, tuple, set)):
-        values = [str(item) for item in value if isinstance(item, (str, int, float))]
+        values = []
+        for item in value:
+            if isinstance(item, (str, int, float)):
+                values.append(str(item))
+            elif isinstance(item, (list, tuple, set)):
+                values.extend(str(nested) for nested in item if isinstance(nested, (str, int, float)))
     else:
         values = []
     return {token.lower() for item in values for token in TOKEN_RE.findall(item.lower())
