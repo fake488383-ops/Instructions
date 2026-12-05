@@ -32,6 +32,16 @@ python "Governance Engine/Engine/autonomous_controller.py" --root . --self-check
 
 The self-check discovers configured provider adapters, performs a live handshake, then dispatches two read-only Engineer probes and verifies distinct runtime session IDs, completed states and retrievable outputs. It does not treat CLI presence or a manifest as a connection.
 
+The controller also provides a bounded autonomous self-improvement cycle. It runs the existing framework validator, maps failed checks to existing Engineer capability profiles, dispatches up to five real implementation tasks through a verified host adapter, waits for retrievable session results, and independently reruns the validator. It does not simulate dispatch, invent Engineer roles, or perform destructive/external actions.
+
+Run it from the project root:
+
+```bash
+python "Governance Engine/Engine/autonomous_controller.py" --root . --autonomous-cycle
+```
+
+Use `--max-repairs 1` through `--max-repairs 10` to bound the number of Engineer repair tasks. If no verified provider adapter is connected, the audit still runs and findings are returned, but implementation is reported BLOCKED rather than claimed complete. This is a bounded on-demand cycle, not a background daemon; the active host must invoke it at task start/close and after incidents for continuous lifecycle coverage.
+
 For a user task, the active host can invoke the serial 35-role read-only assessment through the controller:
 
 ```bash
