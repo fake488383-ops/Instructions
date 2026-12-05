@@ -17,7 +17,8 @@
     "max_parallel_engineers": 3,
     "parallel_execution_requires_independence": true,
     "incremental_builds_preferred": true,
-    "reuse_verified_context": true
+    "reuse_verified_context": true,
+    "max_selected_engineers": 5
   },
   "paths": {
     "engineers_root": "../Engineering Team",
@@ -55,5 +56,13 @@
     "dry_run_before_activation": true,
     "protect_active_runs": true,
     "protect_unresolved_incidents": true
+  },
+  "recovery": {
+    "enabled": true,
+    "max_attempts": 3,
+    "require_approval_before_execution": true,
+    "never_repeat_failed_strategy": true,
+    "stop_on_external_blocker": true,
+    "persist_failure_metadata": true
   }
 }
