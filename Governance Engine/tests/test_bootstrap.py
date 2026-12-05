@@ -51,6 +51,13 @@ class BootstrapManifestTests(unittest.TestCase):
             },
         }
 
+    def test_initialize_does_not_claim_ready_when_package_validation_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = bootstrap.initialize_framework(temp)
+        self.assertEqual(result["status"], "FRAMEWORK_VALIDATION_FAILED")
+        self.assertIsNone(result["runtime"])
+        self.assertIsNotNone(result["host_action_required"])
+
     def test_repository_package_manifest_validates_canonical_layout(self):
         result = bootstrap.validate_package_manifest(SCRIPT.parents[1])
         self.assertTrue(result["valid"], result["errors"])
