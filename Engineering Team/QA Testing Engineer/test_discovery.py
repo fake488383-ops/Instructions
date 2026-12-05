@@ -15,7 +15,7 @@ SKIP_DIRS = {
 SOURCE_SUFFIXES = {
     ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".html", ".css",
     ".cpp", ".cc", ".c", ".h", ".hpp", ".cmake", ".pro", ".pri",
-    ".json", ".yaml", ".yml", ".toml", ".xml", ".sql",
+    ".json", ".yaml", ".yml", ".toml", ".xml", ".sql", ".txt",
 }
 TEST_NAME = re.compile(r"(^test_.*\.py$|.*_test\.py$|.*\.(test|spec)\.[^.]+$)", re.I)
 SECRET_NAME = re.compile(r"(^\.env($|\.)|secret|credential|token|private.?key)", re.I)
@@ -198,3 +198,21 @@ def discover_test_scope(
             "If change impact is unknown or discovery is incomplete, broaden regression rather than assuming no impact.",
         ],
     }
+
+
+def main() -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description="Discover project evidence for task-specific QA planning.")
+    parser.add_argument("--root", required=True, help="Verified project root")
+    parser.add_argument("--task", default="", help="User task description")
+    parser.add_argument("--base", default=None, help="Optional Git base ref for changed-file discovery")
+    parser.add_argument("--changed", nargs="*", default=None, help="Explicit changed paths; omit to inspect Git state")
+    args = parser.parse_args()
+    print(json.dumps(discover_test_scope(
+        args.root, task_description=args.task, changed_files=args.changed, base=args.base
+    ), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
