@@ -13,7 +13,11 @@
     "max_output_bytes_per_check": 1048576,
     "governance_required_for_every_task": true,
     "task_size_never_exempts_governance": true,
-    "require_governance_preflight_for_every_run": true
+    "require_governance_preflight_for_every_run": true,
+    "max_parallel_engineers": 3,
+    "parallel_execution_requires_independence": true,
+    "incremental_builds_preferred": true,
+    "reuse_verified_context": true
   },
   "paths": {
     "engineers_root": "../Engineering Team",
@@ -33,7 +37,11 @@
     "allow_scoped_log_retention_cleanup": true,
     "governance_engine_mandatory_for_all_tasks": true,
     "engineering_team_assessment_mandatory_for_all_tasks": true,
-    "task_size_must_not_bypass_governance": true
+    "task_size_must_not_bypass_governance": true,
+    "incremental_impact_based_testing": true,
+    "full_regression_when_impact_unknown": true,
+    "prevent_shared_file_parallel_conflicts": true,
+    "reuse_validated_artifacts_only": true
   },
   "retention": {
     "enabled": true,
