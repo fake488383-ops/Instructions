@@ -1,21 +1,22 @@
 # Governance Engine
 
 ## Purpose
-Provider-neutral supervisor for the 35-Engineer framework. It coordinates task analysis, relevant Engineer selection, host-adapter dispatch, progress/evidence tracking, recovery and final verification. It is not Engineer #36 and does not perform product QA.
+Provider-neutral supervisor for the 35-Engineer framework. It analyzes tasks, ranks relevant roles, coordinates host-adapter dispatch, tracks progress/evidence, plans bounded recovery and applies final verification. It is not Engineer #36 and does not perform product QA.
 
 ## Operational truth
 - The host coding-agent runtime executes work; this package cannot create capabilities the host does not expose.
-- A real Engineer dispatch requires a runtime-generated session ID, observable status, retrievable session output and role-specific evidence.
-- Profile loading, simulated sessions, dry runs and parent-agent summaries are not independent execution.
-- The current repository includes an adapter protocol and template, not a bundled provider-specific live adapter. Runtime integration remains BLOCKED/NOT VERIFIED until the active host adapter is implemented and tested.
-- Bootstrap validates package structure and local framework tests; it does not prove live provider connectivity or agent dispatch.
+- Capability ranking is implemented by `Engineering Team/role_selector.py`; Governance loads the canonical 35 profiles and returns ranked candidates. Human/project-context review remains required before dispatch.
+- Bounded recovery and persistent failed-strategy memory are implemented in `Intelligence/recovery.py`. Recovery proposes an untried strategy and stops at the configured attempt limit; it does not autonomously execute risky actions.
+- A real Engineer dispatch still requires a host-specific adapter, runtime-generated session ID, observable status, retrievable session output and role-specific evidence.
+- This repository contains an adapter protocol and template, not a bundled provider-specific live adapter. Live runtime integration remains BLOCKED/NOT VERIFIED until a concrete host adapter is implemented and tested.
+- Bootstrap and local framework tests do not prove live provider connectivity, real dispatch or product runtime behavior.
 
 ## Components
 - `Agent/`: adapter protocol and session evidence validation.
 - `Adapters/`: provider adapter implementations and reusable template.
-- `Engine/`: run coordination and quality-gate configuration.
-- `Intelligence/`: task planning and role selection support.
-- `Execution/`: bounded command execution.
+- `Engine/`: run coordination, role ranking entry point and recovery-memory integration.
+- `Intelligence/`: impact-aware planning and bounded alternative-strategy recovery.
+- `Execution/`: allowlist-only command execution.
 - `Monitoring/`: health snapshots and monitoring support.
 - `Verification/`: evidence gate and reporting policy.
 - `Logs/`: event and retention utilities.
@@ -28,21 +29,16 @@ From the project root, run:
 python "Governance Engine/bootstrap.py" --root .
 ```
 
-For strict readiness, use `--strict`; it intentionally returns non-zero while live runtime verification is unavailable. Inspect the active host's documented interfaces, implement its adapter under `Adapters/<provider-id>/`, and verify real independent sessions before claiming execution readiness.
+For strict readiness, use `--strict`; it intentionally returns non-zero while live runtime verification is unavailable. Implement the active host's adapter under `Governance Engine/Adapters/<provider-id>/` and verify real independent sessions before claiming dispatch readiness.
 
 ## Authoritative contract
-`ENGINEERING_CONTRACT.md` is the single detailed operational policy. This README is an overview and navigation page; do not duplicate contract rules here.
+`ENGINEERING_CONTRACT.md` is the detailed operational policy. This README is an overview and navigation page.
 
-See also:
-- [Reporting policy](./Verification/REPORTING_POLICY.md)
-- [Adapter protocol](./Agent/adapter_protocol.py)
-- [Bootstrap](./bootstrap.py)
-- [Framework tests](./tests/)
-
-## Development efficiency
-- Break large tasks into small work items with clear owners, acceptance criteria and dependencies.
-- Dispatch only relevant Engineers. Parallelize only explicitly independent work; serialize shared-file or dependency-conflicting work. The configured concurrency ceiling is three and must be reduced when host resources require it.
-- Reuse verified project context and artifacts only while their source/dependency fingerprints remain valid; invalidate stale results.
-- Prefer incremental builds and dependency-aware regression. Run impacted tests when the dependency map is complete; run broader/full regression when impact is unknown, the map is stale, or risk requires it.
-- Avoid duplicate analysis, repeated tests and unbounded retries. Never improve speed by skipping required QA, security checks or evidence.
-- These settings express policy; live parallel dispatch, caching, resource enforcement and provider integration require implementation and runtime evidence before they can be reported as operational.
+## Development efficiency and safety
+- Break large tasks into scoped work items with one accountable owner and explicit dependencies.
+- Assess all 35 profiles, activate only relevant roles, and parallelize only independent work (maximum configured concurrency: three).
+- Reuse verified context/artifacts only while source and dependency fingerprints remain valid.
+- Prefer incremental builds and impact-based regression only when the dependency map is complete and current; unknown/stale impact requires broader regression.
+- Persist sanitized failure metadata; never repeat an identical failed strategy. Recovery is bounded (default three attempts), proposes materially different alternatives, and escalates when exhausted.
+- Stop and request human intervention for credentials, permissions, provider quota/rate limits, destructive actions or missing approvals.
+- Policies and planning APIs do not replace real runtime dispatch, automated test execution, continuous monitoring or independent product QA. Report these as NOT VERIFIED until runtime evidence exists.
