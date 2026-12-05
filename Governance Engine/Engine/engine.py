@@ -54,7 +54,7 @@ class GovernanceEngine:
             raise RuntimeError("Unable to load Engineer role selector")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        return module.rank_engineers(task, profiles, limit=int(self.config.get("engine", {}).get("max_selected_engineers", 5)))
+        return module.rank_engineers(task, profiles)
 
     def plan_recovery(self, task: dict, strategies: list[dict], *, blocker: str | None = None) -> dict:
         """Return an untried alternative; approval and real execution remain host responsibilities."""
