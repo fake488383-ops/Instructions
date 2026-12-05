@@ -48,7 +48,12 @@ class EngineContractTests(unittest.TestCase):
 
     def test_required_engineer_role_without_session_prevents_pass(self):
         decision = evaluate_run({
-            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS",
+             "command_or_test_id": "unit:test_t1",
+             "started_at": "2026-12-05T10:00:00Z",
+             "finished_at": "2026-12-05T10:00:01Z",
+             "exit_status": 0,
+             "stdout_or_artifact_reference": "artifact://test-t1"}],
             "engineer_sessions": [],
             "required_engineer_roles": ["QA Testing Engineer"],
             "limitations": []
@@ -57,7 +62,12 @@ class EngineContractTests(unittest.TestCase):
 
     def test_failed_session_does_not_satisfy_required_engineer(self):
         decision = evaluate_run({
-            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS",
+             "command_or_test_id": "unit:test_t1",
+             "started_at": "2026-12-05T10:00:00Z",
+             "finished_at": "2026-12-05T10:00:01Z",
+             "exit_status": 0,
+             "stdout_or_artifact_reference": "artifact://test-t1"}],
             "engineer_sessions": [{"evidence_valid": True, "role_id": "Backend Engineer", "runtime_session_id": "s1", "dispatch_state": "FAILED"}],
             "required_engineer_roles": ["Backend Engineer"],
             "limitations": []
@@ -66,7 +76,12 @@ class EngineContractTests(unittest.TestCase):
 
     def test_duplicate_session_ids_do_not_prove_independent_execution(self):
         decision = evaluate_run({
-            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS",
+             "command_or_test_id": "unit:test_t1",
+             "started_at": "2026-12-05T10:00:00Z",
+             "finished_at": "2026-12-05T10:00:01Z",
+             "exit_status": 0,
+             "stdout_or_artifact_reference": "artifact://test-t1"}],
             "engineer_sessions": [
                 {"evidence_valid": True, "role_id": "Backend Engineer", "runtime_session_id": "same", "dispatch_state": "COMPLETED"},
                 {"evidence_valid": True, "role_id": "QA Testing Engineer", "runtime_session_id": "same", "dispatch_state": "COMPLETED"}
@@ -84,6 +99,22 @@ class EngineContractTests(unittest.TestCase):
         }, {})
         self.assertEqual(decision["status"], "NOT APPLICABLE")
 
+    def test_required_pass_check_without_execution_evidence_is_not_verified(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "engineer_sessions": [], "limitations": []
+        }, {"policies": {"require_structured_test_evidence": True}})
+        self.assertEqual(decision["status"], "NOT VERIFIED")
+
+    def test_acceptance_criteria_require_traceable_verification(self):
+        decision = evaluate_run({
+            "checks": [{"check_id": "t1", "required": True, "status": "NOT APPLICABLE"}],
+            "engineer_sessions": [], "limitations": [],
+            "acceptance_criteria": [{"criterion_id": "AC-1", "description": "Feature works"}],
+            "verification_evidence": []
+        }, {"policies": {"require_acceptance_criterion_traceability": True}})
+        self.assertEqual(decision["status"], "NOT VERIFIED")
+
     def test_failed_required_check_fails_gate(self):
         decision = evaluate_run({"checks": [{"check_id": "t1", "required": True, "status": "FAIL"}],
                                  "engineer_sessions": [], "limitations": []}, {})
@@ -91,7 +122,12 @@ class EngineContractTests(unittest.TestCase):
 
     def test_unresolved_critical_defect_fails_gate(self):
         decision = evaluate_run({
-            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS",
+             "command_or_test_id": "unit:test_t1",
+             "started_at": "2026-12-05T10:00:00Z",
+             "finished_at": "2026-12-05T10:00:01Z",
+             "exit_status": 0,
+             "stdout_or_artifact_reference": "artifact://test-t1"}],
             "engineer_sessions": [], "limitations": [],
             "defects": [{"severity": "CRITICAL", "status": "OPEN"}]
         }, {})
@@ -99,7 +135,12 @@ class EngineContractTests(unittest.TestCase):
 
     def test_resolved_high_defect_does_not_block_pass(self):
         decision = evaluate_run({
-            "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
+            "checks": [{"check_id": "t1", "required": True, "status": "PASS",
+             "command_or_test_id": "unit:test_t1",
+             "started_at": "2026-12-05T10:00:00Z",
+             "finished_at": "2026-12-05T10:00:01Z",
+             "exit_status": 0,
+             "stdout_or_artifact_reference": "artifact://test-t1"}],
             "engineer_sessions": [], "limitations": [],
             "defects": [{"severity": "HIGH", "status": "CLOSED"}]
         }, {"policies": {"require_runtime_session_id": False}})
