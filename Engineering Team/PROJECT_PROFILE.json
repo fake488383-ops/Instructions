@@ -3,7 +3,11 @@
   "project": {
     "name": "Agentic AI",
     "assistant_name": "OMNIXX",
-    "description": "High-level Agentic AI application with OMNIXX as its AI assistant."
+    "description": "High-level Agentic AI application with OMNIXX as its AI assistant.",
+    "root_markers": [
+      "CMakeLists.txt",
+      "speaking_ORB"
+    ]
   },
   "development": {
     "primary_os": "Windows 11",
