@@ -65,12 +65,13 @@ class GovernanceEngine:
         return plan_recovery(task, strategies, memory, max_attempts=max_attempts, blocker=blocker)
 
     def record_failed_strategy(self, task: dict, strategy_id: str, reason: str,
-                               *, error_category: str = "execution_failure") -> dict:
+                               *, approach: str | None = None,
+                               error_category: str = "execution_failure") -> dict:
         """Persist sanitized failure metadata so an identical strategy is not proposed again."""
         from Intelligence.recovery import FailureMemory
         data_root = ROOT / self.config.get("paths", {}).get("data_root", "Data")
         return FailureMemory(data_root / "failure-memory.jsonl").record_failure(
-            task, strategy_id, reason, error_category=error_category
+            task, strategy_id, reason, approach=approach, error_category=error_category
         )
 
     def add_check(self, run: dict, check: dict) -> None:
