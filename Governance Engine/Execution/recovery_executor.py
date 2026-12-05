@@ -17,9 +17,13 @@ class RecoveryExecutionError(RuntimeError):
 
 
 class RecoveryExecutor:
-    def __init__(self, config: dict[str, Any], *, max_attempts: int = 3):
+    def __init__(self, config: dict[str, Any], *, max_attempts: int = 3,
+                 data_root: str | None = None):
+        from pathlib import Path
         self.config = config
         self.max_attempts = max(1, min(int(max_attempts), 5))
+        configured_root = data_root or config.get("paths", {}).get("data_root", "Data")
+        self.failure_memory_path = Path(configured_root).expanduser().resolve() / "failure-memory.jsonl"
 
     def execute(
         self, adapter: Any, strategy: dict[str, Any], session: dict[str, Any],
@@ -41,10 +45,25 @@ class RecoveryExecutor:
             record["finished_at"] = datetime.now(timezone.utc).isoformat()
             attempts.append(record)
             run.setdefault("recovery", {})["last_attempt"] = record
+            if status in {"FAILED", "NOT_VERIFIED"} and recovery_config.get("persist_failure_metadata", True):
+                try:
+                    from Intelligence.recovery import FailureMemory
+                    FailureMemory(self.failure_memory_path).record_failure(
+                        task or {"title": run.get("task_id", "active task")},
+                        str(action_id or "unknown_action"),
+                        str(extra.get("error") or extra.get("reason") or status),
+                        approach=str(strategy.get("approach") or action_id or "unknown"),
+                        error_category="recovery_execution",
+                    )
+                except Exception as memory_error:
+                    record["failure_memory_error"] = f"{type(memory_error).__name__}: {memory_error}"
             return record
 
-        if not recovery_config.get("enabled") or not recovery_config.get("automatic_execution_enabled"):
-            return finish("DISABLED", reason="Automatic recovery execution is disabled.")
+        if (not recovery_config.get("enabled")
+                or not recovery_config.get("automatic_execution_enabled")
+                or not recovery_config.get("execute_allowlisted_actions")
+                or not recovery_config.get("auto_execute_only_safe_reversible_authorized_actions")):
+            return finish("DISABLED", reason="Automatic recovery execution or its safety policy is disabled.")
         if len(attempts) >= self.max_attempts:
             return finish("ESCALATED", reason="Maximum recovery attempts reached.")
         if not isinstance(session_id, str) or not session_id.strip():
@@ -54,6 +73,16 @@ class RecoveryExecutor:
             return finish("BLOCKED", reason="Action is not in the configured safe allowlist.")
         if not all(strategy.get(flag) is True for flag in ("safe", "reversible", "authorized")):
             return finish("APPROVAL_REQUIRED", reason="Safety, reversibility and authorization must all be explicitly true.")
+
+        task_identity = task or {"title": run.get("task_id", "active task")}
+        strategy_id = strategy.get("strategy_id") or str(action_id)
+        from Intelligence.recovery import FailureMemory, task_fingerprint
+        memory = FailureMemory(self.failure_memory_path)
+        prior_failures = memory.records(task_fingerprint(task_identity))
+        if recovery_config.get("never_repeat_failed_strategy", True) and any(
+            item.get("strategy_id") == strategy_id for item in prior_failures
+        ):
+            return finish("SKIPPED_DUPLICATE", reason="This recovery strategy already failed for this task.")
 
         try:
             capabilities = adapter.report_supported_agent_dispatch()
