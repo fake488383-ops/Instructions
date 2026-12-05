@@ -19,6 +19,7 @@ class ProjectProfileTests(unittest.TestCase):
         cls.agent_instructions = (REPOSITORY_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         cls.role_map = (ENGINEERS_ROOT / "AGENTIC_AI_ENGINEERING_MAP.md").read_text(encoding="utf-8")
         cls.engineering_readme = (ENGINEERS_ROOT / "README.md").read_text(encoding="utf-8")
+        cls.engineering_governance = (ENGINEERS_ROOT / "ENGINEERING_GOVERNANCE.md").read_text(encoding="utf-8")
         cls.workflow = (
             REPOSITORY_ROOT / ".github" / "workflows" / "quality-gate.yml"
         ).read_text(encoding="utf-8")
@@ -50,17 +51,16 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertIn("Do not use QML", frontend_rules)
 
 
-    def test_root_framework_preserves_the_approved_project_technology(self):
-        self.assertNotIn("## 5 Central Testing Engine", self.agent_instructions)
+    def test_engineering_framework_preserves_the_approved_project_technology(self):
+        self.assertNotIn("## 5 Central Testing Engine", self.engineering_governance)
         self.assertIn("QA Automation Engineer", self.engineering_readme)
         self.assertIn("QA Testing Engineer", self.engineering_readme)
-        self.assertIn("Use Qt 6 as the application framework", self.agent_instructions)
-        self.assertIn("Qt WebEngine to render the frontend", self.agent_instructions)
-        self.assertIn("Use C++ for the core application backend", self.agent_instructions)
-        self.assertIn("Use Python for AI/agent intelligence", self.agent_instructions)
-        self.assertIn("Do not use QML", self.agent_instructions)
-        self.assertIn("Qt Quick", self.agent_instructions)
-        self.assertIn("Qt Widgets", self.agent_instructions)
+        self.assertIn("Application framework: Qt 6", self.engineering_governance)
+        self.assertIn("Qt WebEngine for rendering", self.engineering_governance)
+        self.assertIn("Application backend: C++", self.engineering_governance)
+        self.assertIn("AI/agent intelligence and framework automation: Python", self.engineering_governance)
+        self.assertIn("QML, Qt Quick and Qt Widgets are not part", self.engineering_governance)
+        self.assertIn("entry point", self.agent_instructions)
         stack = self.profile["application_stack"]
         self.assertEqual(stack["framework"], "Qt 6")
         self.assertEqual(stack["rendering"], "Qt WebEngine")

@@ -80,3 +80,8 @@ The host Agent creates every provider-specific adapter file only inside `Governa
 - Persist sanitized failure metadata; never repeat an identical failed strategy. Recovery is bounded (default three attempts), proposes materially different alternatives, and escalates when exhausted.
 - Stop and request human intervention for credentials, permissions, provider quota/rate limits, destructive actions or missing approvals.
 - Policies and planning APIs do not replace real runtime dispatch, automated test execution, continuous monitoring or independent product QA. Report these as NOT VERIFIED until runtime evidence exists.
+
+
+## Artifact destination authority
+
+The authoritative Governance file-routing rules are maintained in `ENGINEERING_CONTRACT.md` under **Mandatory artifact ownership and file destinations**. Follow that section; do not maintain a duplicate policy here.

@@ -328,3 +328,15 @@ The host's task lifecycle must invoke this controller without a second user prom
 - If the host supports local terminal/Python execution but no separate subagent sessions, it must still run available governance, project inspection, builds, tests, and QA itself while honestly marking independent Engineer sessions as BLOCKED/NOT VERIFIED. It must not invent sessions or claim 35-Agent verification.
 - If a capability is unavailable, the Agent must continue all other safe and possible work, state the exact blocked capability and evidence, and never shift routine setup or testing responsibility back to the user.
 - Do not claim continuous background monitoring when only task-bounded polling or snapshots are available. Use the strongest real monitoring mechanism exposed by the host and report its actual scope.
+
+
+## Governance-owned file and folder destinations
+
+The Governance Engine owns the placement and lifecycle of its own operational artifacts. Before creating or modifying anything, inspect the existing Governance Engine structure and reuse its designated locations.
+
+- Governance code, policies, contracts, configuration, bootstrap/readiness state, receipts, runtime records, logs and governance evidence must remain inside the appropriate existing `Governance Engine/` subfolders.
+- Provider-specific adapters and all adapter assets must exist only in `Governance Engine/Adapters/<provider-id>/`.
+- Governance tests belong in the Governance Engine's existing test location. Do not create duplicate test, report, evidence, state or adapter directories.
+- Governance must not store Engineer-owned role files, QA-owned test reports, product source files or ordinary task reports in its own folders. Respect the owning framework's destination rules.
+- The Governance Engine must enforce destination ownership as part of its pre-change approval and final changed-file audit. The project root must remain free of newly generated operational artifacts.
+- Never move or delete pre-existing user files without authorization.
