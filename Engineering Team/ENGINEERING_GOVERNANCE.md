@@ -68,19 +68,9 @@ The Engineers framework defines and maintains these standards. The Governance En
 ## 12. Role Instructions
 Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Governance Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
 
-## 13. Canonical the host project Project Context
-The canonical project profile is PROJECT_PROFILE.json, and the role-specific responsibility map is AGENTIC_AI_ENGINEERING_MAP.md. Every activated Engineer must consult both before making technology or platform decisions. Current target:
-- Overall project: the host project.
-- Product/assistant: the application assistant.
-- **Primary Development Platform — Windows 11:** Use Windows-native paths, PowerShell commands, toolchains, Qt kits, build configurations, and runtime checks by default, as defined in `PROJECT_PROFILE.json`. Do not introduce Ubuntu/Linux CI jobs, Linux setup steps, or Linux-specific requirements unless the user explicitly requests Linux support or the task genuinely requires it. Keep future platform support separate and opt-in.
-- Application framework: Qt 6 with Qt WebEngine for rendering.
-- Frontend: separate HTML, CSS, JavaScript and TypeScript files, using only libraries/frameworks justified by the existing project.
-- Application backend: C++.
-- AI/agent intelligence and framework automation: Python.
-- QML, Qt Quick and Qt Widgets are not part of the frontend architecture.
-- Ubuntu/Linux CI and Linux-specific setup are not current project requirements.
+## 13. Project Context Authority
 
-Do not replace this established stack or add a framework merely because it appears in a generic tool catalogue. Recommend a technology change only when evidence shows a material benefit, document trade-offs, and obtain approval when it changes a significant architectural commitment.
+Project-specific technologies, operating systems, build targets and architecture constraints must come only from the verified `PROJECT_PROFILE.json` and applicable responsibility map. Confirm that the profile's project identity markers match the current project before relying on it. For an unrelated or unrecognized project, inspect its actual files and do not apply another project's stack assumptions. Keep project-specific details out of this generic Engineer governance document.
 
 ## 14. Engineer Work Products and Folder Ownership
 The 35 Engineer folders contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for the application assistant product source code. During project work, each Engineer creates or modifies product files only in the existing the host project project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under Engineering Team/.
@@ -95,17 +85,9 @@ Engineers must keep their domain work current with the project's actual stage an
 
 QA Testing Engineer continuously adapts independent test strategy, exploratory/functional scenarios, acceptance and regression coverage as product behavior and risk evolve. QA Automation Engineer continuously improves maintainable automation, fixtures, regression suites, diagnostics and relevant quality gates as features and integrations grow. Both QA roles coordinate throughout development; relevant tests are updated and run at meaningful increments and after fixes, not postponed until project completion. Domain Engineers continue their own basic checks, while independent QA ownership remains with the QA roles.
 
-## 15. Coding-Agent Integration Contract
-AGENTS.md is the project-level instruction entry point where the selected coding agent supports it. Before implementation, the agent must:
-1. On first framework initialization, complete the full framework analysis required by Governance Engine, including all 35 canonical ENGINEER.md and CAPABILITY_PROFILE.json files, this governance, PROJECT_PROFILE.json, and shared framework rules. For later tasks, reuse the verified framework knowledge index and read the complete ENGINEER.md plus CAPABILITY_PROFILE.json for each activated Engineer; refresh only changed or invalidated source entries.
-2. Discover the actual project structure and existing conventions; never assume an instruction file exists in a different workspace unless inspected.
-3. Assign one accountable domain owner to each work item, define file boundaries and dependencies, and coordinate handoffs.
-4. Activate all and only the Engineers relevant to the actual task scope and dependencies. The first-use analysis covers the complete 35-role framework, but task execution remains domain-scoped: do not omit a relevant specialist and do not activate unrelated roles merely to reach 35. A coordinated all-35 execution/audit is reserved for work that genuinely spans all domains or an explicitly requested project-wide review.
-5. Execute work through the detected active provider/runtime and its granted tools. Documentation or candidate-selection scripts alone do not prove dispatch, parallel execution, or autonomous code changes are implemented.
-6. Keep an auditable record of owners, decisions, changed files, checks, handoffs, blockers, and actual results.
+## 15. Engineering Team Integration Boundary
 
-Different providers may require different native configuration files or explicit adapters. Do not claim a provider automatically loads or enforces this contract until its integration has been configured and tested in its actual runtime.
-
+The Engineering Team defines and maintains the 35 specialist roles and performs domain assessment, implementation, self-checks and handoffs. It does not own host detection, provider adapters, runtime dispatch, session monitoring or Governance recovery. Those procedures are defined only in `../Governance Engine/ENGINEERING_CONTRACT.md`. The Engineering-side workflow and role requirements are defined in `AGENT_INTEGRATION_CONTRACT.md` and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
 
 ## 8.2 VS Code Diagnostic Cleanliness
 
