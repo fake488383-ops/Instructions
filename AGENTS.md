@@ -15,11 +15,11 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 4. Engineering Team Framework — **MANDATORY: MUST FOLLOW**
+## 4. **MANDATORY — CORE ENGINEERING ROLE**: Engineering Team Framework
 
 **MANDATORY:** This Engineering Team point MUST be followed whenever the AI Agent follows `AGENTS.md`. The Agent MUST follow the complete `Engineering Team/` framework in the project root, including its authoritative rules, instructions, procedures, Engineer roles, responsibilities, domain ownership, collaboration requirements, and professional standards. Skipping, bypassing, or contradicting this point is not allowed.
 
-## 5. Governance Engine Framework — **MANDATORY: MUST FOLLOW**
+## 5. **MANDATORY — CORE GOVERNANCE ROLE**: Governance Engine Framework
 
 **MANDATORY:** This Governance Engine point MUST be followed whenever the AI Agent follows `AGENTS.md`. The Agent MUST follow the complete `Governance Engine/` framework in the project root, including its authoritative governance rules, instructions, operational procedures, coordination requirements, supervision processes, and defined responsibilities. Skipping, bypassing, or contradicting this point is not allowed.
 
