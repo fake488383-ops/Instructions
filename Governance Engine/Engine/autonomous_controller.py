@@ -1,7 +1,7 @@
 """Autonomous Governance Engine runtime controller.
 
 Performs real adapter discovery/handshakes, independent-session smoke checks,
-and the mandatory serial assessment of all 35 canonical Engineer roles.
+and Governance-owned selection/activation of relevant canonical Engineer roles.
 It never simulates sessions or reports connectivity from manifest/CLI presence.
 Python 3.10+, standard library only.
 """
@@ -208,49 +208,96 @@ class AutonomousGovernanceController:
         """Dispatch a real, read-only assessment session to each Engineer serially."""
         if not isinstance(task, dict) or not task:
             raise ValueError("A non-empty task object is required")
+    def assess_selected_engineers(self, task: dict[str, Any]) -> dict[str, Any]:
+        """Evaluate all 35 profiles, then dispatch only Governance-selected Engineers."""
+        if not isinstance(task, dict) or not task:
+            raise ValueError("A non-empty task object is required")
         roles = _load_roles(self.root / "Engineering Team")
-        connection = self.discover_and_connect()
-        providers = connection.pop("_connected")
+        engineers_root = self.root / "Engineering Team"
+        if str(engineers_root) not in sys.path:
+            sys.path.insert(0, str(engineers_root))
+        from role_selector import rank_engineers
+
+        profile_inputs = [{**role["profile"], "name": role["role_id"]} for role in roles]
+        task_text = " ".join(str(task.get(key, "")) for key in ("title", "description", "task"))
+        import re
+        documentation_only = bool(task.get("documentation_only")) or (
+            bool(re.search(r"\b(documentation|docs|readme|markdown|typo|spelling)\b", task_text.lower()))
+            and not bool(re.search(
+                r"\b(implement|code|bug|fix|feature|runtime|build|test|refactor|api|ui|frontend|backend|database|integration|deploy|release)\b",
+                task_text.lower(),
+            ))
+        )
+        selection = rank_engineers(task, profile_inputs)
+        selected_names = [item["name"] for item in selection["selected_engineers"]]
+        explicit_roles = task.get("required_engineer_roles", [])
+        if isinstance(explicit_roles, list):
+            known_roles = {role["role_id"] for role in roles}
+            selected_names.extend(
+                name for name in explicit_roles
+                if isinstance(name, str) and name in known_roles and name not in selected_names
+            )
+        if not documentation_only:
+            for qa_role in ("QA Testing Engineer", "QA Automation Engineer"):
+                if qa_role not in selected_names:
+                    selected_names.append(qa_role)
+        selected_names = [role["role_id"] for role in roles if role["role_id"] in selected_names]
+
         report: dict[str, Any] = {
             "started_at": _now(), "task": task,
-            "assessment_mode": "SERIAL_READ_ONLY_ALL_35",
-            "expected_engineers": 35, "dispatched": 0, "completed": 0,
-            "sessions": [], "provider_attempts": connection["connection_attempts"],
+            "assessment_mode": "GOVERNANCE_PROFILE_EVALUATION_SELECTIVE_DISPATCH",
+            "profiles_evaluated": len(roles), "expected_profiles": 35,
+            "selected_engineers": selected_names,
+            "expected_engineers": len(selected_names),
+            "dispatched": 0, "completed": 0, "sessions": [],
+            "provider_attempts": [], "selection_status": selection["selection_status"],
+            "selection_rationale": selection["selected_engineers"],
             "status": "BLOCKED", "limitations": [],
         }
+        if not selected_names:
+            report["status"] = "NO_CONFIDENT_MATCH"
+            report["limitations"].append(
+                "Governance evaluated all 35 profiles but found no confident role match. "
+                "No Engineer was activated; review task scope or explicitly required roles."
+            )
+            report["finished_at"] = _now()
+            return report
+
+        connection = self.discover_and_connect()
+        providers = connection.pop("_connected")
+        report["provider_attempts"] = connection["connection_attempts"]
         if not providers:
             report["limitations"].append("No verified live provider adapter is connected.")
             report["finished_at"] = _now()
             return report
 
-        # Use the first verified provider. Never duplicate an uncertain dispatch by
-        # silently switching adapters after a session ID has been returned.
         provider_id, adapter = providers[0]
         report["provider_id"] = provider_id
+        role_by_id = {role["role_id"]: role for role in roles}
         seen_session_ids: set[str] = set()
-        for index, role in enumerate(roles, start=1):
-            work_item_id = f"assessment-{index:02d}-{role['role_id'].lower().replace(' ', '-')}"
+        for index, role_id in enumerate(selected_names, start=1):
+            role = role_by_id[role_id]
+            work_item_id = f"task-assessment-{index:02d}-{role_id.lower().replace(' ', '-')}"
             packet = {
-                "work_item_id": work_item_id,
-                "task": task,
-                "mode": "READ_ONLY_DOMAIN_ASSESSMENT",
-                "role_id": role["role_id"],
-                "engineer_charter": role["charter"],
+                "work_item_id": work_item_id, "task": task,
+                "mode": "GOVERNANCE_SELECTED_ENGINEER_ASSESSMENT",
+                "role_id": role_id, "engineer_charter": role["charter"],
                 "capability_profile": role["profile"],
                 "instructions": (
-                    "Independently assess this task from your specialist domain. Inspect only "
-                    "relevant project evidence. Do not edit files. Return a justified, evidence-"
-                    "backed recommendation/work proposal or NOT APPLICABLE with a reason. "
+                    "Governance selected you because your specialist profile matches this task. "
+                    "Independently validate the assigned domain scope, inspect relevant project "
+                    "evidence, identify dependencies and risks, then return a bounded work proposal "
+                    "or justified NOT APPLICABLE. Do not edit files during this assessment. "
                     "Do not claim execution or tests you did not perform."
                 ),
                 "read_only": True, "allow_file_changes": False,
             }
             entry: dict[str, Any] = {
-                "role_id": role["role_id"], "work_item_id": work_item_id,
+                "role_id": role_id, "work_item_id": work_item_id,
                 "dispatch_state": "NOT DISPATCHED",
             }
             try:
-                dispatch = self.factory.dispatch(adapter, role["role_id"], packet)
+                dispatch = self.factory.dispatch(adapter, role_id, packet)
                 session_id = dispatch["runtime_session_id"]
                 if session_id in seen_session_ids:
                     raise RuntimeError("Provider reused a runtime session ID; independent Engineer sessions are not verified.")
@@ -264,26 +311,28 @@ class AutonomousGovernanceController:
                     report["completed"] += 1
                 else:
                     report["limitations"].append(
-                        f"{role['role_id']}: session did not complete with retrievable output."
+                        f"{role_id}: session did not complete with retrievable output."
                     )
                     report["sessions"].append(entry)
                     break
             except Exception as exc:
                 entry["status"] = "FAILED"
                 entry["error"] = f"{type(exc).__name__}: {exc}"
-                report["limitations"].append(f"{role['role_id']}: {entry['error']}")
+                report["limitations"].append(f"{role_id}: {entry['error']}")
                 report["sessions"].append(entry)
                 break
             report["sessions"].append(entry)
 
         report["finished_at"] = _now()
-        if report["completed"] == 35 and report["dispatched"] == 35:
+        if report["completed"] == len(selected_names) and report["dispatched"] == len(selected_names):
             report["status"] = "PASS"
         elif report["dispatched"] or report["completed"]:
             report["status"] = "PARTIAL"
         return report
 
-
+    def assess_all_engineers(self, task: dict[str, Any]) -> dict[str, Any]:
+        """Backward-compatible alias; task runs use Governance-selected activation."""
+        return self.assess_selected_engineers(task)
 
     def _framework_audit(self) -> dict[str, Any]:
         """Run the existing framework validator and return evidence-backed findings."""
@@ -451,7 +500,7 @@ def main() -> int:
     parser.add_argument("--max-repairs", type=int, default=5,
                         help="Maximum distinct Engineer repair tasks in one bounded cycle (1-10).")
     parser.add_argument("--assess-task-json",
-                        help="JSON object describing a task; dispatches 35 serial read-only assessments.")
+                        help="JSON task description; Governance evaluates all 35 profiles and dispatches only selected Engineers.")
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--poll-interval", type=float, default=2.0)
     args = parser.parse_args()
@@ -468,7 +517,7 @@ def main() -> int:
     elif args.assess_task_json:
         try:
             task = json.loads(args.assess_task_json)
-            result = controller.assess_all_engineers(task)
+            result = controller.assess_selected_engineers(task)
         except Exception as exc:
             print(json.dumps({"status": "BLOCKED", "error": str(exc)}, indent=2))
             return 2
