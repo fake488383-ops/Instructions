@@ -32,7 +32,7 @@ Required logical components:
 - **Task Intake:** receives the user's task, constraints and requested execution mode.
 - **Instructions Adapter:** discovers the canonical 35 roles and loads complete role instructions and profiles from the synchronized project-root `Engineering Team/` package; validates package/profile integrity and reports stale or missing content.
 - **Task Analyzer:** derives outcomes, acceptance criteria, affected components, risks and constraints.
-- **Responsibility Assessor:** dispatches all 35 canonical roles for serial read-only assessment on every task. After collecting all 35 results, it selects the minimum relevant implementation team. An explicit full-team audit expands the assessment scope from the current task to the whole project; it does not change the 35-role dispatch requirement.
+- **Responsibility Assessor:** evaluates every canonical role against the task. For normal tasks it selects the minimum relevant team; for an explicit full-team audit it assesses and dispatches all 35.
 - **Work Planner:** creates bounded work items, accountable owners, dependencies, file boundaries and verification requirements.
 - **Runtime Capability Detector:** inspects the detected active provider/runtime and confirms which native agent/subagent dispatch and result-collection capabilities are actually available.
 - **Agent Execution Adapter:** provider-specific implementation that creates, tracks, resumes/cancels where supported, and collects real independent agent sessions.
@@ -42,7 +42,7 @@ Required logical components:
 - **Independent QA Gate:** coordinates QA Automation and QA Testing responsibilities where relevant; QA Testing must not be replaced by the implementation agent's self-review.
 - **Audit Recorder:** stores a machine-readable execution record and human-readable summary with traceable evidence.
 
-The Responsibility Assessor must dispatch all 35 canonical Engineers one by one for a read-only assessment on every task. The Work Planner may create implementation work only for relevant Engineers after the full assessment results are collected. The existing Engineering Coordination Engine should orchestrate these components rather than remain only a keyword-based candidate selector. Preserve and reuse existing adapter and coordinator code where sound; inspect before replacing anything.
+The existing Engineering Coordination Engine should orchestrate these components rather than remain only a keyword-based candidate selector. Preserve and reuse existing adapter and coordinator code where sound; inspect before replacing anything.
 
 ## 4. Runtime adapter contract
 
@@ -165,7 +165,7 @@ Before describing the execution system as operational, provide automated tests f
 8. File ownership/conflict prevention.
 9. Audit record completeness and truthful status counts.
 10. Full 35-role verification mode with 35 independently retrievable results.
-11. Normal task mode completing all 35 serial read-only assessments, then selecting only relevant Engineers for implementation.
+11. Normal task mode selecting only relevant Engineers.
 12. End-to-end execution in the actual configured provider/runtime.
 
 Mocks may be used for isolated unit tests, but they do not prove real runtime integration. At least one end-to-end test must use the actual configured active provider/runtime agent/subagent mechanism and preserve verifiable runtime evidence.
