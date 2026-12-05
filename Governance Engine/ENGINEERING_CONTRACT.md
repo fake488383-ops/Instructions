@@ -10,6 +10,9 @@ Before authorizing file creation, require evidence that the exact file/folder is
 
 ## First-time framework readiness mode — mandatory on first Follow AGENTS.md
 
+`AGENTS.md` is only the entry point and pointer. It must not contain or duplicate this operational procedure. When the active Agent receives `Follow AGENTS.md`, it must continue executing this Governance-owned readiness procedure rather than stopping after reading or acknowledging the entry-point file.
+
+
 The first `Follow AGENTS.md` triggers a one-time readiness run before any product task. This is not a feature request and must not create or modify product code.
 
 - **Bootstrap before adapter:** invoke local Governance through the host's supported Python/terminal mechanism first. This entry point must not require a provider adapter; otherwise adapter creation depends on the connection it is meant to establish.
