@@ -5,7 +5,7 @@ Provider-neutral supervisor for the 35-Engineer framework. It analyzes tasks, ra
 
 ## Operational truth
 - The host coding-agent runtime executes work; this package cannot create capabilities the host does not expose.
-- Capability ranking is implemented by `Engineering Team/role_selector.py`; Governance loads the canonical 35 profiles and returns ranked candidates. Human/project-context review remains required before dispatch.
+- Capability ranking is implemented by `Engineering Team/role_selector.py`; Governance loads the canonical 35 profiles and returns ranked candidates. The mandatory serial assessment wave must use real host sessions; project context is supplied by the active Agent as task context, not as a separate user approval step.
 - Bounded recovery and persistent failed-strategy memory are implemented in `Intelligence/recovery.py`. `Engine/autonomous_controller.py` adds executable adapter discovery, real runtime handshakes, two-session smoke verification, and serial read-only assessment dispatch for all 35 Engineers. Recovery remains bounded and never fabricates a provider capability.
 - A real Engineer dispatch still requires a host-specific adapter, runtime-generated session ID, observable status, retrievable session output and role-specific evidence.
 - This repository contains an adapter protocol and template, not a bundled provider-specific live adapter. Live runtime integration remains BLOCKED/NOT VERIFIED until a concrete host adapter is implemented and tested.
