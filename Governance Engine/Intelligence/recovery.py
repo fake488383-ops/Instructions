@@ -66,7 +66,8 @@ class FailureMemory:
         return result
 
     def record_failure(self, task: dict[str, Any], strategy_id: str, reason: str,
-                       *, error_category: str = "execution_failure") -> dict[str, Any]:
+                       *, approach: str | None = None,
+                       error_category: str = "execution_failure") -> dict[str, Any]:
         if not isinstance(strategy_id, str) or not strategy_id.strip():
             raise ValueError("strategy_id is required")
         if not isinstance(reason, str) or not reason.strip():
@@ -75,6 +76,9 @@ class FailureMemory:
             "schema_version": 1,
             "task_fingerprint": task_fingerprint(task),
             "strategy_id": strategy_id.strip(),
+            "approach_fingerprint": hashlib.sha256(
+                re.sub(r"\\s+", " ", (approach or strategy_id).strip().lower()).encode("utf-8")
+            ).hexdigest(),
             "reason": _sanitize_reason(reason),
             "error_category": re.sub(r"[^a-zA-Z0-9_.-]", "_", error_category)[:80],
             "recorded_at": datetime.now(timezone.utc).isoformat()
@@ -97,6 +101,8 @@ def plan_recovery(task: dict[str, Any], strategies: list[dict[str, Any]],
     fingerprint = task_fingerprint(task)
     history = memory.records(fingerprint)
     used = {item.get("strategy_id") for item in history}
+    used_approaches = {item.get("approach_fingerprint") for item in history
+                       if isinstance(item.get("approach_fingerprint"), str)}
     normalized_blocker = re.sub(r"[^a-z0-9_]+", "_", (blocker or "").strip().lower()).strip("_")
     if normalized_blocker in _BLOCKERS:
         return {"status": "BLOCKED", "next_strategy": None, "attempts_used": len(history),
@@ -112,7 +118,11 @@ def plan_recovery(task: dict[str, Any], strategies: list[dict[str, Any]],
         sid, approach = item.get("strategy_id"), item.get("approach")
         if isinstance(sid, str) and sid.strip() and isinstance(approach, str) and approach.strip():
             candidates.append(item)
-    next_item = next((item for item in candidates if item["strategy_id"] not in used), None)
+    next_item = next((item for item in candidates
+                      if item["strategy_id"] not in used
+                      and hashlib.sha256(
+                          re.sub(r"\\s+", " ", item["approach"].strip().lower()).encode("utf-8")
+                      ).hexdigest() not in used_approaches), None)
     if next_item is None:
         return {"status": "ESCALATE", "next_strategy": None, "attempts_used": len(history),
                 "max_attempts": max_attempts, "reason": "No unused alternative strategy remains."}
