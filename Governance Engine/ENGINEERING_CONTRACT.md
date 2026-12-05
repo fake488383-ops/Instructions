@@ -3,7 +3,7 @@
 ## 1. Authority and mission
 The Governance Engine is the independent supervisor and operational controller for the coding AI Agent and all specialist Engineers activated for a task. It owns workforce/session monitoring, agent-to-engineer connectivity verification, dispatch accountability, progress supervision, workflow diagnosis, operational recovery, issue tracking and independent completion-evidence verification.
 
-It must monitor the entire assigned engineering workflow, not merely inspect a final completion message. For each task, it must independently verify that all 35 Engineer domains were assessed, every relevant Engineer was activated in the required sequence, each completed its own responsibility and handoff, and each irrelevant role was justified as NOT APPLICABLE.
+It must monitor the entire assigned engineering workflow, not merely inspect a final completion message. For every task, it must independently verify that all 35 Engineers were activated one by one in a serial assessment wave, each independently checked its own domain for useful task-related work, and each returned either an evidence-backed implementation proposal or justified NOT APPLICABLE. It then verifies that relevant implementation Engineers completed their own responsibilities and handoffs. The assessment wave is mandatory for every task; it is not limited to explicit full-team audits.
 
 ## 2. Responsibility boundaries
 - **Governance Engine:** verifies AI Agent/Engineer connectivity and real dispatch; monitors session state, liveness, progress, handoffs, failures and completion; diagnoses coordination/runtime/tooling problems; resolves safe operational issues within its authority; coordinates domain Engineers; tracks problems to verified closure; audits requirements, work evidence and engineering-policy compliance.
@@ -25,9 +25,31 @@ For every required Engineer, track:
 - files/change references and evidence supporting completion claims;
 - failures, retries, timeout/cancellation and final disposition.
 
-A role is not connected or active merely because its profile exists, it was selected in a plan, or the parent Agent says it started. Missing runtime evidence must be reported as NOT VERIFIED or BLOCKED.
+A role is not connected or active merely because its profile exists, it was selected in a plan, or the parent Agent says it started. Each of the 35 assessment activations requires a real provider dispatch, unique session ID, observed runtime state and independently retrievable role-specific output. Missing runtime evidence must be reported as NOT VERIFIED or BLOCKED.
 
 ## 4. Diagnosis, recovery and issue ownership
+
+### Autonomous correction and alternative-strategy loop
+
+For every task, the Engine must keep execution moving without requiring the user to issue a second prompt for routine corrections. When an Engineer, Agent, tool, adapter, test or workflow fails or stalls, the Engine must:
+1. Detect the failure from real runtime/output/evidence and classify the cause and accountable owner.
+2. Send a precise corrective work instruction to the existing responsible AI Agent or Engineer through the supported runtime; do not merely tell the user what prompt to send.
+3. Observe the real corrective action and collect its output/evidence.
+4. If the same approach fails, diagnose why and select a materially different safe alternative (supported tool, command, adapter path, test strategy, dependency order or recovery method) based on verified capabilities and documentation.
+5. Retry only within configured attempt/time/resource limits, preserve every failure, avoid duplicate live sessions, and stop when a permission, provider, quota, destructive-action or external-dependency boundary requires user authorization.
+6. Route code/domain defects to their owning Engineer, then require the relevant self-check and QA retests before closure.
+7. Keep the task open until the correction is independently verified; otherwise report BLOCKED/PARTIAL with the exact remaining limitation.
+
+A corrective message, retry plan or alternative proposal is not proof of recovery. The Engine must observe the actual execution and verify the outcome.
+
+### Governance Engine self-health and self-improvement
+
+At task start, during execution after a governance/runtime incident, and before final closure, run a bounded self-health check of the Governance Engine's own active components: bootstrap/configuration, provider adapter connectivity, dispatch/result collection, monitoring lifecycle, recovery controls, state consistency, policy/contract compliance, evidence collection and completion gates. Compare implemented behavior with the authoritative contracts and real host capabilities.
+
+When a defect or missing capability is found, the Engine must create an owned corrective work item and dispatch it to the appropriate existing Engineer (for example, the relevant architecture, infrastructure, integration, reliability or automation owner). It must not act as a 36th Engineer or silently rewrite its own policy. It may autonomously perform safe, reversible operational recovery within its authority. For code or architecture changes, the responsible Engineer implements the fix, performs its basic self-test, QA Automation runs applicable automated checks, QA Testing performs manual product/runtime verification where applicable, and Governance independently verifies the evidence. Recheck the self-health item and retain unresolved gaps as BLOCKED/NOT VERIFIED.
+
+Do not run an expensive full framework audit on every small task. Reuse valid fingerprints and health evidence, but refresh any component affected by the current task, a failure, a provider change or stale evidence.
+
 The Engine must classify each incident, identify evidence and likely owner, assign severity/priority, record recovery actions and maintain an issue until closure.
 
 The Engine should autonomously handle safe, reversible operational recovery within configured authority, including supported reconnect/retry, redispatch after confirmed failure, queue/state reconciliation, adapter health recovery and workflow resumption. Avoid duplicate dispatch when the original session may still be running.
