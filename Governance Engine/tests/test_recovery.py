@@ -1,8 +1,9 @@
-import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from Intelligence.recovery import FailureMemory, plan_recovery, task_fingerprint
 
 
@@ -44,7 +45,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
 
     def test_corrupt_memory_line_is_ignored(self):
-        self.memory.path.write_text("{bad json}\n", encoding="utf-8")
+        self.memory.path.write_text("{bad json}\\n", encoding="utf-8")
         self.assertEqual(self.memory.records(), [])
 
 
