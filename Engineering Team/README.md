@@ -30,3 +30,10 @@ Keep `Engineering Team/` and `Governance Engine/` as sibling folders in the proj
 `PROJECT_PROFILE.json` and `AGENTIC_AI_ENGINEERING_MAP.md` are optional project overlays. Verify them against the target project before reuse; never assume this repository's example stack applies universally.
 
 Each of the 35 canonical Engineer folders contains `ENGINEER.md`, `README.md` and `CAPABILITY_PROFILE.json`.
+
+## Efficient execution
+- Give Engineers scoped tasks, only the context/files they need, clear acceptance criteria and explicit dependencies.
+- Reuse verified components and prior evidence only when source and dependency versions still match.
+- Independent work may run in parallel when file ownership and interfaces do not conflict; coordinate shared files and dependent work sequentially.
+- Each Engineer performs focused self-checks and records evidence. QA Automation selects impacted regression tests; unknown impact requires broader coverage.
+- Do not activate all 35 Engineers for ordinary tasks or sacrifice domain ownership, security or QA for speed.
