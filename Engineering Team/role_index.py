@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA_VERSION = 1
-REQUIRED_FILES = ("ENGINEER.md", "README.md", "CAPABILITY_PROFILE.json")
+REQUIRED_FILES = ("ENGINEER.md", "CAPABILITY_PROFILE.json")
 
 
 def _sha256(path: Path) -> str:
