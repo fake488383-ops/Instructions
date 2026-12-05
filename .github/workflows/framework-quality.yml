@@ -32,7 +32,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
 
       - name: Validate Governance Engine and all 35 Engineer profiles
         run: python "Governance Engine/bootstrap.py" --root .
