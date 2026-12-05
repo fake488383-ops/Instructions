@@ -12,7 +12,7 @@ Keep `Engineering Team/` and `Governance Engine/` as sibling folders in the proj
 - Give each work item one accountable domain owner. Engineers stay within their specialist boundaries.
 - Use real host/runtime sessions for independent Engineer execution. A profile read, mock, dry run or parent-agent summary is not dispatch evidence.
 - Governance coordinates selection, dispatch, monitoring and evidence; it is not Engineer #36 and does not replace product QA.
-- Development Engineers perform domain self-checks. QA Testing independently verifies behavior; QA Automation owns repeatable automated tests and CI.
+- Development Engineers perform domain self-checks. QA Testing Engineer independently verifies product behavior; QA Automation Engineer owns repeatable automated tests and CI.
 - Report unsupported dispatch, missing output, unrun tests and inaccessible diagnostics honestly as BLOCKED or NOT VERIFIED. Never fabricate PASS.
 
 ## Authoritative documents
