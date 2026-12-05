@@ -16,6 +16,7 @@ class GovernanceEngine:
         self.config = json.loads(self.config_path.read_text(encoding="utf-8"))
         self.policy = self.config.get("policies", {})
         self.data_root = ROOT / self.config.get("paths", {}).get("data_root", "Data")
+        self._watchdogs: dict[str, Any] = {}
 
     def _checkpoint(self, run: dict) -> None:
         if self.config.get("engine", {}).get("persist_task_checkpoints", True):
@@ -143,6 +144,48 @@ class GovernanceEngine:
     def assess_all_engineers(self, task: dict, workspace_root: str | Path | None = None) -> dict:
         """Backward-compatible alias; ordinary task execution uses selective activation."""
         return self.assess_selected_engineers(task, workspace_root)
+
+
+    def start_watchdog(self, run: dict, adapter: Any, *, on_incident=None):
+        """Start the configured continuous watchdog for an active task run."""
+        from Monitoring.watchdog import ContinuousWatchdog
+        settings = self.config.get("engine", {})
+        if not settings.get("watchdog_enabled_during_active_runs", False):
+            raise RuntimeError("Continuous Watchdog is disabled by configuration")
+        run_id = str(run.get("run_id") or "")
+        if not run_id:
+            raise ValueError("run must contain a run_id")
+        current = self._watchdogs.get(run_id)
+        if current is not None and current.is_running:
+            return current
+        watchdog = ContinuousWatchdog(
+            run, adapter,
+            poll_interval_seconds=settings.get("watchdog_poll_interval_seconds", 15),
+            stale_after_seconds=settings.get("watchdog_stale_after_seconds", 900),
+            on_incident=on_incident,
+        )
+        self._watchdogs[run_id] = watchdog.start()
+        return watchdog
+
+    def stop_watchdog(self, run_id: str, *, timeout_seconds: float = 5.0) -> bool:
+        """Stop and join the watchdog on every task-close path."""
+        watchdog = self._watchdogs.pop(str(run_id), None)
+        if watchdog is None:
+            return True
+        stopped = watchdog.stop(timeout_seconds)
+        if not stopped:
+            raise RuntimeError(f"Watchdog did not stop cleanly for run {run_id}")
+        return True
+
+    def execute_recovery(self, adapter: Any, strategy: dict, session: dict,
+                         run: dict, *, task: dict | None = None) -> dict:
+        """Execute one provider-verified action from the configured safe allowlist."""
+        from Execution.recovery_executor import RecoveryExecutor
+        settings = self.config.get("recovery", {})
+        executor = RecoveryExecutor(self.config, max_attempts=settings.get("max_attempts", 3))
+        result = executor.execute(adapter, strategy, session, run, task=task)
+        self._checkpoint(run)
+        return result
 
     def finalize(self, run: dict) -> dict:
         from Verification.gate import evaluate_run
