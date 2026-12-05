@@ -28,7 +28,7 @@ A generated adapter or manifest is not a connection. If no documented bridgeable
 
 ## Components
 - `Agent/`: adapter protocol and session evidence validation.
-- `Adapters/`: provider adapter implementations and reusable template.
+- `Adapters/`: the exclusive location for provider adapters; each generated provider has its own `Adapters/<provider-id>/` folder, alongside the reusable template.
 - `Engine/`: run coordination, role ranking entry point and recovery-memory integration.
 - `Intelligence/`: impact-aware planning and bounded alternative-strategy recovery.
 - `Execution/`: allowlist-only command execution.
@@ -65,7 +65,7 @@ The controller dispatches each canonical Engineer one by one and collects each r
 
 The active coding Agent must invoke Governance internally before making product changes. The required order is: load all three root frameworks; discover and verify the real host adapter connection; perform the real serial read-only assessment of all 35 canonical Engineers; select only relevant implementation owners; inspect the existing project architecture and file destinations; then authorize the smallest necessary implementation. QA discovery must not create product files. Reuse existing project/test folders and files; create new assets only when a verified task requirement needs them.
 
-The host Agent generates the provider-specific `bridge.py` inside the existing adapter folder using only its documented, actually callable interfaces. The canonical wrapper loads it through the manifest configuration. If the host cannot expose dispatch and result retrieval to that bridge, report BLOCKED/NOT VERIFIED; do not bypass the gate or simulate sessions. The user must not be asked to configure routine files.
+The host Agent creates every provider-specific adapter file only inside `Governance Engine/Adapters/<provider-id>/`, reusing that provider folder when it already exists. It generates `bridge.py` there using only documented, actually callable interfaces; it must never scatter adapter files elsewhere. The canonical wrapper loads it through the manifest configuration. If the host cannot expose dispatch and result retrieval to that bridge, report BLOCKED/NOT VERIFIED; do not bypass the gate or simulate sessions. The user must not be asked to configure routine files.
 
 ## Authoritative contract
 `ENGINEERING_CONTRACT.md` is the detailed operational policy. This README is an overview and navigation page.
