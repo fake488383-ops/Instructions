@@ -15,6 +15,12 @@ Before implementation:
 6. For every user task, process all 35 canonical Engineers one by one in a strict serial assessment pass. Load each Engineer's complete `ENGINEER.md` and `CAPABILITY_PROFILE.json`, and dispatch a real, separate read-only domain-assessment session through the active provider. Each Engineer must independently inspect the task and relevant project evidence, identify what its own domain can contribute or improve, and return either a scoped recommendation/work item or evidence-backed `NOT APPLICABLE`. Record the authentic session ID and result. Do not skip a role because keyword routing did not select it. After all 35 assessments, assign implementation only to Engineers with justified, task-relevant work; do not ask irrelevant Engineers to make unnecessary changes.
 7. Use serial execution by default. Parallelize only independent work with isolated file ownership, clear interfaces, and confirmed host support.
 
+## Mandatory pre-implementation gate
+
+The host Agent must not begin product coding immediately after reading `AGENTS.md`. It must first initialize and connect the Governance Engine through a real supported host adapter, verify the connection, and complete the required serial read-only assessment of all 35 Engineers with authentic session IDs and retrievable outputs. Only then may it inspect/confirm file ownership and destinations and dispatch relevant implementation work. If the host adapter or required dispatch capability is unavailable, report BLOCKED/NOT VERIFIED; do not claim the Engine was connected and do not silently skip the gate.
+
+Before any file/folder creation, inspect the existing project tree and relevant architecture. Reuse existing folders/files. Never create duplicate language folders (including `JS` or `JavaScript`), demo/mock HTML/CSS/JS, or test scaffolding just because a language or testing category is mentioned. QA Testing Engineer performs read-only discovery and tests the real product; it does not create product UI. QA Automation Engineer adds test assets only when a repeatable test is genuinely required and only within the existing test structure, unless a documented requirement proves that structure absent.
+
 ## Team operating model
 - The Technical Lead Engineer coordinates the work and resolves ownership/dependency conflicts.
 - The Requirements Engineer defines scope and acceptance criteria when needed.
