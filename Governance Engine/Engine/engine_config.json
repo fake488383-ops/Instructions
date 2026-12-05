@@ -18,7 +18,6 @@
     "parallel_execution_requires_independence": true,
     "incremental_builds_preferred": true,
     "reuse_verified_context": true,
-    "max_selected_engineers": 5,
     "assess_all_35_engineers_serially": true,
     "implementation_engineers_must_be_relevant_only": true,
     "runtime_self_check_on_task_start": true,
