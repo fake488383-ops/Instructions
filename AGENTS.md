@@ -15,22 +15,9 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 4 Mandatory Framework Connection
+## 5 Mandatory Framework Loading
 
-- **MANDATORY:** Whenever the coding Agent starts or follows this roadmap, it must load and connect to both existing root frameworks: `Engineering Team/` and `Governance Engine/`.
-- The Agent must establish the real supported runtime connection to the Governance Engine and let Governance coordinate the Engineering Team according to their own framework instructions.
-- Do not duplicate, rewrite, or move framework responsibilities into this file. Do not create replacement framework folders or files.
-- If either framework is missing, unreadable, or cannot be connected through a supported runtime, stop before implementation and report the exact `BLOCKED / NOT VERIFIED` reason. Never claim a connection that was not verified.
-
-## 5 Framework Ownership
-
-- **Engineering Team/** is the sole authority for Engineer roles, responsibilities, domain ownership, assessment, implementation, collaboration, self-checks, and engineering quality procedures.
-- **Governance Engine/** is the sole authority for governance, orchestration, runtime adapters, dispatch, supervision, monitoring, recovery, verification, and task closure.
-- The Agent must follow the detailed instructions inside each framework directly. This roadmap contains only the mandatory connection rule; it does not restate their operating procedures.
-
-## 5A Mandatory Start Rule
-
-At the beginning of every task, the active Agent must load this roadmap, connect to the existing Governance Engine, and ensure Governance has access to the Engineering Team framework before any project implementation begins. All further workflow, sequencing, checks, and responsibilities are defined and controlled by the respective framework packages.
+- **MANDATORY:** Load and connect to both existing root frameworks: `Engineering Team/` and `Governance Engine/`. Follow their instructions for all remaining responsibilities and workflows.
 
 ## 6 Task Final Report
 
