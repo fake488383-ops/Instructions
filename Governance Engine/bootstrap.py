@@ -405,66 +405,14 @@ def validate_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, A
     }
 
 
-
-def initialize_framework(workspace_root: str | Path = DEFAULT_ROOT) -> dict[str, Any]:
-    """Run package validation and a real host-adapter smoke check.
-
-    This function never creates a provider adapter: only the active host Agent can
-    access its own documented runtime APIs and implement that bridge safely.
-    """
-    root = Path(workspace_root).expanduser().resolve()
-    package = validate_framework(root)
-    result: dict[str, Any] = {
-        "schema_version": "1.0.0",
-        "mode": "FIRST_USE_FRAMEWORK_INITIALIZATION",
-        "workspace_root": str(root),
-        "framework": package,
-        "runtime": None,
-        "status": "BLOCKED",
-        "host_action_required": None,
-    }
-    if not package.get("framework_validated"):
-        result["status"] = "FRAMEWORK_VALIDATION_FAILED"
-        result["host_action_required"] = "Correct the reported framework validation failures before runtime integration."
-        return result
-
-    governance_root = root / "Governance Engine"
-    if str(governance_root) not in sys.path:
-        sys.path.insert(0, str(governance_root))
-    try:
-        from Engine.autonomous_controller import AutonomousGovernanceController
-        controller = AutonomousGovernanceController(root)
-        runtime = controller.self_check()
-    except Exception as exc:
-        runtime = {
-            "overall_status": "BLOCKED",
-            "error": type(exc).__name__ + ": " + str(exc),
-            "limitations": ["Governance runtime self-check could not be executed."],
-        }
-    result["runtime"] = runtime
-    if runtime.get("overall_status") == "PASS":
-        result["status"] = "READY_FOR_FIRST_TASK"
-        result["host_action_required"] = None
-    else:
-        result["status"] = "HOST_ADAPTER_INTEGRATION_REQUIRED"
-        result["host_action_required"] = (
-            "The active Agent must inspect its real host APIs, implement or configure a "
-            "provider adapter under Governance Engine/Adapters/, then rerun --initialize. "
-            "Do not create a placeholder or claim connectivity."
-        )
-    return result
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Project root containing AGENTS.md, Engineering Team/ and Governance Engine/.")
-    parser.add_argument("--strict", action="store_true", help="Fail closed unless live provider runtime verification is independently available.")
-    parser.add_argument("--initialize", action="store_true", help="Validate all three packages and perform a real configured-adapter smoke check.")
+    parser.add_argument("--strict", action="store_true", help="Fail closed unless live provider runtime verification is independently available; this bootstrap currently cannot verify it.")
     parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON (default).")
     args = parser.parse_args()
-    result = initialize_framework(args.root) if args.initialize else validate_framework(args.root)
+    result = validate_framework(args.root)
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    if args.initialize:
-        return 0 if result["status"] == "READY_FOR_FIRST_TASK" else 2
     if not result["framework_validated"]:
         return 1
     if args.strict and not result["runtime_adapter_verified"]:
