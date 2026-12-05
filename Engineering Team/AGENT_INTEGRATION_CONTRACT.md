@@ -127,3 +127,15 @@ The Engineers package defines and maintains role/profile integrity. The Governan
 - Use the current file ownership and dependency model. One accountable Engineer owns each work item; protect overlapping writes with verified isolation/locks. Integrate sequentially by default and parallelize only when the host proves independent sessions and isolated file scope.
 - Continuous monitoring exists only while a real host event loop, provider event subscription or bounded polling process is active. A health snapshot, planned poll or stale session record is not live monitoring.
 - Recovery must be bounded, idempotent where possible, and based on observed failure. Automatically retry only safe, reversible, retryable operational failures within configured authority. Never retry permission, authentication, quota, billing, destructive-approval or other human-controlled blockers by bypassing controls.
+
+
+## Mandatory artifact ownership and destination routing
+
+Before any file operation, the Agent and assigned Engineer must classify the artifact by owner and purpose and use its existing designated location. The project root must remain free of generated reports, test files, logs, evidence, caches, temporary data and build outputs.
+
+- Governance artifacts stay inside the appropriate `Governance Engine/` subfolder; provider adapters stay only in `Governance Engine/Adapters/<provider-id>/`.
+- Engineer-specific work products stay inside that Engineer's `Engineering Team/<Engineer Name>/` folder. Shared framework files stay in existing shared `Engineering Team/` locations.
+- Product source and product tests stay in the project's existing source and test structures. Framework tests stay in their owning framework's existing `tests/` folder. Never create duplicate test directories.
+- Manual QA reports/results/evidence go under `Engineering Team/QA Testing Engineer/reports/` (or its existing evidence folder). Automated test assets and reports go under `Engineering Team/QA Automation Engineer/tests/` and `reports/`, respectively. Create a missing purpose-specific subfolder only inside the owning QA Engineer folder when needed.
+- The normal final report is displayed in the Agent interface, not written into the project root. If a persistent report is explicitly required, route it to the owning QA or Governance report/evidence folder according to its purpose.
+- Before task closure, inspect changed files and confirm all new artifacts are correctly routed and no generated file was left in the project root. Never move or delete pre-existing user files without authorization.
