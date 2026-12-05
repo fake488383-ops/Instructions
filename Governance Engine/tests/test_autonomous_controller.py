@@ -49,5 +49,42 @@ class AutonomousControllerTests(unittest.TestCase):
                 _load_roles(root)
 
 
+    def test_finding_owner_mapping_uses_existing_engineer_profiles_only(self):
+        roles = [
+            {"role_id": "Python Engineer", "profile": {
+                "domain_summary": "Python runtime automation",
+                "task_keywords": ["python", "automation"],
+                "capabilities": ["framework testing"],
+            }, "charter": ""},
+            {"role_id": "Security Engineer", "profile": {
+                "domain_summary": "security review",
+                "task_keywords": ["security", "threat"],
+                "capabilities": ["risk analysis"],
+            }, "charter": ""},
+        ]
+        findings = [
+            {"check": "Python automation tests", "detail": "python framework testing failed"},
+            {"check": "Security policy", "detail": "security threat review failed"},
+        ]
+        assignments = AutonomousGovernanceController._rank_owners(findings, roles)
+        self.assertEqual(
+            [(finding["check"], owner) for finding, owner in assignments],
+            [("Python automation tests", "Python Engineer"),
+             ("Security policy", "Security Engineer")],
+        )
+        self.assertEqual(len({owner for _, owner in assignments}), 2)
+
+    def test_finding_owner_mapping_does_not_invent_unmatched_engineers(self):
+        findings = [{"check": "Unrelated failure", "detail": "no profile overlap"}]
+        roles = [{"role_id": "QA Engineer", "profile": {
+            "domain_summary": "manual UI testing",
+            "task_keywords": ["desktop", "ui"],
+            "capabilities": ["visual testing"],
+        }, "charter": ""}]
+        self.assertEqual(
+            AutonomousGovernanceController._rank_owners(findings, roles), []
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
