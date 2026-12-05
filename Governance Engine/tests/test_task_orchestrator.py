@@ -22,7 +22,7 @@ class TaskOrchestratorTests(unittest.TestCase):
         plan = build_task_plan("Fix frontend CSS layout and test responsive behavior")
         self.assertEqual(len(plan["workflow"]), 5)
         self.assertEqual(plan["engineer_count_discovered"], 35)
-        self.assertTrue(plan["all_roles_assessed_via_registry"])
+        self.assertTrue(plan["all_role_profiles_available"])
         selection = plan["governance_role_selection"]
         self.assertEqual(selection["authority"], "GOVERNANCE_ENGINE")
         self.assertEqual(selection["mode"], "EVALUATE_ALL_PROFILES_ACTIVATE_RELEVANT_ONLY")
