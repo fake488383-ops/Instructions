@@ -232,6 +232,8 @@ class GovernanceEngine:
         from Verification.gate import evaluate_run
         run_id = str(run.get("run_id") or "")
         try:
+            if run_id and run_id in self._watchdogs:
+                self.stop_watchdog(run_id)
             decision = evaluate_run(run, self.config)
             run["status"] = decision["status"]
             run["gate_reasons"] = decision["reasons"]
