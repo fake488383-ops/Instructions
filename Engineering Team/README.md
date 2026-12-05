@@ -7,8 +7,8 @@
 Keep `Engineering Team/` and `Governance Engine/` as sibling folders in the project root. Preserve the host project's existing structure.
 
 ## Operating rules
-- For every task, dispatch all 35 Engineers one by one for read-only domain assessment using real runtime sessions; collect each independent result. After the assessment wave, assign implementation only to relevant Engineers.
-- Load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every one of the 35 assessment sessions; implementation sessions receive their full role context.
+- For every task, provide all 35 canonical capability profiles for Governance Engine to evaluate. Governance independently selects and activates only relevant Engineers through real runtime sessions; non-selected roles remain inactive.
+- Load the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for each Governance-selected Engineer before activation and implementation.
 - `role_selector.py` provides deterministic capability-based ranking; it is advisory and does not itself start an agent session.
 - Give each work item one accountable domain owner. Engineers stay within their specialist boundaries.
 - Use real host/runtime sessions for independent Engineer execution. A profile read, mock, dry run or parent-agent summary is not dispatch evidence.
@@ -37,4 +37,4 @@ Each of the 35 canonical Engineer folders contains `ENGINEER.md`, `README.md` an
 - Reuse verified components and prior evidence only when source and dependency versions still match.
 - Independent work may run in parallel when file ownership and interfaces do not conflict; coordinate shared files and dependent work sequentially.
 - Each Engineer performs focused self-checks and records evidence. QA Automation selects impacted regression tests; unknown impact requires broader coverage.
-- Do not assign implementation changes to irrelevant Engineers or sacrifice domain ownership, security or QA for speed. The mandatory 35-role assessment is read-only and serial.
+- Do not assign implementation changes to irrelevant Engineers or sacrifice domain ownership, security or QA for speed. A full 35-role runtime assessment is reserved for explicit full-team audit/readiness mode; routine tasks use Governance-owned profile evaluation and selective activation.
