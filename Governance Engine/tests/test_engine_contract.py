@@ -90,7 +90,7 @@ class EngineContractTests(unittest.TestCase):
     def test_resolved_high_defect_does_not_block_pass(self):
         decision = evaluate_run({
             "checks": [{"check_id": "t1", "required": True, "status": "PASS"}],
-            "engineer_sessions": [], "limitations:": [],
+            "engineer_sessions": [], "limitations": [],
             "defects": [{"severity": "HIGH", "status": "CLOSED"}]
         }, {"policies": {"require_runtime_session_id": False}})
         self.assertEqual(decision["status"], "PASS")
