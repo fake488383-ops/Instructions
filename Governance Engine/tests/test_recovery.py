@@ -21,13 +21,21 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(task_fingerprint(self.task), task_fingerprint(dict(self.task)))
 
     def test_failed_strategy_is_not_repeated(self):
-        self.memory.record_failure(self.task, "retry_same", "Timed out")
+        self.memory.record_failure(self.task, "retry_same", "Timed out", approach="Retry the same request")
         result = plan_recovery(self.task, [
             {"strategy_id": "retry_same", "approach": "Repeat identical request"},
             {"strategy_id": "reduce_payload", "approach": "Reduce payload and isolate timeout"}
         ], self.memory)
         self.assertEqual(result["status"], "READY_FOR_APPROVAL")
         self.assertEqual(result["next_strategy"]["strategy_id"], "reduce_payload")
+
+    def test_same_approach_with_new_id_is_not_repeated(self):
+        self.memory.record_failure(self.task, "attempt_a", "Timed out", approach="Retry same request")
+        result = plan_recovery(self.task, [
+            {"strategy_id": "attempt_b", "approach": "  retry   same request "},
+            {"strategy_id": "alternative", "approach": "Split request and inspect gateway latency"}
+        ], self.memory)
+        self.assertEqual(result["next_strategy"]["strategy_id"], "alternative")
 
     def test_recovery_is_bounded(self):
         for sid in ("one", "two", "three"):
