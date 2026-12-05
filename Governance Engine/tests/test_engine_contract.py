@@ -27,6 +27,15 @@ class EngineContractTests(unittest.TestCase):
         self.assertEqual(run["status"], "NOT VERIFIED")
         self.assertTrue(run["run_id"])
 
+    def test_engine_selects_from_canonical_engineer_profiles(self):
+        result = GovernanceEngine().select_engineers({
+            "title": "Implement REST API backend integration",
+            "change_signals": ["api", "backend", "integration"]
+        })
+        self.assertEqual(result["dispatch_status"], "NOT DISPATCHED")
+        self.assertTrue(result["selected_engineers"])
+        self.assertLessEqual(len(result["selected_engineers"]), 5)
+
     def test_parent_summary_is_not_session_evidence(self):
         valid, issues = validate_session_evidence({
             "role_id": "Backend Engineer", "work_item_id": "w1",
