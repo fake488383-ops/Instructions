@@ -25,10 +25,19 @@ Provider-neutral supervisory runtime for the Engineering Team's 35 specialist ro
 - `Agent/`: host adapter protocol, factory and session evidence.
 - `Adapters/`: provider-specific host runtime adapters only.
 - `Intelligence/`: task planning and bounded recovery planning.
-- `Execution/`: safe execution controls.
-- `Monitoring/`: health and progress observation.
-- `Verification/`: evidence validation and reporting policy.
+- `Execution/`: allowlist-only command runner and atomic, resumable task-run checkpoints.
+- `Monitoring/`: provider-state health snapshots; continuous/background watchdog scheduling remains a host responsibility.
+- `Verification/`: structured test-execution and acceptance-criterion evidence gates.
 - `Logs/` and `Data/`: governed operational records and state.
 - `tests/`: Governance unit and contract tests.
+
+## Runtime guarantees and boundaries
+
+- Normal tasks evaluate all 35 capability profiles but activate only the selected relevant Engineers. A 35-session wave is reserved for an explicitly requested full-team audit/readiness run.
+- `Engine/engine.py` checkpoints new runs, recorded checks, session evidence and final gate decisions under `Data/runs/`. `resume_run()` restores saved state only; it never redispatches unfinished work automatically. The host must reconcile live provider sessions before resuming to prevent duplicate work.
+- A PASS check requires a real test/command identifier, start and finish timestamps, exit status 0, and a retrievable output/artifact reference when structured evidence policy is enabled. Acceptance criteria must map to passing evidence and a named verifier.
+- Adapter session messaging, resume, event subscriptions, cancellation and workspace path claims are optional capabilities. Each must be advertised and verified by the provider before use; unsupported controls remain BLOCKED/NOT VERIFIED.
+- `Intelligence/recovery.py` distinguishes a candidate eligible for autonomous recovery from one requiring approval. Automatic eligibility requires explicit `safe`, `reversible` and `authorized` flags; the planner itself does not execute recovery.
+- `Monitoring/health.py` remains a snapshot checker, not a background daemon. A host scheduler/watchdog is required for continuous monitoring and restart recovery; configuration alone is not proof that it is running.
 
 A capability is operational only after the active host executes it successfully and produces independently retrievable evidence. Never invent APIs, credentials, sessions, output or PASS status.
