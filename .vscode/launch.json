@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "OmniXX Core",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}\\builds\\Visual Studio Build Tools 2022 Release - amd64\\Debug\\OmniXXCore.exe",
+      "args": ["--debugger-attached"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Build Debug OmniXXCore",
+      "environment": [
+        { "name": "PATH", "value": "C:\\Qt\\bin;${env:PATH}" },
+        { "name": "QT_PLUGIN_PATH", "value": "C:\\Qt\\plugins" },
+        { "name": "QML2_IMPORT_PATH", "value": "C:\\Qt\\qml" }
+      ]
+    },
+    {
+      "name": "Offense Mode",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}\\builds\\Visual Studio Build Tools 2022 Release - amd64\\Debug\\Modes.exe",
+      "args": ["--mode", "offense", "--debugger-attached"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Build Debug Modes",
+      "environment": [
+        { "name": "PATH", "value": "C:\\Qt\\bin;${env:PATH}" },
+        { "name": "QT_PLUGIN_PATH", "value": "C:\\Qt\\plugins" },
+        { "name": "QML2_IMPORT_PATH", "value": "C:\\Qt\\qml" }
+      ]
+    },
+    {
+      "name": "Defense Mode",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}\\builds\\Visual Studio Build Tools 2022 Release - amd64\\Debug\\Modes.exe",
+      "args": ["--mode", "defense", "--debugger-attached"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Build Debug Modes",
+      "environment": [
+        { "name": "PATH", "value": "C:\\Qt\\bin;${env:PATH}" },
+        { "name": "QT_PLUGIN_PATH", "value": "C:\\Qt\\plugins" },
+        { "name": "QML2_IMPORT_PATH", "value": "C:\\Qt\\qml" }
+      ]
+    }
+  ]
+}
