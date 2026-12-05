@@ -15,17 +15,39 @@ class GovernanceEngine:
         self.config_path = Path(config_path) if config_path else ROOT / "Engine" / "engine_config.json"
         self.config = json.loads(self.config_path.read_text(encoding="utf-8"))
         self.policy = self.config.get("policies", {})
+        self.data_root = ROOT / self.config.get("paths", {}).get("data_root", "Data")
+
+    def _checkpoint(self, run: dict) -> None:
+        if self.config.get("engine", {}).get("persist_task_checkpoints", True):
+            from Execution.run_store import RunStore
+            RunStore(self.data_root).save(run)
+
+    def resume_run(self, run_id: str) -> dict:
+        """Load an existing run checkpoint; never redispatch work automatically."""
+        from Execution.run_store import RunStore
+        run = RunStore(self.data_root).load(run_id)
+        run.setdefault("limitations", [])
+        run.setdefault("recovery", {})
+        return run
+
+    def incomplete_runs(self) -> list[dict]:
+        """List resumable non-terminal runs without claiming provider health."""
+        from Execution.run_store import RunStore
+        return RunStore(self.data_root).list_incomplete()
 
     def new_run(self, task_id: str) -> dict:
         if not task_id or not task_id.strip():
             raise ValueError("task_id must be non-empty")
-        return {
+        run = {
             "run_id": str(uuid4()), "task_id": task_id,
             "started_at": datetime.now(timezone.utc).isoformat(),
             "finished_at": None, "status": "NOT VERIFIED", "checks": [],
             "engineer_sessions": [], "required_engineer_roles": [],
-            "defects": [], "evidence": [], "limitations": []
+            "defects": [], "evidence": [], "limitations": [],
+            "checkpoints": []
         }
+        self._checkpoint(run)
+        return run
 
     def select_engineers(self, task: dict, engineers_root: str | Path | None = None) -> dict:
         """Load the 35 capability profiles and rank relevant roles; never claims dispatch."""
@@ -78,6 +100,12 @@ class GovernanceEngine:
         if not isinstance(check, dict) or not check.get("check_id"):
             raise ValueError("check must be an object with check_id")
         run["checks"].append(check)
+        run.setdefault("checkpoints", []).append({
+            "phase": "CHECK_RECORDED",
+            "check_id": check["check_id"],
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+        })
+        self._checkpoint(run)
 
     def add_session(self, run: dict, session: dict) -> None:
         from Agent.session_evidence import validate_session_evidence
@@ -86,6 +114,13 @@ class GovernanceEngine:
         normalized["evidence_valid"] = valid
         normalized["evidence_issues"] = reasons
         run["engineer_sessions"].append(normalized)
+        run.setdefault("checkpoints", []).append({
+            "phase": "SESSION_EVIDENCE_RECORDED",
+            "role_id": normalized.get("role_id"),
+            "runtime_session_id": normalized.get("runtime_session_id"),
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+        })
+        self._checkpoint(run)
 
     def autonomous_self_check(self, workspace_root: str | Path | None = None) -> dict:
         """Run real provider discovery, handshake and two-session smoke verification."""
@@ -115,4 +150,10 @@ class GovernanceEngine:
         run["status"] = decision["status"]
         run["gate_reasons"] = decision["reasons"]
         run["finished_at"] = datetime.now(timezone.utc).isoformat()
+        run.setdefault("checkpoints", []).append({
+            "phase": "FINAL_GATE",
+            "status": run["status"],
+            "recorded_at": run["finished_at"],
+        })
+        self._checkpoint(run)
         return run
