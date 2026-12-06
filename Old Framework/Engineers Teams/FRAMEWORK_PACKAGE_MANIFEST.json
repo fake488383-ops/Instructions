@@ -42,7 +42,8 @@
     "QA Automation Engineer/scripts/run_selftest.py",
     "QA Automation Engineer/config/quality-gate-default.json",
     "QA Automation Engineer/tests/test_capability_registry.py",
-    "QA Testing Engineer/TEST_STRATEGY.md"
+    "QA Testing Engineer/TEST_STRATEGY.md",
+    "TOOL_INSTALLATION_POLICY.md"
   ],
   "qa_roles": [
     "QA Testing Engineer",
@@ -94,11 +95,31 @@
   ],
   "tool_policy": {
     "max_unique_tools": 150,
-    "auto_install": false,
-    "auto_uninstall": false,
-    "requires_explicit_approval_for_removal": true,
-    "availability_scan_is_not_health_verification": true,
-    "removal_requires_task_scope_and_dependency_check": true
+    "inventory_scope": "one shared global managed-tool inventory across all 27 Engineers and projects using this framework",
+    "engineer_standing_authorization": true,
+    "auto_install": true,
+    "auto_update": true,
+    "auto_uninstall_obsolete_managed_tools_when_at_limit": true,
+    "per_action_confirmation_required": false,
+    "uninstall_scope": "framework-managed tools only; never pre-existing user/system tools without explicit request",
+    "removal_requires_dependency_usage_and_ownership_review": true,
+    "trusted_sources_and_least_privilege_required": true,
+    "host_os_admin_security_and_permission_boundaries_must_be_respected": true,
+    "ask_only_for_external_host_or_elevation_approval_when_required": true,
+    "no_safe_cleanup_candidate": "BLOCKED; do not exceed 150 or remove in-use tools",
+    "inventory_tracking": [
+      "name",
+      "version",
+      "source",
+      "package_manager",
+      "installing_engineer",
+      "purpose",
+      "installed_at",
+      "last_used_evidence",
+      "dependencies",
+      "scope",
+      "verification"
+    ]
   },
   "user_authorization_policy": {
     "standing_approval_for_explicit_task_scope": true,
