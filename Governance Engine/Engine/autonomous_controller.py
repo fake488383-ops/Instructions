@@ -103,14 +103,22 @@ class AutonomousGovernanceController:
                 # A different recovery action is allowed only when the live provider
                 # explicitly advertises it and implements the corresponding callable.
                 for attempt in range(1, 4):
-                    adapter = self.factory.load(provider_id)
-                    handshake = self.factory.connect(adapter)
+                    try:
+                        adapter = self.factory.load(provider_id)
+                        advertised = adapter.report_supported_agent_dispatch()
+                        handshake = self.factory.connect(adapter)
+                    except Exception as attempt_exc:
+                        adapter = None
+                        advertised = {}
+                        handshake = {
+                            "status": "FAILED", "connected": False,
+                            "reason": f"{type(attempt_exc).__name__}: {attempt_exc}",
+                        }
                     handshake["connection_attempt"] = attempt
                     if handshake.get("connected") is True:
                         break
-                    advertised = handshake.get("dispatch_capabilities", {})
                     actions = advertised.get("recovery_actions", []) if isinstance(advertised, dict) else []
-                    if attempt < 3 and actions and callable(getattr(adapter, "recover_connection", None)):
+                    if attempt < 3 and actions and adapter is not None and callable(getattr(adapter, "recover_connection", None)):
                         action = actions[min(attempt - 1, len(actions) - 1)]
                         if isinstance(action, str) and action.strip():
                             try:
