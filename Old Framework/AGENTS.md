@@ -16,11 +16,11 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 
 ## 5 Connection Bridge
 
-- **MANDATORY:** `Connection Bridge/` is an existing framework folder inside `Old Framework/`. Load it once at Agent startup and follow its instructions. It connects the active AI Agent with the Engineers Team framework, coordinates communication and task handoffs, and supervises verifiable progress. Reuse it across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
+- **MANDATORY:** `Engineers Teams/Connection Bridge/` is an existing framework folder inside `Old Framework/`. Load it once at Agent startup and follow its instructions. It connects the active AI Agent with the Engineers Team framework, coordinates communication and task handoffs, and supervises verifiable progress. Reuse it across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
 
 ## 6 Engineers Team
 
-- **MANDATORY:** `Engineers Team/` is an existing framework folder inside `Old Framework/`. Load its instructions and capability profiles at Agent startup. Assess all 35 specialist roles and activate only those relevant to the task. Reuse the loaded framework across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
+- **MANDATORY:** `Engineers Teams/` is an existing framework folder inside `Old Framework/`. Load its instructions and capability profiles at Agent startup. Assess all 35 specialist roles and activate only those relevant to the task. Reuse the loaded framework across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
 
 ## 7 Task Final Report
 
