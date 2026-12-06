@@ -90,50 +90,70 @@ def validate_adapter_manifest(manifest_path: Path, workspace_root: Path) -> dict
         result["errors"].append("capabilities must be an object.")
         capabilities = {}
     for capability in REQUIRED_CAPABILITIES:
-        if capabilities.get(capability) is not True:
-            result["errors"].append(f"Required capability is not declared true: {capability}.")
+        if capability not in capabilities or not isinstance(capabilities.get(capability), bool):
+            result["errors"].append(f"Required capability must be declared as a boolean: {capability}.")
 
     execution = data.get("execution", {})
-    if not isinstance(execution, dict) or execution.get("independent_sessions_supported") is not True:
-        result["errors"].append("Manifest does not declare independent session support.")
+    if not isinstance(execution, dict):
+        result["errors"].append("execution must be an object.")
+        execution = {}
+    if execution.get("mode") not in {"native-tools", "cli", "http-api", "sdk"}:
+        result["errors"].append("execution.mode must identify a supported integration mode.")
+    if not isinstance(execution.get("independent_sessions_supported"), bool):
+        result["errors"].append("execution.independent_sessions_supported must be a boolean.")
 
     verification = data.get("verification", {})
     if not isinstance(verification, dict):
         result["errors"].append("verification must be an object.")
         verification = {}
+    verified_at = verification.get("verified_at")
+    if not isinstance(verified_at, str) or not verified_at.strip():
+        result["errors"].append("verification.verified_at must contain a timestamp or NOT VERIFIED marker.")
     smoke = verification.get("smoke_test", {})
     if not isinstance(smoke, dict):
+        result["errors"].append("verification.smoke_test must be an object.")
         smoke = {}
+    smoke_status = smoke.get("status")
+    if smoke_status not in {"NOT RUN", "NOT VERIFIED", "PASS", "FAIL", "BLOCKED"}:
+        result["errors"].append("smoke_test.status is invalid.")
     session_ids = smoke.get("session_ids", [])
-    if (
-        smoke.get("status") != "PASS"
-        or not isinstance(session_ids, list)
-        or len(session_ids) < 2
-        or len(set(x for x in session_ids if isinstance(x, str) and x.strip())) < 2
+    if (not isinstance(session_ids, list)
+            or any(not isinstance(item, str) or not item.strip() for item in session_ids)
+            or len(session_ids) != len(set(session_ids))):
+        result["errors"].append("smoke_test.session_ids must contain unique non-empty strings.")
+        session_ids = []
+    if not isinstance(smoke.get("outputs_retrieved"), bool):
+        result["errors"].append("smoke_test.outputs_retrieved must be a boolean.")
+    if not isinstance(smoke.get("statuses_retrieved"), bool):
+        result["errors"].append("smoke_test.statuses_retrieved must be a boolean.")
+    if smoke_status == "PASS" and (
+        len(session_ids) < 2
         or smoke.get("outputs_retrieved") is not True
         or smoke.get("statuses_retrieved") is not True
     ):
         result["errors"].append(
-            "Manifest must declare two distinct session IDs and output/status retrieval claims; live execution is not verified here."
+            "A PASS smoke test requires two distinct real session IDs plus retrieved statuses and outputs."
         )
 
     evidence_items = verification.get("evidence", [])
-    if not isinstance(evidence_items, list) or not evidence_items:
-        result["errors"].append("At least one evidence file reference is required.")
-    else:
-        for item in evidence_items:
-            if not isinstance(item, str) or not item.strip():
-                result["errors"].append("Evidence references must be non-empty relative paths.")
-                continue
-            evidence_path = (workspace_root / item).resolve()
-            if not _inside(evidence_path, workspace_root):
-                result["errors"].append(f"Evidence path escapes workspace: {item}.")
-            elif not evidence_path.is_file() or evidence_path.stat().st_size == 0:
-                result["errors"].append(f"Evidence file is missing or empty: {item}.")
+    if not isinstance(evidence_items, list):
+        result["errors"].append("verification.evidence must be a list.")
+        evidence_items = []
+    if smoke_status == "PASS" and not evidence_items:
+        result["errors"].append("A PASS smoke test requires at least one evidence reference.")
+    for item in evidence_items:
+        if not isinstance(item, str) or not item.strip():
+            result["errors"].append("Evidence references must be non-empty relative paths.")
+            continue
+        evidence_path = (workspace_root / item).resolve()
+        if not _inside(evidence_path, workspace_root):
+            result["errors"].append(f"Evidence path escapes workspace: {item}.")
+        elif not evidence_path.is_file() or evidence_path.stat().st_size == 0:
+            result["errors"].append(f"Evidence file is missing or empty: {item}.")
 
     result["valid"] = not result["errors"]
     result["runtime_verified"] = False
-    result["verification_scope"] = "manifest_structure_only; live provider execution is not independently verified"
+    result["verification_scope"] = "manifest_structure_only; capability and smoke-test claims require independent host execution evidence"
     return result
 
 
