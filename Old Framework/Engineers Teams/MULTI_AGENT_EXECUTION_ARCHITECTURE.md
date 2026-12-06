@@ -77,13 +77,13 @@ Each dispatched Engineer must receive an isolated, explicit work packet containi
 - Timeout, retry and resource policy.
 - Instruction to report PASS, FAIL, PARTIAL, BLOCKED, or NOT APPLICABLE honestly.
 
-Every Engineer must produce role-specific work. Identical generic summaries are not acceptable evidence of 27 independent contributions.
+Every Engineer must produce role-specific work. Identical generic summaries are not acceptable evidence of 14 independent contributions.
 
 ## 6. Execution modes
 
 ### Normal task mode — selective relevant-Engineer assessment
 
-- For every user task, Governance must assess all 14 canonical capability profiles against the request, project context, dependencies and risk. This assessment does not require 27 runtime sessions.
+- For every user task, Governance must assess all 14 canonical capability profiles against the request, project context, dependencies and risk. This assessment does not require 14 runtime sessions.
 - Select and dispatch only the relevant Engineers through real, distinct provider sessions, in dependency-aware serial order by default. Give each selected Engineer its complete role profile, bounded work item, acceptance criteria and file boundaries. Record why non-selected roles are not needed; do not dispatch them merely to produce a session count.
 - The assessment is read-only until Governance has verified role relevance and ownership. Implementation work is assigned only to selected, relevant Engineers, with one accountable owner per work item.
 - A keyword match, cached role index, profile read, parent-agent analysis or role-labelled paragraph is not a completed Engineer session. Every selected Engineer counted as dispatched requires a real provider-generated session ID and independently retrievable output.
@@ -96,7 +96,7 @@ Every Engineer must produce role-specific work. Identical generic summaries are 
 When explicitly requested, use the same 14-role serial assessment protocol but expand the scope to a project-wide audit rather than the current task. Dispatch a separate runtime session for each role, including roles expected to conclude that their domain is not applicable.
 - Each session must perform its own applicability assessment and return a role-specific evidence-backed result.
 - NOT APPLICABLE is a valid domain conclusion, but it still requires a real completed session and justification.
-- All 27 sessions must have distinct runtime identifiers and independently retrievable outputs.
+- All 14 sessions must have distinct runtime identifiers and independently retrievable outputs.
 - A role listed in the plan but not dispatched is not executed.
 - A dispatch attempt that errors, times out or returns no verifiable result is a failed or blocked execution, not a pass.
 
@@ -166,7 +166,7 @@ Before describing the execution system as operational, provide automated tests f
 7. Concurrency limits and dependency-aware scheduling.
 8. File ownership/conflict prevention.
 9. Audit record completeness and truthful status counts.
-10. Full 14-role verification mode with 27 independently retrievable results.
+10. Full 14-role verification mode with 14 independently retrievable results.
 11. Normal task mode selecting only relevant Engineers.
 12. End-to-end execution in the actual configured provider/runtime.
 
@@ -175,13 +175,13 @@ Mocks may be used for isolated unit tests, but they do not prove real runtime in
 ## 12. Continuous QA and team health
 - QA Automation Engineer and QA Testing Engineer are existing roles; do not add another QA Engineer or a separate Governance Engine.
 - QA Automation owns repeatable suites and CI. QA Testing independently verifies user journeys, integration, regression, and defect fixes. Domain Engineers remain responsible for their own self-checks.
-- Run a full 14-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 27 real independent sessions with distinct IDs and role-specific evidence.
+- Run a full 14-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 14 real independent sessions with distinct IDs and role-specific evidence.
 - The repository includes `.github/workflows/quality-gate.yml` for framework JSON/Python/quality-gate validation. A passing GitHub Actions workflow validates the committed framework checks only; it does not prove live provider connectivity, independent Engineer dispatch, or the host project's application runtime.
 
 The system may be described as IMPLEMENTED only when the adapter, orchestration, controls, result validation and audit recording exist.
 
 It may be described as RUNTIME-INTEGRATED only after the configured provider/runtime successfully dispatches and collects real independent sessions.
 
-It may be described as 27-AGENT VERIFIED only after the full 14-role verification mode passes the acceptance criteria in section 9.
+It may be described as 14-ENGINEER VERIFIED only after the full 14-role verification mode passes the acceptance criteria in section 9.
 
 Until then, report the exact maturity state and blockers. Documentation, profiles, candidate selection, main-agent role analysis and mocked tests are not substitutes for independent agent execution.
