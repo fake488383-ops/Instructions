@@ -67,7 +67,7 @@ Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md` for every development task:
 - use QA Testing for independent verification and retesting;
 - route defects to their domain owners and re-run impacted regression checks;
 - involve Release Engineer for release-bound work;
-- periodically or on request run a full 14-role independent health audit using 27 real sessions.
+- periodically or on request run a full 14-role independent health audit using 14 real sessions.
 
 The repository contains automated framework tests, a bootstrap runner, and a GitHub Actions quality-gate workflow. A workflow file's presence does not prove that a run passed; verify the actual workflow run and commit status separately. Local framework tests, hosted CI, provider agent dispatch, and product build/runtime behavior are separate verification boundaries. The local host project runtime must separately verify actual provider agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
 
@@ -76,7 +76,7 @@ Before treating the package as integrated:
 - [ ] Complete `Engineers Teams/` directory is present at the project root.
 - [ ] Exactly 14 canonical Engineer folders are discovered.
 - [ ] Every role has `ENGINEER.md`, `README.md`, and `CAPABILITY_PROFILE.json`.
-- [ ] All 27 capability profiles parse and pass schema/registry validation.
+- [ ] All 14 capability profiles parse and pass schema/registry validation.
 - [ ] Shared governance, project profile, responsibility map, integration contract, and continuous workflow are present.
 - [ ] Root `AGENTS.md` has been created or safely merged from the template.
 - [ ] Instructions Adapter reads from project-root `Engineers Teams/`, not a stale or duplicate copy.
@@ -84,9 +84,9 @@ Before treating the package as integrated:
 - [ ] A real single-Engineer smoke test completes with a runtime session ID and retrievable output.
 - [ ] An independent QA Engineer session verifies the smoke-test result where provider capacity permits.
 - [ ] QA Automation quality gate passes.
-- [ ] Full 27-agent verification is reported separately and is not inferred from the smoke test.
+- [ ] Full 14-agent verification is reported separately and is not inferred from the smoke test.
 
 A checked box requires evidence. If a provider quota, credential, permission, or runtime feature blocks a step, record BLOCKED with the exact reason.
 
 ## 7. Important boundaries
-This guide defines the package and integration contract; it does not claim that the user's local project has already been modified, that the adapter has been reconfigured, or that 27 real agents are currently executing. Those claims require inspection and tests in the actual host project workspace.
+This guide defines the package and integration contract; it does not claim that the user's local project has already been modified, that the adapter has been reconfigured, or that 14 real agents are currently executing. Those claims require inspection and tests in the actual host project workspace.
