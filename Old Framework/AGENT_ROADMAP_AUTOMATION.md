@@ -9,15 +9,15 @@ When `AGENTS.md` is followed, this document is loaded automatically as the opera
 3. Run the framework bootstrap from the project root:
    `python "Engineers Teams/bootstrap.py" --project-root .`
    Use the active Python interpreter and the host's native terminal/tool. Do not ask the user to run this command.
-4. Bootstrap must validate all 27 Engineer folders, charters and capability profiles; rebuild the derived role index; discover the project; execute the framework's unit-test suites; initialize framework-owned runtime state; and verify the Connection Bridge.
-5. On the first successful setup, Connection Bridge must perform a live handshake and sequentially test all 27 Engineers, one independent host session per role. Each test is read-only and must retrieve that exact session's completed output. Require unique provider-issued session IDs, matching Engineer identity, charter/profile read confirmations and domain-understanding evidence. No mock, dry-run, parent-agent summary or locally generated role label counts.
+4. Bootstrap must validate all 16 Engineer folders, charters and capability profiles; rebuild the derived role index; discover the project; execute the framework's unit-test suites; initialize framework-owned runtime state; and verify the Connection Bridge.
+5. On the first successful setup, Connection Bridge must perform a live handshake and sequentially test all 16 Engineers, one independent host session per role. Each test is read-only and must retrieve that exact session's completed output. Require unique provider-issued session IDs, matching Engineer identity, charter/profile read confirmations and domain-understanding evidence. No mock, dry-run, parent-agent summary or locally generated role label counts.
 6. Save verified readiness and the charter/profile fingerprint only after every mandatory gate passes. On every later startup, repeat the live handshake. Re-run all 27 role checks if the fingerprint changes or prior readiness is not READY. Do not repeat the expensive 27-session sweep when the verified fingerprint is unchanged.
 7. Do not start normal development until required Connection Bridge and local framework gates are READY. If a required host capability is missing, automatically inspect native host APIs/tools, implement the provider-specific adapter under `Engineers Teams/runtime/adapters/`, and persist the provider/module in `Engineers Teams/runtime/host_adapter.json` when a documented, permitted interface exists. Run the real handshake and role checks again. Do not ask the user to issue separate setup/test prompts.
 8. If no supported dispatch/session/output interface exists, or credentials/permissions require user action, report one concise BLOCKED reason and the exact external prerequisite. Never claim the bridge is connected or ready when it is not.
 
 ## 2. Connection Bridge and Engineers Teams
 - Connection Bridge is the runtime communication and supervision layer, not an Engineer and not QA.
-- Exactly 27 specialist Engineers exist. Assess all 27 capability profiles for every task; activate only relevant roles through real independent host sessions.
+- Exactly 16 specialist Engineers exist. Assess all 16 capability profiles for every task; activate only relevant roles through real independent host sessions.
 - Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Give each work item one accountable owner, clear scope, dependencies, acceptance criteria and file boundaries.
 - Use serial execution by default. Parallelize only when work is independent, file ownership is isolated and the host supports it.
 - Each Engineer implements only its own domain work, performs its own basic checks, and returns evidence plus a traceable handoff.
@@ -40,7 +40,7 @@ For the user's requested development task, automatically:
 ## 4. Self-automation, tool lifecycle and safe recovery
 
 ### 4.1 Autonomous Engineer tool installation
-- All 27 Engineers have standing user authorization to identify, install, update, use and safely uninstall tools needed for their own domain and assigned task. This applies to every Engineer, not only QA.
+- All 16 Engineers have standing user authorization to identify, install, update, use and safely uninstall tools needed for their own domain and assigned task. This applies to every Engineer, not only QA.
 - No separate per-tool confirmation is required for routine, in-scope tool actions.
 - Maintain one shared global inventory of no more than **150 unique managed tools** across all Engineers and projects using this framework. Count each distinct tool once, even when shared by multiple Engineers.
 - Before installing, check whether a suitable tool already exists, whether it is healthy, and whether the inventory has capacity. Prefer existing tools, project-local dependencies, reproducible manifests and least-privilege user-scope installs.

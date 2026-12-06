@@ -1,4 +1,4 @@
-"""Incremental cache for the canonical 27-Engineer capability index."""
+"""Incremental cache for the canonical 16-Engineer capability index."""
 from __future__ import annotations
 import hashlib
 import json
@@ -21,7 +21,7 @@ def _sha256(path: Path) -> str:
 def build_role_index(
     engineers_root: str | Path,
     cache_path: str | Path | None = None,
-    expected_count: int = 27,
+    expected_count: int = 16,
 ) -> dict[str, Any]:
     root = Path(engineers_root).expanduser().resolve()
     if not root.is_dir():
