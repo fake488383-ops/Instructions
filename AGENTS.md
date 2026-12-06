@@ -107,3 +107,14 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - The controller writes `Governance Engine/Data/readiness/readiness_receipt.json` only after all 35 sessions pass. Missing bridge payload, unsupported host APIs, failed dispatch, duplicate IDs, timeout, missing output or any incomplete role means BLOCKED/NOT VERIFIED and no PASS receipt.
 - The active Agent must inspect the command's actual exit code and JSON result. It must not claim completion based on the command being started, a file being created, a handshake alone, or its own summary.
 - The Governance process cannot forcibly control an Agent's hidden reasoning or parent-host tool calls. It can enforce fail-closed results only when the Agent invokes the controller and obeys its exit status. If the host provides no supported mechanism for invoking this gate or retrieving its result, record that exact limitation; never claim that Governance independently forced the host Agent to comply.
+
+## 11 Mandatory Autonomous Task Execution
+
+- For every development request, do not stop at a plan, assessment, or progress summary. Invoke the executable task runner after generating a real active-host bridge payload from documented callable host APIs:
+  `python "Governance Engine/Execution/autonomous_task_runner.py" --root . --task "<user task>" --host-adapter-file "<temporary-host-adapter.json>"`
+- The runner evaluates all 35 Engineer profiles, activates only the relevant implementation Engineers, then runs independent QA with QA Testing Engineer and QA Automation Engineer (including documentation checks where applicable).
+- Require structured machine-readable Engineer results, explicit acceptance criteria, independent QA verification, and real test execution evidence (command/test ID, timestamps, exit code, output/artifact reference). A narrative claim is never test evidence.
+- When QA finds defects or failed checks, route them to the accountable selected Engineer, run a bounded repair cycle, then repeat independent QA. Never skip a failed check, edit evidence, mark a failed test as passed, or proceed to finalization while required checks fail.
+- Preserve checkpoints and retry history in Governance state. Do not show progress reports. Generate the one final report only after the final evidence gate returns PASS.
+- The runner uses a bounded repair limit (default 3, configurable up to 5). A hard external blocker, unsupported host API, unsafe/destructive action requiring approval, exhausted repair limit, or non-recoverable failure remains BLOCKED; never promise that every conceivable failure can be forced to pass.
+- This is a callable execution workflow, not control over an Agent's hidden reasoning. The active host must invoke it and supply a genuine bridge. If it cannot, report the exact blocker instead of claiming automation.
