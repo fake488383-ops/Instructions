@@ -30,3 +30,6 @@ The exact config location and schema can vary by Agent version. These are starti
 
 ## Cloud Code naming
 "Cloud Code" may refer to Google's Cloud Code extension, while "Claude Code" is a separate coding agent. The Claude Code command template is included. Do not treat Google Cloud Code as Claude Code or claim its MCP client support without identifying the exact extension and version.
+
+## Product assistant is separate
+The host project's root-level `agents.py` is the product's interactive assistant runtime. These MCP client templates connect coding agents to the development framework; they do not connect the product UI button to the chatbot. Keep these two systems separate.
