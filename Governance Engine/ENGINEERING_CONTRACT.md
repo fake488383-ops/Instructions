@@ -388,3 +388,17 @@ python "Governance Engine/Engine/autonomous_controller.py" --root . --initial-re
 The temporary JSON payload must be generated from the active host's documented callable APIs and kept outside the repository; it must not contain credentials. The controller bootstraps/reuses the provider adapter, verifies the real connection, then dispatches 35 serial read-only role-specific probes. A readiness receipt is persisted only after 35 unique provider-issued session IDs each reach a successful terminal state and return independently retrievable non-empty output. Any missing or failed probe prevents PASS and prevents receipt creation. The two-session `--self-check` is only a smoke check and is not initial readiness.
 
 The host Agent must invoke this command, inspect its exit code and complete JSON result, and continue correcting any safely recoverable failure. A Python Governance process cannot directly force the parent Agent's hidden reasoning or invoke parent-only tools; it enforces a fail-closed gate only through its callable runtime integration. If the host does not expose a supported invocation/result channel, the correct result is BLOCKED/NOT VERIFIED, not a simulated PASS.
+
+## 13 Autonomous end-to-end task execution
+
+The executable entry point for development tasks is:
+
+```powershell
+python "Governance Engine/Execution/autonomous_task_runner.py" --root . --task "<user task>" --host-adapter-file "<temporary-host-adapter.json>"
+```
+
+It performs Governance planning, evaluates the canonical 35 capability profiles, activates relevant implementation Engineers, collects their structured completion evidence, runs independent QA, routes failed checks to an accountable Engineer, and repeats QA after each bounded repair cycle. QA must provide actual test identifiers/commands, timestamps, exit code 0, output/artifact references, and independent acceptance-criterion evidence. The final gate rejects incomplete sessions, unverified criteria, failed checks, unresolved defects, or missing evidence. Default repair cycles are three, capped at five.
+
+The runner stores task checkpoints using the existing RunStore and keeps intermediate execution details out of the user-facing final report. It returns PASS only after the evidence gate passes. Otherwise it returns BLOCKED and preserves the run checkpoint. A retry limit is a safety boundary, not permission to waive a failed test. It is impossible to guarantee every test can pass when the host, environment, dependency, credentials, permissions, hardware or external service is unavailable; such conditions must remain explicit blockers.
+
+A host adapter is generated only from the active Agent's real documented callable APIs. No universal bridge can be fabricated from the provider name or CLI presence. The active host must invoke this runner; Governance cannot force a parent Agent's hidden reasoning or call tools that the host has not exposed.
