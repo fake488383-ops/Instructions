@@ -3,7 +3,7 @@
   "package_version": "4.0.0",
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
-  "project_install_path": "Autonomous Development System/Engineers Teams/",
+  "project_install_path": "Autonomous Development/Engineers Teams/",
   "canonical_engineer_count": 14,
   "required_engineer_files": [
     "ENGINEER.md",
@@ -57,7 +57,7 @@
     "full_14_role_audit_requires_real_independent_sessions": true
   },
   "runtime_boundary": {
-    "instructions_adapter_reads": "Autonomous Development System/Engineers Teams/",
+    "instructions_adapter_reads": "Autonomous Development/Engineers Teams/",
     "agent_execution_adapter_uses": "detected active provider/runtime through verified host interfaces",
     "github_actions_proves_local_agent_dispatch": false,
     "mock_or_dry_run_counts_as_real_agent_execution": false,
