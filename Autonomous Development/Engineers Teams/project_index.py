@@ -61,7 +61,7 @@ def build_project_index(
     if not root.is_dir():
         raise ValueError(f"Not a project directory: {root}")
     cache = Path(cache_path).expanduser().resolve() if cache_path else (
-        root / "Governance Engine" / "Data" / ".cache" / "project_index.json"
+        ENGINEERS_ROOT / ".runtime" / "project_index.json"
     )
     if not _inside(cache, root):
         raise PermissionError("Project index cache must remain inside the project root.")
