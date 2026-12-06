@@ -1,9 +1,9 @@
 {
   "mcpServers": {
     "agentix-development": {
-      "command": "C:/PATH/TO/Autonomous Development System/MCP Server/.venv/Scripts/python.exe",
-      "args": ["C:/PATH/TO/Autonomous Development System/MCP Server/server.py"],
-      "env": {"AGENTIX_FRAMEWORK_ROOT": "C:/PATH/TO/Autonomous Development System"},
+      "command": "C:/YOUR/PROJECT/Autonomous Development/MCP Server/.venv/Scripts/python.exe",
+      "args": ["C:/YOUR/PROJECT/Autonomous Development/MCP Server/server.py"],
+      "env": {"AGENTIX_FRAMEWORK_ROOT": "C:/YOUR/PROJECT/Autonomous Development"},
       "disabled": false,
       "alwaysAllow": []
     }
