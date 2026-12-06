@@ -5,12 +5,12 @@
 From the project root, run:
 
 ```powershell
-python "Engineers Teams/bootstrap.py" --project-root .
+python "Autonomous Development System/Engineers Teams/bootstrap.py" --project-root .
 ```
 
-The script validates the 27-role registry, rebuilds the derived role index when required, discovers the project, runs framework unit-test suites, loads the active host adapter, performs a live handshake, and (on first run or after role-profile changes) checks each of the 27 roles through a distinct real host session. Readiness is `READY` only when all mandatory local gates and live host checks pass.
+The script validates the 14-role registry, rebuilds the derived role index when required, discovers the project, runs framework unit-test suites, loads the active host adapter, performs a live handshake, and (on first run or after role-profile changes) checks each of the 14 roles through a distinct real host session. Readiness is `READY` only when all mandatory local gates and live host checks pass.
 
-Evidence and the successful first-run fingerprint are stored under `Engineers Teams/.runtime/`; this directory is ignored by Git. A changed Engineer charter/profile forces a fresh 27-role session verification. A normal unchanged startup repeats the live handshake but does not spend 27 sessions again.
+Evidence and the successful first-run fingerprint are stored under `Engineers Teams/.runtime/`; this directory is ignored by Git. A changed Engineer charter/profile forces a fresh 14-role session verification. A normal unchanged startup repeats the live handshake but does not spend 14 sessions again.
 
 ## Host adapter requirement
 

@@ -84,6 +84,6 @@ class ConnectionBridge:
                     item["status"] = "BLOCKED"
                     item["reason"] = "Provider reused a session ID across Engineer checks."
         passed = sum(item["status"] == "PASS" for item in results)
-        return {"status": "PASS" if len(results) == 27 and passed == 27 and not duplicates else "BLOCKED",
-                "expected_engineers": 27, "dispatched_sessions": len(session_ids), "duplicate_session_ids": duplicates,
+        return {"status": "PASS" if len(results) == 14 and passed == 14 and not duplicates else "BLOCKED",
+                "expected_engineers": 14, "dispatched_sessions": len(session_ids), "duplicate_session_ids": duplicates,
                 "passed": passed, "total": len(results), "results": results}

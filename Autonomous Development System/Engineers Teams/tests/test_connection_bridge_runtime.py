@@ -30,18 +30,18 @@ class ConnectionBridgeRuntimeTests(unittest.TestCase):
             result=ConnectionBridge(FakeAdapter()).verify_engineer('Example Engineer',folder)
             self.assertEqual(result['status'],'PASS')
             self.assertTrue(result['output_retrieved'])
-    def test_full_27_role_readiness_sequence_uses_27_distinct_sessions(self):
+    def test_full_14_role_readiness_sequence_uses_14_distinct_sessions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            for number in range(27):
+            for number in range(14):
                 folder=root/f"Role {number:02d} Engineer";folder.mkdir()
                 (folder/'ENGINEER.md').write_text(f"# Role {number}",encoding='utf-8')
                 (folder/'CAPABILITY_PROFILE.json').write_text('{}',encoding='utf-8')
             result=ConnectionBridge(FakeAdapter()).verify_all(root)
             self.assertEqual(result['status'],'PASS')
-            self.assertEqual(result['total'],27)
-            self.assertEqual(result['dispatched_sessions'],27)
-            self.assertEqual(len({item['session_id'] for item in result['results']}),27)
+            self.assertEqual(result['total'],14)
+            self.assertEqual(result['dispatched_sessions'],14)
+            self.assertEqual(len({item['session_id'] for item in result['results']}),14)
     def test_safe_repair_only_changes_runtime_state(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);runtime=root/'.runtime'

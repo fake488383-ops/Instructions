@@ -1,0 +1,16 @@
+{
+  "mcp": {
+    "agentix-development": {
+      "type": "local",
+      "command": [
+        "C:/PATH/TO/Autonomous Development System/MCP Server/.venv/Scripts/python.exe",
+        "C:/PATH/TO/Autonomous Development System/MCP Server/server.py"
+      ],
+      "environment": {
+        "AGENTIX_FRAMEWORK_ROOT": "C:/PATH/TO/Autonomous Development System"
+      },
+      "enabled": true,
+      "timeout": 10000
+    }
+  }
+}

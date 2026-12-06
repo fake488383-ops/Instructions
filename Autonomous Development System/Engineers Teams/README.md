@@ -29,4 +29,4 @@ Exactly 14 canonical professional Engineers operate as autonomous domain owners.
 14. Robotics Engineer
 
 ## One-prompt startup
-The project-root `AGENTS.md` is the single entry point. On the user's instruction to follow it, the active AI Agent must run `python "Engineers Teams/bootstrap.py" --project-root .`, establish a verified provider adapter, validate all 14 Engineer folders/charters/profiles and continue the requested lifecycle without repeated routine prompts. See `runtime/README.md` and `HOST_ADAPTER_CONTRACT.md`. A missing live adapter is a real blocker, not successful setup.
+`Autonomous Development System/AGENTS.md` is the single entry point. On the user's instruction to follow it, the active AI Agent must run `python "Autonomous Development System/Engineers Teams/bootstrap.py" --project-root .`, establish a verified provider adapter, validate all 14 Engineer folders/charters/profiles and continue the requested lifecycle without repeated routine prompts. See `runtime/README.md` and `HOST_ADAPTER_CONTRACT.md`. A missing live adapter is a real blocker, not successful setup.

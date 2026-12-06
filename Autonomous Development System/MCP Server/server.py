@@ -1,0 +1,299 @@
+"""Agentix shared MCP service: Engineer registry and evidence-backed task ledger.
+
+The server intentionally does not spawn agents, run shell commands, or edit product
+source. Provider-native dispatch and product execution remain host responsibilities.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import tempfile
+import uuid
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
+
+SERVER_DIR = Path(__file__).resolve().parent
+FRAMEWORK_ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", SERVER_DIR.parent)).expanduser().resolve()
+ENGINEERS_ROOT = FRAMEWORK_ROOT / "Engineers Teams"
+STATE_DIR = SERVER_DIR / ".runtime"
+STATE_FILE = STATE_DIR / "task_ledger.json"
+LOCK_FILE = STATE_DIR / "task_ledger.lock"
+VALID_STATES = {"PASS", "FAIL", "BLOCKED", "NOT VERIFIED"}
+VALID_CHECKS = {"build", "tests", "runtime", "security", "acceptance"}
+
+mcp = FastMCP("Agentix Autonomous Development System")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _roles() -> list[dict[str, Any]]:
+    roles = []
+    if not ENGINEERS_ROOT.is_dir():
+        return roles
+    for folder in sorted(ENGINEERS_ROOT.iterdir()):
+        charter = folder / "ENGINEER.md"
+        profile_path = folder / "CAPABILITY_PROFILE.json"
+        if not folder.is_dir() or not charter.is_file() or not profile_path.is_file():
+            continue
+        try:
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        roles.append({
+            "folder_name": folder.name,
+            "name": profile.get("display_name", folder.name),
+            "profile": profile,
+            "charter_path": str(charter),
+            "profile_path": str(profile_path),
+        })
+    return roles
+
+
+def _resolve_engineer(name: str) -> dict[str, Any] | None:
+    folded = name.casefold().strip()
+    return next((r for r in _roles()
+                 if r["name"].casefold() == folded or r["folder_name"].casefold() == folded), None)
+
+
+@contextmanager
+def _ledger_lock():
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    with LOCK_FILE.open("a+b") as handle:
+        handle.seek(0, os.SEEK_END)
+        if handle.tell() == 0:
+            handle.write(b"0")
+            handle.flush()
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _read_ledger() -> dict[str, Any]:
+    if not STATE_FILE.is_file():
+        return {"schema_version": 1, "tasks": {}}
+    try:
+        data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        if data.get("schema_version") != 1 or not isinstance(data.get("tasks"), dict):
+            raise ValueError("Unsupported task ledger schema")
+        return data
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Task ledger cannot be read safely: {exc}") from exc
+
+
+def _write_ledger(data: dict[str, Any]) -> None:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=STATE_DIR,
+                                     prefix="ledger-", suffix=".tmp", delete=False) as stream:
+        json.dump(data, stream, indent=2, ensure_ascii=False)
+        stream.write("\n")
+        temporary = Path(stream.name)
+    os.replace(temporary, STATE_FILE)
+
+
+def _mutate(mutator):
+    with _ledger_lock():
+        ledger = _read_ledger()
+        result = mutator(ledger)
+        _write_ledger(ledger)
+        return result
+
+
+@mcp.tool()
+def framework_status() -> dict[str, Any]:
+    """Check the local framework package and canonical 14-Engineer roster."""
+    roles = _roles()
+    missing = []
+    for required in ("AGENTS.md", "AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
+                     "Governance Engine/README.md", "Agent Adapters/README.md"):
+        if not (FRAMEWORK_ROOT / required).is_file():
+            missing.append(required)
+    return {
+        "framework_root": str(FRAMEWORK_ROOT),
+        "engineer_count": len(roles),
+        "expected_engineer_count": 14,
+        "engineers": [r["name"] for r in roles],
+        "missing_framework_files": missing,
+        "status": "PASS" if len(roles) == 14 and not missing else "FAIL",
+        "provider_dispatch": "NOT VERIFIED by MCP connectivity; requires a provider-native adapter",
+    }
+
+
+@mcp.tool()
+def list_engineers() -> dict[str, Any]:
+    """List all valid Engineer profiles in the framework."""
+    roles = _roles()
+    return {"count": len(roles), "expected_count": 14,
+            "engineers": [{"name": r["name"], "folder": r["folder_name"],
+                           "domain_summary": r["profile"].get("domain_summary", "")} for r in roles]}
+
+
+@mcp.tool()
+def get_engineer_profile(engineer_name: str) -> dict[str, Any]:
+    """Read one Engineer's complete charter and capability profile."""
+    role = _resolve_engineer(engineer_name)
+    if role is None:
+        return {"status": "NOT FOUND", "engineer": engineer_name}
+    return {"status": "PASS", "engineer": role["name"],
+            "charter": Path(role["charter_path"]).read_text(encoding="utf-8"),
+            "capability_profile": role["profile"]}
+
+
+@mcp.tool()
+def assess_task(task_description: str) -> dict[str, Any]:
+    """Score all 14 Engineer profiles against a task and suggest relevant owners."""
+    terms = set(re.findall(r"[a-z0-9+#./-]+", task_description.casefold()))
+    ranked = []
+    roles = _roles()
+    for role in roles:
+        profile = role["profile"]
+        keywords = profile.get("task_keywords", []) + profile.get("capabilities", [])
+        matched = sorted({str(item).casefold() for item in keywords
+                          if set(re.findall(r"[a-z0-9+#./-]+", str(item).casefold())) & terms})
+        score = len(matched)
+        if score:
+            ranked.append({"engineer": role["name"], "score": score, "matched_terms": matched})
+    ranked.sort(key=lambda item: (-item["score"], item["engineer"]))
+    return {"assessed_profiles": len(roles), "suggested_engineers": ranked,
+            "method": "keyword/profile overlap; active AI Agent must read full charters and make the final scope decision",
+            "status": "PASS" if len(roles) == 14 else "FAIL"}
+
+
+@mcp.tool()
+def start_task(task_title: str, task_description: str, selected_engineers: list[str],
+               requires_build: bool = False, requires_tests: bool = True,
+               requires_runtime: bool = False) -> dict[str, Any]:
+    """Create a shared task record with validated Engineer ownership and quality gates."""
+    if not task_title.strip() or not task_description.strip():
+        return {"status": "FAIL", "reason": "Task title and description are required."}
+    if not selected_engineers:
+        return {"status": "FAIL", "reason": "Select at least one relevant Engineer after task assessment."}
+    resolved = []
+    for name in selected_engineers:
+        role = _resolve_engineer(name)
+        if role is None:
+            return {"status": "FAIL", "reason": f"Unknown Engineer: {name}"}
+        if role["name"] not in resolved:
+            resolved.append(role["name"])
+    task_id = uuid.uuid4().hex
+    task = {
+        "task_id": task_id, "title": task_title.strip(), "description": task_description.strip(),
+        "status": "IN_PROGRESS", "created_at": _now(), "updated_at": _now(),
+        "selected_engineers": resolved,
+        "engineer_handoffs": {},
+        "required_gates": {"build": bool(requires_build), "tests": bool(requires_tests),
+                           "runtime": bool(requires_runtime)},
+        "verifications": {}, "final_summary": None,
+    }
+    def save(ledger):
+        ledger["tasks"][task_id] = task
+        return {"status": "PASS", "task_id": task_id, "selected_engineers": resolved,
+                "required_gates": task["required_gates"]}
+    return _mutate(save)
+
+
+@mcp.tool()
+def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
+                            summary: str, evidence: str) -> dict[str, Any]:
+    """Record a selected Engineer's real work handoff and evidence reference."""
+    state = status.upper()
+    if state not in VALID_STATES:
+        return {"status": "FAIL", "reason": f"Allowed states: {sorted(VALID_STATES)}"}
+    if state == "PASS" and not evidence.strip():
+        return {"status": "FAIL", "reason": "PASS handoffs require a non-empty evidence reference."}
+    def save(ledger):
+        task = ledger["tasks"].get(task_id)
+        if not task:
+            return {"status": "NOT FOUND", "task_id": task_id}
+        role = _resolve_engineer(engineer_name)
+        if not role or role["name"] not in task["selected_engineers"]:
+            return {"status": "FAIL", "reason": "Engineer is not assigned to this task."}
+        task["engineer_handoffs"][role["name"]] = {
+            "status": state, "summary": summary, "evidence": evidence, "recorded_at": _now()}
+        task["updated_at"] = _now()
+        return {"status": "PASS", "task_id": task_id, "engineer": role["name"], "handoff_status": state}
+    return _mutate(save)
+
+
+@mcp.tool()
+def record_verification(task_id: str, check_type: str, status: str,
+                        summary: str, evidence: str) -> dict[str, Any]:
+    """Record actual build, test, runtime, security, or acceptance verification results."""
+    check, state = check_type.casefold(), status.upper()
+    if check not in VALID_CHECKS or state not in VALID_STATES:
+        return {"status": "FAIL", "reason": "Invalid check type or status."}
+    if state == "PASS" and not evidence.strip():
+        return {"status": "FAIL", "reason": "PASS verification requires a non-empty evidence reference."}
+    def save(ledger):
+        task = ledger["tasks"].get(task_id)
+        if not task:
+            return {"status": "NOT FOUND", "task_id": task_id}
+        task["verifications"][check] = {"status": state, "summary": summary,
+                                        "evidence": evidence, "recorded_at": _now()}
+        task["updated_at"] = _now()
+        return {"status": "PASS", "task_id": task_id, "check": check, "verification_status": state}
+    return _mutate(save)
+
+
+@mcp.tool()
+def get_task_status(task_id: str) -> dict[str, Any]:
+    """Retrieve the shared task ledger record and outstanding completion gates."""
+    with _ledger_lock():
+        task = _read_ledger()["tasks"].get(task_id)
+    if not task:
+        return {"status": "NOT FOUND", "task_id": task_id}
+    missing_handoffs = [name for name in task["selected_engineers"]
+                        if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"]
+    missing_gates = [name for name, required in task["required_gates"].items()
+                     if required and task["verifications"].get(name, {}).get("status") != "PASS"]
+    return {"task": task, "outstanding_engineer_handoffs": missing_handoffs,
+            "outstanding_required_gates": missing_gates}
+
+
+@mcp.tool()
+def close_task(task_id: str, acceptance_met: bool, final_summary: str) -> dict[str, Any]:
+    """Close a task only when assigned handoffs and configured quality gates have PASS evidence."""
+    def save(ledger):
+        task = ledger["tasks"].get(task_id)
+        if not task:
+            return {"status": "NOT FOUND", "task_id": task_id}
+        missing_handoffs = [name for name in task["selected_engineers"]
+                            if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"]
+        missing_gates = [name for name, required in task["required_gates"].items()
+                         if required and task["verifications"].get(name, {}).get("status") != "PASS"]
+        if not acceptance_met or missing_handoffs or missing_gates or not final_summary.strip():
+            return {"status": "BLOCKED", "reason": "Completion gates are not satisfied.",
+                    "acceptance_met": acceptance_met, "missing_handoffs": missing_handoffs,
+                    "missing_required_gates": missing_gates}
+        task["status"] = "COMPLETE"
+        task["final_summary"] = final_summary.strip()
+        task["closed_at"] = _now()
+        task["updated_at"] = _now()
+        return {"status": "COMPLETE", "task_id": task_id, "summary": task["final_summary"]}
+    return _mutate(save)
+
+
+def main() -> None:
+    mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

@@ -11,7 +11,7 @@ Connect and coordinate the active AI Agent with the Engineers Teams framework, w
 - QA Automation Engineer: automated test design and execution.
 
 ## Controls
-1. Evaluate all 27 roles; dispatch only relevant Engineers.
+1. Evaluate all 14 roles; dispatch only relevant Engineers.
 2. Require real provider dispatch IDs, completed session states and retrievable outputs.
 3. Verify adapter capability and live handshake before relying on dispatch.
 4. Give each work item one accountable owner; prevent duplicate assignments.

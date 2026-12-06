@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "service_name": "agentix-development",
+  "framework_folder": "Autonomous Development System",
+  "mcp_server_entry": "MCP Server/server.py",
+  "transport_default": "stdio",
+  "shared_state": "MCP Server/.runtime/task_ledger.json",
+  "supported_client_setup": "Use each host's documented native MCP client configuration",
+  "provider_dispatch": "Requires a separately verified provider-native adapter",
+  "allow_unauthenticated_remote_transport": false,
+  "allow_arbitrary_shell_tools_from_mcp": false,
+  "allow_mcp_server_to_modify_product_source": false,
+  "secrets_in_repository_configs": false,
+  "canonical_engineer_count": 14
+}
