@@ -50,3 +50,11 @@
 | ID | OBSERVED STATE | TARGET STATE | STATUS |
 |---|---|---|---|
 | [ID] | **FINDING TITLE** — [Issue description] | **IMPROVEMENT TITLE** — [Improvement description] | [Evidence-backed status] |
+
+## Completion-only delivery
+- Keep progress, intermediate diagnostics, retry history and partial test summaries inside the existing Governance operational state/logs; do not render them as user-facing Task Final Reports.
+- Generate exactly one final Task Final Report only after every applicable acceptance criterion, required Engineer completion/output, self-check, QA result, defect retest and independent Governance evidence gate passes.
+- If work is incomplete because of a genuine external blocker, do not label a partial status as a final report and do not claim success. Give the user only a concise blocker and the minimum action needed; preserve the checkpoint and resume the same task when unblocked.
+- A retry limit, timeout, dispatch acceptance, build success or self-reported PASS is not completion evidence.
+- The final report must be generated in the active Agent's own interface and must reconcile all actual evidence. Do not create a report file unless an existing Governance workflow explicitly requires one.
+
