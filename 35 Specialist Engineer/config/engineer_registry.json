@@ -1,0 +1,338 @@
+{
+  "schema_version": "1.0.0",
+  "roster_name": "35 Specialist Engineer",
+  "expected_engineer_count": 35,
+  "source_of_copy": "Old Framework/Engineering Team",
+  "copied_role_root": "Engineers",
+  "roles": [
+    {
+      "id": "ai_ml_engineer",
+      "name": "AI ML Engineer",
+      "ordinal": 1,
+      "charter": "Engineers/AI ML Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/AI ML Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "api_integration_engineer",
+      "name": "API Integration Engineer",
+      "ordinal": 2,
+      "charter": "Engineers/API Integration Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/API Integration Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "accessibility_engineer",
+      "name": "Accessibility Engineer",
+      "ordinal": 3,
+      "charter": "Engineers/Accessibility Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Accessibility Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "architecture_engineer",
+      "name": "Architecture Engineer",
+      "ordinal": 4,
+      "charter": "Engineers/Architecture Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Architecture Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "backend_engineer",
+      "name": "Backend Engineer",
+      "ordinal": 5,
+      "charter": "Engineers/Backend Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Backend Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "backup_recovery_engineer",
+      "name": "Backup Recovery Engineer",
+      "ordinal": 6,
+      "charter": "Engineers/Backup Recovery Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Backup Recovery Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "build_toolchain_engineer",
+      "name": "Build Toolchain Engineer",
+      "ordinal": 7,
+      "charter": "Engineers/Build Toolchain Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Build Toolchain Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "cloud_engineer",
+      "name": "Cloud Engineer",
+      "ordinal": 8,
+      "charter": "Engineers/Cloud Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Cloud Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "code_review_edit_engineer",
+      "name": "Code Review-Edit Engineer",
+      "ordinal": 9,
+      "charter": "Engineers/Code Review-Edit Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Code Review-Edit Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "configuration_engineer",
+      "name": "Configuration Engineer",
+      "ordinal": 10,
+      "charter": "Engineers/Configuration Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Configuration Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "data_analysis_engineer",
+      "name": "Data Analysis Engineer",
+      "ordinal": 11,
+      "charter": "Engineers/Data Analysis Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Data Analysis Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "data_engineer",
+      "name": "Data Engineer",
+      "ordinal": 12,
+      "charter": "Engineers/Data Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Data Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "data_science_engineer",
+      "name": "Data Science Engineer",
+      "ordinal": 13,
+      "charter": "Engineers/Data Science Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Data Science Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "database_engineer",
+      "name": "Database Engineer",
+      "ordinal": 14,
+      "charter": "Engineers/Database Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Database Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "devops_engineer",
+      "name": "DevOps Engineer",
+      "ordinal": 15,
+      "charter": "Engineers/DevOps Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/DevOps Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "frontend_engineer",
+      "name": "Frontend Engineer",
+      "ordinal": 16,
+      "charter": "Engineers/Frontend Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Frontend Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "knowledge_engineer",
+      "name": "Knowledge Engineer",
+      "ordinal": 17,
+      "charter": "Engineers/Knowledge Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Knowledge Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "localization_engineer",
+      "name": "Localization Engineer",
+      "ordinal": 18,
+      "charter": "Engineers/Localization Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Localization Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "network_engineer",
+      "name": "Network Engineer",
+      "ordinal": 19,
+      "charter": "Engineers/Network Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Network Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "observability_engineer",
+      "name": "Observability Engineer",
+      "ordinal": 20,
+      "charter": "Engineers/Observability Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Observability Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "operations_incident_engineer",
+      "name": "Operations Incident Engineer",
+      "ordinal": 21,
+      "charter": "Engineers/Operations Incident Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Operations Incident Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "performance_engineer",
+      "name": "Performance Engineer",
+      "ordinal": 22,
+      "charter": "Engineers/Performance Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Performance Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "privacy_engineer",
+      "name": "Privacy Engineer",
+      "ordinal": 23,
+      "charter": "Engineers/Privacy Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Privacy Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "qa_automation_engineer",
+      "name": "QA Automation Engineer",
+      "ordinal": 24,
+      "charter": "Engineers/QA Automation Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/QA Automation Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "qa_testing_engineer",
+      "name": "QA Testing Engineer",
+      "ordinal": 25,
+      "charter": "Engineers/QA Testing Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/QA Testing Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "release_engineer",
+      "name": "Release Engineer",
+      "ordinal": 26,
+      "charter": "Engineers/Release Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Release Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "reliability_engineer",
+      "name": "Reliability Engineer",
+      "ordinal": 27,
+      "charter": "Engineers/Reliability Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Reliability Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "requirements_engineer",
+      "name": "Requirements Engineer",
+      "ordinal": 28,
+      "charter": "Engineers/Requirements Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Requirements Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "resources_engineer",
+      "name": "Resources Engineer",
+      "ordinal": 29,
+      "charter": "Engineers/Resources Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Resources Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "robotics_engineer",
+      "name": "Robotics Engineer",
+      "ordinal": 30,
+      "charter": "Engineers/Robotics Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Robotics Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "scalability_engineer",
+      "name": "Scalability Engineer",
+      "ordinal": 31,
+      "charter": "Engineers/Scalability Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Scalability Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "security_engineer",
+      "name": "Security Engineer",
+      "ordinal": 32,
+      "charter": "Engineers/Security Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Security Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "systems_engineer",
+      "name": "Systems Engineer",
+      "ordinal": 33,
+      "charter": "Engineers/Systems Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Systems Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "technical_lead_engineer",
+      "name": "Technical Lead Engineer",
+      "ordinal": 34,
+      "charter": "Engineers/Technical Lead Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/Technical Lead Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    },
+    {
+      "id": "ui_ux_engineer",
+      "name": "UI UX Engineer",
+      "ordinal": 35,
+      "charter": "Engineers/UI UX Engineer/ENGINEER.md",
+      "capability_profile": "Engineers/UI UX Engineer/CAPABILITY_PROFILE.json",
+      "activation": "task_relevance",
+      "dispatch": "host_capability_dependent"
+    }
+  ],
+  "reserved_quality_roles": {
+    "qa_automation": "QA Automation Engineer",
+    "qa_manual_product": "QA Testing Engineer",
+    "rule": "Keep these as two existing specialist roles; do not create a 36th Engineer."
+  },
+  "validation": {
+    "unique_role_names": true,
+    "required_files": [
+      "ENGINEER.md",
+      "CAPABILITY_PROFILE.json"
+    ],
+    "missing_profile_status": "NOT_READY",
+    "never_invent_roles": true
+  }
+}

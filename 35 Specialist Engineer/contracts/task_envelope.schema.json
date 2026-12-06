@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task_envelope.schema.json",
+  "title": "Specialist Engineer Task Envelope",
+  "type": "object",
+  "required": [
+    "task_id",
+    "request",
+    "acceptance_criteria",
+    "project_root",
+    "host_capabilities",
+    "status"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "project_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changed_domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_engineer_roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "AI ML Engineer",
+          "API Integration Engineer",
+          "Accessibility Engineer",
+          "Architecture Engineer",
+          "Backend Engineer",
+          "Backup Recovery Engineer",
+          "Build Toolchain Engineer",
+          "Cloud Engineer",
+          "Code Review-Edit Engineer",
+          "Configuration Engineer",
+          "Data Analysis Engineer",
+          "Data Engineer",
+          "Data Science Engineer",
+          "Database Engineer",
+          "DevOps Engineer",
+          "Frontend Engineer",
+          "Knowledge Engineer",
+          "Localization Engineer",
+          "Network Engineer",
+          "Observability Engineer",
+          "Operations Incident Engineer",
+          "Performance Engineer",
+          "Privacy Engineer",
+          "QA Automation Engineer",
+          "QA Testing Engineer",
+          "Release Engineer",
+          "Reliability Engineer",
+          "Requirements Engineer",
+          "Resources Engineer",
+          "Robotics Engineer",
+          "Scalability Engineer",
+          "Security Engineer",
+          "Systems Engineer",
+          "Technical Lead Engineer",
+          "UI UX Engineer"
+        ]
+      }
+    },
+    "selected_engineer_roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "AI ML Engineer",
+          "API Integration Engineer",
+          "Accessibility Engineer",
+          "Architecture Engineer",
+          "Backend Engineer",
+          "Backup Recovery Engineer",
+          "Build Toolchain Engineer",
+          "Cloud Engineer",
+          "Code Review-Edit Engineer",
+          "Configuration Engineer",
+          "Data Analysis Engineer",
+          "Data Engineer",
+          "Data Science Engineer",
+          "Database Engineer",
+          "DevOps Engineer",
+          "Frontend Engineer",
+          "Knowledge Engineer",
+          "Localization Engineer",
+          "Network Engineer",
+          "Observability Engineer",
+          "Operations Incident Engineer",
+          "Performance Engineer",
+          "Privacy Engineer",
+          "QA Automation Engineer",
+          "QA Testing Engineer",
+          "Release Engineer",
+          "Reliability Engineer",
+          "Requirements Engineer",
+          "Resources Engineer",
+          "Robotics Engineer",
+          "Scalability Engineer",
+          "Security Engineer",
+          "Systems Engineer",
+          "Technical Lead Engineer",
+          "UI UX Engineer"
+        ]
+      }
+    },
+    "host_capabilities": {
+      "type": "object",
+      "required": [
+        "provider_id",
+        "status"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "AVAILABLE",
+            "NOT_CONFIGURED",
+            "NOT_SUPPORTED",
+            "BLOCKED",
+            "NOT_VERIFIED"
+          ]
+        },
+        "independent_subagents": {
+          "type": "boolean"
+        },
+        "terminal_access": {
+          "type": "boolean"
+        },
+        "file_access": {
+          "type": "boolean"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "RECEIVED",
+        "ANALYZED",
+        "ROLES_SELECTED",
+        "WORK_ASSIGNED",
+        "IN_PROGRESS",
+        "SELF_CHECKED",
+        "QA_PENDING",
+        "QA_IN_PROGRESS",
+        "VERIFICATION",
+        "COMPLETED",
+        "BLOCKED",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check",
+          "status"
+        ],
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "BLOCKED",
+              "NOT_CONFIGURED",
+              "NOT_VERIFIED"
+            ]
+          },
+          "details": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

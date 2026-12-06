@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Agentic AI",
+    "assistant_name": "OMNIXX",
+    "description": "High-level Agentic AI application with OMNIXX as its AI assistant.",
+    "root_markers": [
+      "CMakeLists.txt",
+      "speaking_ORB"
+    ]
+  },
+  "development": {
+    "primary_os": "Windows 11",
+    "ci_runner": "windows-latest",
+    "primary_shell": "PowerShell",
+    "linux_ci": false,
+    "linux_support_status": "Not currently requested; do not add Linux jobs or setup without explicit approval."
+  },
+  "application_stack": {
+    "framework": "Qt 6",
+    "rendering": "Qt WebEngine",
+    "frontend": {
+      "languages": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "rules": [
+        "Keep HTML, CSS, JavaScript and TypeScript concerns separated.",
+        "Use only frontend libraries/frameworks justified by the existing project.",
+        "Do not use QML, Qt Quick or Qt Widgets for the frontend."
+      ]
+    },
+    "application_backend": {
+      "language": "C++",
+      "responsibilities": [
+        "core application logic",
+        "native/system integration",
+        "performance-sensitive processing"
+      ]
+    },
+    "ai_layer": {
+      "language": "Python",
+      "responsibilities": [
+        "AI/ML",
+        "agent intelligence",
+        "AI workflows",
+        "framework automation where appropriate"
+      ],
+      "not_responsible_for": [
+        "replacing the C++ application backend"
+      ]
+    },
+    "integration": [
+      "Qt WebEngine",
+      "Qt WebChannel when required"
+    ],
+    "rendering_role": "Qt WebEngine is the frontend rendering engine only. It does not replace the Qt 6 application framework, the C++ application backend, or the Python AI layer."
+  },
+  "engineering_constraints": [
+    "Inspect the existing Agentic AI project before proposing or creating product files.",
+    "Preserve established folder architecture and naming conventions.",
+    "Do not add technologies solely because they appear in a generic catalogue.",
+    "Do not claim builds, tests, EXE launches or runtime checks unless actually executed.",
+    "Keep role-specific framework artifacts inside their owning Engineer folder.",
+    "Keep product source code in the existing Agentic AI project architecture, not in the Engineer instruction repository."
+  ]
+}
