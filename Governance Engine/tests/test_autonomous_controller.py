@@ -179,5 +179,58 @@ class AutonomousControllerTests(unittest.TestCase):
         )
 
 
+    def test_initial_readiness_requires_all_35_unique_completed_sessions_and_writes_receipt(self):
+        class FakeAdapter:
+            def retrieve_session_status(self, session_id):
+                return {"state": "COMPLETED"}
+            def retrieve_session_output(self, session_id):
+                return {"runtime_session_id": session_id, "role_scope": "verified"}
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "AGENTS.md").write_text("# roadmap", encoding="utf-8")
+            engineers = root / "Engineering Team"
+            engineers.mkdir()
+            for index in range(35):
+                name = f"Engineer {index:02d}"
+                folder = engineers / name
+                folder.mkdir()
+                (folder / "ENGINEER.md").write_text(f"# {name}", encoding="utf-8")
+                (folder / "CAPABILITY_PROFILE.json").write_text(
+                    json.dumps({"engineer": name, "profile_id": f"role-{index}"}),
+                    encoding="utf-8",
+                )
+            (root / "Governance Engine" / "Adapters").mkdir(parents=True)
+            controller = AutonomousGovernanceController(root)
+            adapter = FakeAdapter()
+            controller.discover_and_connect = lambda host_adapter=None: {
+                "status": "CONNECTED", "connection_attempts": [],
+                "connected_providers": ["test-host"], "_connected": [("test-host", adapter)],
+            }
+            dispatch_count = {"value": 0}
+            def dispatch(_adapter, role_id, packet):
+                dispatch_count["value"] += 1
+                return {"runtime_session_id": f"session-{dispatch_count['value']}",
+                        "dispatch_state": "ACCEPTED"}
+            controller.factory.dispatch = dispatch
+
+            result = controller.initial_readiness({
+                "provider_id": "test-host", "bridge_source": "test",
+            })
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["completed_engineers"], 35)
+            self.assertEqual(len({x["runtime_session_id"] for x in result["sessions"]}), 35)
+            receipt = json.loads(Path(result["receipt_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(receipt["status"], "PASS")
+            self.assertEqual(receipt["engineer_count"], 35)
+
+    def test_initial_readiness_fails_closed_when_host_bridge_is_missing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = AutonomousGovernanceController(temp).initial_readiness({})
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertEqual(result["completed_engineers"], 0)
+            self.assertIn("host_adapter", " ".join(result["limitations"]))
+
+
 if __name__ == "__main__":
     unittest.main()
