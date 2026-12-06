@@ -59,14 +59,14 @@ class AdapterFactoryTests(unittest.TestCase):
 
     def _bridge_source(self):
         return (
-            "class Bridge:\\n"
-            "    def discover_runtime(self): return {'available': True, 'provider_id': 'sample-host'}\\n"
-            "    def report_runtime_version(self): return {'version': '1.0'}\\n"
-            "    def report_supported_agent_dispatch(self): return {'supported': True}\\n"
-            "    def dispatch_real_agent_session(self, role_id, work_item): return {'runtime_session_id': 'session-1'}\\n"
-            "    def retrieve_session_status(self, runtime_session_id): return {'state': 'COMPLETED'}\\n"
-            "    def retrieve_session_output(self, runtime_session_id): return {'output': 'test-only'}\\n"
-            "def create_bridge(config): return Bridge()\\n"
+            "class Bridge:\n"
+            "    def discover_runtime(self): return {'available': True, 'provider_id': 'sample-host'}\n"
+            "    def report_runtime_version(self): return {'version': '1.0'}\n"
+            "    def report_supported_agent_dispatch(self): return {'supported': True}\n"
+            "    def dispatch_real_agent_session(self, role_id, work_item): return {'runtime_session_id': 'session-1'}\n"
+            "    def retrieve_session_status(self, runtime_session_id): return {'state': 'COMPLETED'}\n"
+            "    def retrieve_session_output(self, runtime_session_id): return {'output': 'test-only'}\n"
+            "def create_bridge(config): return Bridge()\n"
         )
 
     def test_ensure_adapter_creates_provider_folder_from_host_bridge(self):
