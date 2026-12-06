@@ -164,6 +164,13 @@
     },
     "generation_policy": {
       "type": "object"
+    },
+    "adapter_type": {
+      "const": "agent_execution"
+    },
+    "required_protocol": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false
