@@ -20,11 +20,11 @@ Evidence and acceptance gates
 Primary Agent -> Capability Registry -> Relevant Engineer Roles
              -> Native file/terminal/editor tools -> Self-checks -> QA
 ```
-Primary agent owns task execution and coordination. Lowest component count. Progress tracking is performed by the primary agent using the shared task envelope.
+Primary agent owns task execution and coordination. Progress tracking is performed by the primary agent using the shared task envelope.
 
 ## Method 2: Lightweight Supervisor
 ```text
-Primary Agent <-> Lightweight Supervisor
+Primary Agent <-> Lightweight Supervisor Policy
                      |
           Registry / Task State / Gate Checks
                      |
@@ -32,7 +32,7 @@ Primary Agent <-> Lightweight Supervisor
                      |
             QA + Evidence Review
 ```
-Supervisor reviews selection, ownership, dependencies, state transitions, blockers and acceptance evidence. It does not replace the primary agent's coding runtime and does not create Engineer #36.
+Supervisor policy reviews selection, ownership, dependencies, state transitions, blockers and acceptance evidence. It does not replace the primary agent's coding runtime and does not create Engineer #36.
 
 ## Recommended hybrid preset
 - Direct Bridge is the execution mechanism.
@@ -43,7 +43,7 @@ Supervisor reviews selection, ownership, dependencies, state transitions, blocke
 - Sequential execution is the fallback and must not be described as parallel.
 
 ## Existing package boundaries
-- `Old Framework/Engineering Team` remains the source from which the 35 role files were copied.
-- `Old Framework/Governance Engine` is not re-created or required as a second runtime by this package.
+- `Engineers/` inside this package is the canonical role-file location for this workflow.
+- `Old Framework/Engineering Team/` and `Old Framework/Governance Engine/` are archived legacy packages, not runtime dependencies.
 - `New Framework` is not modified by this package.
-- This folder is a self-contained integration package; copying it into a project does not silently edit that project's root `AGENTS.md`.
+- Copying this folder into a project does not silently edit that project's root `AGENTS.md`.
