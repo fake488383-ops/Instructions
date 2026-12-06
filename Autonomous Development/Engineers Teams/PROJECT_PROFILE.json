@@ -5,8 +5,8 @@
     "assistant_name": "OMNIXX",
     "description": "High-level Agentic AI application with OMNIXX as its AI assistant.",
     "root_markers": [
-      "CMakeLists.txt",
-      "speaking_ORB"
+      "AGENTS.md",
+      "CMakeLists.txt"
     ]
   },
   "development": {
