@@ -6,9 +6,13 @@ runtime handshake before the connection is reported as CONNECTED.
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import os
+import re
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +62,153 @@ class AdapterFactory:
             except (OSError, ValueError, json.JSONDecodeError):
                 continue
         return found
+
+    def ensure_adapter(
+        self,
+        provider_id: str,
+        *,
+        bridge_source: str,
+        provider_version: str,
+        execution_mode: str,
+        display_name: str | None = None,
+        capabilities: dict[str, bool] | None = None,
+        independent_sessions_supported: bool = False,
+        config: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Create a provider adapter once from a real host-supplied bridge, or reuse it.
+
+        The active host generates bridge_source from documented interfaces it can
+        actually call. This method scaffolds files only; CONNECTED still requires
+        connect() and live smoke execution. Existing provider folders are never
+        overwritten.
+        """
+        if not isinstance(provider_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", provider_id):
+            raise AdapterFactoryError("provider_id must be a lowercase, path-safe identifier.")
+        if not self.adapters_root.is_dir():
+            raise AdapterFactoryError("Governance Engine/Adapters is missing; preserve the existing framework layout.")
+        provider_dir = self.adapters_root / provider_id
+        existing = next((item for item in self.discover()
+                         if item["provider_id"] == provider_id), None)
+        if existing is not None:
+            return {
+                "status": "REUSED",
+                "provider_id": provider_id,
+                "adapter_directory": str(Path(existing["manifest_path"]).parent),
+                "connected": False,
+                "reason": "Existing adapter reused; live connection must be verified separately.",
+            }
+        if provider_dir.exists():
+            raise AdapterFactoryError(
+                f"Provider directory already exists but has no valid adapter manifest: {provider_dir}. "
+                "Inspect and repair it; do not overwrite or create a duplicate."
+            )
+        if not isinstance(bridge_source, str) or not bridge_source.strip():
+            raise AdapterFactoryError("A real provider bridge source generated from documented host APIs is required.")
+        try:
+            parsed = ast.parse(bridge_source, filename="bridge.py")
+            compile(parsed, "bridge.py", "exec")
+        except SyntaxError as exc:
+            raise AdapterFactoryError(f"Provider bridge source is invalid: {exc}") from exc
+        if not any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                   and node.name == "create_bridge" for node in parsed.body):
+            raise AdapterFactoryError("bridge.py must define create_bridge(config) at module level.")
+        if not isinstance(provider_version, str) or not provider_version.strip():
+            raise AdapterFactoryError("provider_version must be supplied by the detected host.")
+        if execution_mode not in {"native-tools", "cli", "http-api", "sdk"}:
+            raise AdapterFactoryError("execution_mode must identify a supported integration mode.")
+        if not isinstance(independent_sessions_supported, bool):
+            raise AdapterFactoryError("independent_sessions_supported must be a boolean.")
+        config_data = dict(config or {})
+        if not isinstance(config_data, dict):
+            raise AdapterFactoryError("Adapter config must be an object.")
+
+        def reject_embedded_secrets(value: Any, location: str = "config") -> None:
+            if isinstance(value, dict):
+                for key, nested in value.items():
+                    key_text = str(key).lower()
+                    sensitive = any(token in key_text for token in
+                                    ("password", "secret", "api_key", "access_token", "auth_token"))
+                    if sensitive and not key_text.endswith(("_env", "_env_var", "_environment_variable")):
+                        raise AdapterFactoryError(
+                            f"Credential-like config field is forbidden in repository data: {location}.{key}. "
+                            "Use the host secret store or an environment-variable reference."
+                        )
+                    reject_embedded_secrets(nested, f"{location}.{key}")
+            elif isinstance(value, list):
+                for index, nested in enumerate(value):
+                    reject_embedded_secrets(nested, f"{location}[{index}]")
+
+        reject_embedded_secrets(config_data)
+        allowed_capabilities = {
+            "discover_runtime", "report_runtime_version", "report_supported_agent_dispatch",
+            "dispatch_real_agent_session", "retrieve_session_status", "retrieve_session_output",
+            "cancel_session", "stream_events", "parallel_dispatch",
+        }
+        capability_data = {name: False for name in allowed_capabilities}
+        for name, value in dict(capabilities or {}).items():
+            if name not in allowed_capabilities or not isinstance(value, bool):
+                raise AdapterFactoryError(f"Invalid or unsupported capability declaration: {name!r}.")
+            capability_data[name] = value
+
+        template_root = self.adapters_root / "_template"
+        adapter_template = template_root / "adapter.py"
+        manifest_template = template_root / "manifest.template.json"
+        if not adapter_template.is_file() or not manifest_template.is_file():
+            raise AdapterFactoryError("Canonical adapter templates are missing; no placeholder adapter will be created.")
+        try:
+            template_data = json.loads(manifest_template.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise AdapterFactoryError(f"Unable to read canonical adapter manifest template: {exc}") from exc
+        manifest = {
+            **template_data,
+            "schema_version": "1.0.0",
+            "provider_id": provider_id,
+            "display_name": display_name or provider_id,
+            "provider_version": provider_version,
+            "adapter_entrypoint": "adapter.py",
+            "config": {**config_data, "bridge_module": "bridge.py"},
+            "execution": {
+                "mode": execution_mode,
+                "independent_sessions_supported": independent_sessions_supported,
+            },
+            "capabilities": capability_data,
+            "verification": {
+                "verified_at": "NOT VERIFIED",
+                "status": "NOT RUN",
+                "smoke_test": {
+                    "status": "NOT RUN",
+                    "session_ids": [],
+                    "outputs_retrieved": False,
+                    "statuses_retrieved": False,
+                },
+                "evidence": [],
+            },
+        }
+        staging = Path(tempfile.mkdtemp(prefix=f".{provider_id}-bootstrap-", dir=self.adapters_root))
+        created = False
+        try:
+            shutil.copyfile(adapter_template, staging / "adapter.py")
+            (staging / "bridge.py").write_text(bridge_source, encoding="utf-8")
+            (staging / "runtime_capabilities.json").write_text(
+                json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            os.replace(staging, provider_dir)
+            created = True
+            self.load(provider_id)  # Protocol/import validation only; no provider call here.
+            return {
+                "status": "CREATED_NOT_CONNECTED",
+                "provider_id": provider_id,
+                "adapter_directory": str(provider_dir),
+                "connected": False,
+                "verification_required": ["live handshake", "real dispatch", "completed status", "retrievable output"],
+            }
+        except Exception:
+            if staging.exists():
+                shutil.rmtree(staging, ignore_errors=True)
+            if created and provider_dir.exists():
+                shutil.rmtree(provider_dir, ignore_errors=True)
+            raise
 
     def load(self, provider_id: str, *, module_path: str | Path | None = None,
              config: dict[str, Any] | None = None) -> Any:
