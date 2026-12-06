@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "framework": {
+    "name": "Monitor Framework",
+    "mode": "supervisory",
+    "enabled": true,
+    "read_only_supervision": true
+  },
+  "authority": {
+    "implementation_owner": "VS Code AI Agent",
+    "supervision_owner": "Monitor Framework",
+    "engineer_framework": "35 Specialist Engineer",
+    "monitor_must_not_implement_product_features": true,
+    "monitor_is_not_qa": true
+  },
+  "discovery": {
+    "evaluate_all_35_engineer_profiles": true,
+    "select_only_relevant_engineers": true,
+    "require_real_host_dispatch": true,
+    "require_live_adapter_handshake": true,
+    "require_retrievable_session_output": true
+  },
+  "coordination": {
+    "single_accountable_owner_per_work_item": true,
+    "prevent_duplicate_assignments": true,
+    "track_handoffs": true,
+    "monitor_observable_progress": true
+  },
+  "quality": {
+    "require_domain_self_checks": true,
+    "require_independent_qa_for_meaningful_changes": true,
+    "require_evidence_for_pass": true,
+    "allow_simulated_sessions": false,
+    "allow_parent_summary_as_evidence": false
+  },
+  "recovery": {
+    "max_retries": 3,
+    "stop_after_retry_limit": true,
+    "final_status_after_exhaustion": "BLOCKED",
+    "never_repeat_failed_strategy": true
+  },
+  "monitoring": {
+    "mode": "host_events_or_bounded_snapshots",
+    "claim_continuous_monitoring_only_when_runtime_verified": true
+  },
+  "status_values": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT RUN",
+    "NOT VERIFIED",
+    "NOT APPLICABLE"
+  ]
+}
