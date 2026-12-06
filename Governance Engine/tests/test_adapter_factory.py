@@ -128,6 +128,33 @@ class AdapterFactoryTests(unittest.TestCase):
                 )
             self.assertFalse((root / "Governance Engine" / "Adapters" / "sample-host").exists())
 
+    def test_diagnose_provider_identifies_missing_bridge_and_safe_wrapper_repair(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._copy_templates(root)
+            factory = AdapterFactory(root)
+            factory.ensure_adapter(
+                "sample-host", bridge_source=self._bridge_source(),
+                provider_version="1.0", execution_mode="cli",
+            )
+            provider = root / "Governance Engine" / "Adapters" / "sample-host"
+            wrapper = provider / "adapter.py"
+            wrapper.unlink()
+            diagnosis = factory.diagnose_provider("sample-host")
+            self.assertEqual(diagnosis["stage"], "ADAPTER_ENTRYPOINT")
+            repaired = factory.repair_generated_wrapper("sample-host")
+            self.assertEqual(repaired["status"], "REPAIRED")
+            self.assertTrue(wrapper.is_file())
+            self.assertTrue((provider / "bridge.py").is_file())
+            self.assertEqual(factory.diagnose_provider("sample-host")["status"], "VALID")
+
+    def test_diagnose_missing_provider_does_not_claim_connection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            factory = AdapterFactory(temp)
+            diagnosis = factory.diagnose_provider("missing-host")
+            self.assertEqual(diagnosis["stage"], "ADAPTER_DISCOVERY")
+            self.assertEqual(diagnosis["status"], "MISSING")
+
     def test_rejects_module_outside_adapter_root(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
