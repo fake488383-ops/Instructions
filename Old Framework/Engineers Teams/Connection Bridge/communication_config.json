@@ -7,7 +7,7 @@
     "read_only_supervision": true
   },
   "authority": {
-    "implementation_owner": "VS Code AI Agent",
+    "implementation_owner": "active AI Agent",
     "communication_and_supervision_owner": "Connection Bridge",
     "engineer_framework": "Engineers Teams",
     "framework_must_not_implement_product_features": true,

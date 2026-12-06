@@ -37,7 +37,12 @@
     "runtime/README.md",
     "runtime/host_adapter.json",
     "runtime/adapters/__init__.py",
-    "tests/test_connection_bridge_runtime.py"
+    "tests/test_connection_bridge_runtime.py",
+    "QA Automation Engineer/scripts/test_runner.py",
+    "QA Automation Engineer/scripts/run_selftest.py",
+    "QA Automation Engineer/config/quality-gate-default.json",
+    "QA Automation Engineer/tests/test_capability_registry.py",
+    "QA Testing Engineer/TEST_STRATEGY.md"
   ],
   "qa_roles": [
     "QA Testing Engineer",

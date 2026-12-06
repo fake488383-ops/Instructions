@@ -1,6 +1,6 @@
 # Connection Bridge
 
-Provider-neutral communication and coordination framework connecting the active VS Code AI Agent with the Engineers Teams framework.
+Provider-neutral communication and coordination framework connecting the active AI Agent with the Engineers Teams framework.
 
 ## Responsibilities
 - Understand tasks and evaluate all 27 Engineer capability profiles.

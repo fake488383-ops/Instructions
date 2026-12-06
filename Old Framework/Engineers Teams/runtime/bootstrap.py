@@ -24,6 +24,11 @@ def _run_tests(root: Path) -> dict[str, Any]:
     test_dirs = [root / "tests", root / "QA Automation Engineer" / "tests", root / "QA Testing Engineer" / "tests"]
     existing = [p for p in test_dirs if p.is_dir()]
     reports=[]
+    quality_runner=root / "QA Automation Engineer" / "scripts" / "test_runner.py"
+    if quality_runner.is_file():
+        proc=subprocess.run([sys.executable,str(quality_runner)],cwd=str(root),capture_output=True,text=True,timeout=300)
+        reports.append({"directory":"QA Automation Engineer/scripts/test_runner.py","returncode":proc.returncode,
+                        "passed":proc.returncode==0,"output":(proc.stdout+proc.stderr)[-12000:]})
     for test_dir in existing:
         proc=subprocess.run([sys.executable,"-m","unittest","discover","-s",str(test_dir),"-p","test_*.py"],
                             cwd=str(root),capture_output=True,text=True,timeout=300)
@@ -69,7 +74,10 @@ def run_bootstrap(project_root: str | Path, *, force_full_check: bool = False, s
     full_check=force_full_check or previous.get("profile_fingerprint")!=fingerprint or previous.get("status")!="READY"
     adapter_result=load_adapter({"project_root":str(project),"engineers_root":str(HERE)})
     bridge_report={"status":"BLOCKED","reason":adapter_result.reason,"provider":adapter_result.provider}
-    if skip_host_dispatch:
+    local_prechecks_pass=all(item["status"]=="PASS" for item in checks)
+    if not local_prechecks_pass:
+        bridge_report={"status":"BLOCKED","provider":adapter_result.provider,"reason":"Local framework gates failed; host dispatch is withheld until local checks pass."}
+    elif skip_host_dispatch:
         bridge_report={"status":"NOT RUN","reason":"Host dispatch explicitly skipped."}
     elif adapter_result.adapter is not None:
         try:
