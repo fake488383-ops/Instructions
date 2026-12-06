@@ -13,14 +13,14 @@ One local MCP service shared by compatible AI coding agents. This is a developme
 
 ## Install on Windows
 
-From the host project root (the framework folder is `Development System/`):
+From the host project root (the framework folder is `Autonomous Development/`):
 
 ```powershell
-py -m venv "Development System/MCP Server/.venv"
-& "Development System/MCP Server/.venv/Scripts/python.exe" -m pip install -r "Development System/MCP Server/requirements.txt"
+py -m venv "Autonomous Development/MCP Server/.venv"
+& "Autonomous Development/MCP Server/.venv/Scripts/python.exe" -m pip install -r "Autonomous Development/MCP Server/requirements.txt"
 ```
 
-Use the resulting absolute Python executable and the absolute `server.py` path in the selected Agent's MCP configuration. Set `AGENTIX_FRAMEWORK_ROOT` to the absolute `Development System` directory. See `../Agent Adapters/config_templates/`.
+Use the resulting absolute Python executable and the absolute `server.py` path in the selected Agent's MCP configuration. Set `AGENTIX_FRAMEWORK_ROOT` to the absolute `Autonomous Development` directory. See `../Agent Adapters/config_templates/`.
 
 ## Available MCP tools
 

@@ -6,7 +6,7 @@
   "transport": "stdio",
   "startup_command": "python server.py",
   "environment": {
-    "AGENTIX_FRAMEWORK_ROOT": "<absolute path to Development System>"
+    "AGENTIX_FRAMEWORK_ROOT": "<absolute path to Autonomous Development>"
   },
   "state_directory": "MCP Server/.runtime",
   "tools": [
