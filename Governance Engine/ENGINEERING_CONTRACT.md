@@ -376,3 +376,15 @@ For every development task, Governance owns a persistent execution state machine
 ### Final-only reporting gate
 Progress events, retry logs, intermediate checklists and partial findings remain in existing Governance operational records and are not user-facing Task Final Reports. Do not generate or display the Task Final Report until all applicable acceptance criteria, required Engineer outputs, self-checks, QA tests, defect retests, runtime checks and independent Governance evidence gates have passed. Then generate one reconciled final report in the active Agent's own interface. If an external blocker prevents completion, do not issue a success/final report; send only a concise blocker and the minimum required user action, preserve the task checkpoint, and resume automatically when the blocker is removed. Never hide blockers, claim completion on timeout, or convert NOT VERIFIED into PASS.
 
+
+## 12 Executable readiness enforcement boundary
+
+The canonical one-time readiness command is:
+
+```powershell
+python "Governance Engine/Engine/autonomous_controller.py" --root . --initial-readiness --host-adapter-file "<temporary-host-adapter.json>"
+```
+
+The temporary JSON payload must be generated from the active host's documented callable APIs and kept outside the repository; it must not contain credentials. The controller bootstraps/reuses the provider adapter, verifies the real connection, then dispatches 35 serial read-only role-specific probes. A readiness receipt is persisted only after 35 unique provider-issued session IDs each reach a successful terminal state and return independently retrievable non-empty output. Any missing or failed probe prevents PASS and prevents receipt creation. The two-session `--self-check` is only a smoke check and is not initial readiness.
+
+The host Agent must invoke this command, inspect its exit code and complete JSON result, and continue correcting any safely recoverable failure. A Python Governance process cannot directly force the parent Agent's hidden reasoning or invoke parent-only tools; it enforces a fail-closed gate only through its callable runtime integration. If the host does not expose a supported invocation/result channel, the correct result is BLOCKED/NOT VERIFIED, not a simulated PASS.
