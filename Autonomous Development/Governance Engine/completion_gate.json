@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "completion_status": "COMPLETE",
+  "completion_status": "NOT VERIFIED",
   "required_conditions": [
     "acceptance_criteria_met",
     "all_selected_engineers_handed_off_with_PASS",
@@ -10,9 +10,15 @@
     "independent_QA_evidence_when_applicable",
     "no_unresolved_blocker_or_critical_defect"
   ],
-  "allowed_nonterminal_statuses": ["IN_PROGRESS", "PARTIAL", "BLOCKED", "NOT VERIFIED"],
+  "allowed_nonterminal_statuses": [
+    "IN_PROGRESS",
+    "PARTIAL",
+    "BLOCKED",
+    "NOT VERIFIED"
+  ],
   "retry_limit": 3,
   "evidence_required_for_PASS": true,
   "mcp_connection_is_dispatch_proof": false,
-  "agent_claim_without_evidence_is_PASS": false
+  "agent_claim_without_evidence_is_PASS": false,
+  "terminal_status_requires_runtime_evaluation": true
 }
