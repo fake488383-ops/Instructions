@@ -1,3 +1,4 @@
+import shutil
 import sys
 import tempfile
 import unittest
@@ -49,6 +50,86 @@ class AdapterFactoryTests(unittest.TestCase):
             adapter = factory.load("sample-host")
             self.assertTrue(factory.connect(adapter)["connected"])
             self.assertEqual(factory.dispatch(adapter, "qa", {"task": "check"})["runtime_session_id"], "real-session")
+
+    def _copy_templates(self, root):
+        source = Path(__file__).resolve().parents[1] / "Adapters" / "_template"
+        target = root / "Governance Engine" / "Adapters" / "_template"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(source, target)
+
+    def _bridge_source(self):
+        return (
+            "class Bridge:\\n"
+            "    def discover_runtime(self): return {'available': True, 'provider_id': 'sample-host'}\\n"
+            "    def report_runtime_version(self): return {'version': '1.0'}\\n"
+            "    def report_supported_agent_dispatch(self): return {'supported': True}\\n"
+            "    def dispatch_real_agent_session(self, role_id, work_item): return {'runtime_session_id': 'session-1'}\\n"
+            "    def retrieve_session_status(self, runtime_session_id): return {'state': 'COMPLETED'}\\n"
+            "    def retrieve_session_output(self, runtime_session_id): return {'output': 'test-only'}\\n"
+            "def create_bridge(config): return Bridge()\\n"
+        )
+
+    def test_ensure_adapter_creates_provider_folder_from_host_bridge(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._copy_templates(root)
+            factory = AdapterFactory(root)
+            result = factory.ensure_adapter(
+                "sample-host",
+                bridge_source=self._bridge_source(),
+                provider_version="1.0",
+                execution_mode="cli",
+                capabilities={
+                    "discover_runtime": True,
+                    "dispatch_real_agent_session": True,
+                    "retrieve_session_status": True,
+                    "retrieve_session_output": True,
+                },
+                independent_sessions_supported=True,
+            )
+            provider = root / "Governance Engine" / "Adapters" / "sample-host"
+            self.assertEqual(result["status"], "CREATED_NOT_CONNECTED")
+            self.assertTrue((provider / "adapter.py").is_file())
+            self.assertTrue((provider / "bridge.py").is_file())
+            self.assertTrue((provider / "runtime_capabilities.json").is_file())
+            self.assertEqual(factory.discover()[0]["provider_id"], "sample-host")
+            self.assertTrue(factory.connect(factory.load("sample-host"))["connected"])
+
+    def test_ensure_adapter_reuses_existing_provider_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._copy_templates(root)
+            factory = AdapterFactory(root)
+            first = factory.ensure_adapter(
+                "sample-host", bridge_source=self._bridge_source(),
+                provider_version="1.0", execution_mode="cli",
+            )
+            bridge = root / "Governance Engine" / "Adapters" / "sample-host" / "bridge.py"
+            original = bridge.read_text(encoding="utf-8")
+            second = factory.ensure_adapter(
+                "sample-host", bridge_source="this must not replace the existing bridge",
+                provider_version="2.0", execution_mode="sdk",
+            )
+            self.assertEqual(first["status"], "CREATED_NOT_CONNECTED")
+            self.assertEqual(second["status"], "REUSED")
+            self.assertEqual(bridge.read_text(encoding="utf-8"), original)
+
+    def test_ensure_adapter_rejects_unsafe_provider_id_and_placeholder_bridge(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._copy_templates(root)
+            factory = AdapterFactory(root)
+            with self.assertRaises(AdapterFactoryError):
+                factory.ensure_adapter(
+                    "../escape", bridge_source=self._bridge_source(),
+                    provider_version="1.0", execution_mode="cli",
+                )
+            with self.assertRaises(AdapterFactoryError):
+                factory.ensure_adapter(
+                    "sample-host", bridge_source="class Placeholder: pass",
+                    provider_version="1.0", execution_mode="cli",
+                )
+            self.assertFalse((root / "Governance Engine" / "Adapters" / "sample-host").exists())
 
     def test_rejects_module_outside_adapter_root(self):
         with tempfile.TemporaryDirectory() as temp:
