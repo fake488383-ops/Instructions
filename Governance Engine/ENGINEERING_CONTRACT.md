@@ -402,3 +402,16 @@ It performs Governance planning, evaluates the canonical 35 capability profiles,
 The runner stores task checkpoints using the existing RunStore and keeps intermediate execution details out of the user-facing final report. It returns PASS only after the evidence gate passes. Otherwise it returns BLOCKED and preserves the run checkpoint. A retry limit is a safety boundary, not permission to waive a failed test. It is impossible to guarantee every test can pass when the host, environment, dependency, credentials, permissions, hardware or external service is unavailable; such conditions must remain explicit blockers.
 
 A host adapter is generated only from the active Agent's real documented callable APIs. No universal bridge can be fabricated from the provider name or CLI presence. The active host must invoke this runner; Governance cannot force a parent Agent's hidden reasoning or call tools that the host has not exposed.
+
+## 14 Automatic adapter, dispatch and visible-error recovery
+
+The active Agent and Governance Engine must treat connection failures as diagnosable incidents, not as a reason to stop immediately or ask the user to repeat `Follow AGENTS.md`.
+
+1. Identify the failing stage from evidence: host identity, adapter discovery, manifest/entrypoint, bridge import/protocol, authentication, handshake, dispatch, session status, output retrieval or host UI/tool surface.
+2. Run `AdapterFactory.diagnose_provider()`. If only the generated wrapper `adapter.py` is missing and the existing provider manifest plus `bridge.py` are intact, restore the wrapper from `Adapters/_template/adapter.py`. Never rewrite provider-owned bridge code or secrets.
+3. Reload the adapter between bounded connection attempts to discard stale in-memory state. Use exponential backoff for transient failures. Execute provider recovery actions only when advertised by the live host and implemented by its bridge through `recover_connection(action, context)`.
+4. After recovery, repeat the live handshake and harmless smoke dispatch, then independently retrieve a unique runtime session's terminal status and output. Only this sequence verifies connectivity.
+5. When the host displays an error, capture its exact visible message and map it to documented recovery. Use host UI controls only when their meaning is known and the action is already authorized. Never auto-approve consent/security prompts, change credentials, bypass quotas/billing or dismiss an unknown blocking dialog.
+6. Keep independent safe work moving. If recovery is unsupported or requires authorization, preserve the run checkpoint and give the precise blocker and minimum required user action; do not repeat the entire setup request.
+
+Structural diagnosis is not connection proof. `CONNECTED` remains reserved for a successful live handshake; readiness and task execution still require real dispatch and independently retrieved results.
