@@ -112,6 +112,14 @@ class AutonomousTaskRunner:
             errors.append("status must be PASS/COMPLETED/SUCCESS")
         if not isinstance(payload.get("summary"), str) or not payload["summary"].strip():
             errors.append("summary is required")
+        criteria = payload.get("acceptance_criteria")
+        if not isinstance(criteria, list) or not criteria:
+            errors.append("acceptance_criteria must be a non-empty array")
+        elif not qa and any(
+            not isinstance(item, dict) or not item.get("criterion_id") or not item.get("description")
+            for item in criteria
+        ):
+            errors.append("implementation acceptance criteria require criterion_id and description")
         if qa:
             checks = payload.get("checks")
             if not isinstance(checks, list) or not checks:
@@ -126,6 +134,11 @@ class AutonomousTaskRunner:
                                 errors.append(f"QA check {index + 1} missing {key}")
                         if check.get("exit_status") != 0:
                             errors.append(f"QA check {index + 1} exit_status must be 0")
+            qa_criteria = payload.get("acceptance_criteria", [])
+            if isinstance(qa_criteria, list):
+                for index, criterion in enumerate(qa_criteria):
+                    if not isinstance(criterion, dict) or criterion.get("verdict") != "PASS" or not criterion.get("evidence_reference") or not criterion.get("verifier"):
+                        errors.append(f"QA acceptance criterion {index + 1} lacks independent PASS evidence")
             defects = payload.get("defects", [])
             if not isinstance(defects, list):
                 errors.append("defects must be an array")
@@ -188,7 +201,7 @@ class AutonomousTaskRunner:
                     "profile": json.loads((folder / "CAPABILITY_PROFILE.json").read_text(encoding="utf-8")),
                 }
 
-            qa_roles = ["QA Testing Engineer"] if plan.get("documentation_only") else ["QA Testing Engineer", "QA Automation Engineer"]
+            qa_roles = ["QA Testing Engineer", "QA Automation Engineer"]
             for qa_name in qa_roles:
                 if qa_name not in roles:
                     folder = role_root / qa_name
@@ -252,7 +265,7 @@ class AutonomousTaskRunner:
                             "implementation Engineer claims. If any check fails, return status FAIL and list "
                             "defects with severity, owner_role, evidence, and reproducible details. Return ONLY "
                             "JSON keys status, summary, checks, defects, acceptance_criteria, and evidence. "
-                            "Every PASS check must include command_or_test_id, started_at, finished_at, "
+                            "For every acceptance criterion return criterion_id, verdict=PASS, evidence_reference, and verifier. Every PASS check must include command_or_test_id, started_at, finished_at, "
                             "exit_status=0, stdout_or_artifact_reference. Never invent evidence."
                         ),
                         "engineer_charter": role["charter"],
@@ -316,6 +329,23 @@ class AutonomousTaskRunner:
                 self._save(run)
 
             run["active_phase"] = "FINAL_EVIDENCE_GATE"
+            run["acceptance_criteria"] = implementation_results[0].get("acceptance_criteria", []) if implementation_results else []
+            run["verification_evidence"] = [
+                evidence for qa_item in qa_results
+                for evidence in qa_item.get("acceptance_criteria", [])
+                if isinstance(evidence, dict)
+            ]
+            expected_criteria = {
+                item.get("criterion_id") for item in run["acceptance_criteria"]
+                if isinstance(item, dict)
+            }
+            verified_criteria = {
+                item.get("criterion_id") for item in run["verification_evidence"]
+                if isinstance(item, dict) and item.get("verdict") == "PASS"
+                and item.get("evidence_reference") and item.get("verifier")
+            }
+            if not expected_criteria or not expected_criteria.issubset(verified_criteria):
+                raise RuntimeError("Independent QA did not verify every implementation acceptance criterion.")
             run["checks"] = [
                 {
                     "check_id": f"qa-{index + 1}-{item['role_id']}",
