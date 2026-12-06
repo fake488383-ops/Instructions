@@ -1,7 +1,7 @@
-# Project Integration Guide — 27-Engineer Package
+# Project Integration Guide — 14-Engineer Package
 
 ## 1. Intended project layout
-The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 27-Engineer framework. The complete `Engineers Teams/` directory from this repository is intended to be present at the target project root:
+The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 14-Engineer framework. The complete `Engineers Teams/` directory from this repository is intended to be present at the target project root:
 
 ```text
 ProjectRoot/
@@ -16,7 +16,7 @@ Preserve the existing host project structure. The diagram shows only the framewo
 ## 2. Source of truth and local package
 - GitHub `main` remains the canonical, version-controlled source for Engineer charters, capability profiles, shared governance, schemas, and framework tests.
 - The project-root `Engineers Teams/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
-- Keep exactly one active runtime copy of the 27 Engineer package in the project. Do not create a second duplicate `Engineers Teams/` tree elsewhere in the project.
+- Keep exactly one active runtime copy of the 14 Engineer package in the project. Do not create a second duplicate `Engineers Teams/` tree elsewhere in the project.
 - Synchronize updates from GitHub using the project's safe, reviewed sync mechanism. Check the source revision, validate the package, and update the project-root package without force-resetting or discarding unrelated user changes.
 - Do not copy the entire Instructions repository into the host project. Copy/synchronize its complete `Engineers Teams/` directory only.
 - Keep product source code in its existing host project architecture, not in this instruction package.
@@ -33,12 +33,12 @@ The root file should:
 6. require evidence-based reporting and honest status states;
 7. preserve project architecture, user data, permissions, and existing root cleanliness rules.
 
-Do not copy all 27 role charters into root `AGENTS.md`. Keep specialized rules in each Engineer's own `ENGINEER.md` and `CAPABILITY_PROFILE.json`.
+Do not copy all 14 role charters into root `AGENTS.md`. Keep specialized rules in each Engineer's own `ENGINEER.md` and `CAPABILITY_PROFILE.json`.
 
 ## 4. Adapter responsibilities
 ### Instructions Adapter
 - Reads the local project-root `Engineers Teams/` package.
-- Discovers exactly the canonical 27 roles.
+- Discovers exactly the canonical 14 roles.
 - Loads the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for each activated role.
 - Validates profile/schema/version compatibility and reports missing, stale, or malformed instructions.
 - Does not execute agents and does not modify the GitHub source.
@@ -61,20 +61,20 @@ Reuse the existing Engineering Coordination Engine, Instructions Adapter, Agent 
 
 ## 5. Continuous testing and coordination
 Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md` for every development task:
-- assess all 27 roles, activate only the relevant roles for normal work;
+- assess all 14 roles, activate only the relevant roles for normal work;
 - run domain checks during implementation;
 - use QA Automation for repeatable suites and CI;
 - use QA Testing for independent verification and retesting;
 - route defects to their domain owners and re-run impacted regression checks;
 - involve Release Engineer for release-bound work;
-- periodically or on request run a full 27-role independent health audit using 27 real sessions.
+- periodically or on request run a full 14-role independent health audit using 27 real sessions.
 
 The repository contains automated framework tests, a bootstrap runner, and a GitHub Actions quality-gate workflow. A workflow file's presence does not prove that a run passed; verify the actual workflow run and commit status separately. Local framework tests, hosted CI, provider agent dispatch, and product build/runtime behavior are separate verification boundaries. The local host project runtime must separately verify actual provider agent dispatch and the product's build/runtime behavior. These are different test boundaries and must be reported separately.
 
 ## 6. Installation and update acceptance checklist
 Before treating the package as integrated:
 - [ ] Complete `Engineers Teams/` directory is present at the project root.
-- [ ] Exactly 27 canonical Engineer folders are discovered.
+- [ ] Exactly 14 canonical Engineer folders are discovered.
 - [ ] Every role has `ENGINEER.md`, `README.md`, and `CAPABILITY_PROFILE.json`.
 - [ ] All 27 capability profiles parse and pass schema/registry validation.
 - [ ] Shared governance, project profile, responsibility map, integration contract, and continuous workflow are present.
