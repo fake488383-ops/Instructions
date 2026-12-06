@@ -27,3 +27,13 @@ Execution authority exists to operate the supervisor—not to replace the engine
 Agent corrective commands and Engineer dispatches must use real supported runtime interfaces. Record the action, target session or role, timestamp, provider response, resulting runtime event and retrieved output. Sending a command is not proof that the target complied.
 
 Before recovery, verify capability, scope, authorization, idempotency and duplicate-session risk. Apply bounded retries/timeouts and audit every attempt. If the adapter cannot perform the action, do not simulate it or silently fall back to unsupported shell commands; report the blocker and coordinate the responsible Engineer/operator.
+
+## Autonomous task runner
+
+Use `autonomous_task_runner.py` for actual development execution, not `Intelligence/task_orchestrator.py` (which is a plan-only module):
+
+```powershell
+python "Governance Engine/Execution/autonomous_task_runner.py" --root . --task "<task>" --host-adapter-file "<temporary-host-adapter.json>"
+```
+
+The runner performs selected Engineer implementation, independent QA, bounded defect repair/retest, checkpoint persistence and the final evidence gate. QA PASS requires real execution evidence and independent acceptance-criterion evidence. Any unresolved failure returns BLOCKED; no failed check is silently waived.
