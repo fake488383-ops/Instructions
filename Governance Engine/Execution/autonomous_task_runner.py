@@ -75,34 +75,48 @@ class AutonomousTaskRunner:
         seen_ids: set[str], run: dict[str, Any],
     ) -> dict[str, Any]:
         role_id = role["role_id"]
-        dispatched = self.controller.factory.dispatch(adapter, role_id, work_item)
-        session_id = dispatched["runtime_session_id"]
-        if session_id in seen_ids:
-            raise RuntimeError(f"Duplicate provider session ID for {role_id}; refusing ambiguous work.")
-        seen_ids.add(session_id)
-        run["active_phase"] = "WAIT_FOR_ENGINEER"
-        self._save(run)
-        observed = self.controller._wait_for_result(adapter, session_id)
-        record = {
-            "role_id": role_id,
-            "work_item_id": work_item["work_item_id"],
-            "runtime_session_id": session_id,
-            "dispatch_state": dispatched.get("dispatch_state", "ACCEPTED"),
-            "status": observed.get("status"),
-            "output_retrieved": observed.get("output_retrieved") is True,
-            "started_at": _now(),
-        }
-        if observed.get("status") != "COMPLETED" or observed.get("output_retrieved") is not True:
-            record["reason"] = observed.get("reason", "Session did not complete with retrievable output.")
+        # A fresh session is created only after the previous session is confirmed
+        # terminal-failed. TIMEOUT/NOT_FOUND is ambiguous and must never be duplicated.
+        for attempt in range(1, 4):
+            packet = dict(work_item)
+            packet["dispatch_attempt"] = attempt
+            if attempt > 1:
+                packet["retry_reason"] = "Previous provider session reached a confirmed terminal failure."
+            dispatched = self.controller.factory.dispatch(adapter, role_id, packet)
+            session_id = dispatched["runtime_session_id"]
+            if session_id in seen_ids:
+                raise RuntimeError(f"Duplicate provider session ID for {role_id}; refusing ambiguous work.")
+            seen_ids.add(session_id)
+            run["active_phase"] = "WAIT_FOR_ENGINEER"
+            self._save(run)
+            observed = self.controller._wait_for_result(adapter, session_id)
+            record = {
+                "role_id": role_id,
+                "work_item_id": work_item["work_item_id"],
+                "runtime_session_id": session_id,
+                "dispatch_attempt": attempt,
+                "dispatch_state": dispatched.get("dispatch_state", "ACCEPTED"),
+                "status": observed.get("status"),
+                "output_retrieved": observed.get("output_retrieved") is True,
+                "started_at": _now(),
+            }
+            if observed.get("status") != "COMPLETED" or observed.get("output_retrieved") is not True:
+                record["reason"] = observed.get("reason", "Session did not complete with retrievable output.")
+                run.setdefault("engineer_sessions", []).append(record)
+                self._save(run)
+                if observed.get("status") in {"FAILED", "ERROR", "CANCELLED"} and attempt < 3:
+                    continue
+                raise RuntimeError(
+                    f"{role_id} session {observed.get('status')} after {attempt} attempt(s); "
+                    "ambiguous sessions are never redispatched."
+                )
+            payload = _structured_output(observed.get("output"))
+            record["output"] = payload
+            record["finished_at"] = _now()
             run.setdefault("engineer_sessions", []).append(record)
             self._save(run)
-            raise RuntimeError(f"{role_id} session did not complete with independently retrieved output.")
-        payload = _structured_output(observed.get("output"))
-        record["output"] = payload
-        record["finished_at"] = _now()
-        run.setdefault("engineer_sessions", []).append(record)
-        self._save(run)
-        return payload
+            return payload
+        raise RuntimeError(f"{role_id} exhausted its bounded terminal-failure retries.")
 
     @staticmethod
     def _valid_engineer_result(payload: dict[str, Any], *, qa: bool = False) -> tuple[bool, list[str]]:
