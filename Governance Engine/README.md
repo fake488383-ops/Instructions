@@ -17,6 +17,10 @@ Provider-neutral supervisory runtime for the Engineering Team's 35 specialist ro
 6. Monitor real work, handoffs, self-checks and independent QA; route defects to their owners and retest affected scope.
 7. Apply evidence-based final gates and report only checks actually performed. Never treat plans, manifests, mock sessions, repository CI or parent summaries as proof of live host execution.
 
+## Automatic adapter recovery
+
+Before declaring a provider unavailable, the controller diagnoses host identity, adapter structure, wrapper/bridge presence and live handshake. It may restore only the generated `adapter.py` wrapper when the manifest and provider-owned `bridge.py` are intact. Connection attempts reload the adapter to avoid stale in-memory state. Provider-specific reconnect actions run only when advertised by the live runtime and implemented by its bridge. Diagnostics never count as connectivity; authentication, permission, quota, billing, missing host APIs and unknown UI dialogs remain external blockers.
+
 ## Canonical operational contract
 `ENGINEERING_CONTRACT.md` is the authoritative source for Governance lifecycle, runtime integration, ownership boundaries, monitoring, recovery, evidence and completion gates. This README is a navigation and responsibility summary; do not duplicate the detailed contract here.
 
