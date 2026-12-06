@@ -1,10 +1,12 @@
 """Unit tests for autonomous Governance controller fail-closed behavior."""
 import json
+import os
 import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 GOVERNANCE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(GOVERNANCE_ROOT))
@@ -47,6 +49,34 @@ class AutonomousControllerTests(unittest.TestCase):
             })
             self.assertEqual(result["adapter_bootstrap"]["status"], "CREATED_NOT_CONNECTED")
             self.assertEqual(result["connected_providers"], ["sample-host"])
+
+    def test_missing_active_identity_never_uses_another_agents_adapter(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            template_source = GOVERNANCE_ROOT / "Adapters" / "_template"
+            template_target = root / "Governance Engine" / "Adapters" / "_template"
+            template_target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(template_source, template_target)
+            from Agent.adapter_factory import AdapterFactory
+            bridge = (
+                "class Bridge:\n"
+                "    def discover_runtime(self): return {'available': True, 'provider_id': 'sample-host'}\n"
+                "    def report_runtime_version(self): return {'version': '1.0'}\n"
+                "    def report_supported_agent_dispatch(self): return {'supported': True}\n"
+                "    def dispatch_real_agent_session(self, role_id, work_item): return {'runtime_session_id': 's1'}\n"
+                "    def retrieve_session_status(self, session_id): return {'state': 'COMPLETED'}\n"
+                "    def retrieve_session_output(self, session_id): return {'output': 'test'}\n"
+                "def create_bridge(config): return Bridge()\n"
+            )
+            AdapterFactory(root).ensure_adapter(
+                "sample-host", bridge_source=bridge,
+                provider_version="1.0", execution_mode="cli",
+            )
+            with patch.dict(os.environ, {}, clear=True):
+                result = AutonomousGovernanceController(root).discover_and_connect()
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertEqual(result["connected_providers"], [])
+            self.assertEqual(result["ignored_other_provider_adapter_count"], 1)
 
     def test_not_found_session_is_not_polled_until_timeout(self):
         class MissingSessionAdapter:
