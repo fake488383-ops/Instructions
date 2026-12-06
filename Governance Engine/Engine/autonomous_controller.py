@@ -63,7 +63,12 @@ class AutonomousGovernanceController:
         self.poll_interval_seconds = max(0.2, min(float(poll_interval_seconds), 10.0))
         self.factory = AdapterFactory(self.root)
 
-    def discover_and_connect(self) -> dict[str, Any]:
+    def discover_and_connect(self, host_adapter: dict[str, Any] | None = None) -> dict[str, Any]:
+        bootstrap = None
+        if host_adapter is not None:
+            if not isinstance(host_adapter, dict):
+                raise ValueError("host_adapter must be an object supplied by the active host.")
+            bootstrap = self.factory.ensure_adapter(**host_adapter)
         discovered = self.factory.discover()[:MAX_ADAPTERS]
         attempts: list[dict[str, Any]] = []
         connected: list[tuple[str, Any]] = []
@@ -80,6 +85,7 @@ class AutonomousGovernanceController:
             if adapter is not None and handshake.get("connected") is True:
                 connected.append((provider_id, adapter))
         return {
+            "adapter_bootstrap": bootstrap,
             "discovered_adapter_count": len(discovered),
             "connection_attempts": attempts,
             "connected_providers": [provider for provider, _ in connected],
@@ -98,6 +104,10 @@ class AutonomousGovernanceController:
                 raise RuntimeError("Provider returned invalid session status")
             last_status = value
             state = str(value.get("state", value.get("status", ""))).upper()
+            if state in {"NOT_FOUND", "UNKNOWN_SESSION", "SESSION_EXPIRED", "EXPIRED"}:
+                return {"status": state, "session_status": last_status,
+                        "output_retrieved": False,
+                        "reason": "Provider no longer exposes this runtime session."}
             if state in TERMINAL_STATES or state in SUCCESS_STATES:
                 break
             time.sleep(self.poll_interval_seconds)
@@ -112,6 +122,12 @@ class AutonomousGovernanceController:
         if not isinstance(output, (dict, str)) or not output:
             raise RuntimeError("Provider returned no retrievable session output")
         if isinstance(output, dict):
+            for identity_key in ("runtime_session_id", "session_id", "id"):
+                returned_id = output.get(identity_key)
+                if returned_id and returned_id != session_id:
+                    raise RuntimeError(
+                        f"Retrieved output belongs to a different session ({identity_key} mismatch)."
+                    )
             has_payload = any(value not in (None, "", [], {}) for key, value in output.items()
                               if key not in {"metadata", "timestamps"})
         else:
@@ -144,8 +160,8 @@ class AutonomousGovernanceController:
             **observed,
         }
 
-    def self_check(self) -> dict[str, Any]:
-        connection = self.discover_and_connect()
+    def self_check(self, host_adapter: dict[str, Any] | None = None) -> dict[str, Any]:
+        connection = self.discover_and_connect(host_adapter=host_adapter)
         providers = connection.pop("_connected")
         result: dict[str, Any] = {
             "checked_at": _now(),
@@ -208,7 +224,8 @@ class AutonomousGovernanceController:
         """Dispatch a real, read-only assessment session to each Engineer serially."""
         if not isinstance(task, dict) or not task:
             raise ValueError("A non-empty task object is required")
-    def assess_selected_engineers(self, task: dict[str, Any]) -> dict[str, Any]:
+    def assess_selected_engineers(self, task: dict[str, Any],
+                                  host_adapter: dict[str, Any] | None = None) -> dict[str, Any]:
         """Evaluate all 35 profiles, then dispatch only Governance-selected Engineers."""
         if not isinstance(task, dict) or not task:
             raise ValueError("A non-empty task object is required")
@@ -263,7 +280,7 @@ class AutonomousGovernanceController:
             report["finished_at"] = _now()
             return report
 
-        connection = self.discover_and_connect()
+        connection = self.discover_and_connect(host_adapter=host_adapter)
         providers = connection.pop("_connected")
         report["provider_attempts"] = connection["connection_attempts"]
         if not providers:
