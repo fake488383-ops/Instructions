@@ -20,7 +20,7 @@ PROJECT_ROOT = GOVERNANCE_ROOT.parent
 if str(GOVERNANCE_ROOT) not in sys.path:
     sys.path.insert(0, str(GOVERNANCE_ROOT))
 
-from Agent.adapter_factory import AdapterFactory, AdapterFactoryError  # noqa: E402
+from Agent.adapter_factory import AdapterFactory, AdapterFactoryError, default_provider_id  # noqa: E402
 
 TERMINAL_STATES = {"COMPLETED", "FAILED", "CANCELLED", "ERROR"}
 SUCCESS_STATES = {"COMPLETED", "SUCCEEDED", "SUCCESS"}
@@ -68,8 +68,20 @@ class AutonomousGovernanceController:
         if host_adapter is not None:
             if not isinstance(host_adapter, dict):
                 raise ValueError("host_adapter must be an object supplied by the active host.")
+            active_provider_id = host_adapter.get("provider_id")
+            if not isinstance(active_provider_id, str) or not active_provider_id.strip():
+                raise ValueError("The active host must supply its own provider_id.")
             bootstrap = self.factory.ensure_adapter(**host_adapter)
-        discovered = self.factory.discover()[:MAX_ADAPTERS]
+        else:
+            active_provider_id = default_provider_id()
+
+        all_discovered = self.factory.discover()
+        # Never dispatch through another installed agent's adapter. Each active
+        # host is an independent entry point and may use only its own provider bridge.
+        discovered = [
+            item for item in all_discovered
+            if active_provider_id and item["provider_id"] == active_provider_id
+        ][:MAX_ADAPTERS]
         attempts: list[dict[str, Any]] = []
         connected: list[tuple[str, Any]] = []
         for item in discovered:
@@ -86,11 +98,17 @@ class AutonomousGovernanceController:
                 connected.append((provider_id, adapter))
         return {
             "adapter_bootstrap": bootstrap,
+            "active_provider_id": active_provider_id,
+            "ignored_other_provider_adapter_count": len(all_discovered) - len(discovered),
             "discovered_adapter_count": len(discovered),
             "connection_attempts": attempts,
             "connected_providers": [provider for provider, _ in connected],
             "status": "CONNECTED" if connected else (
-                "BLOCKED" if not discovered else "NOT VERIFIED"
+                "BLOCKED" if not active_provider_id or not discovered else "NOT VERIFIED"
+            ),
+            "reason": (
+                "Active host identity is unavailable; refusing to connect an unrelated provider adapter."
+                if not active_provider_id else None
             ),
             "_connected": connected,
         }
