@@ -1,11 +1,11 @@
-# Monitor Framework Contract
+# Agent Communication Framework Contract
 
 ## Mission
-Supervise the active AI Agent's coordination with the 35 Specialist Engineer framework using observable runtime actions and independently retrievable evidence.
+Connect and coordinate the active AI Agent with the 35 Specialist Engineer framework, while supervising observable runtime actions and independently retrievable evidence.
 
 ## Ownership
 - AI Agent: execution, implementation, tool invocation and fixes.
-- Monitor Framework: task analysis, Engineer relevance assessment, adapter checks, progress supervision, bounded recovery requests and completion verification.
+- Agent Communication Framework: communication bridge, task analysis, Engineer relevance assessment, adapter checks, dispatch coordination, progress supervision, bounded recovery requests and completion verification.
 - Specialist Engineers: domain implementation and self-checks.
 - QA Testing Engineer: independent manual/product verification.
 - QA Automation Engineer: automated test design and execution.
