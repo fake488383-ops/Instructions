@@ -1,6 +1,6 @@
-# 35 Specialist Engineer Framework
+# Engineers Team Framework
 
-35 specialist roles provide domain ownership, implementation guidance, collaboration and verification. The active coding AI Agent executes work; Agent Communication Framework connects and supervises coordination and evidence.
+35 specialist roles provide domain ownership, implementation guidance, collaboration and verification. The active coding AI Agent executes work; Connection Bridge connects and supervises coordination and evidence.
 
 ## Operating rules
 - Evaluate all 35 canonical capability profiles; activate only relevant Engineers.
@@ -9,7 +9,7 @@
 - Use real host/runtime sessions where supported; profiles, mocks, dry runs and parent-agent summaries are not dispatch evidence.
 - Each domain Engineer performs focused self-checks.
 - QA Testing Engineer independently verifies product behavior; QA Automation Engineer owns automated tests.
-- Agent Communication Framework coordinates selection, connectivity, progress, recovery and evidence; it is not Engineer #36 and does not replace QA.
+- Connection Bridge coordinates selection, connectivity, progress, recovery and evidence; it is not Engineer #36 and does not replace QA.
 - Report unsupported dispatch, missing output and unrun tests honestly as BLOCKED or NOT VERIFIED.
 
 ## Authoritative documents
