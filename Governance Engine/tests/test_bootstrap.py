@@ -41,6 +41,7 @@ class BootstrapManifestTests(unittest.TestCase):
             },
             "verification": {
                 "verified_at": "test-only",
+                "status": "PASS",
                 "smoke_test": {
                     "status": "PASS",
                     "session_ids": ["test-session-a", "test-session-b"],
@@ -55,6 +56,31 @@ class BootstrapManifestTests(unittest.TestCase):
         result = bootstrap.validate_package_manifest(SCRIPT.parents[1])
         self.assertTrue(result["valid"], result["errors"])
         self.assertEqual(result["engineer_count"], 35)
+
+    def test_new_adapter_manifest_is_valid_before_live_smoke_test(self):
+        data = self.manifest()
+        data["execution"]["independent_sessions_supported"] = False
+        data["capabilities"] = {
+            "discover_runtime": False,
+            "dispatch_real_agent_session": False,
+            "retrieve_session_status": False,
+            "retrieve_session_output": False,
+        }
+        data["verification"] = {
+            "verified_at": "NOT VERIFIED",
+            "status": "NOT RUN",
+            "smoke_test": {
+                "status": "NOT RUN",
+                "session_ids": [],
+                "outputs_retrieved": False,
+                "statuses_retrieved": False,
+            },
+            "evidence": [],
+        }
+        self.manifest_path.write_text(json.dumps(data), encoding="utf-8")
+        result = bootstrap.validate_adapter_manifest(self.manifest_path, self.root)
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertFalse(result["runtime_verified"])
 
     def test_valid_manifest_is_structurally_valid_but_not_runtime_verified(self):
         self.manifest_path.write_text(json.dumps(self.manifest()), encoding="utf-8")
@@ -72,7 +98,7 @@ class BootstrapManifestTests(unittest.TestCase):
 
     def test_missing_output_retrieval_does_not_pass(self):
         data = self.manifest()
-        data["capabilities"]["retrieve_session_output"] = False
+        data["verification"]["smoke_test"]["outputs_retrieved"] = False
         self.manifest_path.write_text(json.dumps(data), encoding="utf-8")
         result = bootstrap.validate_adapter_manifest(self.manifest_path, self.root)
         self.assertFalse(result["valid"])
