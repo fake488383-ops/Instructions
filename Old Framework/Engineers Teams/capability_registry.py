@@ -1,4 +1,4 @@
-"""Validate that all 35 Engineer folders have valid unique capability profiles."""
+"""Validate that all 27 Engineer folders have valid unique capability profiles."""
 from __future__ import annotations
 import argparse,json,re
 from pathlib import Path
@@ -7,7 +7,7 @@ HERE=Path(__file__).resolve()
 ROOT=HERE.parent
 REQUIRED={"schema_version","engineer","profile_id","domain_summary","task_keywords","capabilities","inputs","outputs","recommended_tools","collaborates_with","verification_focus","operating_rules"}
 
-def validate_registry(root:str|Path=ROOT,expected_count:int=35)->dict[str,Any]:
+def validate_registry(root:str|Path=ROOT,expected_count:int=27)->dict[str,Any]:
  base=Path(root).resolve()
  folders=sorted(p for p in base.iterdir() if p.is_dir() and (p/"ENGINEER.md").is_file())
  errors=[]; profiles=[]; ids=set()

@@ -2,7 +2,7 @@
 
 Every specialist folder contains a machine-readable CAPABILITY_PROFILE.json describing domain-specific capabilities, task signals, inputs, outputs, recommended tools, collaboration links, verification focus, and safe operating rules. These profiles extend, but do not replace, ENGINEER.md or shared governance.
 
-## Autonomous responsibility discovery — mandatory for all 35 roles
+## Autonomous responsibility discovery — mandatory for all 27 roles
 Every activated Engineer follows ENGINEERING_GOVERNANCE.md. Capability lists are not exhaustive: independently discover missing duties, risks, dependencies, and lifecycle work **inside your own specialist domain**. Choose the solution, execute within your authority, perform basic self-checks, and report evidence. Do not expand into another Engineer's specialist analysis, implementation, optimization, audit, or sign-off. Route those concerns to the correct owner; do not require the user to enumerate routine domain duties.
 
 ## Shared read-only tools
