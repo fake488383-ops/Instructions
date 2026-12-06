@@ -11,7 +11,7 @@ Provider-neutral supervisory runtime for the Engineering Team's 35 specialist ro
 ## Required task lifecycle
 1. Load and validate the existing root frameworks and project context.
 2. Run Governance preflight and detect the actual host/runtime and its documented capabilities.
-3. Reuse a compatible adapter or implement a provider bridge only when the host exposes documented, callable APIs. The current `Agent/adapter_factory.py` discovers and loads existing adapters; it does not generate provider bridges.
+3. Reuse a compatible adapter. If it is missing, the active host must generate `bridge.py` only from documented APIs it can genuinely call, then pass that source and detected host metadata to `Agent/adapter_factory.py` `ensure_adapter()`; the factory creates the provider folder from the canonical template without overwriting existing adapters. This creates an unconnected adapter only; live handshake and smoke verification remain mandatory.
 4. Verify a real handshake and harmless read-only dispatch, including a runtime-issued session ID, completed status and retrievable output. Otherwise report the exact stage as `BLOCKED/NOT VERIFIED`.
 5. Evaluate all 35 capability profiles, then select and activate only relevant Engineers through real provider sessions. Full 35-session activation is reserved for explicit full-team audit/readiness mode.
 6. Monitor real work, handoffs, self-checks and independent QA; route defects to their owners and retest affected scope.
