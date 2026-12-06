@@ -1,4 +1,0 @@
-# Generated role metadata cache; rebuilt when Engineer source fingerprints change.
-.cache/
-# Local persistent recovery metadata; may contain sanitized incident context.
-failure-memory.jsonl

@@ -1,31 +1,28 @@
 # Agent Operating Roadmap
 
-## Purpose
-This file is the entry point for the active coding AI Agent. Detailed responsibilities and procedures live in the two framework folders below.
-
 ## Required frameworks
-1. `Monitor Framework/` — supervises task understanding, Engineer selection, host/adapter connectivity, real dispatch evidence, progress, handoffs, bounded recovery, QA evidence and completion.
-2. `35 Specialist Engineer/` — contains exactly 35 specialist roles, their capability profiles, domain ownership, workflows and self-check requirements.
+1. `Monitor Framework/` supervises task understanding, Engineer selection, host/adapter connectivity, real dispatch evidence, progress, handoffs, bounded recovery, QA evidence and completion.
+2. `35 Specialist Engineer/` contains exactly 35 specialist roles, capability profiles, domain ownership and workflows.
 
-At startup, discover both packages from this folder. Read `Monitor Framework/README.md`, `Monitor Framework/MONITOR_CONTRACT.md`, and `Monitor Framework/monitor_config.json`; then read `35 Specialist Engineer/README.md` and `35 Specialist Engineer/FRAMEWORK_PACKAGE_MANIFEST.json`. Follow their authoritative references and validate referenced files before relying on them.
+At startup, read `Monitor Framework/README.md`, `MONITOR_CONTRACT.md` and `monitor_config.json`; then read `35 Specialist Engineer/README.md` and `FRAMEWORK_PACKAGE_MANIFEST.json`. Follow authoritative references and verify files exist.
 
-## Authority boundaries
-- The active VS Code AI Agent owns implementation, tool invocation and applying code fixes.
-- Monitor Framework supervises and verifies observable actions; it does not implement product features and is not Engineer #36.
-- The 35 Specialist Engineers own domain-specific work. Evaluate all 35 profiles, but activate only relevant Engineers for routine tasks.
+## Authority
+- VS Code AI Agent owns implementation, tool invocation and applying fixes.
+- Monitor Framework supervises observable actions and verifies evidence; it does not implement product features and is not Engineer #36.
+- Evaluate all 35 profiles but activate only relevant Engineers.
 - QA Testing Engineer performs independent manual/product testing. QA Automation Engineer owns automated tests.
 
-## Mandatory execution rules
-- Use only documented, genuinely callable host/runtime interfaces. Verify live adapter handshake, real dispatch IDs, completed session state and retrievable output. File presence, plans, mocks and parent-agent summaries are not proof.
-- Give each work item one accountable domain owner; avoid conflicting or duplicate assignments.
+## Mandatory controls
+- Use only documented, callable host/runtime interfaces. Verify live adapter handshake, real dispatch IDs, completed session state and retrievable output. File presence, plans, mocks and parent-agent summaries are not proof.
+- Give each work item one accountable domain owner; avoid duplicate/conflicting assignments.
 - Require domain self-checks and independent QA evidence where applicable.
-- Use a maximum of 3 retries. If unresolved, stop and report BLOCKED with the exact reason.
-- A PASS requires independently retrievable evidence. Use PASS, FAIL, BLOCKED, NOT RUN or NOT VERIFIED truthfully.
+- Maximum 3 retries; then stop and report BLOCKED with the exact reason.
+- PASS requires independently retrievable evidence. Use PASS, FAIL, BLOCKED, NOT RUN or NOT VERIFIED truthfully.
 - Monitor only observable host events or bounded snapshots. Never claim continuous monitoring unless a supported running scheduler/watchdog is verified.
 - Respect permissions, credentials, quotas, billing and destructive-action approval boundaries.
 
 ## Engineering baseline
-Use the existing project architecture. For the OMNIXX project, the established baseline is Qt 6 + Qt WebEngine, C++ backend, Python for AI/framework automation, and separate HTML/CSS/JavaScript/TypeScript frontend. Do not use QML or Qt Quick as the frontend.
+For OMNIXX: Qt 6 + Qt WebEngine, C++ backend, Python for AI/framework automation, and separate HTML/CSS/JavaScript/TypeScript frontend. Do not use QML or Qt Quick as the frontend.
 
-## Final reporting
+## Reporting
 Scale the report to task size. Include only verified changes, actual Engineer contributions, tests, runtime launches, problems/fixes and meaningful suggestions. Never invent PASS results or claim unverified runtime behavior.

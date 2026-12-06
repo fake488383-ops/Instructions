@@ -10,20 +10,10 @@ Provider-neutral supervisory framework connecting the active VS Code AI Agent wi
 - Verify self-checks, independent QA evidence and completion gates.
 - Diagnose blockers and request safe corrective action with bounded retries.
 
-## Authority boundaries
-- AI Agent owns implementation and tool/host actions.
-- Monitor Framework supervises, verifies and requests corrections; it does not implement product features or replace QA.
-- 35 Specialist Engineer owns the 35 domain roles.
-- QA Testing Engineer performs independent manual/product testing; QA Automation Engineer owns automated tests.
+## Authority
+AI Agent owns implementation. Monitor supervises and verifies; it does not implement product features or replace QA. The 35 Specialist Engineer framework owns the 35 domain roles.
 
-## Task lifecycle
-1. Discover project instructions and both framework packages.
-2. Identify the active AI Agent and inspect documented, callable host capabilities.
-3. Verify adapter handshake and real dispatch/output retrieval.
-4. Evaluate all 35 profiles and select only relevant Engineers.
-5. Monitor actual sessions, ownership, progress and handoffs.
-6. Require domain self-checks and independent QA where applicable.
-7. Allow at most the configured retries; then stop with BLOCKED and evidence.
-8. Close only when acceptance criteria have verified evidence.
+## Lifecycle
+Discover both frameworks; verify active host and adapter; evaluate all 35 profiles; dispatch only relevant Engineers; monitor actual sessions and handoffs; require domain self-checks and independent QA where applicable; stop after the configured retry limit; close only with verified acceptance evidence.
 
 Configuration is policy, not proof of runtime operation. Never simulate connections, sessions, tests or PASS results.
