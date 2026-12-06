@@ -7,12 +7,12 @@ This is an operating contract for the coding-agent runtime and project coordinat
 
 ## 1. Team activation and execution policy
 - Keep exactly the canonical 14 specialist Engineer roles. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer or a replacement for either QA role.
-- For every task, Governance Engine evaluates the capability profiles of all 14 canonical Engineers against task scope, project evidence, dependencies and risk. Governance—not the user or Engineer Team—owns the selection decision and activates only relevant Engineers through real provider sessions. It validates each selected role against its complete charter before dispatch. Do not activate unrelated Engineers merely to obtain 27 sessions. A full 27-session audit is a separate mode, used only when explicitly requested or required by a verified readiness/audit trigger. Do not let irrelevant Engineers make unnecessary changes. Serial execution is the default; parallelize implementation only when assignments are independent, file ownership is isolated and host support is verified.
+- For every task, Governance Engine evaluates the capability profiles of all 14 canonical Engineers against task scope, project evidence, dependencies and risk. Governance—not the user or Engineer Team—owns the selection decision and activates only relevant Engineers through real provider sessions. It validates each selected role against its complete charter before dispatch. Do not activate unrelated Engineers merely to obtain 14 sessions. A full 14-session audit is a separate mode, used only when explicitly requested or required by a verified readiness/audit trigger. Do not let irrelevant Engineers make unnecessary changes. Serial execution is the default; parallelize implementation only when assignments are independent, file ownership is isolated and host support is verified.
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
 - Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff. Each Engineer must complete its inspection, owned work, self-check, evidence and handoff. Do not proceed past unresolved work except for a documented dependency or blocker.
 - Enforce strict specialist boundaries: one accountable owner per domain work item. Engineers perform only their own specialist work plus basic local checks of their changes; they hand off out-of-domain concerns instead of doing another Engineer's specialist analysis, implementation, profiling, optimization, audit, or sign-off.
 - Governance Engine owns role ranking, selection approval, activation order and runtime dispatch. The Technical Lead Engineer coordinates technical implementation, resolves engineering ownership/dependency conflicts, and remains accountable for integration.
-- A full 14-role independent audit is a separate mode. It must dispatch 27 real, distinct runtime sessions; reading 27 profiles or writing 27 role-labelled summaries is not an audit pass.
+- A full 14-role independent audit is a separate mode. It must dispatch 14 real, distinct runtime sessions; reading 14 profiles or writing 14 role-labelled summaries is not an audit pass.
 
 ## 2. Continuous implementation loop
 Repeat this sequence for each task and meaningful implementation increment:
@@ -113,7 +113,7 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 
 ## 8. Resource, safety, and recovery rules
 - Use dependency-aware ordering. Serial activation is the default; parallelize only independent work with isolated file ownership, clear interfaces and verified runtime support. Record the reason and integration checks.
-- Every task requires Governance to evaluate all 14 capability profiles; it does not require 27 real sessions. Only relevant selected Engineers receive real dispatches. A full-team audit is the separate mode that activates all 14.
+- Every task requires Governance to evaluate all 14 capability profiles; it does not require 14 real sessions. Only relevant selected Engineers receive real dispatches. A full-team audit is the separate mode that activates all 14.
 - Respect provider retry-after values; do not bypass quotas, rotate identities, invent credentials, or retry non-retryable quota/auth failures.
 - Retry only bounded, genuinely retryable failures and preserve original failure evidence.
 - Use isolated workspaces/branches or verified file-scope controls for parallel write tasks. Do not treat advisory locks as security boundaries.
@@ -125,7 +125,7 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 
 ## 8.1 Mandatory Progress, Recovery & Performance Control
 
-- All 27 role profiles must be evaluated by Governance, and every selected Engineer session must be completed and verified. Every relevant implementation Engineer must finish its owned work, basic self-check, evidence and handoff. Non-selected roles do not need runtime sessions.
+- All 14 role profiles must be evaluated by Governance, and every selected Engineer session must be completed and verified. Every relevant implementation Engineer must finish its owned work, basic self-check, evidence and handoff. Non-selected roles do not need runtime sessions.
 - Keep the task open until all required implementation, integration, defect fixes, manual QA, automation, retests and Governance verification pass.
 - When work stalls or fails, Governance identifies the cause and owner, issues a specific supported corrective direction, monitors actual progress, coordinates dependencies and authorized bounded recovery, then requires owner verification and both applicable QA retests. Never leave a blocker as a passive note or report success without evidence.
 - Engineers perform safe, reversible in-domain self-repair and evidence-led, task-relevant self-improvement. Assess impact/dependencies, protect recovery points, verify changes and avoid scope creep or unauthorized destructive actions.
@@ -135,4 +135,4 @@ For each Engineer distinguish discovered, loaded, assessed, dispatched, running,
 ## 9. Completion definition
 A task is complete only when its acceptance criteria are met, relevant domain checks pass, required independent QA and regression checks pass, accepted work is integrated, and the final report includes evidence and remaining limitations.
 
-The 14-Engineer framework is **27-AGENT VERIFIED** only when all 14 distinct runtime sessions complete and return independently verifiable, role-specific outputs in a full-team audit. Framework CI passing alone does not establish this status.
+The 14-Engineer framework is **14-ENGINEER VERIFIED** only when all 14 distinct runtime sessions complete and return independently verifiable, role-specific outputs in a full-team audit. Framework CI passing alone does not establish this status.
