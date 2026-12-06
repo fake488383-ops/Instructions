@@ -30,14 +30,14 @@ class AutonomousControllerTests(unittest.TestCase):
             template_target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(template_source, template_target)
             bridge = (
-                "class Bridge:\\n"
-                "    def discover_runtime(self): return {'available': True, 'provider_id': 'sample-host'}\\n"
-                "    def report_runtime_version(self): return {'version': '1.0'}\\n"
-                "    def report_supported_agent_dispatch(self): return {'supported': True}\\n"
-                "    def dispatch_real_agent_session(self, role_id, work_item): return {'runtime_session_id': 's1'}\\n"
-                "    def retrieve_session_status(self, session_id): return {'state': 'COMPLETED'}\\n"
-                "    def retrieve_session_output(self, session_id): return {'output': 'test'}\\n"
-                "def create_bridge(config): return Bridge()\\n"
+                "class Bridge:\n"
+                "    def discover_runtime(self): return {'available': True, 'provider_id': 'sample-host'}\n"
+                "    def report_runtime_version(self): return {'version': '1.0'}\n"
+                "    def report_supported_agent_dispatch(self): return {'supported': True}\n"
+                "    def dispatch_real_agent_session(self, role_id, work_item): return {'runtime_session_id': 's1'}\n"
+                "    def retrieve_session_status(self, session_id): return {'state': 'COMPLETED'}\n"
+                "    def retrieve_session_output(self, session_id): return {'output': 'test'}\n"
+                "def create_bridge(config): return Bridge()\n"
             )
             result = AutonomousGovernanceController(root).discover_and_connect({
                 "provider_id": "sample-host",
