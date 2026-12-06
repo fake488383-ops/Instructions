@@ -1,7 +1,7 @@
 # Agent Roadmap — Automated Execution Edition
 
 ## Mission
-When the user says **"Follow AGENTS.md"**, execute the complete framework initialization and the requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. This file is the single project-root entry point. The framework folder must be beside this file at `Engineers Teams/`.
+When `AGENTS.md` is followed, this document is loaded automatically as the operational execution roadmap. `AGENTS.md` remains the sole user-facing project-root entry point; this file is not a second entry point. Execute the complete framework initialization and requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. The `Engineers Teams/` framework folder must be beside `AGENTS.md` in the project root.
 
 ## 1. Mandatory startup — do this automatically
 1. Read this file, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Connection Bridge/README.md`, `Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
