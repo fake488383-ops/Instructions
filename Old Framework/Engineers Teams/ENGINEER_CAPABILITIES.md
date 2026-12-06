@@ -1,4 +1,4 @@
-# 35 Engineer Capability Profiles
+# 27 Engineer Capability Profiles
 
 Every specialist folder contains a machine-readable CAPABILITY_PROFILE.json describing domain-specific capabilities, task signals, inputs, outputs, recommended tools, collaboration links, verification focus, and safe operating rules. These profiles extend, but do not replace, ENGINEER.md or shared governance.
 
@@ -8,7 +8,7 @@ Every activated Engineer follows ENGINEERING_GOVERNANCE.md. Capability lists are
 ## Shared read-only tools
 - project_technology_detector.py: bounded project-language/framework detection from repository markers and file extensions. It does not execute project code or access the network.
 - tool_discovery.py: checks whether recommended executables are on PATH using shutil.which. It does not execute, install, or health-check tools.
-- capability_registry.py: validates all 35 Engineer profiles, required fields, folder-name consistency, and unique profile IDs.
+- capability_registry.py: validates all 27 Engineer profiles, required fields, folder-name consistency, and unique profile IDs.
 - TOOLCHAIN_CATALOG.json: project technology markers and common executable hints.
 - ENGINEER_CAPABILITY_SCHEMA.json: profile schema contract.
 
@@ -28,4 +28,4 @@ If PROJECT_PROFILE.json exists, it is the target project's own technology and co
 The catalog includes common markers for C++, Qt, Python, JavaScript/TypeScript, web, Flutter/Dart, Rust, Go, Java/Kotlin, .NET, Ruby, PHP, Swift, containers, Kubernetes, infrastructure-as-code, databases, and robotics/embedded projects. This is extensible discovery metadata, not a guarantee that every framework or environment is supported.
 
 ## Safety and implementation status
-All shared discovery utilities are read-only and bounded. They do not execute arbitrary shell commands, install dependencies, access credentials, deploy services, modify project files, or connect to any provider/runtime automatically. Tool presence is not proof of functionality; detected project markers are not proof of successful build or runtime behavior. Coding-agent integration must explicitly invoke these utilities and must be separately tested. Exactly 35 Engineers remain; no 36th role or separate Governance Engine is added.
+All shared discovery utilities are read-only and bounded. They do not execute arbitrary shell commands, install dependencies, access credentials, deploy services, modify project files, or connect to any provider/runtime automatically. Tool presence is not proof of functionality; detected project markers are not proof of successful build or runtime behavior. Coding-agent integration must explicitly invoke these utilities and must be separately tested. Exactly 27 Engineers remain; no 36th role or separate Governance Engine is added.
