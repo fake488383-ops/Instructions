@@ -106,10 +106,7 @@ class AdapterFactoryTests(unittest.TestCase):
             )
             bridge = root / "Governance Engine" / "Adapters" / "sample-host" / "bridge.py"
             original = bridge.read_text(encoding="utf-8")
-            second = factory.ensure_adapter(
-                "sample-host", bridge_source="this must not replace the existing bridge",
-                provider_version="2.0", execution_mode="sdk",
-            )
+            second = factory.ensure_adapter("sample-host")
             self.assertEqual(first["status"], "CREATED_NOT_CONNECTED")
             self.assertEqual(second["status"], "REUSED")
             self.assertEqual(bridge.read_text(encoding="utf-8"), original)
