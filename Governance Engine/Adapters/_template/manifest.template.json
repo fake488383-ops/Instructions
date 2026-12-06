@@ -4,7 +4,9 @@
   "provider_id": "replace-with-detected-provider-id",
   "display_name": "Detected coding-agent runtime",
   "adapter_entrypoint": "adapter.py",
-  "config": { "bridge_module": "bridge.py" },
+  "config": {
+    "bridge_module": "bridge.py"
+  },
   "required_protocol": "Governance Engine/Agent/adapter_contract.json",
   "generation_policy": {
     "generate_only_after_runtime_detection": true,
@@ -13,9 +15,30 @@
     "no_credentials_in_repository": true
   },
   "verification": {
-    "manifest_is_not_connection_evidence": true,
-    "real_handshake_required": true,
-    "real_session_id_required": true,
-    "retrievable_session_output_required": true
+    "verified_at": "NOT VERIFIED",
+    "status": "NOT RUN",
+    "smoke_test": {
+      "status": "NOT RUN",
+      "session_ids": [],
+      "outputs_retrieved": false,
+      "statuses_retrieved": false
+    },
+    "evidence": []
+  },
+  "provider_version": "unknown",
+  "execution": {
+    "mode": "native-tools",
+    "independent_sessions_supported": false
+  },
+  "capabilities": {
+    "discover_runtime": false,
+    "report_runtime_version": false,
+    "report_supported_agent_dispatch": false,
+    "dispatch_real_agent_session": false,
+    "retrieve_session_status": false,
+    "retrieve_session_output": false,
+    "cancel_session": false,
+    "stream_events": false,
+    "parallel_dispatch": false
   }
 }
