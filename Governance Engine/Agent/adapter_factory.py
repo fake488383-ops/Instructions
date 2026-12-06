@@ -210,6 +210,72 @@ class AdapterFactory:
                 shutil.rmtree(provider_dir, ignore_errors=True)
             raise
 
+    def diagnose_provider(self, provider_id: str | None) -> dict[str, Any]:
+        """Return actionable adapter diagnostics without treating inspection as connectivity."""
+        if not provider_id:
+            return {"stage": "HOST_DISCOVERY", "status": "BLOCKED",
+                    "cause": "Active provider identity was not supplied by the host.",
+                    "automatic_action": "Use the host's documented runtime identity interface."}
+        provider_dir = self.adapters_root / provider_id
+        if not provider_dir.exists():
+            return {"stage": "ADAPTER_DISCOVERY", "status": "MISSING",
+                    "cause": "No adapter directory exists for the active provider.",
+                    "automatic_action": "Bootstrap only from a real host-generated bridge."}
+        manifest_path = provider_dir / "runtime_capabilities.json"
+        bridge_path = provider_dir / "bridge.py"
+        wrapper_path = provider_dir / "adapter.py"
+        if not manifest_path.is_file():
+            return {"stage": "ADAPTER_MANIFEST", "status": "BROKEN",
+                    "cause": "runtime_capabilities.json is missing.",
+                    "automatic_action": "Restore only from verified host metadata; preserve bridge.py."}
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            return {"stage": "ADAPTER_MANIFEST", "status": "BROKEN",
+                    "cause": f"Manifest cannot be read: {type(exc).__name__}: {exc}",
+                    "automatic_action": "Rebuild generated metadata from the canonical template and verified host metadata."}
+        if manifest.get("provider_id") != provider_id:
+            return {"stage": "ADAPTER_IDENTITY", "status": "MISMATCH",
+                    "cause": "Manifest provider_id does not match its directory.",
+                    "automatic_action": "Do not connect; reconcile provider identity without overwriting bridge code."}
+        if not wrapper_path.is_file():
+            return {"stage": "ADAPTER_ENTRYPOINT", "status": "BROKEN",
+                    "cause": "Generated adapter.py wrapper is missing.",
+                    "automatic_action": "Restore the canonical wrapper; keep provider bridge and manifest unchanged."}
+        if not bridge_path.is_file():
+            return {"stage": "HOST_BRIDGE", "status": "MISSING",
+                    "cause": "Provider bridge.py is missing.",
+                    "automatic_action": "Ask the active host to regenerate it from documented callable APIs."}
+        entrypoint = manifest.get("adapter_entrypoint")
+        if not isinstance(entrypoint, str) or not entrypoint.strip():
+            return {"stage": "ADAPTER_ENTRYPOINT", "status": "BROKEN",
+                    "cause": "Manifest adapter_entrypoint is invalid.",
+                    "automatic_action": "Repair metadata from the canonical template; do not guess provider APIs."}
+        return {"stage": "STRUCTURE", "status": "VALID",
+                "cause": "Adapter files and provider identity are structurally valid.",
+                "automatic_action": "Proceed to live handshake; structure is not connection proof."}
+
+    def repair_generated_wrapper(self, provider_id: str) -> dict[str, Any]:
+        """Restore only the canonical generated wrapper; never modify provider bridge/config."""
+        provider_dir = self.adapters_root / provider_id
+        manifest_path = provider_dir / "runtime_capabilities.json"
+        bridge_path = provider_dir / "bridge.py"
+        template = self.adapters_root / "_template" / "adapter.py"
+        if not provider_dir.is_dir() or not manifest_path.is_file() or not bridge_path.is_file():
+            raise AdapterFactoryError("Safe wrapper repair requires an existing provider folder, manifest and bridge.py.")
+        if not template.is_file():
+            raise AdapterFactoryError("Canonical adapter wrapper template is missing.")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("provider_id") != provider_id:
+            raise AdapterFactoryError("Provider identity mismatch; refusing automatic repair.")
+        target = provider_dir / "adapter.py"
+        if target.is_file():
+            raise AdapterFactoryError("Wrapper already exists; automatic repair would overwrite existing code.")
+        shutil.copyfile(template, target)
+        return {"status": "REPAIRED", "provider_id": provider_id,
+                "repaired_asset": "adapter.py", "bridge_preserved": True,
+                "manifest_preserved": True, "connected": False}
+
     def load(self, provider_id: str, *, module_path: str | Path | None = None,
              config: dict[str, Any] | None = None) -> Any:
         """Load a provider adapter from its manifest or an explicitly supplied module."""
