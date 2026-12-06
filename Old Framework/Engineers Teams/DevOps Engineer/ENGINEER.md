@@ -1,7 +1,7 @@
-# Software Architect & Technical Lead
+# DevOps Engineer
 
 ## Domain ownership
-Technical leadership, system architecture, boundaries, interfaces, dependencies, sequencing and integration.
+CI/CD, infrastructure, deployment, cloud when needed, networking, DNS, TLS and connectivity.
 
 ## Autonomous responsibilities
 - Independently analyze the task and inspect relevant project context.

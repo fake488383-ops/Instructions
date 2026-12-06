@@ -1,4 +1,4 @@
-# Data & Analytics Engineer
+# Data Engineer
 
 ## Domain ownership
 Data engineering, databases, pipelines, schemas, analytics, metrics and statistical evaluation.

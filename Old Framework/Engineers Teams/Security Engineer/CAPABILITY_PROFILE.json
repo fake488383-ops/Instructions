@@ -1,22 +1,24 @@
 {
   "schema_version": 1,
-  "engineer": "Code Quality & Review Engineer",
-  "profile_id": "code-quality-review-engineer",
-  "domain_summary": "Independent code review, correctness, maintainability, architecture consistency and regression-risk analysis.",
+  "engineer": "Security Engineer",
+  "profile_id": "security-privacy-engineer",
+  "domain_summary": "Application security, threat modeling, privacy engineering, data minimization, retention and consent.",
   "task_keywords": [
-    "code review",
-    "quality",
-    "refactor",
-    "maintainability",
-    "duplication",
-    "static analysis",
-    "lint"
+    "security",
+    "privacy",
+    "threat",
+    "vulnerability",
+    "encryption",
+    "permission",
+    "consent",
+    "personal data",
+    "retention"
   ],
   "capabilities": [
-    "independent code review",
-    "maintainability assessment",
-    "architecture consistency",
-    "static analysis"
+    "threat modeling",
+    "secure coding",
+    "privacy impact assessment",
+    "data minimization and retention"
   ],
   "inputs": [
     "User task and acceptance context",
@@ -34,15 +36,15 @@
   ],
   "collaborates_with": [
     "Requirements Engineer",
-    "Software Architect & Technical Lead",
+    "Architecture Engineer",
     "QA Testing Engineer",
     "QA Automation Engineer"
   ],
   "verification_focus": [
-    "independent code review",
-    "maintainability assessment",
-    "architecture consistency",
-    "static analysis"
+    "threat modeling",
+    "secure coding",
+    "privacy impact assessment",
+    "data minimization and retention"
   ],
   "operating_rules": [
     "Autonomously analyze the complete responsibilities of this domain for each assigned task.",

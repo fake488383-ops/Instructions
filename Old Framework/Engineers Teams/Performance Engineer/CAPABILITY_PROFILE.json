@@ -1,25 +1,28 @@
 {
   "schema_version": 1,
-  "engineer": "Build & Release Engineer",
-  "profile_id": "build-release-engineer",
-  "domain_summary": "Build systems, compilers, SDKs, CMake/Ninja, configuration, packaging and release readiness.",
+  "engineer": "Performance Engineer",
+  "profile_id": "site-reliability-engineer",
+  "domain_summary": "Performance, scalability, observability, reliability, incident response, recovery and capacity.",
   "task_keywords": [
-    "build",
-    "cmake",
-    "ninja",
-    "compiler",
-    "sdk",
-    "configuration",
-    "release",
-    "packaging",
-    "installer",
-    "artifact"
+    "performance",
+    "latency",
+    "cpu",
+    "memory",
+    "scalability",
+    "observability",
+    "logging",
+    "metrics",
+    "tracing",
+    "reliability",
+    "recovery",
+    "backup",
+    "incident"
   ],
   "capabilities": [
-    "build toolchain configuration",
-    "build variant verification",
-    "packaging",
-    "release preparation"
+    "performance profiling",
+    "capacity analysis",
+    "logs metrics and traces",
+    "reliability and recovery"
   ],
   "inputs": [
     "User task and acceptance context",
@@ -37,15 +40,15 @@
   ],
   "collaborates_with": [
     "Requirements Engineer",
-    "Software Architect & Technical Lead",
+    "Architecture Engineer",
     "QA Testing Engineer",
     "QA Automation Engineer"
   ],
   "verification_focus": [
-    "build toolchain configuration",
-    "build variant verification",
-    "packaging",
-    "release preparation"
+    "performance profiling",
+    "capacity analysis",
+    "logs metrics and traces",
+    "reliability and recovery"
   ],
   "operating_rules": [
     "Autonomously analyze the complete responsibilities of this domain for each assigned task.",

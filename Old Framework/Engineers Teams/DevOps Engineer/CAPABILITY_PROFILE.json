@@ -1,28 +1,25 @@
 {
   "schema_version": 1,
-  "engineer": "Site Reliability Engineer",
-  "profile_id": "site-reliability-engineer",
-  "domain_summary": "Performance, scalability, observability, reliability, incident response, recovery and capacity.",
+  "engineer": "DevOps Engineer",
+  "profile_id": "cloud-devops-network-engineer",
+  "domain_summary": "CI/CD, infrastructure, deployment, cloud when needed, networking, DNS, TLS and connectivity.",
   "task_keywords": [
-    "performance",
-    "latency",
-    "cpu",
-    "memory",
-    "scalability",
-    "observability",
-    "logging",
-    "metrics",
-    "tracing",
-    "reliability",
-    "recovery",
-    "backup",
-    "incident"
+    "cloud",
+    "devops",
+    "ci",
+    "cd",
+    "pipeline",
+    "deployment",
+    "network",
+    "dns",
+    "tls",
+    "proxy"
   ],
   "capabilities": [
-    "performance profiling",
-    "capacity analysis",
-    "logs metrics and traces",
-    "reliability and recovery"
+    "CI/CD automation",
+    "infrastructure management",
+    "network diagnostics",
+    "deployment and rollback"
   ],
   "inputs": [
     "User task and acceptance context",
@@ -40,15 +37,15 @@
   ],
   "collaborates_with": [
     "Requirements Engineer",
-    "Software Architect & Technical Lead",
+    "Architecture Engineer",
     "QA Testing Engineer",
     "QA Automation Engineer"
   ],
   "verification_focus": [
-    "performance profiling",
-    "capacity analysis",
-    "logs metrics and traces",
-    "reliability and recovery"
+    "CI/CD automation",
+    "infrastructure management",
+    "network diagnostics",
+    "deployment and rollback"
   ],
   "operating_rules": [
     "Autonomously analyze the complete responsibilities of this domain for each assigned task.",

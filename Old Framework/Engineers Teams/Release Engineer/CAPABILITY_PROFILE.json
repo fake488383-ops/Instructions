@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
-  "engineer": "Cloud, DevOps & Network Engineer",
-  "profile_id": "cloud-devops-network-engineer",
-  "domain_summary": "CI/CD, infrastructure, deployment, cloud when needed, networking, DNS, TLS and connectivity.",
+  "engineer": "Release Engineer",
+  "profile_id": "build-release-engineer",
+  "domain_summary": "Build systems, compilers, SDKs, CMake/Ninja, configuration, packaging and release readiness.",
   "task_keywords": [
-    "cloud",
-    "devops",
-    "ci",
-    "cd",
-    "pipeline",
-    "deployment",
-    "network",
-    "dns",
-    "tls",
-    "proxy"
+    "build",
+    "cmake",
+    "ninja",
+    "compiler",
+    "sdk",
+    "configuration",
+    "release",
+    "packaging",
+    "installer",
+    "artifact"
   ],
   "capabilities": [
-    "CI/CD automation",
-    "infrastructure management",
-    "network diagnostics",
-    "deployment and rollback"
+    "build toolchain configuration",
+    "build variant verification",
+    "packaging",
+    "release preparation"
   ],
   "inputs": [
     "User task and acceptance context",
@@ -37,15 +37,15 @@
   ],
   "collaborates_with": [
     "Requirements Engineer",
-    "Software Architect & Technical Lead",
+    "Architecture Engineer",
     "QA Testing Engineer",
     "QA Automation Engineer"
   ],
   "verification_focus": [
-    "CI/CD automation",
-    "infrastructure management",
-    "network diagnostics",
-    "deployment and rollback"
+    "build toolchain configuration",
+    "build variant verification",
+    "packaging",
+    "release preparation"
   ],
   "operating_rules": [
     "Autonomously analyze the complete responsibilities of this domain for each assigned task.",

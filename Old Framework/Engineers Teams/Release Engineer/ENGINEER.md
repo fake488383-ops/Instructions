@@ -1,7 +1,7 @@
-# Site Reliability Engineer
+# Release Engineer
 
 ## Domain ownership
-Performance, scalability, observability, reliability, incident response, recovery and capacity.
+Build systems, compilers, SDKs, CMake/Ninja, configuration, packaging and release readiness.
 
 ## Autonomous responsibilities
 - Independently analyze the task and inspect relevant project context.

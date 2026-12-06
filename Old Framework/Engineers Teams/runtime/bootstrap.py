@@ -47,7 +47,7 @@ def run_bootstrap(project_root: str | Path, *, force_full_check: bool = False, s
     report_file = runtime_dir / "latest_readiness_report.json"
     started=time.time(); checks=[]
     manifest=json.loads((HERE/"FRAMEWORK_PACKAGE_MANIFEST.json").read_text(encoding="utf-8"))
-    expected=int(manifest.get("canonical_engineer_count",16))
+    expected=int(manifest.get("canonical_engineer_count",14))
     registry=validate_registry(HERE,expected)
     checks.append({"name":"canonical_engineer_registry","status":"PASS" if registry["passed"] else "FAIL","details":registry})
     required_paths=[HERE/name for name in manifest.get("shared_required_files",[])]

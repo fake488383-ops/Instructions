@@ -1,4 +1,4 @@
-"""Incremental cache for the canonical 16-Engineer capability index."""
+"""Incremental cache for the canonical 14-Engineer capability index."""
 from __future__ import annotations
 import hashlib
 import json
@@ -21,7 +21,7 @@ def _sha256(path: Path) -> str:
 def build_role_index(
     engineers_root: str | Path,
     cache_path: str | Path | None = None,
-    expected_count: int = 16,
+    expected_count: int = 14,
 ) -> dict[str, Any]:
     root = Path(engineers_root).expanduser().resolve()
     if not root.is_dir():
@@ -60,27 +60,29 @@ def build_role_index(
 
     previous_fingerprints = existing.get("fingerprints", {}) if existing else {}
     previous_roles = {
-        item.get("name"): item
+        item.get("folder_name", item.get("name")): item
         for item in (existing.get("roles", []) if existing else [])
-        if isinstance(item, dict) and isinstance(item.get("name"), str)
+        if isinstance(item, dict) and isinstance(item.get("folder_name", item.get("name")), str)
     }
     roles = []
     refreshed_roles = []
     for folder in folders:
-        name = folder.name
+        folder_name = folder.name
         if (
             existing
-            and previous_fingerprints.get(name) == fingerprints[name]
-            and name in previous_roles
+            and previous_fingerprints.get(folder_name) == fingerprints[folder_name]
+            and folder_name in previous_roles
         ):
-            roles.append(previous_roles[name])
+            roles.append(previous_roles[folder_name])
             continue
 
         profile = json.loads((folder / "CAPABILITY_PROFILE.json").read_text(encoding="utf-8"))
-        if profile.get("engineer") != name:
-            raise ValueError(f"Engineer identity mismatch in {name}/CAPABILITY_PROFILE.json")
+        if profile.get("engineer") != folder_name:
+            raise ValueError(f"Engineer identity mismatch in {folder_name}/CAPABILITY_PROFILE.json")
+        name = profile.get("display_name", folder_name)
         roles.append({
             "name": name,
+            "folder_name": folder_name,
             "profile_id": profile.get("profile_id"),
             "domain_summary": profile.get("domain_summary", ""),
             "task_keywords": profile.get("task_keywords", []),

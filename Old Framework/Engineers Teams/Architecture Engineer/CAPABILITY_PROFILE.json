@@ -1,25 +1,22 @@
 {
   "schema_version": 1,
-  "engineer": "Data & Analytics Engineer",
-  "profile_id": "data-analytics-engineer",
-  "domain_summary": "Data engineering, databases, pipelines, schemas, analytics, metrics and statistical evaluation.",
+  "engineer": "Architecture Engineer",
+  "profile_id": "software-architect-technical-lead",
+  "domain_summary": "Technical leadership, system architecture, boundaries, interfaces, dependencies, sequencing and integration.",
   "task_keywords": [
-    "data",
-    "database",
-    "sql",
-    "analytics",
-    "pipeline",
-    "schema",
-    "migration",
-    "storage",
-    "metrics",
-    "statistics"
+    "architecture",
+    "technical lead",
+    "system design",
+    "module",
+    "interface",
+    "dependency",
+    "integration"
   ],
   "capabilities": [
-    "data pipelines and validation",
-    "database and schema design",
-    "analytics and metrics",
-    "statistical evaluation"
+    "system architecture",
+    "technical planning",
+    "dependency management",
+    "technical coordination"
   ],
   "inputs": [
     "User task and acceptance context",
@@ -37,15 +34,15 @@
   ],
   "collaborates_with": [
     "Requirements Engineer",
-    "Software Architect & Technical Lead",
+    "Architecture Engineer",
     "QA Testing Engineer",
     "QA Automation Engineer"
   ],
   "verification_focus": [
-    "data pipelines and validation",
-    "database and schema design",
-    "analytics and metrics",
-    "statistical evaluation"
+    "system architecture",
+    "technical planning",
+    "dependency management",
+    "technical coordination"
   ],
   "operating_rules": [
     "Autonomously analyze the complete responsibilities of this domain for each assigned task.",

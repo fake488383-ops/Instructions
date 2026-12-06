@@ -37,7 +37,7 @@
   ],
   "collaborates_with": [
     "Requirements Engineer",
-    "Software Architect & Technical Lead",
+    "Architecture Engineer",
     "Frontend Engineer",
     "QA Testing Engineer"
   ],
@@ -53,5 +53,6 @@
     "Implement and basic-test own work; fix domain defects and rerun checks.",
     "Do not replace another Engineer's ownership or independent QA sign-off.",
     "Provide evidence-backed handoff and truthful status."
-  ]
+  ],
+  "display_name": "UI/UX Engineer"
 }

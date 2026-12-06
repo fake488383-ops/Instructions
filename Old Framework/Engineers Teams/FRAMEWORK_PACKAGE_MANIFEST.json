@@ -1,10 +1,10 @@
 {
-  "package_name": "16 Specialist Engineer Framework",
-  "package_version": "3.0.0",
+  "package_name": "14 Specialist Engineer Framework",
+  "package_version": "4.0.0",
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
   "project_install_path": "Engineers Teams/",
-  "canonical_engineer_count": 16,
+  "canonical_engineer_count": 14,
   "required_engineer_files": [
     "ENGINEER.md",
     "CAPABILITY_PROFILE.json"
@@ -54,7 +54,7 @@
     "create_separate_testing_engine": false,
     "independent_qa_required_for_meaningful_feature_changes": true,
     "continuous_automated_checks": true,
-    "full_16_role_audit_requires_real_independent_sessions": true
+    "full_14_role_audit_requires_real_independent_sessions": true
   },
   "runtime_boundary": {
     "instructions_adapter_reads": "project-root Engineers Teams/",
@@ -70,7 +70,7 @@
       "derived role_index.json cache"
     ],
     "readiness_requires_real_session_ids_completed_states_and_retrievable_outputs": true,
-    "first_run_verifies_all_16_roles_with_real_sessions": true
+    "first_run_verifies_all_14_roles_with_real_sessions": true
   },
   "status_values": [
     "PASS",
@@ -95,7 +95,7 @@
   ],
   "tool_policy": {
     "max_unique_tools": 150,
-    "inventory_scope": "one shared global managed-tool inventory across all 16 Engineers and projects using this framework",
+    "inventory_scope": "one shared global managed-tool inventory across all 14 Engineers and projects using this framework",
     "engineer_standing_authorization": true,
     "auto_install": true,
     "auto_update": true,

@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
-  "engineer": "Security & Privacy Engineer",
-  "profile_id": "security-privacy-engineer",
-  "domain_summary": "Application security, threat modeling, privacy engineering, data minimization, retention and consent.",
+  "engineer": "Backend Engineer",
+  "profile_id": "backend-api-integration-engineer",
+  "domain_summary": "C++ backend services, application logic, APIs, provider connectivity and resilient service communication.",
   "task_keywords": [
-    "security",
-    "privacy",
-    "threat",
-    "vulnerability",
-    "encryption",
-    "permission",
-    "consent",
-    "personal data",
-    "retention"
+    "backend",
+    "c++",
+    "api",
+    "rest",
+    "service",
+    "integration",
+    "authentication",
+    "provider",
+    "native"
   ],
   "capabilities": [
-    "threat modeling",
-    "secure coding",
-    "privacy impact assessment",
-    "data minimization and retention"
+    "backend service implementation",
+    "API design and integration",
+    "authentication flows",
+    "timeouts retries and rate limits"
   ],
   "inputs": [
     "User task and acceptance context",
@@ -36,15 +36,15 @@
   ],
   "collaborates_with": [
     "Requirements Engineer",
-    "Software Architect & Technical Lead",
+    "Architecture Engineer",
     "QA Testing Engineer",
     "QA Automation Engineer"
   ],
   "verification_focus": [
-    "threat modeling",
-    "secure coding",
-    "privacy impact assessment",
-    "data minimization and retention"
+    "backend service implementation",
+    "API design and integration",
+    "authentication flows",
+    "timeouts retries and rate limits"
   ],
   "operating_rules": [
     "Autonomously analyze the complete responsibilities of this domain for each assigned task.",

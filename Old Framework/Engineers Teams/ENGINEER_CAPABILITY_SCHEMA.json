@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "expected_engineer_count": 35,
+  "expected_engineer_count": 14,
   "required_fields": [
     "schema_version",
     "engineer",
@@ -16,7 +16,7 @@
     "operating_rules"
   ],
   "rules": [
-    "engineer must match its folder name",
+    "engineer must match its folder name; UI/UX Engineer uses the filesystem-safe UI-UX Engineer folder and display_name",
     "profile_id must be unique kebab-case",
     "recommended_tools are hints; check availability before use",
     "profiles supplement ENGINEER.md and governance",

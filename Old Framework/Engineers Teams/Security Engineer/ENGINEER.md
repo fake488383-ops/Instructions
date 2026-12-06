@@ -1,7 +1,7 @@
-# Build & Release Engineer
+# Security Engineer
 
 ## Domain ownership
-Build systems, compilers, SDKs, CMake/Ninja, configuration, packaging and release readiness.
+Application security, threat modeling, privacy engineering, data minimization, retention and consent.
 
 ## Autonomous responsibilities
 - Independently analyze the task and inspect relevant project context.
