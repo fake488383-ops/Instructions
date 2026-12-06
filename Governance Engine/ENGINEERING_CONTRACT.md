@@ -354,3 +354,25 @@ Automatic Recovery is an execution capability, not planning-only. `Execution/rec
 The executor may resume only the same existing runtime session through the provider's verified resume control. It must never invent session IDs, redispatch an Engineer while the original session may still be active, bypass authentication/permissions/quotas, modify project source files, deploy, delete user data or perform destructive/irreversible operations. Route code defects to their domain Engineer and require the appropriate QA retest. Stop and report BLOCKED for external permission, credential, quota, billing or human-approval blockers. Exhausted retries or absent provider controls must be reported as ESCALATED/BLOCKED/NOT VERIFIED, with evidence and no false success.
 
 `GovernanceEngine.start_watchdog()` and `stop_watchdog()` own the monitor lifecycle; `execute_recovery()` is the sole automatic recovery execution boundary. The host Agent must invoke these methods automatically for every task and guarantee cleanup in a `finally` path. The configuration flag does not prove the host actually started the monitor. End-to-end autonomy is PASS only after real host/provider tests demonstrate monitoring, recovery execution, post-action verification and shutdown; otherwise report framework support as implemented but live integration as BLOCKED/NOT VERIFIED.
+
+## 11 One-command execution, bounded self-healing and final-only reporting
+
+The first user instruction `Follow AGENTS.md` is a one-time framework-readiness command. It must trigger execution, not an acknowledgement. The active Agent must discover all three root packages, invoke Governance startup, inspect its own host-native callable interfaces, create or reuse its own provider adapter, and complete a real handshake plus smoke dispatch/status/output retrieval. Structural bootstrap alone is not readiness. The readiness receipt belongs in the existing Governance state/evidence area and is reusable only while its framework, host, adapter and capability fingerprints remain valid.
+
+A parent Agent's native tools are not automatically callable from a Python child process. Runtime discovery must distinguish host-native tools from subprocess-accessible APIs. Prefer a documented host-native bridge exposed to the active Agent; create a provider adapter only when the bridge can genuinely invoke dispatch and retrieve the matching session's terminal status/output. Never make the user write bridge code or issue a second setup prompt. If the host exposes no such callable interface, preserve the task as BLOCKED and request only the minimum external enablement required.
+
+For every development task, Governance owns a persistent execution state machine: PREFLIGHT -> UNDERSTAND -> DISCOVER -> ACCEPTANCE -> SELECT -> DISPATCH -> IMPLEMENT -> SELF_CHECK -> QA -> FIX_AND_RETEST -> INDEPENDENT_VERIFY -> COMPLETE. Every transition must be evidence-backed and resumable. A failure returns the affected work item to diagnosis/recovery, not to a user-facing progress report.
+
+### Bounded self-healing policy
+- Diagnose the observed failure and identify the accountable existing Engineer/host component.
+- Attempt safe, reversible recovery automatically using the current supported method.
+- If it fails, select a materially different documented alternative; do not repeat an identical failed action without a changed condition.
+- Persist attempt count, strategy fingerprint, last error, next action and checkpoint in existing Governance state.
+- Enforce configurable per-strategy attempts, total retry budget, wall-clock deadline, resource ceiling and exponential backoff. Deduplicate active sessions and reconcile uncertain dispatches before redispatch.
+- After a correction, rerun the failed check and all impacted dependent checks. Continue the same task while safe work remains.
+- Do not cross permission, credential, quota, billing, destructive-action, data-loss or external-service authorization boundaries. A retry budget exhaustion is BLOCKED, never PASS.
+- Governance may autonomously repair safe operational state. Code, architecture and specialist defects remain owned by the appropriate existing Engineer; QA roles retain independent testing ownership. No 36th Engineer or replacement QA system may be created.
+
+### Final-only reporting gate
+Progress events, retry logs, intermediate checklists and partial findings remain in existing Governance operational records and are not user-facing Task Final Reports. Do not generate or display the Task Final Report until all applicable acceptance criteria, required Engineer outputs, self-checks, QA tests, defect retests, runtime checks and independent Governance evidence gates have passed. Then generate one reconciled final report in the active Agent's own interface. If an external blocker prevents completion, do not issue a success/final report; send only a concise blocker and the minimum required user action, preserve the task checkpoint, and resume automatically when the blocker is removed. Never hide blockers, claim completion on timeout, or convert NOT VERIFIED into PASS.
+
