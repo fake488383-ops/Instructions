@@ -98,9 +98,17 @@ class AdapterFactory:
                 "reason": "Existing adapter reused; live connection must be verified separately.",
             }
         if provider_dir.exists():
+            diagnosis = self.diagnose_provider(provider_id)
+            if diagnosis.get("stage") == "ADAPTER_ENTRYPOINT" and diagnosis.get("status") == "BROKEN":
+                repaired = self.repair_generated_wrapper(provider_id)
+                return {
+                    **repaired,
+                    "connected": False,
+                    "verification_required": ["live handshake", "real dispatch", "completed status", "retrievable output"],
+                }
             raise AdapterFactoryError(
-                f"Provider directory already exists but has no valid adapter manifest: {provider_dir}. "
-                "Inspect and repair it; do not overwrite or create a duplicate."
+                f"Provider directory already exists but is not safely repairable: {provider_dir}. "
+                f"Diagnosis: {diagnosis}. Preserve existing provider files; do not create a duplicate."
             )
         if not isinstance(bridge_source, str) or not bridge_source.strip():
             raise AdapterFactoryError("A real provider bridge source generated from documented host APIs is required.")
@@ -212,6 +220,10 @@ class AdapterFactory:
 
     def diagnose_provider(self, provider_id: str | None) -> dict[str, Any]:
         """Return actionable adapter diagnostics without treating inspection as connectivity."""
+        if not isinstance(provider_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", provider_id):
+            return {"stage": "HOST_DISCOVERY", "status": "BLOCKED",
+                    "cause": "Active provider identity is missing or not a safe provider identifier.",
+                    "automatic_action": "Use the host's documented provider identity; do not infer a provider name."}
         if not provider_id:
             return {"stage": "HOST_DISCOVERY", "status": "BLOCKED",
                     "cause": "Active provider identity was not supplied by the host.",
