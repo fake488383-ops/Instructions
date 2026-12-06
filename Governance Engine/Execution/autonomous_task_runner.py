@@ -329,7 +329,12 @@ class AutonomousTaskRunner:
                 self._save(run)
 
             run["active_phase"] = "FINAL_EVIDENCE_GATE"
-            run["acceptance_criteria"] = implementation_results[0].get("acceptance_criteria", []) if implementation_results else []
+            run["acceptance_criteria"] = [
+                criterion
+                for implementation in implementation_results
+                for criterion in implementation.get("acceptance_criteria", [])
+                if isinstance(criterion, dict)
+            ]
             run["verification_evidence"] = [
                 evidence for qa_item in qa_results
                 for evidence in qa_item.get("acceptance_criteria", [])
@@ -349,7 +354,7 @@ class AutonomousTaskRunner:
             run["checks"] = [
                 {
                     "check_id": f"qa-{index + 1}-{item['role_id']}",
-                    "status": "PASS",
+                    "status": str(check.get("status", "PASS")).upper(),
                     "required": True,
                     "evidence_required": True,
                     "command_or_test_id": check.get("command_or_test_id"),
