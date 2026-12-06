@@ -19,6 +19,10 @@
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$"
     },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
     "provider_version": {
       "type": "string",
       "minLength": 1
@@ -26,7 +30,10 @@
     "adapter_entrypoint": {
       "type": "string",
       "minLength": 1,
-      "description": "Path to the adapter module relative to this provider's adapter folder (for example, adapter.py)."
+      "description": "Path to adapter module relative to this provider's adapter folder."
+    },
+    "config": {
+      "type": "object"
     },
     "execution": {
       "type": "object",
@@ -46,7 +53,8 @@
         "independent_sessions_supported": {
           "type": "boolean"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "capabilities": {
       "type": "object",
@@ -58,6 +66,12 @@
       ],
       "properties": {
         "discover_runtime": {
+          "type": "boolean"
+        },
+        "report_runtime_version": {
+          "type": "boolean"
+        },
+        "report_supported_agent_dispatch": {
           "type": "boolean"
         },
         "dispatch_real_agent_session": {
@@ -78,12 +92,14 @@
         "parallel_dispatch": {
           "type": "boolean"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "verification": {
       "type": "object",
       "required": [
         "verified_at",
+        "status",
         "smoke_test",
         "evidence"
       ],
@@ -91,6 +107,15 @@
         "verified_at": {
           "type": "string",
           "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "NOT RUN",
+            "NOT VERIFIED",
+            "PASS",
+            "FAIL",
+            "BLOCKED"
+          ]
         },
         "smoke_test": {
           "type": "object",
@@ -103,6 +128,8 @@
           "properties": {
             "status": {
               "enum": [
+                "NOT RUN",
+                "NOT VERIFIED",
                 "PASS",
                 "FAIL",
                 "BLOCKED"
@@ -111,9 +138,9 @@
             "session_ids": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
-              "minItems": 2,
               "uniqueItems": true
             },
             "outputs_retrieved": {
@@ -122,17 +149,21 @@
             "statuses_retrieved": {
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "evidence": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
-          },
-          "minItems": 1
+          }
         }
-      }
+      },
+      "additionalProperties": false
+    },
+    "generation_policy": {
+      "type": "object"
     }
   },
   "additionalProperties": false
