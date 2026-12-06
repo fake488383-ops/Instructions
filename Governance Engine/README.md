@@ -41,3 +41,14 @@ Provider-neutral supervisory runtime for the Engineering Team's 35 specialist ro
 - `Monitoring/health.py` remains a snapshot checker, not a background daemon. A host scheduler/watchdog is required for continuous monitoring and restart recovery; configuration alone is not proof that it is running.
 
 A capability is operational only after the active host executes it successfully and produces independently retrievable evidence. Never invent APIs, credentials, sessions, output or PASS status.
+
+
+## Initial readiness command
+
+For first-time setup, the active Agent must generate a temporary host-adapter JSON payload from documented callable host APIs, then execute:
+
+```powershell
+python "Governance Engine/Engine/autonomous_controller.py" --root . --initial-readiness --host-adapter-file "<temporary-host-adapter.json>"
+```
+
+This mode requires 35 unique real Engineer sessions, each with completed status and independently retrieved output. It writes `Data/readiness/readiness_receipt.json` only after all 35 pass. The existing two-session `--self-check` is a smoke test only, not proof of full readiness. The host Agent must inspect the exit code and result; if it cannot invoke the controller or supply a real callable bridge, readiness remains BLOCKED/NOT VERIFIED. Governance cannot secretly force parent-Agent tool calls or hidden reasoning.
