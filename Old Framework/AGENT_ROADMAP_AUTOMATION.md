@@ -1,0 +1,67 @@
+# Agent Roadmap — Automated Execution Edition
+
+## Mission
+When the user says **"Follow AGENTS.md"**, execute the complete framework initialization and the requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. This file is the single project-root entry point. The framework folder must be beside this file at `Engineers Teams/`.
+
+## 1. Mandatory startup — do this automatically
+1. Read this file, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Connection Bridge/README.md`, `Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
+2. Inspect the active host's actual capabilities, available subagent/session tools, permissions, provider identity, and project root. Do not infer support from an installed CLI alone.
+3. Run the framework bootstrap from the project root:
+   `python "Engineers Teams/bootstrap.py" --project-root .`
+   Use the active Python interpreter and the host's native terminal/tool. Do not ask the user to run this command.
+4. Bootstrap must validate all 27 Engineer folders, charters and capability profiles; rebuild the derived role index; discover the project; execute the framework's unit-test suites; initialize framework-owned runtime state; and verify the Connection Bridge.
+5. On the first successful setup, Connection Bridge must perform a live handshake and sequentially test all 27 Engineers, one independent host session per role. Each test is read-only and must retrieve that exact session's completed output. Require unique provider-issued session IDs, matching Engineer identity, charter/profile read confirmations and domain-understanding evidence. No mock, dry-run, parent-agent summary or locally generated role label counts.
+6. Save verified readiness and the charter/profile fingerprint only after every mandatory gate passes. On every later startup, repeat the live handshake. Re-run all 27 role checks if the fingerprint changes or prior readiness is not READY. Do not repeat the expensive 27-session sweep when the verified fingerprint is unchanged.
+7. Do not start normal development until required Connection Bridge and local framework gates are READY. If a required host capability is missing, automatically inspect native host APIs/tools, implement the provider-specific adapter under `Engineers Teams/runtime/adapters/`, and persist the provider/module in `Engineers Teams/runtime/host_adapter.json` when a documented, permitted interface exists. Run the real handshake and role checks again. Do not ask the user to issue separate setup/test prompts.
+8. If no supported dispatch/session/output interface exists, or credentials/permissions require user action, report one concise BLOCKED reason and the exact external prerequisite. Never claim the bridge is connected or ready when it is not.
+
+## 2. Connection Bridge and Engineers Teams
+- Connection Bridge is the runtime communication and supervision layer, not an Engineer and not QA.
+- Exactly 27 specialist Engineers exist. Assess all 27 capability profiles for every task; activate only relevant roles through real independent host sessions.
+- Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Give each work item one accountable owner, clear scope, dependencies, acceptance criteria and file boundaries.
+- Use serial execution by default. Parallelize only when work is independent, file ownership is isolated and the host supports it.
+- Each Engineer implements only its own domain work, performs its own basic checks, and returns evidence plus a traceable handoff.
+- QA Testing Engineer independently verifies product behavior. QA Automation Engineer owns automated tests. Keep Security and Privacy separate; keep UI UX, Frontend and Accessibility separate.
+- Do not dispatch all 27 for ordinary development tasks. The initial readiness sweep is not a feature-development assignment.
+
+## 3. Automatic development and quality lifecycle
+For the user's requested development task, automatically:
+1. Derive scope, acceptance criteria, constraints and affected components from the request and repository.
+2. Inspect existing architecture, files, tests, build configurations and Git changes before editing.
+3. Evaluate all 27 profiles, select relevant Engineers, verify ownership/dependencies and dispatch them through Connection Bridge.
+4. Implement the requested work without unrelated scope expansion. Keep project source in the project's existing architecture; keep framework runtime files inside `Engineers Teams/`.
+5. Require each Engineer's focused self-check and evidence. Route cross-domain findings to their actual owner.
+6. Run QA Testing Engineer's independent functional/manual checks and QA Automation Engineer's automated/integration/regression checks when applicable.
+7. For application/build changes, discover the actual supported targets and configurations. Build and launch affected Debug/Release or other configured targets; perform real UI/user-journey checks when relevant. Do not assume four configurations or claim an EXE launch without evidence.
+8. Route every defect to its domain owner, repair it, and require independent QA retesting. Retry a failed strategy no more than three times; then stop and report BLOCKED.
+9. Run relevant regression checks and the final Governance completion gate. Finish only when acceptance criteria, mandatory tests, ownership handoffs and runtime evidence are satisfied.
+10. Produce a concise, task-sized report with actual Engineer contributions, tests, results, runtime/build evidence, unresolved blockers and any necessary next action.
+
+## 4. Self-automation, tool lifecycle and safe recovery
+
+### 4.1 Autonomous Engineer tool installation
+- All 27 Engineers have standing user authorization to identify, install, update, use and safely uninstall tools needed for their own domain and assigned task. This applies to every Engineer, not only QA.
+- No separate per-tool confirmation is required for routine, in-scope tool actions.
+- Maintain one shared global inventory of no more than **150 unique managed tools** across all Engineers and projects using this framework. Count each distinct tool once, even when shared by multiple Engineers.
+- Before installing, check whether a suitable tool already exists, whether it is healthy, and whether the inventory has capacity. Prefer existing tools, project-local dependencies, reproducible manifests and least-privilege user-scope installs.
+- If the inventory is at 150, review usage evidence, ownership, dependencies and active consumers. Uninstall only obsolete framework-managed tools that are proven safe to remove; then install and verify the required replacement. Never exceed 150.
+- Never uninstall pre-existing user applications, Windows/system components, drivers, SDKs or tools unless the user explicitly requests it. Never remove an active dependency or delete project data/source files.
+- Use trusted official sources/package managers. Respect licensing, authentication, quotas, UAC/admin prompts, host permissions and security controls. Do not bypass them; request only the specific external approval if genuinely required.
+- Record tool name/version/source, installing Engineer, purpose, install date, last-use evidence, dependencies, scope and post-install verification in the shared inventory.
+- Follow `Engineers Teams/TOOL_INSTALLATION_POLICY.md`. Governance Engine supervises the 150-tool ceiling, inventory, provenance and safe cleanup; each Engineer retains tool selection and domain ownership.
+
+### 4.2 Framework self-automation and safe recovery
+- Automatically detect missing framework files, invalid JSON, stale role indexes, missing host adapter, failed handshakes, unavailable dispatch/output retrieval, test failures and incomplete handoffs.
+- Automatically repair framework-owned derived state and reversible configuration defects within the authorized framework scope; rerun the affected checks and then the complete quality gate.
+- Provider-specific adapters may be created/updated only against documented host APIs and available authorized tools. Never fabricate a provider API or bypass host permission, quota, billing, authentication or rate limits.
+- Keep runtime reports, caches and transient logs under `Engineers Teams/.runtime/`; never put operational artifacts in the project root. Preserve source files, Engineer charters, profiles and user evidence.
+- Report truthful states only: PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, NOT VERIFIED or NOT APPLICABLE.
+
+## 5. Runtime and project architecture
+- Follow the existing project architecture and `Engineers Teams/PROJECT_PROFILE.json`.
+- For the OMNIXX project: Qt 6 + Qt WebEngine; separate HTML/CSS/JavaScript/TypeScript frontend; C++ application backend; Python for AI/agent intelligence and framework automation; Qt WebChannel only where required.
+- Do not use QML, Qt Quick or Qt Widgets as the frontend.
+- Preserve root cleanliness. Do not create duplicate framework folders or duplicate index files.
+
+## 6. Completion rule
+A single "Follow AGENTS.md" instruction authorizes the agent to perform the complete in-scope initialization, development, testing, safe repair and verification lifecycle. Do not ask for repeated routine instructions. If a host-only prerequisite genuinely requires the user's credentials, permission or choice, ask only for that specific prerequisite; otherwise proceed autonomously. Never describe a blocked or untested capability as 100% complete.
