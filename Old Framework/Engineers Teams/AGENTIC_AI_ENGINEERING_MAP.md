@@ -11,10 +11,10 @@ Governance assesses all 16 capability profiles and activates only relevant Engin
 |---:|---|---|
 | 1 | Requirements Engineer | Requirements, user journeys, acceptance criteria, constraints and traceability. |
 | 2 | Software Architect & Technical Lead | Technical leadership, system architecture, boundaries, interfaces, dependencies, sequencing and integration. |
-| 3 | UI/UX Engineer | User experience, interface design, accessibility, localization and visual-resource integration. |
+| 3 | UI-UX Engineer | User experience, interface design, accessibility, localization and visual-resource integration. |
 | 4 | Frontend Engineer | HTML, CSS, JavaScript and TypeScript frontend implementation, UI state and Qt WebEngine integration. |
 | 5 | Backend & API Integration Engineer | C++ backend services, application logic, APIs, provider connectivity and resilient service communication. |
-| 6 | AI/ML Engineer | AI/ML behavior, model integration, Python agent intelligence, inference, planning and evaluation. |
+| 6 | AI-ML Engineer | AI/ML behavior, model integration, Python agent intelligence, inference, planning and evaluation. |
 | 7 | Data & Analytics Engineer | Data engineering, databases, pipelines, schemas, analytics, metrics and statistical evaluation. |
 | 8 | Knowledge Engineer | Knowledge architecture, documentation, retrieval sources, metadata, provenance and freshness. |
 | 9 | Security & Privacy Engineer | Application security, threat modeling, privacy engineering, data minimization, retention and consent. |
@@ -30,7 +30,7 @@ Governance assesses all 16 capability profiles and activates only relevant Engin
 - Every Engineer performs basic testing of its own changes.
 - QA Testing Engineer owns independent final manual/product verification.
 - QA Automation Engineer owns final automated testing and automation reliability.
-- UI/UX Engineer owns design/accessibility/localization; Frontend Engineer owns frontend implementation.
+- UI-UX Engineer owns design/accessibility/localization; Frontend Engineer owns frontend implementation.
 - Cloud and Robotics work are activated only when task/project scope requires them.
 - Site Reliability Engineer owns performance, observability and reliability; feature fixes stay with their domain owner.
 - No Engineer claims another Engineer's independent sign-off.

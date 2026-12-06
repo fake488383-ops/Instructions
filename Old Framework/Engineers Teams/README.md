@@ -15,10 +15,10 @@ Exactly 16 canonical professional Engineers operate as autonomous domain owners.
 ## Canonical roster
 1. Requirements Engineer
 2. Software Architect & Technical Lead
-3. UI/UX Engineer
+3. UI-UX Engineer
 4. Frontend Engineer
 5. Backend & API Integration Engineer
-6. AI/ML Engineer
+6. AI-ML Engineer
 7. Data & Analytics Engineer
 8. Knowledge Engineer
 9. Security & Privacy Engineer

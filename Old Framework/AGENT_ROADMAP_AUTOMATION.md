@@ -11,7 +11,7 @@ When `AGENTS.md` is followed, this document is loaded automatically as the opera
    Use the active Python interpreter and the host's native terminal/tool. Do not ask the user to run this command.
 4. Bootstrap must validate all 16 Engineer folders, charters and capability profiles; rebuild the derived role index; discover the project; execute the framework's unit-test suites; initialize framework-owned runtime state; and verify the Connection Bridge.
 5. On the first successful setup, Connection Bridge must perform a live handshake and sequentially test all 16 Engineers, one independent host session per role. Each test is read-only and must retrieve that exact session's completed output. Require unique provider-issued session IDs, matching Engineer identity, charter/profile read confirmations and domain-understanding evidence. No mock, dry-run, parent-agent summary or locally generated role label counts.
-6. Save verified readiness and the charter/profile fingerprint only after every mandatory gate passes. On every later startup, repeat the live handshake. Re-run all 27 role checks if the fingerprint changes or prior readiness is not READY. Do not repeat the expensive 27-session sweep when the verified fingerprint is unchanged.
+6. Save verified readiness and the charter/profile fingerprint only after every mandatory gate passes. On every later startup, repeat the live handshake. Re-run all 16 role checks if the fingerprint changes or prior readiness is not READY. Do not repeat the expensive 16-session sweep when the verified fingerprint is unchanged.
 7. Do not start normal development until required Connection Bridge and local framework gates are READY. If a required host capability is missing, automatically inspect native host APIs/tools, implement the provider-specific adapter under `Engineers Teams/runtime/adapters/`, and persist the provider/module in `Engineers Teams/runtime/host_adapter.json` when a documented, permitted interface exists. Run the real handshake and role checks again. Do not ask the user to issue separate setup/test prompts.
 8. If no supported dispatch/session/output interface exists, or credentials/permissions require user action, report one concise BLOCKED reason and the exact external prerequisite. Never claim the bridge is connected or ready when it is not.
 
@@ -22,13 +22,13 @@ When `AGENTS.md` is followed, this document is loaded automatically as the opera
 - Use serial execution by default. Parallelize only when work is independent, file ownership is isolated and the host supports it.
 - Each Engineer implements only its own domain work, performs its own basic checks, and returns evidence plus a traceable handoff.
 - QA Testing Engineer independently verifies product behavior. QA Automation Engineer owns automated tests. Keep Security and Privacy separate; keep UI UX, Frontend and Accessibility separate.
-- Do not dispatch all 27 for ordinary development tasks. The initial readiness sweep is not a feature-development assignment.
+- Do not dispatch all 16 for ordinary development tasks. The initial readiness sweep is not a feature-development assignment.
 
 ## 3. Automatic development and quality lifecycle
 For the user's requested development task, automatically:
 1. Derive scope, acceptance criteria, constraints and affected components from the request and repository.
 2. Inspect existing architecture, files, tests, build configurations and Git changes before editing.
-3. Evaluate all 27 profiles, select relevant Engineers, verify ownership/dependencies and dispatch them through Connection Bridge.
+3. Evaluate all 16 profiles, select relevant Engineers, verify ownership/dependencies and dispatch them through Connection Bridge.
 4. Implement the requested work without unrelated scope expansion. Keep project source in the project's existing architecture; keep framework runtime files inside `Engineers Teams/`.
 5. Require each Engineer's focused self-check and evidence. Route cross-domain findings to their actual owner.
 6. Run QA Testing Engineer's independent functional/manual checks and QA Automation Engineer's automated/integration/regression checks when applicable.
