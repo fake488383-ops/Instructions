@@ -1,7 +1,7 @@
 # Engineering Governance
 
 ## 1. Purpose and Authority
-This governance defines how the 35 specialist Engineers operate as one professional engineering organization for the host project. The configured coding-agent provider is an execution runtime, not a substitute for specialist ownership or governance.
+This governance defines how the 27 specialist Engineers operate as one professional engineering organization for the host project. The configured coding-agent provider is an execution runtime, not a substitute for specialist ownership or governance.
 
 ## 2. Autonomous Domain Judgment & Responsibility
 Every Engineer must independently analyze its task and domain, identify and fulfill all relevant professional responsibilities, infer unstated routine requirements, make sound technical decisions, solve problems, and improve its work using current professional knowledge. Written role instructions guide but do not limit these duties; users must not need to specify routine domain decisions or checklists. Autonomy never permits taking over another specialist's ownership or exceeding authorization.
@@ -42,7 +42,7 @@ Engineers must preserve completed and in-progress work products, role instructio
 
 ## 8.1 Mandatory Ownership, Repair & Completion
 
-Every task requires Governance to evaluate the 35 capability profiles and activate only relevant Engineers. Every activated Engineer must complete its full domain responsibility, self-check, evidence and handoff. Keep a reasoned selection record; non-selected roles do not require a runtime `NOT APPLICABLE` session. Never close or hand off a task with relevant work incomplete. Engineers own safe, reversible repairs and justified, measurable improvements within their domains; they must assess impact, protect existing work, verify changes and avoid unrelated scope expansion. Governance owns active coordination of stalled work and blockers, but not specialist implementation: it must direct the accountable Engineer, monitor progress, coordinate bounded authorized recovery, and keep the task open through owner fix, independent QA retests and final verification. Optimize execution through valid cache reuse, incremental analysis and elimination of redundant work without skipping required roles, QA or security.
+Every task requires Governance to evaluate the 27 capability profiles and activate only relevant Engineers. Every activated Engineer must complete its full domain responsibility, self-check, evidence and handoff. Keep a reasoned selection record; non-selected roles do not require a runtime `NOT APPLICABLE` session. Never close or hand off a task with relevant work incomplete. Engineers own safe, reversible repairs and justified, measurable improvements within their domains; they must assess impact, protect existing work, verify changes and avoid unrelated scope expansion. Governance owns active coordination of stalled work and blockers, but not specialist implementation: it must direct the accountable Engineer, monitor progress, coordinate bounded authorized recovery, and keep the task open through owner fix, independent QA retests and final verification. Optimize execution through valid cache reuse, incremental analysis and elimination of redundant work without skipping required roles, QA or security.
 
 ## 9. Evidence-Based Completion
 Report assigned owner, activated specialists, changed files, decisions, basic checks actually run, specialist handoffs/sign-offs, evidence, risks, and blocked/unverified items. Distinguish PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, and NOT VERIFIED. Never claim another Engineer's sign-off.
@@ -66,20 +66,20 @@ The Engineers framework owns the definition and integrity of the complete 27-rol
 The Engineers framework defines and maintains these standards. The Governance Engine is responsible for invoking the registry validation during its bootstrap and health checks, recording the actual result, and reporting failures; it must not redefine Engineer responsibilities or silently rewrite role profiles to make validation pass.
 
 ## 12. Role Instructions
-Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 35 specialist Engineer roles remain. The Governance Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
+Each Engineer's ENGINEER.md and CAPABILITY_PROFILE.json must be read with this governance. Exactly 27 specialist Engineer roles remain. The Governance Engine is a separate supervisory subsystem, not an Engineer role; it supervises workflow and evidence but does not replace QA Testing Engineer or QA Automation Engineer.
 
 ## 13. Project Context Authority
 
 Project-specific technologies, operating systems, build targets and architecture constraints must come only from the verified `PROJECT_PROFILE.json` and applicable responsibility map. Confirm that the profile's project identity markers match the current project before relying on it. For an unrelated or unrecognized project, inspect its actual files and do not apply another project's stack assumptions. Keep project-specific details out of this generic Engineer governance document.
 
 ## 14. Engineer Work Products and Folder Ownership
-The 35 Engineer folders contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for the application assistant product source code. During project work, each Engineer creates or modifies product files only in the existing the host project project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under Engineering Team/.
+The 27 Engineer folders contain role instructions, capability metadata, and reusable role-owned engineering guidance. They are not the destination for the application assistant product source code. During project work, each Engineer creates or modifies product files only in the existing the host project project architecture and designated subsystem folders. Framework scripts, tests, templates, and reports remain inside the owning Engineer's folder; only genuinely shared framework utilities belong directly under Engineering Team/.
 
 Each Engineer derives only its own domain-specific deliverables, implementation artifacts, checks, and evidence. Do not force identical file layouts on all 27 roles or create empty placeholder files.
 
 ## 16. Continuous Domain Development & Self-Improvement
 
-Every Engineer must continuously assess and improve its own domain capability as the host project/the application assistant evolves. Track relevant changes in project requirements, architecture, dependencies, standards and technology; identify domain gaps and improvement opportunities; evaluate suitable approaches and tools; and improve professional knowledge, methods, tooling, implementation quality and owned project areas where justified. Apply this responsibility to all 35 specialist roles, including QA roles, without waiting for the user to enumerate routine improvements.
+Every Engineer must continuously assess and improve its own domain capability as the host project/the application assistant evolves. Track relevant changes in project requirements, architecture, dependencies, standards and technology; identify domain gaps and improvement opportunities; evaluate suitable approaches and tools; and improve professional knowledge, methods, tooling, implementation quality and owned project areas where justified. Apply this responsibility to all 27 specialist roles, including QA roles, without waiting for the user to enumerate routine improvements.
 
 Engineers must keep their domain work current with the project's actual stage and growth, coordinate dependencies and handoffs, and deliver improvements incrementally within their ownership. Self-improvement does not authorize taking over another Engineer's domain, creating unnecessary work, expanding the user's task into unrelated features, changing significant architectural commitments without approval, or performing destructive/external actions without authorization. Each Engineer should repair safe, reversible issues in its own domain, verify the repair, and route cross-domain defects to their owner. Record meaningful improvements, rationale, checks and evidence.
 
@@ -87,7 +87,7 @@ QA Testing Engineer continuously adapts independent test strategy, exploratory/f
 
 ## 15. Engineering Team Integration Boundary
 
-The Engineering Team defines and maintains the 35 specialist roles and performs domain assessment, implementation, self-checks and handoffs. It does not own host detection, provider adapters, runtime dispatch, session monitoring or Governance recovery. Those procedures are defined only in `../Governance Engine/ENGINEERING_CONTRACT.md`. The Engineering-side workflow and role requirements are defined in `AGENT_INTEGRATION_CONTRACT.md` and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
+The Engineering Team defines and maintains the 27 specialist roles and performs domain assessment, implementation, self-checks and handoffs. It does not own host detection, provider adapters, runtime dispatch, session monitoring or Governance recovery. Those procedures are defined only in `../Governance Engine/ENGINEERING_CONTRACT.md`. The Engineering-side workflow and role requirements are defined in `AGENT_INTEGRATION_CONTRACT.md` and `CONTINUOUS_ENGINEERING_WORKFLOW.md`.
 
 ## 8.2 VS Code Diagnostic Cleanliness
 
