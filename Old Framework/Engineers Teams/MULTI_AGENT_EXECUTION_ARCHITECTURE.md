@@ -1,12 +1,12 @@
-# 27-Engineer Multi-Agent Execution Architecture
+# 14-Engineer Multi-Agent Execution Architecture
 
 ## 1. Purpose
 
-Define the runtime architecture required to turn the canonical 27 specialist Engineer instruction profiles into real, independently executed specialist workstreams inside the host project.
+Define the runtime architecture required to turn the canonical 14 specialist Engineer instruction profiles into real, independently executed specialist workstreams inside the host project.
 
 This document is an implementation contract, not proof that the runtime already exists. A capability becomes operational only after implementation and end-to-end verification in the configured provider/runtime.
 
-The canonical roster remains exactly 27 specialist Engineers. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer and not a replacement for QA Testing or QA Automation.
+The canonical roster remains exactly 14 specialist Engineers. The Governance Engine is a separate supervisory subsystem, not a 36th Engineer and not a replacement for QA Testing or QA Automation.
 
 ## 2. Core distinction
 
@@ -30,9 +30,9 @@ Implement the runtime in the host project. GitHub remains the canonical source o
 Required logical components:
 
 - **Task Intake:** receives the user's task, constraints and requested execution mode.
-- **Instructions Adapter:** discovers the canonical 27 roles and loads complete role instructions and profiles from the synchronized project-root `Engineers Teams/` package; validates package/profile integrity and reports stale or missing content.
+- **Instructions Adapter:** discovers the canonical 14 roles and loads complete role instructions and profiles from the synchronized project-root `Engineers Teams/` package; validates package/profile integrity and reports stale or missing content.
 - **Task Analyzer:** derives outcomes, acceptance criteria, affected components, risks and constraints.
-- **Responsibility Assessor:** evaluates every canonical role against the task. For normal tasks it selects the minimum relevant team; for an explicit full-team audit it assesses and dispatches all 27.
+- **Responsibility Assessor:** evaluates every canonical role against the task. For normal tasks it selects the minimum relevant team; for an explicit full-team audit it assesses and dispatches all 14.
 - **Work Planner:** creates bounded work items, accountable owners, dependencies, file boundaries and verification requirements.
 - **Runtime Capability Detector:** inspects the detected active provider/runtime and confirms which native agent/subagent dispatch and result-collection capabilities are actually available.
 - **Agent Execution Adapter:** provider-specific implementation that creates, tracks, resumes/cancels where supported, and collects real independent agent sessions.
@@ -83,7 +83,7 @@ Every Engineer must produce role-specific work. Identical generic summaries are 
 
 ### Normal task mode — selective relevant-Engineer assessment
 
-- For every user task, Governance must assess all 27 canonical capability profiles against the request, project context, dependencies and risk. This assessment does not require 27 runtime sessions.
+- For every user task, Governance must assess all 14 canonical capability profiles against the request, project context, dependencies and risk. This assessment does not require 27 runtime sessions.
 - Select and dispatch only the relevant Engineers through real, distinct provider sessions, in dependency-aware serial order by default. Give each selected Engineer its complete role profile, bounded work item, acceptance criteria and file boundaries. Record why non-selected roles are not needed; do not dispatch them merely to produce a session count.
 - The assessment is read-only until Governance has verified role relevance and ownership. Implementation work is assigned only to selected, relevant Engineers, with one accountable owner per work item.
 - A keyword match, cached role index, profile read, parent-agent analysis or role-labelled paragraph is not a completed Engineer session. Every selected Engineer counted as dispatched requires a real provider-generated session ID and independently retrievable output.
@@ -93,7 +93,7 @@ Every Engineer must produce role-specific work. Identical generic summaries are 
 
 ### Explicit full-team audit mode
 
-When explicitly requested, use the same 27-role serial assessment protocol but expand the scope to a project-wide audit rather than the current task. Dispatch a separate runtime session for each role, including roles expected to conclude that their domain is not applicable.
+When explicitly requested, use the same 14-role serial assessment protocol but expand the scope to a project-wide audit rather than the current task. Dispatch a separate runtime session for each role, including roles expected to conclude that their domain is not applicable.
 - Each session must perform its own applicability assessment and return a role-specific evidence-backed result.
 - NOT APPLICABLE is a valid domain conclusion, but it still requires a real completed session and justification.
 - All 27 sessions must have distinct runtime identifiers and independently retrievable outputs.
@@ -131,7 +131,7 @@ For each Engineer record:
 - Dependencies, handoffs, defects and unresolved risks.
 - Final role status and reason.
 
-The parent task record must include discovered, loaded, assessed, dispatched, completed, verified and integrated counts separately. Include all 27 role rows in full-team mode. Do not infer completion from a successful dispatch call alone.
+The parent task record must include discovered, loaded, assessed, dispatched, completed, verified and integrated counts separately. Include all 14 role rows in full-team mode. Do not infer completion from a successful dispatch call alone.
 
 ## 9. Failure handling and truthful reporting
 
@@ -141,7 +141,7 @@ The parent task record must include discovered, loaded, assessed, dispatched, co
 - Do not count main-agent analysis as independent Engineer execution.
 - Do not mark an Engineer complete merely because its instruction files were read.
 - Distinguish PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, NOT VERIFIED and NOT APPLICABLE.
-- The overall full-team test is PASS only when all 27 have distinct, completed, verifiable runtime sessions and role-specific outputs. Otherwise report FAIL or PARTIAL with exact counts and reasons.
+- The overall full-team test is PASS only when all 14 have distinct, completed, verifiable runtime sessions and role-specific outputs. Otherwise report FAIL or PARTIAL with exact counts and reasons.
 
 ## 10. Security, permissions and resource controls
 
@@ -157,7 +157,7 @@ The parent task record must include discovered, loaded, assessed, dispatched, co
 
 Before describing the execution system as operational, provide automated tests for:
 
-1. Discovery and validation of exactly 27 canonical Engineer profiles.
+1. Discovery and validation of exactly 14 canonical Engineer profiles.
 2. Correct loading of full charter and capability profile per dispatched role.
 3. Runtime capability detection and unsupported-runtime behavior.
 4. Creation of distinct real session IDs for multiple Engineers.
@@ -166,7 +166,7 @@ Before describing the execution system as operational, provide automated tests f
 7. Concurrency limits and dependency-aware scheduling.
 8. File ownership/conflict prevention.
 9. Audit record completeness and truthful status counts.
-10. Full 27-role verification mode with 27 independently retrievable results.
+10. Full 14-role verification mode with 27 independently retrievable results.
 11. Normal task mode selecting only relevant Engineers.
 12. End-to-end execution in the actual configured provider/runtime.
 
@@ -175,13 +175,13 @@ Mocks may be used for isolated unit tests, but they do not prove real runtime in
 ## 12. Continuous QA and team health
 - QA Automation Engineer and QA Testing Engineer are existing roles; do not add another QA Engineer or a separate Governance Engine.
 - QA Automation owns repeatable suites and CI. QA Testing independently verifies user journeys, integration, regression, and defect fixes. Domain Engineers remain responsible for their own self-checks.
-- Run a full 27-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 27 real independent sessions with distinct IDs and role-specific evidence.
+- Run a full 14-role health audit when explicitly requested, after material framework/runtime changes, or on the configured audit cadence. It must create 27 real independent sessions with distinct IDs and role-specific evidence.
 - The repository includes `.github/workflows/quality-gate.yml` for framework JSON/Python/quality-gate validation. A passing GitHub Actions workflow validates the committed framework checks only; it does not prove live provider connectivity, independent Engineer dispatch, or the host project's application runtime.
 
 The system may be described as IMPLEMENTED only when the adapter, orchestration, controls, result validation and audit recording exist.
 
 It may be described as RUNTIME-INTEGRATED only after the configured provider/runtime successfully dispatches and collects real independent sessions.
 
-It may be described as 27-AGENT VERIFIED only after the full 27-role verification mode passes the acceptance criteria in section 9.
+It may be described as 27-AGENT VERIFIED only after the full 14-role verification mode passes the acceptance criteria in section 9.
 
 Until then, report the exact maturity state and blockers. Documentation, profiles, candidate selection, main-agent role analysis and mocked tests are not substitutes for independent agent execution.
