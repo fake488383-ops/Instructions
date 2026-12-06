@@ -7,9 +7,10 @@ bounded fix-and-retest cycles before the final evidence gate.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
-import time
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -187,8 +188,18 @@ class AutonomousTaskRunner:
                     "profile": json.loads((folder / "CAPABILITY_PROFILE.json").read_text(encoding="utf-8")),
                 }
 
-            qa_roles = [] if plan.get("documentation_only") else ["QA Testing Engineer", "QA Automation Engineer"]
+            qa_roles = ["QA Testing Engineer"] if plan.get("documentation_only") else ["QA Testing Engineer", "QA Automation Engineer"]
+            for qa_name in qa_roles:
+                if qa_name not in roles:
+                    folder = role_root / qa_name
+                    roles[qa_name] = {
+                        "role_id": qa_name,
+                        "charter": (folder / "ENGINEER.md").read_text(encoding="utf-8"),
+                        "profile": json.loads((folder / "CAPABILITY_PROFILE.json").read_text(encoding="utf-8")),
+                    }
+                    selected.append(qa_name)
             implementation_roles = [name for name in selected if name not in qa_roles]
+            run["required_engineer_roles"] = selected
             run["active_phase"] = "IMPLEMENT"
             self._save(run)
             implementation_results: list[dict[str, Any]] = []
@@ -251,7 +262,7 @@ class AutonomousTaskRunner:
                             file for item in implementation_results
                             for file in item.get("changed_files", []) if isinstance(file, str)
                         ],
-                        "read_only": False,
+                        "read_only": True,
                         "allow_file_changes": False,
                     }, seen_ids, run)
                     valid, errors = self._valid_engineer_result(payload, qa=True)
@@ -357,3 +368,31 @@ class AutonomousTaskRunner:
 
 
 __all__ = ["AutonomousTaskRunner"]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run an autonomous Governance-controlled development task.")
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
+    parser.add_argument("--task", required=True)
+    parser.add_argument("--host-adapter-file", required=True)
+    parser.add_argument("--max-repair-cycles", type=int, default=3)
+    args = parser.parse_args()
+    root = Path(args.root).expanduser().resolve()
+    try:
+        host_adapter = json.loads(Path(args.host_adapter_file).read_text(encoding="utf-8"))
+        from Engine.autonomous_controller import AutonomousGovernanceController
+        controller = AutonomousGovernanceController(root)
+        runner = AutonomousTaskRunner(root, controller, max_repair_cycles=args.max_repair_cycles)
+        from Engine.engine import GovernanceEngine
+        governance = GovernanceEngine()
+        runner.checkpoint = governance._checkpoint
+        result = runner.run_task(args.task, host_adapter)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result.get("status") == "PASS" else 2
+    except Exception as exc:
+        print(json.dumps({"status": "BLOCKED", "error": f"{type(exc).__name__}: {exc}"}))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
