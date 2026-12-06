@@ -38,11 +38,12 @@ For the user's requested development task, automatically:
 10. Produce a concise, task-sized report with actual Engineer contributions, tests, results, runtime/build evidence, unresolved blockers and any necessary next action.
 
 ## 4. Self-automation and safe recovery
+- All 27 Engineers have standing user authorization to install, update, use and safely uninstall domain-relevant tools under `Engineers Teams/TOOL_INSTALLATION_POLICY.md`. No per-tool confirmation is needed for routine in-scope actions. The shared managed-tool inventory has a hard global maximum of 150 unique tools. At the limit, review dependency-verified obsolete managed tools and remove only safe candidates before installing; never exceed 150. Respect OS/admin/security boundaries and ask only when host elevation or an external permission is genuinely required.
 - Automatically detect missing framework files, invalid JSON, stale role indexes, missing host adapter, failed handshakes, unavailable dispatch/output retrieval, test failures and incomplete handoffs.
 - Automatically repair framework-owned derived state and reversible configuration defects within the authorized framework scope; rerun the affected checks and then the complete quality gate.
 - Provider-specific adapters may be created/updated only against documented host APIs and available authorized tools. Never fabricate a provider API or bypass host permission, quota, billing, authentication or rate limits.
-- Never silently install/uninstall tools, change credentials/permissions, delete user/project data, reset Git, overwrite unrelated files, deploy, or perform destructive actions.
-- Keep at most 150 unique recommended tools in the framework inventory. Availability is not health. Tool removal requires dependency/ownership review and applicable authorization.
+- Tool installation, update and safe removal are governed by the standing authorization and strict safeguards in `Engineers Teams/TOOL_INSTALLATION_POLICY.md`; all other unrelated/destructive actions remain prohibited without applicable authorization.
+- Keep at most 150 unique managed tools in the shared global inventory. Availability is not health; verify version, health and task use. Follow the full install/cleanup policy and preserve pre-existing user/system tools.
 - Keep runtime reports, caches and transient logs under `Engineers Teams/.runtime/`; never put operational artifacts in the project root. Preserve source files, Engineer charters, profiles and user evidence.
 - Report truthful states only: PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, NOT VERIFIED or NOT APPLICABLE.
 
