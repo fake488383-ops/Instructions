@@ -16,9 +16,9 @@ Own repeatable automated checks, test harnesses, fixtures, CI integration, flaky
 10. Report coverage gaps, skipped checks and environment limitations.
 
 ## Commands
-- `python "Engineering Team/QA Automation Engineer/scripts/test_runner.py"`
-- `python "Engineering Team/QA Automation Engineer/scripts/run_selftest.py"`
-- `python -m unittest discover -s "Engineering Team/QA Automation Engineer/tests" -p "test_*.py"`
+- `python "Engineers Teams/QA Automation Engineer/scripts/test_runner.py"`
+- `python "Engineers Teams/QA Automation Engineer/scripts/run_selftest.py"`
+- `python -m unittest discover -s "Engineers Teams/QA Automation Engineer/tests" -p "test_*.py"`
 
 ## Safety constraints
 The runner must not execute arbitrary project scripts, delete user data, reset Git, modify product files, or treat heuristic routing as authorization. External agents and application EXE tests require separately configured, permissioned adapters/runners. Destructive operations remain prohibited without explicit authorization.

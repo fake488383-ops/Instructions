@@ -7,7 +7,7 @@ Is folder mein sirf QA Automation Engineer ke role-specific documents, Python au
 - `ENGINEER.md` — role charter, authority boundaries aur autonomous domain responsibility.
 - `WORKFLOW.md` — automation lifecycle.
 - `config/quality-gate-default.json` — default quality gate policy.
-- `scripts/test_runner.py` — 35 Engineer inventory + unit test quality gate.
+- `scripts/test_runner.py` — 27 Engineer inventory + unit test quality gate.
 - `scripts/run_selftest.py` — self-test entry point.
 - `scripts/project_discovery.py` — read-only repository discovery.
 - `scripts/impact_analysis.py` — read-only Git changed-file impact mapping.
@@ -17,7 +17,7 @@ Is folder mein sirf QA Automation Engineer ke role-specific documents, Python au
 - `reports/` — generated evidence destination.
 
 ## Run
-- `python "Engineering Team/QA Automation Engineer/scripts/test_runner.py"`
+- `python "Engineers Teams/QA Automation Engineer/scripts/test_runner.py"`
 - Governance task planning is owned by `Governance Engine/Intelligence/task_orchestrator.py`; QA Automation owns test automation only.
 
 Testing/QA framework is owned by the existing QA roles. This folder does not create a 36th Engineer or a separate root Testing Engine.

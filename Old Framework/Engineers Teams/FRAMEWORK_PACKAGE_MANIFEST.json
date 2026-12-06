@@ -1,6 +1,6 @@
 {
   "package_name": "27 Specialist Engineer Framework",
-  "package_version": "2.0.0",
+  "package_version": "2.2.0",
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
   "project_install_path": "Engineers Teams/",
@@ -25,7 +25,19 @@
     "file_scope_lock.py",
     "project_technology_detector.py",
     "TOOLCHAIN_CATALOG.json",
-    "ENGINEER_CAPABILITY_SCHEMA.json"
+    "ENGINEER_CAPABILITY_SCHEMA.json",
+    "bootstrap.py",
+    "HOST_ADAPTER_CONTRACT.md",
+    "runtime/host_adapter.py",
+    "runtime/connection_bridge.py",
+    "runtime/self_heal.py",
+    "runtime/bootstrap.py",
+    "runtime/adapter_contract.py",
+    ".gitignore",
+    "runtime/README.md",
+    "runtime/host_adapter.json",
+    "runtime/adapters/__init__.py",
+    "tests/test_connection_bridge_runtime.py"
   ],
   "qa_roles": [
     "QA Testing Engineer",
@@ -43,7 +55,16 @@
     "agent_execution_adapter_uses": "detected active provider/runtime through verified host interfaces",
     "github_actions_proves_local_agent_dispatch": false,
     "mock_or_dry_run_counts_as_real_agent_execution": false,
-    "host_adapter_required_for_live_dispatch": true
+    "host_adapter_required_for_live_dispatch": true,
+    "first_run_bootstrap": "bootstrap.py",
+    "live_dispatch_requires_provider_adapter": true,
+    "cli_presence_is_not_dispatch_proof": true,
+    "first_run_verifies_all_27_roles_with_real_sessions": true,
+    "safe_self_repair_scope": [
+      "framework .runtime directory",
+      "derived role_index.json cache"
+    ],
+    "readiness_requires_real_session_ids_completed_states_and_retrievable_outputs": true
   },
   "status_values": [
     "PASS",
@@ -78,7 +99,8 @@
     "standing_approval_for_explicit_task_scope": true,
     "per_action_confirmation_required": false,
     "scope_expansion_allowed": false,
-    "host_security_and_permission_boundaries_must_be_respected": true
+    "host_security_and_permission_boundaries_must_be_respected": true,
+    "single_prompt_lifecycle": true
   },
   "optional_engineer_files": [
     "README.md"

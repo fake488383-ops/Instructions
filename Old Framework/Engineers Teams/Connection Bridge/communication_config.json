@@ -9,16 +9,18 @@
   "authority": {
     "implementation_owner": "VS Code AI Agent",
     "communication_and_supervision_owner": "Connection Bridge",
-    "engineer_framework": "Engineers Team",
+    "engineer_framework": "Engineers Teams",
     "framework_must_not_implement_product_features": true,
     "framework_is_not_qa": true
   },
   "discovery": {
-    "evaluate_all_35_engineer_profiles": true,
+    "evaluate_all_27_engineer_profiles": true,
     "select_only_relevant_engineers": true,
     "require_real_host_dispatch": true,
     "require_live_adapter_handshake": true,
-    "require_retrievable_session_output": true
+    "require_retrievable_session_output": true,
+    "first_run_sequential_readiness_check_all_27": true,
+    "recheck_all_27_when_profile_fingerprint_changes": true
   },
   "coordination": {
     "connect_ai_agent_and_engineers": true,
@@ -52,5 +54,21 @@
     "NOT RUN",
     "NOT VERIFIED",
     "NOT APPLICABLE"
-  ]
+  ],
+  "first_run": {
+    "bootstrap_entrypoint": "../bootstrap.py",
+    "verify_all_27_with_independent_host_sessions": true,
+    "save_ready_fingerprint_only_after_all_gates_pass": true
+  },
+  "adapter": {
+    "contract": "../HOST_ADAPTER_CONTRACT.md",
+    "module_directory": "../runtime/adapters/",
+    "required_methods": [
+      "probe",
+      "dispatch",
+      "wait",
+      "get_output"
+    ],
+    "cli_detection_is_not_dispatch_proof": true
+  }
 }

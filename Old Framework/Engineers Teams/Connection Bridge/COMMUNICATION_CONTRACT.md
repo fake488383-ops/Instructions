@@ -1,7 +1,7 @@
 # Connection Bridge Contract
 
 ## Mission
-Connect and coordinate the active AI Agent with the Engineers Team framework, while supervising observable runtime actions and independently retrievable evidence.
+Connect and coordinate the active AI Agent with the Engineers Teams framework, while supervising observable runtime actions and independently retrievable evidence.
 
 ## Ownership
 - AI Agent: execution, implementation, tool invocation and fixes.
@@ -11,7 +11,7 @@ Connect and coordinate the active AI Agent with the Engineers Team framework, wh
 - QA Automation Engineer: automated test design and execution.
 
 ## Controls
-1. Evaluate all 35 roles; dispatch only relevant Engineers.
+1. Evaluate all 27 roles; dispatch only relevant Engineers.
 2. Require real provider dispatch IDs, completed session states and retrievable outputs.
 3. Verify adapter capability and live handshake before relying on dispatch.
 4. Give each work item one accountable owner; prevent duplicate assignments.

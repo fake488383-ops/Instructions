@@ -1,4 +1,4 @@
-"""Evidence-producing quality gate for the 35-Engineer framework."""
+"""Evidence-producing quality gate for the 27-Engineer framework."""
 from __future__ import annotations
 import argparse, json, platform, sys, time, unittest
 from pathlib import Path
@@ -16,7 +16,7 @@ def discover_framework()->dict[str,Any]:
     roles=sorted(p for p in ENGINEERS_ROOT.iterdir() if p.is_dir() and (p/"ENGINEER.md").is_file())
     missing=[p.name for p in roles if not (p/"ENGINEER.md").is_file()]
     return {"engineer_count":len(roles),"engineers":[p.name for p in roles],"missing_charters":missing,
-            "governance_present":(ENGINEERS_ROOT/"ENGINEERING_GOVERNANCE.md").is_file(),"expected_engineer_count":35}
+            "governance_present":(ENGINEERS_ROOT/"ENGINEERING_GOVERNANCE.md").is_file(),"expected_engineer_count":27}
 
 def run_unittest_suite(test_dir:Path)->dict[str,Any]:
     loader=unittest.TestLoader()
@@ -33,13 +33,13 @@ def run_unittest_suite(test_dir:Path)->dict[str,Any]:
 def run_gate()->dict[str,Any]:
     checks=[]
     inventory=discover_framework()
-    checks.append({"name":"35 Engineer folders and charters","passed":inventory["engineer_count"]==35 and not inventory["missing_charters"],"details":inventory})
+    checks.append({"name":"27 Engineer folders and charters","passed":inventory["engineer_count"]==27 and not inventory["missing_charters"],"details":inventory})
     checks.append({"name":"shared governance","passed":inventory["governance_present"],"details":{"present":inventory["governance_present"]}})
     profile_result=validate_registry(ENGINEERS_ROOT)
-    checks.append({"name":"35 machine-readable capability profiles","passed":profile_result["passed"],"details":profile_result})
+    checks.append({"name":"27 machine-readable capability profiles","passed":profile_result["passed"],"details":profile_result})
     test_result=run_unittest_suite(ENGINEER_DIR/"tests")
     checks.append({"name":"QA Automation unit tests","passed":test_result["passed"] and test_result["tests_run"]>0,"details":test_result})
-    return {"schema_version":2,"runner":"35-engineer-framework-quality-gate",
+    return {"schema_version":2,"runner":"27-engineer-framework-quality-gate",
             "timestamp_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),
             "python":sys.version,"platform":platform.platform(),"repository":str(REPO_ROOT),
             "checks":checks,"passed":all(c["passed"] for c in checks),

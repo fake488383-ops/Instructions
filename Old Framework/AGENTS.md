@@ -1,81 +1,56 @@
-# Enterprise Level Software Engineering AI Instruction
+# AGENTS.md — Single-Prompt Agent Roadmap
 
-## 1 Overview
+## Mission
+When the user says **"Follow AGENTS.md"**, execute the complete framework initialization and the requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. This file is the single project-root entry point. The framework folder must be beside this file at `Engineers Teams/`.
 
-Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS/JavaScript (TypeScript where already supported), use C++ for the application backend, and Python only for AI/agent intelligence and automation. Keep layers modular and use Qt WebChannel when needed. Additional frontend technologies are allowed, but retain the Qt 6, C++ backend, and Python AI architecture. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
-## 2 First Priority
+## 1. Mandatory startup — do this automatically
+1. Read this file, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Connection Bridge/README.md`, `Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
+2. Inspect the active host's actual capabilities, available subagent/session tools, permissions, provider identity, and project root. Do not infer support from an installed CLI alone.
+3. Run the framework bootstrap from the project root:
+   `python "Engineers Teams/bootstrap.py" --project-root .`
+   Use the active Python interpreter and the host's native terminal/tool. Do not ask the user to run this command.
+4. Bootstrap must validate all 27 Engineer folders, charters and capability profiles; rebuild the derived role index; discover the project; execute the framework's unit-test suites; initialize framework-owned runtime state; and verify the Connection Bridge.
+5. On the first successful setup, Connection Bridge must perform a live handshake and sequentially test all 27 Engineers, one independent host session per role. Each test is read-only and must retrieve that exact session's completed output. Require unique provider-issued session IDs, matching Engineer identity, charter/profile read confirmations and domain-understanding evidence. No mock, dry-run, parent-agent summary or locally generated role label counts.
+6. Save verified readiness and the charter/profile fingerprint only after every mandatory gate passes. On every later startup, repeat the live handshake. Re-run all 27 role checks if the fingerprint changes or prior readiness is not READY. Do not repeat the expensive 27-session sweep when the verified fingerprint is unchanged.
+7. Do not start normal development until required Connection Bridge and local framework gates are READY. If a required host capability is missing, automatically inspect native host APIs/tools and implement the provider-specific adapter under `Engineers Teams/runtime/adapters/` when a documented, permitted interface exists. Run the real handshake and role checks again. Do not ask the user to issue separate setup/test prompts.
+8. If no supported dispatch/session/output interface exists, or credentials/permissions require user action, report one concise BLOCKED reason and the exact external prerequisite. Never claim the bridge is connected or ready when it is not.
 
-- **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
+## 2. Connection Bridge and Engineers Teams
+- Connection Bridge is the runtime communication and supervision layer, not an Engineer and not QA.
+- Exactly 27 specialist Engineers exist. Assess all 27 capability profiles for every task; activate only relevant roles through real independent host sessions.
+- Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Give each work item one accountable owner, clear scope, dependencies, acceptance criteria and file boundaries.
+- Use serial execution by default. Parallelize only when work is independent, file ownership is isolated and the host supports it.
+- Each Engineer implements only its own domain work, performs its own basic checks, and returns evidence plus a traceable handoff.
+- QA Testing Engineer independently verifies product behavior. QA Automation Engineer owns automated tests. Keep Security and Privacy separate; keep UI UX, Frontend and Accessibility separate.
+- Do not dispatch all 27 for ordinary development tasks. The initial readiness sweep is not a feature-development assignment.
 
-## 3 Golden Rules
+## 3. Automatic development and quality lifecycle
+For the user's requested development task, automatically:
+1. Derive scope, acceptance criteria, constraints and affected components from the request and repository.
+2. Inspect existing architecture, files, tests, build configurations and Git changes before editing.
+3. Evaluate all 27 profiles, select relevant Engineers, verify ownership/dependencies and dispatch them through Connection Bridge.
+4. Implement the requested work without unrelated scope expansion. Keep project source in the project's existing architecture; keep framework runtime files inside `Engineers Teams/`.
+5. Require each Engineer's focused self-check and evidence. Route cross-domain findings to their actual owner.
+6. Run QA Testing Engineer's independent functional/manual checks and QA Automation Engineer's automated/integration/regression checks when applicable.
+7. For application/build changes, discover the actual supported targets and configurations. Build and launch affected Debug/Release or other configured targets; perform real UI/user-journey checks when relevant. Do not assume four configurations or claim an EXE launch without evidence.
+8. Route every defect to its domain owner, repair it, and require independent QA retesting. Retry a failed strategy no more than three times; then stop and report BLOCKED.
+9. Run relevant regression checks and the final Governance completion gate. Finish only when acceptance criteria, mandatory tests, ownership handoffs and runtime evidence are satisfied.
+10. Produce a concise, task-sized report with actual Engineer contributions, tests, results, runtime/build evidence, unresolved blockers and any necessary next action.
 
-- **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
-- **File & Folder Destination Governance:** Before creating a file, determine its correct system, purpose, and destination. Reuse an existing suitable folder; if none exists and separation is appropriate, create the properly named folder first, then place the file inside it. Never place files arbitrarily or create unnecessary folders.
-- **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
-- **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
+## 4. Self-automation and safe recovery
+- Automatically detect missing framework files, invalid JSON, stale role indexes, missing host adapter, failed handshakes, unavailable dispatch/output retrieval, test failures and incomplete handoffs.
+- Automatically repair framework-owned derived state and reversible configuration defects within the authorized framework scope; rerun the affected checks and then the complete quality gate.
+- Provider-specific adapters may be created/updated only against documented host APIs and available authorized tools. Never fabricate a provider API or bypass host permission, quota, billing, authentication or rate limits.
+- Never silently install/uninstall tools, change credentials/permissions, delete user/project data, reset Git, overwrite unrelated files, deploy, or perform destructive actions.
+- Keep at most 150 unique recommended tools in the framework inventory. Availability is not health. Tool removal requires dependency/ownership review and applicable authorization.
+- Keep runtime reports, caches and transient logs under `Engineers Teams/.runtime/`; never put operational artifacts in the project root. Preserve source files, Engineer charters, profiles and user evidence.
+- Report truthful states only: PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, NOT VERIFIED or NOT APPLICABLE.
 
-## 5 Connection Bridge
+## 5. Runtime and project architecture
+- Follow the existing project architecture and `Engineers Teams/PROJECT_PROFILE.json`.
+- For the OMNIXX project: Qt 6 + Qt WebEngine; separate HTML/CSS/JavaScript/TypeScript frontend; C++ application backend; Python for AI/agent intelligence and framework automation; Qt WebChannel only where required.
+- Do not use QML, Qt Quick or Qt Widgets as the frontend.
+- Preserve root cleanliness. Do not create duplicate framework folders or duplicate index files.
 
-- **MANDATORY:** `Engineers Teams/Connection Bridge/` is an existing framework folder inside `Old Framework/`. Load it once at Agent startup and follow its instructions. It connects the active AI Agent with the Engineers Team framework, coordinates communication and task handoffs, and supervises verifiable progress. Reuse it across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
-
-## 6 Engineers Team
-
-- **MANDATORY:** `Engineers Teams/` is an existing framework folder inside `Old Framework/`. Load its instructions and capability profiles at Agent startup. Assess all 27 specialist roles and activate only those relevant to the task. Reuse the loaded framework across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
-
-## 7 Task Final Report
-
-- **TASK FINAL REPORT:** Har completed task ka report task ke size aur risk ke mutabiq banao. Chhoti change ke liye concise report; substantial task ke liye neeche diya gaya full template. Sirf verified activity aur evidence include karo.
-- **OPENCODE REPORT RENDERER:** Active agent ka supported native Markdown/table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo; raw HTML/markup output na karo.
-- **CLINE REPORT RENDERER:** Cline must render every Task Final Report using this template as an ASCII table, not raw markup.
-- **BEFORE / AFTER:** Show affected feature titles before and after the task; use `Missing` when a feature did not previously exist. Include only features actually added or changed.
-- **ENGINEER SUMMARY:** Show contributing Engineers in a 3-column horizontal layout, filling left-to-right and continuing on the next row as needed. Each cell must show the exact Engineer title with a short verified contribution directly below.
-- **TESTING SUMMARY:** Include only tests actually performed. `TESTING TYPE` shows the test method; `FEATURE TESTED` shows the short feature title; `MATRIX` shows measured test performance/results with units (e.g., ms, ping, latency, FPS) or a concise check result. Include the actual test count and `PASS` / `FAIL`.
-- **EXECUTION SUMMARY:** In `EXECUTION`, list only actual Debug/Release EXE launches. In `MATRIX`, show only measured runtime time and performance metrics (e.g., seconds, CPU/RAM/GPU usage, FPS, or latency) with units and status. Exclude unrelated events, setup steps, and build steps.
-- **PROBLEM AND SOLUTION:** Show each encountered task-execution problem beside its matching actual solution, numbered and aligned. Include only problems and fixes supported by execution evidence; clearly mark unresolved problems. If none occurred, state `No Problems Encountered`.
-- **SUGGESTION SUMMARY:** Suggestions sirf tab do jab completed work se meaningful future improvements samne aayen. Har suggestion concise aur evidence-based ho; fixed count ya `Apply All` row zaroori nahi. User approval ke baghair implement na karo.
-
-<table align="center" width="100%" bgcolor="#000000" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; white-space: normal;">
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Existing Feature Titles / Missing]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Added / Updated Feature Titles]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">ENGINEER SUMMARY</th></tr>
-  <tr>
-    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
-  </tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">TESTING SUMMARY</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">STATUS</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="2">[Test Type]</td><td color="#FFFFFF" align="center" colspan="2">[Feature Title]</td><td color="#FFFFFF" align="center" colspan="3">[Performance / Result + Unit]</td><td color="#FFFFFF" align="center" colspan="2">[Test Count]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">EXECUTION SUMMARY</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="4">[EXE Launch]</td><td color="#FFFFFF" align="center" colspan="4">[Time / Performance + Unit]</td><td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
-  <tr><td color="#FFFFFF" align="center" valign="top" colspan="6">[Problems / None]</td><td color="#FFFFFF" align="center" valign="top" colspan="6">[Solutions / Unresolved]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
-  <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short evidence-based improvement and benefit]</td></tr>
-</table>
-
-## 8 Project Health Report
-
-- On every task, Governance performs a lightweight, task-relevant health and self-improvement scan as part of its automatic lifecycle. Run the full project-wide 27-Engineer health audit only when the user requests it, on a configured scheduled audit, or when a serious cross-project failure/risk justifies it. Do not burden ordinary tasks with an unrelated full-project audit.
-
-- **TABLE TEMPLATE SUPPORT & DIMENSIONS:** Apply Section 6's shared **TABLE TEMPLATE SUPPORT & DIMENSIONS** rule without creating a separate renderer or sizing policy. Keep this table at its fixed available report width with fixed column proportions; wrap cell content and increase row/table height vertically as needed. Preserve all columns, rows, findings, and evidence. The table is mandatory; never show raw markup/code or omit it.
-- **Automatic Engineer Selection:** The user does not select or manually activate Engineers. Connection Bridge automatically assesses all 27 roles in the required serial read-only wave for each task, then selects only relevant implementation owners.
-- **Full-Team Audit:** A separate project-wide audit runs only when the user explicitly requests it or an approved schedule/serious cross-project risk triggers it. It must not be confused with the normal per-task role-assessment wave.
-- **Audit Scope:** Inspect existing and missing features, issues, bugs, risks, useless/redundant parts, and improvement opportunities. Check project code, requirements, architecture, dependencies, integrations, compatibility, quality, maintenance, and runtime behavior. Compare relevant findings with reliable, current external documentation or standards when useful.
-- **Continuous Discovery:** Append each newly verified finding and keep IDs/counts current. Report the actual evidence-backed findings; do not impose a minimum or continue indefinitely. Set audit depth to scope, risk, available time, and resources, and stop when the agreed scope is adequately covered or a genuine limit is reached. Never fabricate or duplicate findings.
-- **Finding Fields:** OBSERVED STATE contains the actual `FINDING TITLE` and short `ISSUE DESCRIPTION`. TARGET STATE contains the recommended `IMPROVEMENT TITLE` and short `IMPROVEMENT DESCRIPTION`. Write descriptions in simple Roman Urdu; keep titles concise and columns equal-width.
-- **Status:** Show the current evidence-backed classification, such as `BUG`, `FIX REQUIRED`, `MISSING`, `IMPROVEMENT`, `USELESS`, or `RISK`; update it when verification changes. Do not mark a recommendation as implemented.
-- **Evidence & Quality:** Verify each finding against project evidence; omit clean areas and merge duplicates. Clearly disclose uninspected or blocked scope.
-- **Finding Selection & Apply:** Give every finding a unique sequential ID. Audit remains read-only; apply only IDs selected by the user, then verify each applied change.
-- **Report:** Keep the full-width `Project Health Report` title above ID, OBSERVED STATE, TARGET STATE, and STATUS. Keep the table width and column proportions fixed; wrap long content and allow height to grow vertically. Do not resize columns dynamically to fit content.
-
-<table align="center" width="100%" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; white-space: normal;">
-  <tr><th align="center" colspan="4">Project Health Report</th></tr>
-  <tr><th align="center">ID</th><th align="center">OBSERVED STATE</th><th align="center">TARGET STATE</th><th align="center">STATUS</th></tr>
-  <tr><td>[ID]</td><td><strong>FINDING TITLE</strong><br><strong>ISSUE DESCRIPTION</strong></td><td><strong>IMPROVEMENT TITLE</strong><br><strong>IMPROVEMENT DESCRIPTION</strong></td><td>[Real-Time Status]</td></tr>
-</table>
-
-
+## 6. Completion rule
+A single "Follow AGENTS.md" instruction authorizes the agent to perform the complete in-scope initialization, development, testing, safe repair and verification lifecycle. Do not ask for repeated routine instructions. If a host-only prerequisite genuinely requires the user's credentials, permission or choice, ask only for that specific prerequisite; otherwise proceed autonomously. Never describe a blocked or untested capability as 100% complete.

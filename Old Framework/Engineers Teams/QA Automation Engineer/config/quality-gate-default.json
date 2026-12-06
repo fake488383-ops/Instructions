@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "name": "35-engineer-framework-quality-gate",
-  "expected_engineers": 35,
+  "name": "27-engineer-framework-quality-gate",
+  "expected_engineers": 27,
   "required_shared_files": [
-    "Engineering Team/ENGINEERING_GOVERNANCE.md",
-    "Engineering Team/file_scope_lock.py",
-    "Engineering Team/defect_route.py",
-    "Engineering Team/QA Automation Engineer/ENGINEER.md",
-    "Engineering Team/QA Automation Engineer/scripts/test_runner.py",
-    "Engineering Team/QA Automation Engineer/scripts/run_selftest.py"
+    "Engineers Teams/ENGINEERING_GOVERNANCE.md",
+    "Engineers Teams/file_scope_lock.py",
+    "Engineers Teams/defect_route.py",
+    "Engineers Teams/QA Automation Engineer/ENGINEER.md",
+    "Engineers Teams/QA Automation Engineer/scripts/test_runner.py",
+    "Engineers Teams/QA Automation Engineer/scripts/run_selftest.py"
   ],
   "python": {
     "minimum_version": "3.10",
-    "test_directory": "Engineering Team/QA Automation Engineer/tests",
+    "test_directory": "Engineers Teams/QA Automation Engineer/tests",
     "test_pattern": "test_*.py"
   },
   "runtime_policy": {
