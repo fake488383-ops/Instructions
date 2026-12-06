@@ -1,17 +1,17 @@
 {
   "schema_version": "1.0.0",
   "framework": {
-    "name": "Monitor Framework",
-    "mode": "supervisory",
+    "name": "Agent Communication Framework",
+    "mode": "communication_and_supervision",
     "enabled": true,
     "read_only_supervision": true
   },
   "authority": {
     "implementation_owner": "VS Code AI Agent",
-    "supervision_owner": "Monitor Framework",
+    "communication_and_supervision_owner": "Agent Communication Framework",
     "engineer_framework": "35 Specialist Engineer",
-    "monitor_must_not_implement_product_features": true,
-    "monitor_is_not_qa": true
+    "framework_must_not_implement_product_features": true,
+    "framework_is_not_qa": true
   },
   "discovery": {
     "evaluate_all_35_engineer_profiles": true,
@@ -21,6 +21,8 @@
     "require_retrievable_session_output": true
   },
   "coordination": {
+    "connect_ai_agent_and_engineers": true,
+    "coordinate_task_handoffs": true,
     "single_accountable_owner_per_work_item": true,
     "prevent_duplicate_assignments": true,
     "track_handoffs": true,
