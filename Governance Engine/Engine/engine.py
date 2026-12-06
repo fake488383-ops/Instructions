@@ -133,6 +133,22 @@ class GovernanceEngine:
         )
         return controller.self_check(host_adapter=host_adapter)
 
+    def execute_task(self, task: str, host_adapter: dict, workspace_root: str | Path | None = None,
+                     *, max_repair_cycles: int = 3) -> dict:
+        """Execute a complete task through real Engineer sessions, independent QA and repair gates."""
+        from Engine.autonomous_controller import AutonomousGovernanceController
+        from Execution.autonomous_task_runner import AutonomousTaskRunner
+        root = Path(workspace_root).expanduser().resolve() if workspace_root else PROJECT_ROOT
+        controller = AutonomousGovernanceController(
+            root,
+            timeout_seconds=int(self.config.get("engine", {}).get("default_timeout_seconds", 300)),
+        )
+        runner = AutonomousTaskRunner(
+            root, controller, max_repair_cycles=max_repair_cycles,
+            checkpoint=self._checkpoint,
+        )
+        return runner.run_task(task, host_adapter)
+
     def assess_selected_engineers(self, task: dict, workspace_root: str | Path | None = None,
                                   host_adapter: dict | None = None) -> dict:
         """Evaluate all profiles and dispatch only Governance-selected Engineers."""
