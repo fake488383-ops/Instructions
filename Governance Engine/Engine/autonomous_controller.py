@@ -122,7 +122,7 @@ class AutonomousGovernanceController:
         if not isinstance(output, (dict, str)) or not output:
             raise RuntimeError("Provider returned no retrievable session output")
         if isinstance(output, dict):
-            for identity_key in ("runtime_session_id", "session_id", "id"):
+            for identity_key in ("runtime_session_id", "session_id"):
                 returned_id = output.get(identity_key)
                 if returned_id and returned_id != session_id:
                     raise RuntimeError(
