@@ -25,12 +25,12 @@ Reading a charter, including a role in a plan, or having the main agent write a 
 
 ## 3. Required architecture
 
-Implement the runtime in the host project. GitHub remains the canonical source of the framework, and the complete `Engineering Team/` directory is synchronized into the host project root as the single local runtime package. The read-only Instructions Adapter loads that project-root package. Do not copy the entire Instructions repository or maintain duplicate active Engineer-package trees.
+Implement the runtime in the host project. GitHub remains the canonical source of the framework, and the complete `Engineers Teams/` directory is synchronized into the host project root as the single local runtime package. The read-only Instructions Adapter loads that project-root package. Do not copy the entire Instructions repository or maintain duplicate active Engineer-package trees.
 
 Required logical components:
 
 - **Task Intake:** receives the user's task, constraints and requested execution mode.
-- **Instructions Adapter:** discovers the canonical 27 roles and loads complete role instructions and profiles from the synchronized project-root `Engineering Team/` package; validates package/profile integrity and reports stale or missing content.
+- **Instructions Adapter:** discovers the canonical 27 roles and loads complete role instructions and profiles from the synchronized project-root `Engineers Teams/` package; validates package/profile integrity and reports stale or missing content.
 - **Task Analyzer:** derives outcomes, acceptance criteria, affected components, risks and constraints.
 - **Responsibility Assessor:** evaluates every canonical role against the task. For normal tasks it selects the minimum relevant team; for an explicit full-team audit it assesses and dispatches all 27.
 - **Work Planner:** creates bounded work items, accountable owners, dependencies, file boundaries and verification requirements.
@@ -107,7 +107,7 @@ When explicitly requested, use the same 27-role serial assessment protocol but e
 - Use dependency-aware waves for tasks that require sequential handoffs.
 - Assign one accountable owner per work item and explicit file/path boundaries.
 - Prevent conflicting writes through workspace isolation, scoped permissions, file locks or an equivalent reliable mechanism.
-- When parallel write tasks share a workspace and isolated worktrees are unavailable, Governance must use the existing advisory helper `Engineering Team/file_scope_lock.py`: acquire a lock for every assigned repository-relative path before dispatch, retain each returned token, and release only that Engineer's locks after its handoff or a verified cancellation/failure cleanup. Example: `python "Engineering Team/file_scope_lock.py" acquire "relative/path" --owner "task-id/engineer-role" --ttl 900 --repo .`; release with the same path and returned token. If lock acquisition or reliable isolation is unavailable, serialize the conflicting work instead of allowing concurrent writes. Advisory locks are coordination, not a security boundary.
+- When parallel write tasks share a workspace and isolated worktrees are unavailable, Governance must use the existing advisory helper `Engineers Teams/file_scope_lock.py`: acquire a lock for every assigned repository-relative path before dispatch, retain each returned token, and release only that Engineer's locks after its handoff or a verified cancellation/failure cleanup. Example: `python "Engineers Teams/file_scope_lock.py" acquire "relative/path" --owner "task-id/engineer-role" --ttl 900 --repo .`; release with the same path and returned token. If lock acquisition or reliable isolation is unavailable, serialize the conflicting work instead of allowing concurrent writes. Advisory locks are coordination, not a security boundary.
 - Prefer read-only sessions for audits and assessments.
 - For implementation work, use isolated worktrees/branches or another verified conflict-control mechanism where supported.
 - The Coordinator must inspect diffs and resolve conflicts before integration.

@@ -103,7 +103,7 @@ There remain exactly 27 specialist Engineers. This document does not add a 36th 
 1. The 27 Engineer folders are the specialist instruction library; coding agents execute work using the framework and available tools.
 2. Each Engineer independently discovers all professional responsibilities in its own domain. The lists above are routing guidance, not a limit on professional duties.
 3. Activate roles dynamically according to task scope, risk, and dependencies.
-4. Keep role-specific artifacts inside the owning Engineer's folder. Shared framework-level architecture documents may live directly under `Engineering Team/`.
+4. Keep role-specific artifacts inside the owning Engineer's folder. Shared framework-level architecture documents may live directly under `Engineers Teams/`.
 5. Preserve existing project structure and unrelated work. Do not perform broad cleanup or destructive actions without appropriate authorization.
 6. Routine actions within the authorized workspace may be automated, but OS, security, privacy, external-service, and irreversible-action boundaries still apply.
 7. Report only capabilities, actions, and tests that are actually implemented or executed. Clearly label planned, implemented, integrated, and verified states separately.
