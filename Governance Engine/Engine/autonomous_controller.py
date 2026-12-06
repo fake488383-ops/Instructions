@@ -569,6 +569,61 @@ class AutonomousGovernanceController:
 
             provider_id, adapter = providers[0]
             result["provider_id"] = provider_id
+
+            # Reuse a readiness receipt only when framework, provider bridge and
+            # host version fingerprints still match and all 35 stored evidences
+            # are complete and unique. The live connection above is always fresh.
+            fingerprint = hashlib.sha256()
+            fingerprint.update((self.root / "AGENTS.md").read_bytes())
+            contract_path = self.root / "Governance Engine" / "ENGINEERING_CONTRACT.md"
+            if contract_path.is_file():
+                fingerprint.update(contract_path.read_bytes())
+            for role in roles:
+                fingerprint.update(role["role_id"].encode("utf-8"))
+                fingerprint.update(json.dumps(role["profile"], sort_keys=True).encode("utf-8"))
+                fingerprint.update(role["charter"].encode("utf-8"))
+            provider_dir = self.root / "Governance Engine" / "Adapters" / provider_id
+            for asset in (provider_dir / "runtime_capabilities.json", provider_dir / "bridge.py"):
+                if asset.is_file():
+                    fingerprint.update(asset.read_bytes())
+            fingerprint.update(str(host_adapter.get("provider_version", "")).encode("utf-8"))
+            fingerprint_value = fingerprint.hexdigest()
+            receipt_path = (
+                self.root / "Governance Engine" / "Data" / "readiness" /
+                "readiness_receipt.json"
+            )
+            try:
+                prior = json.loads(receipt_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                prior = {}
+            prior_sessions = prior.get("sessions", []) if isinstance(prior, dict) else []
+            prior_ids = [
+                item.get("runtime_session_id") for item in prior_sessions
+                if isinstance(item, dict) and item.get("runtime_session_id")
+            ]
+            reusable = (
+                prior.get("status") == "PASS"
+                and prior.get("workspace_fingerprint_sha256") == fingerprint_value
+                and prior.get("provider_id") == provider_id
+                and prior.get("engineer_count") == 35
+                and prior.get("unique_runtime_sessions") == 35
+                and len(prior_sessions) == 35
+                and len(set(prior_ids)) == 35
+                and all(
+                    item.get("status") == "COMPLETED"
+                    and item.get("output_retrieved") is True
+                    for item in prior_sessions if isinstance(item, dict)
+                )
+            )
+            if reusable:
+                result["status"] = "PASS"
+                result["completed_engineers"] = 35
+                result["sessions"] = prior_sessions
+                result["receipt_path"] = str(receipt_path)
+                result["receipt_reused"] = True
+                result["finished_at"] = _now()
+                return result
+
             seen_ids: set[str] = set()
             for index, role in enumerate(roles, start=1):
                 role_id = role["role_id"]
@@ -633,18 +688,12 @@ class AutonomousGovernanceController:
                     break
 
             if result["completed_engineers"] == 35 and len(seen_ids) == 35:
-                fingerprint = hashlib.sha256()
-                fingerprint.update((self.root / "AGENTS.md").read_bytes())
-                for role in roles:
-                    fingerprint.update(role["role_id"].encode("utf-8"))
-                    fingerprint.update(json.dumps(role["profile"], sort_keys=True).encode("utf-8"))
-                    fingerprint.update(role["charter"].encode("utf-8"))
                 receipt = {
                     "schema_version": "1.0.0",
                     "readiness_version": 1,
                     "status": "PASS",
                     "completed_at": _now(),
-                    "workspace_fingerprint_sha256": fingerprint.hexdigest(),
+                    "workspace_fingerprint_sha256": fingerprint_value,
                     "provider_id": provider_id,
                     "engineer_count": 35,
                     "unique_runtime_sessions": 35,
