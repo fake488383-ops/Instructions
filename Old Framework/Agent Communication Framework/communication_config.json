@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0.0",
   "framework": {
-    "name": "Agent Communication Framework",
+    "name": "Connection Bridge",
     "mode": "communication_and_supervision",
     "enabled": true,
     "read_only_supervision": true
   },
   "authority": {
     "implementation_owner": "VS Code AI Agent",
-    "communication_and_supervision_owner": "Agent Communication Framework",
-    "engineer_framework": "35 Specialist Engineer",
+    "communication_and_supervision_owner": "Connection Bridge",
+    "engineer_framework": "Engineers Team",
     "framework_must_not_implement_product_features": true,
     "framework_is_not_qa": true
   },
