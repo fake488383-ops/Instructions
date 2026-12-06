@@ -123,23 +123,25 @@ class GovernanceEngine:
         })
         self._checkpoint(run)
 
-    def autonomous_self_check(self, workspace_root: str | Path | None = None) -> dict:
+    def autonomous_self_check(self, workspace_root: str | Path | None = None,
+                              host_adapter: dict | None = None) -> dict:
         """Run real provider discovery, handshake and two-session smoke verification."""
         from Engine.autonomous_controller import AutonomousGovernanceController
         controller = AutonomousGovernanceController(
             workspace_root or PROJECT_ROOT,
             timeout_seconds=int(self.config.get("engine", {}).get("default_timeout_seconds", 300)),
         )
-        return controller.self_check()
+        return controller.self_check(host_adapter=host_adapter)
 
-    def assess_selected_engineers(self, task: dict, workspace_root: str | Path | None = None) -> dict:
+    def assess_selected_engineers(self, task: dict, workspace_root: str | Path | None = None,
+                                  host_adapter: dict | None = None) -> dict:
         """Evaluate all profiles and dispatch only Governance-selected Engineers."""
         from Engine.autonomous_controller import AutonomousGovernanceController
         controller = AutonomousGovernanceController(
             workspace_root or PROJECT_ROOT,
             timeout_seconds=int(self.config.get("engine", {}).get("default_timeout_seconds", 300)),
         )
-        return controller.assess_selected_engineers(task)
+        return controller.assess_selected_engineers(task, host_adapter=host_adapter)
 
     def assess_all_engineers(self, task: dict, workspace_root: str | Path | None = None) -> dict:
         """Backward-compatible alias; ordinary task execution uses selective activation."""
