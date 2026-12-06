@@ -1,12 +1,12 @@
 # Project Integration Guide — 27-Engineer Package
 
 ## 1. Intended project layout
-The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 27-Engineer framework. The complete `Engineering Team/` directory from this repository is intended to be present at the target project root:
+The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 27-Engineer framework. The complete `Engineers Teams/` directory from this repository is intended to be present at the target project root:
 
 ```text
 ProjectRoot/
 ├── AGENTS.md
-├── Engineering Team/
+├── Engineers Teams/
 ├── Governance Engine/
 └── [existing project folders and files]
 ```
@@ -15,17 +15,17 @@ Preserve the existing host project structure. The diagram shows only the framewo
 
 ## 2. Source of truth and local package
 - GitHub `main` remains the canonical, version-controlled source for Engineer charters, capability profiles, shared governance, schemas, and framework tests.
-- The project-root `Engineering Team/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
-- Keep exactly one active runtime copy of the 27 Engineer package in the project. Do not create a second duplicate `Engineering Team/` tree elsewhere in the project.
+- The project-root `Engineers Teams/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
+- Keep exactly one active runtime copy of the 27 Engineer package in the project. Do not create a second duplicate `Engineers Teams/` tree elsewhere in the project.
 - Synchronize updates from GitHub using the project's safe, reviewed sync mechanism. Check the source revision, validate the package, and update the project-root package without force-resetting or discarding unrelated user changes.
-- Do not copy the entire Instructions repository into the host project. Copy/synchronize its complete `Engineering Team/` directory only.
+- Do not copy the entire Instructions repository into the host project. Copy/synchronize its complete `Engineers Teams/` directory only.
 - Keep product source code in its existing host project architecture, not in this instruction package.
 
 ## 3. Root AGENTS.md
 The target project owns its root `AGENTS.md`; preserve it unless the project owner explicitly requests a change. This package does not require or bundle a second root-instruction template. Never load a copied template as a second active instruction file.
 
 The root file should:
-1. identify `Engineering Team/` as the local framework package;
+1. identify `Engineers Teams/` as the local framework package;
 2. load the core profile, map, governance and workflow on first setup; reuse the validated index and load task-relevant details incrementally;
 3. require reading the complete charter and capability profile for each activated Engineer;
 4. invoke the existing Engineering Coordination Engine and existing adapters rather than creating duplicate orchestrators;
@@ -37,7 +37,7 @@ Do not copy all 27 role charters into root `AGENTS.md`. Keep specialized rules i
 
 ## 4. Adapter responsibilities
 ### Instructions Adapter
-- Reads the local project-root `Engineering Team/` package.
+- Reads the local project-root `Engineers Teams/` package.
 - Discovers exactly the canonical 27 roles.
 - Loads the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for each activated role.
 - Validates profile/schema/version compatibility and reports missing, stale, or malformed instructions.
@@ -73,13 +73,13 @@ The repository contains automated framework tests, a bootstrap runner, and a Git
 
 ## 6. Installation and update acceptance checklist
 Before treating the package as integrated:
-- [ ] Complete `Engineering Team/` directory is present at the project root.
+- [ ] Complete `Engineers Teams/` directory is present at the project root.
 - [ ] Exactly 27 canonical Engineer folders are discovered.
 - [ ] Every role has `ENGINEER.md`, `README.md`, and `CAPABILITY_PROFILE.json`.
 - [ ] All 27 capability profiles parse and pass schema/registry validation.
 - [ ] Shared governance, project profile, responsibility map, integration contract, and continuous workflow are present.
 - [ ] Root `AGENTS.md` has been created or safely merged from the template.
-- [ ] Instructions Adapter reads from project-root `Engineering Team/`, not a stale or duplicate copy.
+- [ ] Instructions Adapter reads from project-root `Engineers Teams/`, not a stale or duplicate copy.
 - [ ] Adapter capability detection is run against the actually detected provider/runtime.
 - [ ] A real single-Engineer smoke test completes with a runtime session ID and retrievable output.
 - [ ] An independent QA Engineer session verifies the smoke-test result where provider capacity permits.
