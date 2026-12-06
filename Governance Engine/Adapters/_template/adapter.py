@@ -56,6 +56,13 @@ class HostBridgeAdapter:
         return self.bridge.retrieve_session_status(runtime_session_id)
     def retrieve_session_output(self, runtime_session_id: str) -> dict[str, Any]:
         return self.bridge.retrieve_session_output(runtime_session_id)
+    def recover_connection(self, action: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Run only an explicitly advertised, provider-implemented safe recovery action."""
+        recover = getattr(self.bridge, "recover_connection", None)
+        if not callable(recover):
+            return {"status": "UNSUPPORTED", "action": action}
+        result = recover(action, dict(context or {}))
+        return result if isinstance(result, dict) else {"status": "INVALID_RESPONSE", "action": action}
 
 def create_adapter(config: dict[str, Any]) -> HostBridgeAdapter:
     return HostBridgeAdapter(dict(config or {}))
