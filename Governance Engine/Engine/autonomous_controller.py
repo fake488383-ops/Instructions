@@ -75,6 +75,16 @@ class AutonomousGovernanceController:
         else:
             active_provider_id = default_provider_id()
 
+        # Diagnose and repair only generated wrapper damage before discovery.
+        # Provider bridge code, credentials and host configuration are never rewritten.
+        if active_provider_id:
+            diagnosis = self.factory.diagnose_provider(active_provider_id)
+            if diagnosis.get("stage") == "ADAPTER_ENTRYPOINT" and diagnosis.get("status") == "BROKEN":
+                try:
+                    bootstrap = self.factory.repair_generated_wrapper(active_provider_id)
+                except Exception as exc:
+                    bootstrap = {"status": "REPAIR_BLOCKED",
+                                 "reason": f"{type(exc).__name__}: {exc}"}
         all_discovered = self.factory.discover()
         # Never dispatch through another installed agent's adapter. Each active
         # host is an independent entry point and may use only its own provider bridge.
@@ -87,21 +97,47 @@ class AutonomousGovernanceController:
         for item in discovered:
             provider_id = item["provider_id"]
             try:
-                adapter = self.factory.load(provider_id)
                 handshake = {"status": "NOT VERIFIED", "connected": False}
-                # Connection retries are safe before any work session is dispatched.
+                recovery_events: list[dict[str, Any]] = []
+                # Re-import on each attempt so stale in-memory bridge state is not reused.
+                # A different recovery action is allowed only when the live provider
+                # explicitly advertises it and implements the corresponding callable.
                 for attempt in range(1, 4):
+                    adapter = self.factory.load(provider_id)
                     handshake = self.factory.connect(adapter)
                     handshake["connection_attempt"] = attempt
                     if handshake.get("connected") is True:
                         break
+                    advertised = handshake.get("dispatch_capabilities", {})
+                    actions = advertised.get("recovery_actions", []) if isinstance(advertised, dict) else []
+                    if attempt < 3 and actions and callable(getattr(adapter, "recover_connection", None)):
+                        action = actions[min(attempt - 1, len(actions) - 1)]
+                        if isinstance(action, str) and action.strip():
+                            try:
+                                recovery = adapter.recover_connection(action, {
+                                    "provider_id": provider_id,
+                                    "failure": handshake,
+                                    "attempt": attempt,
+                                })
+                                recovery_events.append({"action": action, "result": recovery})
+                            except Exception as recovery_exc:
+                                recovery_events.append({
+                                    "action": action,
+                                    "status": "FAILED",
+                                    "error": f"{type(recovery_exc).__name__}: {recovery_exc}",
+                                })
                     if attempt < 3:
                         time.sleep(min(2 ** (attempt - 1), 4))
+                handshake["recovery_events"] = recovery_events
             except Exception as exc:
                 handshake = {"status": "FAILED", "connected": False,
                              "reason": f"{type(exc).__name__}: {exc}"}
                 adapter = None
-            attempts.append({"provider_id": provider_id, **handshake})
+            attempts.append({
+                "provider_id": provider_id,
+                "diagnostics": self.factory.diagnose_provider(provider_id),
+                **handshake,
+            })
             if adapter is not None and handshake.get("connected") is True:
                 connected.append((provider_id, adapter))
         return {
