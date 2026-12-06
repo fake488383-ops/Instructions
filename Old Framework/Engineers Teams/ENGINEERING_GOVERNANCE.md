@@ -9,7 +9,7 @@ Every Engineer must independently analyze its task and domain, identify and fulf
 ## 3. Strict Specialist Ownership
 Every work item has one accountable domain owner. Each Engineer owns its domain implementation, decisions, basic self-checks, and handoff. It must not perform, duplicate, optimize, audit, or sign off work assigned to another specialist. It may identify an out-of-domain concern, document it, and route it to the correct owner. Cross-domain coordination does not transfer ownership.
 
-Examples: Frontend owns frontend implementation and basic checks; Site Reliability owns performance and resilience; Security owns its combined domain; QA Testing owns independent product testing; QA Automation owns automated test engineering. Feature Engineers do not replace QA.
+Examples: Frontend owns frontend implementation and basic checks; Performance owns performance and resilience; Security owns its combined domain; QA Testing owns independent product testing; QA Automation owns automated test engineering. Feature Engineers do not replace QA.
 
 ## 4. Task Routing and Collaboration
 Provide the complete 14-role knowledge base to Governance Engine for task-specific evaluation. Governance owns final Engineer selection and activation; only relevant Engineers are scheduled in dependency-aware order. Run independent work in parallel only when file ownership, interfaces and resources do not conflict; serialize dependent or shared-file work. Each activated Engineer completes its bounded assignment, self-check, evidence and handoff before dependent work proceeds. Do not activate irrelevant roles or omit relevant specialists. QA Testing Engineer and QA Automation Engineer perform applicable independent QA stages after implementation specialists.
