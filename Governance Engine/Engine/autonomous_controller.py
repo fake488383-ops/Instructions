@@ -525,11 +525,166 @@ class AutonomousGovernanceController:
         report["finished_at"] = _now()
         return report
 
+
+    def initial_readiness(self, host_adapter: dict[str, Any]) -> dict[str, Any]:
+        """Run the complete one-time readiness gate: live host plus 35 real Engineer sessions.
+
+        A PASS receipt is written only after every canonical role has a unique runtime
+        session, terminal success status and independently retrieved non-empty output.
+        """
+        import hashlib
+        import os
+        import tempfile
+
+        started_at = _now()
+        result: dict[str, Any] = {
+            "mode": "INITIAL_FRAMEWORK_READINESS",
+            "started_at": started_at,
+            "status": "BLOCKED",
+            "expected_engineers": 35,
+            "completed_engineers": 0,
+            "sessions": [],
+            "limitations": [],
+            "receipt_path": None,
+        }
+        if not isinstance(host_adapter, dict) or not host_adapter:
+            result["limitations"].append(
+                "The active host did not provide a real host_adapter bridge payload. "
+                "No adapter can be generated or connected from AGENTS.md text alone."
+            )
+            result["finished_at"] = _now()
+            return result
+
+        try:
+            roles = _load_roles(self.root / "Engineering Team")
+            connection = self.discover_and_connect(host_adapter=host_adapter)
+            providers = connection.pop("_connected")
+            result["connection"] = connection
+            if not providers:
+                result["limitations"].append(
+                    "Active provider adapter did not establish a verified live connection."
+                )
+                result["finished_at"] = _now()
+                return result
+
+            provider_id, adapter = providers[0]
+            result["provider_id"] = provider_id
+            seen_ids: set[str] = set()
+            for index, role in enumerate(roles, start=1):
+                role_id = role["role_id"]
+                probe_id = f"initial-readiness-{index:02d}-{role_id.lower().replace(' ', '-')}"
+                entry: dict[str, Any] = {"role_id": role_id, "work_item_id": probe_id}
+                try:
+                    packet = {
+                        "work_item_id": probe_id,
+                        "task": "One-time Governance framework readiness verification",
+                        "objective": (
+                            "Read your supplied canonical Engineer charter and capability profile. "
+                            "Return a role-specific readiness response identifying your role, "
+                            "scope, one relevant responsibility, and confirmation that this was "
+                            "an independent runtime session. Do not modify files, run builds, "
+                            "install tools, or create folders."
+                        ),
+                        "role_id": role_id,
+                        "engineer_charter": role["charter"],
+                        "capability_profile": role["profile"],
+                        "mode": "READ_ONLY_INITIAL_READINESS_PROBE",
+                        "read_only": True,
+                        "allow_file_changes": False,
+                        "required_output": [
+                            "work_item_id", "role_id", "runtime_session_id",
+                            "readiness_status", "role_scope"
+                        ],
+                    }
+                    dispatched = self.factory.dispatch(adapter, role_id, packet)
+                    session_id = dispatched["runtime_session_id"]
+                    if session_id in seen_ids:
+                        raise RuntimeError("Provider reused a session ID; Engineer independence is not verified.")
+                    seen_ids.add(session_id)
+                    entry["runtime_session_id"] = session_id
+                    entry["dispatch_state"] = dispatched.get("dispatch_state", "ACCEPTED")
+                    observed = self._wait_for_result(adapter, session_id)
+                    entry["status"] = observed.get("status")
+                    entry["output_retrieved"] = observed.get("output_retrieved", False)
+                    output = observed.get("output")
+                    if isinstance(output, dict):
+                        entry["output_sha256"] = hashlib.sha256(
+                            json.dumps(output, sort_keys=True, default=str).encode("utf-8")
+                        ).hexdigest()
+                    elif isinstance(output, str):
+                        entry["output_sha256"] = hashlib.sha256(output.encode("utf-8")).hexdigest()
+                    if entry["status"] != "COMPLETED" or not entry["output_retrieved"]:
+                        entry["reason"] = observed.get("reason", "Completed status and output are both required.")
+                        result["sessions"].append(entry)
+                        result["limitations"].append(
+                            f"{role_id}: readiness probe did not complete with retrievable output; "
+                            "remaining probes were stopped to avoid false readiness."
+                        )
+                        break
+                    result["completed_engineers"] += 1
+                    result["sessions"].append(entry)
+                except Exception as exc:
+                    entry["status"] = "FAILED"
+                    entry["error"] = f"{type(exc).__name__}: {exc}"
+                    result["sessions"].append(entry)
+                    result["limitations"].append(
+                        f"{role_id}: real readiness dispatch/collection failed; remaining probes stopped."
+                    )
+                    break
+
+            if result["completed_engineers"] == 35 and len(seen_ids) == 35:
+                fingerprint = hashlib.sha256()
+                fingerprint.update((self.root / "AGENTS.md").read_bytes())
+                for role in roles:
+                    fingerprint.update(role["role_id"].encode("utf-8"))
+                    fingerprint.update(json.dumps(role["profile"], sort_keys=True).encode("utf-8"))
+                    fingerprint.update(role["charter"].encode("utf-8"))
+                receipt = {
+                    "schema_version": "1.0.0",
+                    "readiness_version": 1,
+                    "status": "PASS",
+                    "completed_at": _now(),
+                    "workspace_fingerprint_sha256": fingerprint.hexdigest(),
+                    "provider_id": provider_id,
+                    "engineer_count": 35,
+                    "unique_runtime_sessions": 35,
+                    "sessions": result["sessions"],
+                }
+                receipt_dir = self.root / "Governance Engine" / "Data" / "readiness"
+                receipt_dir.mkdir(parents=True, exist_ok=True)
+                receipt_path = receipt_dir / "readiness_receipt.json"
+                fd, temporary = tempfile.mkstemp(prefix=".readiness-", suffix=".tmp", dir=receipt_dir)
+                try:
+                    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                        json.dump(receipt, stream, ensure_ascii=False, indent=2)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                    os.replace(temporary, receipt_path)
+                finally:
+                    if os.path.exists(temporary):
+                        os.unlink(temporary)
+                result["receipt_path"] = str(receipt_path)
+                result["status"] = "PASS"
+            else:
+                result["limitations"].append(
+                    f"Readiness incomplete: {result['completed_engineers']}/35 Engineers completed "
+                    "with unique sessions and independently retrieved outputs."
+                )
+        except Exception as exc:
+            result["limitations"].append(f"{type(exc).__name__}: {exc}")
+        result["finished_at"] = _now()
+        return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=str(PROJECT_ROOT))
     parser.add_argument("--self-check", action="store_true",
                         help="Check adapters and verify two real independent Engineer sessions.")
+    parser.add_argument("--initial-readiness", action="store_true",
+                        help="Run the one-time readiness gate with 35 real, independently verified Engineer sessions.")
+    parser.add_argument("--host-adapter-file",
+                        help="Path to a temporary JSON payload generated from the active host documented callable APIs.")
     parser.add_argument("--autonomous-cycle", action="store_true",
                         help="Audit the framework, delegate bounded fixes to real Engineers, then independently re-audit.")
     parser.add_argument("--max-repairs", type=int, default=5,
@@ -543,7 +698,15 @@ def main() -> int:
         args.root, timeout_seconds=args.timeout,
         poll_interval_seconds=args.poll_interval,
     )
-    if args.autonomous_cycle:
+    if args.initial_readiness:
+        try:
+            if not args.host_adapter_file:
+                raise ValueError("--initial-readiness requires --host-adapter-file; no placeholder adapter is allowed.")
+            adapter_payload = json.loads(Path(args.host_adapter_file).read_text(encoding="utf-8"))
+            result = controller.initial_readiness(adapter_payload)
+        except Exception as exc:
+            result = {"status": "BLOCKED", "error": f"{type(exc).__name__}: {exc}"}
+    elif args.autonomous_cycle:
         try:
             result = controller.autonomous_improvement_cycle(max_repairs=args.max_repairs)
         except Exception as exc:
@@ -559,7 +722,7 @@ def main() -> int:
     elif args.self_check:
         result = controller.self_check()
     else:
-        parser.error("Choose --self-check, --autonomous-cycle or --assess-task-json.")
+        parser.error("Choose --initial-readiness, --self-check, --autonomous-cycle or --assess-task-json.")
     print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
     return 0 if result.get("overall_status", result.get("status")) == "PASS" else 2
 
