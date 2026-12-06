@@ -88,7 +88,15 @@ class AutonomousGovernanceController:
             provider_id = item["provider_id"]
             try:
                 adapter = self.factory.load(provider_id)
-                handshake = self.factory.connect(adapter)
+                handshake = {"status": "NOT VERIFIED", "connected": False}
+                # Connection retries are safe before any work session is dispatched.
+                for attempt in range(1, 4):
+                    handshake = self.factory.connect(adapter)
+                    handshake["connection_attempt"] = attempt
+                    if handshake.get("connected") is True:
+                        break
+                    if attempt < 3:
+                        time.sleep(min(2 ** (attempt - 1), 4))
             except Exception as exc:
                 handshake = {"status": "FAILED", "connected": False,
                              "reason": f"{type(exc).__name__}: {exc}"}
@@ -117,9 +125,17 @@ class AutonomousGovernanceController:
         deadline = time.monotonic() + self.timeout_seconds
         last_status: dict[str, Any] = {}
         while time.monotonic() < deadline:
-            value = adapter.retrieve_session_status(session_id)
+            try:
+                value = adapter.retrieve_session_status(session_id)
+            except Exception as exc:
+                last_status = {"state": "STATUS_POLL_ERROR",
+                               "error": f"{type(exc).__name__}: {exc}"}
+                time.sleep(self.poll_interval_seconds)
+                continue
             if not isinstance(value, dict):
-                raise RuntimeError("Provider returned invalid session status")
+                last_status = {"state": "INVALID_STATUS_RESPONSE"}
+                time.sleep(self.poll_interval_seconds)
+                continue
             last_status = value
             state = str(value.get("state", value.get("status", ""))).upper()
             if state in {"NOT_FOUND", "UNKNOWN_SESSION", "SESSION_EXPIRED", "EXPIRED"}:
@@ -136,9 +152,20 @@ class AutonomousGovernanceController:
         if state not in SUCCESS_STATES:
             return {"status": state or "NOT VERIFIED", "session_status": last_status,
                     "output_retrieved": False}
-        output = adapter.retrieve_session_output(session_id)
+        output = None
+        last_output_error = None
+        for attempt in range(1, 4):
+            try:
+                output = adapter.retrieve_session_output(session_id)
+                if isinstance(output, (dict, str)) and output:
+                    break
+                last_output_error = "Provider returned an empty output payload."
+            except Exception as exc:
+                last_output_error = f"{type(exc).__name__}: {exc}"
+            if attempt < 3:
+                time.sleep(min(2 ** (attempt - 1), 4))
         if not isinstance(output, (dict, str)) or not output:
-            raise RuntimeError("Provider returned no retrievable session output")
+            raise RuntimeError("Provider output retrieval failed after 3 attempts: " + str(last_output_error))
         if isinstance(output, dict):
             for identity_key in ("runtime_session_id", "session_id"):
                 returned_id = output.get(identity_key)
