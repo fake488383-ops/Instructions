@@ -20,7 +20,7 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 
 ## 6 Engineers Team
 
-- **MANDATORY:** `Engineers Teams/` is an existing framework folder inside `Old Framework/`. Load its instructions and capability profiles at Agent startup. Assess all 35 specialist roles and activate only those relevant to the task. Reuse the loaded framework across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
+- **MANDATORY:** `Engineers Teams/` is an existing framework folder inside `Old Framework/`. Load its instructions and capability profiles at Agent startup. Assess all 27 specialist roles and activate only those relevant to the task. Reuse the loaded framework across tasks; reload only if its files change or the loaded context is lost. Do not recreate, move, or duplicate this folder.
 
 ## 7 Task Final Report
 
@@ -59,10 +59,10 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 
 ## 8 Project Health Report
 
-- On every task, Governance performs a lightweight, task-relevant health and self-improvement scan as part of its automatic lifecycle. Run the full project-wide 35-Engineer health audit only when the user requests it, on a configured scheduled audit, or when a serious cross-project failure/risk justifies it. Do not burden ordinary tasks with an unrelated full-project audit.
+- On every task, Governance performs a lightweight, task-relevant health and self-improvement scan as part of its automatic lifecycle. Run the full project-wide 27-Engineer health audit only when the user requests it, on a configured scheduled audit, or when a serious cross-project failure/risk justifies it. Do not burden ordinary tasks with an unrelated full-project audit.
 
 - **TABLE TEMPLATE SUPPORT & DIMENSIONS:** Apply Section 6's shared **TABLE TEMPLATE SUPPORT & DIMENSIONS** rule without creating a separate renderer or sizing policy. Keep this table at its fixed available report width with fixed column proportions; wrap cell content and increase row/table height vertically as needed. Preserve all columns, rows, findings, and evidence. The table is mandatory; never show raw markup/code or omit it.
-- **Automatic Engineer Selection:** The user does not select or manually activate Engineers. Connection Bridge automatically assesses all 35 roles in the required serial read-only wave for each task, then selects only relevant implementation owners.
+- **Automatic Engineer Selection:** The user does not select or manually activate Engineers. Connection Bridge automatically assesses all 27 roles in the required serial read-only wave for each task, then selects only relevant implementation owners.
 - **Full-Team Audit:** A separate project-wide audit runs only when the user explicitly requests it or an approved schedule/serious cross-project risk triggers it. It must not be confused with the normal per-task role-assessment wave.
 - **Audit Scope:** Inspect existing and missing features, issues, bugs, risks, useless/redundant parts, and improvement opportunities. Check project code, requirements, architecture, dependencies, integrations, compatibility, quality, maintenance, and runtime behavior. Compare relevant findings with reliable, current external documentation or standards when useful.
 - **Continuous Discovery:** Append each newly verified finding and keep IDs/counts current. Report the actual evidence-backed findings; do not impose a minimum or continue indefinitely. Set audit depth to scope, risk, available time, and resources, and stop when the agreed scope is adequately covered or a genuine limit is reached. Never fabricate or duplicate findings.

@@ -25,7 +25,7 @@ class RoleSelectorTests(unittest.TestCase):
 
     def test_no_match_is_not_fabricated(self):
         result = rank_engineers({"title": "Quantum banana"}, [
-            {"name": "Database Engineer", "task_keywords": ["SQL"], "capabilities": ["database"],
+            {"name": "Data Platform Engineer", "task_keywords": ["SQL"], "capabilities": ["database"],
              "domain_summary": "data storage"}
         ])
         self.assertEqual(result["selection_status"], "NO_CONFIDENT_MATCH")
