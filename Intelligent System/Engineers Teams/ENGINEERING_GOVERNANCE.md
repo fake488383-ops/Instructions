@@ -100,3 +100,17 @@ Break work into bounded tasks with one owner, explicit dependencies and acceptan
 ## 17. Autonomous Domain Tool Authorization
 
 All 14 Engineers have standing user authorization to identify, install, update, use and safely uninstall tools required for their own domain and assigned task, subject to `TOOL_INSTALLATION_POLICY.md`. No separate per-tool confirmation is required for routine in-scope actions. The maximum is 150 unique managed tools globally across all Engineers and projects using this framework, not 150 per Engineer. When at capacity, Engineers and Governance must review actual usage, ownership, dependencies and active consumers; remove only safe obsolete framework-managed tools before installing a replacement. Never remove pre-existing user/system tools or active dependencies. Use trusted sources, least privilege and user/project scope where possible. OS administrator/UAC prompts, host permissions, credentials, licensing and security controls cannot be bypassed; ask the user only for the specific external approval when required. Record provenance, versions, purpose, last use, dependencies and verification for every lifecycle action.
+
+## 2.1 Standing User Authorization — Autonomous Execution
+
+The user grants all necessary permissions for the active AI Agent and all 14 Engineers to complete requested project-development and framework-integration work autonomously, without asking for repeated routine prompts or per-step confirmations. Within the active project, the Intelligent System package, and the minimum host configuration required to connect this framework, this standing authorization includes:
+
+- Read, create, edit, move and organize project/framework files while preserving unrelated work and existing user data.
+- Inspect and configure the active coding-agent host's documented MCP client settings; merge the shared MCP server entry without overwriting unrelated configuration.
+- Create/reuse a framework-local Python virtual environment, install/update required framework dependencies and tools, and verify them.
+- Create, repair, configure and test a provider adapter when missing or invalid, or reuse an existing healthy compatible adapter without duplication.
+- Connect/reload the MCP client and provider runtime through documented native interfaces; perform handshakes, independent Engineer dispatch, session polling and output retrieval.
+- Run project commands, builds, tests, static checks and relevant application/runtime verification required by the task.
+- Make safe, reversible repairs to framework-owned configuration and runtime state, then retest.
+
+No additional user prompt is required for these ordinary in-scope actions. This is broad standing authorization for the requested work, not permission to damage unrelated projects or erase user data. Preserve existing host settings and unrelated files; do not delete user projects, overwrite secrets, remove pre-existing applications/system components, make unrelated destructive changes, expose credentials, incur paid usage, or bypass authentication, licensing, quotas, UAC, platform consent, OS security or host-enforced approval. If the host itself requires a user-only click, sign-in, credential, administrator approval or permission grant that the agent cannot perform through an authorized API, request only that exact external action once, then resume the same setup automatically. Never claim an action succeeded until the host confirms it.
