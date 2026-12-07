@@ -26,5 +26,8 @@
     "preserve_user_project_files": true,
     "expire_ephemeral_evidence_separately_from_project_sources": true
   },
-  "status": "POLICY_DEFINED; persistent semantic retrieval is not implemented"
+  "status": "PERSISTENT_LEXICAL_STORE_AVAILABLE; semantic embeddings/vector retrieval not implemented",
+  "storage_path": "MCP Server/.runtime/knowledge_store.json",
+  "retrieval": "persistent lexical token matching with evidence references",
+  "semantic_embeddings": "NOT IMPLEMENTED"
 }
