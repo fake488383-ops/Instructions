@@ -62,7 +62,7 @@ Apply gates proportionately to task risk and scope, in this order:
 A gate may be NOT APPLICABLE only with a recorded reason. If an environment, provider, quota, credential, executable, or permission blocks a check, mark it BLOCKED or NOT VERIFIED; never convert it to PASS.
 
 ## 5. Continuous framework health checks
-The repository includes `.github/workflows/quality-gate.yml`, which compiles the framework Python, runs the 14-Engineer quality gate, framework runtime tests and Governance controller tests on Windows. A workflow file being present does not prove that its latest run passed; inspect the actual Actions run before claiming CI PASS. A passing CI workflow confirms only the committed checks; it does not prove live provider connectivity, independent Engineer dispatch, continuous monitoring, or the host project's application runtime. The active Agent must still run relevant local and end-to-end checks in the actual project environment.
+The repository includes `.github/workflows/quality-gate.yml`, which compiles all Intelligent System Python modules, runs the 14-Engineer quality gate, framework runtime tests, Governance controller tests and MCP Server contract tests on Windows. A workflow file being present does not prove that its latest run passed; inspect the actual Actions run before claiming CI PASS. A passing CI workflow confirms only the committed checks; it does not prove live provider connectivity, independent Engineer dispatch, continuous monitoring, or the host project's application runtime. The active Agent must still run relevant local and end-to-end checks in the actual project environment.
 
 The host project's agent runtime must separately monitor:
 - canonical role count and folder/file integrity;
