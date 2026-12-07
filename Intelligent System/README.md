@@ -104,3 +104,25 @@ Only logs and temporary artifacts may be retention-cleaned. Do not automatically
 - Cleanup removes the managed top-level package through the isolated venv's pip and updates the inventory only after successful uninstall. It does not aggressively prune shared dependencies, unknown packages, project files or evidence.
 - Audit history is bounded to the latest 500 entries. Temporary caches are separate from installed tools and may be cleared independently.
 - If no safe stale tool is available at capacity, installation stops with an explicit error instead of deleting an active dependency.
+
+
+## Intelligent Tool Manager capabilities
+
+- **Technology Discovery:** bounded project scan identifies Python, C/C++, JavaScript, TypeScript, web assets, CMake and Qt 6 markers. Detection is evidence-based and does not install tools.
+- **Task-aware Selection:** Python QA tools are selected from the reviewed allowlist. Native C++/Qt and frontend tools are reported as host-managed recommendations so the connected agent can use the project's existing compiler, CMake/Ninja, Qt, Node package manager and configured test scripts.
+- **Install and Reuse:** verified allowlisted tools are reused; missing tools are installed only in the isolated framework venv. The 250-entry catalog and 250-installed-tool caps remain separate.
+- **Health Monitoring:** tool_health_report checks venv presence, registry consistency, inventory capacity and bounded audit history. check_tool verifies individual packages.
+- **Security Boundaries:** no arbitrary package names, URLs or executables; no system-wide installation; commands use shell=False and bounded timeouts. Native toolchains are not silently installed. A security audit is NOT VERIFIED unless an actual approved scanner is configured and run.
+- **Dependency Safety:** capacity cleanup considers only stale, unpinned, managed allowlist entries and protects current-task tools. It does not aggressively remove shared dependencies or unknown packages.
+- **Resource Monitoring:** resource_snapshot reports CPU/RAM/disk only when an already-installed psutil is available; unsupported metrics remain unavailable rather than guessed.
+- **Learning:** learning_summary summarizes recorded PASS/FAIL history to suggest regression priorities. It does not silently change code, configuration or policy.
+- **Recovery:** recovery_guidance turns observed failures into next steps for the connected AI Agent. The host agent owns code fixes and reruns; guidance is not a claim of automatic repair.
+- **Evidence:** auto_test_project includes the detected technology profile, selected tool plan, actual command outputs and recovery guidance. Missing native toolchains or live UI access remain NOT VERIFIED.
+
+### Additional MCP tools
+
+detect_project_technologies, plan_project_tools, tool_health_report, resource_snapshot, learning_summary, and recovery_guidance.
+
+### Important scope note
+
+The manager is intelligent about discovery and planning, but it is not a universal installer or autonomous production-code fixer. Native C++/Qt build, Windows MSVC, browser/UI automation, JavaScript package scripts and security scanners require supported host tools and explicit project configuration. Tool selection recommendations alone are not proof that a tool is installed or a check has passed.
