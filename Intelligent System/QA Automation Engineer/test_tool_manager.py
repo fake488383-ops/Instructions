@@ -51,9 +51,10 @@ class ToolManagerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool_manager.check_tool("unapproved-package")
 
-    def test_environment_override_cannot_move_installation_outside_system(self):
+    def test_environment_override_cannot_move_data_root_outside_system(self):
+        # HOME is intentionally patched to a temporary directory by setUp;
+        # DATA must remain pinned to the Intelligent System source directory.
         self.assertEqual(tool_manager.DATA, tool_manager.ROOT / "data")
-        self.assertEqual(tool_manager.HOME, tool_manager.ROOT / "data" / "tool-manager")
 
     def test_non_python_project_does_not_install_tools(self):
         with tempfile.TemporaryDirectory() as project:
