@@ -91,7 +91,10 @@
   "required_sibling_files": [
     "Connection Bridge/README.md",
     "Connection Bridge/COMMUNICATION_CONTRACT.md",
-    "Connection Bridge/communication_config.json"
+    "Connection Bridge/communication_config.json",
+    "Governance Engine/README.md",
+    "Governance Engine/ENGINEERING_CONTRACT.md",
+    "Governance Engine/completion_gate.json"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
