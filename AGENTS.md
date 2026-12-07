@@ -16,7 +16,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Automatic Roadmap Execution
 
-- **Primary Entry Point:** This `AGENTS.md` is the original primary entry point. Whenever an AI Agent follows it, the agent must also read and follow `Intelligent System/AGENT_ROADMAP_AUTOMATION.md` and `Intelligent System/DEVELOPMENT_RULES.md` for Engineers, Governance, adapters, MCP, implementation, testing, verification, recovery and reporting.
+- **Primary Entry Point:** This `AGENTS.md` is the original primary entry point. Whenever an AI Agent follows it, the agent must read and follow `Intelligent System/AGENT_ROADMAP_AUTOMATION.md` as the single unified authority for Engineers, Governance, adapters, MCP, implementation, testing, verification, recovery and development-framework rules.
 - **Framework Location:** Keep all detailed development-framework instructions and components inside `Intelligent System/`. Do not replace, shorten, rewrite or remove existing instructions in this `AGENTS.md`.
 - **Autonomous Execution:** Automatically perform all applicable roadmap automation, setup, connections and execution steps. Do not ask the user to repeat routine instructions; ask only when genuinely required user permission or credentials are needed.
 
