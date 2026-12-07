@@ -15,7 +15,9 @@ This folder contains per-host MCP client configuration examples for the one shar
 4. Restart/reload that Agent's MCP client.
 5. Call `framework_status` and `list_engineers`. Expect exactly 14 valid Engineers.
 6. Use `assess_task`, `start_task`, handoff and verification tools during development.
-7. Treat native subagent dispatch as a separate host capability. Verify it through the host's own documented tools before claiming independent Engineer sessions.
+7. Call `framework_capabilities` to inspect available modules and templates.
+8. Call `plan_development`, review the proposed Engineer scope, then obtain `get_execution_contract` and `get_quality_plan` before execution.
+9. Treat native subagent dispatch as a separate host capability. Verify it through the host's own documented tools before claiming independent Engineer sessions.
 
 ## Templates
 - `vscode.mcp.json`: VS Code native MCP support (including GitHub Copilot where available).
