@@ -21,7 +21,11 @@ def _sha256_files(root: Path) -> str:
     return digest.hexdigest()
 
 def _run_tests(root: Path) -> dict[str, Any]:
-    test_dirs = [root / "tests", root / "QA Testing Engineer" / "tests"]
+    test_dirs = [
+        root / "tests",
+        root / "QA Testing Engineer" / "tests",
+        root.parent / "Governance Engine" / "tests",
+    ]
     existing = [p for p in test_dirs if p.is_dir()]
     reports=[]
     quality_runner=root / "QA Automation Engineer" / "scripts" / "test_runner.py"
