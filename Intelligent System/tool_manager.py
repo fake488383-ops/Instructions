@@ -59,8 +59,22 @@ def exe(name):
     return VENV / ("Scripts" if os.name == "nt" else "bin") / (name + (".exe" if os.name == "nt" else ""))
 
 
-def run(args, timeout=60, cwd=None):
-    return subprocess.run(args, capture_output=True, text=True, shell=False, timeout=timeout, cwd=cwd)
+def runtime_environment(tool_name=None):
+    """Keep package caches, temporary installer files and Pyright's Node runtime local."""
+    env = os.environ.copy()
+    local_tmp = HOME / "tmp"
+    env["PIP_CACHE_DIR"] = str(HOME / "pip-cache")
+    env["TMP"] = str(local_tmp)
+    env["TEMP"] = str(local_tmp)
+    env["TMPDIR"] = str(local_tmp)
+    if tool_name == "pyright":
+        env["PYRIGHT_PYTHON_CACHE_DIR"] = str(HOME / "pyright-cache")
+        env["PYRIGHT_PYTHON_ENV_DIR"] = str(HOME / "pyright-node-env")
+    return env
+
+
+def run(args, timeout=60, cwd=None, env=None):
+    return subprocess.run(args, capture_output=True, text=True, shell=False, timeout=timeout, cwd=cwd, env=env)
 
 
 def list_tools():
@@ -98,7 +112,9 @@ def _create_environment():
     if VENV.exists():
         return
     HOME.mkdir(parents=True, exist_ok=True)
-    result = run([sys.executable, "-m", "venv", str(VENV)], timeout=120)
+    local_tmp = HOME / "tmp"
+    local_tmp.mkdir(parents=True, exist_ok=True)
+    result = run([sys.executable, "-m", "venv", str(VENV)], timeout=120, env=runtime_environment())
     if result.returncode:
         raise RuntimeError((result.stderr or result.stdout)[-4000:])
     if not python_exe().is_file():
@@ -115,6 +131,7 @@ def _install_approved(name):
     result = run(
         [str(python_exe()), "-m", "pip", "install", "--disable-pip-version-check", CATALOG[name]["package"]],
         timeout=MAX_TIMEOUT,
+        env=runtime_environment(name),
     )
     if result.returncode:
         raise RuntimeError((result.stderr or result.stdout)[-5000:])
@@ -183,7 +200,7 @@ def run_tool(name, arguments=None, working_directory=None, timeout_seconds=120):
     timeout = max(1, min(int(timeout_seconds), MAX_TIMEOUT))
     command = [str(exe(CATALOG[name]["command"])), *args]
     try:
-        result = run(command, timeout=timeout, cwd=str(cwd))
+        result = run(command, timeout=timeout, cwd=str(cwd), env=runtime_environment(name))
         return {
             "status": "PASS" if result.returncode == 0 else "FAIL",
             "tool": name,
