@@ -4,8 +4,10 @@ This component defines which project sources are authoritative and which develop
 
 ## Current capability
 - Trusted project context source policy.
+- Persistent JSON storage for verified project facts with evidence references.
+- Lexical retrieval across sessions through the shared MCP Server.
+- Secret-pattern rejection and evidence-backed knowledge requirements.
 - Separation of durable architecture knowledge from temporary logs and diagnostics.
-- Secret exclusion and evidence-backed knowledge requirements.
 
 ## Current limitation
-The policy is defined, but persistent semantic indexing, retrieval, embeddings and cross-session knowledge search are not implemented yet. The task ledger remains the source of truth for task state.
+Semantic embeddings, vector search and automatic knowledge extraction are not implemented. The active Agent must explicitly store a verified fact; unverified claims must not be promoted to durable knowledge. Task state remains in the separate task ledger.
