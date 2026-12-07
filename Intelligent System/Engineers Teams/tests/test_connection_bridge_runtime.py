@@ -42,6 +42,46 @@ class ConnectionBridgeRuntimeTests(unittest.TestCase):
             self.assertEqual(result['total'],14)
             self.assertEqual(result['dispatched_sessions'],14)
             self.assertEqual(len({item['session_id'] for item in result['results']}),14)
+    def test_wait_timeout_does_not_dispatch_duplicate_session(self):
+        class TimeoutAdapter(FakeAdapter):
+            def __init__(self):
+                self.dispatch_count = 0
+            def dispatch(self, task, engineer):
+                self.dispatch_count += 1
+                return {"session_id": "session-once"}
+            def wait(self, session_id, timeout_seconds):
+                return {"completed": False}
+        adapter = TimeoutAdapter()
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Example Engineer"
+            folder.mkdir()
+            (folder / "ENGINEER.md").write_text("# Example", encoding="utf-8")
+            (folder / "CAPABILITY_PROFILE.json").write_text("{}", encoding="utf-8")
+            result = ConnectionBridge(adapter, max_retries=3).verify_engineer("Example Engineer", folder)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(adapter.dispatch_count, 1)
+        self.assertEqual(result["session_id"], "session-once")
+
+    def test_full_team_count_mismatch_dispatches_nothing(self):
+        class CountingAdapter(FakeAdapter):
+            def __init__(self):
+                self.dispatch_count = 0
+            def dispatch(self, task, engineer):
+                self.dispatch_count += 1
+                return super().dispatch(task, engineer)
+        adapter = CountingAdapter()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for number in range(13):
+                folder = root / f"Role {number:02d} Engineer"
+                folder.mkdir()
+                (folder / "ENGINEER.md").write_text("# Role", encoding="utf-8")
+                (folder / "CAPABILITY_PROFILE.json").write_text("{}", encoding="utf-8")
+            result = ConnectionBridge(adapter).verify_all(root)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(adapter.dispatch_count, 0)
+        self.assertEqual(result["dispatched_sessions"], 0)
+
     def test_safe_repair_only_changes_runtime_state(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);runtime=root/'.runtime'
