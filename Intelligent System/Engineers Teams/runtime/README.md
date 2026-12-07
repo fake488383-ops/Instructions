@@ -34,3 +34,16 @@ Automatic repair may recreate the framework-owned `.runtime` directory and rebui
 - `2`: readiness blocked, including missing provider adapter or failed live dispatch.
 
 `--skip-host-dispatch` is for local development tests only and can never produce `READY`.
+
+## Autonomous first-run setup and reuse
+
+When the user says to follow the root AGENTS.md, the active coding agent is authorized to perform the complete in-scope setup without separate routine prompts:
+
+1. Inspect the exact host and version, its native MCP settings and supported session APIs.
+2. Reuse a healthy existing MCP virtual environment, dependency set, host configuration and provider adapter.
+3. If MCP is not configured, install the requirements in the framework-local virtual environment, merge the server entry into the host's existing native MCP configuration using absolute paths, reload the client, and verify framework_status plus list_engineers.
+4. If the provider adapter is missing or invalid, implement/repair it from documented native APIs, test it, configure it, and rerun the full bootstrap. Do not stop at the first expected adapter-missing BLOCKED result when a supported setup path exists.
+5. If an adapter is already healthy, reuse it and perform a fresh handshake; never create a duplicate.
+6. Report DEVELOPMENT READY only after all mandatory local, MCP, live provider and 14-role readiness checks pass.
+
+The standing authorization covers necessary project/framework changes, dependency installation, host MCP configuration merge, adapter creation/repair and verification. Preserve unrelated settings and data. Platform-enforced sign-in, UAC, credentials, billing, quotas, security controls or user-only approval cannot be bypassed; request only the exact external action if one is genuinely required.
