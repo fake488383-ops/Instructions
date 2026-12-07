@@ -23,8 +23,8 @@ ENGINEERS_ROOT = FRAMEWORK_ROOT / "Engineers Teams"
 STATE_DIR = SERVER_DIR / ".runtime"
 STATE_FILE = STATE_DIR / "task_ledger.json"
 LOCK_FILE = STATE_DIR / "task_ledger.lock"
-VALID_STATES = {"PASS", "FAIL", "BLOCKED", "NOT VERIFIED"}
-VALID_CHECKS = {"build", "tests", "runtime", "security", "acceptance"}
+VALID_STATES = {"PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT RUN", "NOT VERIFIED", "NOT APPLICABLE"}
+VALID_CHECKS = {"build", "tests", "manual_qa", "automated_qa", "runtime", "security", "acceptance"}
 
 mcp = FastMCP("Agentix Autonomous Development System")
 
@@ -180,12 +180,15 @@ def assess_task(task_description: str) -> dict[str, Any]:
 @mcp.tool()
 def start_task(task_title: str, task_description: str, selected_engineers: list[str],
                requires_build: bool = False, requires_tests: bool = True,
-               requires_runtime: bool = False) -> dict[str, Any]:
+               requires_runtime: bool = False, requires_manual_qa: bool = True,
+               requires_automated_qa: bool = True) -> dict[str, Any]:
     """Create a shared task record with validated Engineer ownership and quality gates."""
     if not task_title.strip() or not task_description.strip():
         return {"status": "FAIL", "reason": "Task title and description are required."}
     if not selected_engineers:
         return {"status": "FAIL", "reason": "Select at least one relevant Engineer after task assessment."}
+    if not requires_tests:
+        return {"status": "FAIL", "reason": "The framework baseline test gate cannot be disabled."}
     resolved = []
     for name in selected_engineers:
         role = _resolve_engineer(name)
@@ -199,8 +202,13 @@ def start_task(task_title: str, task_description: str, selected_engineers: list[
         "status": "IN_PROGRESS", "created_at": _now(), "updated_at": _now(),
         "selected_engineers": resolved,
         "engineer_handoffs": {},
-        "required_gates": {"build": bool(requires_build), "tests": bool(requires_tests),
-                           "runtime": bool(requires_runtime)},
+        "required_gates": {
+            "build": bool(requires_build),
+            "tests": True,
+            "manual_qa": bool(requires_manual_qa),
+            "automated_qa": bool(requires_automated_qa),
+            "runtime": bool(requires_runtime),
+        },
         "verifications": {}, "final_summary": None,
     }
     def save(ledger):
@@ -212,13 +220,16 @@ def start_task(task_title: str, task_description: str, selected_engineers: list[
 
 @mcp.tool()
 def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
-                            summary: str, evidence: str) -> dict[str, Any]:
-    """Record a selected Engineer's real work handoff and evidence reference."""
+                            summary: str, evidence: str, session_id: str = "") -> dict[str, Any]:
+    """Record a selected Engineer's handoff; PASS requires the adapter-issued session ID and evidence reference."""
     state = status.upper()
     if state not in VALID_STATES:
         return {"status": "FAIL", "reason": f"Allowed states: {sorted(VALID_STATES)}"}
-    if state == "PASS" and not evidence.strip():
-        return {"status": "FAIL", "reason": "PASS handoffs require a non-empty evidence reference."}
+    if state == "PASS" and (not evidence.strip() or not summary.strip() or not session_id.strip()):
+        return {
+            "status": "FAIL",
+            "reason": "PASS handoffs require a real provider-issued session_id, a concise summary and an evidence reference.",
+        }
     def save(ledger):
         task = ledger["tasks"].get(task_id)
         if not task:
@@ -227,9 +238,14 @@ def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
         if not role or role["name"] not in task["selected_engineers"]:
             return {"status": "FAIL", "reason": "Engineer is not assigned to this task."}
         task["engineer_handoffs"][role["name"]] = {
-            "status": state, "summary": summary, "evidence": evidence, "recorded_at": _now()}
+            "status": state,
+            "summary": summary,
+            "evidence": evidence,
+            "session_id": session_id.strip() or None,
+            "recorded_at": _now(),
+        }
         task["updated_at"] = _now()
-        return {"status": "PASS", "task_id": task_id, "engineer": role["name"], "handoff_status": state}
+        return {"status": "RECORDED", "task_id": task_id, "engineer": role["name"], "handoff_status": state}
     return _mutate(save)
 
 
@@ -240,8 +256,10 @@ def record_verification(task_id: str, check_type: str, status: str,
     check, state = check_type.casefold(), status.upper()
     if check not in VALID_CHECKS or state not in VALID_STATES:
         return {"status": "FAIL", "reason": "Invalid check type or status."}
-    if state == "PASS" and not evidence.strip():
-        return {"status": "FAIL", "reason": "PASS verification requires a non-empty evidence reference."}
+    if state == "PASS" and (not evidence.strip() or not summary.strip()):
+        return {"status": "FAIL", "reason": "PASS verification requires a concise result summary and evidence reference."}
+    if state == "NOT APPLICABLE" and not summary.strip():
+        return {"status": "FAIL", "reason": "NOT APPLICABLE requires a concise reason."}
     def save(ledger):
         task = ledger["tasks"].get(task_id)
         if not task:
@@ -249,7 +267,7 @@ def record_verification(task_id: str, check_type: str, status: str,
         task["verifications"][check] = {"status": state, "summary": summary,
                                         "evidence": evidence, "recorded_at": _now()}
         task["updated_at"] = _now()
-        return {"status": "PASS", "task_id": task_id, "check": check, "verification_status": state}
+        return {"status": "RECORDED", "task_id": task_id, "check": check, "verification_status": state}
     return _mutate(save)
 
 
@@ -263,14 +281,14 @@ def get_task_status(task_id: str) -> dict[str, Any]:
     missing_handoffs = [name for name in task["selected_engineers"]
                         if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"]
     missing_gates = [name for name, required in task["required_gates"].items()
-                     if required and task["verifications"].get(name, {}).get("status") != "PASS"]
+                     if required and task["verifications"].get(name, {}).get("status") not in ("PASS", "NOT APPLICABLE")]
     return {"task": task, "outstanding_engineer_handoffs": missing_handoffs,
             "outstanding_required_gates": missing_gates}
 
 
 @mcp.tool()
 def close_task(task_id: str, acceptance_met: bool, final_summary: str) -> dict[str, Any]:
-    """Close a task only when assigned handoffs and configured quality gates have PASS evidence."""
+    """Close only when all assigned handoffs, acceptance and required evidence-backed gates are satisfied."""
     def save(ledger):
         task = ledger["tasks"].get(task_id)
         if not task:
@@ -278,7 +296,7 @@ def close_task(task_id: str, acceptance_met: bool, final_summary: str) -> dict[s
         missing_handoffs = [name for name in task["selected_engineers"]
                             if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"]
         missing_gates = [name for name, required in task["required_gates"].items()
-                         if required and task["verifications"].get(name, {}).get("status") != "PASS"]
+                         if required and task["verifications"].get(name, {}).get("status") not in ("PASS", "NOT APPLICABLE")]
         if not acceptance_met or missing_handoffs or missing_gates or not final_summary.strip():
             return {"status": "BLOCKED", "reason": "Completion gates are not satisfied.",
                     "acceptance_met": acceptance_met, "missing_handoffs": missing_handoffs,
