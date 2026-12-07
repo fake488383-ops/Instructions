@@ -1,11 +1,11 @@
 # Project Integration Guide — 14-Engineer Package
 
 ## 1. Intended project layout
-The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 14-Engineer framework. The complete `Autonomous Development System/` directory from this repository is intended to live inside the target project root:
+The GitHub repository `fake488383-ops/Instructions` is the canonical source of the 14-Engineer framework. The complete `Intelligent System/` directory from this repository is intended to live inside the target project root:
 
 ```text
 ProjectRoot/
-├── Autonomous Development System/
+├── Intelligent System/
 │   ├── AGENTS.md
 │   ├── AGENT_ROADMAP_AUTOMATION.md
 │   ├── Engineers Teams/
@@ -20,7 +20,7 @@ Preserve the existing host project structure. The diagram shows only the framewo
 
 ## 2. Source of truth and local package
 - GitHub `main` remains the canonical, version-controlled source for Engineer charters, capability profiles, shared governance, schemas, and framework tests.
-- The `Autonomous Development System/Engineers Teams/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
+- The `Intelligent System/Engineers Teams/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
 - Keep exactly one active runtime copy of the 14 Engineer package in the project. Do not create a second duplicate `Engineers Teams/` tree elsewhere in the project.
 - Synchronize updates from GitHub using the project's safe, reviewed sync mechanism. Check the source revision, validate the package, and update the project-root package without force-resetting or discarding unrelated user changes.
 - Do not copy the entire Instructions repository into the host project. Copy/synchronize its complete `Engineers Teams/` directory only.
@@ -30,7 +30,7 @@ Preserve the existing host project structure. The diagram shows only the framewo
 The target project owns its root `AGENTS.md`; preserve it unless the project owner explicitly requests a change. This package does not require or bundle a second root-instruction template. Never load a copied template as a second active instruction file.
 
 The root file should:
-1. identify `Autonomous Development System/` as the local framework package;
+1. identify `Intelligent System/` as the local framework package;
 2. load the core profile, map, governance and workflow on first setup; reuse the validated index and load task-relevant details incrementally;
 3. require reading the complete charter and capability profile for each activated Engineer;
 4. invoke the existing Engineering Coordination Engine and existing adapters rather than creating duplicate orchestrators;
@@ -42,7 +42,7 @@ Do not copy all 14 role charters into root `AGENTS.md`. Keep specialized rules i
 
 ## 4. Adapter responsibilities
 ### Instructions Adapter
-- Reads the local `Autonomous Development System/Engineers Teams/` package.
+- Reads the local `Intelligent System/Engineers Teams/` package.
 - Discovers exactly the canonical 14 roles.
 - Loads the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for each activated role.
 - Validates profile/schema/version compatibility and reports missing, stale, or malformed instructions.
