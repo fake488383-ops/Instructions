@@ -1,6 +1,6 @@
 {
-  "package_name": "14 Specialist Engineer Framework",
-  "package_version": "4.1.0",
+  "package_name": "Universal AI Development Core + 14 Specialist Engineers",
+  "package_version": "4.2.0",
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
   "project_install_path": "Intelligent System/Engineers Teams/",
@@ -44,14 +44,15 @@
   ],
   "testing_policy": {
     "create_additional_qa_engineer": false,
-    "create_separate_testing_engine": false,
     "independent_qa_required_for_meaningful_feature_changes": true,
     "continuous_automated_checks": true,
-    "full_14_role_audit_requires_real_independent_sessions": true
+    "full_14_role_audit_requires_real_independent_sessions": true,
+    "create_separate_qa_engineer": false,
+    "testing_engine_role": "Quality planning and verification-gate orchestration only; not an Engineer and not a replacement for QA Testing Engineer or QA Automation Engineer."
   },
   "runtime_boundary": {
     "instructions_adapter_reads": "Intelligent System/Engineers Teams/",
-    "framework_connection": "Intelligent System/MCP Server/server.py via the host's native MCP client",
+    "framework_connection": "Intelligent System/MCP Server/server.py via the host native MCP client; universal core modules are exposed through this single service",
     "github_actions_proves_local_agent_dispatch": false,
     "mock_or_dry_run_counts_as_real_agent_execution": false,
     "first_run_bootstrap": "bootstrap.py",
@@ -81,7 +82,21 @@
     "Governance Engine/completion_gate.json",
     "Governance Engine/governance_controller.py",
     "Governance Engine/tests/test_governance_controller.py",
-    "MCP Server/tests/test_server_contract.py"
+    "MCP Server/tests/test_server_contract.py",
+    "Intelligence Engine/README.md",
+    "Intelligence Engine/planner.py",
+    "Intelligence Engine/tests/test_planner.py",
+    "Execution Engine/README.md",
+    "Execution Engine/execution_contract.py",
+    "Execution Engine/tests/test_execution_contract.py",
+    "Testing Engine/README.md",
+    "Testing Engine/quality_plan.py",
+    "Testing Engine/tests/test_quality_plan.py",
+    "Memory & Knowledge Engine/README.md",
+    "Memory & Knowledge Engine/knowledge_policy.json",
+    "Agent Adapters/agent_support_matrix.json",
+    "MCP Server/server.py",
+    "MCP Server/README.md"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
