@@ -133,11 +133,13 @@ def framework_status() -> dict[str, Any]:
     roles = _roles()
     registry = validate_registry(ENGINEERS_ROOT, expected_count=14)
     missing = []
-    for required in ("AGENTS.md", "AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
+    for required in ("AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
                      "Governance Engine/README.md", "Governance Engine/governance_controller.py",
                      "Agent Adapters/README.md"):
         if not (FRAMEWORK_ROOT / required).is_file():
             missing.append(required)
+    if not (FRAMEWORK_ROOT.parent / "AGENTS.md").is_file():
+        missing.append("../AGENTS.md (project-root entry point)")
     return {
         "framework_root": str(FRAMEWORK_ROOT),
         "engineer_count": len(roles),
