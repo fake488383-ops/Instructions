@@ -34,6 +34,15 @@ class MCPServerContractTests(unittest.TestCase):
         self.assertEqual(result["status"], "NEEDS_AGENT_REVIEW")
         self.assertNotIn("task", result)
 
+    def test_project_knowledge_tools_persist_and_search_evidence(self):
+        result = server.remember_project_knowledge(
+            "architecture", "Qt WebEngine renders the frontend", "docs/architecture.md"
+        )
+        self.assertEqual(result["status"], "PASS")
+        found = server.search_project_knowledge("Qt WebEngine frontend")
+        self.assertEqual(found["status"], "PASS")
+        self.assertGreaterEqual(found["total_matches"], 1)
+
     def test_list_engineers_reports_canonical_registry(self):
         result = server.list_engineers()
         self.assertEqual(result["count"], 14)
