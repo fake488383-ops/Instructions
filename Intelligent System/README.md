@@ -92,3 +92,15 @@ When `auto_test_project(project_directory)` is called:
 This automatic installation behavior is authorized for the fixed, reviewed allowlist only. Manual `install_tool` still requires an explicit approval token. Installations are local to `Intelligent System/data/tool-manager/venv/`; pip caches and temporary installer files stay in `Intelligent System/data/tool-manager/`. Pyright's downloaded Node runtime and cache are also redirected into this same Tool Manager directory. They do not modify system Python or install system-wide software. Browsers, Qt, CMake and MSVC are outside this Python tool catalog.
 
 Only logs and temporary artifacts may be retention-cleaned. Do not automatically delete installed tools, source files, configuration or evidence history.
+
+
+## Centralized Tool Manager: reuse, limits and cleanup
+
+- The approved catalog remains capped at 150 entries; managed installed-tool inventory also has a hard limit of 150 distinct catalog tools.
+- Before installing, the manager checks the isolated environment and reuses a verified existing installation. Existing installations missing from the inventory are registered instead of reinstalled.
+- Each managed tool tracks installation time, last use, usage count, version and optional pin status. Run activity updates last-use metadata.
+- Before an install would exceed the installed-tool limit, the manager automatically attempts safe cleanup of stale managed tools (30-day default), protecting every tool required by the current QA run.
+- Cleanup considers only tools in the approved managed catalog. It never removes pinned or protected tools. The public cleanup operation is preview-only by default; actual removal requires apply=true.
+- Cleanup removes the managed top-level package through the isolated venv's pip and updates the inventory only after successful uninstall. It does not aggressively prune shared dependencies, unknown packages, project files or evidence.
+- Audit history is bounded to the latest 500 entries. Temporary caches are separate from installed tools and may be cleared independently.
+- If no safe stale tool is available at capacity, installation stops with an explicit error instead of deleting an active dependency.
