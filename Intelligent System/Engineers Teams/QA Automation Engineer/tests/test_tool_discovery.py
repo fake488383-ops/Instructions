@@ -1,14 +1,14 @@
 import sys,unittest
 from pathlib import Path
 from unittest.mock import patch
-ENGINEERS_ROOT=Path(__file__).resolve().parents[3]
+ENGINEERS_ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ENGINEERS_ROOT))
 from tool_discovery import discover_tools
 
 class ToolDiscoveryTests(unittest.TestCase):
     def test_unique_tool_inventory_respects_default_150_limit(self):
         result = discover_tools([
-            "AI ML Engineer", "Backend Engineer", "Frontend Engineer",
+            "AI-ML Engineer", "Backend Engineer", "Frontend Engineer",
             "QA Automation Engineer", "QA Testing Engineer",
         ], max_tools=2)
         self.assertEqual(result["tool_inventory"]["maximum_inspection_limit"], 2)
