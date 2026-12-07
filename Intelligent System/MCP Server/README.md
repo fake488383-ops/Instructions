@@ -1,6 +1,6 @@
 # Agentix Shared MCP Server
 
-One local MCP service shared by compatible AI coding agents. This is the **single framework connection**. It provides a common 14-Engineer registry, task assessment, task ledger, domain handoff records, verification evidence records and a strict completion gate.
+One local MCP service shared by compatible AI coding agents. This is the **single framework connection**. It provides a common 14-Engineer registry, deterministic development planning, role-scoped work packets, safe execution contracts, quality plans, task ledger, handoff records, verification evidence and a strict completion gate.
 
 ## Responsibilities and limits
 
@@ -31,12 +31,16 @@ Use the resulting absolute Python executable and the absolute `server.py` path i
 | `list_engineers` | List all valid Engineer profiles |
 | `get_engineer_profile` | Read a complete charter and capability profile |
 | `assess_task` | Score all role profiles and suggest relevant owners |
+| `plan_development` | Build a structured plan, work packets and quality gates |
+| `get_execution_contract` | Define safe host-agent execution boundaries |
+| `get_quality_plan` | Prepare required test and evidence gates |
+| `framework_capabilities` | Report framework modules and adapter templates |
 | `start_task` | Create a shared task record and required quality gates |
-| `record_engineer_handoff` | Record an assigned Engineer's handoff and evidence |
+| `record_engineer_handoff` | Record an assigned Engineer's handoff and evidence; use `same_session` when work stayed in the active Agent session |
 | `record_verification` | Record actual build, tests, runtime, security or acceptance results |
 | `record_defect` | Track domain ownership, fix evidence and independent QA retests |
 | `get_task_status` | Show missing handoffs, quality gates and unresolved defects |
-| `close_task` | Require acceptance evidence, real session IDs when independent sessions were used, QA gates and defect resolution |
+| `close_task` | Require acceptance evidence, real provider session IDs only when independent native subagent sessions were used, QA gates and defect resolution |
 
 ## First connection check
 
@@ -61,6 +65,6 @@ Host authentication, user-only approval, UAC, quotas, billing and security restr
 
 ## Governance completion enforcement
 
-The MCP Server imports `Governance Engine/governance_controller.py` and calls its fail-closed evaluator from `close_task`. Use `record_defect` to track domain ownership and require fix, independent manual retest and automated retest evidence before resolving a defect. A task cannot close unless acceptance is met with evidence, every selected Engineer has a valid handoff and evidence reference, every required gate is PASS with evidence or NOT APPLICABLE with a reason, and all defects are resolved with retest evidence.
+The MCP Server imports `Governance Engine/governance_controller.py` and calls its fail-closed evaluator from `close_task`. Use `record_defect` to track domain ownership and require fix, independent manual retest and automated retest evidence before resolving a defect. A task cannot close unless acceptance is met with evidence, every selected Engineer has a valid handoff and evidence reference; independent native subagent handoffs also require a real provider session ID, every required gate is PASS with evidence or NOT APPLICABLE with a reason, and all defects are resolved with retest evidence.
 
 The ledger validates recorded fields; it cannot independently authenticate an external session or prove an artifact is retrievable. The active Agent must record only evidence it actually verified.
