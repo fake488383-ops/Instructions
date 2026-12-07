@@ -12,7 +12,7 @@ Governance Engine is the supervisory policy and executable completion-control la
 - Apply `completion_gate.json` through `governance_controller.py`; do not report COMPLETE while a required gate, real Engineer session ID, evidence reference or acceptance condition is missing or failed.
 
 ## Boundary
-MCP provides shared tools and a shared ledger. It does not create provider subagent sessions. The active AI Agent must use its host's documented agent/subagent API when available. A missing provider-native dispatch capability is BLOCKED, not a successful Engineer connection.
+MCP provides shared tools and a shared ledger. It does not create provider subagent sessions. The active AI Agent must use its host's documented agent/subagent API when available. MCP connection readiness is independent of optional native subagent support; never claim independent Engineer sessions unless the host verifies them.
 
 ## Source of role authority
 The canonical role charters, profiles, registry, QA policy and detailed engineering governance remain in `../Engineers Teams/`. Do not duplicate the 14 Engineer definitions here.
@@ -23,5 +23,5 @@ The canonical role charters, profiles, registry, QA policy and detailed engineer
 - A successful Engineer handoff must include the provider-issued session ID, a concise contribution summary and an evidence reference. The MCP defect ledger tracks domain owner, severity, fix evidence, independent manual retest and automated retest; unresolved defects block completion.
 - Every required gate must be `PASS` with a summary and evidence reference, or `NOT APPLICABLE` with a recorded reason. Acceptance itself also requires an evidence reference.
 - MCP connectivity, profile discovery, or a parent-agent summary alone cannot satisfy a completion condition.
-- The controller evaluates recorded evidence metadata; the active host/Connection Bridge remains responsible for verifying that session IDs and evidence are genuine and retrievable.
+- The controller evaluates recorded evidence metadata; the active host remains responsible for verifying that session IDs and evidence are genuine and retrievable.
 - Run its unit tests with: `python -m unittest discover -s "Intelligent System/Governance Engine/tests" -p "test_*.py"`.
