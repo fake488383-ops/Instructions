@@ -12,8 +12,15 @@ for import_root in (SYSTEM_ROOT, TOOL_MANAGER_ROOT):
 from mcp.server.fastmcp import FastMCP
 import intelligent_system as core
 import tool_manager
+import development_readiness as readiness
 
 mcp = FastMCP("Intelligent System")
+
+
+@mcp.tool()
+def initialize_development(project_directory: str) -> dict:
+    """Initialize the framework and verify readiness without running project tests or builds."""
+    return readiness.initialize_development(project_directory)
 
 
 @mcp.tool()
