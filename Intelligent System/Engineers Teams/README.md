@@ -9,6 +9,7 @@ Exactly 14 canonical specialist Engineers operate as autonomous domain owners. E
 - `tests/` contains shared framework tests.
 - QA-specific scripts, tests, configuration and reports stay inside their owning QA Engineer folders.
 - MCP client connection examples live in `Intelligent System/Agent Adapters/`; the single shared MCP service lives in `Intelligent System/MCP Server/`.
+- Core planning, execution contracts, quality planning and knowledge policy live outside the Engineer roster in `Intelligence Engine/`, `Execution Engine/`, `Testing Engine/` and `Memory & Knowledge Engine/`. These are framework components, not additional Engineer folders; QA Testing Engineer and QA Automation Engineer retain their distinct responsibilities.
 - Do not create a separate Connection Bridge folder, host adapter layer or duplicate provider connection.
 
 ## Operating rules
