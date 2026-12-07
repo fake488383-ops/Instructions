@@ -18,11 +18,25 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 ## 4 Intelligent System Entry Point
 
 - **Single Entry Point:** This `AGENTS.md` is the project's primary entry point and roadmap. Start here, then inspect and analyze the complete `Intelligent System/` before planning or changing the framework.
-- **Mandatory System Analysis:** Read `Intelligent System/README.md` and inspect its actual folders, source files, configuration, MCP Server, Tool Manager, QA modules, dependencies, tests and available runtime evidence. Identify what is working, missing, incomplete, duplicated or broken. Do not assume that documented or configured capabilities are operational without verification.
-- **Framework Ownership:** All detailed architecture, internal rules, setup, MCP integration, specialist-role planning, tool discovery and installation, QA, testing, monitoring, recovery and verification procedures belong inside `Intelligent System/`. Treat its README and implementation as the framework authority; do not duplicate its internal manual in this root file.
+- **Mandatory System Analysis:** Read `Intelligent System/README.md` and inspect its actual folders, source files, configuration, MCP Server, Tool Manager, dependencies and available runtime evidence. Identify what is working, missing, incomplete, duplicated or broken. Do not assume that documented or configured capabilities are operational without verification.
+- **Framework Ownership:** All detailed architecture, internal rules, setup, universal MCP integration, development-readiness initialization, specialist-role planning, tool discovery and governance procedures belong inside `Intelligent System/`. Treat its README and implementation as the framework authority; do not duplicate its internal manual in this root file. The framework prepares and coordinates development; it does not run project tests, builds or problem-solving as part of startup.
 - **Analysis Before Action:** Compare the user's request with the analyzed system, reuse existing components and make only the smallest necessary changes. Keep framework changes inside `Intelligent System/`. Do not create duplicate modules, external framework folders or unnecessary root files.
 - **Execution and Evidence:** The connected AI Agent uses its own verified tools and permissions for application source-code changes, builds, EXE launches and UI interaction. The Intelligent System coordinates task-scoped work and records evidence. Do not claim unsupported capabilities or successful checks without evidence.
 - **Task Final Report:** After completing a task, generate the Task Final Report using Section 5 below. Keep the report concise, evidence-based and appropriate to the task size.
+
+### Development readiness bootstrap
+
+When the user says `Follow AGENTS.md`, follow this sequence automatically:
+
+1. Resolve the actual project root and the location of its `Intelligent System/` directory.
+2. Connect to the single standard-MCP server configured for this project. Do not create a separate MCP server or a provider-specific client adapter when standard MCP configuration is sufficient.
+3. Discover and invoke the MCP tool `initialize_development` with the project's absolute root path. This tool invocation is the evidence that an MCP client reached the server.
+4. If the tool is unavailable, the MCP call fails, or any critical prerequisite is FAIL, report BLOCKED with the exact reason. Never claim the framework is connected or ready based only on a configuration file.
+5. After initialization passes, inspect the project structure, root instructions and technology stack using the host AI Agent's own tools. Identify relevant task-scoped specialist responsibilities; do not invent permanent Engineer Team folders or claim provider-native subagent dispatch unless the host supports it.
+6. Confirm DEVELOPMENT READY only after both the MCP initialization and required project inspection are complete. Report remaining host-dependent limitations honestly.
+7. Startup/readiness is not a development task: do not run project tests, builds, EXEs, UI automation, package installation or source-code fixes during this phase. Those actions belong to an actual user-requested development task and are performed by the connected AI Agent when relevant.
+
+Use the standard MCP protocol for compatible AI agents. Each host may need its own connection configuration (command, arguments and environment), but this is configuration only—not a separate client adapter or duplicate server. Keep host-specific configuration local and never commit credentials or machine-specific secrets. Django integration and GitHub Actions/CI automation are outside this framework's scope unless the user explicitly requests them.
 
 ## 5 Task Final Report
 
