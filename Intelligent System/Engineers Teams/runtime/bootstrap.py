@@ -19,6 +19,10 @@ def _run_tests(root: Path) -> dict[str, Any]:
         root / "tests",
         root / "QA Testing Engineer" / "tests",
         root.parent / "Governance Engine" / "tests",
+        root.parent / "Intelligence Engine" / "tests",
+        root.parent / "Execution Engine" / "tests",
+        root.parent / "Testing Engine" / "tests",
+        root.parent / "MCP Server" / "tests",
     ]
     reports = []
     quality_runner = root / "QA Automation Engineer" / "scripts" / "test_runner.py"
