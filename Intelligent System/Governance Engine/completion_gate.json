@@ -3,11 +3,14 @@
   "completion_status": "NOT VERIFIED",
   "required_conditions": [
     "acceptance_criteria_met",
-    "all_selected_engineers_handed_off_with_PASS",
+    "all_selected_engineers_handed_off_with_PASS_and_provider_session_id",
+    "all_PASS_handoffs_have_evidence_references",
     "required_build_gate_PASS_when_applicable",
-    "required_automated_tests_PASS",
+    "baseline_automated_tests_PASS",
+    "independent_manual_QA_PASS_or_documented_NOT_APPLICABLE",
+    "automated_QA_PASS_or_documented_NOT_APPLICABLE",
     "required_runtime_gate_PASS_for_runnable_application_changes",
-    "independent_QA_evidence_when_applicable",
+    "all_PASS_verifications_have_summary_and_evidence",
     "no_unresolved_blocker_or_critical_defect"
   ],
   "allowed_nonterminal_statuses": [
@@ -20,5 +23,9 @@
   "evidence_required_for_PASS": true,
   "mcp_connection_is_dispatch_proof": false,
   "agent_claim_without_evidence_is_PASS": false,
-  "terminal_status_requires_runtime_evaluation": true
+  "terminal_status_requires_runtime_evaluation": true,
+  "executable_controller": "governance_controller.py",
+  "enforcement": "MCP Server close_task calls the executable fail-closed Governance evaluator.",
+  "real_provider_session_id_required_for_engineer_handoff_PASS": true,
+  "not_applicable_requires_reason": true
 }
