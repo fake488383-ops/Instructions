@@ -28,8 +28,8 @@ class MCPServerContractTests(unittest.TestCase):
 
     def test_prepare_development_task_requires_relevant_canonical_owner(self):
         result = server.prepare_development_task(
-            "Unmatched request",
-            "Create a quantum garden with no matching framework profile",
+            "zzzxqv blorf request",
+            "zzzxqv blorf quux",
         )
         self.assertEqual(result["status"], "NEEDS_AGENT_REVIEW")
         self.assertNotIn("task", result)
