@@ -1,10 +1,11 @@
 # Agent Adapters
 
-This folder contains per-host MCP client configuration examples for the one shared Agentix MCP Server. It does not contain a second server or a provider-execution bridge.
+This folder contains per-host MCP client configuration examples and a CLI client for the same shared Intelligent System core. These are alternate interfaces to one shared task ledger and knowledge store; they are not separate framework services or provider-execution bridges.
 
 ## Single connection model
-- MCP Server: the only framework service at `../MCP Server/server.py`.
+- Core service: the shared framework modules and state, with `../MCP Server/server.py` as the MCP endpoint.
 - MCP Client: each compatible AI Agent's native MCP facility.
+- CLI Client: `agentix_cli.py` for agents that can invoke a local command but do not expose MCP client support.
 - Configuration templates: host-specific JSON/CLI formats under `config_templates/`.
 - Native subagents: if the host exposes documented subagent/session tools, the active Agent may use those host tools directly. No separate framework adapter or Connection Bridge is installed.
 
@@ -35,3 +36,16 @@ The exact config location and schema can vary by Agent version. The `C:/YOUR/PRO
 
 ## Product assistant is separate
 The host project's root-level `agents.py` is the product's interactive assistant runtime. These MCP client templates connect coding agents to the development framework; they do not connect the product UI button to the chatbot. Keep these two systems separate.
+
+
+## CLI alternative
+From the project root, an Agent with terminal access can call the same core without an MCP client:
+
+```powershell
+python "Intelligent System/Agent Adapters/agentix_cli.py" status
+python "Intelligent System/Agent Adapters/agentix_cli.py" engineers
+python "Intelligent System/Agent Adapters/agentix_cli.py" plan --description "Implement the requested feature"
+python "Intelligent System/Agent Adapters/agentix_cli.py" prepare --title "Feature implementation" --description "Implement and verify the feature"
+```
+
+The CLI imports the same MCP service functions and shares its task ledger and knowledge store. It does not execute arbitrary shell commands or bypass host permissions.
