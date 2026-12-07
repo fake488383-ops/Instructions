@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 
 ENGINEERS_ROOT = Path(__file__).resolve().parents[2]
-REPOSITORY_ROOT = ENGINEERS_ROOT.parent
+INTELLIGENT_SYSTEM_ROOT = ENGINEERS_ROOT.parent
+REPOSITORY_ROOT = INTELLIGENT_SYSTEM_ROOT.parent
 
 
 class ProjectProfileTests(unittest.TestCase):
@@ -54,7 +55,7 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertNotIn("## 5 Central Testing Engine", self.agent_instructions)
         self.assertIn("QA Automation Engineer", self.engineering_readme)
         self.assertIn("QA Testing Engineer", self.engineering_readme)
-        self.assertIn("Engineering Team/", self.agent_instructions)
+        self.assertIn("Intelligent System/AGENT_ROADMAP_AUTOMATION.md", self.agent_instructions)
         self.assertIn("Governance Engine/", self.agent_instructions)
         stack = self.profile["application_stack"]
         self.assertEqual(stack["framework"], "Qt 6")
@@ -68,19 +69,19 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertEqual(stack["ai_layer"]["language"], "Python")
         self.assertEqual(self.profile["development"]["primary_os"], "Windows 11")
 
-    def test_role_map_covers_exactly_35_engineers(self):
+    def test_role_map_covers_exactly_14_engineers(self):
         rows = [
             line for line in self.role_map.splitlines()
             if line.startswith("|")
             and len(line.split("|")) > 2
             and line.split("|")[1].strip().isdigit()
         ]
-        self.assertEqual(len(rows), 35)
+        self.assertEqual(len(rows), 14)
 
     def test_task_planner_does_not_assume_unverified_project_profile(self):
         import sys
 
-        intelligence = REPOSITORY_ROOT / "Governance Engine" / "Intelligence"
+        intelligence = INTELLIGENT_SYSTEM_ROOT / "Governance Engine" / "Intelligence"
         sys.path.insert(0, str(ENGINEERS_ROOT))
         sys.path.insert(0, str(intelligence))
         import task_orchestrator
@@ -90,7 +91,7 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertTrue(plan["project_context"]["profile_status"].startswith("IGNORED"))
 
     def test_task_orchestration_is_owned_by_governance(self):
-        self.assertTrue((REPOSITORY_ROOT / "Governance Engine" / "Intelligence" / "task_orchestrator.py").is_file())
+        self.assertTrue((INTELLIGENT_SYSTEM_ROOT / "Governance Engine" / "Intelligence" / "task_orchestrator.py").is_file())
         self.assertFalse((ENGINEERS_ROOT / "QA Automation Engineer" / "scripts" / "task_orchestrator.py").exists())
 
 
