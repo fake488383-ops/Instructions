@@ -28,7 +28,7 @@ class ToolManagerTests(unittest.TestCase):
     def test_catalog_and_installed_limit_are_bounded(self):
         result = tool_manager.list_tools()
         self.assertLessEqual(result["catalog_count"], result["max_catalog_entries"])
-        self.assertEqual(result["max_installed_tools"], 150)
+        self.assertEqual(result["max_installed_tools"], 250)
         self.assertTrue({"pytest", "ruff", "pyright"}.issubset(result["catalog"]))
 
     def test_install_plan_does_not_install(self):
