@@ -12,7 +12,7 @@ The MCP Server is a module inside this folder, not a separate top-level framewor
 
 ## Core modules
 
-- `QA Tester Engineer/`: manual, human-style application checks, launch verification and reproducible issue reports.
+- `QA Engineer/`: manual, human-style application checks, launch verification and reproducible issue reports.
 - `QA Automation Engineer/`: automated tests, regression checks and machine-readable test results.
 - `MCP Server/`: server implementation location, dependencies and host connection configuration.
 
@@ -22,7 +22,7 @@ The MCP Server is a module inside this folder, not a separate top-level framewor
 2. Inspect the existing project and determine the relevant technical domains.
 3. The AI Agent implements the requested change.
 4. The QA Automation Engineer runs applicable automated tests.
-5. The QA Tester Engineer performs applicable real application/UI checks.
+5. The QA Engineer performs applicable real application/UI checks.
 6. QA Engineers report reproducible failures with exact evidence to the AI Agent.
 7. The AI Agent fixes the issues and reruns the affected checks.
 8. Repeat until required checks pass or a blocker is explicitly reported.
