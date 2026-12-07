@@ -34,15 +34,59 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-- **TASK FINAL REPORT:** Har task complete karne ke foran baad Task Final Report lazmi generate karo. Report real task activity se dynamically banao; rows, roles, features, tests ya metrics ki koi fixed tadaad nahi. Sirf actual verified work aur evidence dikhao. Har entry short title/value mein ho; lambi descriptions na likho. Jo section ya result apply nahi hota, usay invent na karo.
-- **OPENCODE REPORT RENDERER:** Active agent ka supported native Markdown/table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo; raw HTML/markup output na karo.
-- **CLINE REPORT RENDERER:** Cline must render every Task Final Report using this template as an ASCII table, not raw markup.
-- **BEFORE / AFTER:** BEFORE mein sirf woh feature title ho jo task se pehle project mein maujood tha. AFTER mein woh feature title ho jis par agent ne actual kaam karke add/update kiya. Naya feature ho to BEFORE: Missing.
-- **ENGINEER SUMMARY:** Sirf woh task-scoped specialist role(s) dikhao jo AI Agent ne waqai apply kiye. 3-column horizontal layout rakho; har cell mein role title aur short contribution ho.
-- **TESTING SUMMARY:** Sirf waqai run kiye gaye tests dikhao. Columns: TESTING TYPE, TESTING TOOL, TESTING FEATURE, MATRIX, TEST, STATUS. Tool, metric aur test count guess na karo.
-- **EXECUTION SUMMARY:** Sirf actual Debug/Release EXE launch/runtime results dikhao. MATRIX mein measured start time, CPU %, GPU %, RAM MB aur zaroori runtime metrics hon. Build ya launch na hua ho to successful execution claim na karo.
-- **PROBLEM AND SOLUTION:** Actual problems aur matching solutions short side-by-side likho. Unresolved problem clearly mark karo; koi problem na ho to None.
-- **SUGGESTION SUMMARY:** Sirf relevant, evidence-based suggestions; approval ke baghair implement na karo.
+- **TASK FINAL REPORT:** Har task complete karne ke foran baad report lazmi generate karo. Report sirf actual task activity aur verified evidence se dynamically banao. Report ka width stable rakho aur height rows ke mutabiq grow kare. Task chhota ho to report bhi chhoti ho. Fixed rows, fake metrics, lambi descriptions ya unnecessary text mat add karo. Jo section apply nahi hota usay omit karo.
+- **REPORT LAYOUT:** Neeche diye gaye section headings aur unke table layouts isi order mein use karo. Report ke andar extra explanatory paragraphs na likho; zaroori details table cells mein short rakho.
+
+### BEFORE / AFTER
+
+| BEFORE | AFTER |
+|---|---|
+| [Pehle ka feature title; naya feature ho to Missing] | [Woh feature title jis par actual kaam hua] |
+
+### ENGINEER SUMMARY
+
+| SPECIALIST ROLE 1 | SPECIALIST ROLE 2 | SPECIALIST ROLE 3 |
+|---|---|---|
+| [Short actual contribution] | [Short actual contribution] | [Short actual contribution] |
+
+- Sirf task-scoped specialist roles dikhao jo AI Agent ne waqai apply kiye. Zaroorat ke mutabiq columns add/remove karo; role ya engineer invent mat karo.
+
+### EXECUTION SUMMARY
+
+| EXECUTION ITEM | MATRIX | STATUS |
+|---|---|---|
+| Debug EXE launch | Start time: [measured]; CPU: [measured]%; GPU: [measured]%; RAM: [measured] MB; Runtime: [measured] | [PASS / FAIL / NOT VERIFIED] |
+| Release EXE launch | Start time: [measured]; CPU: [measured]%; GPU: [measured]%; RAM: [measured] MB; Runtime: [measured] | [PASS / FAIL / NOT VERIFIED] |
+
+- Sirf woh Debug/Release ya doosre actual Qt run targets include karo jinhein launch karke verify kiya gaya ho ya jinki verification explicitly NOT VERIFIED ho. Unavailable metrics ko omit karo; guess mat karo.
+
+### TESTING SUMMARY
+
+| TESTING TYPE | TESTING TOOL | TESTING FEATURE | MATRIX | TEST | STATUS |
+|---|---|---|---|---|---|
+| [Actual test type] | [Actual tool name] | [Short feature title] | [Actual measured metrics] | [Actual test/count] | [PASS / FAIL / NOT VERIFIED] |
+
+- Sirf waqai run kiye gaye tests aur unke actual results dikhao. Tool, metric, test count ya PASS status invent mat karo.
+
+### PROBLEM AND SOLUTION
+
+| PROBLEM | SOLUTION |
+|---|---|
+| [Actual short problem, ya None] | [Applied fix, ya unresolved status] |
+
+- Har problem ko uske matching solution ke saath rakho. Unresolved issue ko clearly mark karo.
+
+### SUGGESTION SUMMARY
+
+| SUGGESTION | BENEFIT |
+|---|---|
+| [Relevant feature-title suggestion] | [Short expected benefit] |
+
+- Sirf relevant, evidence-based suggestions dikhao. Suggestions ko approval ke baghair implement mat karo. Agar report UI mein supported ho to **Apply all** action suggestions ke saath dikhaya ja sakta hai; warna plain table text hi rakho.
+
+- **RENDERER PRIORITY:** Pehle agent ka supported native Markdown table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo, raw HTML nahi. Agar native Markdown table supported na ho to OpenCode GFM, phir ASCII double-line table fallback use karo. Cline ke liye ASCII table use karo. Kilo Code ke liye Markdown Table (Native) use karo. Kisi bhi doosre agent ke liye uska supported standard table renderer use karo.
+- **VERIFICATION:** Har status sirf PASS, FAIL ya NOT VERIFIED ho. Documentation/configuration ko live connection, build, test, EXE launch ya UI verification ka proof na samjho.
+- **REPORT SCOPE:** Task ke size aur actual work ke mutabiq rows/columns rakho. Empty sections, fixed filler rows aur unsupported claims mat dikhao.
 
 ## 6 Executable Intelligent System Runtime
 
