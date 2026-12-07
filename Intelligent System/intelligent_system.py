@@ -69,7 +69,7 @@ def create_task(title,request,acceptance_criteria=None,project_path=None,project
     if not criteria: criteria=["AI Agent confirms the requested change is implemented","Applicable automated checks have evidence-backed results","Manual UI verification is completed when user-visible behavior changes"]
     tid=str(uuid.uuid4())
     task={"task_id":tid,"title":title.strip(),"request":request.strip(),"project_path":project_path,
-          "created_at":utc_now(),"updated_at":utc_now(),"state":"PLANNED","acceptance_criteria":criteria,
+          "created_at":utc_now(),"updated_at":utc_now(),"state":"PLANNED","acceptance_criteria":criteria,"acceptance_results":{x:{"status":"NOT VERIFIED","evidence":[],"summary":""} for x in criteria},
           "specialist_plan":suggest_specialist_roles(request,project_context),
           "plan":[{"owner":"AI Agent","action":"Inspect project and refine/submit task-scoped specialist plan"},
                   {"owner":"AI Agent","action":"Implement using only relevant specialist responsibilities"},
@@ -79,6 +79,28 @@ def create_task(title,request,acceptance_criteria=None,project_path=None,project
                   {"owner":"AI Agent","action":"Fix defects and request retesting"}],
           "checks":[],"findings":[],"feedback":[],"completion":"NOT VERIFIED"}
     _write_json(TASKS_DIR/f"{tid}.json",task); return task
+
+def record_acceptance_criterion(task_id,criterion,status,summary,evidence=None):
+    if status not in VALID_STATUSES: raise ValueError("status must be PASS, FAIL or NOT VERIFIED")
+    if not isinstance(criterion,str) or not criterion.strip(): raise ValueError("criterion is required")
+    if not isinstance(summary,str) or not summary.strip(): raise ValueError("summary is required")
+    task=get_task(task_id); key=criterion.strip()
+    if key not in task["acceptance_criteria"]: raise ValueError("criterion is not part of this task")
+    task.setdefault("acceptance_results",{})[key]={"status":status,"summary":summary.strip(),
+        "evidence":[str(x) for x in (evidence or [])],"recorded_at":utc_now()}
+    if status=="FAIL":
+        task["state"]="NEEDS_FIX"
+        task["feedback"].append({"created_at":utc_now(),"to":"AI Agent","test_name":"Acceptance: "+key,
+            "resolved_at":None,"message":"Acceptance criterion failed: "+summary.strip(),
+            "evidence":[str(x) for x in (evidence or [])],"severity":"High",
+            "action":"Fix the criterion and submit a new evidence-backed assessment."})
+    elif status=="PASS":
+        for item in task["feedback"]:
+            if item.get("test_name")=="Acceptance: "+key and item.get("resolved_at") is None:
+                item["resolved_at"]=utc_now()
+    task["updated_at"]=utc_now(); _refresh_completion(task)
+    _write_json(TASKS_DIR/f"{task_id}.json",task)
+    return task["acceptance_results"][key]
 
 def get_task(task_id):
     p=TASKS_DIR/f"{_safe_id(task_id)}.json"
@@ -115,9 +137,14 @@ def record_result(task_id,engineer,test_name,status,summary,evidence=None,severi
 def _refresh_completion(task):
     latest={}
     for item in task["checks"]: latest[item["test_name"]]=item
-    statuses=[x["status"] for x in latest.values()]
-    if "FAIL" in statuses: task["completion"],task["state"]="FAIL","NEEDS_FIX"
-    elif statuses and all(x=="PASS" for x in statuses): task["completion"],task["state"]="PASS","VERIFIED"
+    check_statuses=[x["status"] for x in latest.values()]
+    criteria=task.get("acceptance_results",{})
+    criterion_statuses=[criteria.get(x,{}).get("status","NOT VERIFIED") for x in task["acceptance_criteria"]]
+    if "FAIL" in check_statuses or "FAIL" in criterion_statuses:
+        task["completion"],task["state"]="FAIL","NEEDS_FIX"
+    elif (latest and all(x=="PASS" for x in check_statuses)
+          and criterion_statuses and all(x=="PASS" for x in criterion_statuses)):
+        task["completion"],task["state"]="PASS","VERIFIED"
     else:
         task["completion"]="NOT VERIFIED"
         if task["state"]=="VERIFIED": task["state"]="TESTING"
@@ -126,9 +153,11 @@ def evaluate_task(task_id):
     task=get_task(task_id); _refresh_completion(task); latest={}
     for item in task["checks"]: latest[item["test_name"]]=item
     return {"task_id":task_id,"state":task["state"],"completion":task["completion"],
-      "acceptance_criteria":task["acceptance_criteria"],"recorded_checks":len(task["checks"]),
+      "acceptance_criteria":task["acceptance_criteria"],"acceptance_results":task.get("acceptance_results",{}),
+      "criteria_passed":sum(task.get("acceptance_results",{}).get(x,{}).get("status")=="PASS" for x in task["acceptance_criteria"]),
+      "criteria_total":len(task["acceptance_criteria"]),"recorded_checks":len(task["checks"]),
       "latest_check_count":len(latest),"passed_checks":sum(x["status"]=="PASS" for x in latest.values()),
       "failed_checks":sum(x["status"]=="FAIL" for x in latest.values()),
       "not_verified_checks":sum(x["status"]=="NOT VERIFIED" for x in latest.values()),
       "open_feedback":len(get_feedback(task_id)),"specialist_plan_status":task["specialist_plan"]["status"],
-      "warning":"PASS applies only to latest recorded checks. Host AI Agent must assess every acceptance criterion and required runtime/UI check before declaring completion."}
+      "warning":"PASS requires every acceptance criterion and every latest recorded check to have evidence-backed PASS status."}
