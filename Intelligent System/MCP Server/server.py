@@ -156,7 +156,8 @@ def framework_status() -> dict[str, Any]:
                      "Agent Adapters/README.md", "Intelligence Engine/planner.py",
                      "Execution Engine/execution_contract.py", "Testing Engine/quality_plan.py",
                      "Memory & Knowledge Engine/knowledge_policy.json",
-                     "Memory & Knowledge Engine/knowledge_store.py"):
+                     "Memory & Knowledge Engine/knowledge_store.py",
+                     "Agent Adapters/agentix_cli.py"):
         if not (FRAMEWORK_ROOT / required).is_file():
             missing.append(required)
     if not (FRAMEWORK_ROOT.parent / "AGENTS.md").is_file():
