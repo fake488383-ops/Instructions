@@ -122,7 +122,7 @@ The existing Intelligent System is the single shared development framework for c
 - **Intelligence Engine:** Converts requests and canonical Engineer capability profiles into a structured plan, recommended role assignments, work packets, development phases and quality gates. Current planner is deterministic profile matching, not an LLM. The connected Agent must review project context and final Engineer scope.
 - **Execution Engine:** Defines role-scoped work packets, allowed work categories, execution ownership and evidence requirements. The connected host Agent performs actual file edits, terminal operations, builds and launches using its own permitted tools.
 - **Testing Engine:** Produces task-specific test and QA gates. The connected Agent and QA Engineers execute tests and record actual evidence. A test plan is not a test result.
-- **Memory & Knowledge Engine:** Defines trusted project sources, durable knowledge and ephemeral diagnostic evidence. Current policy is defined, but semantic indexing, retrieval and cross-session memory are not implemented.
+- **Memory & Knowledge Engine:** Defines trusted project sources and stores verified, non-secret facts with evidence references in a persistent local JSON store; MCP provides lexical search across sessions. Semantic embeddings/vector retrieval and automatic knowledge extraction are not implemented.
 - **Governance Engine:** Enforces fail-closed completion, evidence, defects, acceptance and verification requirements. It supervises framework work; it is not a product QA Engineer.
 - **MCP Server:** Exposes the shared Engineer registry, planning, execution contracts, quality plans, task ledger, handoffs, evidence and governance completion tools.
 
