@@ -35,29 +35,33 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 ## 5 Task Final Report
 
 - **TASK FINAL REPORT:** Har completed task ke foran baad sirf ek combined Task Final Report table render karo. Tamam report sections isi ek table ke andar hon; alag-alag tables ya separate report blocks mat banao. Table width stable/full-width rakho aur height sirf actual rows ke mutabiq grow kare. Task chhota ho to sirf relevant rows rakho.
-- **VISUAL LAYOUT:** Section header rows black background aur white bold text ke saath hon. Table borders consistent hon, text centered ho, columns readable hon aur content short ho. Neeche diya gaya single-table blueprint layout authority hai.
+- **REPORT ORDER:** Report ki tamam instructions aur section rules table se pehle hon. In rules ko table ke neeche dobara ya alag paragraphs mein mat likho. Neeche diya gaya table tamam instructions ke baad report ka aakhri hissa hoga.
+- **VISUAL LAYOUT:** Section header rows black background aur white bold text ke saath hon. Table borders consistent hon, text centered ho, columns readable hon aur content short ho.
 - **LIVE EVIDENCE:** Sirf current task ki actual activity aur verified evidence use karo. Roles, features, tests, metrics, problems, solutions ya suggestions invent mat karo. Unavailable measurements omit karo; unperformed checks ko PASS mat dikhao.
+- **BEFORE / AFTER:** Sirf short main feature titles dikhao. BEFORE mein feature pehle se na ho to Missing likho; AFTER mein sirf actual added/updated feature.
+- **ENGINEER SUMMARY:** Sirf task mein waqai apply kiye gaye task-scoped specialist roles dikhao. 3 horizontal columns rakho; zaroorat ke mutabiq unused columns omit ya relevant columns adjust karo.
+- **EXECUTION SUMMARY:** Sirf actual Debug/Release aur doosre relevant Qt run targets ke launch/runtime results dikhao. MATRIX mein measured start time, CPU %, GPU %, RAM MB aur relevant runtime metrics hon. Build/launch verify na hua ho to NOT VERIFIED.
+- **TESTING SUMMARY:** Columns ka order TESTING TYPE, TESTING FEATURE, MATRIX, TEST, STATUS rakho. Sirf actual executed tests, measured metrics aur real counts dikhao.
+- **PROBLEM AND SOLUTION:** Har actual problem aur uska matching solution same row mein side-by-side ho. Unresolved issue clearly mark karo; koi problem na ho to None.
+- **SUGGESTION SUMMARY:** Relevant evidence-based feature-title suggestions aur short benefits dikhao. Saat suggestions tabhi jab saat relevant suggestions waqai hon; warna rows task ke mutabiq hon. Apply all sirf tab action ho jab report interface waqai support kare.
+- **RENDERER:** OpenCode ke liye GFM tables use karo, raw HTML output nahi; Cline ke liye ASCII table; Kilo Code ke liye native Markdown table. Kisi bhi doosre agent ke liye uska supported standard renderer use karo. Kisi renderer mein sections ko alag report tables mein split mat karo.
+- **STATUS & EVIDENCE:** Status sirf PASS, FAIL ya NOT VERIFIED ho. Documentation/configuration success ka proof nahi. Empty/filler rows aur guessed values mat dikhana.
 
 <p align="center"><strong>TASK FINAL REPORT</strong></p>
 
 <table align="center" width="100%" style="width:100%; table-layout:fixed; border-collapse:collapse; text-align:center;">
   <tr style="background:#000; color:#fff;"><th colspan="10">BEFORE</th><th colspan="10" style="border-left:2px solid #fff;">AFTER</th></tr>
   <tr><td colspan="10">[Existing main feature title; new feature ho to Missing]</td><td colspan="10" style="border-left:1px solid;">[Added/updated main feature title]</td></tr>
-
   <tr style="background:#000; color:#fff;"><th colspan="20">ENGINEER SUMMARY</th></tr>
   <tr><td colspan="6">[Actual specialist role 1]<br>[Short contribution]</td><td colspan="7">[Actual specialist role 2]<br>[Short contribution]</td><td colspan="7">[Actual specialist role 3]<br>[Short contribution]</td></tr>
-
   <tr style="background:#000; color:#fff;"><th colspan="20">EXECUTION SUMMARY</th></tr>
   <tr style="background:#000; color:#fff;"><th colspan="6">EXECUTION ITEM</th><th colspan="8">MATRIX</th><th colspan="6">STATUS</th></tr>
   <tr><td colspan="6">[Actual Debug/Release EXE launch]</td><td colspan="8">[Measured start time, CPU %, GPU %, RAM MB, runtime]</td><td colspan="6">[PASS / FAIL / NOT VERIFIED]</td></tr>
-
   <tr style="background:#000; color:#fff;"><th colspan="20">TESTING SUMMARY</th></tr>
   <tr style="background:#000; color:#fff;"><th colspan="4">TESTING TYPE</th><th colspan="4">TESTING FEATURE</th><th colspan="4">MATRIX</th><th colspan="4">TEST</th><th colspan="4">STATUS</th></tr>
   <tr><td colspan="4">[Actual test type]</td><td colspan="4">[Short feature title]</td><td colspan="4">[Actual measured metrics]</td><td colspan="4">[Actual test/count]</td><td colspan="4">[PASS / FAIL / NOT VERIFIED]</td></tr>
-
   <tr style="background:#000; color:#fff;"><th colspan="10">PROBLEM</th><th colspan="10" style="border-left:2px solid #fff;">SOLUTION</th></tr>
   <tr><td colspan="10">[Actual problem, or None]</td><td colspan="10" style="border-left:1px solid;">[Matching applied fix or unresolved status]</td></tr>
-
   <tr style="background:#000; color:#fff;"><th colspan="20">SUGGESTION SUMMARY</th></tr>
   <tr><td colspan="20">1. [Feature title] — [Short benefit]</td></tr>
   <tr><td colspan="20">2. [Feature title] — [Short benefit]</td></tr>
@@ -68,15 +72,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
   <tr><td colspan="20">7. [Feature title] — [Short benefit]</td></tr>
   <tr><td colspan="20"><strong>Apply all</strong> — [Only when the report UI supports an actual apply action]</td></tr>
 </table>
-
-- **BEFORE / AFTER:** Sirf short main feature titles dikhao. BEFORE mein feature pehle se na ho to Missing likho; AFTER mein sirf actual added/updated feature.
-- **ENGINEER SUMMARY:** Sirf task mein waqai apply kiye gaye task-scoped specialist roles dikhao. 3 horizontal columns rakho; zaroorat ke mutabiq unused columns omit ya relevant columns adjust karo.
-- **EXECUTION SUMMARY:** Sirf actual Debug/Release aur doosre relevant Qt run targets ke launch/runtime results dikhao. MATRIX mein measured start time, CPU %, GPU %, RAM MB aur relevant runtime metrics hon. Build/launch verify na hua ho to NOT VERIFIED.
-- **TESTING SUMMARY:** Columns ka order TESTING TYPE, TESTING FEATURE, MATRIX, TEST, STATUS rakho. Sirf actual executed tests, measured metrics aur real counts dikhao.
-- **PROBLEM AND SOLUTION:** Har actual problem aur uska matching solution same row mein side-by-side ho. Unresolved issue clearly mark karo; koi problem na ho to None.
-- **SUGGESTION SUMMARY:** Relevant evidence-based feature-title suggestions aur short benefits dikhao. Saat suggestions tabhi jab saat relevant suggestions waqai hon; warna rows task ke mutabiq hon. Apply all sirf tab action ho jab report interface waqai support kare.
-- **RENDERER:** OpenCode ke liye GFM tables use karo, raw HTML output nahi; Cline ke liye ASCII table; Kilo Code ke liye native Markdown table. Jahan agent ka supported renderer HTML table support karta ho, isi single-table blueprint ka black-header visual preserve karo. Kisi renderer mein sections ko alag report tables mein split mat karo.
-- **STATUS & EVIDENCE:** Status sirf PASS, FAIL ya NOT VERIFIED ho. Documentation/configuration success ka proof nahi. Empty/filler rows aur guessed values mat dikhana.
 
 ## 6 Executable Intelligent System Runtime
 
