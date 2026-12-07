@@ -2,9 +2,12 @@
 
 ## Purpose
 
-The MCP Server is the single stdio communication interface between the connected host AI Agent and Intelligent System. It exposes implemented coordination and QA handlers. The host AI Agent owns source edits, builds, application launches, UI interaction and production-code fixes.
+The MCP Server is the single standard-MCP stdio communication interface between a compatible host AI Agent and Intelligent System. The host AI Agent acts as the MCP client; no separate provider-specific client adapter or duplicate server is required when standard MCP configuration is sufficient. The server exposes framework initialization, readiness and coordination tools. The host AI Agent owns source edits, builds, application launches, UI interaction and production-code fixes.
 
 ## Implemented tools
+
+Development readiness:
+- initialize_development
 
 Coordination:
 - system_health
@@ -32,17 +35,24 @@ Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 - learning_summary
 - recovery_guidance
 
+## Startup and development-readiness protocol
+
+1. The host AI Agent connects to this server using standard MCP stdio configuration.
+2. On the user's `Follow AGENTS.md` instruction, invoke `initialize_development` with the absolute project root.
+3. This tool invocation proves an MCP client reached the server; the tool checks the project root, readable root `AGENTS.md`, required framework files, Python version and MCP SDK.
+4. If initialization is BLOCKED, report the exact failed prerequisite. Do not claim readiness from a config file alone.
+5. After initialization passes, the host AI Agent inspects the project using its own tools and confirms the project is understood before development begins.
+6. Startup does not run project tests, builds, EXE launches, UI automation, package installs or source fixes.
+
 ## Task planning protocol
 
-1. Call submit_task with the user's request and acceptance criteria.
-2. Inspect the actual project and review the returned specialist_plan.
+1. For an actual user development task, call submit_task with the request and relevant acceptance criteria.
+2. Inspect the affected project files and review the suggested specialist_plan.
 3. Call submit_specialist_plan with the host AI Agent's final task-scoped role plan.
-4. Execute the work using the host's own tools.
-5. Run auto_test_project for automatic Python QA setup and applicable checks.
-6. Submit only actual test outcomes with record_qa_result.
-7. Submit a result for every declared acceptance criterion using record_acceptance_criterion.
-8. Call get_agent_feedback, fix defects and retest.
-9. Call evaluate_task. PASS requires all acceptance criteria and all latest named checks to have evidence-backed PASS results.
+4. Execute development using the host's own verified tools and permissions.
+5. Run only checks relevant to that development task; optional QA tools are not part of startup/readiness.
+6. Submit only real, evidence-backed outcomes when using the optional result-recording tools.
+7. Fix issues and repeat affected checks when required by the task. The host AI Agent owns all production-code fixes.
 
 The built-in role analyser is a keyword-based fallback. Its result is labelled rule_based_fallback and must not be represented as LLM reasoning. The connected AI Agent must inspect the project and submit its final plan. Roles are task-scoped responsibilities, not permanent agents or folders. Parallel subagent execution is not assumed.
 
