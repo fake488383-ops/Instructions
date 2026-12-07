@@ -51,14 +51,15 @@
     "testing_engine_role": "Quality planning and verification-gate orchestration only; not an Engineer and not a replacement for QA Testing Engineer or QA Automation Engineer."
   },
   "runtime_boundary": {
-    "instructions_adapter_reads": "Intelligent System/Engineers Teams/",
+    "instructions_adapter_reads": "Intelligent System/Development Engineers/",
     "framework_connection": "Intelligent System/MCP Server/server.py via the host native MCP client; universal core modules are exposed through this single service",
     "github_actions_proves_local_agent_dispatch": false,
     "mock_or_dry_run_counts_as_real_agent_execution": false,
     "first_run_bootstrap": "bootstrap.py",
     "local_readiness_requires": "14 valid Engineer profiles, required files, role index, project discovery, framework tests and safe self-repair",
     "mcp_client_verification": "active Agent calls framework_status and list_engineers",
-    "native_subagent_dispatch": "optional host-native capability; never simulate or claim when unavailable"
+    "native_subagent_dispatch": "optional host-native capability; never simulate or claim when unavailable",
+    "canonical_engineer_source": "Intelligent System/Engineers Teams/"
   },
   "status_values": [
     "PASS",
@@ -105,7 +106,12 @@
     "Memory & Knowledge Engine/knowledge_store.py",
     "Memory & Knowledge Engine/tests/test_knowledge_store.py",
     "Agent Adapters/agentix_cli.py",
-    "Agent Adapters/tests/test_agentix_cli.py"
+    "Agent Adapters/tests/test_agentix_cli.py",
+    "Development Engineers/README.md",
+    "Development Engineers/ORCHESTRATION_CONTRACT.md",
+    "Development Engineers/orchestrator.py",
+    "Development Engineers/capability_registry.py",
+    "MCP Server/tests/test_orchestration.py"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
@@ -144,5 +150,6 @@
   },
   "optional_engineer_files": [
     "README.md"
-  ]
+  ],
+  "runtime_engineer_roster": "Intelligent System/Development Engineers/"
 }

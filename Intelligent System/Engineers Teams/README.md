@@ -12,6 +12,11 @@ Exactly 14 canonical specialist Engineers operate as autonomous domain owners. E
 - Core planning, execution contracts, quality planning and knowledge policy live outside the Engineer roster in `Intelligence Engine/`, `Execution Engine/`, `Testing Engine/` and `Memory & Knowledge Engine/`. These are framework components, not additional Engineer folders; QA Testing Engineer and QA Automation Engineer retain their distinct responsibilities.
 - Do not create a separate Connection Bridge folder, host adapter layer or duplicate provider connection.
 
+## Active MCP runtime roster
+- The original 14 Engineer folders in `Engineers Teams/` are preserved as the canonical source copy.
+- Identical role folders and all role-specific files are copied to `Intelligent System/Development Engineers/`; this is the active roster loaded by the MCP Server.
+- Keep the two copies synchronized whenever a charter, profile or role-owned resource is intentionally changed. The package manifest records the active runtime path.
+
 ## Operating rules
 - Governance evaluates all 14 capability profiles and activates only relevant Engineers.
 - Each activated Engineer receives its complete `ENGINEER.md`, `CAPABILITY_PROFILE.json` and relevant shared project context.

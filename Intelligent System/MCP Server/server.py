@@ -20,7 +20,7 @@ from mcp.server.fastmcp import FastMCP
 
 SERVER_DIR = Path(__file__).resolve().parent
 FRAMEWORK_ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", SERVER_DIR.parent)).expanduser().resolve()
-ENGINEERS_ROOT = FRAMEWORK_ROOT / "Engineers Teams"
+ENGINEERS_ROOT = FRAMEWORK_ROOT / "Development Engineers"
 if str(ENGINEERS_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINEERS_ROOT))
 from capability_registry import validate_registry
@@ -44,7 +44,7 @@ if str(TESTING_ROOT) not in sys.path:
 if str(KNOWLEDGE_ROOT) not in sys.path:
     sys.path.insert(0, str(KNOWLEDGE_ROOT))
 from knowledge_store import remember_fact, search_facts
-from planner import build_development_plan
+from orchestrator import build_orchestration_plan
 from execution_contract import build_execution_contract
 from quality_plan import build_quality_plan
 
@@ -152,6 +152,8 @@ def framework_status() -> dict[str, Any]:
     registry = validate_registry(ENGINEERS_ROOT, expected_count=14)
     missing = []
     for required in ("AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
+                     "Development Engineers/README.md", "Development Engineers/ORCHESTRATION_CONTRACT.md",
+                     "Development Engineers/orchestrator.py", "Development Engineers/capability_registry.py",
                      "Governance Engine/README.md", "Governance Engine/governance_controller.py",
                      "Agent Adapters/README.md", "Intelligence Engine/planner.py",
                      "Execution Engine/execution_contract.py", "Testing Engine/quality_plan.py",
@@ -236,11 +238,19 @@ def assess_task(task_description: str) -> dict[str, Any]:
 def start_task(task_title: str, task_description: str, selected_engineers: list[str],
                requires_build: bool = False, requires_tests: bool = True,
                requires_runtime: bool = False) -> dict[str, Any]:
-    """Create a shared task record with validated Engineer ownership and quality gates."""
+    """Create a shared task record only with the mandatory ordered Architecture and QA pipeline."""
     if not task_title.strip() or not task_description.strip():
         return {"status": "FAIL", "reason": "Task title and description are required."}
     if not selected_engineers:
         return {"status": "FAIL", "reason": "Select at least one relevant Engineer after task assessment."}
+    required_sequence = ["Architecture Engineer", "QA Testing Engineer", "QA Automation Engineer"]
+    if (len(selected_engineers) < 3
+            or selected_engineers[0] != required_sequence[0]
+            or selected_engineers[-2:] != required_sequence[1:]):
+        return {
+            "status": "FAIL",
+            "reason": "Use prepare_development_task so the ordered Architecture, relevant domain, QA Testing and QA Automation workflow is prepared.",
+        }
     if not requires_tests:
         return {"status": "FAIL", "reason": "The framework baseline test gate cannot be disabled."}
     resolved = []
@@ -300,6 +310,19 @@ def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
         role = _resolve_engineer(engineer_name)
         if not role or role["name"] not in task["selected_engineers"]:
             return {"status": "FAIL", "reason": "Engineer is not assigned to this task."}
+        if state == "PASS":
+            sequence = task["selected_engineers"]
+            current_index = sequence.index(role["name"])
+            incomplete_predecessors = [
+                name for name in sequence[:current_index]
+                if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"
+            ]
+            if incomplete_predecessors:
+                return {
+                    "status": "BLOCKED",
+                    "reason": "Sequential orchestration requires every preceding Engineer handoff to PASS first.",
+                    "pending_predecessors": incomplete_predecessors,
+                }
         task["engineer_handoffs"][role["name"]] = {
             "status": state,
             "summary": summary,
@@ -457,7 +480,7 @@ def close_task(task_id: str, acceptance_met: bool, acceptance_evidence: str,
 def plan_development(task_description: str, requires_build: bool = False,
                      requires_runtime: bool = False) -> dict[str, Any]:
     """Create an evidence-oriented development plan from the canonical Engineer profiles."""
-    return build_development_plan(
+    return build_orchestration_plan(
         task_description, _roles(),
         requires_build=requires_build,
         requires_runtime=requires_runtime,
@@ -470,12 +493,12 @@ def prepare_development_task(task_title: str, task_description: str,
                              requires_runtime: bool = False,
                              native_subagents_verified: bool = False) -> dict[str, Any]:
     """Plan a task, create its ledger record and return execution plus quality contracts."""
-    plan = build_development_plan(
+    plan = build_orchestration_plan(
         task_description, _roles(),
         requires_build=requires_build,
         requires_runtime=requires_runtime,
     )
-    if not plan.get("selected_engineers"):
+    if not plan.get("ranked_engineers"):
         return {
             "status": "NEEDS_AGENT_REVIEW",
             "plan": plan,
