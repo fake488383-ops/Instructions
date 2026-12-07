@@ -1,6 +1,15 @@
 # Engineers Teams Framework
 
-Exactly 14 canonical specialist Engineers operate as autonomous domain owners. Each independently analyzes its assigned work, discovers routine responsibilities and edge cases in its domain, implements within its ownership, performs basic self-checks, fixes domain defects and hands off traceable evidence.
+Exactly 14 canonical specialist Engineers operate as autonomous domain owners. Each independently analyzes its assigned work, completes its domain responsibilities, performs basic checks and hands off traceable evidence.
+
+## Folder organization
+- The 14 named Engineer folders contain each role's charter, capability profile and role-specific resources.
+- Shared governance documents, schemas, registry and project-discovery utilities stay directly under `Engineers Teams/` because they apply across the whole team.
+- `runtime/` contains framework bootstrap, local runtime state and self-repair utilities.
+- `tests/` contains shared framework tests.
+- QA-specific scripts, tests, configuration and reports stay inside their owning QA Engineer folders.
+- MCP client connection examples live in `Intelligent System/Agent Adapters/`; the single shared MCP service lives in `Intelligent System/MCP Server/`.
+- Do not create a separate Connection Bridge folder, host adapter layer or duplicate provider connection.
 
 ## Operating rules
 - Governance evaluates all 14 capability profiles and activates only relevant Engineers.
@@ -9,8 +18,10 @@ Exactly 14 canonical specialist Engineers operate as autonomous domain owners. E
 - QA Testing Engineer independently performs manual/product verification.
 - QA Automation Engineer independently owns automated tests, regression automation and test-pipeline quality.
 - QA Testing and QA Automation remain separate; neither replaces domain Engineers' basic self-checks.
-- Connection Bridge coordinates verified host connectivity, dispatch, progress, recovery and evidence; it is not an Engineer and does not replace QA.
-- Report unsupported dispatch, missing output and unrun tests honestly as BLOCKED or NOT VERIFIED.
+- The active AI Agent connects to the framework through the shared MCP Server and coordinates Engineer work using the MCP tools and complete role instructions.
+- MCP is the single framework connection. It provides discovery, task tracking, handoffs, verification records and completion gates. It does not itself spawn independent provider subagents or execute product code.
+- Where the host offers native subagents, the active AI Agent may use them directly. Otherwise, the active AI Agent performs the selected Engineer workflows in its own session without pretending independent sessions exist.
+- Report unsupported host-native subagent capabilities honestly; they do not block the MCP connection or local framework readiness.
 
 ## Canonical roster
 1. Architecture Engineer
@@ -35,10 +46,8 @@ The project-root `AGENTS.md` is the only user-facing entry point. From the proje
 python "Intelligent System/Engineers Teams/bootstrap.py" --project-root .
 ```
 
-The full bootstrap performs local registry, required-file, project-discovery, quality-gate and self-repair checks, then verifies the active host adapter through real dispatch and exact-session output retrieval. Do not add `--skip-host-dispatch` to a readiness run. That option is only for local development diagnostics and can never produce READY.
+The bootstrap validates the 14-role registry, required files, role index, project discovery, framework tests and safe self-repair. It reports local framework readiness separately from the live MCP client connection. The active AI Agent verifies the MCP client by calling `framework_status` and `list_engineers`.
 
-A CLI, MCP connection, configuration template or importable adapter is not proof of live dispatch. First-run readiness requires a supported provider-native adapter, a live handshake and 14 distinct real role sessions with completed states and retrievable outputs. A later unchanged run may reuse a previously verified role fingerprint but must perform a fresh live handshake.
+A successful MCP connection does not prove native independent subagent support. Use the host's documented native subagent features when available; otherwise keep Engineer ownership, work packets, checks and handoffs within the active Agent session. Never fabricate sessions or outputs.
 
-If a provider adapter is missing, inspect documented host APIs and implement it only when the active host exposes a supported callable interface. Reuse healthy existing adapters and MCP configuration. Never invent provider APIs, simulate sessions or bypass host permissions, credentials, quotas or security controls.
-
-See `runtime/README.md`, `HOST_ADAPTER_CONTRACT.md` and `../AGENT_ROADMAP_AUTOMATION.md`.
+See `runtime/README.md` and `../AGENT_ROADMAP_AUTOMATION.md`.
