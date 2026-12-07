@@ -1,4 +1,4 @@
-# Engineers Teams Runtime
+# Intelligent Development Framework — Runtime
 
 ## One-command entry point
 
@@ -8,7 +8,7 @@ From the project root, run:
 python "Intelligent System/Engineers Teams/bootstrap.py" --project-root .
 ```
 
-The script validates the 14-role registry, rebuilds the derived role index when required, discovers the project, runs framework unit-test suites, loads the active host adapter, performs a live handshake, and (on first run or after role-profile changes) checks each of the 14 roles through a distinct real host session. Readiness is `READY` only when all mandatory local gates and live host checks pass.
+`Follow AGENTS.md` is the only user instruction required. The active agent must execute this bootstrap and all setup actions automatically: validate the 14-role registry, discover the project, run every applicable framework suite, install/configure and verify the shared MCP service, discover/reuse/create/repair the active host adapter through documented native APIs, perform a live handshake, and (on first run or after role-profile changes) verify all 14 Engineers through distinct real host sessions with retrievable outputs. Then run QA, repair defects, retest and obtain Governance approval. Readiness is `READY` only when all mandatory gates pass with evidence.
 
 Evidence and the successful first-run fingerprint are stored under `Engineers Teams/.runtime/`; this directory is ignored by Git. A changed Engineer charter/profile forces a fresh 14-role session verification. A normal unchanged startup repeats the live handshake but does not spend 14 sessions again.
 
@@ -25,7 +25,7 @@ The default `runtime/host_adapter.json` uses automatic provider discovery. If ex
 
 ## Self-repair boundary
 
-Automatic repair may recreate the framework-owned `.runtime` directory and rebuild its derived role index. It must not silently install/uninstall tools, change credentials/permissions, delete project data, rewrite product source, or bypass provider restrictions. The coding agent may fix framework implementation defects within the authorized framework scope, then rerun the full quality gate. Retry a failed strategy at most three times; then report `BLOCKED` with evidence.
+Automatic repair may recreate the framework-owned `.runtime` directory and rebuild its derived role index. It must not silently install/uninstall tools, change credentials/permissions, delete project data, rewrite product source, or bypass provider restrictions. The coding agent must run an autonomous recovery cycle: diagnose → repair → focused test → full retest → Governance re-evaluation. Bound retries for each individual strategy, but do not stop the task merely because one strategy fails; try a different documented adapter/provider/model or safe repair. Honor Retry-After and persist delayed work for automatic resume. Report `BLOCKED` only when all safe supported alternatives are exhausted or a host-enforced user-only prerequisite is required.
 
 ## Exit codes
 
