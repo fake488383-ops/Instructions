@@ -5,7 +5,7 @@ When `AGENTS.md` is followed, this document is loaded automatically as the opera
 
 ## 1. Mandatory startup — do this automatically
 0. Preserve the project-root `agents.py`; it belongs to the product's conversational AI runtime, not to this coding-agent framework. Do not overwrite, relocate or create a duplicate.
-1. Read this file, `DEVELOPMENT_RULES.md`, `MCP Server/README.md`, `Agent Adapters/README.md`, `Governance Engine/README.md`, `Configuration/agent_connection_policy.json`, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Connection Bridge/README.md`, `Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
+1. Read this file, `DEVELOPMENT_RULES.md`, `MCP Server/README.md`, `Agent Adapters/README.md`, `Governance Engine/README.md`, `Governance Engine/ENGINEERING_CONTRACT.md`, `Governance Engine/completion_gate.json`, `Configuration/agent_connection_policy.json`, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Connection Bridge/README.md`, `Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
 2. Inspect the active host's actual capabilities, available subagent/session tools, permissions, provider identity, and project root. Do not infer support from an installed CLI alone.
 3. Run the framework bootstrap from the project root:
    `python "Intelligent System/Engineers Teams/bootstrap.py" --project-root .`
