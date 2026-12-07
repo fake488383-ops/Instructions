@@ -61,6 +61,6 @@ The user's standing authorization covers these routine in-scope setup and config
 
 ## Governance completion enforcement
 
-The MCP Server imports `Governance Engine/governance_controller.py` and calls its fail-closed evaluator from `close_task`. A task cannot close unless acceptance is met, every selected Engineer has a PASS handoff with a provider session ID and evidence reference, and every required gate is PASS with evidence or NOT APPLICABLE with a reason.
+The MCP Server imports `Governance Engine/governance_controller.py` and calls its fail-closed evaluator from `close_task`. Use `record_defect` to track domain ownership and require fix, independent manual retest and automated retest evidence before resolving a defect. A task cannot close unless acceptance is met with evidence, every selected Engineer has a PASS handoff with a provider session ID and evidence reference, every required gate is PASS with evidence or NOT APPLICABLE with a reason, and all defects are resolved with retest evidence.
 
 The MCP ledger validates that these fields are present; it cannot independently authenticate a provider session ID or prove that an external evidence URI is retrievable. The active host and Connection Bridge must verify those facts before recording PASS. MCP connectivity is never dispatch proof.
