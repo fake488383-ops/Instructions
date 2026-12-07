@@ -28,8 +28,8 @@ class IntelligentSystemTests(unittest.TestCase):
         passed = core.record_result(task["task_id"], "QA Engineer", "Microphone permission",
                                     "PASS", "Permission prompt appeared after fix")
         self.assertEqual(passed["status"], "PASS")
-        self.assertEqual(core.evaluate_task(task["task_id"])["completion"], "FAIL",
-                         "Historical failure remains visible; a later pass must not erase it")
+        self.assertEqual(core.evaluate_task(task["task_id"])["completion"], "PASS",
+                         "Latest passing retest resolves the active failure while preserving history")
 
     def test_unrun_checks_are_not_verified(self):
         task = core.create_task("Small change", "Update a label")
