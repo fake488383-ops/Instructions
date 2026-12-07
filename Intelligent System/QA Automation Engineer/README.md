@@ -55,3 +55,8 @@ python -m unittest discover -s "QA Automation Engineer" -p "test_*.py" -v
 ```
 
 These tests validate the Intelligent System's own task/evidence/feedback logic. They are not substitutes for the application project's unit, integration, UI or end-to-end test suites. The host AI Agent must discover and run the target project's actual tests separately.
+
+
+## Tool Manager usage
+
+Request tools through the Intelligent System MCP server; do not install packages directly or globally. Use `list_available_tools` and `check_tool` first. If a required approved tool is missing, call `plan_tool_install`, show the package and isolated environment impact to the user, obtain explicit approval, and only then call `install_tool` with its approval token and `user_approved=true`. Confirm the returned verification is PASS before use. Run supported CLI tools through `run_tool` and record the exact command, working directory, exit code and output as QA evidence. Never bypass the catalog or approval gate.
