@@ -43,7 +43,8 @@
     "QA Automation Engineer/config/quality-gate-default.json",
     "QA Automation Engineer/tests/test_capability_registry.py",
     "QA Testing Engineer/TEST_STRATEGY.md",
-    "TOOL_INSTALLATION_POLICY.md"
+    "TOOL_INSTALLATION_POLICY.md",
+    "tests/test_host_adapter_detection.py"
   ],
   "qa_roles": [
     "QA Testing Engineer",
