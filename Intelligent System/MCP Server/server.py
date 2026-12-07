@@ -26,6 +26,11 @@ def submit_specialist_plan(task_id:str,plan:dict)->dict:
     """Store the connected AI Agent's validated final task-scoped role plan."""
     return core.submit_specialist_plan(task_id,plan)
 @mcp.tool()
+def record_acceptance_criterion(task_id:str,criterion:str,status:str,summary:str,evidence:list[str]|None=None)->dict:
+    """Record evidence-backed PASS/FAIL/NOT VERIFIED for one declared acceptance criterion."""
+    return core.record_acceptance_criterion(task_id,criterion,status,summary,evidence)
+
+@mcp.tool()
 def get_task(task_id:str)->dict:
     """Retrieve task, specialist plan, QA records and status."""
     return core.get_task(task_id)
