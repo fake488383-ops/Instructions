@@ -86,3 +86,7 @@ If the Governance controller is extended, it must:
 - fail closed when required evidence or capabilities are missing.
 
 The current controller enforces recorded completion evidence and fails closed. It does not independently prove provider-session authenticity, external artifact availability, or live host monitoring; those remain active host responsibilities.
+
+
+## Same-session coordination
+When the connected host Agent performs role-scoped Engineer work in its own session because native subagents are unavailable, record the handoff with execution_mode `same_session`. A provider session ID is mandatory only for execution_mode `native_subagent`. Both modes still require an actual summary and evidence reference. Never invent session identifiers.
