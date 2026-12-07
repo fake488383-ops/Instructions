@@ -13,11 +13,11 @@ Set `ENGINEER_AGENT_PROVIDER` and `ENGINEER_AGENT_ADAPTER`, or let the active ag
 
 ## First-run behavior
 
-After local registry and test gates pass, Connection Bridge probes the provider and sequentially dispatches one read-only readiness task to each of the 27 Engineers. Every role must return its own real session ID, completed state and retrievable matching output. A missing, duplicate, timed-out, simulated or mismatched session is not PASS. The bridge retries a failed role no more than three times and then blocks readiness.
+After local registry and test gates pass, Connection Bridge probes the provider and sequentially dispatches one read-only readiness task to each of the 14 Engineers. Every role must return its own real session ID, completed state and retrievable matching output. A missing, duplicate, timed-out, simulated or mismatched session is not PASS. The bridge retries a failed role no more than three times and then blocks readiness.
 
 ## Ongoing behavior
 
-On every startup, perform a fresh host handshake. Re-run the full 27-role check when the canonical profile/charter fingerprint changes or the prior readiness state is not READY. For normal tasks, assess all 27 capability profiles locally, then dispatch only relevant roles. Preserve independent QA roles where applicable.
+On every startup, perform a fresh host handshake. Re-run the full 14-role check when the canonical profile/charter fingerprint changes or the prior readiness state is not READY. For normal tasks, assess all 14 capability profiles locally, then dispatch only relevant roles. Preserve independent QA roles where applicable.
 
 ## Security and scope
 
