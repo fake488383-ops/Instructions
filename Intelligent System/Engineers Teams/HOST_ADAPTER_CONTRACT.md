@@ -13,7 +13,7 @@ Set `ENGINEER_AGENT_PROVIDER` and `ENGINEER_AGENT_ADAPTER`, or let the active ag
 
 ## First-run behavior
 
-After local registry and test gates pass, Connection Bridge probes the provider and sequentially dispatches one read-only readiness task to each of the 14 Engineers. Every role must return its own real session ID, completed state and retrievable matching output. A missing, duplicate, timed-out, simulated or mismatched session is not PASS. The bridge retries a failed role no more than three times and then blocks readiness.
+After local registry and test gates pass, Connection Bridge probes the provider and sequentially dispatches one read-only readiness task to each of the 14 Engineers. Every role must return its own real session ID, completed state and retrievable matching output. A missing, duplicate, timed-out, simulated or mismatched session is not PASS. The bridge may retry an individual pre-session strategy a bounded number of times. Exhausting one strategy must trigger diagnosis and selection of another supported safe adapter/provider/model strategy where available; it must not silently end the overall task. Once a provider session ID exists, never redispatch the same work merely because waiting/output retrieval failed.
 
 ## Ongoing behavior
 
@@ -21,7 +21,7 @@ On every startup, perform a fresh host handshake. Re-run the full 14-role check 
 
 ## Security and scope
 
-Adapters must use the active user's existing authorization and host permissions. Never print or persist secrets. Do not change provider settings, install extensions, incur paid usage, grant permissions, or bypass rate limits without the host's applicable authorization. Provider limitations must be surfaced as BLOCKED rather than worked around with fake sessions.
+Adapters must use the active user's existing authorization and host permissions. Never print or persist secrets. Do not change provider settings, install extensions, incur paid usage, grant permissions, or bypass rate limits without the host's applicable authorization. Provider limitations must be recorded with exact evidence. Honor Retry-After and quota windows; automatically use another already-authorized compatible provider/model when available, then persist and resume the original check when eligible. Never bypass provider limits or fabricate sessions.
 
 ## Idempotent adapter lifecycle
 
