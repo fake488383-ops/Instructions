@@ -44,3 +44,14 @@ Record, where available:
 - Do not modify production application code as a QA side effect; send findings to the AI Agent.
 - Do not hide flaky, skipped or unavailable tests; report them accurately.
 - Report `PASS`, `FAIL` or `NOT VERIFIED` based on actual execution evidence.
+
+
+## Framework core unit tests
+
+From the `Intelligent System/` directory, run:
+
+```powershell
+python -m unittest discover -s "QA Automation Engineer" -p "test_*.py" -v
+```
+
+These tests validate the Intelligent System's own task/evidence/feedback logic. They are not substitutes for the application project's unit, integration, UI or end-to-end test suites. The host AI Agent must discover and run the target project's actual tests separately.
