@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "purpose": "Define trusted project context and durable development knowledge boundaries.",
+  "authoritative_sources": [
+    "project-root/AGENTS.md",
+    "Intelligent System/AGENT_ROADMAP_AUTOMATION.md",
+    "Intelligent System/Engineers Teams/",
+    "Intelligent System/Governance Engine/",
+    "Intelligent System/Configuration/"
+  ],
+  "task_history_source": "Intelligent System/MCP Server/.runtime/task_ledger.json",
+  "durable_knowledge": [
+    "architecture decisions",
+    "project conventions",
+    "verified setup and integration facts",
+    "accepted design decisions"
+  ],
+  "ephemeral_evidence": [
+    "temporary logs",
+    "temporary command output",
+    "short-lived diagnostic artifacts"
+  ],
+  "privacy_and_safety": {
+    "never_store_credentials_or_secrets": true,
+    "do_not_promote_unverified_agent_claims_to_knowledge": true,
+    "preserve_user_project_files": true,
+    "expire_ephemeral_evidence_separately_from_project_sources": true
+  },
+  "status": "PERSISTENT_LEXICAL_STORE_AVAILABLE; semantic embeddings/vector retrieval not implemented",
+  "storage_path": "MCP Server/.runtime/knowledge_store.json",
+  "retrieval": "persistent lexical token matching with evidence references",
+  "semantic_embeddings": "NOT IMPLEMENTED"
+}

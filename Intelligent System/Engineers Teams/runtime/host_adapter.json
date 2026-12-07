@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "provider": "auto",
-  "adapter_module": null,
-  "discovery": "Use active host identity/native session tools; CLI presence alone is not proof.",
-  "adapter_contract": "../HOST_ADAPTER_CONTRACT.md"
-}

@@ -1,7 +1,7 @@
 """Agentix shared MCP service: Engineer registry and evidence-backed task ledger.
 
 The server intentionally does not spawn agents, run shell commands, or edit product
-source. Provider-native dispatch and product execution remain host responsibilities.
+source. Native subagent dispatch and product execution remain host responsibilities.
 """
 from __future__ import annotations
 
@@ -29,6 +29,24 @@ GOVERNANCE_ROOT = FRAMEWORK_ROOT / "Governance Engine"
 if str(GOVERNANCE_ROOT) not in sys.path:
     sys.path.insert(0, str(GOVERNANCE_ROOT))
 from governance_controller import evaluate_completion
+
+INTELLIGENCE_ROOT = FRAMEWORK_ROOT / "Intelligence Engine"
+EXECUTION_ROOT = FRAMEWORK_ROOT / "Execution Engine"
+TESTING_ROOT = FRAMEWORK_ROOT / "Testing Engine"
+KNOWLEDGE_ROOT = FRAMEWORK_ROOT / "Memory & Knowledge Engine"
+KNOWLEDGE_STORE_FILE = SERVER_DIR / ".runtime" / "knowledge_store.json"
+if str(INTELLIGENCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(INTELLIGENCE_ROOT))
+if str(EXECUTION_ROOT) not in sys.path:
+    sys.path.insert(0, str(EXECUTION_ROOT))
+if str(TESTING_ROOT) not in sys.path:
+    sys.path.insert(0, str(TESTING_ROOT))
+if str(KNOWLEDGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(KNOWLEDGE_ROOT))
+from knowledge_store import remember_fact, search_facts
+from planner import build_development_plan
+from execution_contract import build_execution_contract
+from quality_plan import build_quality_plan
 
 STATE_DIR = SERVER_DIR / ".runtime"
 STATE_FILE = STATE_DIR / "task_ledger.json"
@@ -135,7 +153,11 @@ def framework_status() -> dict[str, Any]:
     missing = []
     for required in ("AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
                      "Governance Engine/README.md", "Governance Engine/governance_controller.py",
-                     "Agent Adapters/README.md"):
+                     "Agent Adapters/README.md", "Intelligence Engine/planner.py",
+                     "Execution Engine/execution_contract.py", "Testing Engine/quality_plan.py",
+                     "Memory & Knowledge Engine/knowledge_policy.json",
+                     "Memory & Knowledge Engine/knowledge_store.py",
+                     "Agent Adapters/agentix_cli.py"):
         if not (FRAMEWORK_ROOT / required).is_file():
             missing.append(required)
     if not (FRAMEWORK_ROOT.parent / "AGENTS.md").is_file():
@@ -148,7 +170,14 @@ def framework_status() -> dict[str, Any]:
         "missing_framework_files": missing,
         "registry_validation": registry,
         "status": "PASS" if len(roles) == 14 and registry["passed"] and not missing else "FAIL",
-        "provider_dispatch": "NOT VERIFIED by MCP connectivity; requires a provider-native adapter",
+        "native_subagent_dispatch": "HOST-DEPENDENT; MCP connectivity does not prove independent subagent support",
+        "provider_dispatch": "NOT VERIFIED; inspect host-native capabilities before claiming independent Engineer sessions",
+        "development_core": {
+            "intelligence_planning": "AVAILABLE; deterministic profile-based planning, Agent review required",
+            "execution_contract": "AVAILABLE; host Agent executes work, MCP does not run arbitrary commands",
+            "quality_planning": "AVAILABLE; plans evidence gates, does not run tests",
+            "knowledge_policy": "AVAILABLE; evidence-backed persistent lexical retrieval; semantic embeddings are not implemented",
+        },
     }
 
 
@@ -249,15 +278,20 @@ def start_task(task_title: str, task_description: str, selected_engineers: list[
 
 @mcp.tool()
 def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
-                            summary: str, evidence: str, session_id: str = "") -> dict[str, Any]:
-    """Record a selected Engineer's handoff; PASS requires the adapter-issued session ID and evidence reference."""
+                            summary: str, evidence: str, session_id: str = "",
+                            execution_mode: str = "native_subagent") -> dict[str, Any]:
+    """Record a selected Engineer's handoff; PASS requires a real provider-issued session ID when an independent host session was used, plus an evidence reference."""
     state = status.upper()
     if state not in VALID_STATES:
         return {"status": "FAIL", "reason": f"Allowed states: {sorted(VALID_STATES)}"}
-    if state == "PASS" and (not evidence.strip() or not summary.strip() or not session_id.strip()):
+    mode = execution_mode.casefold().strip()
+    if mode not in {"native_subagent", "same_session"}:
+        return {"status": "FAIL", "reason": "execution_mode must be native_subagent or same_session."}
+    if state == "PASS" and (not evidence.strip() or not summary.strip()
+                            or (mode == "native_subagent" and not session_id.strip())):
         return {
             "status": "FAIL",
-            "reason": "PASS handoffs require a real provider-issued session_id, a concise summary and an evidence reference.",
+            "reason": "PASS requires a concise summary and evidence; native_subagent additionally requires a real provider-issued session_id. Do not invent session IDs.",
         }
     def save(ledger):
         task = ledger["tasks"].get(task_id)
@@ -271,6 +305,7 @@ def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
             "summary": summary,
             "evidence": evidence,
             "session_id": session_id.strip() or None,
+            "execution_mode": mode,
             "recorded_at": _now(),
         }
         task["updated_at"] = _now()
@@ -416,6 +451,118 @@ def close_task(task_id: str, acceptance_met: bool, acceptance_evidence: str,
         }
     return _mutate(save)
 
+
+
+@mcp.tool()
+def plan_development(task_description: str, requires_build: bool = False,
+                     requires_runtime: bool = False) -> dict[str, Any]:
+    """Create an evidence-oriented development plan from the canonical Engineer profiles."""
+    return build_development_plan(
+        task_description, _roles(),
+        requires_build=requires_build,
+        requires_runtime=requires_runtime,
+    )
+
+
+@mcp.tool()
+def prepare_development_task(task_title: str, task_description: str,
+                             requires_build: bool = False,
+                             requires_runtime: bool = False,
+                             native_subagents_verified: bool = False) -> dict[str, Any]:
+    """Plan a task, create its ledger record and return execution plus quality contracts."""
+    plan = build_development_plan(
+        task_description, _roles(),
+        requires_build=requires_build,
+        requires_runtime=requires_runtime,
+    )
+    if not plan.get("selected_engineers"):
+        return {
+            "status": "NEEDS_AGENT_REVIEW",
+            "plan": plan,
+            "reason": "No canonical Engineer profile matched. The active Agent must inspect all relevant charters and select valid owners before starting the task.",
+        }
+    started = start_task(
+        task_title,
+        task_description,
+        plan["selected_engineers"],
+        requires_build=requires_build,
+        requires_tests=True,
+        requires_runtime=requires_runtime,
+    )
+    if started.get("status") != "PASS":
+        return {"status": started.get("status", "FAIL"), "plan": plan, "task_creation": started}
+    return {
+        "status": "READY_FOR_AGENT_REVIEW",
+        "task": started,
+        "plan": plan,
+        "execution_contract": build_execution_contract(
+            plan, {"native_subagents": bool(native_subagents_verified)}
+        ),
+        "quality_plan": build_quality_plan(
+            requires_build=requires_build,
+            requires_runtime=requires_runtime,
+        ),
+        "next_steps": [
+            "Read the full charter and capability profile for every selected Engineer.",
+            "Confirm task scope and acceptance criteria with the project context.",
+            "Use host-native subagents only when independently verified; otherwise record same_session handoffs.",
+            "Execute work through host Agent tools and record real evidence.",
+        ],
+    }
+
+
+@mcp.tool()
+def get_execution_contract(plan: dict[str, Any],
+                           native_subagents_verified: bool = False) -> dict[str, Any]:
+    """Return safe host-execution boundaries; this tool does not execute project work."""
+    return build_execution_contract(
+        plan, {"native_subagents": bool(native_subagents_verified)}
+    )
+
+
+@mcp.tool()
+def get_quality_plan(requires_build: bool = False, requires_runtime: bool = False,
+                     change_kind: str = "software") -> dict[str, Any]:
+    """Return required test and evidence gates without claiming that tests were run."""
+    return build_quality_plan(
+        requires_build=requires_build,
+        requires_runtime=requires_runtime,
+        change_kind=change_kind,
+    )
+
+
+@mcp.tool()
+def remember_project_knowledge(category: str, fact: str, evidence: str) -> dict[str, Any]:
+    """Store a verified, non-secret project fact with its evidence reference."""
+    return remember_fact(KNOWLEDGE_STORE_FILE, category, fact, evidence)
+
+
+@mcp.tool()
+def search_project_knowledge(query: str, limit: int = 5) -> dict[str, Any]:
+    """Search durable project facts using transparent lexical matching."""
+    try:
+        return search_facts(KNOWLEDGE_STORE_FILE, query, limit)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return {"status": "FAIL", "reason": f"Knowledge store could not be read safely: {exc}", "results": []}
+
+
+@mcp.tool()
+def framework_capabilities() -> dict[str, Any]:
+    """Describe available framework modules and supported MCP client templates."""
+    adapter_file = FRAMEWORK_ROOT / "Agent Adapters" / "agent_support_matrix.json"
+    policy_file = FRAMEWORK_ROOT / "Memory & Knowledge Engine" / "knowledge_policy.json"
+    try:
+        adapters = json.loads(adapter_file.read_text(encoding="utf-8"))
+        knowledge = json.loads(policy_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": "FAIL", "reason": f"Framework capability metadata is invalid: {exc}"}
+    return {
+        "status": "PASS",
+        "connection": "This MCP tool invocation confirms the current MCP request reached the framework.",
+        "agent_support": adapters,
+        "native_subagent_dispatch": "NOT VERIFIED; must be tested through the host Agent's own documented capabilities.",
+        "knowledge_policy": knowledge,
+    }
 
 
 def main() -> None:

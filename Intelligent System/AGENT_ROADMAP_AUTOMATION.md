@@ -5,40 +5,37 @@ The framework's canonical display name is **Intelligent Development Framework**.
 
 ## 1. Mandatory startup — do this automatically
 0. Preserve the project-root `agents.py`; it belongs to the product's conversational AI runtime, not to this coding-agent framework. Do not overwrite, relocate or create a duplicate.
-1. Read this file, `MCP Server/README.md`, `Agent Adapters/README.md`, `Governance Engine/README.md`, `Governance Engine/ENGINEERING_CONTRACT.md`, `Governance Engine/completion_gate.json`, `Configuration/agent_connection_policy.json`, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Engineers Teams/Connection Bridge/README.md`, `Engineers Teams/Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
-2. Inspect the active host's actual capabilities, available subagent/session tools, permissions, provider identity, and project root. Do not infer support from an installed CLI alone.
+1. Read this roadmap, `MCP Server/README.md`, `Agent Adapters/README.md`, the Governance Engine contracts and completion gate, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, and `PROJECT_PROFILE.json`.
+2. Inspect the active host's documented MCP support, project root and available native tools. Do not infer capabilities from installed CLI tools.
 3. Run the framework bootstrap from the project root:
    `python "Intelligent System/Engineers Teams/bootstrap.py" --project-root .`
-   Use the active Python interpreter and the host's native terminal/tool. Do not ask the user to run this command.
-4. Bootstrap must validate all 14 Engineer folders, charters and capability profiles; rebuild the derived role index; discover the project; execute the framework's unit-test suites; initialize framework-owned runtime state; and verify the Connection Bridge.
-5. On the first successful setup, Connection Bridge must perform a live handshake and sequentially test all 14 Engineers, one independent host session per role. Each test is read-only and must retrieve that exact session's completed output. Require unique provider-issued session IDs, matching Engineer identity, charter/profile read confirmations and domain-understanding evidence. No mock, dry-run, parent-agent summary or locally generated role label counts.
-6. Save verified readiness and the charter/profile fingerprint only after every mandatory gate passes. On every later startup, repeat the live handshake. Re-run all 14 role checks if the fingerprint changes or prior readiness is not READY. Do not repeat the expensive 14-session sweep when the verified fingerprint is unchanged.
-7. Do not start normal development until required Connection Bridge and local framework gates are READY. If a required host capability is missing, automatically inspect native host APIs/tools, implement the provider-specific adapter under `Intelligent System/Engineers Teams/runtime/adapters/`, and persist the provider/module in `Engineers Teams/runtime/host_adapter.json` when a documented, permitted interface exists. Run the real handshake and role checks again. Do not ask the user to issue separate setup/test prompts.
-8. If no supported dispatch/session/output interface exists, or credentials/permissions require user action, report one concise BLOCKED reason and the exact external prerequisite. Never claim the bridge is connected or ready when it is not.
+4. Bootstrap validates the 14 Engineer folders, charters, capability profiles, role index, project discovery, framework tests and safe runtime repair.
+5. Connect to the single shared MCP service using the active host's native MCP client. Call `framework_status` and `list_engineers`; verify all 14 roles and the configured framework root.
+6. Do not create or configure a separate MCP Server, host-native subagent capability, second server or duplicate connection. Use host-native subagent tools directly when available. If they are unavailable, coordinate role-scoped work in the active Agent session and report that it is not independent subagent execution.
+7. Do not begin requested development until local framework gates pass and the MCP tools are verified. Never claim MCP connection or native subagent execution without actual evidence.
 
-
-## 1.1 Shared MCP service and multi-agent connection
-- The shared service is `Intelligent System/MCP Server/server.py`, implemented with the official MCP Python SDK and local STDIO transport by default.
-- Install dependencies from `MCP Server/requirements.txt` and configure each compatible host using the matching example in `Agent Adapters/config_templates/`. Keep the same service implementation and framework root across all hosts.
-- Use MCP for shared Engineer discovery, task ledger, domain handoffs, verification records, and evidence-based completion gates. The ledger is persisted under `MCP Server/.runtime/` and is shared by clients on the same machine.
-- MCP is a tool-connection standard, not a universal subagent-dispatch API. Independent Engineer dispatch, session polling, and output retrieval still require a verified provider-native capability. If unavailable, report dispatch as BLOCKED; never fabricate sessions.
+## 1.1 Single shared MCP connection
+- The only framework connection is `Intelligent System/MCP Server/server.py`, implemented with the official MCP Python SDK and local STDIO transport by default.
+- Configure compatible AI Agents as MCP clients using examples in `Agent Adapters/config_templates/`. Reuse the same server implementation and framework root; never create duplicate servers or parallel connection layers.
+- Use MCP for shared Engineer discovery, task assessment, task ledger, domain handoffs, verification records and evidence-based completion gates. The ledger is persisted under `MCP Server/.runtime/` and shared by clients on the same machine.
+- MCP is a tool-connection and coordination standard, not a universal subagent-dispatch API. Use the active host's documented native subagent tools directly when available. If unavailable, the active Agent performs role-scoped work in its own session and must not fabricate independent sessions or outputs.
 - Keep local STDIO as the default. Do not expose an unauthenticated network MCP endpoint. Remote hosting requires secured Streamable HTTP and explicit authentication.
-- The MCP service does not run arbitrary shell commands or modify product source files. The active AI Agent remains responsible for implementation, builds, tests, and application launch; it records actual results through MCP tools.
+- The MCP service does not run arbitrary shell commands or modify product source files. The active AI Agent remains responsible for implementation, builds, tests and application launch; it records actual results through MCP tools.
 
-## 2. Connection Bridge and Engineers Teams
-- Connection Bridge is the runtime communication and supervision layer, not an Engineer and not QA.
-- Exactly 14 specialist Engineers exist. Assess all 14 capability profiles for every task; activate only relevant roles through real independent host sessions.
+## 2. MCP coordination and Engineers Teams
+- The shared MCP Server is the single communication connection between the active AI Agent and the framework.
+- Exactly 14 specialist Engineers exist. Assess all 14 capability profiles for every task and activate only relevant roles.
 - Read the complete `ENGINEER.md` and `CAPABILITY_PROFILE.json` for every activated Engineer. Give each work item one accountable owner, clear scope, dependencies, acceptance criteria and file boundaries.
-- Use serial execution by default. Parallelize only when work is independent, file ownership is isolated and the host supports it.
-- Each Engineer implements only its own domain work, performs its own basic checks, and returns evidence plus a traceable handoff.
+- Use native host subagents when the host explicitly supports them. Otherwise, the active Agent performs each selected role's bounded work in its own session; never claim that this is an independent subagent session.
+- Each Engineer implements only its own domain work, performs its own basic checks, and returns evidence plus a traceable handoff recorded through MCP.
 - QA Testing Engineer independently verifies product behavior. QA Automation Engineer owns automated tests. Keep Security, UI/UX and Frontend responsibilities separate; QA roles retain independent testing ownership.
-- Do not dispatch all 14 for ordinary development tasks. The initial readiness sweep is not a feature-development assignment.
+- Do not dispatch all 14 for ordinary development tasks. The initial local bootstrap validates the roster; it is not a feature-development assignment.
 
 ## 3. Automatic development and quality lifecycle
 For the user's requested development task, automatically:
 1. Derive scope, acceptance criteria, constraints and affected components from the request and repository.
 2. Inspect existing architecture, files, tests, build configurations and Git changes before editing.
-3. Evaluate all 14 profiles, select relevant Engineers, verify ownership/dependencies and dispatch them through Connection Bridge.
+3. Evaluate all 14 profiles, select relevant Engineers, verify ownership/dependencies and dispatch them through the active Agent and MCP task ledger.
 4. Implement the requested work without unrelated scope expansion. Keep project source in the project's existing architecture; keep framework runtime files inside `Engineers Teams/`.
 5. Require each Engineer's focused self-check and evidence. Route cross-domain findings to their actual owner.
 6. Run QA Testing Engineer's independent functional/manual checks and QA Automation Engineer's automated/integration/regression checks when applicable.
@@ -61,11 +58,11 @@ For the user's requested development task, automatically:
 - Follow `Engineers Teams/TOOL_INSTALLATION_POLICY.md`. Governance Engine supervises the 150-tool ceiling, inventory, provenance and safe cleanup; each Engineer retains tool selection and domain ownership.
 
 ### 4.2 Framework self-automation and safe recovery
-- Automatically detect missing framework files, invalid JSON, stale role indexes, missing host adapter, failed handshakes, unavailable dispatch/output retrieval, test failures and incomplete handoffs.
+- Automatically detect missing framework files, invalid JSON, stale role indexes, missing host-native subagent capability, failed MCP tool verifications, unavailable dispatch/output retrieval, test failures and incomplete handoffs.
 - Automatically repair framework-owned derived state and reversible configuration defects within the authorized framework scope; rerun the affected checks and then the complete quality gate.
 - Provider-specific adapters may be created/updated only against documented host APIs and available authorized tools. Never fabricate a provider API or bypass host permission, quota, billing, authentication or rate limits.
 - Keep runtime reports, caches and transient logs under `Engineers Teams/.runtime/`; never put operational artifacts in the project root. Preserve source files, Engineer charters, profiles and user evidence.
-- Diagnose failures at the exact stage (host detection, adapter discovery/import, authentication, handshake, dispatch, session polling, output retrieval, MCP operation, test execution or host UI). Record exact errors, provider/version, operation, timestamps, retries and results in the existing Governance runtime/evidence store. A CLI being installed, an adapter file existing, or an import succeeding is not proof of a working connection.
+- Diagnose failures at the exact stage (host detection, adapter discovery/import, authentication, MCP tool verification, dispatch, session polling, output retrieval, MCP operation, test execution or host UI). Record exact errors, provider/version, operation, timestamps, retries and results in the existing Governance runtime/evidence store. A CLI being installed, an adapter file existing, or an import succeeding is not proof of a working connection.
 - Report truthful states only: PASS, FAIL, PARTIAL, BLOCKED, NOT RUN, NOT VERIFIED or NOT APPLICABLE.
 
 ## 5. Runtime and project architecture
@@ -79,24 +76,23 @@ A single "Follow AGENTS.md" instruction authorizes the agent to perform the comp
 
 A task is complete only when all applicable acceptance criteria pass, required Engineers return real completed outputs, relevant QA passes, changed components/dependencies are retested, and the independent Governance evidence gate passes. A single strategy exhausting its bounded retries does not end the overall recovery loop: try another documented, safe strategy or compatible provider/model, and persist delayed retries until Retry-After expires. Mark BLOCKED only when no safe supported alternative remains or a host-only credential, permission, billing, consent or user decision is required. Never report PASS while any mandatory gate is unresolved. Resume the same task automatically when the blocker clears. Never bypass permissions, authentication, quotas, billing, consent or security controls. Never claim 100% completion without evidence.
 
-The repository includes `Governance Engine/governance_controller.py`, a fail-closed executable completion evaluator integrated into MCP `close_task`. Its unit tests are part of bootstrap and CI. This controller validates recorded handoffs, provider session ID fields, evidence references, required verification gates and acceptance. It does not itself authenticate provider sessions or retrieve artifacts; Connection Bridge and the active host must establish that evidence is genuine and retrievable. Do not claim live provider verification from controller execution alone.
+The repository includes `Governance Engine/governance_controller.py`, a fail-closed executable completion evaluator integrated into MCP `close_task`. Its unit tests are part of bootstrap and CI. This controller validates recorded handoffs, any supplied native session identifiers, evidence references, required verification gates and acceptance. It does not itself authenticate external sessions or retrieve artifacts; the active host must establish that evidence is genuine and retrievable. Do not claim native subagent execution from MCP connectivity alone.
 
-## 1.2 One-time autonomous host, adapter and MCP setup
+## 1.2 One-time autonomous MCP setup
 
-Treat the user's instruction to follow the root AGENTS.md as standing authorization to complete the entire in-scope first-time integration. Do not ask the user to repeat routine setup or approve each ordinary step.
+Treat the user's instruction to follow the root AGENTS.md as standing authorization to complete the in-scope MCP setup. Do not ask the user to repeat routine setup.
 
-Execute this idempotent setup sequence automatically:
+1. Identify the exact active coding-agent host and version from its native runtime context.
+2. Inspect the host's documented MCP configuration and existing settings before changing anything.
+3. Reuse a healthy framework-local MCP virtual environment and existing server configuration. Otherwise install the declared requirements and merge one MCP Server entry using absolute paths and local STDIO transport.
+4. Preserve unrelated host settings and existing MCP servers. Never replace the entire host configuration just to add this service.
+5. Reload the host MCP client using supported controls, then call `framework_status` and `list_engineers` and verify the canonical 14-role registry.
+6. Do not create a separate Connection Bridge, provider adapter, duplicate server or secondary framework connection.
+7. Use host-native subagent tools directly only when the host documents and exposes them. If unavailable, continue with role-scoped work in the active Agent session and disclose the limitation; do not fabricate independent sessions.
+8. Respect host authentication, credentials, permissions, quotas, billing, UAC and security controls. Ask only for a genuinely user-only action that cannot be completed through an authorized interface.
 
-1. Identify the exact active coding-agent host and version from its native runtime context. Do not guess from a product name, CLI, or similarly named extension.
-2. Inspect the host's documented native MCP configuration mechanism, active permissions, available subagent/session APIs, and existing configuration before changing anything.
-3. MCP service: reuse an existing healthy framework virtual environment and installed dependencies. Otherwise create the framework-local MCP Server/.venv and install MCP Server/requirements.txt. Merge the shared server entry into the host's existing MCP configuration using absolute paths and local STDIO transport. Preserve unrelated entries and settings; never replace the whole host config. Set the framework root as documented, reload/restart the MCP client using supported host controls, then call framework_status and list_engineers and verify all 14 roles.
-4. Provider adapter reuse: if runtime/host_adapter.json points to an existing adapter, validate its module, required methods, provider identity, version compatibility and real live probe. If healthy and compatible, reuse it; do not create a duplicate or reconnect by reinstalling it. Perform the required fresh handshake.
-5. Provider adapter creation/repair: if no adapter exists, or the configured adapter is missing, incompatible or broken, inspect the host's documented native APIs/session tools. Implement or repair runtime/adapters/<provider>_adapter.py and focused tests only when a supported callable interface exists. Persist provider/module configuration, then run real probe, independent dispatch, completion wait and exact-session output retrieval tests. Do not create a guessed adapter from CLI presence or private UI scraping.
-6. Configure only host settings required for MCP and provider-native session access. Reuse existing valid credentials and permissions; never print, copy into repository files, or invent secrets. Do not ask for routine confirmations again.
-7. Repeat bootstrap without --skip-host-dispatch after setup. Resolve framework-owned failures, adapter failures and MCP configuration issues within the authorized scope, then rerun affected checks and the full readiness gate. Do not stop at the first expected BLOCKED result caused by a missing adapter when a documented implementation path is available.
-8. Persist a verified readiness receipt only after MCP tool calls, provider handshake and required 14 real Engineer readiness sessions pass. Report DEVELOPMENT READY only when every mandatory gate is evidenced. Otherwise report the exact BLOCKED or NOT VERIFIED boundary and minimum external action needed.
+This setup is idempotent: reuse a healthy MCP installation and configuration. Once connected and verified, do not recreate the server or add duplicate entries.
 
-This setup is idempotent: an existing healthy MCP installation/configuration and adapter are reused; only missing, stale or failed framework-owned components are created or repaired. Once the host is connected and verified, do not recreate its adapter on later runs. On later runs, revalidate and reconnect through the existing configuration, then repeat only checks invalidated by changed state or stale evidence.
 
 ## 7. Project Health and Continuous Improvement
 - During each task, Governance performs only a lightweight, task-relevant health and self-improvement scan. Run a full project-wide 14-Engineer audit only when the user requests it, an approved schedule triggers it, or a serious cross-project failure/risk justifies it.
@@ -116,3 +112,36 @@ This setup is idempotent: an existing healthy MCP installation/configuration and
 - This file is the sole authoritative source for the operational roadmap and all detailed development-framework rules.
 - The separate development-rules file has been retired; its required rules are consolidated here.
 - Add or update all development-framework rules in this file. Do not recreate a duplicate rules file. Root `AGENTS.md` remains authoritative for project-wide entry-point, architecture and Task Final Report requirements.
+
+## 10. Universal AI Development Core
+
+The existing Intelligent System is the single shared development framework for compatible AI coding Agents. Extend this framework in place; do not create a duplicate framework or alter the canonical Engineer folders under Engineers Teams.
+
+### Core components
+- **Universal Connection:** The MCP Server is the primary shared connection. Agent Adapters contains documented per-host MCP client configuration templates plus `agentix_cli.py`, an alternate local CLI interface that calls the same core functions and shares the same task ledger and knowledge store. Additional API/native integrations may be added only when implemented and verified; they must not create a duplicate task ledger or second framework service.
+- **Intelligence Engine:** Converts requests and canonical Engineer capability profiles into a structured plan, recommended role assignments, work packets, development phases and quality gates. Current planner is deterministic profile matching, not an LLM. The connected Agent must review project context and final Engineer scope.
+- **Execution Engine:** Defines role-scoped work packets, allowed work categories, execution ownership and evidence requirements. The connected host Agent performs actual file edits, terminal operations, builds and launches using its own permitted tools.
+- **Testing Engine:** Produces task-specific test and QA gates. The connected Agent and QA Engineers execute tests and record actual evidence. A test plan is not a test result.
+- **Memory & Knowledge Engine:** Defines trusted project sources and stores verified, non-secret facts with evidence references in a persistent local JSON store; MCP provides lexical search across sessions. Semantic embeddings/vector retrieval and automatic knowledge extraction are not implemented.
+- **Governance Engine:** Enforces fail-closed completion, evidence, defects, acceptance and verification requirements. It supervises framework work; it is not a product QA Engineer.
+- **MCP Server:** Exposes the shared Engineer registry, planning, execution contracts, quality plans, task ledger, handoffs, evidence and governance completion tools.
+
+### Required autonomous task lifecycle
+1. Read project-root AGENTS.md and this roadmap; verify framework status and canonical Engineer registry.
+2. Inspect the target project and understand the requested outcome, constraints and acceptance criteria.
+3. Call plan_development; inspect full charters for relevant Engineers and confirm the final assignment scope.
+4. Create a task record and obtain the execution contract and quality plan.
+5. Use host-native independent subagents only when the active Agent has verified that capability. Otherwise coordinate role-scoped Engineer work in the active Agent session using execution_mode same_session.
+6. Each assigned Engineer completes its domain work and self-check; QA Testing Engineer performs independent manual verification and QA Automation Engineer owns automated verification.
+7. Run applicable tests, builds and application runtime checks through the host Agent's permitted tools. Record only observed results and retrievable evidence.
+8. Governance evaluates handoffs, acceptance, required gates, defects and blockers. Return failed work to its domain owner and repeat within configured retry limits.
+9. Close the task only after the executable Governance evaluator returns PASS; otherwise report PARTIAL, BLOCKED or NOT VERIFIED with outstanding conditions.
+
+### Execution truth and safety
+- MCP connectivity proves only that the MCP request reached the framework; it does not prove native subagent dispatch.
+- A real provider-issued session ID is required only when execution_mode is native_subagent. same_session handoffs must still include a truthful summary and evidence reference.
+- Never fabricate Engineer activation, independent sessions, command execution, tests, builds, runtime observations or evidence.
+- The MCP Server does not execute arbitrary shell commands or modify product source. Those actions belong to the connected host Agent under its own permission model.
+- Keep user credentials and secrets out of repository files and durable knowledge.
+- Preserve the existing 14 Engineer folders and role-specific assets. Do not rename, regenerate or replace them as part of core upgrades.
+

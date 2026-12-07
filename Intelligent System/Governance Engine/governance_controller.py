@@ -35,8 +35,11 @@ def evaluate_completion(
             if handoff.get("status") != "PASS":
                 blockers.append(f"engineer_handoff_not_pass:{name}")
                 continue
-            if not str(handoff.get("session_id") or "").strip():
+            execution_mode = str(handoff.get("execution_mode") or "native_subagent").casefold()
+            if execution_mode == "native_subagent" and not str(handoff.get("session_id") or "").strip():
                 blockers.append(f"provider_session_id_missing:{name}")
+            elif execution_mode not in {"native_subagent", "same_session"}:
+                blockers.append(f"invalid_execution_mode:{name}")
             if not str(handoff.get("evidence") or "").strip():
                 blockers.append(f"handoff_evidence_missing:{name}")
             if not str(handoff.get("summary") or "").strip():

@@ -5,8 +5,8 @@
   "mcp_server_entry": "MCP Server/server.py",
   "transport_default": "stdio",
   "shared_state": "MCP Server/.runtime/task_ledger.json",
-  "supported_client_setup": "Agent-managed, idempotent setup through each host's documented native MCP client configuration",
-  "provider_dispatch": "Requires a separately verified provider-native adapter",
+  "supported_client_setup": "Prefer each host's native MCP client; use the shared CLI interface when MCP client support is unavailable",
+  "provider_dispatch": "Requires verified host-native subagent/session tools; the framework does not implement provider-specific dispatch.",
   "allow_unauthenticated_remote_transport": false,
   "allow_arbitrary_shell_tools_from_mcp": false,
   "allow_mcp_server_to_modify_product_source": false,
@@ -19,7 +19,6 @@
       "framework_files",
       "framework_dependencies",
       "host_mcp_configuration_merge",
-      "provider_adapter_create_repair_reuse",
       "mcp_connect_reload_verify",
       "provider_handshake_dispatch_verify",
       "project_build_test_runtime_checks"
@@ -28,6 +27,8 @@
     "preserve_unrelated_host_settings": true,
     "never_bypass_host_security_or_user_only_approval": true
   },
-  "adapter_lifecycle": "Reuse an existing healthy compatible adapter; create or repair only when missing, stale or failing, using documented native host APIs",
-  "mcp_lifecycle": "Reuse healthy local environment and host config; otherwise install requirements, merge config, reload and verify framework_status plus list_engineers"
+  "adapter_lifecycle": "Maintain only native MCP client configuration templates; do not create a separate provider runtime adapter or Connection Bridge.",
+  "mcp_lifecycle": "Reuse the single healthy local MCP service and host configuration; otherwise install requirements, merge the native client configuration, reload, and verify framework_status plus list_engineers.",
+  "cli_entry": "Agent Adapters/agentix_cli.py",
+  "cli_transport": "local process invocation; shares MCP Server functions, task ledger and knowledge store"
 }

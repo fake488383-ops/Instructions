@@ -17,6 +17,17 @@ class MCPServerTests(unittest.TestCase):
         self.assertEqual(result["engineer_count"], 14)
         self.assertEqual(result["status"], "PASS")
 
+    def test_same_session_handoff_needs_evidence_but_not_subagent_id(self):
+        result = server.record_engineer_handoff(
+            "missing-task",
+            "Architecture Engineer",
+            "PASS",
+            "Reviewed architecture in active Agent session",
+            "artifact://architecture-review",
+            execution_mode="same_session",
+        )
+        self.assertEqual(result["status"], "NOT FOUND")
+
     def test_unknown_engineer_is_not_resolved(self):
         self.assertIsNone(server._resolve_engineer("Imaginary Engineer"))
 

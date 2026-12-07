@@ -4,15 +4,15 @@
 
 Governance Engine is the supervisory policy and task-control boundary for the canonical 14 specialist Engineers. It is not an Engineer, does not implement product features, and does not replace QA Testing Engineer or QA Automation Engineer.
 
-This contract is authoritative for Governance responsibilities. The Engineer roster, role charters, capability profiles and domain ownership remain authoritative in `../Engineers Teams/`. Host-provider dispatch requirements remain authoritative in `../Engineers Teams/HOST_ADAPTER_CONTRACT.md`.
+This contract is authoritative for Governance responsibilities. The Engineer roster, role charters, capability profiles and domain ownership remain authoritative in `../Engineers Teams/`. The shared MCP Server is the only framework connection. Native subagent execution, when available, is provided directly by the active host.
 
 ## 2. Canonical framework facts
 
 - Canonical specialist roster: exactly 14 Engineers, as defined by `../Engineers Teams/AGENTIC_AI_ENGINEERING_MAP.md`.
 - Governance Engine is a separate supervisor and is not counted in the 14.
-- Connection Bridge owns provider communication and session coordination.
-- MCP Server supplies shared tools and task-ledger operations; MCP does not itself create provider subagent sessions.
-- The repository includes this contract, `README.md`, `completion_gate.json`, and the executable `governance_controller.py`, which is integrated into MCP `close_task` and covered by unit tests. Built-in OpenCode/Cline provider adapters are still not present; do not claim live provider dispatch until a host-native adapter is implemented and tested.
+- MCP Server is the single framework connection and owns shared task coordination records.
+- MCP Server supplies shared Engineer discovery, task-ledger, handoff and verification tools; it does not itself create provider subagent sessions.
+- The repository includes this contract, `README.md`, `completion_gate.json`, and the executable `governance_controller.py`, integrated into MCP `close_task` and covered by unit tests. Native subagent execution remains a host capability and must be verified using the host's documented tools.
 
 ## 3. Governance responsibilities
 
@@ -22,7 +22,7 @@ For each task, Governance must:
 2. Verify the active project root and load the applicable project profile only when its identity markers match.
 3. Assess all 14 capability profiles and select only relevant Engineers.
 4. Assign one accountable domain owner to each work item, with dependencies, file boundaries and acceptance criteria.
-5. Coordinate work through the verified Connection Bridge/provider interface when available.
+5. Coordinate work through the shared MCP task ledger and the active host's documented native tools when available.
 6. Track actual task state, handoffs, tests, defects and evidence through the MCP task ledger where connected.
 7. Require each activated Engineer's domain self-check and handoff evidence.
 8. Require independent QA Testing and QA Automation stages when applicable.
@@ -40,7 +40,7 @@ Governance may coordinate and request repairs; it must not take over specialist 
 - Never fabricate session IDs, Engineer outputs, test results or readiness receipts.
 - Do not bypass credentials, permissions, quotas, billing, licensing or host security controls.
 
-Provider-specific adapters may be implemented only against documented and callable provider APIs. If no such interface is available to the active host, stop at the exact blocked boundary and continue other safe, supported work.
+The framework does not provide a separate provider-adapter runtime. Use documented native capabilities exposed by the connected host directly. If no callable native subagent interface is available, coordinate Engineer work in the active Agent session with execution_mode `same_session`; do not claim independent sessions or create a second connection layer.
 
 ## 5. Engineer selection and lifecycle
 
@@ -79,10 +79,14 @@ If the Governance controller is extended, it must:
 
 - expose a documented CLI/API entry point and stable input/output schema;
 - validate the 14-role registry and completion-gate schema;
-- call only the verified Connection Bridge and MCP interfaces;
+- call only the shared MCP interface and the active host's documented native tools;
 - persist task state and evidence atomically under a framework-owned runtime directory;
 - distinguish local framework tests from live provider dispatch and product runtime verification;
 - provide deterministic unit/integration tests for selection, handoffs, blockers, retries and completion decisions;
 - fail closed when required evidence or capabilities are missing.
 
-The current controller enforces recorded completion evidence and fails closed. It does not independently prove provider-session authenticity, external artifact availability, or live host monitoring; those remain Connection Bridge/host responsibilities.
+The current controller enforces recorded completion evidence and fails closed. It does not independently prove provider-session authenticity, external artifact availability, or live host monitoring; those remain active host responsibilities.
+
+
+## Same-session coordination
+When the connected host Agent performs role-scoped Engineer work in its own session because native subagents are unavailable, record the handoff with execution_mode `same_session`. A provider session ID is mandatory only for execution_mode `native_subagent`. Both modes still require an actual summary and evidence reference. Never invent session identifiers.

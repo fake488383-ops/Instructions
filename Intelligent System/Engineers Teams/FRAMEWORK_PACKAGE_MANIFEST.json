@@ -1,6 +1,6 @@
 {
-  "package_name": "14 Specialist Engineer Framework",
-  "package_version": "4.0.0",
+  "package_name": "Universal AI Development Core + 14 Specialist Engineers",
+  "package_version": "4.2.0",
   "canonical_repository": "fake488383-ops/Instructions",
   "canonical_branch": "main",
   "project_install_path": "Intelligent System/Engineers Teams/",
@@ -27,24 +27,16 @@
     "TOOLCHAIN_CATALOG.json",
     "ENGINEER_CAPABILITY_SCHEMA.json",
     "bootstrap.py",
-    "HOST_ADAPTER_CONTRACT.md",
-    "runtime/host_adapter.py",
-    "runtime/connection_bridge.py",
     "runtime/self_heal.py",
     "runtime/bootstrap.py",
-    "runtime/adapter_contract.py",
     ".gitignore",
     "runtime/README.md",
-    "runtime/host_adapter.json",
-    "runtime/adapters/__init__.py",
-    "tests/test_connection_bridge_runtime.py",
     "QA Automation Engineer/scripts/test_runner.py",
     "QA Automation Engineer/scripts/run_selftest.py",
     "QA Automation Engineer/config/quality-gate-default.json",
     "QA Automation Engineer/tests/test_capability_registry.py",
     "QA Testing Engineer/TEST_STRATEGY.md",
-    "TOOL_INSTALLATION_POLICY.md",
-    "tests/test_host_adapter_detection.py"
+    "TOOL_INSTALLATION_POLICY.md"
   ],
   "qa_roles": [
     "QA Testing Engineer",
@@ -52,26 +44,21 @@
   ],
   "testing_policy": {
     "create_additional_qa_engineer": false,
-    "create_separate_testing_engine": false,
     "independent_qa_required_for_meaningful_feature_changes": true,
     "continuous_automated_checks": true,
-    "full_14_role_audit_requires_real_independent_sessions": true
+    "full_14_role_audit_requires_real_independent_sessions": true,
+    "create_separate_qa_engineer": false,
+    "testing_engine_role": "Quality planning and verification-gate orchestration only; not an Engineer and not a replacement for QA Testing Engineer or QA Automation Engineer."
   },
   "runtime_boundary": {
     "instructions_adapter_reads": "Intelligent System/Engineers Teams/",
-    "agent_execution_adapter_uses": "detected active provider/runtime through verified host interfaces",
+    "framework_connection": "Intelligent System/MCP Server/server.py via the host native MCP client; universal core modules are exposed through this single service",
     "github_actions_proves_local_agent_dispatch": false,
     "mock_or_dry_run_counts_as_real_agent_execution": false,
-    "host_adapter_required_for_live_dispatch": true,
     "first_run_bootstrap": "bootstrap.py",
-    "live_dispatch_requires_provider_adapter": true,
-    "cli_presence_is_not_dispatch_proof": true,
-    "safe_self_repair_scope": [
-      "framework .runtime directory",
-      "derived role_index.json cache"
-    ],
-    "readiness_requires_real_session_ids_completed_states_and_retrievable_outputs": true,
-    "first_run_verifies_all_14_roles_with_real_sessions": true
+    "local_readiness_requires": "14 valid Engineer profiles, required files, role index, project discovery, framework tests and safe self-repair",
+    "mcp_client_verification": "active Agent calls framework_status and list_engineers",
+    "native_subagent_dispatch": "optional host-native capability; never simulate or claim when unavailable"
   },
   "status_values": [
     "PASS",
@@ -90,15 +77,35 @@
     "AGENTS.md"
   ],
   "required_sibling_files": [
-    "Engineers Teams/Connection Bridge/README.md",
-    "Engineers Teams/Connection Bridge/COMMUNICATION_CONTRACT.md",
-    "Engineers Teams/Connection Bridge/communication_config.json",
     "Governance Engine/README.md",
     "Governance Engine/ENGINEERING_CONTRACT.md",
     "Governance Engine/completion_gate.json",
     "Governance Engine/governance_controller.py",
     "Governance Engine/tests/test_governance_controller.py",
-    "MCP Server/tests/test_server_contract.py"
+    "MCP Server/tests/test_server_contract.py",
+    "Intelligence Engine/README.md",
+    "Intelligence Engine/planner.py",
+    "Intelligence Engine/tests/test_planner.py",
+    "Execution Engine/README.md",
+    "Execution Engine/execution_contract.py",
+    "Execution Engine/tests/test_execution_contract.py",
+    "Testing Engine/README.md",
+    "Testing Engine/quality_plan.py",
+    "Testing Engine/tests/test_quality_plan.py",
+    "Memory & Knowledge Engine/README.md",
+    "Memory & Knowledge Engine/knowledge_policy.json",
+    "Agent Adapters/agent_support_matrix.json",
+    "MCP Server/server.py",
+    "MCP Server/README.md",
+    "Agent Adapters/README.md",
+    "Configuration/agent_connection_policy.json",
+    "Configuration/mcp_server.json",
+    "MCP Server/requirements.txt",
+    "MCP Server/tests/test_server.py",
+    "Memory & Knowledge Engine/knowledge_store.py",
+    "Memory & Knowledge Engine/tests/test_knowledge_store.py",
+    "Agent Adapters/agentix_cli.py",
+    "Agent Adapters/tests/test_agentix_cli.py"
   ],
   "tool_policy": {
     "max_unique_tools": 150,

@@ -43,6 +43,16 @@ class GovernanceCompletionTests(unittest.TestCase):
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["blockers"], [])
 
+    def test_same_session_handoff_does_not_require_provider_subagent_id(self):
+        task = self.valid_task()
+        task["engineer_handoffs"]["Backend Engineer"]["execution_mode"] = "same_session"
+        task["engineer_handoffs"]["Backend Engineer"]["session_id"] = ""
+        result = evaluate_completion(
+            task, acceptance_met=True, acceptance_evidence="artifact://acceptance", final_summary="Done"
+        )
+        self.assertEqual(result["status"], "PASS")
+        self.assertNotIn("provider_session_id_missing:Backend Engineer", result["blockers"])
+
     def test_missing_provider_session_blocks(self):
         task = self.valid_task()
         task["engineer_handoffs"]["Backend Engineer"]["session_id"] = ""
