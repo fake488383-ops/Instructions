@@ -282,11 +282,13 @@ def auto_test_project(project_directory):
     project = Path(project_directory).resolve()
     if not project.is_dir():
         raise ValueError("Project directory must exist")
+    profile = detect_project_technologies(project)
+    plan = plan_project_tools(project)
     python_files = _python_files(project)
     if not python_files:
         return {"status": "NOT_APPLICABLE", "project_directory": str(project),
                 "detail": "No Python source files found; no Python testing tools were installed.",
-                "installations": [], "checks": []}
+                "installations": [], "checks": [], "technology_profile": profile, "tool_plan": plan}
     has_tests = any(path.name.startswith("test_") or path.name.endswith("_test.py") for path in python_files)
     required = (["pytest"] if has_tests else []) + ["ruff", "pyright"]
     installations = [_install_approved(name, protected_tools=required) for name in required]
@@ -301,4 +303,156 @@ def auto_test_project(project_directory):
             checks=[{"tool": item.get("tool"), "status": item["status"], "exit_code": item.get("exit_code")} for item in checks])
     save(data)
     return {"status": overall, "project_directory": str(project), "installation_root": str(HOME),
-            "installations": installations, "checks": checks}
+            "installations": installations, "checks": checks, "technology_profile": profile, "tool_plan": plan, "recovery": recovery_guidance({"checks": checks})}
+
+
+# --- Intelligent discovery, planning, diagnostics and recovery -----------------
+
+TECHNOLOGY_MARKERS = {
+    "python": {".py"},
+    "javascript": {".js", ".jsx", ".mjs", ".cjs"},
+    "typescript": {".ts", ".tsx"},
+    "web": {".html", ".htm", ".css", ".scss"},
+    "cpp": {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp"},
+}
+BUILD_MARKERS = {"CMakeLists.txt", "CMakePresets.json", "Makefile", "meson.build"}
+MAX_DISCOVERY_FILES = 20000
+
+
+def detect_project_technologies(project_directory):
+    """Identify project stacks from bounded file/manifest inspection; never installs anything."""
+    project = Path(project_directory).resolve()
+    if not project.is_dir():
+        raise ValueError("Project directory must exist")
+    counts = {key: 0 for key in TECHNOLOGY_MARKERS}
+    markers, sample_files = set(), []
+    scanned = 0
+    for current, dirs, files in os.walk(project):
+        dirs[:] = [d for d in dirs if d not in EXCLUDED_DIRS]
+        for filename in files:
+            scanned += 1
+            if scanned > MAX_DISCOVERY_FILES:
+                break
+            path = Path(current) / filename
+            if filename in BUILD_MARKERS:
+                markers.add(filename)
+            for technology, extensions in TECHNOLOGY_MARKERS.items():
+                if path.suffix.lower() in extensions:
+                    counts[technology] += 1
+                    if len(sample_files) < 30:
+                        sample_files.append(str(path.relative_to(project)))
+        if scanned > MAX_DISCOVERY_FILES:
+            break
+    manifests = {
+        "package.json": "javascript",
+        "tsconfig.json": "typescript",
+        "pyproject.toml": "python",
+        "requirements.txt": "python",
+        "CMakeLists.txt": "cpp",
+        "Cargo.toml": "rust",
+    }
+    for name, tech in manifests.items():
+        if (project / name).is_file():
+            markers.add(name)
+            if tech in counts and counts[tech] == 0:
+                counts[tech] = 1
+    if (project / "CMakeLists.txt").is_file():
+        try:
+            cmake = (project / "CMakeLists.txt").read_text(encoding="utf-8", errors="ignore")[:200000].lower()
+            if "qt6" in cmake or "find_package(qt" in cmake:
+                markers.add("Qt6")
+        except OSError:
+            pass
+    technologies = [name for name, count in counts.items() if count]
+    if "typescript" in technologies and "javascript" not in technologies:
+        technologies.append("javascript")
+    return {"status": "PASS", "project_directory": str(project), "technologies": technologies,
+            "file_counts": counts, "markers": sorted(markers), "sample_files": sample_files,
+            "files_scanned": min(scanned, MAX_DISCOVERY_FILES),
+            "scan_limited": scanned > MAX_DISCOVERY_FILES}
+
+
+def plan_project_tools(project_directory):
+    """Produce a task-aware, non-installing tool plan. Non-Python tools remain host-managed."""
+    profile = detect_project_technologies(project_directory)
+    selected, host_tools, checks = [], [], []
+    tech = set(profile["technologies"])
+    if "python" in tech:
+        selected.extend(["ruff", "pyright"])
+        if any(Path(p).name.startswith("test_") or Path(p).name.endswith("_test.py")
+               for p in profile["sample_files"]):
+            selected.insert(0, "pytest")
+        checks.extend(["pytest -q (when tests exist)", "ruff check .", "pyright ."])
+    if "cpp" in tech:
+        host_tools.extend(["CMake", "Ninja or the project's configured build tool", "C++ compiler (MSVC on Windows when configured)"])
+        checks.extend(["configure/build using the project's existing presets", "CTest when configured"])
+    if "Qt6" in profile["markers"]:
+        host_tools.extend(["Qt 6 / Qt WebEngine build environment", "Qt Test when present"])
+        checks.append("launch and manually verify the actual Qt application")
+    if "javascript" in tech or "typescript" in tech or "web" in tech:
+        host_tools.extend(["project-declared Node.js package manager", "ESLint/TypeScript compiler when configured"])
+        checks.extend(["run existing package scripts and frontend tests"])
+    return {"status": "PASS", "profile": profile, "managed_python_tools": list(dict.fromkeys(selected)),
+            "host_managed_tools": list(dict.fromkeys(host_tools)), "recommended_checks": list(dict.fromkeys(checks)),
+            "install_performed": False,
+            "policy": "Only reviewed allowlisted Python tools may be auto-installed here; native toolchains use the connected host agent."}
+
+
+def tool_health_report():
+    """Report manager environment and registry consistency without modifying the host."""
+    data = load()
+    checks = []
+    checks.append({"check": "isolated_python", "status": "PASS" if python_exe().is_file() else "NOT INSTALLED"})
+    checks.append({"check": "registry_capacity", "status": "PASS" if len(data["tools"]) <= MAX_INSTALLED_TOOLS else "FAIL",
+                   "installed": len(data["tools"]), "limit": MAX_INSTALLED_TOOLS})
+    unknown = sorted(set(data["tools"]) - set(CATALOG))
+    checks.append({"check": "registry_catalog_consistency", "status": "FAIL" if unknown else "PASS",
+                   "unknown_entries": unknown})
+    checks.append({"check": "audit_history_bound", "status": "PASS" if len(data.get("history", [])) <= MAX_HISTORY else "FAIL",
+                   "entries": len(data.get("history", [])), "limit": MAX_HISTORY})
+    return {"status": "FAIL" if any(x["status"] == "FAIL" for x in checks) else "PASS",
+            "checks": checks, "installation_root": str(HOME)}
+
+
+def resource_snapshot():
+    """Best-effort resource snapshot using Python standard library; unsupported metrics stay unavailable."""
+    result = {"status": "PARTIAL", "cpu_percent": None, "ram_mb": None, "disk_free_mb": None,
+              "detail": "Metrics unavailable on this platform unless optional psutil is already installed."}
+    try:
+        import psutil
+        mem = psutil.virtual_memory()
+        disk = psutil.disk_usage(str(HOME if HOME.exists() else ROOT))
+        result.update({"status": "PASS", "cpu_percent": psutil.cpu_percent(interval=0.1),
+                       "ram_mb": round(mem.used / (1024 * 1024), 1),
+                       "disk_free_mb": round(disk.free / (1024 * 1024), 1), "detail": "Measured with existing psutil"})
+    except ImportError:
+        pass
+    except Exception as exc:
+        result["detail"] = str(exc)
+    return result
+
+
+def learning_summary(limit=100):
+    """Summarize recorded tool outcomes to suggest regression focus; does not alter policies."""
+    history = load().get("history", [])[-max(1, min(int(limit), MAX_HISTORY)):]
+    failures, successes = {}, {}
+    for item in history:
+        name = item.get("name") or item.get("action", "unknown")
+        target = failures if item.get("status") == "FAIL" else successes
+        target[name] = target.get(name, 0) + 1
+    return {"status": "PASS", "sample_size": len(history), "failure_counts": failures,
+            "success_counts": successes, "recommendation": "Prioritize regression checks for recurring failures; no automatic code or policy changes are made."}
+
+
+def recovery_guidance(test_result):
+    """Return bounded actionable recovery steps from observed check outcomes; does not claim to fix code."""
+    checks = test_result.get("checks", []) if isinstance(test_result, dict) else []
+    failed = [item for item in checks if item.get("status") == "FAIL"]
+    if not failed:
+        return {"status": "NO_FAILURE_RECORDED", "failed_checks": [], "next_steps": []}
+    steps = []
+    for item in failed:
+        tool = item.get("tool", "unknown check")
+        steps.append({"tool": tool, "action": "Inspect the captured stderr/stdout and exact exit code; fix the owning project code or test configuration, then rerun this check and relevant regressions."})
+    return {"status": "RECOVERY_REQUIRED", "failed_checks": failed, "next_steps": steps,
+            "owner": "Connected host AI Agent; Tool Manager reports evidence and does not silently edit production code."}
