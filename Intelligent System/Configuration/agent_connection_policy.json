@@ -5,7 +5,7 @@
   "mcp_server_entry": "MCP Server/server.py",
   "transport_default": "stdio",
   "shared_state": "MCP Server/.runtime/task_ledger.json",
-  "supported_client_setup": "Agent-managed, idempotent setup through each host's documented native MCP client configuration",
+  "supported_client_setup": "Prefer each host's native MCP client; use the shared CLI interface when MCP client support is unavailable",
   "provider_dispatch": "Requires verified host-native subagent/session tools; the framework does not implement provider-specific dispatch.",
   "allow_unauthenticated_remote_transport": false,
   "allow_arbitrary_shell_tools_from_mcp": false,
@@ -28,5 +28,7 @@
     "never_bypass_host_security_or_user_only_approval": true
   },
   "adapter_lifecycle": "Maintain only native MCP client configuration templates; do not create a separate provider runtime adapter or Connection Bridge.",
-  "mcp_lifecycle": "Reuse the single healthy local MCP service and host configuration; otherwise install requirements, merge the native client configuration, reload, and verify framework_status plus list_engineers."
+  "mcp_lifecycle": "Reuse the single healthy local MCP service and host configuration; otherwise install requirements, merge the native client configuration, reload, and verify framework_status plus list_engineers.",
+  "cli_entry": "Agent Adapters/agentix_cli.py",
+  "cli_transport": "local process invocation; shares MCP Server functions, task ledger and knowledge store"
 }
