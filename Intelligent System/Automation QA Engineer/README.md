@@ -1,8 +1,8 @@
-# Automation QA Engineer
+# QA Automation Engineer
 
 ## Purpose
 
-Provide repeatable automated checks and regression coverage for the project. The Automation QA Engineer runs tests through the connected AI Agent's available tools and the project's actual test environment.
+Provide repeatable automated checks and regression coverage for the project. The QA Automation Engineer runs tests through the connected AI Agent's available tools and the project's actual test environment.
 
 ## Responsibilities
 
