@@ -21,6 +21,10 @@ from mcp.server.fastmcp import FastMCP
 SERVER_DIR = Path(__file__).resolve().parent
 FRAMEWORK_ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", SERVER_DIR.parent)).expanduser().resolve()
 ENGINEERS_ROOT = FRAMEWORK_ROOT / "Engineers Teams"
+if str(ENGINEERS_ROOT) not in sys.path:
+    sys.path.insert(0, str(ENGINEERS_ROOT))
+from capability_registry import validate_registry
+
 GOVERNANCE_ROOT = FRAMEWORK_ROOT / "Governance Engine"
 if str(GOVERNANCE_ROOT) not in sys.path:
     sys.path.insert(0, str(GOVERNANCE_ROOT))
@@ -127,9 +131,11 @@ def _mutate(mutator):
 def framework_status() -> dict[str, Any]:
     """Check the local framework package and canonical 14-Engineer roster."""
     roles = _roles()
+    registry = validate_registry(ENGINEERS_ROOT, expected_count=14)
     missing = []
     for required in ("AGENTS.md", "AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
-                     "Governance Engine/README.md", "Agent Adapters/README.md"):
+                     "Governance Engine/README.md", "Governance Engine/governance_controller.py",
+                     "Agent Adapters/README.md"):
         if not (FRAMEWORK_ROOT / required).is_file():
             missing.append(required)
     return {
@@ -138,7 +144,8 @@ def framework_status() -> dict[str, Any]:
         "expected_engineer_count": 14,
         "engineers": [r["name"] for r in roles],
         "missing_framework_files": missing,
-        "status": "PASS" if len(roles) == 14 and not missing else "FAIL",
+        "registry_validation": registry,
+        "status": "PASS" if len(roles) == 14 and registry["passed"] and not missing else "FAIL",
         "provider_dispatch": "NOT VERIFIED by MCP connectivity; requires a provider-native adapter",
     }
 
@@ -146,10 +153,16 @@ def framework_status() -> dict[str, Any]:
 @mcp.tool()
 def list_engineers() -> dict[str, Any]:
     """List all valid Engineer profiles in the framework."""
+    registry = validate_registry(ENGINEERS_ROOT, expected_count=14)
     roles = _roles()
-    return {"count": len(roles), "expected_count": 14,
-            "engineers": [{"name": r["name"], "folder": r["folder_name"],
-                           "domain_summary": r["profile"].get("domain_summary", "")} for r in roles]}
+    return {
+        "count": len(roles),
+        "expected_count": 14,
+        "status": "PASS" if registry["passed"] else "FAIL",
+        "registry_validation": registry,
+        "engineers": [{"name": r["name"], "folder": r["folder_name"],
+                       "domain_summary": r["profile"].get("domain_summary", "")} for r in roles],
+    }
 
 
 @mcp.tool()
@@ -178,9 +191,14 @@ def assess_task(task_description: str) -> dict[str, Any]:
         if score:
             ranked.append({"engineer": role["name"], "score": score, "matched_terms": matched})
     ranked.sort(key=lambda item: (-item["score"], item["engineer"]))
-    return {"assessed_profiles": len(roles), "suggested_engineers": ranked,
-            "method": "keyword/profile overlap; active AI Agent must read full charters and make the final scope decision",
-            "status": "PASS" if len(roles) == 14 else "FAIL"}
+    registry = validate_registry(ENGINEERS_ROOT, expected_count=14)
+    return {
+        "assessed_profiles": len(roles),
+        "suggested_engineers": ranked if registry["passed"] else [],
+        "method": "keyword/profile overlap; active AI Agent must read full charters and make the final scope decision",
+        "registry_validation": registry,
+        "status": "PASS" if registry["passed"] and len(roles) == 14 else "FAIL",
+    }
 
 
 @mcp.tool()
