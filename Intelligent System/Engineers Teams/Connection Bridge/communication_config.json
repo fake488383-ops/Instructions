@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "framework": {
     "name": "Connection Bridge",
     "mode": "communication_and_supervision",
@@ -14,13 +14,15 @@
     "framework_is_not_qa": true
   },
   "discovery": {
-    "evaluate_all_27_engineer_profiles": true,
+    "canonical_engineer_count": 14,
+    "evaluate_all_canonical_engineer_profiles": true,
     "select_only_relevant_engineers": true,
     "require_real_host_dispatch": true,
     "require_live_adapter_handshake": true,
     "require_retrievable_session_output": true,
-    "first_run_sequential_readiness_check_all_27": true,
-    "recheck_all_27_when_profile_fingerprint_changes": true
+    "first_run_readiness_check_all_14": true,
+    "recheck_all_14_when_profile_fingerprint_changes": true,
+    "full_team_audit_requires_explicit_trigger": true
   },
   "coordination": {
     "connect_ai_agent_and_engineers": true,
@@ -50,6 +52,7 @@
   "status_values": [
     "PASS",
     "FAIL",
+    "PARTIAL",
     "BLOCKED",
     "NOT RUN",
     "NOT VERIFIED",
@@ -57,7 +60,7 @@
   ],
   "first_run": {
     "bootstrap_entrypoint": "../bootstrap.py",
-    "verify_all_27_with_independent_host_sessions": true,
+    "verify_all_14_with_independent_host_sessions": true,
     "save_ready_fingerprint_only_after_all_gates_pass": true
   },
   "adapter": {
