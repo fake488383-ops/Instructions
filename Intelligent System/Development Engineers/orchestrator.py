@@ -71,7 +71,7 @@ def build_orchestration_plan(
         packets.append(packet)
 
     plan.update({
-        "status": "READY_FOR_AGENT_REVIEW",
+        "status": "READY_FOR_AGENT_REVIEW" if plan.get("ranked_engineers") else "NEEDS_AGENT_REVIEW",
         "orchestration": "SEQUENTIAL_ENGINEER_HANDOFFS",
         "assessed_engineer_count": len(roles),
         "selected_engineers": ordered,

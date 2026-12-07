@@ -490,7 +490,7 @@ def prepare_development_task(task_title: str, task_description: str,
         requires_build=requires_build,
         requires_runtime=requires_runtime,
     )
-    if not plan.get("selected_engineers"):
+    if not plan.get("ranked_engineers"):
         return {
             "status": "NEEDS_AGENT_REVIEW",
             "plan": plan,
