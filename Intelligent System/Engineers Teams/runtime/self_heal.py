@@ -21,13 +21,15 @@ def repair_framework_state(
     if unknown:
         raise ValueError("Unsafe or unsupported repair actions: " + ", ".join(unknown))
 
-    manifest_path = engineers_root / "FRAMEWORK_PACKAGE_MANIFEST.json"
-    if not manifest_path.is_file():
-        raise FileNotFoundError(f"Framework manifest missing: {manifest_path}")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    expected_count = int(manifest.get("canonical_engineer_count", 0))
-    if expected_count != 14:
-        raise ValueError(f"Manifest canonical_engineer_count must be 14; found {expected_count}")
+    expected_count = None
+    if "rebuild_role_index" in actions:
+        manifest_path = engineers_root / "FRAMEWORK_PACKAGE_MANIFEST.json"
+        if not manifest_path.is_file():
+            raise FileNotFoundError(f"Framework manifest missing: {manifest_path}")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected_count = int(manifest.get("canonical_engineer_count", 0))
+        if expected_count != 14:
+            raise ValueError(f"Manifest canonical_engineer_count must be 14; found {expected_count}")
 
     results: list[dict[str, str]] = []
     for action in actions:
@@ -44,7 +46,7 @@ def repair_framework_state(
             index = build_role_index(
                 engineers_root,
                 cache_path=runtime_dir / "role_index.json",
-                expected_count=expected_count,
+                expected_count=int(expected_count),
             )
             results.append({
                 "action": action,
