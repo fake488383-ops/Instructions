@@ -369,8 +369,16 @@ def get_task_status(task_id: str) -> dict[str, Any]:
                         if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"]
     missing_gates = [name for name, required in task["required_gates"].items()
                      if required and task["verifications"].get(name, {}).get("status") not in ("PASS", "NOT APPLICABLE")]
-    return {"task": task, "outstanding_engineer_handoffs": missing_handoffs,
-            "outstanding_required_gates": missing_gates}
+    open_defects = [
+        item for item in task.get("defects", [])
+        if str(item.get("status", "OPEN")).upper() != "RESOLVED"
+    ]
+    return {
+        "task": task,
+        "outstanding_engineer_handoffs": missing_handoffs,
+        "outstanding_required_gates": missing_gates,
+        "outstanding_defects": open_defects,
+    }
 
 
 @mcp.tool()
