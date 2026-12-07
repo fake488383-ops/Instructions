@@ -1,15 +1,16 @@
 # Agentix Shared MCP Server
 
-One local MCP service shared by compatible AI coding agents. This is a development-coordination service, not the conversational AI backend used by the product's UI button. It provides a common 14-Engineer registry, task ledger, domain handoff records, verification evidence records, and a strict completion gate.
+One local MCP service shared by compatible AI coding agents. This is the **single framework connection**. It provides a common 14-Engineer registry, task assessment, task ledger, domain handoff records, verification evidence records and a strict completion gate.
 
 ## Responsibilities and limits
 
 - One service implementation; configure each AI Agent as an MCP client.
 - Local STDIO transport is the default and is suitable for a single Windows development machine.
 - The service stores shared task state under `.runtime/task_ledger.json`.
-- It does not edit product source, execute arbitrary shell commands, build applications, run tests, or spawn provider subagents.
-- The active AI Agent still performs implementation, build/test/runtime checks and records their actual evidence.
-- MCP connectivity does not prove independent Engineer dispatch. That requires a separately verified provider-native adapter.
+- It does not edit product source, execute arbitrary shell commands, build applications, run tests or spawn provider subagents.
+- The active AI Agent performs implementation, build/test/runtime checks and records their actual evidence through MCP tools.
+- Where the host has native subagent tools, the active Agent may use them directly. No separate Connection Bridge or provider connection is part of this framework.
+- If native subagents are unavailable, the active Agent coordinates Engineer responsibilities within its own session and reports that limitation honestly.
 
 ## Install on Windows
 
@@ -35,33 +36,31 @@ Use the resulting absolute Python executable and the absolute `server.py` path i
 | `record_verification` | Record actual build, tests, runtime, security or acceptance results |
 | `record_defect` | Track domain ownership, fix evidence and independent QA retests |
 | `get_task_status` | Show missing handoffs, quality gates and unresolved defects |
-| `close_task` | Require acceptance evidence, real session IDs, QA gates and defect resolution |
+| `close_task` | Require acceptance evidence, real session IDs when independent sessions were used, QA gates and defect resolution |
 
 ## First connection check
 
-Connect the Agent using its native MCP settings, restart/reload the MCP client if required, and call `framework_status`. It must return 14 Engineers and no missing framework files. Then call `list_engineers`.
+Connect the Agent using its native MCP settings, reload the MCP client if required, then call `framework_status` and `list_engineers`. Expect 14 valid Engineers and no missing framework files. Reuse an existing healthy MCP connection rather than creating duplicates.
 
-A successful MCP handshake is only a connection PASS. Do not report provider subagent dispatch, build, tests, or product runtime as PASS unless those operations were separately performed and evidenced.
+A successful MCP handshake verifies the framework connection only. Do not report native subagent dispatch, builds, tests or product runtime as PASS unless those operations were separately performed and evidenced.
 
 ## Security
 
 Keep STDIO local. Do not expose this server over an unauthenticated network. Do not put API keys or provider credentials in committed config files. The MCP tools do not accept arbitrary filesystem paths or shell commands.
 
-## Agent-managed first-time installation
+## Agent-managed setup
 
-The active coding agent is expected to install and connect this service automatically when instructed to follow the project-root AGENTS.md; the user should not need to run setup commands manually or issue separate MCP-connection prompts.
+The active coding agent performs first-time setup automatically:
+1. Identify the exact host and its documented native MCP configuration.
+2. Reuse a healthy framework virtual environment and MCP configuration; otherwise install declared requirements and merge the single server entry using absolute paths.
+3. Preserve unrelated host settings and existing MCP servers.
+4. Reload the host MCP client, then invoke `framework_status` and `list_engineers`.
+5. Do not create a second server or a separate Connection Bridge/provider connection.
 
-- Inspect the existing framework-local .venv and dependency state first; reuse it when healthy.
-- If absent or invalid, create the local virtual environment and install requirements.txt.
-- Discover the exact host's documented native MCP configuration. Merge the service entry with absolute paths and STDIO transport; preserve unrelated settings and existing MCP servers.
-- Reload the host MCP client using supported controls, then invoke framework_status and list_engineers and verify the canonical 14-role registry.
-- Reuse an already connected healthy service rather than creating duplicate entries or environments.
-- Continue to provider-adapter setup separately: MCP connection does not prove independent subagent dispatch.
-
-The user's standing authorization covers these routine in-scope setup and configuration actions. Host-enforced authentication, user-only approval, UAC, quotas, billing and security restrictions remain in force and must never be bypassed.
+Host authentication, user-only approval, UAC, quotas, billing and security restrictions remain in force.
 
 ## Governance completion enforcement
 
-The MCP Server imports `Governance Engine/governance_controller.py` and calls its fail-closed evaluator from `close_task`. Use `record_defect` to track domain ownership and require fix, independent manual retest and automated retest evidence before resolving a defect. A task cannot close unless acceptance is met with evidence, every selected Engineer has a PASS handoff with a provider session ID and evidence reference, every required gate is PASS with evidence or NOT APPLICABLE with a reason, and all defects are resolved with retest evidence.
+The MCP Server imports `Governance Engine/governance_controller.py` and calls its fail-closed evaluator from `close_task`. Use `record_defect` to track domain ownership and require fix, independent manual retest and automated retest evidence before resolving a defect. A task cannot close unless acceptance is met with evidence, every selected Engineer has a valid handoff and evidence reference, every required gate is PASS with evidence or NOT APPLICABLE with a reason, and all defects are resolved with retest evidence.
 
-The MCP ledger validates that these fields are present; it cannot independently authenticate a provider session ID or prove that an external evidence URI is retrievable. The active host and Connection Bridge must verify those facts before recording PASS. MCP connectivity is never dispatch proof.
+The ledger validates recorded fields; it cannot independently authenticate an external session or prove an artifact is retrievable. The active Agent must record only evidence it actually verified.
