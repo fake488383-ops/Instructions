@@ -118,12 +118,18 @@ def record_result(task_id: str, engineer: str, test_name: str, status: str,
         task["state"] = "NEEDS_FIX"
         task["feedback"].append({
             "created_at": utc_now(), "to": "AI Agent",
+            "test_name": test_name, "resolved_at": None,
             "message": f"{engineer}: {test_name} failed. {summary}",
             "expected": expected, "actual": actual, "evidence": result["evidence"],
             "severity": severity, "action": "Investigate, fix, then rerun affected checks."
         })
-    elif task["state"] == "PLANNED":
-        task["state"] = "TESTING"
+    else:
+        if status == "PASS":
+            for item in task["feedback"]:
+                if item.get("test_name") == test_name and item.get("resolved_at") is None:
+                    item["resolved_at"] = utc_now()
+        if task["state"] == "PLANNED":
+            task["state"] = "TESTING"
     task["updated_at"] = utc_now()
     _refresh_completion(task)
     _write_json(TASKS_DIR / f"{task_id}.json", task)
@@ -148,7 +154,7 @@ def _refresh_completion(task: dict[str, Any]) -> None:
             task["state"] = "TESTING"
 
 def get_feedback(task_id: str) -> list[dict[str, Any]]:
-    return get_task(task_id)["feedback"]
+    return [x for x in get_task(task_id)["feedback"] if x.get("resolved_at") is None]
 
 def evaluate_task(task_id: str) -> dict[str, Any]:
     task = get_task(task_id)
