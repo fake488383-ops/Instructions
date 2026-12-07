@@ -52,6 +52,12 @@ jobs:
         run: |
           python -m unittest discover -s "Intelligent System/Governance Engine/tests" -p "test_*.py"
 
+
+      - name: Verify bootstrap local gates without claiming host readiness
+        shell: pwsh
+        run: |
+          python -c "import json,sys; sys.path.insert(0, r'Intelligent System/Engineers Teams/runtime'); import bootstrap; report=bootstrap.run_bootstrap('.', skip_host_dispatch=True); local=[x for x in report['checks'] if x['name'] != 'connection_bridge']; assert all(x['status'] == 'PASS' for x in local), json.dumps(report, indent=2); assert report['status'] == 'BLOCKED'; assert next(x for x in report['checks'] if x['name'] == 'connection_bridge')['status'] == 'NOT RUN'"
+
       - name: Run MCP Server contract tests
         shell: pwsh
         run: |
