@@ -36,8 +36,16 @@ def _run_tests(root: Path) -> dict[str, Any]:
     for test_dir in existing:
         proc=subprocess.run([sys.executable,"-m","unittest","discover","-s",str(test_dir),"-p","test_*.py"],
                             cwd=str(root),capture_output=True,text=True,timeout=300)
-        reports.append({"directory":str(test_dir.relative_to(root)),"returncode":proc.returncode,
-                        "passed":proc.returncode==0,"output":(proc.stdout+proc.stderr)[-12000:]})
+        try:
+            relative_directory = str(test_dir.relative_to(root))
+        except ValueError:
+            relative_directory = str(test_dir.relative_to(root.parent))
+        reports.append({
+            "directory": relative_directory,
+            "returncode": proc.returncode,
+            "passed": proc.returncode == 0,
+            "output": (proc.stdout + proc.stderr)[-12000:],
+        })
     total=len(reports)
     return {"status":"PASS" if total and all(x["passed"] for x in reports) else "FAIL",
             "suites":reports,"suite_count":total}
