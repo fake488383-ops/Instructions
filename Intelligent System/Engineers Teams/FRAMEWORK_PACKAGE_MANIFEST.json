@@ -94,7 +94,9 @@
     "Connection Bridge/communication_config.json",
     "Governance Engine/README.md",
     "Governance Engine/ENGINEERING_CONTRACT.md",
-    "Governance Engine/completion_gate.json"
+    "Governance Engine/completion_gate.json",
+    "Governance Engine/governance_controller.py",
+    "Governance Engine/tests/test_governance_controller.py"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
