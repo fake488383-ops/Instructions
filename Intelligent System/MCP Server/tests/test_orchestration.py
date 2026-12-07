@@ -6,8 +6,9 @@ from unittest.mock import patch
 
 SERVER_DIR = Path(__file__).resolve().parents[1]
 FRAMEWORK_ROOT = SERVER_DIR.parent
+PROJECT_ROOT = FRAMEWORK_ROOT.parent
 sys.path.insert(0, str(SERVER_DIR))
-sys.path.insert(0, str(FRAMEWORK_ROOT / "Development Engineers"))
+sys.path.insert(0, str(PROJECT_ROOT / "Development Engineers"))
 sys.path.insert(0, str(FRAMEWORK_ROOT / "Intelligence Engine"))
 
 import server

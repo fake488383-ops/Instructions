@@ -20,7 +20,8 @@ from mcp.server.fastmcp import FastMCP
 
 SERVER_DIR = Path(__file__).resolve().parent
 FRAMEWORK_ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", SERVER_DIR.parent)).expanduser().resolve()
-ENGINEERS_ROOT = FRAMEWORK_ROOT / "Development Engineers"
+PROJECT_ROOT = FRAMEWORK_ROOT.parent
+ENGINEERS_ROOT = PROJECT_ROOT / "Development Engineers"
 if str(ENGINEERS_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINEERS_ROOT))
 from capability_registry import validate_registry
@@ -152,8 +153,6 @@ def framework_status() -> dict[str, Any]:
     registry = validate_registry(ENGINEERS_ROOT, expected_count=14)
     missing = []
     for required in ("AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
-                     "Development Engineers/README.md", "Development Engineers/ORCHESTRATION_CONTRACT.md",
-                     "Development Engineers/orchestrator.py", "Development Engineers/capability_registry.py",
                      "Governance Engine/README.md", "Governance Engine/governance_controller.py",
                      "Agent Adapters/README.md", "Intelligence Engine/planner.py",
                      "Execution Engine/execution_contract.py", "Testing Engine/quality_plan.py",
@@ -162,7 +161,11 @@ def framework_status() -> dict[str, Any]:
                      "Agent Adapters/agentix_cli.py"):
         if not (FRAMEWORK_ROOT / required).is_file():
             missing.append(required)
-    if not (FRAMEWORK_ROOT.parent / "AGENTS.md").is_file():
+    for required in ("Development Engineers/README.md", "Development Engineers/ORCHESTRATION_CONTRACT.md",
+                     "Development Engineers/orchestrator.py", "Development Engineers/capability_registry.py"):
+        if not (PROJECT_ROOT / required).is_file():
+            missing.append(required)
+    if not (PROJECT_ROOT / "AGENTS.md").is_file():
         missing.append("../AGENTS.md (project-root entry point)")
     return {
         "framework_root": str(FRAMEWORK_ROOT),

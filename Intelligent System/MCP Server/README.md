@@ -6,7 +6,7 @@ One local MCP service shared by compatible AI coding agents. This is the **singl
 
 - One service implementation; configure each AI Agent as an MCP client.
 - Local STDIO transport is the default and is suitable for a single Windows development machine.
-- The service loads the active 14-role roster from `Development Engineers/`; the original `Engineers Teams/` source copy is preserved.
+- The service loads the active 14-role roster from the repository-root `Development Engineers/`; the original `Intelligent System/Engineers Teams/` source copy is preserved.
 - Every prepared task starts with Architecture review, runs relevant domain Engineers sequentially, then runs QA Testing Engineer and QA Automation Engineer in that order. Governance performs the final completion decision.
 - The service stores shared task state under `.runtime/task_ledger.json` and verified project knowledge under `.runtime/knowledge_store.json`.
 - It does not edit product source, execute arbitrary shell commands, build applications, run tests or spawn provider subagents.
