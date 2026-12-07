@@ -31,4 +31,4 @@ Build systems, compilers, SDKs, CMake/Ninja, configuration, packaging and releas
 
 
 ## Handoff
-Return task understanding, decisions, files changed, self-checks and results, dependencies, risks and unresolved blockers. Use truthful statuses: PASS, FAIL, PARTIAL, BLOCKED, NOT RUN or NOT VERIFIED.
+Return task understanding, domain assessment, decisions, improvements, files changed, checks actually run and results, dependencies, risks, and unresolved blockers. Use truthful statuses: PASS, FAIL, PARTIAL, BLOCKED, NOT RUN or NOT VERIFIED.
