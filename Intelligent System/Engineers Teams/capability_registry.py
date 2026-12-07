@@ -18,13 +18,22 @@ def validate_registry(root:str|Path=ROOT,expected_count:int=14)->dict[str,Any]:
   except (OSError,json.JSONDecodeError) as exc: errors.append(f"{folder.name}: invalid JSON: {exc}"); continue
   missing=sorted(REQUIRED-set(data))
   if missing: errors.append(f"{folder.name}: missing fields: {', '.join(missing)}")
+  if data.get("schema_version") != 1: errors.append(f"{folder.name}: schema_version must be 1")
   if data.get("engineer")!=folder.name: errors.append(f"{folder.name}: engineer name mismatch")
+  if not isinstance(data.get("domain_summary"),str) or not data.get("domain_summary","").strip():
+   errors.append(f"{folder.name}: domain_summary must be a non-empty string")
   pid=data.get("profile_id","")
-  if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",pid): errors.append(f"{folder.name}: invalid profile_id")
+  if not isinstance(pid,str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",pid): errors.append(f"{folder.name}: invalid profile_id")
   if pid in ids: errors.append(f"{folder.name}: duplicate profile_id {pid}")
   ids.add(pid)
   for key in REQUIRED-{"schema_version","engineer","profile_id","domain_summary"}:
    if not isinstance(data.get(key),list) or not data.get(key): errors.append(f"{folder.name}: {key} must be a non-empty list")
+  executables=data.get("tool_executables",[])
+  if not isinstance(executables,list): errors.append(f"{folder.name}: tool_executables must be a list")
+  else:
+   for executable in executables:
+    if not isinstance(executable,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*",executable):
+     errors.append(f"{folder.name}: invalid tool executable identifier: {executable!r}")
   profiles.append({"engineer":folder.name,"profile_id":pid})
  if len(folders)!=expected_count: errors.append(f"Expected {expected_count} Engineer folders; found {len(folders)}")
  if len(profiles)!=expected_count: errors.append(f"Expected {expected_count} valid profiles; found {len(profiles)}")
