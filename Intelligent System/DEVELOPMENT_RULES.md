@@ -13,7 +13,7 @@ This block defines the current framework authority. Root `AGENTS.md` owns the sh
 - For current startup, implementation, testing, recovery, and reporting procedures, follow `Intelligent System/AGENT_ROADMAP_AUTOMATION.md` and `Intelligent System/DEVELOPMENT_RULES.md`.
 - Preserve all existing project files. Do not create duplicate framework folders or modify product source as part of framework setup unless the requested task requires it.
 
-## 5 Single Entry Point — Agent Roadmap Automation
+## 1 Single Entry Point — Agent Roadmap Automation
 
 - **MANDATORY — THIS FILE IS THE ONLY ENTRY POINT:** When the user says `Follow AGENTS.md`, begin here and automatically continue through the complete workflow. Do not ask the user to separately open, name, or instruct you to follow other framework documents.
 - **CENTRAL MCP INTEGRATION:** After loading the roadmap, read `MCP Server/README.md`, `Agent Adapters/README.md`, and `Governance Engine/README.md`. Connect the active AI Agent to the shared local MCP Server using its native MCP configuration. Use the shared tools for Engineer discovery, task tracking, handoffs, verification records, and completion gates. MCP connectivity alone does not prove that the host can dispatch independent Engineer sessions.
@@ -23,7 +23,7 @@ This block defines the current framework authority. Root `AGENTS.md` owns the sh
 - **AUTHORITY:** The root-level `AGENTS.md` is the user's sole instruction entry point; this file contains detailed framework rules only. `AGENT_ROADMAP_AUTOMATION.md` is the operational execution authority. The Engineers Teams documents define specialist responsibilities; referenced runtime and governance contracts define their respective technical behavior. Resolve conflicts in favor of the explicit project instructions and report genuine conflicts instead of silently ignoring them.
 - **BLOCKED CONDITIONS:** If the roadmap, required framework files, host APIs, permissions, credentials, or independent session capabilities are unavailable, perform all safe checks that remain possible and report the exact BLOCKED / NOT VERIFIED condition. Never fabricate a successful connection, Engineer dispatch, test, or verification.
 
-## 6 Specialist Engineers — Automatic Assessment and Activation
+## 2 Specialist Engineers — Automatic Assessment and Activation
 
 - **MANDATORY:** Use the exactly 14 specialist Engineers maintained in the `Intelligent System/Engineers Teams/` folder. Do not use or recreate the obsolete `35 Specialist Engineer/` or `Agent Communication Framework/` folders.
 - Follow `AGENT_ROADMAP_AUTOMATION.md` for the complete Engineer workflow. Automatically assess the 14 capability profiles, verify the Connection Bridge's real host-session capability as required by the roadmap, and activate only the Engineers relevant to the user's task.
@@ -31,7 +31,7 @@ This block defines the current framework authority. Root `AGENTS.md` owns the sh
 - Do not ask the user to select Engineers or repeat routine activation, coordination, testing, repair, or reporting instructions. Do not claim an Engineer is connected or active unless the host returned verifiable evidence.
 - Reuse the loaded framework across tasks. Revalidate it when the roadmap requires it, when framework files change, or when verified readiness becomes stale. Never create duplicate framework folders or files.
 
-## 6 Table Template Support & Dimensions
+## 3 Table Template Support & Dimensions
 
 - Use native Markdown tables (GitHub-Flavored Markdown) as the default report format.
 - Do not emit raw HTML tables or markup. If the active agent cannot render Markdown tables, use a readable ASCII table.
@@ -39,7 +39,7 @@ This block defines the current framework authority. Root `AGENTS.md` owns the sh
 - Render reports in the active agent's response interface, not in a terminal log.
 
 
-## 5 Project Health Report
+## 4 Project Health Report
 
 - On every task, Governance performs a lightweight, task-relevant health and self-improvement scan as part of its automatic lifecycle. Run the full project-wide 14-Engineer health audit only when the user requests it, on a configured scheduled audit, or when a serious cross-project failure/risk justifies it. Do not burden ordinary tasks with an unrelated full-project audit.
 
@@ -62,7 +62,7 @@ This block defines the current framework authority. Root `AGENTS.md` owns the sh
 
 
 
-## 6 Root-level application AI runtime boundary
+## 5 Root-level application AI runtime boundary
 
 - The host project root may contain the user-owned `agents.py` application runtime file. This is separate from the root-level `AGENTS.md` coding-agent entry point. Preserve its location and existing contents unless the user explicitly requests edits.
 - `agents.py` is responsible for the product's interactive AI assistant orchestration (conversation state, model/provider integration, streaming response and optional speech input/output) and integration with the app UI through the project's existing supported bridge.
