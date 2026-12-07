@@ -72,7 +72,7 @@ A task is PASS only when at least one named check has a latest PASS result and e
 
 ## MCP tools
 
-Coordination: `system_health`, `analyze_task_request`, `submit_task`, `submit_specialist_plan`, `get_task`, `list_tasks`, `record_qa_result`, `record_acceptance_criterion`, `get_agent_feedback`, `evaluate_task`.
+Development readiness: `initialize_development`. Coordination: `system_health`, `analyze_task_request`, `submit_task`, `submit_specialist_plan`, `get_task`, `list_tasks`, `record_qa_result`, `record_acceptance_criterion`, `get_agent_feedback`, `evaluate_task`.
 
 Tool management and QA: `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool`, `run_tool`, `auto_test_project`, `detect_project_technologies`, `plan_project_tools`, `tool_health_report`, `resource_snapshot`, `learning_summary`, `recovery_guidance`.
 
