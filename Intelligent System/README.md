@@ -127,3 +127,43 @@ A task is complete only when its acceptance criteria have been assessed and all 
 - Keep secrets out of the repository.
 - Preserve raw failure evidence needed to diagnose issues; apply retention/cleanup only to disposable logs and temporary artifacts, never source files or project data.
 - Prefer deterministic, repeatable checks and machine-readable results where supported.
+
+
+## Executable implementation
+
+The framework now includes an initial Python coordination runtime:
+
+- `intelligent_system.py` — task creation, acceptance-criteria storage, task state, QA result/evidence records, failure feedback, retest evaluation and local health checks.
+- `MCP Server/server.py` — MCP stdio server exposing task submission/retrieval, QA-result recording, feedback retrieval, evaluation and health tools.
+- `requirements.txt` — scoped Python dependency for the MCP runtime.
+- `QA Automation Engineer/test_intelligent_system.py` — standard-library unit tests for core task lifecycle, evidence status, feedback and health behavior.
+
+### Runtime setup
+
+From the `Intelligent System/` directory:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest discover -s "QA Automation Engineer" -p "test_*.py" -v
+python "MCP Server/server.py"
+```
+
+The MCP server uses stdio. Configure the host AI Agent to launch that exact script using the virtual-environment Python executable. Keep host-specific configuration and credentials outside source control.
+
+### MCP tools
+
+- `system_health`
+- `submit_task`
+- `get_task`
+- `list_tasks`
+- `record_qa_result`
+- `get_agent_feedback`
+- `evaluate_task`
+
+### Current execution boundary
+
+This runtime coordinates and records work; it does not independently launch the user's application, click UI controls, execute arbitrary project commands, or spawn QA subagents. The host AI Agent must perform those actions with its own tools and submit the actual results through MCP. Manual UI testing remains NOT VERIFIED unless the host provides real UI interaction and evidence. The core stores task records locally under `Intelligent System/data/tasks/` by default; set `INTELLIGENT_SYSTEM_DATA` to change the data location.
+
+A result record is an audit entry, not proof by itself. Only the host/QA executor that actually performed a check may submit its outcome. Review acceptance-criteria coverage before declaring a task complete. Live host handshake, tool discovery and end-to-end feedback have not been verified from this repository update alone.
