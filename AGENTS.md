@@ -41,10 +41,10 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
   <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Existing Feature Titles / Missing]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Added / Updated Feature Titles]</td></tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">ENGINEER SUMMARY</th></tr>
   <tr>
-    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Verified contribution]</td>
-    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Verified contribution]</td>
-    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Verified contribution]</td>
-    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Verified contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="3">[ENGINEER TITLE]<br>[Contribution]</td>
   </tr>
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">TESTING SUMMARY</th></tr>
   <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TOOL</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">STATUS</th></tr>
