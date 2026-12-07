@@ -103,7 +103,9 @@
     "MCP Server/requirements.txt",
     "MCP Server/tests/test_server.py",
     "Memory & Knowledge Engine/knowledge_store.py",
-    "Memory & Knowledge Engine/tests/test_knowledge_store.py"
+    "Memory & Knowledge Engine/tests/test_knowledge_store.py",
+    "Agent Adapters/agentix_cli.py",
+    "Agent Adapters/tests/test_agentix_cli.py"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
