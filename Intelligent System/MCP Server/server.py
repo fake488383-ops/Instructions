@@ -206,8 +206,7 @@ def assess_task(task_description: str) -> dict[str, Any]:
 @mcp.tool()
 def start_task(task_title: str, task_description: str, selected_engineers: list[str],
                requires_build: bool = False, requires_tests: bool = True,
-               requires_runtime: bool = False, requires_manual_qa: bool = True,
-               requires_automated_qa: bool = True) -> dict[str, Any]:
+               requires_runtime: bool = False) -> dict[str, Any]:
     """Create a shared task record with validated Engineer ownership and quality gates."""
     if not task_title.strip() or not task_description.strip():
         return {"status": "FAIL", "reason": "Task title and description are required."}
@@ -231,11 +230,15 @@ def start_task(task_title: str, task_description: str, selected_engineers: list[
         "required_gates": {
             "build": bool(requires_build),
             "tests": True,
-            "manual_qa": bool(requires_manual_qa),
-            "automated_qa": bool(requires_automated_qa),
+            "manual_qa": True,
+            "automated_qa": True,
+            "acceptance": True,
             "runtime": bool(requires_runtime),
         },
-        "verifications": {}, "final_summary": None,
+        "verifications": {},
+        "defects": [],
+        "unresolved_blockers": [],
+        "final_summary": None,
     }
     def save(ledger):
         ledger["tasks"][task_id] = task
@@ -298,6 +301,64 @@ def record_verification(task_id: str, check_type: str, status: str,
 
 
 @mcp.tool()
+@mcp.tool()
+def record_defect(
+    task_id: str,
+    defect_id: str,
+    owner_engineer: str,
+    severity: str,
+    summary: str,
+    status: str = "OPEN",
+    fix_evidence: str = "",
+    manual_retest_evidence: str = "",
+    automated_retest_evidence: str = "",
+) -> dict[str, Any]:
+    """Track a domain-owned defect; RESOLVED requires fix and both QA retest evidence references."""
+    severity_value = severity.upper()
+    state = status.upper()
+    if not defect_id.strip() or not summary.strip():
+        return {"status": "FAIL", "reason": "Defect ID and summary are required."}
+    if severity_value not in {"CRITICAL", "HIGH", "MEDIUM", "LOW"}:
+        return {"status": "FAIL", "reason": "Invalid defect severity."}
+    if state not in {"OPEN", "RESOLVED"}:
+        return {"status": "FAIL", "reason": "Defect status must be OPEN or RESOLVED."}
+    if state == "RESOLVED" and not all(
+        value.strip() for value in (fix_evidence, manual_retest_evidence, automated_retest_evidence)
+    ):
+        return {
+            "status": "FAIL",
+            "reason": "RESOLVED requires fix, independent manual retest and automated retest evidence references.",
+        }
+
+    def save(ledger):
+        task = ledger["tasks"].get(task_id)
+        if not task:
+            return {"status": "NOT FOUND", "task_id": task_id}
+        role = _resolve_engineer(owner_engineer)
+        if not role or role["name"] not in task["selected_engineers"]:
+            return {"status": "FAIL", "reason": "Defect owner must be a selected canonical Engineer."}
+        records = task.setdefault("defects", [])
+        existing = next((item for item in records if item.get("defect_id") == defect_id), None)
+        record = {
+            "defect_id": defect_id.strip(),
+            "owner_engineer": role["name"],
+            "severity": severity_value,
+            "summary": summary.strip(),
+            "status": state,
+            "fix_evidence": fix_evidence.strip(),
+            "manual_retest_evidence": manual_retest_evidence.strip(),
+            "automated_retest_evidence": automated_retest_evidence.strip(),
+            "updated_at": _now(),
+        }
+        if existing is None:
+            records.append(record)
+        else:
+            existing.update(record)
+        task["updated_at"] = _now()
+        return {"status": "RECORDED", "task_id": task_id, "defect": record}
+    return _mutate(save)
+
+
 def get_task_status(task_id: str) -> dict[str, Any]:
     """Retrieve the shared task ledger record and outstanding completion gates."""
     with _ledger_lock():
@@ -313,7 +374,8 @@ def get_task_status(task_id: str) -> dict[str, Any]:
 
 
 @mcp.tool()
-def close_task(task_id: str, acceptance_met: bool, final_summary: str) -> dict[str, Any]:
+def close_task(task_id: str, acceptance_met: bool, acceptance_evidence: str,
+               final_summary: str) -> dict[str, Any]:
     """Close only when the executable Governance controller verifies every required condition."""
     def save(ledger):
         task = ledger["tasks"].get(task_id)
@@ -322,6 +384,7 @@ def close_task(task_id: str, acceptance_met: bool, final_summary: str) -> dict[s
         evaluation = evaluate_completion(
             task,
             acceptance_met=acceptance_met,
+            acceptance_evidence=acceptance_evidence,
             final_summary=final_summary,
         )
         task["governance_evaluation"] = evaluation
