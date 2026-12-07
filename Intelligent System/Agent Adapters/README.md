@@ -10,7 +10,7 @@ This folder contains per-host MCP client configuration examples for one shared A
 
 ## Setup
 1. Install the server dependency using `../MCP Server/README.md`.
-2. Replace the `C:/YOUR/PROJECT/...` placeholders with the real absolute paths for the local project and its `Autonomous Development/` folder. These templates are examples only; they are not pre-connected configurations.
+2. Replace the `C:/YOUR/PROJECT/...` placeholders with the real absolute paths for the local project and its `Intelligent System/` folder. These templates are examples only; they are not pre-connected configurations.
 3. Copy only the relevant template into the target Agent's documented configuration location, or enter the same values in its MCP settings UI.
 4. Restart/reload that Agent's MCP client.
 5. Call `framework_status` and `list_engineers`. Expect exactly 14 valid Engineers.
