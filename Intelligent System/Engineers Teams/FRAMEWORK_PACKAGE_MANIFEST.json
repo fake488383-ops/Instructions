@@ -101,7 +101,9 @@
     "Configuration/agent_connection_policy.json",
     "Configuration/mcp_server.json",
     "MCP Server/requirements.txt",
-    "MCP Server/tests/test_server.py"
+    "MCP Server/tests/test_server.py",
+    "Memory & Knowledge Engine/knowledge_store.py",
+    "Memory & Knowledge Engine/tests/test_knowledge_store.py"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
