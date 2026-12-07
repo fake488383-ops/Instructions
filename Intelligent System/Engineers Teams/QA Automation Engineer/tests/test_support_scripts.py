@@ -29,12 +29,13 @@ class SupportScriptTests(unittest.TestCase):
             self.assertEqual(result["engineer_count"], 0)
 
     def test_project_discovery_uses_canonical_sibling_paths(self):
-        repo = Path(__file__).resolve().parents[3]
+        repo = Path(__file__).resolve().parents[4]
         result = discover(repo)
         self.assertTrue(result["framework_root_present"])
-        self.assertEqual(result["engineer_count"], 35)
+        self.assertEqual(result["engineer_count"], 14)
         self.assertTrue(result["governance_present"])
-        self.assertTrue(result["reporting_policy_present"])
+        self.assertTrue(result["governance_controller_present"])
+        self.assertTrue(result["completion_gate_present"])
 
 
 if __name__ == "__main__":
