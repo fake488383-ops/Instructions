@@ -2,23 +2,49 @@
 
 ## Purpose
 
-The MCP Server is the single communication interface between a supported host AI Agent and the Intelligent System. Keep its implementation, dependencies and connection examples inside this directory.
+The MCP Server is the single communication interface between a supported host AI Agent and Intelligent System. Keep its implementation, dependencies and connection examples inside this directory.
 
-## Required behavior
+## Capability contract
 
-- Expose only documented framework capabilities as MCP tools/resources.
-- Provide access to Intelligent System status, QA workflow instructions and evidence recording where implemented.
-- Validate inputs and return truthful structured results.
-- Keep task execution with the connected host AI Agent: source edits, arbitrary shell commands, builds, application launches and fixes are not performed by MCP unless a separately implemented and explicitly authorized tool provides that capability.
+When implemented, expose only capabilities that have working handlers and validated inputs. The initial useful capability groups are:
+
+- **System status:** report server readiness, configured modules and capability availability.
+- **Task coordination:** accept a task summary and return the documented workflow/acceptance checklist; do not assume authority to edit project files.
+- **QA dispatch:** make the manual QA and automated QA procedures discoverable to the host Agent and accept their structured findings when supported.
+- **Evidence recording:** validate and store task/test outcomes with status, timestamp, revision and evidence references.
+- **Health diagnostics:** report MCP process/handshake state and module/tool availability that the server can actually observe.
+- **Feedback retrieval:** return recorded QA findings and outstanding verification items to the host Agent.
+
+Do not advertise a tool until its handler, input validation, output schema and error behavior exist and have been tested. Capability names and schemas must be documented alongside the implementation.
+
+## Ownership and safety boundaries
+
+- The connected AI Agent owns source edits, arbitrary shell commands, builds, application launches and code fixes using its own host tools and permissions.
+- MCP provides communication and framework capabilities only; it does not independently perform arbitrary project execution.
+- QA procedures detect, reproduce and report problems. They do not silently modify production code.
 - Do not claim provider-native subagent dispatch unless a real supported host integration has been implemented and verified.
+- Keep credentials and tokens out of source control. Use the host's secure environment/secret settings.
+- Validate inputs, constrain file access to the intended project/framework locations, and return clear errors without exposing secrets.
+
+## Runtime verification requirements
+
+A working MCP integration requires evidence of all applicable steps:
+
+1. The server starts with the documented interpreter and configuration.
+2. The host completes a real MCP initialization/handshake.
+3. The host discovers the expected tools/resources.
+4. A harmless status or diagnostic capability can be invoked successfully.
+5. Invalid input returns a controlled, documented error.
+6. The server can be stopped/restarted without corrupting recorded evidence.
+
+A JSON example, dependency list, README or import check alone is not proof of a working server or host connection.
 
 ## Current implementation status
 
-This repository change establishes the canonical location and configuration contract. It does not include a verified server runtime implementation or prove a live MCP handshake. Port or implement the actual server here in a separately testable change, then verify it with the target host before marking it operational.
+This repository change updates the capability contract and workflow documentation only. It does not add a runnable MCP server implementation or prove a live MCP handshake. Implement the runtime in this directory as a separately testable change, then verify it with the target host before marking it operational.
 
 ## Configuration
 
 - `mcp-server.example.json` is a template, not a ready-to-run host configuration.
 - Replace placeholders with the actual local Python executable and absolute server script path.
 - Configure the host AI Agent to start this one server; do not create a duplicate MCP connection.
-- Keep secrets out of this repository and use the host's secure environment/secret settings.
