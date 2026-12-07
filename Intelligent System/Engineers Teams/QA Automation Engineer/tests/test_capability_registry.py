@@ -1,6 +1,6 @@
-import json,sys,tempfile,unittest
+import json, sys, tempfile, unittest
 from pathlib import Path
-ENGINEERS_ROOT=Path(__file__).resolve().parents[3]
+ENGINEERS_ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ENGINEERS_ROOT))
 from capability_registry import validate_registry
 
