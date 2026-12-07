@@ -31,7 +31,7 @@ class DevelopmentEngineerOrchestrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             with patch.object(server, "STATE_DIR", root), patch.object(server, "STATE_FILE", root / "ledger.json"), patch.object(server, "LOCK_FILE", root / "ledger.lock"):
-                started = server.start_task("Sequential test", "Verify ordered Engineer handoffs", ["Architecture Engineer", "Backend Engineer"])
+                started = server.start_task("Sequential test", "Verify ordered Engineer handoffs", ["Architecture Engineer", "Backend Engineer", "QA Testing Engineer", "QA Automation Engineer"])
                 self.assertEqual(started["status"], "PASS")
                 task_id = started["task_id"]
                 early = server.record_engineer_handoff(task_id, "Backend Engineer", "PASS", "Backend work complete", "evidence://backend", execution_mode="same_session")

@@ -238,11 +238,19 @@ def assess_task(task_description: str) -> dict[str, Any]:
 def start_task(task_title: str, task_description: str, selected_engineers: list[str],
                requires_build: bool = False, requires_tests: bool = True,
                requires_runtime: bool = False) -> dict[str, Any]:
-    """Create a shared task record with validated Engineer ownership and quality gates."""
+    """Create a shared task record only with the mandatory ordered Architecture and QA pipeline."""
     if not task_title.strip() or not task_description.strip():
         return {"status": "FAIL", "reason": "Task title and description are required."}
     if not selected_engineers:
         return {"status": "FAIL", "reason": "Select at least one relevant Engineer after task assessment."}
+    required_sequence = ["Architecture Engineer", "QA Testing Engineer", "QA Automation Engineer"]
+    if (len(selected_engineers) < 3
+            or selected_engineers[0] != required_sequence[0]
+            or selected_engineers[-2:] != required_sequence[1:]):
+        return {
+            "status": "FAIL",
+            "reason": "Use prepare_development_task so the ordered Architecture, relevant domain, QA Testing and QA Automation workflow is prepared.",
+        }
     if not requires_tests:
         return {"status": "FAIL", "reason": "The framework baseline test gate cannot be disabled."}
     resolved = []
