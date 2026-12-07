@@ -33,8 +33,9 @@ Use the resulting absolute Python executable and the absolute `server.py` path i
 | `start_task` | Create a shared task record and required quality gates |
 | `record_engineer_handoff` | Record an assigned Engineer's handoff and evidence |
 | `record_verification` | Record actual build, tests, runtime, security or acceptance results |
-| `get_task_status` | Show missing handoffs and quality gates |
-| `close_task` | Refuse completion until required gates have PASS evidence |
+| `record_defect` | Track domain ownership, fix evidence and independent QA retests |
+| `get_task_status` | Show missing handoffs, quality gates and unresolved defects |
+| `close_task` | Require acceptance evidence, real session IDs, QA gates and defect resolution |
 
 ## First connection check
 
