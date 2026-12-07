@@ -23,11 +23,11 @@ Preserve the existing host project structure. The diagram shows only the framewo
 - The `Intelligent System/Engineers Teams/` directory is the synchronized runtime package consumed by the local coding-agent coordinator.
 - Keep exactly one active runtime copy of the 14 Engineer package in the project. Do not create a second duplicate `Engineers Teams/` tree elsewhere in the project.
 - Synchronize updates from GitHub using the project's safe, reviewed sync mechanism. Check the source revision, validate the package, and update the project-root package without force-resetting or discarding unrelated user changes.
-- Do not copy the entire Instructions repository into the host project. Copy/synchronize its complete `Engineers Teams/` directory only.
+- Do not copy the entire Instructions repository into the host project. Synchronize the complete `Intelligent System/` directory as one package. Do not split its runtime, Governance, MCP, configuration, or adapter-template components into separate locations.
 - Keep product source code in its existing host project architecture, not in this instruction package.
 
 ## 3. Root AGENTS.md
-The target project owns its root `AGENTS.md`; preserve it unless the project owner explicitly requests a change. This package does not require or bundle a second root-instruction template. Never load a copied template as a second active instruction file.
+The target project must have exactly one active root `AGENTS.md`. If one already exists, merge the required framework entry-point instructions without deleting unrelated project rules. It must point to the single `Intelligent System/` package. Do not create a second AGENTS file or load a copied template as another active entry point.
 
 The root file should:
 1. identify `Intelligent System/` as the local framework package;
@@ -49,14 +49,14 @@ Do not copy all 14 role charters into root `AGENTS.md`. Keep specialized rules i
 - Does not execute agents and does not modify the GitHub source.
 
 ### Agent Execution Adapter
-- Connects the Engineering Coordination Engine to the detected active provider/runtime through verified supported interfaces.
+- Connects the Connection Bridge to the detected active provider/runtime through verified supported interfaces.
 - Detects supported agent/subagent capabilities rather than guessing.
 - Dispatches genuinely separate sessions, captures runtime-generated session IDs, retrieves status/results, and reports unsupported operations.
 - Applies bounded concurrency, timeouts, permission/scope controls, failure classification, and evidence collection.
 - Does not silently replace independent execution with parent-agent simulation.
 
 ### External Service Adapter
-- Use `Governance Engine/Adapters/_template/` as the reusable starting point for requested integrations such as Azure DevOps.
+- No external service adapter template is currently included in this repository. Do not reference or instantiate `Governance Engine/Adapters/_template/` unless that directory is actually added and verified.
 - Instantiate `Adapters/<service-id>/` and implement the actual documented API, authentication, resource mapping, supported operations, pagination, rate limits, and error handling. A folder/name change alone is not an adapter.
 - Keep service integrations separate from the Agent Execution Adapter: a service adapter accesses platform resources; the Agent Execution Adapter dispatches real Engineer sessions.
 - Verify a real authenticated request and read-after-write evidence before reporting the service as connected or a write as successful. Store secrets only in the host secret manager/environment.
