@@ -1,7 +1,7 @@
 # Autonomous Engineer Tool Installation & Lifecycle Policy
 
 ## Authorization
-The user grants standing authorization to all 27 specialist Engineers to identify, install, update, use, and (when safely obsolete) uninstall domain-relevant development, build, analysis, security, documentation and QA tools needed for their assigned work. This applies to every Engineer, not only the two QA roles. No separate per-tool confirmation is required for routine, in-scope tool lifecycle actions.
+The user grants standing authorization to all 14 specialist Engineers to identify, install, update, use, and (when safely obsolete) uninstall domain-relevant development, build, analysis, security, documentation and QA tools needed for their assigned work. This applies to every Engineer, not only the two QA roles. No separate per-tool confirmation is required for routine, in-scope tool lifecycle actions.
 
 ## Hard global limit
 - Maintain a single shared inventory of no more than 150 unique managed tools across the entire Engineers Teams framework and project workflow. The limit is global, not 150 per Engineer.
