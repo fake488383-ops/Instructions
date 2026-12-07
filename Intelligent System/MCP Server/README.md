@@ -48,3 +48,24 @@ This repository change updates the capability contract and workflow documentatio
 - `mcp-server.example.json` is a template, not a ready-to-run host configuration.
 - Replace placeholders with the actual local Python executable and absolute server script path.
 - Configure the host AI Agent to start this one server; do not create a duplicate MCP connection.
+
+
+## Implemented runtime
+
+The initial runnable server is `server.py`, using the official Python MCP SDK dependency declared in `../requirements.txt`. It runs over stdio and exposes:
+
+- `system_health`
+- `submit_task`
+- `get_task`
+- `list_tasks`
+- `record_qa_result`
+- `get_agent_feedback`
+- `evaluate_task`
+
+Launch it from the Intelligent System directory with the configured virtual-environment interpreter:
+
+```powershell
+python "MCP Server/server.py"
+```
+
+The host Agent must configure this process as an MCP stdio server and perform the real initialization handshake and tool discovery. The server does not execute arbitrary project commands or perform UI automation. It coordinates tasks and records outcomes supplied by the host after actual execution. Do not treat a successful Python import or process start as proof of host connectivity.
