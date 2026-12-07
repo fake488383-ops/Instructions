@@ -1,11 +1,11 @@
 # Agent Roadmap — Automated Execution Edition
 
 ## Mission
-When `AGENTS.md` is followed, this document is loaded automatically as the operational execution roadmap. `AGENTS.md` remains the sole user-facing project-root entry point; this file is not a second entry point. Execute the complete framework initialization and requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. The `Intelligent System/` folder is contained in the host project root. The root-level `agents.py` is a separate user-facing product AI runtime and is not part of this coding framework. The `AGENTS.md`, `MCP Server/`, `Agent Adapters/`, `Governance Engine/`, `Configuration/`, and `Engineers Teams/` components remain inside `Intelligent System/`.
+When `AGENTS.md` is followed, this document is loaded automatically as the single unified development-framework authority and operational roadmap. `AGENTS.md` remains the sole user-facing project-root entry point; this file is not a second entry point. This document consolidates the former `DEVELOPMENT_RULES.md`; do not maintain or follow a separate duplicate rule set. Execute the complete framework initialization and requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. The `Intelligent System/` folder is contained in the host project root. The root-level `agents.py` is a separate user-facing product AI runtime and is not part of this coding framework. The `AGENTS.md`, `MCP Server/`, `Agent Adapters/`, `Governance Engine/`, `Configuration/`, and `Engineers Teams/` components remain inside `Intelligent System/`.
 
 ## 1. Mandatory startup — do this automatically
 0. Preserve the project-root `agents.py`; it belongs to the product's conversational AI runtime, not to this coding-agent framework. Do not overwrite, relocate or create a duplicate.
-1. Read this file, `DEVELOPMENT_RULES.md`, `MCP Server/README.md`, `Agent Adapters/README.md`, `Governance Engine/README.md`, `Governance Engine/ENGINEERING_CONTRACT.md`, `Governance Engine/completion_gate.json`, `Configuration/agent_connection_policy.json`, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Connection Bridge/README.md`, `Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
+1. Read this file, `MCP Server/README.md`, `Agent Adapters/README.md`, `Governance Engine/README.md`, `Governance Engine/ENGINEERING_CONTRACT.md`, `Governance Engine/completion_gate.json`, `Configuration/agent_connection_policy.json`, `Engineers Teams/README.md`, `ENGINEERING_GOVERNANCE.md`, `AGENT_INTEGRATION_CONTRACT.md`, `CONTINUOUS_ENGINEERING_WORKFLOW.md`, `Connection Bridge/README.md`, `Connection Bridge/COMMUNICATION_CONTRACT.md`, `HOST_ADAPTER_CONTRACT.md`, and `PROJECT_PROFILE.json`.
 2. Inspect the active host's actual capabilities, available subagent/session tools, permissions, provider identity, and project root. Do not infer support from an installed CLI alone.
 3. Run the framework bootstrap from the project root:
    `python "Intelligent System/Engineers Teams/bootstrap.py" --project-root .`
@@ -97,3 +97,28 @@ Execute this idempotent setup sequence automatically:
 8. Persist a verified readiness receipt only after MCP tool calls, provider handshake and required 14 real Engineer readiness sessions pass. Report DEVELOPMENT READY only when every mandatory gate is evidenced. Otherwise report the exact BLOCKED or NOT VERIFIED boundary and minimum external action needed.
 
 This setup is idempotent: an existing healthy MCP installation/configuration and adapter are reused; only missing, stale or failed framework-owned components are created or repaired. Once the host is connected and verified, do not recreate its adapter on later runs. On later runs, revalidate and reconnect through the existing configuration, then repeat only checks invalidated by changed state or stale evidence.
+
+## 7. Project Health and Continuous Improvement
+- During each task, Governance performs only a lightweight, task-relevant health and self-improvement scan. Run a full project-wide 14-Engineer audit only when the user requests it, an approved schedule triggers it, or a serious cross-project failure/risk justifies it.
+- Audit scope may include existing/missing features, bugs, risks, redundant or useless parts, architecture, dependencies, integrations, compatibility, quality, maintenance and runtime behavior. Compare with reliable current external documentation or standards when useful.
+- Record only distinct, verified findings. Merge duplicates, omit clean areas, and disclose uninspected or blocked scope. Set audit depth according to task scope, risk and available resources; stop when the agreed scope is adequately covered or a genuine limit is reached.
+- Each finding must have a unique sequential ID, an observed state (short finding title and issue description), a target state (short improvement title and description), and an evidence-backed status such as `BUG`, `FIX REQUIRED`, `MISSING`, `IMPROVEMENT`, `USELESS` or `RISK`.
+- Keep the audit read-only. Apply only findings explicitly selected by the user, then verify each applied change. Never present a recommendation as implemented.
+- When a health report is requested or triggered, use this compact structure:
+
+| ID | OBSERVED STATE | TARGET STATE | STATUS |
+|---|---|---|---|
+| [ID] | **FINDING TITLE** — [Short issue description] | **IMPROVEMENT TITLE** — [Short improvement description] | [Evidence-backed status] |
+
+- Keep columns consistent, wrap long content and allow rows to grow vertically. Write descriptions in simple Roman Urdu; keep titles concise.
+
+## 8. Product AI Runtime Boundary
+- The host project root may contain the user-owned `agents.py`. It is separate from `AGENTS.md` and this coding-agent framework. Preserve its location and contents unless the user explicitly requests changes.
+- `agents.py` owns the product's interactive AI assistant orchestration, including conversation state, model/provider integration, streaming responses and optional speech input/output, using the application's existing supported bridge.
+- `Intelligent System/MCP Server/` is only for coding-agent Engineer discovery, task tracking, handoffs and verification evidence. Never use it as the end-user chatbot or confuse its MCP tools with the product conversation API.
+- A product UI button must enter the app's AI conversation flow through the existing application backend/Qt WebChannel boundary. Do not launch a coding agent, expose coding-agent credentials, or expose MCP administration tools to end users.
+
+## 9. Single Source of Development Rules
+- This file is the sole authoritative source for operational roadmap and detailed development-framework rules.
+- `DEVELOPMENT_RULES.md` is retained only as a compatibility pointer for older references. It must not contain a second copy of rules.
+- If a rule needs to change, update this file rather than creating duplicate instructions elsewhere. Root `AGENTS.md` remains authoritative for project-wide entry-point, architecture and Task Final Report requirements.
