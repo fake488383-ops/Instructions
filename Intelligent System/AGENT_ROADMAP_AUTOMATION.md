@@ -104,13 +104,7 @@ This setup is idempotent: an existing healthy MCP installation/configuration and
 - Record only distinct, verified findings. Merge duplicates, omit clean areas, and disclose uninspected or blocked scope. Set audit depth according to task scope, risk and available resources; stop when the agreed scope is adequately covered or a genuine limit is reached.
 - Each finding must have a unique sequential ID, an observed state (short finding title and issue description), a target state (short improvement title and description), and an evidence-backed status such as `BUG`, `FIX REQUIRED`, `MISSING`, `IMPROVEMENT`, `USELESS` or `RISK`.
 - Keep the audit read-only. Apply only findings explicitly selected by the user, then verify each applied change. Never present a recommendation as implemented.
-- When a health report is requested or triggered, use this compact structure:
-
-| ID | OBSERVED STATE | TARGET STATE | STATUS |
-|---|---|---|---|
-| [ID] | **FINDING TITLE** — [Short issue description] | **IMPROVEMENT TITLE** — [Short improvement description] | [Evidence-backed status] |
-
-- Keep columns consistent, wrap long content and allow rows to grow vertically. Write descriptions in simple Roman Urdu; keep titles concise.
+- Do not generate a separate Project Health Report table during ordinary task completion. Report only task-relevant verified health findings in the Task Final Report's existing Problem and Solution section, unless the user explicitly requests a separate health audit.
 
 ## 8. Product AI Runtime Boundary
 - The host project root may contain the user-owned `agents.py`. It is separate from `AGENTS.md` and this coding-agent framework. Preserve its location and contents unless the user explicitly requests changes.
