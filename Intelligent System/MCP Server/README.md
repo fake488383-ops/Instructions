@@ -32,6 +32,7 @@ Use the resulting absolute Python executable and the absolute `server.py` path i
 | `get_engineer_profile` | Read a complete charter and capability profile |
 | `assess_task` | Score all role profiles and suggest relevant owners |
 | `plan_development` | Build a structured plan, work packets and quality gates |
+| `prepare_development_task` | One-call planning, task creation, execution contract and quality plan |
 | `get_execution_contract` | Define safe host-agent execution boundaries |
 | `get_quality_plan` | Prepare required test and evidence gates |
 | `framework_capabilities` | Report framework modules and adapter templates |
