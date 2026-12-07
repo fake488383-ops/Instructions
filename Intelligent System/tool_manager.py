@@ -61,8 +61,10 @@ def exe(name):
 
 def runtime_environment(tool_name=None):
     """Keep package caches, temporary installer files and Pyright's Node runtime local."""
-    env = os.environ.copy()
+    HOME.mkdir(parents=True, exist_ok=True)
     local_tmp = HOME / "tmp"
+    local_tmp.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
     env["PIP_CACHE_DIR"] = str(HOME / "pip-cache")
     env["TMP"] = str(local_tmp)
     env["TEMP"] = str(local_tmp)
