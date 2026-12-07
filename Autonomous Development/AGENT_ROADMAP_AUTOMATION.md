@@ -75,3 +75,53 @@ For the user's requested development task, automatically:
 
 ## 6. Completion rule
 A single "Follow AGENTS.md" instruction authorizes the agent to perform the complete in-scope initialization, development, testing, safe repair and verification lifecycle. Do not ask for repeated routine instructions. If a host-only prerequisite genuinely requires the user's credentials, permission or choice, ask only for that specific prerequisite; otherwise proceed autonomously. Never describe a blocked or untested capability as 100% complete.
+
+
+---
+
+## 7. Migrated operational instructions from the former root AGENTS.md
+
+The following sections were moved intact from the former root `AGENTS.md`. They are now operational roadmap instructions and must be followed together with the startup, Engineer, development, recovery, and completion lifecycle above. The root `AGENTS.md` retains its original Overview, Golden Rules, Engineer/Governance guidance, and report templates.
+
+## 9 One-Command Operation and Completion-Only Reporting
+
+- **Single setup instruction:** The user's first `Follow AGENTS.md` is the sole framework-setup instruction. Treat it as an execution request, not a request to summarize these rules. Immediately discover the root AGENTS.md and the single Autonomous Development/ framework package, then invoke its executable Governance startup workflow, inspect the active host's actual callable runtime/tool interfaces, bootstrap or reuse the active provider adapter, and verify the live connection. Do not stop at a checklist, acknowledgement, plan, or bootstrap-only structural validation.
+- **No repeated setup prompts:** Persist a versioned readiness receipt in the existing Governance state/evidence location. On later development requests, reuse a matching valid receipt and automatically perform only the preflight checks invalidated by changed fingerprints, stale evidence, failures, or provider changes. Never ask the user to repeat adapter setup, Engineer selection, testing, routine recovery, or Governance instructions.
+- **Host-native integration first:** Discover the active host's documented native tool/API bridge and use the callable interface actually exposed to the current Agent. Do not assume a Python subprocess can call parent-Agent tools. Generate a provider adapter only from a verified callable interface; do not require the user to author bridge code or supply internal implementation prompts. If no callable interface exists, record the precise external limitation; never fake connectivity or silently claim automation.
+- **Execute, don't narrate:** A bare `Follow AGENTS.md` request with no product task triggers readiness and then waits for the user's development request. Once a development task is supplied, start the complete Governance-owned lifecycle automatically. Do not respond with a promise to follow instructions or ask a generic "what next?" before readiness is complete.
+- **Autonomous correction:** For safe, reversible failures, diagnose, assign the existing accountable owner, try a materially different documented alternative after a failed approach, execute the correction, and rerun affected checks. Use bounded retries, backoff/time/resource limits, deduplication and persistent checkpoints. Preserve user data and authorization boundaries. Never retry indefinitely or bypass permissions, credentials, quotas, billing, destructive-action approval or unavailable external dependencies.
+- **No premature user-facing reports:** Keep progress, plans, checklists, internal diagnostics and retry details in Governance's existing operational state/logs. Do not render a Task Final Report while implementation, required tests, defect correction, runtime checks, or final Governance gates remain incomplete. Render the final report once, only after every applicable acceptance criterion passes and evidence is reconciled. If a genuine external blocker prevents completion, do not fabricate a final report or claim success; send only a concise blocker/request for the minimum user action needed, then resume the same task automatically when unblocked.
+- **Completion is evidence-based:** A task is complete only when all applicable acceptance criteria are satisfied, required Engineers have returned real completed outputs, relevant QA has executed and passed, changed components and dependencies have been retested, and Governance's independent evidence gate passes. A task may not be marked complete merely because a retry limit was reached; exhausted retries produce a blocked task, not a successful completion.
+- **Final response policy:** The final user-facing report must contain only verified work and actual evidence, using Section 7's renderer/template. Do not expose internal progress as repeated reports. Never suppress a genuine blocker or misrepresent incomplete work as complete.
+
+
+
+## 10 Executable Readiness Gate (mandatory)
+
+- The first-time readiness workflow must use the canonical framework entry points inside `Autonomous Development/`. Start with the executable bootstrap:
+  `python "Autonomous Development/Engineers Teams/bootstrap.py" --project-root .`
+- Bootstrap must run the actual framework checks and Connection Bridge verification. Use the active host's documented, callable APIs and the existing provider adapter; do not invent bridge APIs or create placeholder adapters.
+- The canonical roster is exactly 14 Engineers in `Autonomous Development/Engineers Teams/`. On initial readiness, verify all 14 through real provider-issued sessions when the active host supports independent dispatch and output retrieval. Require unique session IDs, completed terminal states, retrieved non-empty outputs, and role/profile/domain-understanding evidence.
+- Run the actual Governance controller at its verified location inside `Autonomous Development/Governance Engine/` with the real evidence produced by bootstrap and dispatch. Do not assume a controller path: inspect the package README and executable entry point first.
+- Read actual exit codes and machine-readable results. A profile scan, MCP handshake, file presence, generated receipt, parent-agent summary, or simulated session is not proof of live readiness.
+- Store readiness receipts and evidence only in the framework's existing designated runtime/evidence locations. Create no root-level logs, receipts, or duplicate framework folders.
+- Mark readiness PASS only when all applicable bootstrap, runtime connection, 14-role dispatch, evidence retrieval, tests, and independent Governance gates pass. Unsupported host capabilities, missing permissions, quotas, missing outputs, or failed checks remain BLOCKED/NOT VERIFIED with the exact evidence-backed reason.
+
+## 11 Mandatory Autonomous Task Execution
+
+- For every actual development task, follow the executable lifecycle in `Autonomous Development/AGENT_ROADMAP_AUTOMATION.md` and `Autonomous Development/DEVELOPMENT_RULES.md`. Do not require the user to repeat setup, select Engineers, request routine testing, or separately ask for Governance verification.
+- Assess all 14 canonical Engineer capability profiles and activate only the task-relevant Engineers. Dispatch through the verified active-host adapter and real provider sessions; do not invent sessions or claim independent execution when the host does not support it.
+- Require clear acceptance criteria, accountable domain ownership, real Engineer outputs, self-check evidence, independent QA where applicable, and traceable handoffs in the shared MCP task ledger.
+- Execute relevant automated, integration, regression, build, runtime, and UI checks according to the changed scope. For application changes, launch the actual affected Debug/Release targets and perform visual/user-journey verification when relevant and available.
+- Route failures to the responsible Engineer, apply bounded safe repairs, and rerun affected checks plus the final Governance gate. Never skip failed tests, alter evidence to obtain PASS, or report untested behavior as verified.
+- Preserve task checkpoints, logs, test outputs, and evidence in the existing framework runtime/evidence locations under `Autonomous Development/`; do not create operational files in the project root.
+- Produce one task-sized final report only after the applicable completion gate passes. If an external prerequisite or unsupported host capability blocks completion, report the exact blocker and preserve the incomplete status; do not claim success.
+
+## 12 Automatic Adapter and Host-UI Recovery
+
+- Diagnose failures from observable evidence and identify the exact stage: host detection, adapter discovery/import, authentication, handshake, dispatch, session polling, output retrieval, MCP operation, test execution, or host UI.
+- Reuse only the active provider's verified adapter in the canonical framework location. Follow `Autonomous Development/AGENT_ROADMAP_AUTOMATION.md`, the adapter contract, and the Governance Engine's actual recovery implementation.
+- Automatically repair only framework-owned, reversible configuration or derived-state defects within the authorized scope. Use documented host APIs and bounded retries with backoff; after a failed strategy, try a materially different supported recovery action when available.
+- Preserve provider bridge code, credentials, user settings, project source, and unknown files. Never bypass permissions, authentication, quota, billing, consent, or security controls; ask only for the specific external action genuinely required.
+- Record exact errors, provider/version, operation, timestamps, retries, outputs, and recovery results in the existing Governance runtime/evidence store. A CLI being installed, adapter file existing, import succeeding, or retry being requested is not proof of a working connection.
+- If no documented callable interface or authorized recovery action exists, mark the affected capability BLOCKED/NOT VERIFIED, preserve diagnostics, and continue all other safe supported work.
