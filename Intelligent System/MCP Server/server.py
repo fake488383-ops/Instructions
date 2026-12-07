@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import tempfile
 import uuid
 from contextlib import contextmanager
@@ -20,6 +21,11 @@ from mcp.server.fastmcp import FastMCP
 SERVER_DIR = Path(__file__).resolve().parent
 FRAMEWORK_ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", SERVER_DIR.parent)).expanduser().resolve()
 ENGINEERS_ROOT = FRAMEWORK_ROOT / "Engineers Teams"
+GOVERNANCE_ROOT = FRAMEWORK_ROOT / "Governance Engine"
+if str(GOVERNANCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(GOVERNANCE_ROOT))
+from governance_controller import evaluate_completion
+
 STATE_DIR = SERVER_DIR / ".runtime"
 STATE_FILE = STATE_DIR / "task_ledger.json"
 LOCK_FILE = STATE_DIR / "task_ledger.lock"
@@ -288,25 +294,37 @@ def get_task_status(task_id: str) -> dict[str, Any]:
 
 @mcp.tool()
 def close_task(task_id: str, acceptance_met: bool, final_summary: str) -> dict[str, Any]:
-    """Close only when all assigned handoffs, acceptance and required evidence-backed gates are satisfied."""
+    """Close only when the executable Governance controller verifies every required condition."""
     def save(ledger):
         task = ledger["tasks"].get(task_id)
         if not task:
             return {"status": "NOT FOUND", "task_id": task_id}
-        missing_handoffs = [name for name in task["selected_engineers"]
-                            if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"]
-        missing_gates = [name for name, required in task["required_gates"].items()
-                         if required and task["verifications"].get(name, {}).get("status") not in ("PASS", "NOT APPLICABLE")]
-        if not acceptance_met or missing_handoffs or missing_gates or not final_summary.strip():
-            return {"status": "BLOCKED", "reason": "Completion gates are not satisfied.",
-                    "acceptance_met": acceptance_met, "missing_handoffs": missing_handoffs,
-                    "missing_required_gates": missing_gates}
+        evaluation = evaluate_completion(
+            task,
+            acceptance_met=acceptance_met,
+            final_summary=final_summary,
+        )
+        task["governance_evaluation"] = evaluation
+        task["updated_at"] = _now()
+        if evaluation["status"] != "PASS":
+            task["status"] = "BLOCKED"
+            return {
+                "status": "BLOCKED",
+                "reason": "Governance completion gate rejected the task.",
+                "governance": evaluation,
+            }
         task["status"] = "COMPLETE"
         task["final_summary"] = final_summary.strip()
         task["closed_at"] = _now()
         task["updated_at"] = _now()
-        return {"status": "COMPLETE", "task_id": task_id, "summary": task["final_summary"]}
+        return {
+            "status": "COMPLETE",
+            "task_id": task_id,
+            "summary": task["final_summary"],
+            "governance": evaluation,
+        }
     return _mutate(save)
+
 
 
 def main() -> None:
