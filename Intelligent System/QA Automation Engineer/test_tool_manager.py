@@ -105,5 +105,35 @@ class ToolManagerTests(unittest.TestCase):
         self.assertEqual(result["status"], "PASS")
 
 
+    def test_detects_qt_cpp_and_web_stack_without_installing(self):
+        with tempfile.TemporaryDirectory() as project:
+            root = Path(project)
+            (root / "CMakeLists.txt").write_text("find_package(Qt6 REQUIRED)", encoding="utf-8")
+            (root / "main.cpp").write_text("int main() {}", encoding="utf-8")
+            (root / "index.html").write_text("<html></html>", encoding="utf-8")
+            profile = tool_manager.detect_project_technologies(project)
+            plan = tool_manager.plan_project_tools(project)
+        self.assertIn("cpp", profile["technologies"])
+        self.assertIn("web", profile["technologies"])
+        self.assertIn("Qt6", profile["markers"])
+        self.assertIn("CMake", plan["host_managed_tools"])
+        self.assertFalse(plan["install_performed"])
+        self.assertFalse(self.venv.exists())
+
+    def test_tool_health_and_learning_are_read_only(self):
+        tool_manager.save({"schema_version": 1, "pending": {}, "history": [
+            {"action": "run", "name": "ruff", "status": "FAIL"}], "tools": {}})
+        health = tool_manager.tool_health_report()
+        learning = tool_manager.learning_summary()
+        self.assertEqual(health["status"], "PASS")
+        self.assertEqual(learning["failure_counts"]["ruff"], 1)
+
+    def test_recovery_guidance_only_reports_observed_failures(self):
+        guidance = tool_manager.recovery_guidance({"checks": [
+            {"tool": "ruff", "status": "FAIL", "exit_code": 1}]})
+        self.assertEqual(guidance["status"], "RECOVERY_REQUIRED")
+        self.assertEqual(guidance["failed_checks"][0]["tool"], "ruff")
+
+
 if __name__ == "__main__":
     unittest.main()
