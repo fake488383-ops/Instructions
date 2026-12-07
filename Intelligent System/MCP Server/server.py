@@ -44,7 +44,6 @@ if str(TESTING_ROOT) not in sys.path:
 if str(KNOWLEDGE_ROOT) not in sys.path:
     sys.path.insert(0, str(KNOWLEDGE_ROOT))
 from knowledge_store import remember_fact, search_facts
-from planner import build_development_plan
 from orchestrator import build_orchestration_plan
 from execution_contract import build_execution_contract
 from quality_plan import build_quality_plan
@@ -303,6 +302,19 @@ def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
         role = _resolve_engineer(engineer_name)
         if not role or role["name"] not in task["selected_engineers"]:
             return {"status": "FAIL", "reason": "Engineer is not assigned to this task."}
+        if state == "PASS":
+            sequence = task["selected_engineers"]
+            current_index = sequence.index(role["name"])
+            incomplete_predecessors = [
+                name for name in sequence[:current_index]
+                if task["engineer_handoffs"].get(name, {}).get("status") != "PASS"
+            ]
+            if incomplete_predecessors:
+                return {
+                    "status": "BLOCKED",
+                    "reason": "Sequential orchestration requires every preceding Engineer handoff to PASS first.",
+                    "pending_predecessors": incomplete_predecessors,
+                }
         task["engineer_handoffs"][role["name"]] = {
             "status": state,
             "summary": summary,
@@ -460,7 +472,7 @@ def close_task(task_id: str, acceptance_met: bool, acceptance_evidence: str,
 def plan_development(task_description: str, requires_build: bool = False,
                      requires_runtime: bool = False) -> dict[str, Any]:
     """Create an evidence-oriented development plan from the canonical Engineer profiles."""
-    return build_development_plan(
+    return build_orchestration_plan(
         task_description, _roles(),
         requires_build=requires_build,
         requires_runtime=requires_runtime,
@@ -473,7 +485,7 @@ def prepare_development_task(task_title: str, task_description: str,
                              requires_runtime: bool = False,
                              native_subagents_verified: bool = False) -> dict[str, Any]:
     """Plan a task, create its ledger record and return execution plus quality contracts."""
-    plan = build_development_plan(
+    plan = build_orchestration_plan(
         task_description, _roles(),
         requires_build=requires_build,
         requires_runtime=requires_runtime,
