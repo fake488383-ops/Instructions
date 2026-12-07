@@ -22,3 +22,11 @@ On every startup, perform a fresh host handshake. Re-run the full 14-role check 
 ## Security and scope
 
 Adapters must use the active user's existing authorization and host permissions. Never print or persist secrets. Do not change provider settings, install extensions, incur paid usage, grant permissions, or bypass rate limits without the host's applicable authorization. Provider limitations must be surfaced as BLOCKED rather than worked around with fake sessions.
+
+## Idempotent adapter lifecycle
+
+- Discover the exact active host and version from its native runtime context.
+- If the configured adapter exists and passes import, contract, compatibility and live-probe checks, reuse it. Do not generate a second adapter or reinstall a healthy integration.
+- If it is missing, stale or failing, inspect documented native host APIs and implement/repair the provider-specific module under runtime/adapters/, add focused tests, update runtime/host_adapter.json, and verify a real end-to-end session.
+- Do not treat a CLI executable, template, MCP connection, module import or mock response as proof of independent dispatch.
+- The active coding agent owns this setup loop: after a first bootstrap reports a missing adapter, implement it when a supported interface exists and rerun bootstrap without --skip-host-dispatch. Do not ask the user to repeat setup instructions.
