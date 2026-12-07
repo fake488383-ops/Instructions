@@ -12,7 +12,7 @@ This contract is authoritative for Governance responsibilities. The Engineer ros
 - Governance Engine is a separate supervisor and is not counted in the 14.
 - Connection Bridge owns provider communication and session coordination.
 - MCP Server supplies shared tools and task-ledger operations; MCP does not itself create provider subagent sessions.
-- The repository currently includes this contract, `README.md`, and `completion_gate.json`. It does not currently include a verified executable Governance controller or built-in OpenCode/Cline provider adapters. Do not claim those components exist or are operational until implemented and tested.
+- The repository includes this contract, `README.md`, `completion_gate.json`, and the executable `governance_controller.py`, which is integrated into MCP `close_task` and covered by unit tests. Built-in OpenCode/Cline provider adapters are still not present; do not claim live provider dispatch until a host-native adapter is implemented and tested.
 
 ## 3. Governance responsibilities
 
@@ -75,7 +75,7 @@ Use only these states: `PASS`, `FAIL`, `PARTIAL`, `BLOCKED`, `NOT RUN`, `NOT VER
 
 ## 8. Required implementation standard for future controller work
 
-If an executable Governance controller is added, it must:
+If the Governance controller is extended, it must:
 
 - expose a documented CLI/API entry point and stable input/output schema;
 - validate the 14-role registry and completion-gate schema;
@@ -85,4 +85,4 @@ If an executable Governance controller is added, it must:
 - provide deterministic unit/integration tests for selection, handoffs, blockers, retries and completion decisions;
 - fail closed when required evidence or capabilities are missing.
 
-Until these requirements are implemented and verified, this document defines the Governance policy contract only; it is not itself an executable controller.
+The current controller enforces recorded completion evidence and fails closed. It does not independently prove provider-session authenticity, external artifact availability, or live host monitoring; those remain Connection Bridge/host responsibilities.
