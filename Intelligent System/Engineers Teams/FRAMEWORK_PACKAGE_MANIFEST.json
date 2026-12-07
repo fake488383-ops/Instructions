@@ -96,7 +96,8 @@
     "Governance Engine/ENGINEERING_CONTRACT.md",
     "Governance Engine/completion_gate.json",
     "Governance Engine/governance_controller.py",
-    "Governance Engine/tests/test_governance_controller.py"
+    "Governance Engine/tests/test_governance_controller.py",
+    "MCP Server/tests/test_server_contract.py"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
