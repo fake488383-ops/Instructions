@@ -1,4 +1,4 @@
-# Enterprise Level Software Engineering AI Instruction
+# Intelligent Development Framework — Agent Entry Point
 
 ## 1 Overview
 
@@ -16,9 +16,9 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Automatic Roadmap Execution
 
-- **Primary Entry Point:** This `AGENTS.md` is the original primary entry point. Whenever an AI Agent follows it, the agent must read and follow `Intelligent System/AGENT_ROADMAP_AUTOMATION.md` as the single unified authority for Engineers, Governance, adapters, MCP, implementation, testing, verification, recovery and development-framework rules.
+- **Primary Entry Point:** This `AGENTS.md` is the only user-facing entry point for the Intelligent Development Framework. The user's single instruction `Follow AGENTS.md` is an execution command: automatically initialize, connect, develop, test, repair, recover, verify and produce one final readiness/task report by following `Intelligent System/AGENT_ROADMAP_AUTOMATION.md`.
 - **Framework Location:** Keep all detailed development-framework instructions and components inside `Intelligent System/`, including `Engineers Teams/`, `Governance Engine/`, `MCP Server/`, `Agent Adapters/` and `Connection Bridge/`. Do not replace, shorten, rewrite or remove existing instructions in this `AGENTS.md`.
-- **Autonomous Execution:** Automatically perform all applicable roadmap automation, setup, connections and execution steps. Do not ask the user to repeat routine instructions; ask only when genuinely required user permission or credentials are needed.
+- **Autonomous Execution:** Automatically decide and perform the next required step until all applicable readiness and task gates pass. This includes MCP setup/connection, provider-native adapter discovery/create/repair/reuse, real Engineer activation, QA, defect repair, alternate-provider/model recovery, and final Governance verification. Do not ask the user to split this into prompts or repeat routine instructions. Ask only for a platform-enforced credential, permission, billing, consent or user-only action that cannot legally or technically be automated.
 
 ## 5 Task Final Report
 
