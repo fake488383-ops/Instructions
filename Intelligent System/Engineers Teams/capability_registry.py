@@ -16,6 +16,9 @@ def validate_registry(root:str|Path=ROOT,expected_count:int=14)->dict[str,Any]:
   if not path.is_file(): errors.append(f"{folder.name}: missing CAPABILITY_PROFILE.json"); continue
   try: data=json.loads(path.read_text(encoding="utf-8"))
   except (OSError,json.JSONDecodeError) as exc: errors.append(f"{folder.name}: invalid JSON: {exc}"); continue
+  if not isinstance(data,dict):
+   errors.append(f"{folder.name}: capability profile root must be a JSON object")
+   continue
   missing=sorted(REQUIRED-set(data))
   if missing: errors.append(f"{folder.name}: missing fields: {', '.join(missing)}")
   if data.get("schema_version") != 1: errors.append(f"{folder.name}: schema_version must be 1")
@@ -24,10 +27,15 @@ def validate_registry(root:str|Path=ROOT,expected_count:int=14)->dict[str,Any]:
    errors.append(f"{folder.name}: domain_summary must be a non-empty string")
   pid=data.get("profile_id","")
   if not isinstance(pid,str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",pid): errors.append(f"{folder.name}: invalid profile_id")
-  if pid in ids: errors.append(f"{folder.name}: duplicate profile_id {pid}")
-  ids.add(pid)
+  if isinstance(pid,str):
+   if pid in ids: errors.append(f"{folder.name}: duplicate profile_id {pid}")
+   ids.add(pid)
   for key in REQUIRED-{"schema_version","engineer","profile_id","domain_summary"}:
-   if not isinstance(data.get(key),list) or not data.get(key): errors.append(f"{folder.name}: {key} must be a non-empty list")
+   values=data.get(key)
+   if not isinstance(values,list) or not values:
+    errors.append(f"{folder.name}: {key} must be a non-empty list")
+   elif any(not isinstance(value,str) or not value.strip() for value in values):
+    errors.append(f"{folder.name}: {key} must contain only non-empty strings")
   executables=data.get("tool_executables",[])
   if not isinstance(executables,list): errors.append(f"{folder.name}: tool_executables must be a list")
   else:
