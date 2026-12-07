@@ -6,7 +6,7 @@ One local MCP service shared by compatible AI coding agents. This is the **singl
 
 - One service implementation; configure each AI Agent as an MCP client.
 - Local STDIO transport is the default and is suitable for a single Windows development machine.
-- The service stores shared task state under `.runtime/task_ledger.json`.
+- The service stores shared task state under `.runtime/task_ledger.json` and verified project knowledge under `.runtime/knowledge_store.json`.
 - It does not edit product source, execute arbitrary shell commands, build applications, run tests or spawn provider subagents.
 - The active AI Agent performs implementation, build/test/runtime checks and records their actual evidence through MCP tools.
 - Where the host has native subagent tools, the active Agent may use them directly. No separate Connection Bridge or provider connection is part of this framework.
@@ -36,6 +36,8 @@ Use the resulting absolute Python executable and the absolute `server.py` path i
 | `get_execution_contract` | Define safe host-agent execution boundaries |
 | `get_quality_plan` | Prepare required test and evidence gates |
 | `framework_capabilities` | Report framework modules and adapter templates |
+| `remember_project_knowledge` | Store verified, evidence-backed, non-secret project facts |
+| `search_project_knowledge` | Search persistent project knowledge using lexical matching |
 | `start_task` | Create a shared task record and required quality gates |
 | `record_engineer_handoff` | Record an assigned Engineer's handoff and evidence; use `same_session` when work stayed in the active Agent session |
 | `record_verification` | Record actual build, tests, runtime, security or acceptance results |
