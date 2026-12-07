@@ -5,7 +5,7 @@
 - Qt 6 + Qt WebEngine; separate HTML/CSS/JavaScript/TypeScript frontend; C++ application backend; Python AI/automation.
 - QML, Qt Quick and Qt Widgets are not part of the frontend architecture.
 
-Governance assesses all 14 capability profiles and activates only relevant Engineers. Each selected Engineer owns its domain implementation, basic self-checks and evidence handoff. QA Testing and QA Automation remain independent roles.
+Governance assesses all 14 capability profiles and activates only relevant Engineers. Each selected Engineer autonomously owns its complete domain: it discovers routine responsibilities, subtasks, edge cases, defects and justified improvements, completes the domain work without repeated managerial prompting, performs and records its own basic checks, fixes its domain failures and hands off evidence. QA Testing and QA Automation remain independent roles and follow the implementation Engineers' self-checks in that order.
 
 | # | Engineer | Domain ownership |
 |---:|---|---|
@@ -25,9 +25,10 @@ Governance assesses all 14 capability profiles and activates only relevant Engin
 | 14 | Robotics Engineer | Conditional robotics, embedded systems and hardware-control development. |
 
 ## Mandatory boundaries
-- Every Engineer performs basic checks of its own changes.
-- QA Testing Engineer owns independent manual/product verification.
-- QA Automation Engineer owns automated testing and automation reliability.
+- Every implementation/domain Engineer autonomously completes its full domain responsibilities and performs basic checks of its own changes before handoff.
+- QA Testing Engineer then owns independent manual/product verification, defect reproduction and manual retesting.
+- QA Automation Engineer runs the subsequent automated test suites, regression checks and automation quality gates.
+- Defects return to their accountable domain Engineer for correction and self-check, then repeat manual QA followed by automated QA as applicable.
 - UI/UX Engineer owns design; Frontend Engineer owns frontend implementation.
 - DevOps and Robotics work are activated only when project scope requires them.
 - Performance Engineer owns performance analysis; feature fixes stay with their domain owner.
