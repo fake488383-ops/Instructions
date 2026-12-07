@@ -33,12 +33,17 @@ from governance_controller import evaluate_completion
 INTELLIGENCE_ROOT = FRAMEWORK_ROOT / "Intelligence Engine"
 EXECUTION_ROOT = FRAMEWORK_ROOT / "Execution Engine"
 TESTING_ROOT = FRAMEWORK_ROOT / "Testing Engine"
+KNOWLEDGE_ROOT = FRAMEWORK_ROOT / "Memory & Knowledge Engine"
+KNOWLEDGE_STORE_FILE = SERVER_DIR / ".runtime" / "knowledge_store.json"
 if str(INTELLIGENCE_ROOT) not in sys.path:
     sys.path.insert(0, str(INTELLIGENCE_ROOT))
 if str(EXECUTION_ROOT) not in sys.path:
     sys.path.insert(0, str(EXECUTION_ROOT))
 if str(TESTING_ROOT) not in sys.path:
     sys.path.insert(0, str(TESTING_ROOT))
+if str(KNOWLEDGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(KNOWLEDGE_ROOT))
+from knowledge_store import remember_fact, search_facts
 from planner import build_development_plan
 from execution_contract import build_execution_contract
 from quality_plan import build_quality_plan
@@ -150,7 +155,8 @@ def framework_status() -> dict[str, Any]:
                      "Governance Engine/README.md", "Governance Engine/governance_controller.py",
                      "Agent Adapters/README.md", "Intelligence Engine/planner.py",
                      "Execution Engine/execution_contract.py", "Testing Engine/quality_plan.py",
-                     "Memory & Knowledge Engine/knowledge_policy.json"):
+                     "Memory & Knowledge Engine/knowledge_policy.json",
+                     "Memory & Knowledge Engine/knowledge_store.py"):
         if not (FRAMEWORK_ROOT / required).is_file():
             missing.append(required)
     if not (FRAMEWORK_ROOT.parent / "AGENTS.md").is_file():
@@ -169,7 +175,7 @@ def framework_status() -> dict[str, Any]:
             "intelligence_planning": "AVAILABLE; deterministic profile-based planning, Agent review required",
             "execution_contract": "AVAILABLE; host Agent executes work, MCP does not run arbitrary commands",
             "quality_planning": "AVAILABLE; plans evidence gates, does not run tests",
-            "knowledge_policy": "POLICY_DEFINED; persistent semantic retrieval is not implemented",
+            "knowledge_policy": "AVAILABLE; evidence-backed persistent lexical retrieval; semantic embeddings are not implemented",
         },
     }
 
@@ -522,6 +528,21 @@ def get_quality_plan(requires_build: bool = False, requires_runtime: bool = Fals
         requires_runtime=requires_runtime,
         change_kind=change_kind,
     )
+
+
+@mcp.tool()
+def remember_project_knowledge(category: str, fact: str, evidence: str) -> dict[str, Any]:
+    """Store a verified, non-secret project fact with its evidence reference."""
+    return remember_fact(KNOWLEDGE_STORE_FILE, category, fact, evidence)
+
+
+@mcp.tool()
+def search_project_knowledge(query: str, limit: int = 5) -> dict[str, Any]:
+    """Search durable project facts using transparent lexical matching."""
+    try:
+        return search_facts(KNOWLEDGE_STORE_FILE, query, limit)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return {"status": "FAIL", "reason": f"Knowledge store could not be read safely: {exc}", "results": []}
 
 
 @mcp.tool()
