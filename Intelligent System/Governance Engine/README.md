@@ -9,7 +9,7 @@ Governance Engine is the supervisory policy and executable completion-control la
 - Use the MCP Server task ledger to coordinate task state across connected AI Agent clients.
 - Require domain self-checks, independent QA where applicable, and Release Engineer build/release checks.
 - Track actual build, test and runtime results. Route failures to the correct domain owner and require retesting.
-- Apply `completion_gate.json` through `governance_controller.py`; do not report COMPLETE while a required gate, real Engineer session ID, evidence reference or acceptance condition is missing or failed.
+- Apply `completion_gate.json` through `governance_controller.py`; do not report COMPLETE while a required gate, required session identifier, evidence reference or acceptance condition is missing or failed.
 
 ## Boundary
 MCP provides shared tools and a shared ledger. It does not create provider subagent sessions. The active AI Agent must use its host's documented agent/subagent API when available. MCP connection readiness is independent of optional native subagent support; never claim independent Engineer sessions unless the host verifies them.
@@ -20,7 +20,7 @@ The canonical role charters, profiles, registry, QA policy and detailed engineer
 ## Executable completion control
 
 - `governance_controller.py` provides the fail-closed completion evaluator used by the MCP Server's `close_task` operation.
-- A successful Engineer handoff must include the provider-issued session ID, a concise contribution summary and an evidence reference. The MCP defect ledger tracks domain owner, severity, fix evidence, independent manual retest and automated retest; unresolved defects block completion.
+- Every successful Engineer handoff must include a concise contribution summary and evidence reference. A real provider-issued session ID is additionally required only for execution_mode `native_subagent`; execution_mode `same_session` is valid when the active Agent performs role-scoped work in its own session. The MCP defect ledger tracks domain owner, severity, fix evidence, independent manual retest and automated retest; unresolved defects block completion.
 - Every required gate must be `PASS` with a summary and evidence reference, or `NOT APPLICABLE` with a recorded reason. Acceptance itself also requires an evidence reference.
 - MCP connectivity, profile discovery, or a parent-agent summary alone cannot satisfy a completion condition.
 - The controller evaluates recorded evidence metadata; the active host remains responsible for verifying that session IDs and evidence are genuine and retrievable.
