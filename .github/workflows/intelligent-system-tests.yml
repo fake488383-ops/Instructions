@@ -1,5 +1,4 @@
 name: Intelligent System Core Tests
-
 on:
   push:
     paths:
@@ -9,10 +8,14 @@ on:
     paths:
       - "Intelligent System/**"
       - ".github/workflows/intelligent-system-tests.yml"
-
 jobs:
   core-tests:
-    runs-on: ubuntu-latest
+    name: Core tests (\${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: \${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
