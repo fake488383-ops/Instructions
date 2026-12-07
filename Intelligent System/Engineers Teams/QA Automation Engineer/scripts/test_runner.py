@@ -52,6 +52,38 @@ def discover_framework() -> dict[str, Any]:
     }
 
 
+
+def validate_package_files() -> dict[str, Any]:
+    manifest_path = ENGINEERS_ROOT / "FRAMEWORK_PACKAGE_MANIFEST.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    missing: list[str] = []
+    for name in manifest.get("shared_required_files", []):
+        if not (ENGINEERS_ROOT / name).is_file():
+            missing.append(f"Engineers Teams/{name}")
+    for name in manifest.get("required_sibling_files", []):
+        if not (REPO_ROOT / name).is_file():
+            missing.append(name)
+    for name in manifest.get("required_root_files", []):
+        if not (REPO_ROOT.parent / name).is_file():
+            missing.append(f"../{name}")
+    return {"passed": not missing, "missing": missing}
+
+
+def validate_framework_json() -> dict[str, Any]:
+    ignored = {".git", ".runtime", ".venv", "venv", "node_modules", "__pycache__"}
+    checked = 0
+    errors: list[str] = []
+    for path in REPO_ROOT.rglob("*.json"):
+        if any(part in ignored for part in path.parts):
+            continue
+        checked += 1
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            errors.append(f"{path.relative_to(REPO_ROOT)}: {type(exc).__name__}: {exc}")
+    return {"passed": not errors, "checked": checked, "errors": errors}
+
+
 def run_unittest_suite(test_dir: Path) -> dict[str, Any]:
     loader = unittest.TestLoader()
     suite = loader.discover(str(test_dir), pattern="test_*.py", top_level_dir=str(test_dir))
@@ -92,6 +124,20 @@ def run_gate() -> dict[str, Any]:
         "name": "machine-readable capability profiles",
         "passed": profile_result["passed"],
         "details": profile_result,
+    })
+
+    package_result = validate_package_files()
+    checks.append({
+        "name": "manifest required package files",
+        "passed": package_result["passed"],
+        "details": package_result,
+    })
+
+    json_result = validate_framework_json()
+    checks.append({
+        "name": "framework JSON integrity",
+        "passed": json_result["passed"] and json_result["checked"] > 0,
+        "details": json_result,
     })
 
     test_dir = ENGINEER_DIR / "tests"
