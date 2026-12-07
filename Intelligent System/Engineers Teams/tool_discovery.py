@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -24,13 +25,25 @@ def discover_tools(engineer_names: list[str], max_tools: int = DEFAULT_TOOL_LIMI
         if not profile_path.is_file():
             raise FileNotFoundError(f"Profile missing: {name}")
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
-        recommended = profile.get("recommended_tools", [])
-        if not isinstance(recommended, list):
-            raise ValueError(f"recommended_tools must be a list: {name}")
+        # Human-readable recommendations are not shell executables. Prefer the
+        # explicit machine-readable tool_executables list; use only simple command
+        # identifiers as a backwards-compatible fallback.
+        executable_list = profile.get("tool_executables")
+        if executable_list is None:
+            recommendations = profile.get("recommended_tools", [])
+            if not isinstance(recommendations, list):
+                raise ValueError(f"recommended_tools must be a list: {name}")
+            executable_list = [
+                item for item in recommendations
+                if isinstance(item, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", item.strip())
+            ]
+        if not isinstance(executable_list, list):
+            raise ValueError(f"tool_executables must be a list: {name}")
         normalized = []
-        for executable in recommended:
-            if not isinstance(executable, str) or not executable.strip():
-                continue
+        for executable in executable_list:
+            if not isinstance(executable, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", executable.strip()):
+                raise ValueError(f"Invalid executable identifier in {name}: {executable!r}")
+            executable = executable.strip()
             if executable not in seen:
                 seen.add(executable)
                 unique.append(executable)
