@@ -33,7 +33,7 @@ The root file should:
 1. identify `Intelligent System/` as the local framework package;
 2. load the core profile, map, governance and workflow on first setup; reuse the validated index and load task-relevant details incrementally;
 3. require reading the complete charter and capability profile for each activated Engineer;
-4. invoke the existing Engineering Coordination Engine and existing adapters rather than creating duplicate orchestrators;
+4. invoke the single documented Governance/Connection Bridge workflow; do not assume an executable controller or provider adapter exists unless its files and runtime behavior are verified;
 5. require QA Automation and independent QA Testing according to the continuous workflow;
 6. require evidence-based reporting and honest status states;
 7. preserve project architecture, user data, permissions, and existing root cleanliness rules.
@@ -61,8 +61,8 @@ Do not copy all 14 role charters into root `AGENTS.md`. Keep specialized rules i
 - Keep service integrations separate from the Agent Execution Adapter: a service adapter accesses platform resources; the Agent Execution Adapter dispatches real Engineer sessions.
 - Verify a real authenticated request and read-after-write evidence before reporting the service as connected or a write as successful. Store secrets only in the host secret manager/environment.
 
-### Existing project engines
-Reuse the existing Engineering Coordination Engine, Instructions Adapter, Agent Execution Adapter, Result Validator, Audit Recorder, and Testing integration. Inspect actual project files before implementation. Extend sound components; do not create duplicate engines or a separate Governance Engine.
+### Actual framework components and implementation boundary
+The repository currently contains the Engineers Teams utilities, a Connection Bridge runtime, an MCP Server, and a Governance Engine policy folder. The Governance Engine currently contains its README and completion gate configuration; this repository snapshot does not contain a verified executable Governance controller, Result Validator, Audit Recorder, or built-in provider-specific runtime adapter. Do not refer to these as existing or operational components. Use the documented Connection Bridge and MCP capabilities that are actually present. If an executable controller or provider adapter is later implemented, add it only in its designated folder, define its contract, tests and entry point, and verify it before describing it as available. Never create duplicate orchestrators or claim that documentation alone performs runtime dispatch.
 
 ## 5. Continuous testing and coordination
 Follow `CONTINUOUS_ENGINEERING_WORKFLOW.md` for every development task:
