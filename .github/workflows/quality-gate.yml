@@ -37,3 +37,8 @@ jobs:
         shell: pwsh
         run: |
           python -m unittest discover -s "Intelligent System/Engineers Teams/tests" -p "test_*.py"
+
+      - name: Run Governance controller tests
+        shell: pwsh
+        run: |
+          python -m unittest discover -s "Intelligent System/Governance Engine/tests" -p "test_*.py"
