@@ -20,7 +20,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Framework Location:** Keep all detailed development-framework instructions and components inside `Intelligent System/`. Do not replace, shorten, rewrite or remove existing instructions in this `AGENTS.md`.
 - **Autonomous Execution:** Automatically perform all applicable roadmap automation, setup, connections and execution steps. Do not ask the user to repeat routine instructions; ask only when genuinely required user permission or credentials are needed.
 
-## 7 Task Final Report
+## 5 Task Final Report
 
 - **TASK FINAL REPORT:** Har task complete karne ke foran baad Task Final Report lazmi generate karo. Report real task activity se dynamically banao; rows, Engineers, features, tests ya metrics ki koi fixed tadaad nahi. Sirf actual verified work aur evidence dikhao. Har entry short title/value mein ho; lambi descriptions na likho. Jo section ya result apply nahi hota, usay invent na karo.
 - **OPENCODE REPORT RENDERER:** Active agent ka supported native Markdown/table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo; raw HTML/markup output na karo.
@@ -32,25 +32,3 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **PROBLEM AND SOLUTION:** Kaam ke dauran aane wali har actual problem aur uska matching solution side-by-side likho; dono short hon. Unresolved problem ko clearly mark karo. Koi problem na ho to `None` likho.
 - **SUGGESTION SUMMARY:** Har suggestion mein sirf short `FEATURE TITLE` aur neeche ek short line ho ke feature add karne se kya faida hoga. Sirf relevant, evidence-based suggestions; fixed count nahi. Approval ke baghair implement na karo.
 
-<table align="center" width="100%" bgcolor="#000000" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; white-space: normal;">
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Existing Feature Title / Missing]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Added / Updated Feature Title]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">ENGINEER SUMMARY</th></tr>
-  <tr>
-    <td color="#FFFFFF" align="center" colspan="4">[Engineer Title]<br>[Short Contribution]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[Engineer Title]<br>[Short Contribution]</td>
-    <td color="#FFFFFF" align="center" colspan="4">[Engineer Title]<br>[Short Contribution]</td>
-  </tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">TESTING SUMMARY</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TOOL</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING FEATURE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">STATUS</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="2">[Type]</td><td color="#FFFFFF" align="center" colspan="2">[Tool Name]</td><td color="#FFFFFF" align="center" colspan="2">[Child Feature]</td><td color="#FFFFFF" align="center" colspan="2">[Metric + Unit]</td><td color="#FFFFFF" align="center" colspan="2">[Count]</td><td color="#FFFFFF" align="center" colspan="2">[PASS / FAIL]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">EXECUTION SUMMARY</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
-  <tr><td color="#FFFFFF" align="center" colspan="4">[Debug / Release EXE]</td><td color="#FFFFFF" align="center" colspan="4">[Start: s | CPU: % | GPU: % | RAM: MB]</td><td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
-  <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
-  <tr><td color="#FFFFFF" align="center" valign="top" colspan="6">[Short Problem / None]</td><td color="#FFFFFF" align="center" valign="top" colspan="6">[Short Solution / Unresolved]</td></tr>
-  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
-  <tr><td color="#FFFFFF" align="left" colspan="12"><strong>[FEATURE TITLE]</strong><br>[Short benefit of adding this feature]</td></tr>
-</table>
