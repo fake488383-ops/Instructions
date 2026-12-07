@@ -1,18 +1,3 @@
-# CURRENT FRAMEWORK AUTHORITY — OVERRIDES LEGACY REFERENCES BELOW
-
-This block is the current authoritative framework instruction. It takes precedence over any conflicting legacy wording later in this file. The original instructions below are intentionally preserved.
-
-- The root entry point is `AGENTS.md`.
-- The only authoritative development framework package is `Autonomous Development/`. Its canonical components are `Engineers Teams/`, `Governance Engine/`, `MCP Server/`, `Agent Adapters/`, and `Configuration/`.
-- The canonical Engineer roster is exactly 14 roles, defined by the existing folders and profiles in `Autonomous Development/Engineers Teams/`. Assess all 14 profiles and activate only task-relevant Engineers. Do not use the obsolete 35-role count, invent additional roles, or ask the user to select Engineers again.
-- Any later reference in this file to a root-level `Engineering Team/`, root-level `Governance Engine/`, 35 Engineer profiles/sessions, or controller paths outside `Autonomous Development/` is legacy guidance and must not be executed. Do not create duplicate root packages or missing-path placeholders.
-- Discover Governance, MCP, adapters, controllers, contracts, and runtime components only at their verified locations inside `Autonomous Development/`. A missing executable component must be reported as missing; documentation or configuration alone is not runtime proof.
-- Use the shared MCP service at `Autonomous Development/MCP Server/server.py` for the framework's Engineer registry, task ledger, handoffs, and verification evidence. MCP connection success does not prove provider-native Engineer dispatch; report those capabilities separately and only from real evidence.
-- For current startup, implementation, testing, recovery, and reporting procedures, follow `Autonomous Development/AGENT_ROADMAP_AUTOMATION.md` and `Autonomous Development/DEVELOPMENT_RULES.md`.
-- Preserve all other existing project files and the original instructions below. Do not create duplicate framework folders or modify product source as part of framework setup unless the requested task requires it.
-
----
-
 # Enterprise Level Software Engineering AI Instruction
 
 ## 1 Overview
