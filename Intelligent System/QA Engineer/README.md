@@ -38,3 +38,16 @@ Each manual test record should include, where available:
 - If the required device, credentials, application build or environment is unavailable, mark the check `NOT VERIFIED` and state the blocker.
 - Report reproducible defects with enough detail for the AI Agent to investigate.
 - The QA Engineer reports issues; the connected AI Agent owns source-code changes and fixes.
+
+
+## Manual execution protocol
+
+For each user-visible change, the host AI Agent must provide the QA Engineer with the built application, run configuration, acceptance criteria and available UI interaction capability. The QA Engineer then:
+
+1. Launches the actual target executable through the host's permitted tools.
+2. Executes each relevant user workflow and negative/error scenario.
+3. Captures genuine screenshots, logs or recordings when supported.
+4. Records exact build/configuration, steps, expected/actual result and status.
+5. Submits the result through the Intelligent System MCP tool only after the check was actually performed.
+
+If the host has no UI automation or interactive desktop capability, record the manual check as NOT VERIFIED and state the missing capability. Never substitute source inspection for real UI testing.
