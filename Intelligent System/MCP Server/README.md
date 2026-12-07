@@ -45,3 +45,16 @@ A successful MCP handshake is only a connection PASS. Do not report provider sub
 ## Security
 
 Keep STDIO local. Do not expose this server over an unauthenticated network. Do not put API keys or provider credentials in committed config files. The MCP tools do not accept arbitrary filesystem paths or shell commands.
+
+## Agent-managed first-time installation
+
+The active coding agent is expected to install and connect this service automatically when instructed to follow the project-root AGENTS.md; the user should not need to run setup commands manually or issue separate MCP-connection prompts.
+
+- Inspect the existing framework-local .venv and dependency state first; reuse it when healthy.
+- If absent or invalid, create the local virtual environment and install requirements.txt.
+- Discover the exact host's documented native MCP configuration. Merge the service entry with absolute paths and STDIO transport; preserve unrelated settings and existing MCP servers.
+- Reload the host MCP client using supported controls, then invoke framework_status and list_engineers and verify the canonical 14-role registry.
+- Reuse an already connected healthy service rather than creating duplicate entries or environments.
+- Continue to provider-adapter setup separately: MCP connection does not prove independent subagent dispatch.
+
+The user's standing authorization covers these routine in-scope setup and configuration actions. Host-enforced authentication, user-only approval, UAC, quotas, billing and security restrictions remain in force and must never be bypassed.
