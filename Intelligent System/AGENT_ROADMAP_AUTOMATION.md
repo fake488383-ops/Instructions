@@ -1,7 +1,7 @@
 # Agent Roadmap — Automated Execution Edition
 
 ## Mission
-When `AGENTS.md` is followed, this document is loaded automatically as the single unified development-framework authority and operational roadmap. `AGENTS.md` remains the sole user-facing project-root entry point; this file is not a second entry point. This document consolidates the former `DEVELOPMENT_RULES.md`; do not maintain or follow a separate duplicate rule set. Execute the complete framework initialization and requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. The `Intelligent System/` folder is contained in the host project root. The root-level `agents.py` is a separate user-facing product AI runtime and is not part of this coding framework. The `AGENTS.md`, `MCP Server/`, `Agent Adapters/`, `Governance Engine/`, `Configuration/`, and `Engineers Teams/` components remain inside `Intelligent System/`.
+When `AGENTS.md` is followed, this document is loaded automatically as the single unified development-framework authority and operational roadmap. `AGENTS.md` remains the sole user-facing project-root entry point; this file is not a second entry point. This document contains the complete development-framework rules; no separate development-rules file is maintained. Execute the complete framework initialization and requested development task without asking the user to repeat routine setup, connection, Engineer selection, testing, repair, or verification instructions. The `Intelligent System/` folder is contained in the host project root. The root-level `agents.py` is a separate user-facing product AI runtime and is not part of this coding framework. The `AGENTS.md`, `MCP Server/`, `Agent Adapters/`, `Governance Engine/`, `Configuration/`, and `Engineers Teams/` components remain inside `Intelligent System/`.
 
 ## 1. Mandatory startup — do this automatically
 0. Preserve the project-root `agents.py`; it belongs to the product's conversational AI runtime, not to this coding-agent framework. Do not overwrite, relocate or create a duplicate.
@@ -119,6 +119,6 @@ This setup is idempotent: an existing healthy MCP installation/configuration and
 - A product UI button must enter the app's AI conversation flow through the existing application backend/Qt WebChannel boundary. Do not launch a coding agent, expose coding-agent credentials, or expose MCP administration tools to end users.
 
 ## 9. Single Source of Development Rules
-- This file is the sole authoritative source for operational roadmap and detailed development-framework rules.
-- `DEVELOPMENT_RULES.md` is retained only as a compatibility pointer for older references. It must not contain a second copy of rules.
-- If a rule needs to change, update this file rather than creating duplicate instructions elsewhere. Root `AGENTS.md` remains authoritative for project-wide entry-point, architecture and Task Final Report requirements.
+- This file is the sole authoritative source for the operational roadmap and all detailed development-framework rules.
+- The separate development-rules file has been retired; its required rules are consolidated here.
+- Add or update all development-framework rules in this file. Do not recreate a duplicate rules file. Root `AGENTS.md` remains authoritative for project-wide entry-point, architecture and Task Final Report requirements.
