@@ -1,4 +1,4 @@
-"""Project-local allowlisted test-tool installer and automatic QA runner."""
+"""Centralized allowlisted test-tool manager with reuse, inventory limits and safe cleanup."""
 from __future__ import annotations
 
 import json
@@ -6,18 +6,19 @@ import os
 import subprocess
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-# Runtime data is deliberately pinned inside Intelligent System; environment overrides
-# cannot redirect installations or evidence outside the project root.
 DATA = ROOT / "data"
 HOME = DATA / "tool-manager"
 VENV = HOME / "venv"
 STATE = HOME / "installed_tools.json"
 MAX_TOOLS = 150
+MAX_INSTALLED_TOOLS = 150
+MAX_HISTORY = 500
 MAX_TIMEOUT = 300
+UNUSED_RETENTION_DAYS = 30
 CATALOG = {
     "pytest": {"package": "pytest>=8,<9", "module": "pytest", "command": "pytest"},
     "ruff": {"package": "ruff>=0.8,<1", "module": "ruff", "command": "ruff"},
@@ -33,6 +34,13 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def _parse_time(value):
+    try:
+        return datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def load():
     if not STATE.exists():
         return {"schema_version": 1, "tools": {}, "history": [], "pending": {}}
@@ -46,9 +54,18 @@ def load():
 
 def save(data):
     HOME.mkdir(parents=True, exist_ok=True)
+    data["history"] = data.get("history", [])[-MAX_HISTORY:]
     tmp = STATE.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
     tmp.replace(STATE)
+
+
+def _record(data, action, name=None, status="PASS", **details):
+    entry = {"action": action, "at": now(), "status": status, **details}
+    if name:
+        entry["name"] = name
+    data.setdefault("history", []).append(entry)
+    data["history"] = data["history"][-MAX_HISTORY:]
 
 
 def python_exe():
@@ -60,15 +77,12 @@ def exe(name):
 
 
 def runtime_environment(tool_name=None):
-    """Keep package caches, temporary installer files and Pyright's Node runtime local."""
     HOME.mkdir(parents=True, exist_ok=True)
     local_tmp = HOME / "tmp"
     local_tmp.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["PIP_CACHE_DIR"] = str(HOME / "pip-cache")
-    env["TMP"] = str(local_tmp)
-    env["TEMP"] = str(local_tmp)
-    env["TMPDIR"] = str(local_tmp)
+    env["TMP"] = env["TEMP"] = env["TMPDIR"] = str(local_tmp)
     if tool_name == "pyright":
         env["PYRIGHT_PYTHON_CACHE_DIR"] = str(HOME / "pyright-cache")
         env["PYRIGHT_PYTHON_ENV_DIR"] = str(HOME / "pyright-node-env")
@@ -80,13 +94,17 @@ def run(args, timeout=60, cwd=None, env=None):
 
 
 def list_tools():
+    data = load()
     return {
         "catalog": CATALOG,
         "catalog_count": len(CATALOG),
         "max_catalog_entries": MAX_TOOLS,
-        "installed": load()["tools"],
+        "max_installed_tools": MAX_INSTALLED_TOOLS,
+        "installed_count": len(data["tools"]),
+        "installed": data["tools"],
         "environment": str(VENV),
         "installation_root": str(HOME),
+        "cleanup_retention_days": UNUSED_RETENTION_DAYS,
     }
 
 
@@ -101,53 +119,96 @@ def check_tool(name):
         return {"name": name, "installed": False, "verified": False, "detail": result.stderr[-2000:]}
     command = CATALOG[name]["command"]
     exists = bool(exe(command).is_file()) if command else True
-    return {
-        "name": name,
-        "installed": True,
-        "verified": exists,
-        "version": result.stdout.strip(),
-        "command": str(exe(command)) if command else None,
-    }
+    return {"name": name, "installed": True, "verified": exists, "version": result.stdout.strip(),
+            "command": str(exe(command)) if command else None}
 
 
 def _create_environment():
     if VENV.exists():
         return
     HOME.mkdir(parents=True, exist_ok=True)
-    local_tmp = HOME / "tmp"
-    local_tmp.mkdir(parents=True, exist_ok=True)
     result = run([sys.executable, "-m", "venv", str(VENV)], timeout=120, env=runtime_environment())
-    if result.returncode:
-        raise RuntimeError((result.stderr or result.stdout)[-4000:])
-    if not python_exe().is_file():
-        raise RuntimeError("Virtual environment Python executable missing")
+    if result.returncode or not python_exe().is_file():
+        raise RuntimeError((result.stderr or result.stdout)[-4000:] or "Virtual environment Python executable missing")
 
 
-def _install_approved(name):
+def _mark_used(name, action="use"):
+    data = load()
+    entry = data["tools"].setdefault(name, {"package": CATALOG[name]["package"], "installed_at": now(), "verified": True})
+    entry["last_used_at"] = now()
+    entry["usage_count"] = int(entry.get("usage_count", 0)) + 1
+    _record(data, action, name)
+    save(data)
+
+
+def cleanup_unused_tools(retention_days=UNUSED_RETENTION_DAYS, apply=False, protected_tools=None):
+    """Preview by default; uninstall only stale, managed, unprotected catalog packages when apply=True."""
+    retention_days = max(1, min(int(retention_days), 3650))
+    protected = set(protected_tools or [])
+    data = load()
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+    eligible = []
+    for name, entry in data["tools"].items():
+        if name not in CATALOG or name in protected or entry.get("pinned", False):
+            continue
+        last = _parse_time(entry.get("last_used_at") or entry.get("installed_at"))
+        if last is not None and last < cutoff:
+            eligible.append(name)
+    removed, errors = [], []
+    if apply:
+        for name in eligible:
+            try:
+                if python_exe().is_file():
+                    result = run([str(python_exe()), "-m", "pip", "uninstall", "-y", name], timeout=MAX_TIMEOUT,
+                                 env=runtime_environment())
+                    if result.returncode:
+                        raise RuntimeError((result.stderr or result.stdout)[-2000:])
+                data["tools"].pop(name, None)
+                _record(data, "cleanup_uninstall", name, "PASS")
+                removed.append(name)
+            except Exception as exc:
+                errors.append({"name": name, "error": str(exc)})
+                _record(data, "cleanup_uninstall", name, "FAIL", error=str(exc))
+        save(data)
+    return {"status": "PASS" if not errors else "FAIL", "dry_run": not apply,
+            "retention_days": retention_days, "eligible": eligible, "removed": removed,
+            "protected": sorted(protected), "errors": errors,
+            "note": "Only managed catalog packages are considered; shared dependencies and non-catalog packages are not pruned."}
+
+
+def _install_approved(name, protected_tools=None):
     if name not in CATALOG:
         raise ValueError("Tool is not in the approved catalog")
     current = check_tool(name)
     if current["verified"]:
+        data = load()
+        entry = data["tools"].setdefault(name, {"package": CATALOG[name]["package"], "installed_at": now()})
+        entry.update({"verified": True, "version": current.get("version")})
+        entry.setdefault("usage_count", 0)
+        _record(data, "reuse", name)
+        save(data)
         return {"status": "ALREADY_INSTALLED", "name": name, "verification": current}
+
+    data = load()
+    if name not in data["tools"] and len(data["tools"]) >= MAX_INSTALLED_TOOLS:
+        cleanup = cleanup_unused_tools(apply=True, protected_tools=set(protected_tools or []) | {name})
+        data = load()
+        if len(data["tools"]) >= MAX_INSTALLED_TOOLS:
+            raise RuntimeError("Installed-tool limit reached; no safe unused managed tool could be removed. Review cleanup report: " + str(cleanup))
+
     _create_environment()
-    result = run(
-        [str(python_exe()), "-m", "pip", "install", "--disable-pip-version-check", CATALOG[name]["package"]],
-        timeout=MAX_TIMEOUT,
-        env=runtime_environment(name),
-    )
+    result = run([str(python_exe()), "-m", "pip", "install", "--disable-pip-version-check", CATALOG[name]["package"]],
+                 timeout=MAX_TIMEOUT, env=runtime_environment(name))
     if result.returncode:
         raise RuntimeError((result.stderr or result.stdout)[-5000:])
     verification = check_tool(name)
     if not verification["verified"]:
         raise RuntimeError("Install verification failed: " + str(verification))
     data = load()
-    data["tools"][name] = {
-        "package": CATALOG[name]["package"],
-        "installed_at": now(),
-        "verified": True,
-        "version": verification["version"],
-    }
-    data["history"].append({"action": "install", "name": name, "at": now(), "status": "PASS"})
+    data["tools"][name] = {"package": CATALOG[name]["package"], "installed_at": now(),
+                           "last_used_at": now(), "usage_count": 0, "verified": True,
+                           "version": verification["version"], "pinned": False}
+    _record(data, "install", name)
     save(data)
     return {"status": "PASS", "name": name, "verification": verification, "installer_output": result.stdout[-2500:]}
 
@@ -161,15 +222,10 @@ def plan_install(name):
     data = load()
     data["pending"][token] = {"name": name, "created_at": now()}
     save(data)
-    return {
-        "status": "APPROVAL_REQUIRED",
-        "name": name,
-        "package": CATALOG[name]["package"],
-        "approval_token": token,
-        "environment": str(VENV),
-        "impact": "Installs only into the isolated Intelligent System environment.",
-        "next_step": "Use auto_test_project for approved automatic QA setup, or explicitly approve install_tool.",
-    }
+    return {"status": "APPROVAL_REQUIRED", "name": name, "package": CATALOG[name]["package"],
+            "approval_token": token, "environment": str(VENV),
+            "impact": "Installs only into the isolated Intelligent System environment.",
+            "next_step": "Use auto_test_project for approved automatic QA setup, or explicitly approve install_tool."}
 
 
 def install_tool(name, approval_token, user_approved=False):
@@ -203,16 +259,12 @@ def run_tool(name, arguments=None, working_directory=None, timeout_seconds=120):
     command = [str(exe(CATALOG[name]["command"])), *args]
     try:
         result = run(command, timeout=timeout, cwd=str(cwd), env=runtime_environment(name))
-        return {
-            "status": "PASS" if result.returncode == 0 else "FAIL",
-            "tool": name,
-            "command": command,
-            "working_directory": str(cwd),
-            "exit_code": result.returncode,
-            "stdout": result.stdout[-10000:],
-            "stderr": result.stderr[-10000:],
-        }
+        _mark_used(name, "run")
+        return {"status": "PASS" if result.returncode == 0 else "FAIL", "tool": name, "command": command,
+                "working_directory": str(cwd), "exit_code": result.returncode,
+                "stdout": result.stdout[-10000:], "stderr": result.stderr[-10000:]}
     except subprocess.TimeoutExpired:
+        _mark_used(name, "run_timeout")
         return {"status": "FAIL", "tool": name, "command": command, "detail": f"Timed out after {timeout} seconds"}
 
 
@@ -227,50 +279,26 @@ def _python_files(project):
 
 
 def auto_test_project(project_directory):
-    """Install missing allowlisted tools and run relevant Python checks without a prompt."""
     project = Path(project_directory).resolve()
     if not project.is_dir():
         raise ValueError("Project directory must exist")
     python_files = _python_files(project)
     if not python_files:
-        return {
-            "status": "NOT_APPLICABLE",
-            "project_directory": str(project),
-            "detail": "No Python source files found; no Python testing tools were installed.",
-            "installations": [],
-            "checks": [],
-        }
-
-    has_tests = any(
-        path.name.startswith("test_") or path.name.endswith("_test.py")
-        for path in python_files
-    )
+        return {"status": "NOT_APPLICABLE", "project_directory": str(project),
+                "detail": "No Python source files found; no Python testing tools were installed.",
+                "installations": [], "checks": []}
+    has_tests = any(path.name.startswith("test_") or path.name.endswith("_test.py") for path in python_files)
     required = (["pytest"] if has_tests else []) + ["ruff", "pyright"]
-    installations = []
-    for name in required:
-        installations.append(_install_approved(name))
-
+    installations = [_install_approved(name, protected_tools=required) for name in required]
     checks = []
     if has_tests:
         checks.append(run_tool("pytest", ["-q"], str(project)))
-    checks.append(run_tool("ruff", ["check", "."], str(project)))
-    checks.append(run_tool("pyright", ["."], str(project)))
+    checks.extend([run_tool("ruff", ["check", "."], str(project)), run_tool("pyright", ["."], str(project))])
     statuses = [item["status"] for item in checks]
     overall = "FAIL" if "FAIL" in statuses else ("PASS" if statuses and all(s == "PASS" for s in statuses) else "NOT VERIFIED")
     data = load()
-    data["history"].append({
-        "action": "automatic_project_qa",
-        "at": now(),
-        "project_directory": str(project),
-        "tools": required,
-        "status": overall,
-        "checks": [{"tool": item.get("tool"), "status": item["status"], "exit_code": item.get("exit_code")} for item in checks],
-    })
+    _record(data, "automatic_project_qa", status=overall, project_directory=str(project), tools=required,
+            checks=[{"tool": item.get("tool"), "status": item["status"], "exit_code": item.get("exit_code")} for item in checks])
     save(data)
-    return {
-        "status": overall,
-        "project_directory": str(project),
-        "installation_root": str(HOME),
-        "installations": installations,
-        "checks": checks,
-    }
+    return {"status": overall, "project_directory": str(project), "installation_root": str(HOME),
+            "installations": installations, "checks": checks}
