@@ -8,6 +8,25 @@ Every Intelligent System component and every file it owns must remain under this
 
 The target application/project may be tested from its own project directory, but the test tools and Intelligent System runtime data remain inside this directory.
 
+## Entry-point analysis and operational verification
+
+The root `AGENTS.md` is only the entry point and task roadmap. This README owns the Intelligent System's internal operating instructions. Whenever the root roadmap directs an agent here, perform this analysis before changing the framework:
+
+1. Inspect the complete `Intelligent System/` tree and identify each module's purpose and ownership.
+2. Read the core implementation, Tool Manager, MCP Server, QA Engineer and QA Automation Engineer documentation and source.
+3. Check dependency declarations, local runtime/virtual-environment state, MCP configuration, tool inventory, test files and CI evidence where accessible.
+4. Run the framework's applicable unit tests and local MCP initialization/tool smoke checks when the required runtime is available.
+5. Compare observed behavior with documented capabilities. Mark each capability PASS, FAIL, NOT VERIFIED or NOT APPLICABLE; configuration and documentation alone are not runtime proof.
+6. Identify missing, incomplete, duplicated, unsafe or broken components and produce a task-scoped repair plan.
+7. Implement framework changes only inside this `Intelligent System/` directory, update its documentation/tests, and rerun affected checks.
+8. Keep host-dependent actions (actual editor/AI Agent MCP connection, project builds, executable launches and UI interaction) NOT VERIFIED until tested in the real host environment.
+
+### Runtime setup and verification
+
+Install and run the framework from this directory using its declared requirements. Create its virtual environment, install `requirements.txt`, run the unit tests under `QA Automation Engineer/`, and launch `MCP Server/server.py` for a local stdio initialization and tool-call smoke test when the environment permits. Configure the actual host AI Agent to use the framework's local Python executable and MCP server entry point. A local stdio smoke test does not prove that the user's real editor or AI Agent is connected.
+
+The connected AI Agent remains responsible for application source edits, native builds, app launches, UI interaction and production-code fixes. The Intelligent System coordinates, records evidence, manages its own tools and guides QA; it must not claim to perform host actions it cannot actually execute.
+
 ## Architecture and ownership
 
 1. **Connected AI Agent:** understands the user's request, inspects the project, makes the final specialist-role decision, edits code, runs builds, launches the application and fixes code using its own tools.
