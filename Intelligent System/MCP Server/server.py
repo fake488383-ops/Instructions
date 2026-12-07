@@ -116,5 +116,41 @@ def auto_test_project(project_directory: str) -> dict:
     return tool_manager.auto_test_project(project_directory)
 
 
+@mcp.tool()
+def detect_project_technologies(project_directory: str) -> dict:
+    """Detect project languages, build markers and Qt presence without installing tools."""
+    return tool_manager.detect_project_technologies(project_directory)
+
+
+@mcp.tool()
+def plan_project_tools(project_directory: str) -> dict:
+    """Select applicable managed and host-native tools for the detected project stack."""
+    return tool_manager.plan_project_tools(project_directory)
+
+
+@mcp.tool()
+def tool_health_report() -> dict:
+    """Check Tool Manager environment, inventory and history health."""
+    return tool_manager.tool_health_report()
+
+
+@mcp.tool()
+def resource_snapshot() -> dict:
+    """Return best-effort CPU, RAM and disk metrics; unavailable metrics remain explicit."""
+    return tool_manager.resource_snapshot()
+
+
+@mcp.tool()
+def learning_summary(limit: int = 100) -> dict:
+    """Summarize recorded QA outcomes to suggest regression focus without changing policy."""
+    return tool_manager.learning_summary(limit)
+
+
+@mcp.tool()
+def recovery_guidance(test_result: dict) -> dict:
+    """Generate actionable recovery steps from observed failed QA checks."""
+    return tool_manager.recovery_guidance(test_result)
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")
