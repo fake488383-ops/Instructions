@@ -112,3 +112,36 @@ This setup is idempotent: reuse a healthy MCP installation and configuration. On
 - This file is the sole authoritative source for the operational roadmap and all detailed development-framework rules.
 - The separate development-rules file has been retired; its required rules are consolidated here.
 - Add or update all development-framework rules in this file. Do not recreate a duplicate rules file. Root `AGENTS.md` remains authoritative for project-wide entry-point, architecture and Task Final Report requirements.
+
+## 10. Universal AI Development Core
+
+The existing Intelligent System is the single shared development framework for compatible AI coding Agents. Extend this framework in place; do not create a duplicate framework or alter the canonical Engineer folders under Engineers Teams.
+
+### Core components
+- **Universal Connection:** The MCP Server is the primary shared connection. Agent Adapters contains only documented per-host MCP client configuration templates. CLI/API/native integrations may be added as additional interfaces only when implemented and verified; they must not create a duplicate task ledger or second framework service.
+- **Intelligence Engine:** Converts requests and canonical Engineer capability profiles into a structured plan, recommended role assignments, work packets, development phases and quality gates. Current planner is deterministic profile matching, not an LLM. The connected Agent must review project context and final Engineer scope.
+- **Execution Engine:** Defines role-scoped work packets, allowed work categories, execution ownership and evidence requirements. The connected host Agent performs actual file edits, terminal operations, builds and launches using its own permitted tools.
+- **Testing Engine:** Produces task-specific test and QA gates. The connected Agent and QA Engineers execute tests and record actual evidence. A test plan is not a test result.
+- **Memory & Knowledge Engine:** Defines trusted project sources, durable knowledge and ephemeral diagnostic evidence. Current policy is defined, but semantic indexing, retrieval and cross-session memory are not implemented.
+- **Governance Engine:** Enforces fail-closed completion, evidence, defects, acceptance and verification requirements. It supervises framework work; it is not a product QA Engineer.
+- **MCP Server:** Exposes the shared Engineer registry, planning, execution contracts, quality plans, task ledger, handoffs, evidence and governance completion tools.
+
+### Required autonomous task lifecycle
+1. Read project-root AGENTS.md and this roadmap; verify framework status and canonical Engineer registry.
+2. Inspect the target project and understand the requested outcome, constraints and acceptance criteria.
+3. Call plan_development; inspect full charters for relevant Engineers and confirm the final assignment scope.
+4. Create a task record and obtain the execution contract and quality plan.
+5. Use host-native independent subagents only when the active Agent has verified that capability. Otherwise coordinate role-scoped Engineer work in the active Agent session using execution_mode same_session.
+6. Each assigned Engineer completes its domain work and self-check; QA Testing Engineer performs independent manual verification and QA Automation Engineer owns automated verification.
+7. Run applicable tests, builds and application runtime checks through the host Agent's permitted tools. Record only observed results and retrievable evidence.
+8. Governance evaluates handoffs, acceptance, required gates, defects and blockers. Return failed work to its domain owner and repeat within configured retry limits.
+9. Close the task only after the executable Governance evaluator returns PASS; otherwise report PARTIAL, BLOCKED or NOT VERIFIED with outstanding conditions.
+
+### Execution truth and safety
+- MCP connectivity proves only that the MCP request reached the framework; it does not prove native subagent dispatch.
+- A real provider-issued session ID is required only when execution_mode is native_subagent. same_session handoffs must still include a truthful summary and evidence reference.
+- Never fabricate Engineer activation, independent sessions, command execution, tests, builds, runtime observations or evidence.
+- The MCP Server does not execute arbitrary shell commands or modify product source. Those actions belong to the connected host Agent under its own permission model.
+- Keep user credentials and secrets out of repository files and durable knowledge.
+- Preserve the existing 14 Engineer folders and role-specific assets. Do not rename, regenerate or replace them as part of core upgrades.
+
