@@ -14,6 +14,17 @@ class MCPServerContractTests(unittest.TestCase):
         self.assertEqual(result["expected_engineer_count"], 14)
         self.assertEqual(result["status"], "PASS")
         self.assertIn("NOT VERIFIED", result["provider_dispatch"])
+        self.assertIn("intelligence_planning", result["development_core"])
+
+    def test_development_planning_and_quality_tools_are_available(self):
+        plan = server.plan_development("Build API and database backend", requires_build=True)
+        self.assertIn(plan["status"], {"READY_FOR_AGENT_REVIEW", "NEEDS_AGENT_REVIEW"})
+        self.assertTrue(plan["required_gates"]["tests"])
+        contract = server.get_execution_contract(plan)
+        self.assertEqual(contract["dispatch_mode"], "ACTIVE_AGENT_COORDINATION")
+        quality = server.get_quality_plan(requires_build=True, requires_runtime=True)
+        gate_ids = {item["id"] for item in quality["gates"]}
+        self.assertTrue({"tests", "manual_qa", "automated_qa", "acceptance", "build", "runtime"} <= gate_ids)
 
     def test_list_engineers_reports_canonical_registry(self):
         result = server.list_engineers()
