@@ -24,6 +24,12 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **No False Capability Claims:** Configuration examples and scaffolding are not proof of a working MCP runtime, live agent connection, manual test, or automated test. Verify each capability in its actual host environment before marking it operational.
 - **No Routine Confirmation:** Automatically perform applicable roadmap, setup and verification steps. Ask only when genuinely required permissions, credentials, or user decisions are missing.
 
+- **Intelligent Workflow:** Follow the task-understanding, planning, QA orchestration, feedback/recovery, failure-prioritization, evidence, health-monitoring and continuous-improvement procedures in `Intelligent System/README.md`. Keep planning proportional to task size.
+- **QA Ownership:** `QA Engineer/` performs real manual application/UI checks; `QA Automation Engineer/` performs automated and regression checks. Both report findings and evidence; the connected AI Agent owns code fixes.
+- **Feedback Loop:** After implementation, coordinate applicable QA, return actionable failures to the AI Agent, apply fixes through the AI Agent, and rerun affected checks plus relevant regression coverage. Stop and report blockers honestly when progress is not possible.
+- **Evidence Gate:** Record actual commands/scenarios, environment/build identity, results and evidence references where available. Use only `PASS`, `FAIL` or `NOT VERIFIED`; never infer a successful runtime, MCP handshake, test or application launch from documentation or configuration alone.
+- **Health and Learning:** Check MCP/host/module/test-tool availability only where observable. Use prior verified failures to suggest targeted regression coverage and improvements; do not silently change project code, policies, security settings or user-approved configuration as a learning side effect.
+
 ## 5 Task Final Report
 
 - **TASK FINAL REPORT:** Har task complete karne ke foran baad Task Final Report lazmi generate karo. Report real task activity se dynamically banao; rows, Engineers, features, tests ya metrics ki koi fixed tadaad nahi. Sirf actual verified work aur evidence dikhao. Har entry short title/value mein ho; lambi descriptions na likho. Jo section ya result apply nahi hota, usay invent na karo.
