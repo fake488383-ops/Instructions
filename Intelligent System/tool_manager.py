@@ -25,7 +25,7 @@ def load():
     d = json.loads(STATE.read_text(encoding="utf-8"))
     if d.get("schema_version") != 1 or not isinstance(d.get("tools"), dict):
         raise ValueError("Invalid tool inventory")
-    d.setdefault("pending", {}); d.setdefault("history", {})
+    d.setdefault("pending", {}); d.setdefault("history", [])
     return d
 def save(d):
     HOME.mkdir(parents=True, exist_ok=True)
