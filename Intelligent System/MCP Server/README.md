@@ -58,3 +58,9 @@ The active coding agent is expected to install and connect this service automati
 - Continue to provider-adapter setup separately: MCP connection does not prove independent subagent dispatch.
 
 The user's standing authorization covers these routine in-scope setup and configuration actions. Host-enforced authentication, user-only approval, UAC, quotas, billing and security restrictions remain in force and must never be bypassed.
+
+## Governance completion enforcement
+
+The MCP Server imports `Governance Engine/governance_controller.py` and calls its fail-closed evaluator from `close_task`. A task cannot close unless acceptance is met, every selected Engineer has a PASS handoff with a provider session ID and evidence reference, and every required gate is PASS with evidence or NOT APPLICABLE with a reason.
+
+The MCP ledger validates that these fields are present; it cannot independently authenticate a provider session ID or prove that an external evidence URI is retrievable. The active host and Connection Bridge must verify those facts before recording PASS. MCP connectivity is never dispatch proof.
