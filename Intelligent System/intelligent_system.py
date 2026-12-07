@@ -130,14 +130,22 @@ def record_result(task_id: str, engineer: str, test_name: str, status: str,
     return result
 
 def _refresh_completion(task: dict[str, Any]) -> None:
-    statuses = [x["status"] for x in task["checks"]]
+    # Keep the full audit trail, but use the latest result per named check to
+    # determine whether a previously failing check has passed its retest.
+    latest: dict[str, dict[str, Any]] = {}
+    for item in task["checks"]:
+        latest[item["test_name"]] = item
+    statuses = [x["status"] for x in latest.values()]
     if "FAIL" in statuses:
         task["completion"] = "FAIL"
+        task["state"] = "NEEDS_FIX"
     elif statuses and all(x == "PASS" for x in statuses):
         task["completion"] = "PASS"
         task["state"] = "VERIFIED"
     else:
         task["completion"] = "NOT VERIFIED"
+        if task["state"] == "VERIFIED":
+            task["state"] = "TESTING"
 
 def get_feedback(task_id: str) -> list[dict[str, Any]]:
     return get_task(task_id)["feedback"]
