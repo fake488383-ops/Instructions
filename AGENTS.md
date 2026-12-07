@@ -35,19 +35,27 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **PROBLEM AND SOLUTION:** Kaam ke dauran aane wali har actual problem aur uska matching solution side-by-side likho; dono short hon. Unresolved problem ko clearly mark karo. Koi problem na ho to `None` likho.
 - **SUGGESTION SUMMARY:** Har suggestion mein sirf short `FEATURE TITLE` aur neeche ek short line ho ke feature add karne se kya faida hoga. Sirf relevant, evidence-based suggestions; fixed count nahi. Approval ke baghair implement na karo.
 
-### Task Final Report — Markdown Table Template
+### Task Final Report — Original Layout Template
 
-| SECTION | FIELD | DETAILS |
-|---|---|---|
-| BEFORE / AFTER | BEFORE | [Existing feature title / Missing] |
-| BEFORE / AFTER | AFTER | [Feature title actually added or updated] |
-| ENGINEER SUMMARY | [Engineer / Role Title] | [Short actual contribution] |
-| ENGINEER SUMMARY | [Engineer / Role Title] | [Short actual contribution] |
-| ENGINEER SUMMARY | [Engineer / Role Title] | [Short actual contribution] |
-| EXECUTION SUMMARY | [Debug / Release / Run Target + EXE] | [Measured startup time, CPU %, GPU %, RAM MB, runtime; only measured values] |
-| TESTING SUMMARY | [Testing Type] | [TESTING FEATURE: short title] |
-| TESTING SUMMARY | MATRIX | [Measured metric and unit] |
-| TESTING SUMMARY | TEST / STATUS | [Actual test count] / [PASS, FAIL or NOT VERIFIED] |
-| PROBLEM AND SOLUTION | PROBLEM | [Actual problem, or None] |
-| PROBLEM AND SOLUTION | SOLUTION | [Matching fix, or Not applicable] |
-| SUGGESTION SUMMARY | [Feature Title] | [Short expected benefit; do not implement without approval] |
+<table align="center" width="100%" bgcolor="#000000" style="width: 100%; table-layout: fixed; overflow-wrap: anywhere; white-space: normal;">
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">Task Final Report</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">BEFORE</th><th color="#FFFFFF" align="center" colspan="6" width="50%" bgcolor="#000000">AFTER</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Existing Feature Titles / Missing]</td><td color="#FFFFFF" align="center" colspan="6" width="50%">[Verified Added / Updated Feature Titles]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">ENGINEER SUMMARY</th></tr>
+  <tr>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+    <td color="#FFFFFF" align="center" colspan="4">[Actual Engineer Title]<br>[Verified contribution]</td>
+  </tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">TESTING SUMMARY</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TESTING TYPE</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">FEATURE TESTED</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="2" bgcolor="#000000">TEST</th><th color="#FFFFFF" align="center" colspan="3" bgcolor="#000000">STATUS</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="2">[Test Type]</td><td color="#FFFFFF" align="center" colspan="2">[Feature Title]</td><td color="#FFFFFF" align="center" colspan="3">[Performance / Result + Unit]</td><td color="#FFFFFF" align="center" colspan="2">[Test Count]</td><td color="#FFFFFF" align="center" colspan="3">[PASS / FAIL]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">EXECUTION SUMMARY</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">EXECUTION</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">MATRIX</th><th color="#FFFFFF" align="center" colspan="4" bgcolor="#000000">STATUS</th></tr>
+  <tr><td color="#FFFFFF" align="center" colspan="4">[Debug / Release EXE Launch]</td><td color="#FFFFFF" align="center" colspan="4">[Measured Time / CPU / GPU / RAM / Runtime]</td><td color="#FFFFFF" align="center" colspan="4">[PASS / FAIL / NOT VERIFIED]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">PROBLEM AND SOLUTION</th></tr>
+  <tr><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">PROBLEM</th><th color="#FFFFFF" align="center" colspan="6" bgcolor="#000000">SOLUTION</th></tr>
+  <tr><td color="#FFFFFF" align="center" valign="top" colspan="6">[Problems / None]</td><td color="#FFFFFF" align="center" valign="top" colspan="6">[Solutions / Unresolved]</td></tr>
+  <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
+  <tr><td color="#FFFFFF" align="left" colspan="12">[1] <strong>[FEATURE TITLE]</strong><br>[Short evidence-based improvement and benefit]</td></tr>
+</table>
