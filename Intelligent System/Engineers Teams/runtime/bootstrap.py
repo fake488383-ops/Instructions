@@ -22,6 +22,7 @@ def _run_tests(root: Path) -> dict[str, Any]:
         root.parent / "Intelligence Engine" / "tests",
         root.parent / "Execution Engine" / "tests",
         root.parent / "Testing Engine" / "tests",
+        root.parent / "Memory & Knowledge Engine" / "tests",
         root.parent / "MCP Server" / "tests",
     ]
     reports = []
