@@ -52,5 +52,11 @@
     "Implement and basic-test own work; fix domain defects and rerun checks.",
     "Do not replace another Engineer's ownership or independent QA sign-off.",
     "Provide evidence-backed handoff and truthful status."
+  ],
+  "tool_executables": [
+    "python",
+    "pip",
+    "pytest",
+    "jupyter"
   ]
 }
