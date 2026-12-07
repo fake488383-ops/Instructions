@@ -12,10 +12,13 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
 - **File & Folder Destination Governance:** Before creating a file, determine its correct system, purpose, and destination. Reuse an existing suitable folder; if none exists and separation is appropriate, create the properly named folder first, then place the file inside it. Never place files arbitrarily or create unnecessary folders.
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
-- **4. Automatic Roadmap Execution:** Jab AI Agent `AGENTS.md` follow kare, to woh automatically `Autonomous Development/AGENT_ROADMAP_AUTOMATION.md` ko bhi follow kare aur us mein defined tamam automation, setup, connections aur execution steps khud perform kare. Routine setup ke liye user se dobara instructions na maange; sirf required permission ya credentials maange.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 - **Autonomous Development Framework:** This `agents.md` remains the original primary entry point. For the current development workflow, Engineers, Governance, agent adapters, MCP, implementation, testing, verification, recovery and reporting, read and follow `Autonomous Development/AGENT_ROADMAP_AUTOMATION.md` and `Autonomous Development/DEVELOPMENT_RULES.md`. Keep all detailed development-framework instructions and components inside `Autonomous Development/`. These documents provide the current framework procedures; do not replace, shorten, rewrite or remove any existing instruction in this file.
 
+
+## 4 Automatic Roadmap Execution
+
+- Jab AI Agent `AGENTS.md` follow kare, to woh automatically `Autonomous Development/AGENT_ROADMAP_AUTOMATION.md` ko bhi follow kare aur us mein defined tamam automation, setup, connections aur execution steps khud perform kare. Routine setup ke liye user se dobara instructions na maange; sirf required permission ya credentials maange.
 
 ## 7 Task Final Report
 
