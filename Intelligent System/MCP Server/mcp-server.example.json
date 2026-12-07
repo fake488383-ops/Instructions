@@ -1,12 +1,12 @@
 {
   "mcpServers": {
     "intelligent-system": {
-      "command": "<ABSOLUTE_PATH_TO_PYTHON>",
+      "command": "<ABSOLUTE_PATH_TO_INTELLIGENT_SYSTEM>/.venv/Scripts/python.exe",
       "args": [
         "<ABSOLUTE_PATH_TO_INTELLIGENT_SYSTEM>/MCP Server/server.py"
       ],
       "env": {
-        "INTELLIGENT_SYSTEM_ROOT": "<ABSOLUTE_PATH_TO_INTELLIGENT_SYSTEM>"
+        "INTELLIGENT_SYSTEM_DATA": "<ABSOLUTE_PATH_TO_INTELLIGENT_SYSTEM>/data"
       }
     }
   }
