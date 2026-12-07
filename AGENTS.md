@@ -95,13 +95,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 - Jab AI Agent `AGENTS.md` follow kare, to woh automatically `Intelligent System/AGENT_ROADMAP_AUTOMATION.md` ko bhi follow kare aur us mein defined tamam automation, setup, connections aur execution steps khud perform kare. Routine setup ke liye user se dobara instructions na maange; sirf required permission ya credentials maange.
 
-## 6 Table Template Support & Dimensions
-
-- Use native Markdown tables (GitHub-Flavored Markdown) as the default report format.
-- Do not emit raw HTML tables or markup. If the active agent cannot render Markdown tables, use a readable ASCII table.
-- Keep the requested columns and section order. Use concise cell content, wrap long text naturally, and allow rows to grow vertically; do not omit evidence to make a table fit.
-- Render the table in the agent's own response interface, not in a terminal log.
-
 ## 7 Task Final Report
 
 - **TASK FINAL REPORT:** Har completed task ka report task ke size aur risk ke mutabiq banao. Chhoti change ke liye concise report; substantial task ke liye neeche diya gaya full template. Sirf verified activity aur evidence include karo.
