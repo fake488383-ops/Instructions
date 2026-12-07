@@ -93,12 +93,33 @@ def run_bootstrap(project_root: str | Path, *, force_full_check: bool = False, s
             bridge_report={"status":"BLOCKED","provider":adapter_result.provider,"reason":f"{type(exc).__name__}: {exc}"}
     checks.append({"name":"connection_bridge","status":bridge_report["status"],"details":bridge_report})
     if registry["passed"]:
-        repairs=repair_framework_state(HERE,runtime_dir)
+        try:
+            repairs = repair_framework_state(HERE, runtime_dir)
+        except Exception as exc:
+            repairs = {
+                "status": "FAIL",
+                "repairs": [],
+                "error": f"{type(exc).__name__}: {exc}",
+                "safety": "Repair failed; no project source or user data was intentionally modified.",
+            }
     else:
-        repairs={"status":"BLOCKED","repairs":[],"safety":"Skipped because the canonical registry is invalid."}
-    checks.append({"name":"safe_self_repair","status":repairs["status"],"details":repairs})
-    local_pass=all(x["status"]=="PASS" for x in checks if x["name"]!="connection_bridge")
-    ready=local_pass and bridge_report["status"] in ("PASS","SKIPPED_UNCHANGED")
+        repairs = {
+            "status": "BLOCKED",
+            "repairs": [],
+            "safety": "Skipped because the canonical registry is invalid.",
+        }
+    checks.append({"name": "safe_self_repair", "status": repairs["status"], "details": repairs})
+    local_pass = all(
+        item["status"] == "PASS"
+        for item in checks
+        if item["name"] != "connection_bridge"
+    )
+    # A skipped provider check is diagnostic only and can never establish readiness.
+    ready = (
+        local_pass
+        and not skip_host_dispatch
+        and bridge_report["status"] in ("PASS", "SKIPPED_UNCHANGED")
+    )
     report={"schema_version":1,"framework":"Engineers Teams + Connection Bridge","status":"READY" if ready else "BLOCKED",
             "first_run_full_role_check":full_check,"engineer_count":registry["engineer_folders"],
             "host_provider":bridge_report.get("provider"),"checks":checks,"duration_seconds":round(time.time()-started,3),
@@ -108,7 +129,22 @@ def run_bootstrap(project_root: str | Path, *, force_full_check: bool = False, s
                            "Product build/EXE/manual GUI tests are task-specific and run during development; framework bootstrap does not fabricate them."]}
     report_file.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     if ready:
-        state_file.write_text(json.dumps({"status":"READY","profile_fingerprint":fingerprint,"verified_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"provider":bridge_report.get("provider")},indent=2)+"\n",encoding="utf-8")
+        state_file.write_text(
+            json.dumps(
+                {
+                    "status": "READY",
+                    "profile_fingerprint": fingerprint,
+                    "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "provider": bridge_report.get("provider"),
+                },
+                indent=2,
+            ) + "\n",
+            encoding="utf-8",
+        )
+    else:
+        # Never retain a stale READY receipt after a failed or skipped verification.
+        if state_file.exists():
+            state_file.unlink()
     return report
 
 def main() -> int:
