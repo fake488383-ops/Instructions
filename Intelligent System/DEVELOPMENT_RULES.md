@@ -60,7 +60,7 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 - **CLINE REPORT RENDERER:** Cline must render every Task Final Report using this template as an ASCII table, not raw markup.
 - **BEFORE / AFTER:** Show affected feature titles before and after the task; use `Missing` when a feature did not previously exist. Include only features actually added or changed.
 - **ENGINEER SUMMARY:** Show contributing Engineers in a 3-column horizontal layout, filling left-to-right and continuing on the next row as needed. Each cell must show the exact Engineer title with a short verified contribution directly below.
-- **TESTING SUMMARY:** Include only tests actually performed. `TESTING TYPE` shows the test method; `FEATURE TESTED` shows the short feature title; `MATRIX` shows measured test performance/results with units (e.g., ms, ping, latency, FPS) or a concise check result. Include the actual test count and `PASS` / `FAIL`.
+- **TESTING SUMMARY:** Include only tests actually performed. Use columns in this order: `TESTING FEATURE` (short feature title), `TESTING TOOL` (actual tool/framework/runner used), `TESTING TYPE` (test method), `MATRIX`, `TEST`, and `STATUS`. Name only tools actually used; never guess. If no separate tool was used, write `Manual` or `Built-in` as applicable. `MATRIX` shows measured test performance/results with units (e.g., ms, ping, latency, FPS) or a concise check result. `TEST` shows the actual test count; `STATUS` shows `PASS` / `FAIL` or the applicable verified status.
 - **EXECUTION SUMMARY:** In `EXECUTION`, list only actual Debug/Release EXE launches. In `MATRIX`, show only measured runtime time and performance metrics (e.g., seconds, CPU/RAM/GPU usage, FPS, or latency) with units and status. Exclude unrelated events, setup steps, and build steps.
 - **PROBLEM AND SOLUTION:** Show each encountered task-execution problem beside its matching actual solution, numbered and aligned. Include only problems and fixes supported by execution evidence; clearly mark unresolved problems. If none occurred, state `No Problems Encountered`.
 - **SUGGESTION SUMMARY:** Suggestions sirf tab do jab completed work se meaningful future improvements samne aayen. Har suggestion concise aur evidence-based ho; fixed count ya `Apply All` row zaroori nahi. User approval ke baghair implement na karo.
@@ -81,9 +81,9 @@ Use Qt 6 with Qt WebEngine for frontend rendering. Keep the frontend in HTML/CSS
 
 **TESTING SUMMARY**
 
-| TESTING TYPE | TESTING FEATURE | MATRIX | TEST | STATUS |
-|---|---|---|---|---|
-| [Test type] | [Feature title] | [Measured result + unit / concise check] | [Actual test count] | [PASS / FAIL] |
+| TESTING FEATURE | TESTING TOOL | TESTING TYPE | MATRIX | TEST | STATUS |
+|---|---|---|---|---|---|
+| [Feature title] | [Actual tool name] | [Test type] | [Measured result + unit / concise check] | [Actual test count] | [PASS / FAIL] |
 
 **EXECUTION SUMMARY**
 
