@@ -2,75 +2,54 @@
 
 ## Purpose
 
-The MCP Server is the single communication interface between a supported host AI Agent and Intelligent System. Keep its implementation, dependencies and connection examples inside this directory.
+The MCP Server is the single stdio communication interface between the connected host AI Agent and Intelligent System. It exposes implemented handlers only. The host AI Agent owns source edits, builds, application launches, UI interaction and fixes.
 
-## Capability contract
+## Implemented tools
 
-When implemented, expose only capabilities that have working handlers and validated inputs. The initial useful capability groups are:
+- system_health
+- analyze_task_request
+- submit_task
+- submit_specialist_plan
+- get_task
+- list_tasks
+- record_qa_result
+- record_acceptance_criterion
+- get_agent_feedback
+- evaluate_task
+- list_available_tools
+- check_tool
+- plan_tool_install
+- install_tool
+- run_tool
 
-- **System status:** report server readiness, configured modules and capability availability.
-- **Task coordination:** accept a task summary and return the documented workflow/acceptance checklist; do not assume authority to edit project files.
-- **QA dispatch:** make the manual QA and automated QA procedures discoverable to the host Agent and accept their structured findings when supported.
-- **Evidence recording:** validate and store task/test outcomes with status, timestamp, revision and evidence references.
-- **Health diagnostics:** report MCP process/handshake state and module/tool availability that the server can actually observe.
-- **Feedback retrieval:** return recorded QA findings and outstanding verification items to the host Agent.
+## Task planning protocol
 
-Do not advertise a tool until its handler, input validation, output schema and error behavior exist and have been tested. Capability names and schemas must be documented alongside the implementation.
+1. Call submit_task with the user's request and acceptance criteria.
+2. Inspect the actual project and review the returned specialist_plan.
+3. Call submit_specialist_plan with the host AI Agent's final task-scoped role plan.
+4. Execute the work using the host's own tools.
+5. Submit only actual test outcomes with record_qa_result.
+6. Submit a result for every declared acceptance criterion using record_acceptance_criterion.
+7. Call get_agent_feedback, fix defects and retest.
+8. Call evaluate_task. PASS requires all acceptance criteria and all latest named checks to have evidence-backed PASS results.
 
-## Ownership and safety boundaries
+The built-in role analyser is a keyword-based fallback. Its result is labelled rule_based_fallback and must not be represented as LLM reasoning. The connected AI Agent must inspect the project and submit its final plan. Roles are task-scoped responsibilities, not permanent agents or folders. Parallel subagent execution is not assumed.
 
-- The connected AI Agent owns source edits, arbitrary shell commands, builds, application launches and code fixes using its own host tools and permissions.
-- MCP provides communication and framework capabilities only; it does not independently perform arbitrary project execution.
-- QA procedures detect, reproduce and report problems. They do not silently modify production code.
-- Do not claim provider-native subagent dispatch unless a real supported host integration has been implemented and verified.
-- Keep credentials and tokens out of source control. Use the host's secure environment/secret settings.
-- Validate inputs, constrain file access to the intended project/framework locations, and return clear errors without exposing secrets.
+## Runtime setup
 
-## Runtime verification requirements
+Install the dependency from the Intelligent System directory using its requirements.txt, then launch this server with the same virtual-environment interpreter:
 
-A working MCP integration requires evidence of all applicable steps:
+    python "MCP Server/server.py"
 
-1. The server starts with the documented interpreter and configuration.
-2. The host completes a real MCP initialization/handshake.
-3. The host discovers the expected tools/resources.
-4. A harmless status or diagnostic capability can be invoked successfully.
-5. Invalid input returns a controlled, documented error.
-6. The server can be stopped/restarted without corrupting recorded evidence.
+Configure the host AI Agent to start the server over stdio. Keep host-specific configuration and credentials outside source control.
 
-A JSON example, dependency list, README or import check alone is not proof of a working server or host connection.
+## Verification
 
-## Current implementation status
+A local MCP test verifies the SDK server's stdio initialization, tool discovery and harmless tool invocation. It does not prove a live connection to a specific editor or AI Agent. Verify the actual host handshake, discovered tools and invocation in that host before reporting live integration as PASS.
 
-The repository now includes an initial runnable MCP stdio server in `server.py` and a Python coordination core. This confirms implementation files exist, but does not prove the target host has completed a live MCP handshake or discovered/invoked the tools. Complete the runtime verification checklist below in the actual host before marking the connection operational.
+## Security and boundaries
 
-## Configuration
-
-- `mcp-server.example.json` is a template, not a ready-to-run host configuration.
-- Replace placeholders with the actual local Python executable and absolute server script path.
-- Configure the host AI Agent to start this one server; do not create a duplicate MCP connection.
-
-
-## Implemented runtime
-
-The initial runnable server is `server.py`, using the official Python MCP SDK dependency declared in `../requirements.txt`. It runs over stdio and exposes:
-
-- `system_health`
-- `submit_task`
-- `get_task`
-- `list_tasks`
-- `record_qa_result`
-- `get_agent_feedback`
-- `evaluate_task`
-
-Launch it from the Intelligent System directory with the configured virtual-environment interpreter:
-
-```powershell
-python "MCP Server/server.py"
-```
-
-The host Agent must configure this process as an MCP stdio server and perform the real initialization handshake and tool discovery. The server does not execute arbitrary project commands or perform UI automation. It coordinates tasks and records outcomes supplied by the host after actual execution. Do not treat a successful Python import or process start as proof of host connectivity.
-
-
-## Tool Manager MCP tools
-
-The server also exposes `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool` and `run_tool`. Installation plans do not install anything. The host must obtain explicit user approval before invoking `install_tool` with the returned one-time approval token and `user_approved=true`. Installed Python packages live in the Tool Manager's dedicated virtual environment. CLI execution uses a fixed catalog, argument arrays (no shell), an existing working directory and a maximum 300-second timeout. The initial catalog supports pytest, ruff and coverage CLI execution, plus httpx and requests as Python libraries. It does not yet install Node.js, browser binaries, Qt, CMake or MSVC.
+- Validate tool inputs and keep secrets out of source control.
+- MCP does not execute arbitrary project commands or modify application files.
+- QA modules report findings; the connected AI Agent owns fixes.
+- Do not claim provider-native subagent dispatch unless supported and verified by the host.
