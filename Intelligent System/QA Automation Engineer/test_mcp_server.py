@@ -24,6 +24,7 @@ class MCPServerIntegrationTests(unittest.TestCase):
                     self.assertIn("analyze_task_request", names)
                     self.assertIn("submit_specialist_plan", names)
                     self.assertIn("record_acceptance_criterion", names)
+                    self.assertIn("auto_test_project", names)
                     result = await session.call_tool("system_health", {})
                     self.assertFalse(result.isError)
                     self.assertTrue(result.content)
