@@ -34,59 +34,49 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-- **TASK FINAL REPORT:** Har task complete karne ke foran baad report lazmi generate karo. Report sirf actual task activity aur verified evidence se dynamically banao. Report ka width stable rakho aur height rows ke mutabiq grow kare. Task chhota ho to report bhi chhoti ho. Fixed rows, fake metrics, lambi descriptions ya unnecessary text mat add karo. Jo section apply nahi hota usay omit karo.
-- **REPORT LAYOUT:** Neeche diye gaye section headings aur unke table layouts isi order mein use karo. Report ke andar extra explanatory paragraphs na likho; zaroori details table cells mein short rakho.
+- **TASK FINAL REPORT:** Har completed task ke foran baad sirf ek combined Task Final Report table render karo. Tamam report sections isi ek table ke andar hon; alag-alag tables ya separate report blocks mat banao. Table width stable/full-width rakho aur height sirf actual rows ke mutabiq grow kare. Task chhota ho to sirf relevant rows rakho.
+- **VISUAL LAYOUT:** Section header rows black background aur white bold text ke saath hon. Table borders consistent hon, text centered ho, columns readable hon aur content short ho. Neeche diya gaya single-table blueprint layout authority hai.
+- **LIVE EVIDENCE:** Sirf current task ki actual activity aur verified evidence use karo. Roles, features, tests, metrics, problems, solutions ya suggestions invent mat karo. Unavailable measurements omit karo; unperformed checks ko PASS mat dikhao.
 
-### BEFORE / AFTER
+<p align="center"><strong>TASK FINAL REPORT</strong></p>
 
-| BEFORE | AFTER |
-|---|---|
-| [Pehle ka feature title; naya feature ho to Missing] | [Woh feature title jis par actual kaam hua] |
+<table align="center" width="100%" style="width:100%; table-layout:fixed; border-collapse:collapse; text-align:center;">
+  <tr style="background:#000; color:#fff;"><th colspan="10">BEFORE</th><th colspan="10" style="border-left:2px solid #fff;">AFTER</th></tr>
+  <tr><td colspan="10">[Existing main feature title; new feature ho to Missing]</td><td colspan="10" style="border-left:1px solid;">[Added/updated main feature title]</td></tr>
 
-### ENGINEER SUMMARY
+  <tr style="background:#000; color:#fff;"><th colspan="20">ENGINEER SUMMARY</th></tr>
+  <tr><td colspan="6">[Actual specialist role 1]<br>[Short contribution]</td><td colspan="7">[Actual specialist role 2]<br>[Short contribution]</td><td colspan="7">[Actual specialist role 3]<br>[Short contribution]</td></tr>
 
-| SPECIALIST ROLE 1 | SPECIALIST ROLE 2 | SPECIALIST ROLE 3 |
-|---|---|---|
-| [Short actual contribution] | [Short actual contribution] | [Short actual contribution] |
+  <tr style="background:#000; color:#fff;"><th colspan="20">EXECUTION SUMMARY</th></tr>
+  <tr style="background:#000; color:#fff;"><th colspan="6">EXECUTION ITEM</th><th colspan="8">MATRIX</th><th colspan="6">STATUS</th></tr>
+  <tr><td colspan="6">[Actual Debug/Release EXE launch]</td><td colspan="8">[Measured start time, CPU %, GPU %, RAM MB, runtime]</td><td colspan="6">[PASS / FAIL / NOT VERIFIED]</td></tr>
 
-- Sirf task-scoped specialist roles dikhao jo AI Agent ne waqai apply kiye. Zaroorat ke mutabiq columns add/remove karo; role ya engineer invent mat karo.
+  <tr style="background:#000; color:#fff;"><th colspan="20">TESTING SUMMARY</th></tr>
+  <tr style="background:#000; color:#fff;"><th colspan="4">TESTING TYPE</th><th colspan="4">TESTING FEATURE</th><th colspan="4">MATRIX</th><th colspan="4">TEST</th><th colspan="4">STATUS</th></tr>
+  <tr><td colspan="4">[Actual test type]</td><td colspan="4">[Short feature title]</td><td colspan="4">[Actual measured metrics]</td><td colspan="4">[Actual test/count]</td><td colspan="4">[PASS / FAIL / NOT VERIFIED]</td></tr>
 
-### EXECUTION SUMMARY
+  <tr style="background:#000; color:#fff;"><th colspan="10">PROBLEM</th><th colspan="10" style="border-left:2px solid #fff;">SOLUTION</th></tr>
+  <tr><td colspan="10">[Actual problem, or None]</td><td colspan="10" style="border-left:1px solid;">[Matching applied fix or unresolved status]</td></tr>
 
-| EXECUTION ITEM | MATRIX | STATUS |
-|---|---|---|
-| Debug EXE launch | Start time: [measured]; CPU: [measured]%; GPU: [measured]%; RAM: [measured] MB; Runtime: [measured] | [PASS / FAIL / NOT VERIFIED] |
-| Release EXE launch | Start time: [measured]; CPU: [measured]%; GPU: [measured]%; RAM: [measured] MB; Runtime: [measured] | [PASS / FAIL / NOT VERIFIED] |
+  <tr style="background:#000; color:#fff;"><th colspan="20">SUGGESTION SUMMARY</th></tr>
+  <tr><td colspan="20">1. [Feature title] — [Short benefit]</td></tr>
+  <tr><td colspan="20">2. [Feature title] — [Short benefit]</td></tr>
+  <tr><td colspan="20">3. [Feature title] — [Short benefit]</td></tr>
+  <tr><td colspan="20">4. [Feature title] — [Short benefit]</td></tr>
+  <tr><td colspan="20">5. [Feature title] — [Short benefit]</td></tr>
+  <tr><td colspan="20">6. [Feature title] — [Short benefit]</td></tr>
+  <tr><td colspan="20">7. [Feature title] — [Short benefit]</td></tr>
+  <tr><td colspan="20"><strong>Apply all</strong> — [Only when the report UI supports an actual apply action]</td></tr>
+</table>
 
-- Sirf woh Debug/Release ya doosre actual Qt run targets include karo jinhein launch karke verify kiya gaya ho ya jinki verification explicitly NOT VERIFIED ho. Unavailable metrics ko omit karo; guess mat karo.
-
-### TESTING SUMMARY
-
-| TESTING TYPE | TESTING TOOL | TESTING FEATURE | MATRIX | TEST | STATUS |
-|---|---|---|---|---|---|
-| [Actual test type] | [Actual tool name] | [Short feature title] | [Actual measured metrics] | [Actual test/count] | [PASS / FAIL / NOT VERIFIED] |
-
-- Sirf waqai run kiye gaye tests aur unke actual results dikhao. Tool, metric, test count ya PASS status invent mat karo.
-
-### PROBLEM AND SOLUTION
-
-| PROBLEM | SOLUTION |
-|---|---|
-| [Actual short problem, ya None] | [Applied fix, ya unresolved status] |
-
-- Har problem ko uske matching solution ke saath rakho. Unresolved issue ko clearly mark karo.
-
-### SUGGESTION SUMMARY
-
-| SUGGESTION | BENEFIT |
-|---|---|
-| [Relevant feature-title suggestion] | [Short expected benefit] |
-
-- Sirf relevant, evidence-based suggestions dikhao. Suggestions ko approval ke baghair implement mat karo. Agar report UI mein supported ho to **Apply all** action suggestions ke saath dikhaya ja sakta hai; warna plain table text hi rakho.
-
-- **RENDERER PRIORITY:** Pehle agent ka supported native Markdown table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo, raw HTML nahi. Agar native Markdown table supported na ho to OpenCode GFM, phir ASCII double-line table fallback use karo. Cline ke liye ASCII table use karo. Kilo Code ke liye Markdown Table (Native) use karo. Kisi bhi doosre agent ke liye uska supported standard table renderer use karo.
-- **VERIFICATION:** Har status sirf PASS, FAIL ya NOT VERIFIED ho. Documentation/configuration ko live connection, build, test, EXE launch ya UI verification ka proof na samjho.
-- **REPORT SCOPE:** Task ke size aur actual work ke mutabiq rows/columns rakho. Empty sections, fixed filler rows aur unsupported claims mat dikhao.
+- **BEFORE / AFTER:** Sirf short main feature titles dikhao. BEFORE mein feature pehle se na ho to Missing likho; AFTER mein sirf actual added/updated feature.
+- **ENGINEER SUMMARY:** Sirf task mein waqai apply kiye gaye task-scoped specialist roles dikhao. 3 horizontal columns rakho; zaroorat ke mutabiq unused columns omit ya relevant columns adjust karo.
+- **EXECUTION SUMMARY:** Sirf actual Debug/Release aur doosre relevant Qt run targets ke launch/runtime results dikhao. MATRIX mein measured start time, CPU %, GPU %, RAM MB aur relevant runtime metrics hon. Build/launch verify na hua ho to NOT VERIFIED.
+- **TESTING SUMMARY:** Columns ka order TESTING TYPE, TESTING FEATURE, MATRIX, TEST, STATUS rakho. Sirf actual executed tests, measured metrics aur real counts dikhao.
+- **PROBLEM AND SOLUTION:** Har actual problem aur uska matching solution same row mein side-by-side ho. Unresolved issue clearly mark karo; koi problem na ho to None.
+- **SUGGESTION SUMMARY:** Relevant evidence-based feature-title suggestions aur short benefits dikhao. Saat suggestions tabhi jab saat relevant suggestions waqai hon; warna rows task ke mutabiq hon. Apply all sirf tab action ho jab report interface waqai support kare.
+- **RENDERER:** OpenCode ke liye GFM tables use karo, raw HTML output nahi; Cline ke liye ASCII table; Kilo Code ke liye native Markdown table. Jahan agent ka supported renderer HTML table support karta ho, isi single-table blueprint ka black-header visual preserve karo. Kisi renderer mein sections ko alag report tables mein split mat karo.
+- **STATUS & EVIDENCE:** Status sirf PASS, FAIL ya NOT VERIFIED ho. Documentation/configuration success ka proof nahi. Empty/filler rows aur guessed values mat dikhana.
 
 ## 6 Executable Intelligent System Runtime
 
