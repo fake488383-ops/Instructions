@@ -77,7 +77,7 @@ A local stdio test proves only that the local MCP client can initialize and invo
 
 ## Tool Manager and automatic testing
 
-The approved Python QA catalog includes `pytest`, `ruff`, `pyright` and `coverage`, plus supported utility libraries. The catalog is bounded to 150 entries; never accept arbitrary package names, URLs or executables.
+The approved Python QA catalog includes `pytest`, `ruff`, `pyright` and `coverage`, plus supported utility libraries. The catalog is bounded to 250 entries; never accept arbitrary package names, URLs or executables.
 
 When `auto_test_project(project_directory)` is called:
 
@@ -96,7 +96,7 @@ Only logs and temporary artifacts may be retention-cleaned. Do not automatically
 
 ## Centralized Tool Manager: reuse, limits and cleanup
 
-- The approved catalog remains capped at 150 entries; managed installed-tool inventory also has a hard limit of 150 distinct catalog tools.
+- The approved catalog remains capped at 250 entries; managed installed-tool inventory also has a hard limit of 250 distinct catalog tools.
 - Before installing, the manager checks the isolated environment and reuses a verified existing installation. Existing installations missing from the inventory are registered instead of reinstalled.
 - Each managed tool tracks installation time, last use, usage count, version and optional pin status. Run activity updates last-use metadata.
 - Before an install would exceed the installed-tool limit, the manager automatically attempts safe cleanup of stale managed tools (30-day default), protecting every tool required by the current QA run.
