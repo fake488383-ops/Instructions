@@ -34,7 +34,7 @@
     "Use trusted official tools appropriate to the domain"
   ],
   "collaborates_with": [
-    "Requirements Engineer",
+    "Governance Engine",
     "Architecture Engineer",
     "QA Testing Engineer",
     "QA Automation Engineer"
