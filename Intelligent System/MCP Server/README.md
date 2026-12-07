@@ -41,7 +41,7 @@ A JSON example, dependency list, README or import check alone is not proof of a 
 
 ## Current implementation status
 
-This repository change updates the capability contract and workflow documentation only. It does not add a runnable MCP server implementation or prove a live MCP handshake. Implement the runtime in this directory as a separately testable change, then verify it with the target host before marking it operational.
+The repository now includes an initial runnable MCP stdio server in `server.py` and a Python coordination core. This confirms implementation files exist, but does not prove the target host has completed a live MCP handshake or discovered/invoked the tools. Complete the runtime verification checklist below in the actual host before marking the connection operational.
 
 ## Configuration
 
