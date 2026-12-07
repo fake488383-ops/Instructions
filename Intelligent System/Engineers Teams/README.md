@@ -1,12 +1,12 @@
 # Engineers Teams Framework
 
-Exactly 14 canonical professional Engineers operate as autonomous domain owners. Each independently analyzes its task, discovers responsibilities and improvements in its domain, implements, performs basic self-checks, fixes domain defects and hands off evidence.
+Exactly 14 canonical specialist Engineers operate as autonomous domain owners. Each independently analyzes its assigned work, discovers routine responsibilities and edge cases in its domain, implements within its ownership, performs basic self-checks, fixes domain defects and hands off traceable evidence.
 
 ## Operating rules
 - Governance evaluates all 14 capability profiles and activates only relevant Engineers.
-- Each activated Engineer reads its complete `ENGINEER.md` and `CAPABILITY_PROFILE.json`.
+- Each activated Engineer receives its complete `ENGINEER.md`, `CAPABILITY_PROFILE.json` and relevant shared project context.
 - Each Engineer owns implementation and basic testing within its domain.
-- QA Testing Engineer independently performs final manual/product verification.
+- QA Testing Engineer independently performs manual/product verification.
 - QA Automation Engineer independently owns automated tests, regression automation and test-pipeline quality.
 - QA Testing and QA Automation remain separate; neither replaces domain Engineers' basic self-checks.
 - Connection Bridge coordinates verified host connectivity, dispatch, progress, recovery and evidence; it is not an Engineer and does not replace QA.
@@ -28,11 +28,17 @@ Exactly 14 canonical professional Engineers operate as autonomous domain owners.
 13. QA Testing Engineer
 14. Robotics Engineer
 
-## One-prompt startup
-`AGENTS.md` at the project root is the single entry point. The framework lives in `Intelligent System/`. On the user's instruction to follow it, the active AI Agent must run `python "Intelligent System/Engineers Teams/bootstrap.py" --project-root . --skip-host-dispatch` for local framework validation, then follow `Intelligent System/AGENT_ROADMAP_AUTOMATION.md` for any separately authorized host setup and live dispatch checks. Validate exactly 14 Engineer folders, charters and profiles. See `runtime/README.md` and `HOST_ADAPTER_CONTRACT.md`. Local bootstrap is not proof of a live provider connection.
+## One-command startup
+The project-root `AGENTS.md` is the only user-facing entry point. From the project root, run:
 
-## One-prompt startup — authoritative correction
+```powershell
+python "Intelligent System/Engineers Teams/bootstrap.py" --project-root .
+```
 
-The earlier local-only --skip-host-dispatch example is not the first-run integration procedure. On the user's instruction to follow the project-root AGENTS.md, the active AI Agent must complete setup autonomously: inspect the exact host, validate the framework, install/reuse MCP dependencies, merge/reuse the host's native MCP configuration, reload and verify MCP tools, then reuse or create/repair the provider adapter and verify real live dispatch.
+The full bootstrap performs local registry, required-file, project-discovery, quality-gate and self-repair checks, then verifies the active host adapter through real dispatch and exact-session output retrieval. Do not add `--skip-host-dispatch` to a readiness run. That option is only for local development diagnostics and can never produce READY.
 
-Run python "Intelligent System/Engineers Teams/bootstrap.py" --project-root . without --skip-host-dispatch. If the first run is BLOCKED only because the provider adapter is missing or invalid, do not stop: inspect documented native host APIs, implement/repair the adapter when supported, configure it and rerun the full bootstrap. If a healthy adapter already exists, reuse it rather than creating another. Validate exactly 14 Engineer folders, charters and profiles and require real session IDs, completion states and retrievable outputs for first-run readiness. Report DEVELOPMENT READY only after all mandatory local, MCP and live-provider gates pass. If a host-only approval or capability is genuinely unavailable, report the exact blocker and minimum user-only action. See runtime/README.md, HOST_ADAPTER_CONTRACT.md and ../AGENT_ROADMAP_AUTOMATION.md.
+A CLI, MCP connection, configuration template or importable adapter is not proof of live dispatch. First-run readiness requires a supported provider-native adapter, a live handshake and 14 distinct real role sessions with completed states and retrievable outputs. A later unchanged run may reuse a previously verified role fingerprint but must perform a fresh live handshake.
+
+If a provider adapter is missing, inspect documented host APIs and implement it only when the active host exposes a supported callable interface. Reuse healthy existing adapters and MCP configuration. Never invent provider APIs, simulate sessions or bypass host permissions, credentials, quotas or security controls.
+
+See `runtime/README.md`, `HOST_ADAPTER_CONTRACT.md` and `../AGENT_ROADMAP_AUTOMATION.md`.
