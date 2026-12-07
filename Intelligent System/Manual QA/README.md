@@ -1,8 +1,8 @@
-# Manual QA
+# Manual QA Engineer
 
 ## Purpose
 
-Define repeatable manual checks for the actual application. Manual QA validates real user-visible behavior; it does not replace automated tests.
+Define repeatable manual checks for the actual application. The Manual QA Engineer validates real user-visible behavior; it does not replace automated tests.
 
 ## Responsibilities
 
@@ -33,4 +33,4 @@ Each manual test record should include:
 - Do not claim an application was launched unless it was actually launched.
 - Do not invent screenshots, logs, timings or test results.
 - If the required device, credentials, application build or environment is unavailable, mark the check `NOT VERIFIED` and state the blocker.
-- Manual QA reports issues; the connected AI Agent owns code changes and fixes.
+- The Manual QA Engineer reports issues; the connected AI Agent owns code changes and fixes.
