@@ -167,3 +167,18 @@ The MCP server uses stdio. Configure the host AI Agent to launch that exact scri
 This runtime coordinates and records work; it does not independently launch the user's application, click UI controls, execute arbitrary project commands, or spawn QA subagents. The host AI Agent must perform those actions with its own tools and submit the actual results through MCP. Manual UI testing remains NOT VERIFIED unless the host provides real UI interaction and evidence. The core stores task records locally under `Intelligent System/data/tasks/` by default; set `INTELLIGENT_SYSTEM_DATA` to change the data location.
 
 A result record is an audit entry, not proof by itself. Only the host/QA executor that actually performed a check may submit its outcome. Review acceptance-criteria coverage before declaring a task complete. Live host handshake, tool discovery and end-to-end feedback have not been verified from this repository update alone.
+
+
+## Tool Manager
+
+The Tool Manager is implemented in `tool_manager.py` and exposed through the MCP server. It maintains an allowlisted catalog (currently pytest, ruff, coverage, httpx and requests), checks existing installations, prepares install plans, installs approved packages into a dedicated virtual environment, verifies imports/CLI availability, and launches supported CLI tools for QA.
+
+MCP tools: `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool`, and `run_tool`.
+
+Installation flow:
+1. QA/host checks the catalog and calls `check_tool`.
+2. If missing, call `plan_tool_install`; this creates a one-time approval token and performs no installation.
+3. Obtain explicit user approval. Only then call `install_tool(name, approval_token, user_approved=true)`.
+4. Verify the returned status and use `run_tool` for supported CLI tools.
+
+Packages are installed only in `INTELLIGENT_SYSTEM_DATA/tool-manager/venv` (or the default local data directory), not into system Python. Commands run without a shell and have a bounded timeout. Unknown packages and arbitrary package URLs are rejected. The catalog limit is 150 entries; the current catalog is deliberately small. Uninstall and automatic system-wide installers are not enabled. Node.js, browser binaries, CMake, Qt and MSVC need separate platform-specific adapters and are not claimed as supported by this Python package manager.
