@@ -30,6 +30,7 @@ class IntelligentSystemTests(unittest.TestCase):
         self.assertEqual(passed["status"], "PASS")
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"], "PASS",
                          "Latest passing retest resolves the active failure while preserving history")
+        self.assertEqual(core.get_feedback(task["task_id"]), [])
 
     def test_unrun_checks_are_not_verified(self):
         task = core.create_task("Small change", "Update a label")
