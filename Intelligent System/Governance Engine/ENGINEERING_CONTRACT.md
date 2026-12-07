@@ -40,7 +40,7 @@ Governance may coordinate and request repairs; it must not take over specialist 
 - Never fabricate session IDs, Engineer outputs, test results or readiness receipts.
 - Do not bypass credentials, permissions, quotas, billing, licensing or host security controls.
 
-Provider-specific adapters may be implemented only against documented and callable provider APIs. If no such interface is available to the active host, stop at the exact blocked boundary and continue other safe, supported work.
+The framework does not provide a separate provider-adapter runtime. Use documented native capabilities exposed by the connected host directly. If no callable native subagent interface is available, coordinate Engineer work in the active Agent session with execution_mode `same_session`; do not claim independent sessions or create a second connection layer.
 
 ## 5. Engineer selection and lifecycle
 
