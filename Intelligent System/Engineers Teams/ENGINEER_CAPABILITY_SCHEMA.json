@@ -22,6 +22,11 @@
     "profiles supplement ENGINEER.md and governance",
     "listed responsibilities and capability keywords are not exhaustive; every Engineer must independently discover all relevant domain duties for each task",
     "each Engineer must select, execute, verify, and report appropriate domain work within its role and authorized permissions",
-    "all operations must respect authorization and evidence boundaries"
+    "all operations must respect authorization and evidence boundaries",
+    "tool_executables, when present, must contain only command identifiers suitable for read-only availability checks; human-readable tool guidance remains in recommended_tools",
+    "tool availability discovery never executes, installs, or removes a command"
+  ],
+  "optional_fields": [
+    "tool_executables"
   ]
 }
