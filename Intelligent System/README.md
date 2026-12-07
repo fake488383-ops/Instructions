@@ -1,6 +1,6 @@
 # Intelligent System
 
-Intelligent System coordinates task-scoped engineering responsibilities, QA, evidence, recovery and completion between the connected AI Agent and the project.
+Intelligent System is the project's development-readiness and orchestration framework. It provides one standard-MCP server, startup readiness checks, task-scoped specialist planning and governance guidance. The connected AI Agent performs actual project development with its own tools.
 
 ## Single location rule
 
@@ -10,12 +10,12 @@ The target application/project may be tested from its own project directory, but
 
 ## Entry-point analysis and operational verification
 
-The root `AGENTS.md` is only the entry point and task roadmap. This README owns the Intelligent System's internal operating instructions. Whenever the root roadmap directs an agent here, perform this analysis before changing the framework:
+The root `AGENTS.md` is the single entry point and task roadmap. This README owns the Intelligent System's internal operating instructions. When the user says `Follow AGENTS.md`, first invoke the MCP tool `initialize_development` with the absolute project root, then inspect the actual project before confirming development readiness. Do not perform project QA or builds during initialization. Whenever the root roadmap directs an agent here, perform this analysis before changing the framework:
 
 1. Inspect the complete `Intelligent System/` tree and identify each module's purpose and ownership.
 2. Read the core implementation, Tool Manager, MCP Server, QA Engineer and QA Automation Engineer documentation and source.
 3. Check dependency declarations, local runtime/virtual-environment state, MCP configuration, tool inventory, test files and CI evidence where accessible.
-4. Run the framework's applicable unit tests and local MCP initialization/tool smoke checks when the required runtime is available.
+4. Verify the framework through the `initialize_development` MCP tool and inspect available runtime evidence. Do not run project tests or builds as part of readiness initialization.
 5. Compare observed behavior with documented capabilities. Mark each capability PASS, FAIL, NOT VERIFIED or NOT APPLICABLE; configuration and documentation alone are not runtime proof.
 6. Identify missing, incomplete, duplicated, unsafe or broken components and produce a task-scoped repair plan.
 7. Implement framework changes only inside this `Intelligent System/` directory, update its documentation/tests, and rerun affected checks.
@@ -23,7 +23,7 @@ The root `AGENTS.md` is only the entry point and task roadmap. This README owns 
 
 ### Runtime setup and verification
 
-Install and run the framework from this directory using its declared requirements. Create its virtual environment, install `requirements.txt`, run the unit tests under `QA Automation Engineer/`, and launch `MCP Server/server.py` for a local stdio initialization and tool-call smoke test when the environment permits. Configure the actual host AI Agent to use the framework's local Python executable and MCP server entry point. A local stdio smoke test does not prove that the user's real editor or AI Agent is connected.
+Install the framework dependencies from this directory, create its local virtual environment, and configure the host AI Agent to launch `MCP Server/server.py` with that environment's Python executable over standard MCP stdio. On `Follow AGENTS.md`, the host must invoke `initialize_development` with the absolute project root. A successful invocation proves that an MCP client reached the server; the tool also checks the project root, readable root `AGENTS.md`, framework files, Python runtime and MCP SDK. A local configuration file alone is not proof of a live connection. Do not run project tests, builds, EXE launches, UI automation or code fixes during startup/readiness.
 
 The connected AI Agent remains responsible for application source edits, native builds, app launches, UI interaction and production-code fixes. The Intelligent System coordinates, records evidence, manages its own tools and guides QA; it must not claim to perform host actions it cannot actually execute.
 
@@ -49,15 +49,13 @@ No permanent domain Engineer roster, separate Engineer Team or per-domain Engine
 ## Task and verification lifecycle
 
 1. Inspect the project and root `AGENTS.md`.
-2. Analyse the request and create a task record.
-3. Inspect affected files and submit the final specialist plan.
-4. Implement through the connected AI Agent.
-5. Run applicable automatic, manual and regression QA.
-6. Record actual checks with `record_qa_result`.
-7. Record every declared acceptance criterion with `record_acceptance_criterion`.
-8. Retrieve failures using `get_agent_feedback`, fix them and rerun affected checks.
-9. Call `evaluate_task`; keep NOT VERIFIED until all required evidence exists.
-10. Generate the Task Final Report required by root `AGENTS.md`.
+2. Analyse the user's development request and create a task record.
+3. Inspect affected files and submit the final task-scoped specialist plan.
+4. Implement through the connected AI Agent using its own verified tools.
+5. Run only the checks relevant to the actual development task; this is not part of framework startup.
+6. Record results only when checks were actually performed; never fabricate evidence.
+7. Retrieve relevant feedback, fix defects and rerun affected checks when required by the task.
+8. Generate the Task Final Report required by root `AGENTS.md` when the task is complete.
 
 ### Completion gate
 
