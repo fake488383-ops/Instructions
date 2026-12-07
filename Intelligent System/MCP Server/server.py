@@ -4,8 +4,10 @@ import sys
 from pathlib import Path
 
 SYSTEM_ROOT = Path(__file__).resolve().parents[1]
-if str(SYSTEM_ROOT) not in sys.path:
-    sys.path.insert(0, str(SYSTEM_ROOT))
+TOOL_MANAGER_ROOT = SYSTEM_ROOT / "Tool Manager"
+for import_root in (SYSTEM_ROOT, TOOL_MANAGER_ROOT):
+    if str(import_root) not in sys.path:
+        sys.path.insert(0, str(import_root))
 
 from mcp.server.fastmcp import FastMCP
 import intelligent_system as core

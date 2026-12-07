@@ -18,13 +18,19 @@ Coordination:
 - get_agent_feedback
 - evaluate_task
 
-Tool management and QA:
+Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 - list_available_tools
 - check_tool
 - plan_tool_install
 - install_tool
 - run_tool
 - auto_test_project
+- detect_project_technologies
+- plan_project_tools
+- tool_health_report
+- resource_snapshot
+- learning_summary
+- recovery_guidance
 
 ## Task planning protocol
 
@@ -53,12 +59,12 @@ Call `auto_test_project(project_directory)` after identifying the target project
 
 Automatic installation is pre-authorized only for the fixed allowlisted QA packages. It does not install arbitrary packages, URLs, executables or system-wide software. Manual install_tool calls still require explicit approval.
 
-All Intelligent System-owned files and runtime data stay under `Intelligent System/`. Tool packages, pip caches, temporary install files and Pyright's Node runtime/cache are stored under:
+All Intelligent System-owned files and runtime data stay under `Intelligent System/`. Tool packages, pip caches, temporary install files and Pyright's Node runtime/cache are stored inside the dedicated Tool Manager folder:
 
 ```text
 Intelligent System/
-└── data/
-    └── tool-manager/
+└── Tool Manager/
+    └── data/
         ├── venv/
         ├── pip-cache/
         ├── pyright-cache/

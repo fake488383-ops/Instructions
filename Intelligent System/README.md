@@ -4,7 +4,7 @@ Intelligent System coordinates task-scoped engineering responsibilities, QA, evi
 
 ## Single location rule
 
-Every Intelligent System component and every file it owns must remain under this directory. This includes source code, adapters, MCP configuration, tool catalog, isolated tool installations, runtime state, logs, test results and temporary QA artifacts. Never create or redirect framework-owned data outside `Intelligent System/`. The Tool Manager always installs Python testing tools in `Intelligent System/data/tool-manager/venv/`; its inventory and history stay in `Intelligent System/data/tool-manager/installed_tools.json`. These runtime folders are generated automatically when first needed and are ignored by Git.
+Every Intelligent System component and every file it owns must remain under this directory. This includes source code, adapters, MCP configuration, tool catalog, isolated tool installations, runtime state, logs, test results and temporary QA artifacts. Never create or redirect framework-owned data outside `Intelligent System/`. The Tool Manager has its own dedicated `Tool Manager/` folder. Its source, documentation and all managed runtime data stay there. Python testing tools are installed in `Intelligent System/Tool Manager/data/venv/`; inventory and history stay in `Intelligent System/Tool Manager/data/installed_tools.json`. These runtime folders are generated automatically when first needed and are ignored by Git.
 
 The target application/project may be tested from its own project directory, but the test tools and Intelligent System runtime data remain inside this directory.
 
@@ -14,7 +14,7 @@ The target application/project may be tested from its own project directory, but
 2. **MCP Server:** exposes coordination and automatic QA tools.
 3. **Intelligent System core:** creates tasks, suggests relevant roles, validates host-generated role plans, stores acceptance/test evidence and tracks feedback.
 4. **QA Engineer:** manually verifies the actual application and user-facing workflows.
-5. **QA Automation Engineer:** selects, installs and runs relevant automated testing tools through the Tool Manager.
+5. **QA Automation Engineer:** selects, installs and runs relevant automated testing tools through the dedicated `Tool Manager/` module.
 
 No permanent domain Engineer roster, separate Engineer Team or per-domain Engineer folders are required. Specialist roles are temporary responsibilities for a particular task. QA roles remain separate and do not own production-code fixes.
 
@@ -57,7 +57,7 @@ A task is PASS only when at least one named check has a latest PASS result and e
 
 Coordination: `system_health`, `analyze_task_request`, `submit_task`, `submit_specialist_plan`, `get_task`, `list_tasks`, `record_qa_result`, `record_acceptance_criterion`, `get_agent_feedback`, `evaluate_task`.
 
-Tool management and QA: `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool`, `run_tool`, `auto_test_project`.
+Tool management and QA: `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool`, `run_tool`, `auto_test_project`, `detect_project_technologies`, `plan_project_tools`, `tool_health_report`, `resource_snapshot`, `learning_summary`, `recovery_guidance`.
 
 MCP transports coordination data. It does not independently edit project files, build/launch the application, perform UI automation or spawn provider-native subagents.
 
@@ -77,6 +77,8 @@ A local stdio test proves only that the local MCP client can initialize and invo
 
 ## Tool Manager and automatic testing
 
+The implementation lives in `Tool Manager/tool_manager.py`; its responsibilities and managed-data layout are documented in `Tool Manager/README.md`.
+
 The approved Python QA catalog includes `pytest`, `ruff`, `pyright` and `coverage`, plus supported utility libraries. The catalog is bounded to 250 entries; never accept arbitrary package names, URLs or executables.
 
 When `auto_test_project(project_directory)` is called:
@@ -89,7 +91,7 @@ When `auto_test_project(project_directory)` is called:
 6. Run `pytest -q` when tests exist, `ruff check .` and `pyright .` for Python projects.
 7. Return exact commands, exit codes and output. Any failing check makes the overall result FAIL; never report a skipped or unavailable check as PASS.
 
-This automatic installation behavior is authorized for the fixed, reviewed allowlist only. Manual `install_tool` still requires an explicit approval token. Installations are local to `Intelligent System/data/tool-manager/venv/`; pip caches and temporary installer files stay in `Intelligent System/data/tool-manager/`. Pyright's downloaded Node runtime and cache are also redirected into this same Tool Manager directory. They do not modify system Python or install system-wide software. Browsers, Qt, CMake and MSVC are outside this Python tool catalog.
+This automatic installation behavior is authorized for the fixed, reviewed allowlist only. Manual `install_tool` still requires an explicit approval token. Installations are local to `Intelligent System/Tool Manager/data/venv/`; pip caches and temporary installer files stay in `Intelligent System/Tool Manager/data/`. Pyright's downloaded Node runtime and cache are also redirected into this same Tool Manager directory. They do not modify system Python or install system-wide software. Browsers, Qt, CMake and MSVC are outside this Python tool catalog.
 
 Only logs and temporary artifacts may be retention-cleaned. Do not automatically delete installed tools, source files, configuration or evidence history.
 

@@ -1,9 +1,14 @@
 import json
 import tempfile
 import unittest
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
+
+TOOL_MANAGER_ROOT = Path(__file__).resolve().parents[1] / "Tool Manager"
+if str(TOOL_MANAGER_ROOT) not in sys.path:
+    sys.path.insert(0, str(TOOL_MANAGER_ROOT))
 
 import tool_manager
 

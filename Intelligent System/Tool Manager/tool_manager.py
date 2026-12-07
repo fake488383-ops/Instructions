@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
-HOME = DATA / "tool-manager"
+HOME = DATA
 VENV = HOME / "venv"
 STATE = HOME / "installed_tools.json"
 MAX_TOOLS = 250
