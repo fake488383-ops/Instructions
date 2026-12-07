@@ -7,7 +7,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any
+
+ADAPTERS_DIR = Path(__file__).resolve().parent
+MCP_SERVER_DIR = ADAPTERS_DIR.parent / "MCP Server"
+if str(MCP_SERVER_DIR) not in sys.path:
+    sys.path.insert(0, str(MCP_SERVER_DIR))
 
 import server
 
