@@ -9,6 +9,7 @@ if str(SYSTEM_ROOT) not in sys.path:
 
 from mcp.server.fastmcp import FastMCP
 import intelligent_system as core
+import tool_manager
 
 mcp = FastMCP("Intelligent System")
 
@@ -51,6 +52,34 @@ def get_agent_feedback(task_id: str) -> list[dict]:
 def evaluate_task(task_id: str) -> dict:
     """Summarize recorded outcomes. Review acceptance-criteria coverage before completion."""
     return core.evaluate_task(task_id)
+
+import tool_manager
+
+@mcp.tool()
+def list_available_tools() -> dict:
+    """List approved tools and the installed tool inventory."""
+    return tool_manager.list_tools()
+
+@mcp.tool()
+def check_tool(name: str) -> dict:
+    """Check installation, import and CLI availability of an approved tool."""
+    return tool_manager.check_tool(name)
+
+@mcp.tool()
+def plan_tool_install(name: str) -> dict:
+    """Prepare an installation plan and approval token without installing."""
+    return tool_manager.plan_install(name)
+
+@mcp.tool()
+def install_tool(name: str, approval_token: str, user_approved: bool = False) -> dict:
+    """Install an approved tool into the isolated environment after user approval."""
+    return tool_manager.install_tool(name, approval_token, user_approved)
+
+@mcp.tool()
+def run_tool(name: str, arguments: list[str] | None = None,
+             working_directory: str | None = None, timeout_seconds: int = 120) -> dict:
+    """Run an installed catalogued CLI tool without a shell."""
+    return tool_manager.run_tool(name, arguments, working_directory, timeout_seconds)
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
