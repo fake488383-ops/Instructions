@@ -79,7 +79,7 @@ A single "Follow AGENTS.md" instruction authorizes the agent to perform the comp
 
 A task is complete only when all applicable acceptance criteria pass, required Engineers return real completed outputs, relevant QA passes, changed components/dependencies are retested, and the independent Governance evidence gate passes. Retry exhaustion or a missing host capability is BLOCKED, never PASS. If a host-only prerequisite genuinely requires credentials, permission or user choice, ask only for that specific action and resume the same task when unblocked. Never bypass permissions, authentication, quotas, billing, consent or security controls. Never claim 100% completion without evidence.
 
-The repository currently does not contain a verified executable Governance controller. Do not invent a controller command or claim executable Governance verification; directly verify available registry, Connection Bridge, MCP operations and evidence, and mark unavailable controller verification as NOT VERIFIED.
+The repository includes `Governance Engine/governance_controller.py`, a fail-closed executable completion evaluator integrated into MCP `close_task`. Its unit tests are part of bootstrap and CI. This controller validates recorded handoffs, provider session ID fields, evidence references, required verification gates and acceptance. It does not itself authenticate provider sessions or retrieve artifacts; Connection Bridge and the active host must establish that evidence is genuine and retrievable. Do not claim live provider verification from controller execution alone.
 
 ## 1.2 One-time autonomous host, adapter and MCP setup
 
