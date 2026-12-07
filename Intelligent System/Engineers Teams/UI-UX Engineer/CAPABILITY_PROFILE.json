@@ -54,5 +54,11 @@
     "Do not replace another Engineer's ownership or independent QA sign-off.",
     "Provide evidence-backed handoff and truthful status."
   ],
-  "display_name": "UI/UX Engineer"
+  "display_name": "UI/UX Engineer",
+  "tool_executables": [
+    "node",
+    "npm",
+    "npx",
+    "playwright"
+  ]
 }
