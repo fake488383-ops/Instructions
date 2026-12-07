@@ -76,8 +76,13 @@ def run_bootstrap(project_root: str | Path, *, force_full_check: bool = False, s
     if state_file.is_file():
         try: previous=json.loads(state_file.read_text(encoding="utf-8"))
         except (OSError,json.JSONDecodeError): previous={}
-    full_check=force_full_check or previous.get("profile_fingerprint")!=fingerprint or previous.get("status")!="READY"
-    adapter_result=load_adapter({"project_root":str(project),"engineers_root":str(HERE)})
+    adapter_result = load_adapter({"project_root": str(project), "engineers_root": str(HERE)})
+    full_check = (
+        force_full_check
+        or previous.get("profile_fingerprint") != fingerprint
+        or previous.get("provider") != adapter_result.provider
+        or previous.get("status") != "READY"
+    )
     bridge_report={"status":"BLOCKED","reason":adapter_result.reason,"provider":adapter_result.provider}
     local_prechecks_pass=all(item["status"]=="PASS" for item in checks)
     if not local_prechecks_pass:
