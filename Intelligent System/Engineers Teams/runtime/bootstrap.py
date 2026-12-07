@@ -63,7 +63,8 @@ def run_bootstrap(project_root: str | Path, *, force_full_check: bool = False, s
     registry=validate_registry(HERE,expected)
     checks.append({"name":"canonical_engineer_registry","status":"PASS" if registry["passed"] else "FAIL","details":registry})
     required_paths=[HERE/name for name in manifest.get("shared_required_files",[])]
-    required_paths += [HERE/name for name in manifest.get("required_sibling_files",[])]
+    # Sibling components are relative to the Intelligent System framework root.
+    required_paths += [HERE.parent / name for name in manifest.get("required_sibling_files", [])]
     # Root-level entry files belong to the host project root, not inside Intelligent System/.
     required_paths += [project / name for name in manifest.get("required_root_files", [])]
     missing_required=[str(path) for path in required_paths if not path.is_file()]
