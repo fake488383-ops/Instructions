@@ -96,7 +96,12 @@
     "Memory & Knowledge Engine/knowledge_policy.json",
     "Agent Adapters/agent_support_matrix.json",
     "MCP Server/server.py",
-    "MCP Server/README.md"
+    "MCP Server/README.md",
+    "Agent Adapters/README.md",
+    "Configuration/agent_connection_policy.json",
+    "Configuration/mcp_server.json",
+    "MCP Server/requirements.txt",
+    "MCP Server/tests/test_server.py"
   ],
   "tool_policy": {
     "max_unique_tools": 150,
