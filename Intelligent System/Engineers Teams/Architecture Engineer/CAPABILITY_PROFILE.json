@@ -51,5 +51,10 @@
     "Do not take over another Engineer's ownership or independent QA sign-off.",
     "Provide changed files, decisions, test evidence, risks and handoff.",
     "Activate only when relevant; cloud and robotics work are conditional on scope."
+  ],
+  "tool_executables": [
+    "git",
+    "cmake",
+    "python"
   ]
 }
