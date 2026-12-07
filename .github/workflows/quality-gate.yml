@@ -1,5 +1,9 @@
 name: Framework Quality Gate
 
+concurrency:
+  group: framework-quality-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -16,12 +20,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+
+      - name: Install MCP Server test dependency
+        shell: pwsh
+        run: |
+          python -m pip install -r "Intelligent System/MCP Server/requirements.txt"
 
       - name: Compile framework Python
         shell: pwsh
@@ -42,3 +51,8 @@ jobs:
         shell: pwsh
         run: |
           python -m unittest discover -s "Intelligent System/Governance Engine/tests" -p "test_*.py"
+
+      - name: Run MCP Server contract tests
+        shell: pwsh
+        run: |
+          python -m unittest discover -s "Intelligent System/MCP Server/tests" -p "test_*.py"
