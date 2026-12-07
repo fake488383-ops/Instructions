@@ -93,6 +93,16 @@ def initialize_development(project_directory: str) -> dict:
         "status": "READY_FOR_DEVELOPMENT" if ready else "BLOCKED",
         "project_directory": str(project_root),
         "checks": checks,
+        "governance": {
+            "status": "PASS" if ready else "BLOCKED",
+            "mode": "AGENTS.md and evidence-based readiness gate",
+            "rule": "Do not report development-ready while any critical prerequisite is FAIL.",
+        },
+        "specialist_planning": {
+            "status": "READY_FOR_TASK_SELECTION" if ready else "BLOCKED",
+            "mode": "Task-scoped responsibilities selected for each real development request.",
+            "dispatch": "The host AI Agent executes the selected responsibilities; MCP does not spawn provider-native subagents.",
+        },
         "scope": {
             "project_tests": "NOT RUN — outside framework initialization",
             "project_build": "NOT RUN — outside framework initialization",
