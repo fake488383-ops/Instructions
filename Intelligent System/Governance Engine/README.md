@@ -25,3 +25,6 @@ The canonical role charters, profiles, registry, QA policy and detailed engineer
 - MCP connectivity, profile discovery, or a parent-agent summary alone cannot satisfy a completion condition.
 - The controller evaluates recorded evidence metadata; the active host remains responsible for verifying that session IDs and evidence are genuine and retrievable.
 - Run its unit tests with: `python -m unittest discover -s "Intelligent System/Governance Engine/tests" -p "test_*.py"`.
+
+
+The connected Agent may use execution_mode `same_session` when it coordinates Engineer responsibilities in its own session. This keeps completion possible without fabricating provider-issued subagent IDs.
