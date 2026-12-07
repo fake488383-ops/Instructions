@@ -64,3 +64,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
   <tr><th color="#FFFFFF" colspan="12" align="center" bgcolor="#000000">SUGGESTION SUMMARY</th></tr>
   <tr><td color="#FFFFFF" align="left" colspan="12">1.&nbsp;&nbsp;<strong>[FEATURE TITLE]</strong><br>&nbsp;&nbsp;&nbsp;&nbsp;[Short evidence-based improvement and benefit]</td></tr>
 </table>
+
+
+- **Executable Intelligent System Runtime:** Before claiming framework coordination is operational, install and run `Intelligent System/requirements.txt`, execute its core unit tests, and configure the host MCP stdio process using `Intelligent System/MCP Server/server.py`. Use the exposed tools for task records, QA evidence and feedback. The host AI Agent must still execute project builds, application launches, UI interactions and fixes; report those capabilities only when actually available and verified.
