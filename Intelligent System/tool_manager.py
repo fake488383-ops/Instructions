@@ -325,6 +325,7 @@ def detect_project_technologies(project_directory):
     if not project.is_dir():
         raise ValueError("Project directory must exist")
     counts = {key: 0 for key in TECHNOLOGY_MARKERS}
+    test_file_count = 0
     markers, sample_files = set(), []
     scanned = 0
     for current, dirs, files in os.walk(project):
@@ -334,6 +335,8 @@ def detect_project_technologies(project_directory):
             if scanned > MAX_DISCOVERY_FILES:
                 break
             path = Path(current) / filename
+            if filename.startswith("test_") or filename.endswith("_test.py"):
+                test_file_count += 1
             if filename in BUILD_MARKERS:
                 markers.add(filename)
             for technology, extensions in TECHNOLOGY_MARKERS.items():
@@ -368,7 +371,7 @@ def detect_project_technologies(project_directory):
         technologies.append("javascript")
     return {"status": "PASS", "project_directory": str(project), "technologies": technologies,
             "file_counts": counts, "markers": sorted(markers), "sample_files": sample_files,
-            "files_scanned": min(scanned, MAX_DISCOVERY_FILES),
+            "test_file_count": test_file_count, "files_scanned": min(scanned, MAX_DISCOVERY_FILES),
             "scan_limited": scanned > MAX_DISCOVERY_FILES}
 
 
@@ -379,8 +382,7 @@ def plan_project_tools(project_directory):
     tech = set(profile["technologies"])
     if "python" in tech:
         selected.extend(["ruff", "pyright"])
-        if any(Path(p).name.startswith("test_") or Path(p).name.endswith("_test.py")
-               for p in profile["sample_files"]):
+        if profile.get("test_file_count", 0) > 0:
             selected.insert(0, "pytest")
         checks.extend(["pytest -q (when tests exist)", "ruff check .", "pyright ."])
     if "cpp" in tech:
