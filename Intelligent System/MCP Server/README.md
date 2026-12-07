@@ -69,3 +69,8 @@ python "MCP Server/server.py"
 ```
 
 The host Agent must configure this process as an MCP stdio server and perform the real initialization handshake and tool discovery. The server does not execute arbitrary project commands or perform UI automation. It coordinates tasks and records outcomes supplied by the host after actual execution. Do not treat a successful Python import or process start as proof of host connectivity.
+
+
+## Tool Manager MCP tools
+
+The server also exposes `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool` and `run_tool`. Installation plans do not install anything. The host must obtain explicit user approval before invoking `install_tool` with the returned one-time approval token and `user_approved=true`. Installed Python packages live in the Tool Manager's dedicated virtual environment. CLI execution uses a fixed catalog, argument arrays (no shell), an existing working directory and a maximum 300-second timeout. The initial catalog supports pytest, ruff and coverage CLI execution, plus httpx and requests as Python libraries. It does not yet install Node.js, browser binaries, Qt, CMake or MSVC.
