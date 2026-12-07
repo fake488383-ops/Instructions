@@ -67,3 +67,14 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 
 - **Executable Intelligent System Runtime:** Before claiming framework coordination is operational, install and run `Intelligent System/requirements.txt`, execute its core unit tests, and configure the host MCP stdio process using `Intelligent System/MCP Server/server.py`. Use the exposed tools for task records, QA evidence and feedback. The host AI Agent must still execute project builds, application launches, UI interactions and fixes; report those capabilities only when actually available and verified.
+
+
+## Tool Installation and Usage
+
+- Read `Intelligent System/tool_manager.py` and the Tool Manager sections in `Intelligent System/README.md` and `QA Automation Engineer/README.md` before requesting or installing test tools.
+- QA Engineers request tools; the Tool Manager owns catalog checks, installation planning, isolated installation, verification and supported CLI execution.
+- Check the approved catalog and current installation before installing anything. Never install arbitrary packages, URLs or executables.
+- Installation must be planned first. Show the package and environment impact and obtain explicit user approval before calling the MCP `install_tool` operation with its approval token.
+- Use only verified tools through the MCP `run_tool` operation where supported. Capture command, version, working directory, exit code and output as evidence.
+- Python packages are installed in the Tool Manager's dedicated virtual environment, not system Python. The initial catalog does not install Node.js, browsers, Qt, CMake or MSVC; do not claim those are supported.
+- Do not uninstall or upgrade tools automatically. Respect the 150-entry catalog ceiling and review additions for security, compatibility and necessity.
