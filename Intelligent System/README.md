@@ -31,7 +31,21 @@ Keep orchestration guidance in this README and module-specific procedures in the
 - Keep the plan proportional to task size; do not create ceremony for trivial changes.
 - Ask the user only when a required permission, credential or product decision is genuinely missing.
 
-### 2. QA orchestration
+### 2. Automatic task-scoped engineering roles
+
+The framework does not require a prebuilt roster of domain Engineers. The connected AI Agent must automatically determine which engineering specialties a request needs and apply those specialties as temporary task roles.
+
+- The user describes the desired outcome; the user does not need to provide Engineer names or choose technical roles.
+- Before implementation, the AI Agent inspects the project, identifies affected components and maps the work to relevant specialties (for example UI/frontend, backend, audio, architecture, security, performance or release).
+- The AI Agent adopts or assigns only the relevant role responsibilities. These roles are task-scoped labels and work modes, not persistent Engineer folders, registered agents or a fixed roster.
+- Reuse roles across related subtasks. Do not create a new role for every small action or invent a specialist when the task does not need one.
+- For multi-domain work, the AI Agent coordinates sequencing, dependencies and integration. It may assign a temporary lead responsibility to one role for that task; this does not establish a permanent Engineering Team Lead position or add a 36th Engineer.
+- Actual parallel subagent creation is allowed only if the connected host supports it and the capability is verified. Otherwise, the host AI Agent performs the specialist responsibilities itself.
+- QA Engineer and QA Automation Engineer remain the two dedicated QA modules. They test and report; they do not own production implementation or fixes.
+
+This distinction is important: automatic specialist-role selection is a behavior of the connected AI Agent guided by this framework. The current coordination runtime records task plans and QA evidence; it does not itself use an LLM to discover, create or spawn domain Engineers.
+
+## 2. QA orchestration
 
 - Select manual, automated or combined QA based on the feature and risk.
 - Run automated checks through the QA Automation Engineer procedures.
