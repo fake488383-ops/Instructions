@@ -33,3 +33,16 @@ The exact config location and schema can vary by Agent version. The `C:/YOUR/PRO
 
 ## Product assistant is separate
 The host project's root-level `agents.py` is the product's interactive assistant runtime. These MCP client templates connect coding agents to the development framework; they do not connect the product UI button to the chatbot. Keep these two systems separate.
+
+## Autonomous, idempotent setup
+
+The active coding agent—not the user—performs first-time setup after the root AGENTS.md instruction:
+
+1. Identify the exact host and version and locate its documented native MCP client configuration.
+2. Reuse a healthy existing MCP server environment/configuration. If absent, install the declared requirements in the framework-local virtual environment and merge the matching server entry into the host's existing configuration with absolute paths.
+3. Preserve all unrelated host settings. Never replace an entire settings file just to add the MCP server.
+4. Reload/restart the MCP client through supported host controls, then call framework_status and list_engineers.
+5. Reuse a healthy compatible provider execution adapter. If missing or invalid, implement/repair it only from documented native APIs and verify real dispatch, wait and output retrieval.
+6. Store no secrets in templates or repository configuration. Do not ask the user for routine setup confirmations.
+
+If the host does not expose a documented MCP configuration or independent-session interface, report that exact capability as BLOCKED/NOT VERIFIED. Do not claim all hosts support identical features.
