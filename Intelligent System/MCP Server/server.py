@@ -20,7 +20,7 @@ from mcp.server.fastmcp import FastMCP
 
 SERVER_DIR = Path(__file__).resolve().parent
 FRAMEWORK_ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", SERVER_DIR.parent)).expanduser().resolve()
-ENGINEERS_ROOT = FRAMEWORK_ROOT / "Engineers Teams"
+ENGINEERS_ROOT = FRAMEWORK_ROOT / "Development Engineers"
 if str(ENGINEERS_ROOT) not in sys.path:
     sys.path.insert(0, str(ENGINEERS_ROOT))
 from capability_registry import validate_registry
@@ -45,6 +45,7 @@ if str(KNOWLEDGE_ROOT) not in sys.path:
     sys.path.insert(0, str(KNOWLEDGE_ROOT))
 from knowledge_store import remember_fact, search_facts
 from planner import build_development_plan
+from orchestrator import build_orchestration_plan
 from execution_contract import build_execution_contract
 from quality_plan import build_quality_plan
 
@@ -152,6 +153,8 @@ def framework_status() -> dict[str, Any]:
     registry = validate_registry(ENGINEERS_ROOT, expected_count=14)
     missing = []
     for required in ("AGENT_ROADMAP_AUTOMATION.md", "Engineers Teams/README.md",
+                     "Development Engineers/README.md", "Development Engineers/ORCHESTRATION_CONTRACT.md",
+                     "Development Engineers/orchestrator.py", "Development Engineers/capability_registry.py",
                      "Governance Engine/README.md", "Governance Engine/governance_controller.py",
                      "Agent Adapters/README.md", "Intelligence Engine/planner.py",
                      "Execution Engine/execution_contract.py", "Testing Engine/quality_plan.py",

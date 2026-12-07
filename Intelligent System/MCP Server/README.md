@@ -6,6 +6,8 @@ One local MCP service shared by compatible AI coding agents. This is the **singl
 
 - One service implementation; configure each AI Agent as an MCP client.
 - Local STDIO transport is the default and is suitable for a single Windows development machine.
+- The service loads the active 14-role roster from `Development Engineers/`; the original `Engineers Teams/` source copy is preserved.
+- Every prepared task starts with Architecture review, runs relevant domain Engineers sequentially, then runs QA Testing Engineer and QA Automation Engineer in that order. Governance performs the final completion decision.
 - The service stores shared task state under `.runtime/task_ledger.json` and verified project knowledge under `.runtime/knowledge_store.json`.
 - It does not edit product source, execute arbitrary shell commands, build applications, run tests or spawn provider subagents.
 - The active AI Agent performs implementation, build/test/runtime checks and records their actual evidence through MCP tools.
@@ -31,7 +33,7 @@ Use the resulting absolute Python executable and the absolute `server.py` path i
 | `list_engineers` | List all valid Engineer profiles |
 | `get_engineer_profile` | Read a complete charter and capability profile |
 | `assess_task` | Score all role profiles and suggest relevant owners |
-| `plan_development` | Build a structured plan, work packets and quality gates |
+| `plan_development` | Build an ordered Engineer orchestration plan, work packets and quality gates |
 | `prepare_development_task` | One-call planning, task creation, execution contract and quality plan |
 | `get_execution_contract` | Define safe host-agent execution boundaries |
 | `get_quality_plan` | Prepare required test and evidence gates |
@@ -49,7 +51,7 @@ Use the resulting absolute Python executable and the absolute `server.py` path i
 
 Connect the Agent using its native MCP settings, reload the MCP client if required, then call `framework_status` and `list_engineers`. Expect 14 valid Engineers and no missing framework files. Reuse an existing healthy MCP connection rather than creating duplicates.
 
-A successful MCP handshake verifies the framework connection only. Do not report native subagent dispatch, builds, tests or product runtime as PASS unless those operations were separately performed and evidenced.
+A successful MCP handshake verifies the framework connection only. Call `framework_status`, `list_engineers`, and `plan_development` to confirm that all 14 copied roles are loaded and the sequential QA workflow is returned. Do not report native subagent dispatch, builds, tests or product runtime as PASS unless those operations were separately performed and evidenced.
 
 ## Security
 
