@@ -458,6 +458,53 @@ def plan_development(task_description: str, requires_build: bool = False,
 
 
 @mcp.tool()
+def prepare_development_task(task_title: str, task_description: str,
+                             requires_build: bool = False,
+                             requires_runtime: bool = False,
+                             native_subagents_verified: bool = False) -> dict[str, Any]:
+    """Plan a task, create its ledger record and return execution plus quality contracts."""
+    plan = build_development_plan(
+        task_description, _roles(),
+        requires_build=requires_build,
+        requires_runtime=requires_runtime,
+    )
+    if not plan.get("selected_engineers"):
+        return {
+            "status": "NEEDS_AGENT_REVIEW",
+            "plan": plan,
+            "reason": "No canonical Engineer profile matched. The active Agent must inspect all relevant charters and select valid owners before starting the task.",
+        }
+    started = start_task(
+        task_title,
+        task_description,
+        plan["selected_engineers"],
+        requires_build=requires_build,
+        requires_tests=True,
+        requires_runtime=requires_runtime,
+    )
+    if started.get("status") != "PASS":
+        return {"status": started.get("status", "FAIL"), "plan": plan, "task_creation": started}
+    return {
+        "status": "READY_FOR_AGENT_REVIEW",
+        "task": started,
+        "plan": plan,
+        "execution_contract": build_execution_contract(
+            plan, {"native_subagents": bool(native_subagents_verified)}
+        ),
+        "quality_plan": build_quality_plan(
+            requires_build=requires_build,
+            requires_runtime=requires_runtime,
+        ),
+        "next_steps": [
+            "Read the full charter and capability profile for every selected Engineer.",
+            "Confirm task scope and acceptance criteria with the project context.",
+            "Use host-native subagents only when independently verified; otherwise record same_session handoffs.",
+            "Execute work through host Agent tools and record real evidence.",
+        ],
+    }
+
+
+@mcp.tool()
 def get_execution_contract(plan: dict[str, Any],
                            native_subagents_verified: bool = False) -> dict[str, Any]:
     """Return safe host-execution boundaries; this tool does not execute project work."""
