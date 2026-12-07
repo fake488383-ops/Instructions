@@ -1,7 +1,7 @@
 # Continuous 14-Engineer Development and Quality Workflow
 
 ## Purpose
-This workflow defines how the canonical 14 specialist roles collaborate throughout Agentic AI / OMNIXX development. It is designed to keep work moving through implementation, verification, defect correction, retesting, integration, and evidence-based completion.
+This workflow defines how the canonical 14 specialist roles collaborate throughout the host project's development. It is designed to keep work moving through implementation, verification, defect correction, retesting, integration, and evidence-based completion.
 
 This is an operating contract for the coding-agent runtime and project coordinator. It is not proof that the local runtime already supports every capability. Runtime features become operational only after end-to-end verification in the actual configured environment.
 
@@ -11,7 +11,7 @@ This is an operating contract for the coding-agent runtime and project coordinat
 - Every activated Engineer must receive its complete ENGINEER.md and CAPABILITY_PROFILE.json, plus relevant shared governance and project context.
 - Each activated Engineer owns a bounded work item, domain decisions, self-checks, and a traceable handoff. Each Engineer must complete its inspection, owned work, self-check, evidence and handoff. Do not proceed past unresolved work except for a documented dependency or blocker.
 - Enforce strict specialist boundaries: one accountable owner per domain work item. Engineers perform only their own specialist work plus basic local checks of their changes; they hand off out-of-domain concerns instead of doing another Engineer's specialist analysis, implementation, profiling, optimization, audit, or sign-off.
-- Governance Engine owns role ranking, selection approval, activation order and runtime dispatch. The Technical Lead Engineer coordinates technical implementation, resolves engineering ownership/dependency conflicts, and remains accountable for integration.
+- Governance Engine owns role ranking, selection approval, activation order and runtime dispatch. Architecture Engineer coordinates architecture-level integration and resolves structural ownership conflicts; Governance retains supervisory authority, while each domain Engineer remains accountable for its own deliverables.
 - A full 14-role independent audit is a separate mode. It must dispatch 14 real, distinct runtime sessions; reading 14 profiles or writing 14 role-labelled summaries is not an audit pass.
 
 ## 2. Continuous implementation loop
@@ -43,8 +43,7 @@ Own and run relevant unit/component/domain checks before handoff. They do not ap
 ### Release Engineer
 Owns Qt/CMake toolchain and build-matrix discovery. For affected runnable Qt applications, discovers and builds/launches every supported relevant target in the actual project build/launch matrix (all four when the project defines four), records executable paths and startup/smoke-test evidence, and reports unavailable targets as BLOCKED/NOT VERIFIED. This does not replace the implementing Engineer's UI self-check or QA Testing Engineer's independent manual GUI testing.
 
-### Release Engineer
-Checks release readiness, packaging, versioning, release artifacts, and release gates when a task is intended for release.
+Also checks release readiness, packaging, versioning, release artifacts and release gates when a task is intended for release.
 
 QA Testing Engineer and QA Automation Engineer are existing roles in the canonical 14. Do not create another QA role or a separate Governance Engine.
 
@@ -63,9 +62,9 @@ Apply gates proportionately to task risk and scope, in this order:
 A gate may be NOT APPLICABLE only with a recorded reason. If an environment, provider, quota, credential, executable, or permission blocks a check, mark it BLOCKED or NOT VERIFIED; never convert it to PASS.
 
 ## 5. Continuous framework health checks
-The repository includes `.github/workflows/quality-gate.yml`, which runs framework JSON validation, Python compilation, the Engineering Team quality gate/tests, and Governance Engine tests on its configured GitHub events. A passing workflow confirms only those committed checks; it does not prove live provider connectivity, independent Engineer dispatch, continuous monitoring, or the host project's application runtime. The active Agent must still run relevant local and end-to-end checks in the actual project environment.
+The repository quality gate is defined by `QA Automation Engineer/scripts/test_runner.py` and the framework test suites. GitHub Actions automation is enabled only when a workflow file is present and its latest run is verified. A passing CI workflow confirms only the committed checks; it does not prove live provider connectivity, independent Engineer dispatch, continuous monitoring, or the host project's application runtime. The active Agent must still run relevant local and end-to-end checks in the actual project environment.
 
-The Agentic AI project runtime must separately monitor:
+The host project's agent runtime must separately monitor:
 - canonical role count and folder/file integrity;
 - charter/profile load success for every selected role;
 - detected OpenCode version, provider/model availability, and actual dispatch capability;
