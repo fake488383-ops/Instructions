@@ -26,6 +26,14 @@ class MCPServerContractTests(unittest.TestCase):
         gate_ids = {item["id"] for item in quality["gates"]}
         self.assertTrue({"tests", "manual_qa", "automated_qa", "acceptance", "build", "runtime"} <= gate_ids)
 
+    def test_prepare_development_task_requires_relevant_canonical_owner(self):
+        result = server.prepare_development_task(
+            "Unmatched request",
+            "Create a quantum garden with no matching framework profile",
+        )
+        self.assertEqual(result["status"], "NEEDS_AGENT_REVIEW")
+        self.assertNotIn("task", result)
+
     def test_list_engineers_reports_canonical_registry(self):
         result = server.list_engineers()
         self.assertEqual(result["count"], 14)
