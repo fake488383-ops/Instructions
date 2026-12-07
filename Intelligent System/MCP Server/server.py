@@ -1,7 +1,7 @@
 """Agentix shared MCP service: Engineer registry and evidence-backed task ledger.
 
 The server intentionally does not spawn agents, run shell commands, or edit product
-source. Provider-native dispatch and product execution remain host responsibilities.
+source. Native subagent dispatch and product execution remain host responsibilities.
 """
 from __future__ import annotations
 
@@ -148,7 +148,7 @@ def framework_status() -> dict[str, Any]:
         "missing_framework_files": missing,
         "registry_validation": registry,
         "status": "PASS" if len(roles) == 14 and registry["passed"] and not missing else "FAIL",
-        "provider_dispatch": "NOT VERIFIED by MCP connectivity; requires a provider-native adapter",
+        "native_subagent_dispatch": "HOST-DEPENDENT; MCP connectivity does not prove independent subagent support",
     }
 
 
@@ -250,14 +250,14 @@ def start_task(task_title: str, task_description: str, selected_engineers: list[
 @mcp.tool()
 def record_engineer_handoff(task_id: str, engineer_name: str, status: str,
                             summary: str, evidence: str, session_id: str = "") -> dict[str, Any]:
-    """Record a selected Engineer's handoff; PASS requires the adapter-issued session ID and evidence reference."""
+    """Record a selected Engineer's handoff; PASS requires a real provider-issued session ID when an independent host session was used, plus an evidence reference."""
     state = status.upper()
     if state not in VALID_STATES:
         return {"status": "FAIL", "reason": f"Allowed states: {sorted(VALID_STATES)}"}
     if state == "PASS" and (not evidence.strip() or not summary.strip() or not session_id.strip()):
         return {
             "status": "FAIL",
-            "reason": "PASS handoffs require a real provider-issued session_id, a concise summary and an evidence reference.",
+            "reason": "PASS handoffs require a real provider-issued session_id, a concise summary and an evidence reference. Do not invent session IDs.",
         }
     def save(ledger):
         task = ledger["tasks"].get(task_id)
