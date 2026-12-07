@@ -5,7 +5,7 @@
 From the project root, run:
 
 ```powershell
-python "Autonomous Development System/Engineers Teams/bootstrap.py" --project-root .
+python "Intelligent System/Engineers Teams/bootstrap.py" --project-root .
 ```
 
 The script validates the 14-role registry, rebuilds the derived role index when required, discovers the project, runs framework unit-test suites, loads the active host adapter, performs a live handshake, and (on first run or after role-profile changes) checks each of the 14 roles through a distinct real host session. Readiness is `READY` only when all mandatory local gates and live host checks pass.
