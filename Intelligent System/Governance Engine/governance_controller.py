@@ -6,24 +6,22 @@ Connection Bridge before a handoff is recorded.
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Any
-
-HERE = Path(__file__).resolve().parent
-GATE_FILE = HERE / "completion_gate.json"
 
 
 def evaluate_completion(
     task: dict[str, Any],
     *,
     acceptance_met: bool,
+    acceptance_evidence: str,
     final_summary: str,
 ) -> dict[str, Any]:
-    """Fail-closed evaluation of handoffs, required gates and acceptance."""
+    """Fail-closed evaluation of handoffs, QA, acceptance, defects and evidence."""
     blockers: list[str] = []
     if not acceptance_met:
         blockers.append("acceptance_criteria_not_met")
+    if not acceptance_evidence.strip():
+        blockers.append("acceptance_evidence_missing")
     if not final_summary.strip():
         blockers.append("final_summary_missing")
 
@@ -41,6 +39,8 @@ def evaluate_completion(
                 blockers.append(f"provider_session_id_missing:{name}")
             if not str(handoff.get("evidence") or "").strip():
                 blockers.append(f"handoff_evidence_missing:{name}")
+            if not str(handoff.get("summary") or "").strip():
+                blockers.append(f"handoff_summary_missing:{name}")
 
     required = task.get("required_gates", {})
     verifications = task.get("verifications", {})
@@ -63,35 +63,33 @@ def evaluate_completion(
             else:
                 blockers.append(f"required_gate_not_satisfied:{gate}:{state or 'NOT RECORDED'}")
 
+    defects = task.get("defects", [])
+    if not isinstance(defects, list):
+        blockers.append("defect_ledger_invalid")
+    else:
+        for defect in defects:
+            if not isinstance(defect, dict):
+                blockers.append("defect_record_invalid")
+                continue
+            if str(defect.get("status", "OPEN")).upper() != "RESOLVED":
+                blockers.append(f"unresolved_defect:{defect.get('defect_id', 'UNKNOWN')}")
+                continue
+            for key in ("fix_evidence", "manual_retest_evidence", "automated_retest_evidence"):
+                if not str(defect.get(key) or "").strip():
+                    blockers.append(f"defect_{key}_missing:{defect.get('defect_id', 'UNKNOWN')}")
+
+    unresolved_blockers = task.get("unresolved_blockers", [])
+    if unresolved_blockers:
+        blockers.extend(
+            f"unresolved_blocker:{item}" for item in unresolved_blockers
+        )
+
     return {
         "status": "PASS" if not blockers else "BLOCKED",
         "blockers": blockers,
         "evaluated_engineers": len(selected) if isinstance(selected, list) else 0,
         "required_gates": [name for name, required_flag in required.items() if required_flag]
         if isinstance(required, dict) else [],
+        "defects_checked": len(defects) if isinstance(defects, list) else 0,
         "policy": "fail_closed",
     }
-
-
-def main() -> int:
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task-json", required=True, help="Path to a JSON task record")
-    parser.add_argument("--acceptance-met", action="store_true")
-    parser.add_argument("--final-summary", default="")
-    args = parser.parse_args()
-
-    task_path = Path(args.task_json).expanduser().resolve()
-    task = json.loads(task_path.read_text(encoding="utf-8"))
-    result = evaluate_completion(
-        task,
-        acceptance_met=args.acceptance_met,
-        final_summary=args.final_summary,
-    )
-    print(json.dumps(result, indent=2))
-    return 0 if result["status"] == "PASS" else 2
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
