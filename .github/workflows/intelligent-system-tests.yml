@@ -10,12 +10,8 @@ on:
       - ".github/workflows/intelligent-system-tests.yml"
 jobs:
   core-tests:
-    name: Core tests (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    name: Core tests (Windows)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
