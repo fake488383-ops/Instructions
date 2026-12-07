@@ -35,7 +35,7 @@ jobs:
       - name: Compile framework Python
         shell: pwsh
         run: |
-          python -m compileall -q "Intelligent System/Engineers Teams"
+          python -m compileall -q "Intelligent System"
 
       - name: Run framework quality gate
         shell: pwsh
