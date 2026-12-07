@@ -88,6 +88,7 @@ class ProjectProfileTests(unittest.TestCase):
         result = evaluate_completion(
             {"selected_engineers": [], "engineer_handoffs": {}, "required_gates": {}, "verifications": {}},
             acceptance_met=False,
+            acceptance_evidence="",
             final_summary="",
         )
         self.assertEqual(result["status"], "BLOCKED")
