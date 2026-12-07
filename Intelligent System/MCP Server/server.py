@@ -301,7 +301,6 @@ def record_verification(task_id: str, check_type: str, status: str,
 
 
 @mcp.tool()
-@mcp.tool()
 def record_defect(
     task_id: str,
     defect_id: str,
@@ -359,6 +358,7 @@ def record_defect(
     return _mutate(save)
 
 
+@mcp.tool()
 def get_task_status(task_id: str) -> dict[str, Any]:
     """Retrieve the shared task ledger record and outstanding completion gates."""
     with _ledger_lock():
