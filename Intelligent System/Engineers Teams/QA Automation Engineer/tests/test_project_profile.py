@@ -78,21 +78,24 @@ class ProjectProfileTests(unittest.TestCase):
         ]
         self.assertEqual(len(rows), 14)
 
-    def test_task_planner_does_not_assume_unverified_project_profile(self):
+    def test_governance_controller_fails_closed_without_evidence(self):
         import sys
 
-        intelligence = INTELLIGENT_SYSTEM_ROOT / "Governance Engine" / "Intelligence"
-        sys.path.insert(0, str(ENGINEERS_ROOT))
-        sys.path.insert(0, str(intelligence))
-        import task_orchestrator
+        governance_root = INTELLIGENT_SYSTEM_ROOT / "Governance Engine"
+        sys.path.insert(0, str(governance_root))
+        from governance_controller import evaluate_completion
 
-        plan = task_orchestrator.build_task_plan("Review a frontend UI change")
-        self.assertFalse(plan["project_context"]["profile_used"])
-        self.assertTrue(plan["project_context"]["profile_status"].startswith("IGNORED"))
+        result = evaluate_completion(
+            {"selected_engineers": [], "engineer_handoffs": {}, "required_gates": {}, "verifications": {}},
+            acceptance_met=False,
+            final_summary="",
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("acceptance_criteria_not_met", result["blockers"])
 
-    def test_task_orchestration_is_owned_by_governance(self):
-        self.assertTrue((INTELLIGENT_SYSTEM_ROOT / "Governance Engine" / "Intelligence" / "task_orchestrator.py").is_file())
-        self.assertFalse((ENGINEERS_ROOT / "QA Automation Engineer" / "scripts" / "task_orchestrator.py").exists())
+    def test_task_completion_control_is_owned_by_governance(self):
+        self.assertTrue((INTELLIGENT_SYSTEM_ROOT / "Governance Engine" / "governance_controller.py").is_file())
+        self.assertFalse((ENGINEERS_ROOT / "QA Automation Engineer" / "scripts" / "governance_controller.py").exists())
 
 
 if __name__ == "__main__":
