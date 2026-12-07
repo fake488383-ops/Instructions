@@ -1,198 +1,107 @@
 # Intelligent System
 
-Intelligent System is the coordination, QA, evidence-verification and continuous-improvement layer between the user's connected AI Agent and the project.
+Intelligent System coordinates task-scoped engineering responsibilities, QA, evidence, recovery and completion between the connected AI Agent and the project.
 
-## Architecture
+## Architecture and ownership
 
-1. **AI Agent** — understands the user's request, plans and performs actual source-code edits, shell commands, builds, application launches and fixes using its own host tools and permissions.
-2. **MCP Server** — provides the supported communication interface between the host AI Agent and Intelligent System. It exposes only capabilities that are actually implemented.
-3. **Intelligent System** — coordinates the task lifecycle, selects relevant QA checks, tracks failures and evidence, monitors framework health, and determines whether completion criteria have been met.
-4. **QA Engineer** — manually verifies the real application and user-visible workflows.
-5. **QA Automation Engineer** — executes automated tests and regression checks.
+1. **Connected AI Agent:** understands the user's request, inspects the project, makes the final specialist-role decision, edits code, runs commands, builds, launches and fixes the application using its own tools.
+2. **MCP Server:** exposes the implemented coordination tools.
+3. **Intelligent System core:** creates tasks, suggests relevant roles, validates host-generated role plans, stores acceptance/test evidence and tracks feedback.
+4. **QA Engineer:** manually verifies the actual application and user-facing workflows.
+5. **QA Automation Engineer:** runs automated tests and regression checks.
 
-The MCP Server is a module inside this folder, not a separate top-level framework. QA roles report findings; the connected AI Agent owns implementation and fixes.
+The user only describes the desired outcome. No permanent domain Engineer roster, separate Engineer Team or per-domain Engineer folders are required. Specialist roles are temporary responsibilities for a particular task. QA roles remain separate and do not own production-code fixes.
 
-## Core modules
+## Automatic task-scoped specialist roles
 
-- `QA Engineer/`: manual application launch, UI/workflow verification, reproducible issue reports and post-fix rechecks.
-- `QA Automation Engineer/`: automated test discovery/execution, regression coverage and machine-readable results.
-- `MCP Server/`: MCP runtime implementation, dependencies, capability contracts and host connection configuration.
+The runtime now has an executable fallback analyser and a host-plan submission path.
 
-Keep orchestration guidance in this README and module-specific procedures in the existing module READMEs. Do not create duplicate engines, per-domain Engineer folders or unnecessary subfolders.
+1. The host calls analyze_task_request or submit_task.
+2. The core returns a specialist_plan with role IDs, titles, rationale, responsibilities, execution order, optional task-scoped lead and limitations.
+3. The fallback method is explicitly labelled rule_based_fallback. It is keyword matching, not semantic LLM reasoning.
+4. The host AI Agent must inspect the real project and call submit_specialist_plan with its final, justified role plan.
+5. The validator checks role fields, unique IDs, dependency references, execution order and task-scoped lead.
+6. If no role matches, the fallback returns NEEDS_HOST_ANALYSIS; the host must inspect the project rather than inventing a specialist.
+7. Parallel subagents are never assumed. Use them only when the host actually supports and verifies that capability.
 
-## Intelligent capabilities
+Capability signals are internal categories, not permanent Engineer identities: UI/frontend, backend/systems, audio/voice, data/storage, security, performance, build/release, architecture and automated testing. A host may submit other justified task-specific specialties.
 
-### 1. Task understanding and planning
+## Task and verification lifecycle
 
-- Convert the user's request into a concise task objective and implementation plan.
-- Inspect the existing project before deciding what to change.
-- Identify affected components, relevant technical domains, dependencies and risks.
-- Define acceptance criteria and applicable verification before implementation.
-- Keep the plan proportional to task size; do not create ceremony for trivial changes.
-- Ask the user only when a required permission, credential or product decision is genuinely missing.
+1. Inspect the project and root AGENTS.md.
+2. Analyse the request and create a task record.
+3. Inspect affected files and submit the final specialist plan.
+4. Implement through the connected AI Agent.
+5. Run applicable automated and manual QA.
+6. Record actual checks with record_qa_result.
+7. Record every declared acceptance criterion with record_acceptance_criterion.
+8. Retrieve failures using get_agent_feedback, fix them and rerun affected checks.
+9. Call evaluate_task and review all criteria, checks and blockers.
+10. Generate the Task Final Report required by root AGENTS.md.
 
-### 2. Automatic task-scoped engineering roles
+### Completion gate
 
-The framework does not require a prebuilt roster of domain Engineers. The connected AI Agent must automatically determine which engineering specialties a request needs and apply those specialties as temporary task roles.
+A task is PASS only when:
+- At least one named check has a latest PASS result.
+- Every declared acceptance criterion has an explicit PASS result and evidence record.
+- No latest named check or acceptance criterion is FAIL or NOT VERIFIED.
 
-- The user describes the desired outcome; the user does not need to provide Engineer names or choose technical roles.
-- Before implementation, the AI Agent inspects the project, identifies affected components and maps the work to relevant specialties (for example UI/frontend, backend, audio, architecture, security, performance or release).
-- The AI Agent adopts or assigns only the relevant role responsibilities. These roles are task-scoped labels and work modes, not persistent Engineer folders, registered agents or a fixed roster.
-- Reuse roles across related subtasks. Do not create a new role for every small action or invent a specialist when the task does not need one.
-- For multi-domain work, the AI Agent coordinates sequencing, dependencies and integration. It may assign a temporary lead responsibility to one role for that task; this does not establish a permanent Engineering Team Lead position or add a 36th Engineer.
-- Actual parallel subagent creation is allowed only if the connected host supports it and the capability is verified. Otherwise, the host AI Agent performs the specialist responsibilities itself.
-- QA Engineer and QA Automation Engineer remain the two dedicated QA modules. They test and report; they do not own production implementation or fixes.
+A failing check/criterion makes the task FAIL. Missing or unrun evidence keeps it NOT VERIFIED. A recorded PASS is an audit record from the host executor, not independent proof that the runtime action happened; the host must submit it only after performing the check.
 
-This distinction is important: automatic specialist-role selection is a behavior of the connected AI Agent guided by this framework. The current coordination runtime records task plans and QA evidence; it does not itself use an LLM to discover, create or spawn domain Engineers.
+## QA and feedback
 
-## 2. QA orchestration
+- QA Engineer manually launches and tests the real application/UI when host interaction is available.
+- QA Automation Engineer runs applicable unit, integration and regression tests.
+- QA roles report; the connected AI Agent fixes production code.
+- Preserve command/scenario, environment/build, expected/actual result and evidence references where available.
+- Never invent timings, screenshots, logs, test counts, application launches or MCP connectivity.
+- If an executable, UI interaction, credentials or environment is unavailable, record NOT VERIFIED.
 
-- Select manual, automated or combined QA based on the feature and risk.
-- Run automated checks through the QA Automation Engineer procedures.
-- Run real application/UI checks through the QA Engineer procedures when the environment permits.
-- Include relevant smoke, integration, regression, accessibility and failure-state checks.
-- Avoid running irrelevant suites; record why an important check could not run.
+## MCP tools
 
-### 3. Closed-loop feedback and recovery
+- system_health
+- analyze_task_request
+- submit_task
+- submit_specialist_plan
+- get_task
+- list_tasks
+- record_qa_result
+- record_acceptance_criterion
+- get_agent_feedback
+- evaluate_task
+- list_available_tools
+- check_tool
+- plan_tool_install
+- install_tool
+- run_tool
 
-1. AI Agent implements the task.
-2. Intelligent System selects applicable verification.
-3. QA modules execute checks and return structured findings.
-4. Intelligent System correlates failures with the changed feature and supplies actionable evidence to the AI Agent.
-5. AI Agent investigates and fixes the issue.
-6. Relevant failed tests and regression checks run again.
-7. Repeat while useful and within the task scope; if blocked or still failing, report the unresolved state honestly.
+MCP transports coordination data. It does not independently edit project files, execute arbitrary project commands, build or launch the application, perform UI automation or spawn provider-native subagents.
 
-QA modules detect, reproduce and report issues. They do not silently take ownership of production-code changes.
+## Runtime setup
 
-### 4. Failure detection and prioritization
+From the Intelligent System directory:
 
-- Detect build/test failures, application crashes, startup failures, broken workflows and regressions from actual outputs.
-- Group duplicate symptoms where evidence supports a common cause.
-- Classify findings as Critical, High, Medium or Low using impact, reproducibility and scope.
-- Include the exact failing command or scenario, expected/actual result, relevant log excerpt and evidence reference.
-- Distinguish a confirmed root cause from a suspected cause.
+    py -3 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
+    python -m unittest discover -s "QA Automation Engineer" -p "test_*.py" -v
+    python "MCP Server/server.py"
 
-### 5. Evidence and verification
+The root requirements file is the single dependency source. The MCP Server requirements file includes it using a relative requirements reference. Configure the host to launch the server with the virtual-environment Python executable. Keep host-specific configuration and credentials outside source control.
 
-Every executed check should record, where available:
-
-- Unique test/check ID and timestamp.
-- Project revision, build and configuration.
-- Feature/scenario and preconditions.
-- Exact command or manual reproduction steps.
-- Expected and actual result.
-- Test counts, measured metrics and relevant logs/screenshots.
-- Status: `PASS`, `FAIL` or `NOT VERIFIED`.
-
-A status is evidence-based: `PASS` requires a successful actual check; `FAIL` requires a reproduced or observed failure; unavailable or unrun checks are `NOT VERIFIED`. Code inspection, configuration files and example scaffolding alone are not runtime evidence.
-
-### 6. Framework and integration health
-
-Check these when relevant and when the host exposes enough information:
-
-- MCP server process and protocol handshake.
-- AI Agent-to-MCP tool discovery and invocation.
-- Required QA module/configuration availability.
-- Test runner and required dependency availability.
-- Task progress, timeouts and stuck operations.
-- Evidence write/read integrity.
-
-Report each health check as verified, failed or not verified. Do not imply that a process, connection or capability exists when the host does not expose evidence. Recovery may retry safe transient operations; do not repeatedly retry permanent permission, configuration or credential failures.
-
-### 7. Learning and continuous improvement
-
-- Retain concise, project-relevant failure patterns and regression-test references.
-- Detect recurring failures and gaps in test coverage.
-- Suggest targeted tests, diagnostics or workflow improvements based on evidence.
-- Track whether a previously recurring issue returns.
-- Do not silently change project code, framework policy, security settings or user-approved configuration as a learning side effect. Propose material changes for approval.
-
-## Default task lifecycle
-
-1. Receive the task through the connected AI Agent.
-2. Inspect the project and relevant framework instructions.
-3. Produce a proportionate plan and acceptance criteria.
-4. AI Agent implements the requested change.
-5. Intelligent System selects and coordinates applicable QA.
-6. QA Automation Engineer runs relevant automated tests.
-7. QA Engineer checks the actual application/UI when applicable.
-8. Findings and evidence are returned to the AI Agent for fixes.
-9. Re-run failed checks and relevant regression coverage.
-10. Verify completion criteria, integration health and outstanding risks.
-11. Record evidence and produce the Task Final Report required by root `AGENTS.md`.
-
-## Completion gate
-
-A task is complete only when its acceptance criteria have been assessed and all required checks have evidence-backed outcomes. A task may be reported as partially complete or blocked when a required check fails or cannot be performed. Never convert `NOT VERIFIED` into `PASS` for presentation purposes.
-
-## Ownership and limitations
-
-- The AI Agent executes project code changes, shell commands, builds, application launches and fixes using its own tools and permissions.
-- QA Engineer and QA Automation Engineer detect, reproduce, test and report; the AI Agent owns fixes.
-- Intelligent System coordinates, prioritizes, tracks and verifies evidence. It must not claim work it did not execute or evidence it did not receive.
-- MCP transports requests/results only to the extent supported by the connected host and configured server. It does not independently execute arbitrary project work or spawn provider-native subagents unless a real supported integration explicitly provides that capability.
-- This directory and its configuration are framework documentation/scaffolding unless a runnable implementation is present. A live MCP handshake, real host integration, test run or application launch must be verified separately before being reported as operational.
-
-## Design rules
-
-- Keep the existing three module folders; do not add separate Engineer Team, per-domain Engineer folders, duplicate MCP servers or competing orchestration layers.
-- Apply domain-specific engineering practices through the connected AI Agent when relevant.
-- Keep secrets out of the repository.
-- Preserve raw failure evidence needed to diagnose issues; apply retention/cleanup only to disposable logs and temporary artifacts, never source files or project data.
-- Prefer deterministic, repeatable checks and machine-readable results where supported.
-
-
-## Executable implementation
-
-The framework now includes an initial Python coordination runtime:
-
-- `intelligent_system.py` — task creation, acceptance-criteria storage, task state, QA result/evidence records, failure feedback, retest evaluation and local health checks.
-- `MCP Server/server.py` — MCP stdio server exposing task submission/retrieval, QA-result recording, feedback retrieval, evaluation and health tools.
-- `requirements.txt` — scoped Python dependency for the MCP runtime.
-- `QA Automation Engineer/test_intelligent_system.py` — standard-library unit tests for core task lifecycle, evidence status, feedback and health behavior.
-
-### Runtime setup
-
-From the `Intelligent System/` directory:
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m unittest discover -s "QA Automation Engineer" -p "test_*.py" -v
-python "MCP Server/server.py"
-```
-
-The MCP server uses stdio. Configure the host AI Agent to launch that exact script using the virtual-environment Python executable. Keep host-specific configuration and credentials outside source control.
-
-### MCP tools
-
-- `system_health`
-- `submit_task`
-- `get_task`
-- `list_tasks`
-- `record_qa_result`
-- `get_agent_feedback`
-- `evaluate_task`
-
-### Current execution boundary
-
-This runtime coordinates and records work; it does not independently launch the user's application, click UI controls, execute arbitrary project commands, or spawn QA subagents. The host AI Agent must perform those actions with its own tools and submit the actual results through MCP. Manual UI testing remains NOT VERIFIED unless the host provides real UI interaction and evidence. The core stores task records locally under `Intelligent System/data/tasks/` by default; set `INTELLIGENT_SYSTEM_DATA` to change the data location.
-
-A result record is an audit entry, not proof by itself. Only the host/QA executor that actually performed a check may submit its outcome. Review acceptance-criteria coverage before declaring a task complete. Live host handshake, tool discovery and end-to-end feedback have not been verified from this repository update alone.
-
+A local stdio test proves only that the local MCP client can initialize, discover tools and invoke a test tool. It does not prove connection to the user's actual editor or AI Agent. The real host must complete its own handshake and tool invocation before live integration is marked PASS.
 
 ## Tool Manager
 
-The Tool Manager is implemented in `tool_manager.py` and exposed through the MCP server. It maintains an allowlisted catalog (currently pytest, ruff, coverage, httpx and requests), checks existing installations, prepares install plans, installs approved packages into a dedicated virtual environment, verifies imports/CLI availability, and launches supported CLI tools for QA.
+The allowlisted catalog currently contains pytest, ruff, coverage, httpx and requests. It checks availability, prepares install plans, requires explicit user approval, installs Python packages in its dedicated virtual environment and runs supported CLI tools without a shell and with a bounded timeout.
 
-MCP tools: `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool`, and `run_tool`.
+- Check the catalog before installing.
+- plan_tool_install does not install anything.
+- Obtain explicit approval before install_tool.
+- Never install arbitrary package names, URLs or executables.
+- The catalog ceiling is 150 entries. Do not automatically uninstall or upgrade tools.
+- Node.js, browsers, Qt, CMake and MSVC are not supported by this Python package catalog.
 
-Installation flow:
-1. QA/host checks the catalog and calls `check_tool`.
-2. If missing, call `plan_tool_install`; this creates a one-time approval token and performs no installation.
-3. Obtain explicit user approval. Only then call `install_tool(name, approval_token, user_approved=true)`.
-4. Verify the returned status and use `run_tool` for supported CLI tools.
+## Design boundaries
 
-Packages are installed only in `INTELLIGENT_SYSTEM_DATA/tool-manager/venv` (or the default local data directory), not into system Python. Commands run without a shell and have a bounded timeout. Unknown packages and arbitrary package URLs are rejected. The catalog limit is 150 entries; the current catalog is deliberately small. Uninstall and automatic system-wide installers are not enabled. Node.js, browser binaries, CMake, Qt and MSVC need separate platform-specific adapters and are not claimed as supported by this Python package manager.
+Keep the existing module folders. Do not create permanent domain Engineer folders, a separate Engineer Team, duplicate MCP servers or competing orchestration layers. Keep source files and project data; only disposable logs and temporary artifacts may be subject to retention cleanup.
