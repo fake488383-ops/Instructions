@@ -89,6 +89,6 @@ When `auto_test_project(project_directory)` is called:
 6. Run `pytest -q` when tests exist, `ruff check .` and `pyright .` for Python projects.
 7. Return exact commands, exit codes and output. Any failing check makes the overall result FAIL; never report a skipped or unavailable check as PASS.
 
-This automatic installation behavior is authorized for the fixed, reviewed allowlist only. Manual `install_tool` still requires an explicit approval token. Installations are local to `Intelligent System/data/tool-manager/venv/`; they do not modify system Python or install system-wide software. Node.js, browsers, Qt, CMake and MSVC are outside this Python tool catalog.
+This automatic installation behavior is authorized for the fixed, reviewed allowlist only. Manual `install_tool` still requires an explicit approval token. Installations are local to `Intelligent System/data/tool-manager/venv/`; pip caches and temporary installer files stay in `Intelligent System/data/tool-manager/`. Pyright's downloaded Node runtime and cache are also redirected into this same Tool Manager directory. They do not modify system Python or install system-wide software. Browsers, Qt, CMake and MSVC are outside this Python tool catalog.
 
 Only logs and temporary artifacts may be retention-cleaned. Do not automatically delete installed tools, source files, configuration or evidence history.
