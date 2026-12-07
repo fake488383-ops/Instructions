@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "service_name": "agentix-development",
-  "framework_folder": "Autonomous Development",
+  "framework_folder": "Intelligent System",
   "mcp_server_entry": "MCP Server/server.py",
   "transport_default": "stdio",
   "shared_state": "MCP Server/.runtime/task_ledger.json",
