@@ -1,7 +1,11 @@
 """Unit tests for the dynamic agent adapter registry."""
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+ADAPTER_ROOT = Path(__file__).resolve().parents[1] / "Adapters"
+if str(ADAPTER_ROOT) not in sys.path:
+    sys.path.insert(0, str(ADAPTER_ROOT))
 import adapter_manager
 
 class AdapterManagerTests(unittest.TestCase):
