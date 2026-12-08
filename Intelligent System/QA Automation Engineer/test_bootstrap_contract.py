@@ -45,9 +45,11 @@ class BootstrapContractTests(unittest.TestCase):
         supervisor_check.assert_called_once_with("C:/project", "cline")
 
     def test_empty_connection_evidence_is_not_a_blocker(self):
-        with patch.object(mcp_server.adapter_manager, "register_agent") as register_agent, \\
-                patch.object(mcp_server, "supervisor_readiness_check",
-                             return_value={"status": "REPAIR_REQUIRED", "checks": {}}):
+        with (
+            patch.object(mcp_server.adapter_manager, "register_agent") as register_agent,
+            patch.object(mcp_server, "supervisor_readiness_check",
+                         return_value={"status": "REPAIR_REQUIRED", "checks": {}}),
+        ):
             register_agent.return_value = {"status": "CONNECTION_EVIDENCE_REQUIRED", "agent_id": "cline"}
             result = mcp_server.bootstrap_agent_session(
                 "C:/project", "cline", "Cline", ["mcp_tools"]
