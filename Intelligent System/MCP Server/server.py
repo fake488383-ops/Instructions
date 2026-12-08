@@ -186,6 +186,16 @@ def start_agent_runtime(task_id: str, agent_id: str, capabilities: list[str] | N
     return agent_runtime.start_run(task_id, agent_id, capabilities)
 
 @mcp.tool()
+@mcp.tool()
+def start_professional_workflow(task_id: str, agent_id: str, specialist_plan: dict) -> dict:
+    """Validate the host-reviewed specialist plan, store it and start the professional workflow."""
+    plan = core.submit_specialist_plan(task_id, specialist_plan)
+    if plan.get("status") != "HOST_PLAN_SUBMITTED":
+        return {"status": "BLOCKED", "reason": "The specialist plan was not accepted.", "plan": plan}
+    result = agent_runtime.start_run(task_id, agent_id)
+    return {"workflow": "PROFESSIONAL_DEVELOPMENT", "plan_status": plan["status"], "runtime": result}
+
+
 def next_runtime_action(run_id: str) -> dict:
     """Get the next dependency-ready action for the connected host agent to execute."""
     return agent_runtime.next_action(run_id)
