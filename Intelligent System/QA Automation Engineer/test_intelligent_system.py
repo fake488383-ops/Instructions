@@ -1,6 +1,10 @@
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+CORE_ROOT = Path(__file__).resolve().parents[1] / "Core"
+if str(CORE_ROOT) not in sys.path:
+    sys.path.insert(0, str(CORE_ROOT))
 import intelligent_system as core
 
 class IntelligentSystemTests(unittest.TestCase):
@@ -28,12 +32,10 @@ class IntelligentSystemTests(unittest.TestCase):
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
         core.record_acceptance_criterion(task["task_id"],"Regression suite passes","PASS","Verified",["test-log"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"PASS")
-
     def test_unknown_acceptance_criterion_rejected(self):
         task=core.create_task("Task","Update backend")
         with self.assertRaises(ValueError):
             core.record_acceptance_criterion(task["task_id"],"Not declared","PASS","Done")
-
     def test_unrun_checks_are_not_verified(self):
         task=core.create_task("Small change","Update a label")
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")

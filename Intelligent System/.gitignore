@@ -8,3 +8,7 @@ __pycache__/
 data/
 *.log
 .pytest_cache/
+
+# Dynamically generated host-agent adapter profiles
+Adapters/*/adapter.json
+Adapters/*/adapter.json.tmp
