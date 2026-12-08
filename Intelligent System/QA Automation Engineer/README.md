@@ -31,9 +31,11 @@ Record test/run ID, revision, environment, exact command, tool/version, scope, p
 3. Run `auto_test_project` for automatic Python tool setup/checks; run other supported project checks through the host.
 4. Submit each actual test outcome through `record_qa_result`.
 5. Never submit PASS without an actual successful run and supporting evidence.
-6. Retrieve feedback, rerun failed checks after fixes and preserve the audit trail.
+6. Retrieve feedback, assign each defect to the connected AI Agent or the relevant implementation specialist, rerun the failed check and affected regression tests, then record fresh evidence.
+7. Keep old failures in the audit trail; a later PASS resolves matching feedback but does not erase the earlier result.
+8. A PASS without a non-empty evidence reference remains NOT VERIFIED and cannot complete the task.
 
-A test record alone does not complete the task. The completion gate also requires explicit PASS evidence for every declared acceptance criterion.
+A test record alone does not complete the task. The completion gate also requires explicit PASS evidence for every declared acceptance criterion, every latest QA check, and zero unresolved feedback. Framework retries schedule the same failed action for the host to repair and rerun; the framework does not edit production code itself.
 
 ## Framework test command
 
