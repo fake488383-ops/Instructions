@@ -19,7 +19,9 @@ CAPABILITIES = {
 }
 
 def _slug(value: str) -> str:
-    if ".." in value or "/" in value or "\\\\" in value:\n        raise ValueError("agent_id cannot contain path traversal or separators")\n    slug = re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
+    if ".." in value or "/" in value or "\\\\" in value:
+        raise ValueError("agent_id cannot contain path traversal or separators")
+    slug = re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
     if not slug or len(slug) > 64:
         raise ValueError("agent_id must contain 1-64 valid characters")
     return slug
