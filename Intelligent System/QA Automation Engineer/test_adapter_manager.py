@@ -23,6 +23,9 @@ class AdapterManagerTests(unittest.TestCase):
         profile = adapter_manager.get_agent("example-agent")
         self.assertTrue(profile["mcp_connected"])
         self.assertIn("project_read", profile["capabilities"])
+        self.assertEqual(profile["verified_capabilities"], [])
+        self.assertEqual(adapter_manager.register_agent("agent-two", "Agent Two", ["subagents"], True,
+            ["MCP connected"], {"subagents": "Native subagent dispatch test succeeded"})["verified_capabilities"], ["subagents"])
     def test_unverified_connection_is_not_ready(self):
         result = adapter_manager.register_agent("test-agent", "Test Agent", [], False)
         self.assertEqual(result["status"], "CONNECTION_NOT_VERIFIED")
