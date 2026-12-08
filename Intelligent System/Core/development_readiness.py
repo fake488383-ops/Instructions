@@ -76,11 +76,19 @@ def run_framework_self_audit() -> dict:
 
     try:
         command = [sys.executable, "-m", "unittest", "discover", "-s", str(TEST_ROOT), "-p", "test_*.py", "-v"]
-        result = subprocess.run(command, cwd=str(SYSTEM_ROOT), capture_output=True, text=True, timeout=180, shell=False)
+        # Keep this synchronous MCP startup check below common host tool-call timeouts.
+        # A timed-out test must return actionable evidence instead of holding the MCP
+        # request open for the old 180-second limit.
+        result = subprocess.run(command, cwd=str(SYSTEM_ROOT), capture_output=True, text=True,
+                                timeout=35, shell=False)
         checks["framework_self_tests"] = _check("PASS" if result.returncode == 0 else "FAIL",
             command=command, exit_code=result.returncode, stdout=result.stdout[-12000:], stderr=result.stderr[-12000:])
-    except subprocess.TimeoutExpired:
-        checks["framework_self_tests"] = _check("FAIL", detail="Framework backend test suite timed out after 180 seconds.")
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        checks["framework_self_tests"] = _check("FAIL", command=command, timeout_seconds=35,
+            detail="Framework backend test suite exceeded the 35-second startup budget; MCP startup returned a bounded failure instead of hanging.",
+            stdout=stdout[-12000:], stderr=stderr[-12000:])
     except OSError as exc:
         checks["framework_self_tests"] = _check("FAIL", detail=str(exc))
 

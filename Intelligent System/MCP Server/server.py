@@ -89,15 +89,34 @@ def supervisor_readiness_check(project_directory: str, agent_id: str) -> dict:
 
 @mcp.tool()
 def bootstrap_agent_session(project_directory: str, agent_id: str, display_name: str,
-                            capabilities: list[str], connection_evidence: list[str],
-                            capability_evidence: dict[str, str | list[str]]) -> dict:
-    """Finalize first-run bootstrap after the host agent has autonomously run real harmless capability probes."""
-    if not isinstance(connection_evidence, list) or not connection_evidence:
-        return {"status": "REPAIR_REQUIRED", "reason": "Concrete MCP initialization and tool-discovery evidence is required."}
-    if not isinstance(capability_evidence, dict):
+                            capabilities: list[str],
+                            connection_evidence: list[str] | None = None,
+                            capability_evidence: dict[str, str | list[str]] | None = None) -> dict:
+    """Finalize bootstrap; this successful MCP tool invocation is direct transport evidence."""
+    if not isinstance(capabilities, list) or not all(isinstance(item, str) for item in capabilities):
+        raise ValueError("capabilities must be a list of strings")
+    effective_capabilities = list(dict.fromkeys([*capabilities, "mcp_tools"]))
+    if connection_evidence is not None and (
+            not isinstance(connection_evidence, list)
+            or not all(isinstance(item, str) and item.strip() for item in connection_evidence)):
+        raise ValueError("connection_evidence must be a list of non-empty strings")
+    if capability_evidence is not None and not isinstance(capability_evidence, dict):
         raise ValueError("capability_evidence must be an object")
+
+    # A tool handler can only reach this point after the active MCP client has
+    # delivered the call. Do not make the host agent redundantly assert mcp_connected.
+    live_connection_evidence = list(connection_evidence or [])
+    live_connection_evidence.append(
+        "bootstrap_agent_session was successfully invoked through the active Intelligent System MCP transport."
+    )
+    verified_evidence = dict(capability_evidence or {})
+    if "mcp_tools" not in verified_evidence:
+        verified_evidence["mcp_tools"] = [
+            "The active MCP client successfully invoked bootstrap_agent_session; the framework tool is callable."
+        ]
+
     registration = adapter_manager.register_agent(
-        agent_id, display_name, capabilities, True, connection_evidence, capability_evidence
+        agent_id, display_name, effective_capabilities, True, live_connection_evidence, verified_evidence
     )
     readiness_result = supervisor_readiness_check(project_directory, registration["agent_id"])
     return {
