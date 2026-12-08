@@ -124,11 +124,36 @@ def bootstrap_agent_session(project_directory: str, agent_id: str, display_name:
         "bootstrap": "FIRST_RUN_BOOTSTRAP",
         "registration": registration,
         "readiness": readiness_result,
+        "repair_policy": {
+            "mode": "AUTONOMOUS_REPAIR_UNTIL_READY",
+            "required_when": "REPAIR_REQUIRED",
+            "loop": [
+                "Inspect every failed check and full test output; identify the root cause.",
+                "Assign the relevant framework specialist role and make a concrete safe repair.",
+                "Run the affected test, then the complete framework self-test suite.",
+                "If still failing, inspect fresh evidence and choose a materially different repair strategy.",
+                "Refresh only affected host probes and invoke bootstrap_agent_session again.",
+                "Continue until the live status is READY_FOR_DEVELOPMENT."
+            ],
+            "do_not": [
+                "Do not ask the user to repeat Follow AGENTS.md for locally actionable failures.",
+                "Do not generate a final Task Final Report while repair work remains.",
+                "Do not weaken, skip, delete or mock away valid tests to force PASS.",
+                "Do not repeat an unchanged repair attempt or fabricate evidence."
+            ],
+            "external_stop_conditions": [
+                "Explicit user approval or credential is required.",
+                "A required host permission or capability is denied/unavailable.",
+                "MCP transport is genuinely unavailable.",
+                "Provider quota or an external service blocks further execution."
+            ],
+            "retry_policy": "No arbitrary small retry cap for actionable failures; track attempts, detect no-progress cycles and change strategy. Never bypass security or loop unchanged."
+        },
         "instruction": (
-            "If REPAIR_REQUIRED, the host agent must execute every locally actionable next_action itself, "
-            "repair only safe/local issues, refresh real evidence, and call bootstrap_agent_session again. "
-            "Do not ask the user for another prompt. Stop only for a genuine permission, approval, missing-host-tool, "
-            "transport, or provider-quota blocker; never fabricate evidence."
+            "REPAIR_REQUIRED is not completion. Execute the repair_policy loop autonomously, keep intermediate failures "
+            "inside this task, and call bootstrap_agent_session again with fresh evidence. Do not ask the user for another "
+            "prompt or produce the final report until READY_FOR_DEVELOPMENT. Stop only for a proven external blocker; "
+            "never weaken valid tests or fabricate evidence."
         ),
     }
 
