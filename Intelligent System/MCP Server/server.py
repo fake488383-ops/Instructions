@@ -4,8 +4,11 @@ import sys
 from pathlib import Path
 
 SYSTEM_ROOT = Path(__file__).resolve().parents[1]
+CORE_ROOT = SYSTEM_ROOT / "Core"
+ADAPTER_ROOT = SYSTEM_ROOT / "Adapters"
+GOVERNANCE_ROOT = SYSTEM_ROOT / "Governance"
 TOOL_MANAGER_ROOT = SYSTEM_ROOT / "Tool Manager"
-for import_root in (SYSTEM_ROOT, TOOL_MANAGER_ROOT):
+for import_root in (CORE_ROOT, ADAPTER_ROOT, GOVERNANCE_ROOT, TOOL_MANAGER_ROOT):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 
@@ -13,9 +16,11 @@ from mcp.server.fastmcp import FastMCP
 import intelligent_system as core
 import tool_manager
 import development_readiness as readiness
+import adapter_manager
+import governance
+import agent_runtime
 
 mcp = FastMCP("Intelligent System")
-
 
 @mcp.tool()
 def initialize_development(project_directory: str) -> dict:
@@ -27,19 +32,46 @@ def run_framework_self_audit() -> dict:
     """Run framework-owned health checks and MCP integration tests; never run target-project QA."""
     return readiness.run_framework_self_audit()
 
+@mcp.tool()
+def register_agent_adapter(agent_id: str, display_name: str, capabilities: list[str],
+                           mcp_connected: bool, evidence: list[str] | None = None,
+                           capability_evidence: dict[str, str | list[str]] | None = None) -> dict:
+    """Register host identity and evidence-verified capabilities; never trust capability labels alone."""
+    return adapter_manager.register_agent(agent_id, display_name, capabilities, mcp_connected,
+                                          evidence, capability_evidence)
 
+@mcp.tool()
+def get_agent_adapter(agent_id: str) -> dict:
+    """Retrieve a registered host-agent adapter profile."""
+    return adapter_manager.get_agent(agent_id)
+
+@mcp.tool()
+def list_agent_adapters() -> dict:
+    """List dynamically registered host-agent adapter profiles."""
+    return adapter_manager.list_agents()
+
+@mcp.tool()
+def governance_startup_check() -> dict:
+    """Evaluate framework audit and current host-agent adapter connection."""
+    audit = readiness.run_framework_self_audit()
+    agents = adapter_manager.list_agents().get("agents", [])
+    connected = next((a for a in reversed(agents) if a.get("mcp_connected") is True), None)
+    return governance.evaluate_startup(audit, connected)
+
+@mcp.tool()
+def governance_task_check(task_id: str) -> dict:
+    """Evaluate recorded task acceptance criteria and QA evidence."""
+    return governance.evaluate_task_evidence(core.get_task(task_id))
 
 @mcp.tool()
 def system_health() -> dict:
     """Check local Python core and evidence-store health, not host handshake."""
     return core.health()
 
-
 @mcp.tool()
 def analyze_task_request(request: str, project_context: str = "") -> dict:
     """Suggest task-scoped specialties using transparent keyword fallback analysis."""
     return core.suggest_specialist_roles(request, project_context)
-
 
 @mcp.tool()
 def submit_task(title: str, request: str, acceptance_criteria: list[str] | None = None,
@@ -47,12 +79,10 @@ def submit_task(title: str, request: str, acceptance_criteria: list[str] | None 
     """Create task and initial specialist suggestion; host must inspect and refine."""
     return core.create_task(title, request, acceptance_criteria, project_path, project_context)
 
-
 @mcp.tool()
 def submit_specialist_plan(task_id: str, plan: dict) -> dict:
     """Store the connected AI Agent's validated final task-scoped role plan."""
     return core.submit_specialist_plan(task_id, plan)
-
 
 @mcp.tool()
 def record_acceptance_criterion(task_id: str, criterion: str, status: str, summary: str,
@@ -60,18 +90,15 @@ def record_acceptance_criterion(task_id: str, criterion: str, status: str, summa
     """Record evidence-backed PASS/FAIL/NOT VERIFIED for one declared acceptance criterion."""
     return core.record_acceptance_criterion(task_id, criterion, status, summary, evidence)
 
-
 @mcp.tool()
 def get_task(task_id: str) -> dict:
     """Retrieve task, specialist plan, QA records and status."""
     return core.get_task(task_id)
 
-
 @mcp.tool()
 def list_tasks(limit: int = 20) -> list[dict]:
     """List recent tasks."""
     return core.list_tasks(limit)
-
 
 @mcp.tool()
 def record_qa_result(task_id: str, engineer: str, test_name: str, status: str, summary: str,
@@ -81,42 +108,35 @@ def record_qa_result(task_id: str, engineer: str, test_name: str, status: str, s
     return core.record_result(task_id, engineer, test_name, status, summary, evidence,
                               severity, expected, actual, command, metrics)
 
-
 @mcp.tool()
 def get_agent_feedback(task_id: str) -> list[dict]:
     """Return open QA failures and retest instructions."""
     return core.get_feedback(task_id)
-
 
 @mcp.tool()
 def evaluate_task(task_id: str) -> dict:
     """Summarize latest recorded outcomes; host must assess acceptance coverage."""
     return core.evaluate_task(task_id)
 
-
 @mcp.tool()
 def list_available_tools() -> dict:
     """List approved tools and installed inventory."""
     return tool_manager.list_tools()
-
 
 @mcp.tool()
 def check_tool(name: str) -> dict:
     """Check approved tool installation and availability."""
     return tool_manager.check_tool(name)
 
-
 @mcp.tool()
 def plan_tool_install(name: str) -> dict:
     """Prepare a manual installation plan; automatic QA installs allowlisted tools itself."""
     return tool_manager.plan_install(name)
 
-
 @mcp.tool()
 def install_tool(name: str, approval_token: str, user_approved: bool = False) -> dict:
     """Manually install an approved tool only after explicit user approval."""
     return tool_manager.install_tool(name, approval_token, user_approved)
-
 
 @mcp.tool()
 def run_tool(name: str, arguments: list[str] | None = None,
@@ -124,48 +144,72 @@ def run_tool(name: str, arguments: list[str] | None = None,
     """Run an installed catalogued CLI without a shell."""
     return tool_manager.run_tool(name, arguments, working_directory, timeout_seconds)
 
-
 @mcp.tool()
 def auto_test_project(project_directory: str) -> dict:
     """Automatically install missing approved Python QA tools inside Intelligent System and run relevant checks."""
     return tool_manager.auto_test_project(project_directory)
-
 
 @mcp.tool()
 def detect_project_technologies(project_directory: str) -> dict:
     """Detect project languages, build markers and Qt presence without installing tools."""
     return tool_manager.detect_project_technologies(project_directory)
 
-
 @mcp.tool()
 def plan_project_tools(project_directory: str) -> dict:
     """Select applicable managed and host-native tools for the detected project stack."""
     return tool_manager.plan_project_tools(project_directory)
-
 
 @mcp.tool()
 def tool_health_report() -> dict:
     """Check Tool Manager environment, inventory and history health."""
     return tool_manager.tool_health_report()
 
-
 @mcp.tool()
 def resource_snapshot() -> dict:
     """Return best-effort CPU, RAM and disk metrics; unavailable metrics remain explicit."""
     return tool_manager.resource_snapshot()
-
 
 @mcp.tool()
 def learning_summary(limit: int = 100) -> dict:
     """Summarize recorded QA outcomes to suggest regression focus without changing policy."""
     return tool_manager.learning_summary(limit)
 
-
 @mcp.tool()
 def recovery_guidance(test_result: dict) -> dict:
     """Generate actionable recovery steps from observed failed QA checks."""
     return tool_manager.recovery_guidance(test_result)
 
+
+@mcp.tool()
+def start_agent_runtime(task_id: str, agent_id: str, capabilities: list[str] | None = None) -> dict:
+    """Start dependency-aware execution for a task with a host-reviewed specialist plan."""
+    return agent_runtime.start_run(task_id, agent_id, capabilities)
+
+@mcp.tool()
+def next_runtime_action(run_id: str) -> dict:
+    """Get the next dependency-ready action for the connected host agent to execute."""
+    return agent_runtime.next_action(run_id)
+
+@mcp.tool()
+def report_runtime_action(run_id: str, action_id: str, status: str, summary: str,
+                          evidence: list[str] | None = None, output: dict | None = None) -> dict:
+    """Record observed action outcome; failures schedule bounded repair/retest attempts."""
+    return agent_runtime.report_action(run_id, action_id, status, summary, evidence, output)
+
+@mcp.tool()
+def get_runtime_status(run_id: str) -> dict:
+    """Retrieve execution state, action counts and current action."""
+    return agent_runtime.runtime_status(run_id)
+
+@mcp.tool()
+def finalize_runtime_run(run_id: str) -> dict:
+    """Finalize only after every planned action and task evidence pass Governance."""
+    return agent_runtime.finalize_run(run_id)
+
+@mcp.tool()
+def cancel_runtime_run(run_id: str, reason: str) -> dict:
+    """Cancel an active runtime run with an auditable reason."""
+    return agent_runtime.cancel_run(run_id, reason)
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
