@@ -58,7 +58,8 @@ def start_run(task_id: str, agent_id: str, capabilities: list[str] | None = None
         raise ValueError("agent_id is required")
     # Never trust capabilities passed to this tool; use the registered host profile.
     profile = adapter_manager.get_agent(agent_id)
-    if profile.get("status") != "CONNECTED" or profile.get("mcp_connected") is not True:
+    if (profile.get("status") != "CONNECTED" or profile.get("mcp_connected") is not True
+            or not any(isinstance(item, str) and item.strip() for item in profile.get("evidence", []))):
         raise PermissionError("A connected, registered MCP host adapter is required before starting a runtime.")
     verified_capabilities = profile.get("verified_capabilities", [])
     task = core.get_task(task_id)
@@ -140,8 +141,12 @@ def report_action(run_id: str, action_id: str, status: str, summary: str,
         raise ValueError("status must be PASS, FAIL or NOT VERIFIED")
     if not isinstance(summary, str) or not summary.strip():
         raise ValueError("A non-empty summary is required")
-    if evidence is not None and (not isinstance(evidence, list) or not all(isinstance(x, str) for x in evidence)):
-        raise ValueError("evidence must be a list of strings")
+    if evidence is not None and (not isinstance(evidence, list) or not all(isinstance(x, str) and x.strip() for x in evidence)):
+        raise ValueError("evidence must be a list of non-empty strings")
+    if status == "PASS" and not evidence:
+        raise ValueError("A PASS action result requires non-empty execution evidence")
+    if output is not None and not isinstance(output, dict):
+        raise ValueError("output must be an object")
     run = get_run(run_id)
     if run["state"] != "RUNNING":
         raise ValueError("Runtime run is not accepting action results")
