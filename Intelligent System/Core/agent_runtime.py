@@ -15,6 +15,7 @@ from typing import Any
 
 import intelligent_system as core
 import orchestrator
+import adapter_manager
 
 DATA_DIR = Path(os.environ.get("INTELLIGENT_SYSTEM_DATA", core.DATA_DIR)).resolve()
 RUNS_DIR = DATA_DIR / "runs"
@@ -55,8 +56,11 @@ def start_run(task_id: str, agent_id: str, capabilities: list[str] | None = None
     """Start a run from a task and its host-reviewed specialist plan."""
     if not isinstance(agent_id, str) or not agent_id.strip():
         raise ValueError("agent_id is required")
-    if capabilities is not None and (not isinstance(capabilities, list) or not all(isinstance(x, str) for x in capabilities)):
-        raise ValueError("capabilities must be a list of strings")
+    # Never trust capabilities passed to this tool; use the registered host profile.
+    profile = adapter_manager.get_agent(agent_id)
+    if profile.get("status") != "CONNECTED" or profile.get("mcp_connected") is not True:
+        raise PermissionError("A connected, registered MCP host adapter is required before starting a runtime.")
+    verified_capabilities = profile.get("verified_capabilities", [])
     task = core.get_task(task_id)
     execution_plan = orchestrator.build_execution_plan(task)
     if execution_plan["status"] != "READY":
@@ -69,11 +73,11 @@ def start_run(task_id: str, agent_id: str, capabilities: list[str] | None = None
                         "started_at": None, "completed_at": None})
     run = {
         "run_id": run_id, "task_id": task_id, "agent_id": agent_id.strip(),
-        "capabilities": sorted(set(capabilities or [])),
+        "capabilities": sorted(set(verified_capabilities)),
         "state": "RUNNING", "created_at": _now(), "updated_at": _now(),
         "current_action": None, "actions": actions,
         "retry_limit": MAX_ACTION_RETRIES,
-        "execution_mode": "SUBAGENT_DISPATCH_AVAILABLE" if "subagents" in (capabilities or []) else "HOST_AGENT_SEQUENTIAL",
+        "execution_mode": "HOST_SUBAGENT_HANDOFF" if "subagents" in verified_capabilities else "HOST_AGENT_SEQUENTIAL",
         "limitations": [
             "The connected host agent supplies model reasoning; this MCP runtime does not contain or call a separate LLM.",
             "The host agent executes project filesystem, terminal, browser and native build operations under host permissions.",
@@ -93,6 +97,10 @@ def next_action(run_id: str) -> dict[str, Any]:
     run = get_run(run_id)
     if run["state"] != "RUNNING":
         return {"status": run["state"], "run_id": run_id, "action": None}
+    active = next((item for item in run["actions"] if item["status"] == "IN_PROGRESS"), None)
+    if active:
+        return {"status": "ACTION_IN_PROGRESS", "run_id": run_id, "action": active,
+                "instruction": "Finish or report the currently leased action before requesting another action."}
     completed = {item["action_id"] for item in run["actions"] if item["status"] == "COMPLETED"}
     for action in run["actions"]:
         if action["status"] in {"PENDING", "RETRY_PENDING"} and set(action.get("depends_on", [])).issubset(completed):
@@ -102,9 +110,16 @@ def next_action(run_id: str) -> dict[str, Any]:
             run["current_action"] = action["action_id"]
             run["updated_at"] = _now()
             _save(run)
+            dispatch = {
+                "mode": run["execution_mode"],
+                "assigned_role": action.get("owner", "AI Agent"),
+                "role_id": action.get("role_id"),
+                "native_dispatch": "The host agent may invoke its own native subagent API only because this capability was explicitly evidence-verified." if run["execution_mode"] == "HOST_SUBAGENT_HANDOFF" else "No native subagent capability was verified; execute this assignment sequentially through the connected host agent.",
+                "required_handoff": ["assigned role", "task-specific responsibilities", "dependency outputs", "acceptance criteria", "actual evidence", "blockers"],
+            }
             return {"status": "ACTION_READY", "run_id": run_id, "action": action,
-                    "execution_mode": run["execution_mode"],
-                    "instruction": "Execute this action with approved host tools, then call report_runtime_action with actual result and evidence."}
+                    "execution_mode": run["execution_mode"], "dispatch": dispatch,
+                    "instruction": "The framework schedules and records this assignment. The host agent performs the actual specialist handoff/execution with its approved native tools, then reports observed results and evidence."}
     unfinished = [x for x in run["actions"] if x["status"] not in {"COMPLETED", "SKIPPED"}]
     if unfinished:
         return {"status": "WAITING", "run_id": run_id, "blocked_actions": [
@@ -131,8 +146,8 @@ def report_action(run_id: str, action_id: str, status: str, summary: str,
     if run["state"] != "RUNNING":
         raise ValueError("Runtime run is not accepting action results")
     action = next((x for x in run["actions"] if x["action_id"] == action_id), None)
-    if action is None or action["status"] != "IN_PROGRESS":
-        raise ValueError("Action is unknown or not currently in progress")
+    if action is None or action["status"] != "IN_PROGRESS" or run.get("current_action") != action_id:
+        raise ValueError("Action is unknown or is not the currently leased action")
     action["last_result"] = status
     action["last_summary"] = summary.strip()
     action["evidence"] = [str(x) for x in (evidence or [])]
