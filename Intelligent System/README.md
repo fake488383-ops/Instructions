@@ -6,9 +6,10 @@ Intelligent System is a self-contained AI-agent development coordinator. All fra
 
 1. User creates/opens a project and places this `Intelligent System/` folder plus the small root `AGENTS.md` entry point in that project.
 2. User configures this one MCP stdio server in the chosen AI coding agent and approves the connection. Standard MCP does not provide a universal API for editing every host's private configuration, so this one-time host connection cannot be silently automated.
-3. User says `Follow AGENTS.md`.
-4. The connected agent reads this README, inspects its own identity and available tools, invokes `register_agent_adapter`, and the framework automatically creates/updates `Adapters/<agent-id>/adapter.json` inside this directory. It records capability-specific evidence only after harmless host-side probes.
-5. The agent invokes `supervisor_readiness_check`; this live MCP call verifies the current client-server path, framework self-audit, registered adapter, Governance and required host capabilities (`mcp_tools`, `project_read`, `project_write`, `terminal`). If any fixable check fails, the agent repairs it and repeats the check until `READY_FOR_DEVELOPMENT`. A disconnected transport, provider quota or mandatory human approval is reported as an external blocker, never bypassed.
+3. User says `Follow AGENTS.md` once.
+4. The connected agent autonomously reads this README, identifies itself, discovers MCP tools and runs harmless project-read, temporary-write/delete and terminal probes. It checks browser/native build capabilities only when required by the detected project.
+5. The agent calls `bootstrap_agent_session` with actual connection and capability evidence. The tool registers/refreshes `Adapters/<agent-id>/adapter.json` and runs the unified readiness gate.
+6. On `REPAIR_REQUIRED`, the agent performs safe local repairs, repeats affected probes and calls the bootstrap tool again without asking the user for another prompt. It proceeds only after `READY_FOR_DEVELOPMENT`. A disconnected transport, provider quota or mandatory human approval is reported as an external blocker, never bypassed.
 6. For each real development request, the agent creates a task, inspects the project and captures the baseline, then submits its final task-scoped specialist plan through `start_professional_workflow`. This single MCP entry point validates/stores the reviewed plan and starts the persistent dependency-gated runtime.
 7. The host keeps calling `next_runtime_action`, performs the assigned work using its approved native tools, and reports actual outcomes with `report_runtime_action`. The runtime schedules project inspection, baseline, impact analysis, planning, relevant specialist implementation, diff/code review, actual build and launch, automated QA, regression QA, applicable manual UI QA, acceptance review and Governance in dependency order. Actionable FAIL results remain in a persistent repair/retest loop with no fixed retry count; Governance gaps reopen the gate for repair. The agent continues until evidence-backed Governance PASS and runtime state COMPLETED. Genuine external blockers remain NOT VERIFIED/BLOCKED.
 
@@ -31,7 +32,7 @@ There is one shared MCP server and a generic adapter manager in `Adapters/adapte
 
 Supported capability labels: `mcp_tools`, `project_read`, `project_write`, `terminal`, `subagents`, `browser`, `ui_automation`, `native_build`, `file_edit`. The profile records host-reported capabilities; they are not trusted as verified until the host supplies non-empty capability-specific evidence through `capability_evidence`. Generic MCP connection evidence is also required before a profile is considered CONNECTED. Unknown capabilities are rejected. Evidence is still host-reported and is not an independent proof that the host provider implements the feature. The manager validates agent IDs and prevents path traversal.
 
-MCP tools: `register_agent_adapter`, `get_agent_adapter`, `list_agent_adapters`. The agent must call registration after it has identified itself. This is automatic through the `Follow AGENTS.md` workflow, not a manual user task.
+MCP tools: `bootstrap_agent_session`, `register_agent_adapter`, `get_agent_adapter`, `list_agent_adapters`. `bootstrap_agent_session` is the preferred first-run entry point: it combines evidence-backed registration and the readiness gate. The host agent performs the probes and retries repairs autonomously; no second user prompt is part of the normal workflow.
 
 ## Agent Runtime and Orchestrator
 
@@ -39,7 +40,7 @@ MCP tools: `register_agent_adapter`, `get_agent_adapter`, `list_agent_adapters`.
 
 `Core/agent_runtime.py` persists runs under the framework data directory. It exposes the next ready action, records host-observed outcomes, keeps actionable FAIL results in a persistent repair/retest loop, reopens Governance when evidence is incomplete, blocks on genuine NOT VERIFIED/external blockers, supports cancellation and finalizes only after the independent Governance evidence gate passes.
 
-Runtime MCP tools: `start_professional_workflow` (unified reviewed-plan + runtime start), `start_agent_runtime` (lower-level alternative), `next_runtime_action`, `report_runtime_action`, `get_runtime_status`, `finalize_runtime_run`, `cancel_runtime_run`. Startup supervision: `supervisor_readiness_check` verifies the live MCP invocation, framework, adapter, Governance and required host capabilities.
+Runtime MCP tools: `start_professional_workflow` (unified reviewed-plan + runtime start), `start_agent_runtime` (lower-level alternative), `next_runtime_action`, `report_runtime_action`, `get_runtime_status`, `finalize_runtime_run`, `cancel_runtime_run`. Startup supervision: `bootstrap_agent_session` performs evidence-backed adapter registration plus the full readiness gate; `supervisor_readiness_check` remains available for direct re-checks.
 
 **Execution boundary:** the connected coding agent remains the model/reasoning provider and executes project filesystem, terminal, browser and native build operations using its own approved host tools. This runtime is the persistent control loop and scheduler; it does not contain a separate LLM, bypass host approvals, or fabricate native subagent dispatch. If the host exposes verified subagents, the host may use them; otherwise actions run sequentially through the connected agent.
 
