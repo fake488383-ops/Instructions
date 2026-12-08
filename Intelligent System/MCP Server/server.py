@@ -34,9 +34,11 @@ def run_framework_self_audit() -> dict:
 
 @mcp.tool()
 def register_agent_adapter(agent_id: str, display_name: str, capabilities: list[str],
-                           mcp_connected: bool, evidence: list[str] | None = None) -> dict:
-    """Create/update this host agent's adapter profile inside Intelligent System/Adapters."""
-    return adapter_manager.register_agent(agent_id, display_name, capabilities, mcp_connected, evidence)
+                           mcp_connected: bool, evidence: list[str] | None = None,
+                           capability_evidence: dict[str, str | list[str]] | None = None) -> dict:
+    """Register host identity and evidence-verified capabilities; never trust capability labels alone."""
+    return adapter_manager.register_agent(agent_id, display_name, capabilities, mcp_connected,
+                                          evidence, capability_evidence)
 
 @mcp.tool()
 def get_agent_adapter(agent_id: str) -> dict:
