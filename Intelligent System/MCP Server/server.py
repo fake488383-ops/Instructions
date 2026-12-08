@@ -14,6 +14,7 @@ import intelligent_system as core
 import tool_manager
 import development_readiness as readiness
 import adapter_manager
+import governance
 
 
 mcp = FastMCP("Intelligent System")
@@ -49,6 +50,21 @@ def get_agent_adapter(agent_id: str) -> dict:
 def list_agent_adapters() -> dict:
     """List dynamically registered host-agent adapter profiles."""
     return adapter_manager.list_agents()
+
+
+@mcp.tool()
+def governance_startup_check() -> dict:
+    """Evaluate framework audit and current host-agent adapter connection."""
+    audit = readiness.run_framework_self_audit()
+    agents = adapter_manager.list_agents().get("agents", [])
+    connected = next((a for a in reversed(agents) if a.get("mcp_connected") is True), None)
+    return governance.evaluate_startup(audit, connected)
+
+
+@mcp.tool()
+def governance_task_check(task_id: str) -> dict:
+    """Evaluate recorded task acceptance criteria and QA evidence."""
+    return governance.evaluate_task_evidence(core.get_task(task_id))
 
 @mcp.tool()
 def system_health() -> dict:
