@@ -9,7 +9,8 @@ Intelligent System is a self-contained AI-agent development coordinator. All fra
 3. User says `Follow AGENTS.md`.
 4. The connected agent reads this README, inspects its own identity and available tools, invokes `register_agent_adapter`, and the framework automatically creates/updates `Adapters/<agent-id>/adapter.json` inside this directory.
 5. The agent invokes `initialize_development`; the framework automatically runs its backend self-test suite and health checks. The agent verifies project access and host permissions with harmless probes.
-6. For each real development request, the agent creates a task and follows the dependency-gated professional workflow: project inspection, pre-change baseline, impact analysis, reviewed plan, relevant specialist implementation, diff/code review, actual build and launch, automated QA, regression QA, manual UI QA for user-visible changes, acceptance review and Governance. Failed checks are repaired and rerun with fresh evidence; pre-existing failures are distinguished from new regressions. Required unavailable checks remain NOT VERIFIED and block completion.
+6. For each real development request, the agent creates a task, inspects the project and captures the baseline, then submits its final task-scoped specialist plan through `start_professional_workflow`. This single MCP entry point validates/stores the reviewed plan and starts the persistent dependency-gated runtime.
+7. The host repeatedly calls `next_runtime_action`, performs the assigned work using its approved native tools, and reports actual outcomes with `report_runtime_action`. The runtime schedules project inspection, baseline, impact analysis, planning, relevant specialist implementation, diff/code review, actual build and launch, automated QA, regression QA, applicable manual UI QA, acceptance review and Governance in dependency order. Failed checks receive bounded repair/retest attempts; pre-existing failures are distinguished from new regressions. Required unavailable checks remain NOT VERIFIED and block completion.
 
 No separate permanent roster of 35 Engineers is used. The connected AI agent performs the requested development. Intelligent System coordinates the workflow, manages backend QA and records evidence. No root-level Engineer Team or Governance Engine folders are required.
 
@@ -38,7 +39,7 @@ MCP tools: `register_agent_adapter`, `get_agent_adapter`, `list_agent_adapters`.
 
 `Core/agent_runtime.py` persists runs under the framework data directory. It exposes the next ready action, records host-observed outcomes, retries failures up to a bounded limit, blocks on NOT VERIFIED/permission failures, supports cancellation and finalizes only after the independent Governance evidence gate passes.
 
-Runtime MCP tools: `start_agent_runtime`, `next_runtime_action`, `report_runtime_action`, `get_runtime_status`, `finalize_runtime_run`, `cancel_runtime_run`.
+Runtime MCP tools: `start_professional_workflow` (unified reviewed-plan + runtime start), `start_agent_runtime` (lower-level alternative), `next_runtime_action`, `report_runtime_action`, `get_runtime_status`, `finalize_runtime_run`, `cancel_runtime_run`.
 
 **Execution boundary:** the connected coding agent remains the model/reasoning provider and executes project filesystem, terminal, browser and native build operations using its own approved host tools. This runtime is the persistent control loop and scheduler; it does not contain a separate LLM, bypass host approvals, or fabricate native subagent dispatch. If the host exposes verified subagents, the host may use them; otherwise actions run sequentially through the connected agent.
 
