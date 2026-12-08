@@ -60,6 +60,14 @@ At startup, `initialize_development` runs all framework-owned Python tests under
 
 During a development task, the connected agent selects and runs the target project's applicable tests. `auto_test_project` discovers Python tests and runs approved Python QA tools inside `Tool Manager/data/venv/`. For C++/Qt, JavaScript/TypeScript, browser and UI checks, the host agent uses its actual installed native tools and project scripts. The framework does not claim a native test ran unless the host executes it and records evidence. Failed checks are returned for repair and retest.
 
+## Storage safety and concurrency boundaries
+
+`Core/storage_safety.py` provides OS-managed cross-process file locks and unique-temp-file atomic JSON replacement. Adapter profile registration is serialized per agent, and runtime run files plus the Tool Manager inventory use crash-safe atomic replacement so a process interruption cannot leave a half-written JSON file.
+
+Atomic replacement protects file integrity; it does not by itself make every read-modify-write workflow transaction-safe. Concurrent actions against the same runtime/task still require host-level single-owner execution until a dedicated run/task lease is implemented. Do not start two agents on the same task and assume automatic conflict resolution.
+
+The storage safety regression tests are part of the framework's normal unittest discovery. Their presence is not proof they have passed on a user's machine; startup must run them and report the real exit code.
+
 ## Safe boundaries
 
 - The user manually connects/approves the MCP server once per host. Provider-specific MCP config formats, authentication, permission grants and approval dialogs are not standardized by MCP.
