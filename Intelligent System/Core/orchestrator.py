@@ -9,9 +9,10 @@ def _requires_manual_qa(task: dict[str, Any], qa_roles: list[dict[str, Any]]) ->
     """Require real UI verification for user-visible changes, not backend-only work."""
     if any(str(item.get("owner", "")).strip().lower() == "qa engineer" for item in qa_roles):
         return True
+    # Use the task's actual title/request. Default acceptance criteria include
+    # a generic UI-verification sentence for every task and must not force UI QA.
     signals = " ".join([
         str(task.get("title", "")), str(task.get("request", "")),
-        " ".join(str(x) for x in task.get("acceptance_criteria", [])),
     ]).lower()
     # Match UI/GUI as whole words: substring matching incorrectly treats
     # backend words such as "build" (which contains "ui") as visual work.
