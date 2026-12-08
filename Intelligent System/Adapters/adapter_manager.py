@@ -4,9 +4,14 @@ creates a local, auditable adapter profile under Intelligent System/Adapters.
 It never edits host configuration, grants permissions, or bypasses approvals.
 """
 from __future__ import annotations
-import json, re
+import json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+CORE_ROOT = Path(__file__).resolve().parent.parent / "Core"
+if str(CORE_ROOT) not in sys.path:
+    sys.path.insert(0, str(CORE_ROOT))
+from storage_safety import atomic_write_json, file_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 ADAPTER_ROOT = Path(__file__).resolve().parent
@@ -58,9 +63,8 @@ def register_agent(agent_id: str, display_name: str, capabilities: list[str], mc
             "Capabilities are host-reported and are not considered verified without evidence.",
             "This profile does not implement unsupported native subagent or UI automation APIs."]}
     target = folder / "adapter.json"
-    temp = target.with_suffix(".json.tmp")
-    temp.write_text(json.dumps(profile, indent=2), encoding="utf-8")
-    temp.replace(target)
+    with file_lock(folder / ".adapter.lock"):
+        atomic_write_json(target, profile)
     return {"status": profile["status"], "adapter_path": str(target), "agent_id": slug,
         "capabilities": profile["capabilities"], "verified_capabilities": profile["verified_capabilities"],
         "mcp_connected": mcp_connected, "evidence_count": len(profile["evidence"])}
@@ -69,12 +73,16 @@ def get_agent(agent_id: str) -> dict:
     slug = _slug(agent_id)
     target = ADAPTER_ROOT / slug / "adapter.json"
     if not target.is_file(): return {"status": "NOT_REGISTERED", "agent_id": slug}
-    return json.loads(target.read_text(encoding="utf-8"))
+    with file_lock(target.parent / ".adapter.lock"):
+        if not target.is_file(): return {"status": "NOT_REGISTERED", "agent_id": slug}
+        return json.loads(target.read_text(encoding="utf-8"))
 
 def list_agents() -> dict:
     ADAPTER_ROOT.mkdir(parents=True, exist_ok=True)
     agents = []
     for path in sorted(ADAPTER_ROOT.glob("*/adapter.json")):
-        try: agents.append(json.loads(path.read_text(encoding="utf-8")))
-        except (OSError, json.JSONDecodeError): agents.append({"status": "INVALID_PROFILE", "path": str(path)})
+        try:
+            agents.append(get_agent(path.parent.name))
+        except (OSError, json.JSONDecodeError, TimeoutError):
+            agents.append({"status": "INVALID_PROFILE", "path": str(path)})
     return {"count": len(agents), "agents": agents}
