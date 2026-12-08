@@ -1,6 +1,10 @@
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+CORE_ROOT = Path(__file__).resolve().parents[1] / "Core"
+if str(CORE_ROOT) not in sys.path:
+    sys.path.insert(0, str(CORE_ROOT))
 import intelligent_system as core
 
 class IntelligentSystemTests(unittest.TestCase):
@@ -15,25 +19,45 @@ class IntelligentSystemTests(unittest.TestCase):
         self.assertTrue({"ui_frontend","audio_voice"}.issubset(ids))
         core.record_result(task["task_id"],"QA Engineer","Microphone permission","FAIL","Prompt absent",expected="Prompt",actual="Absent")
         self.assertEqual(core.get_feedback(task["task_id"])[0]["to"],"AI Agent")
-        core.record_result(task["task_id"],"QA Engineer","Microphone permission","PASS","Prompt appeared")
+        core.record_result(task["task_id"],"QA Engineer","Microphone permission","PASS","Prompt appeared",evidence=["manual-verification-log"])
         for criterion in task["acceptance_criteria"]:
             core.record_acceptance_criterion(task["task_id"],criterion,"PASS","Verified with evidence",["test-evidence"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"PASS")
         self.assertEqual(core.get_feedback(task["task_id"]),[])
     def test_one_passing_check_does_not_complete_unverified_criteria(self):
         task=core.create_task("Task","Fix an API endpoint",["API returns expected response","Regression suite passes"])
-        core.record_result(task["task_id"],"QA Automation Engineer","API smoke","PASS","Response is correct")
+        core.record_result(task["task_id"],"QA Automation Engineer","API smoke","PASS","Response is correct",evidence=["api-smoke-log"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
         core.record_acceptance_criterion(task["task_id"],"API returns expected response","PASS","Verified",["api-log"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
         core.record_acceptance_criterion(task["task_id"],"Regression suite passes","PASS","Verified",["test-log"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"PASS")
+    def test_pass_without_evidence_does_not_complete_task(self):
+        task=core.create_task("Task","Update a service",["Service behaves correctly"])
+        core.record_result(task["task_id"],"QA Automation Engineer","Service test","PASS","It passed")
+        core.record_acceptance_criterion(task["task_id"],"Service behaves correctly","PASS","Confirmed",["acceptance-log"])
+        self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
+
+    def test_dependency_order_must_be_topological(self):
+        plan={"roles":[
+            {"role_id":"frontend","title":"Frontend","rationale":"UI","responsibilities":["Build UI"],"depends_on":["backend"]},
+            {"role_id":"backend","title":"Backend","rationale":"API","responsibilities":["Build API"],"depends_on":[]}],
+            "execution_order":["frontend","backend"]}
+        with self.assertRaises(ValueError):
+            core.validate_specialist_plan(plan)
+
+    def test_dependency_cycle_rejected(self):
+        plan={"roles":[
+            {"role_id":"a","title":"A","rationale":"A","responsibilities":["A"],"depends_on":["b"]},
+            {"role_id":"b","title":"B","rationale":"B","responsibilities":["B"],"depends_on":["a"]}],
+            "execution_order":["a","b"]}
+        with self.assertRaises(ValueError):
+            core.validate_specialist_plan(plan)
 
     def test_unknown_acceptance_criterion_rejected(self):
         task=core.create_task("Task","Update backend")
         with self.assertRaises(ValueError):
             core.record_acceptance_criterion(task["task_id"],"Not declared","PASS","Done")
-
     def test_unrun_checks_are_not_verified(self):
         task=core.create_task("Small change","Update a label")
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
@@ -65,7 +89,7 @@ class IntelligentSystemTests(unittest.TestCase):
             core.validate_specialist_plan({"roles":[{"role_id":"a","title":"A","rationale":"Why","responsibilities":["Work"],"depends_on":["missing"]}],"execution_order":["a"]})
     def test_latest_failure_overrides_old_pass(self):
         task=core.create_task("Task","Fix an API endpoint")
-        core.record_result(task["task_id"],"QA Automation Engineer","API test","PASS","Passed")
+        core.record_result(task["task_id"],"QA Automation Engineer","API test","PASS","Passed",evidence=["api-test-log"])
         core.record_result(task["task_id"],"QA Automation Engineer","API test","FAIL","Regression")
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"FAIL")
 
