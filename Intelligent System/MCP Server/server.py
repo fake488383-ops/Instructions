@@ -40,7 +40,14 @@ def supervisor_readiness_check(project_directory: str, agent_id: str) -> dict:
     profile = adapter_manager.get_agent(agent_id)
     audit = startup.get("framework_self_audit", {})
     gate = governance.evaluate_startup(audit, profile)
+    project_tool_plan = tool_manager.plan_project_tools(project_directory)
     required_capabilities = {"mcp_tools", "project_read", "project_write", "terminal"}
+    technologies = set(project_tool_plan.get("profile", {}).get("technologies", []))
+    markers = set(project_tool_plan.get("profile", {}).get("markers", []))
+    if "cpp" in technologies or "Qt6" in markers:
+        required_capabilities.add("native_build")
+    if "web" in technologies:
+        required_capabilities.add("browser")
     verified = set(profile.get("verified_capabilities", []))
     missing = sorted(required_capabilities - verified)
     checks = {
@@ -53,6 +60,11 @@ def supervisor_readiness_check(project_directory: str, agent_id: str) -> dict:
         "required_host_capabilities": {"status": "PASS" if not missing else "NOT VERIFIED",
                                        "required": sorted(required_capabilities), "missing": missing,
                                        "verified": sorted(verified)},
+        "project_tool_plan": {"status": project_tool_plan.get("status", "NOT VERIFIED"),
+                              "managed_python_tools": project_tool_plan.get("managed_python_tools", []),
+                              "host_managed_tools": project_tool_plan.get("host_managed_tools", []),
+                              "recommended_checks": project_tool_plan.get("recommended_checks", []),
+                              "install_performed": False},
     }
     ready = all(item["status"] == "PASS" for item in checks.values())
     return {
@@ -61,7 +73,8 @@ def supervisor_readiness_check(project_directory: str, agent_id: str) -> dict:
         "next_actions": [] if ready else [
             "Repair framework self-audit failures and invoke supervisor_readiness_check again.",
             "If the agent profile is missing or stale, register it again with truthful MCP connection evidence.",
-            "Verify project_read, project_write and terminal with harmless host-side probes; register capability-specific evidence.",
+            "Verify project_read, project_write and terminal with harmless host-side probes; also verify native_build for C++/Qt projects and browser for web projects when listed as required. Register capability-specific evidence.",
+            "Inspect project_tool_plan and verify each project-required host-managed toolchain using real version/build-tool probes. Install only reviewed/allowlisted managed QA tools when the actual development task requires them and policy permits.",
             "Do not claim readiness while any required check is FAIL or NOT VERIFIED.",
         ],
         "limitations": [
