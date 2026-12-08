@@ -1,4 +1,9 @@
 import unittest
+import sys
+from pathlib import Path
+GOVERNANCE_ROOT = Path(__file__).resolve().parents[1] / "Governance"
+if str(GOVERNANCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(GOVERNANCE_ROOT))
 import governance
 
 class GovernanceTests(unittest.TestCase):
