@@ -14,9 +14,10 @@ The server loads modules from dedicated sibling folders:
 
 ## Implemented tools
 
-Development readiness:
+Development readiness and supervision:
 - initialize_development
 - run_framework_self_audit
+- supervisor_readiness_check (live MCP invocation, framework startup, adapter registration and required host-capability gate)
 
 Adapter and governance:
 - register_agent_adapter
@@ -65,10 +66,11 @@ Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 1. The host AI Agent connects to this server using standard MCP stdio configuration.
 2. On the user's `Follow AGENTS.md` instruction, invoke `initialize_development` with the absolute project root.
 3. This tool invocation proves an MCP client reached the server; the tool checks the project root, readable root `AGENTS.md`, required framework files, Python version and MCP SDK.
-4. If initialization is BLOCKED, report the exact failed prerequisite. Do not claim readiness from a config file alone.
-5. The host identifies itself and calls `register_agent_adapter`; it supplies evidence that MCP initialization/tool discovery succeeded. The profile is generated inside `../Adapters/<agent-id>/adapter.json`. Capabilities are only considered verified when non-empty capability-specific evidence is supplied; a capability name by itself does not enable native dispatch.
-6. After initialization passes, the host AI Agent inspects the project using its own tools and confirms the project is understood before development begins.
-7. Startup does not run target-project tests, builds, EXE launches, UI automation, package installs or source fixes.
+4. The host identifies itself and calls `register_agent_adapter`; it supplies evidence that MCP initialization/tool discovery succeeded. The profile is generated inside `../Adapters/<agent-id>/adapter.json`. Required startup capabilities are `mcp_tools`, `project_read`, `project_write` and `terminal`; each needs truthful capability-specific evidence from harmless host-side probes.
+5. Call `supervisor_readiness_check(project_directory, agent_id)`. This live tool invocation confirms that the MCP client reached the server now, then checks framework startup, registered adapter, Governance and required capabilities.
+6. If the result is `REPAIR_REQUIRED`, repair every locally actionable framework/configuration/tool issue using approved tools, refresh the adapter evidence when needed, and call `supervisor_readiness_check` again. Do not start development or report READY while any required check is FAIL or NOT VERIFIED.
+7. Repeat the readiness check until `READY_FOR_DEVELOPMENT`. If the MCP transport is disconnected, a provider quota is exhausted or a human approval is required, report the exact external blocker; never claim that the server can reconnect itself or bypass approval.
+8. Startup does not run target-project tests, builds, EXE launches, UI automation, package installs or source fixes.
 
 ## Task planning protocol
 
@@ -76,11 +78,13 @@ Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 2. Inspect the affected project files and review the suggested specialist_plan.
 3. Inspect the project, capture the baseline and finalize the dependency-aware specialist plan.
 4. Call start_professional_workflow(task_id, agent_id, specialist_plan). This validates/stores the host-reviewed plan and starts the persistent professional workflow in one operation. (The separate submit_specialist_plan and start_agent_runtime tools remain available for advanced/manual control.)
-5. Repeatedly request next_runtime_action, execute the leased action using verified host tools, and report its actual result with report_runtime_action. Do not report PASS without evidence.
+5. Keep calling next_runtime_action, execute the leased action using verified host tools, and report its actual result with report_runtime_action. Do not report PASS without evidence.
 6. The runtime enforces the order: inspection, baseline, impact analysis, plan, relevant specialist work, diff review, build/launch, automated QA, regression QA, applicable manual UI QA, acceptance review and Governance.
-7. Repair failures and rerun affected checks; unavailable required checks remain NOT VERIFIED and block completion. The host AI Agent owns production-code fixes.
+7. An actionable FAIL enters a persistent repair/retest loop with no fixed retry count. Inspect the previous failure, make a concrete correction, then rerun the action with fresh evidence; never repeat an unchanged attempt.
+8. If Governance returns REPAIR_REQUIRED, the runtime reopens the governance action so the host can fix missing/failed QA or acceptance evidence and run the gate again.
+9. Continue until runtime state is COMPLETED and Governance is evidence-backed PASS. NOT VERIFIED is reserved for genuine external blockers such as denied permission, mandatory approval, unavailable MCP transport or provider quota; do not falsely mark the task ready.
 
-The built-in role analyser is a keyword-based fallback. Its result is labelled rule_based_fallback and must not be represented as LLM reasoning. The connected AI Agent must inspect the project and submit its final plan. Roles are task-scoped responsibilities, not permanent agents or folders. The runtime provides scheduling and specialist handoff contracts; it does not contain an independent LLM or directly call provider-native subagent APIs. Parallel/native dispatch remains host-controlled and is never inferred from a capability label alone.
+The built-in role analyser is a keyword-based fallback. Its result is labelled rule_based_fallback and must not be represented as LLM reasoning. The connected AI Agent must inspect the project and submit its final plan. Roles are task-scoped responsibilities, not permanent agents or folders. The runtime provides scheduling and specialist handoff contracts; it does not contain an independent LLM or directly call provider-native subagent APIs. The host agent must keep its own execution loop active while the runtime is RUNNING; MCP tools cannot force a provider model to continue after its turn, quota or session ends. Parallel/native dispatch remains host-controlled and is never inferred from a capability label alone.
 
 ## Automatic QA tool setup
 
