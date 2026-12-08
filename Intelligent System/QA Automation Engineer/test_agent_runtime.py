@@ -56,19 +56,25 @@ class AgentRuntimeTests(unittest.TestCase):
         self.assertEqual(second["status"], "ACTION_IN_PROGRESS")
         self.assertEqual(second["action"]["action_id"], "project-inspection")
 
-    def test_failed_action_gets_bounded_retry_then_blocks(self):
+    def test_actionable_failures_keep_repair_loop_active_until_pass(self):
         task = self._task()
         started = agent_runtime.start_run(task["task_id"], "test-agent")
         run_id = started["run"]["run_id"]
         action = started["next_action"]["action"]
-        result = agent_runtime.report_action(run_id, action["action_id"], "FAIL", "Inspection command failed")
-        self.assertEqual(result["action"]["status"], "RETRY_PENDING")
-        retry = result["next"]["action"]
-        self.assertEqual(retry["action_id"], action["action_id"])
-        agent_runtime.report_action(run_id, retry["action_id"], "FAIL", "Still failing")
-        retry2 = agent_runtime.next_action(run_id)["action"]
-        agent_runtime.report_action(run_id, retry2["action_id"], "FAIL", "Third failure")
-        self.assertEqual(agent_runtime.runtime_status(run_id)["state"], "BLOCKED")
+        for attempt in range(5):
+            result = agent_runtime.report_action(
+                run_id, action["action_id"], "FAIL", f"Observed failure {attempt + 1}; repair attempted"
+            )
+            self.assertEqual(result["action"]["status"], "RETRY_PENDING")
+            self.assertEqual(agent_runtime.runtime_status(run_id)["state"], "RUNNING")
+            action = agent_runtime.next_action(run_id)["action"]
+            self.assertEqual(action["action_id"], "project-inspection")
+        passed = agent_runtime.report_action(
+            run_id, action["action_id"], "PASS", "Inspection now succeeds",
+            ["fresh terminal output: project tree inspected"]
+        )
+        self.assertEqual(passed["action"]["status"], "COMPLETED")
+        self.assertEqual(agent_runtime.runtime_status(run_id)["state"], "RUNNING")
 
     def test_runtime_requires_registered_connected_adapter(self):
         adapter_manager.ADAPTER_ROOT = Path(self.temp.name) / "empty-adapters"
