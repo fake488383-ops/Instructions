@@ -104,3 +104,30 @@ A local MCP test verifies the SDK server's stdio initialization, tool discovery 
 - MCP does not execute arbitrary project commands or modify application files.
 - QA modules report findings; the connected AI Agent owns fixes.
 - Do not claim provider-native subagent dispatch unless supported and verified by the host.
+
+
+## CLI host connection (one-time per host)
+
+This is one MCP server using standard MCP stdio. Configure it once in the selected CLI agent's own MCP settings; do not start a second server for another provider. The host-specific file/command differs by CLI, but the server command on Windows follows this pattern:
+
+```json
+{
+  "mcpServers": {
+    "intelligent-system": {
+      "command": "C:/ABSOLUTE/PATH/Intelligent System/.venv/Scripts/python.exe",
+      "args": [
+        "C:/ABSOLUTE/PATH/Intelligent System/MCP Server/server.py"
+      ],
+      "env": {
+        "INTELLIGENT_SYSTEM_DATA": "C:/ABSOLUTE/PATH/Intelligent System/data"
+      }
+    }
+  }
+}
+```
+
+Replace both paths with the real absolute paths on the user's PC. Use forward slashes in JSON paths or escape Windows backslashes. First create the venv and install `requirements.txt` as described below. Restart/reload the CLI host after saving its MCP configuration and approve the server if the host asks.
+
+After connecting, the host must discover `initialize_development` and `run_framework_self_audit`, invoke `initialize_development` with the absolute target project root, and include the returned evidence in its startup report. A saved config, visible server name or local unit test alone is not a live-host PASS. Never paste secrets into this file or commit machine-specific configuration.
+
+Standard MCP does not grant terminal/file permissions, install provider skills, or standardize each CLI's config format. The connected CLI must safely verify its own read/write/terminal capabilities. These host checks cannot be performed or permission prompts bypassed by this server.
