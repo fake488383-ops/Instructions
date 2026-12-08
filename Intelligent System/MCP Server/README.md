@@ -21,7 +21,7 @@ Development readiness:
 Adapter and governance:
 - register_agent_adapter
 - get_agent_adapter
-- list_agent_adapters
+- list_agent_adapters (registration accepts host-reported `capability_evidence`)
 - governance_startup_check
 - governance_task_check
 
@@ -36,6 +36,14 @@ Coordination:
 - record_acceptance_criterion
 - get_agent_feedback
 - evaluate_task
+
+Persistent runtime:
+- start_agent_runtime
+- next_runtime_action
+- report_runtime_action
+- get_runtime_status
+- finalize_runtime_run
+- cancel_runtime_run
 
 Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 - list_available_tools
@@ -57,7 +65,7 @@ Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 2. On the user's `Follow AGENTS.md` instruction, invoke `initialize_development` with the absolute project root.
 3. This tool invocation proves an MCP client reached the server; the tool checks the project root, readable root `AGENTS.md`, required framework files, Python version and MCP SDK.
 4. If initialization is BLOCKED, report the exact failed prerequisite. Do not claim readiness from a config file alone.
-5. The host identifies itself and calls `register_agent_adapter`; the profile is generated inside `../Adapters/<agent-id>/adapter.json`.
+5. The host identifies itself and calls `register_agent_adapter`; it supplies evidence that MCP initialization/tool discovery succeeded. The profile is generated inside `../Adapters/<agent-id>/adapter.json`. Capabilities are only considered verified when non-empty capability-specific evidence is supplied; a capability name by itself does not enable native dispatch.
 6. After initialization passes, the host AI Agent inspects the project using its own tools and confirms the project is understood before development begins.
 7. Startup does not run target-project tests, builds, EXE launches, UI automation, package installs or source fixes.
 
@@ -71,7 +79,7 @@ Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 6. Submit only real, evidence-backed outcomes when using the optional result-recording tools.
 7. Fix issues and repeat affected checks when required by the task. The host AI Agent owns all production-code fixes.
 
-The built-in role analyser is a keyword-based fallback. Its result is labelled rule_based_fallback and must not be represented as LLM reasoning. The connected AI Agent must inspect the project and submit its final plan. Roles are task-scoped responsibilities, not permanent agents or folders. Parallel subagent execution is not assumed.
+The built-in role analyser is a keyword-based fallback. Its result is labelled rule_based_fallback and must not be represented as LLM reasoning. The connected AI Agent must inspect the project and submit its final plan. Roles are task-scoped responsibilities, not permanent agents or folders. The runtime provides scheduling and specialist handoff contracts; it does not contain an independent LLM or directly call provider-native subagent APIs. Parallel/native dispatch remains host-controlled and is never inferred from a capability label alone.
 
 ## Automatic QA tool setup
 
