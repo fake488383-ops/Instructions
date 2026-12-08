@@ -8,13 +8,22 @@ def build_execution_plan(task: dict[str, Any]) -> dict[str, Any]:
     """Build a dependency-aware plan; parallel dispatch requires verified host support."""
     plan = task.get("specialist_plan") or {}
     roles = plan.get("roles", [])
-    if not isinstance(roles, list) or not roles:
+    if plan.get("status") != "HOST_PLAN_SUBMITTED" or not isinstance(roles, list) or not roles:
         return {"status": "BLOCKED", "reason": "A host-reviewed specialist plan is required before execution."}
 
-    role_by_id = {role["role_id"]: role for role in roles}
+    role_by_id = {role.get("role_id"): role for role in roles if isinstance(role, dict)}
+    if len(role_by_id) != len(roles):
+        return {"status": "BLOCKED", "reason": "Specialist role entries must be valid and have unique role IDs."}
     order = plan.get("execution_order", list(role_by_id))
-    if set(order) != set(role_by_id) or len(order) != len(role_by_id):
+    if not isinstance(order, list) or set(order) != set(role_by_id) or len(order) != len(role_by_id):
         return {"status": "BLOCKED", "reason": "Specialist execution_order does not match the declared roles."}
+    positions = {role_id: index for index, role_id in enumerate(order)}
+    for role_id, role in role_by_id.items():
+        dependencies = role.get("depends_on", [])
+        if not isinstance(dependencies, list) or any(dep not in role_by_id for dep in dependencies):
+            return {"status": "BLOCKED", "reason": f"Specialist {role_id} has an unknown dependency."}
+        if any(positions[dep] >= positions[role_id] for dep in dependencies):
+            return {"status": "BLOCKED", "reason": "Specialist execution_order is not dependency-safe."}
     role_action_ids = {role_id: "specialist-" + role_id for role_id in role_by_id}
     actions: list[dict[str, Any]] = [
         {"action_id": "project-inspection", "kind": "project_inspection",
@@ -35,6 +44,9 @@ def build_execution_plan(task: dict[str, Any]) -> dict[str, Any]:
             "owner": role["title"], "role_id": role_id,
             "depends_on": list(dict.fromkeys(dependencies)), "required": True,
             "rationale": role.get("rationale", ""),
+            "dispatch_policy": "host_native_subagent_if_evidence_verified_else_sequential_host_agent",
+            "handoff_contract": ["task request", "role responsibilities", "dependency outputs",
+                                "acceptance criteria", "required test evidence", "blockers"],
         })
     implementation_ids = [role_action_ids[x] for x in order]
     actions.extend([
@@ -62,7 +74,7 @@ def build_execution_plan(task: dict[str, Any]) -> dict[str, Any]:
     ])
     return {
         "status": "READY", "task_id": task.get("task_id"), "actions": actions,
-        "parallel_execution": "HOST_SUBAGENT_CAPABILITY_REQUIRED",
+        "parallel_execution": "HOST_SUBAGENT_CAPABILITY_AND_DEPENDENCY_SAFETY_REQUIRED",
         "execution_policy": "Actions are dependency-gated. The host agent executes them with its approved tools; the framework tracks state and evidence.",
         "failure_policy": "A failed action returns to the host agent for repair and retest. Retry limits and NOT VERIFIED states prevent false completion.",
     }
