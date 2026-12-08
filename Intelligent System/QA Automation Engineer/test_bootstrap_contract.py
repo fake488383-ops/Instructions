@@ -23,7 +23,7 @@ class BootstrapContractTests(unittest.TestCase):
             project_directory="C:/project",
             agent_id="cline",
             display_name="Cline",
-            capabilities=["mcp_tools", "project_read", "project_write", "terminal"],
+            capabilities=["project_read", "project_write", "terminal"],
             capability_evidence={
                 "project_read": "Harmless project file read succeeded",
                 "project_write": "Temporary file create/delete succeeded",
@@ -33,7 +33,7 @@ class BootstrapContractTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "READY_FOR_DEVELOPMENT")
         args = register_agent.call_args.args
-        self.assertEqual(args[0:3], ("cline", "Cline", ["mcp_tools", "project_read", "project_write", "terminal"]))
+        self.assertEqual(args[0:3], ("cline", "Cline", ["project_read", "project_write", "terminal", "mcp_tools"]))
         self.assertIs(args[3], True)
         self.assertTrue(any("successfully invoked through the active" in item for item in args[4]))
         self.assertIn("mcp_tools", args[5])
