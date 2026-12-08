@@ -24,19 +24,19 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Execution and Evidence:** The connected AI Agent uses its own verified tools and permissions for application source-code changes, builds, EXE launches and UI interaction. The Intelligent System coordinates task-scoped work and records evidence. Do not claim unsupported capabilities or successful checks without evidence.
 - **Task Final Report:** After completing a task, generate the Task Final Report using Section 5 below. Keep the report concise, evidence-based and appropriate to the task size.
 
-### Development readiness bootstrap
+### Automatic development-readiness bootstrap
 
-When the user says `Follow AGENTS.md`, follow this sequence automatically:
+When the user says `Follow AGENTS.md`, treat it as the single command to start the complete workflow. Do not ask the user to repeat setup or health-check prompts.
 
-1. Resolve the actual project root and the location of its `Intelligent System/` directory.
-2. Connect to the single standard-MCP server configured for this project. Do not create a separate MCP server or a provider-specific client adapter when standard MCP configuration is sufficient.
-3. Discover and invoke the MCP tool `initialize_development` with the project's absolute root path. This tool invocation is the evidence that an MCP client reached the server.
-4. If the tool is unavailable, the MCP call fails, or any critical prerequisite is FAIL, report BLOCKED with the exact reason. Never claim the framework is connected or ready based only on a configuration file.
-5. After initialization passes, inspect the project structure, root instructions and technology stack using the host AI Agent's own tools. Identify relevant task-scoped specialist responsibilities; do not invent permanent Engineer Team folders or claim provider-native subagent dispatch unless the host supports it.
-6. Confirm DEVELOPMENT READY only after both the MCP initialization and required project inspection are complete. Report remaining host-dependent limitations honestly.
-7. Startup/readiness is not a development task: do not run project tests, builds, EXEs, UI automation, package installation or source-code fixes during this phase. Those actions belong to an actual user-requested development task and are performed by the connected AI Agent when relevant.
+1. Resolve the actual project root and locate its `Intelligent System/` directory.
+2. Use the already-configured standard MCP stdio server. Discover its tools and invoke `initialize_development` with the absolute project root. A config entry alone is never proof of connection.
+3. Initialization automatically runs the framework self-audit: required-file integrity, Python/MCP runtime, framework write probe, core health, Tool Manager health/catalog, and the framework-owned MCP integration test. It must return exact evidence, exit codes and captured output; any critical failure blocks readiness.
+4. The host AI Agent must then verify its own identity/provider, MCP server connection and discovered tools; safely verify project read/write access and terminal/command permission; and inspect project-required toolchains/skills. Use harmless, non-destructive probes. Never claim host permissions, native tools or skills are available merely because MCP is connected.
+5. If any required host capability is denied, missing or awaiting approval, report `BLOCKED` or `NOT VERIFIED` with the exact reason. Never bypass host approval prompts. Do not repeatedly ask the user for checks that the host can safely perform itself.
+6. Read `Intelligent System/README.md`, inspect the actual project structure and technology stack, and determine whether the project is ready for the user's next development request. Report one consolidated startup result with PASS/FAIL/NOT VERIFIED evidence and remaining one-time host setup.
+7. Do not run target-project tests, builds, EXE launches, UI automation, install project packages or edit application source during startup. These belong to an actual development request. Framework-owned self-tests are mandatory at startup and are not target-project QA.
 
-Use the standard MCP protocol for compatible AI agents. Each host may need its own connection configuration (command, arguments and environment), but this is configuration only—not a separate client adapter or duplicate server. Keep host-specific configuration local and never commit credentials or machine-specific secrets. Django integration and GitHub Actions/CI automation are outside this framework's scope unless the user explicitly requests them.
+Use one standard MCP server, not duplicate servers. Each CLI host requires its own one-time local MCP server configuration (command, arguments and environment); after it is configured and approved, `Follow AGENTS.md` triggers the workflow above. MCP does not standardize provider-specific config files, permission grants, skill stores or native subagent dispatch. The host agent must use its own supported tools and must report its identity/capabilities truthfully. Optional `.env` is not a startup failure while no mandatory secret keys are defined; never create, expose or commit real secrets. Do not install arbitrary software or bypass approvals. Django integration and GitHub Actions/CI automation are outside scope unless explicitly requested.
 
 ## 5 Task Final Report
 
