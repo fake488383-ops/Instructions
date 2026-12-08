@@ -57,6 +57,12 @@ class BootstrapContractTests(unittest.TestCase):
             self.assertEqual(result["status"], "REPAIR_REQUIRED")
             self.assertTrue(register_agent.call_args.args[4])
             self.assertIn("mcp_tools", register_agent.call_args.args[5])
+            self.assertEqual(result["repair_policy"]["mode"], "AUTONOMOUS_REPAIR_UNTIL_READY")
+            self.assertIn("Continue until the live status is READY_FOR_DEVELOPMENT.",
+                          result["repair_policy"]["loop"])
+            self.assertIn("Do not generate a final Task Final Report while repair work remains.",
+                          result["repair_policy"]["do_not"])
+            self.assertTrue(result["instruction"].startswith("REPAIR_REQUIRED is not completion."))
 
 
 if __name__ == "__main__":
