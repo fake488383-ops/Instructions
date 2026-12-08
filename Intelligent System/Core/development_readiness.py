@@ -88,8 +88,8 @@ def run_framework_self_audit() -> dict:
             stderr_path = Path(log_dir) / "stderr.log"
             with stdout_path.open("w", encoding="utf-8") as stdout_file, stderr_path.open(
                     "w", encoding="utf-8") as stderr_file:
-                process = subprocess.Popen(command, cwd=str(SYSTEM_ROOT), stdout=stdout_file,
-                                           stderr=stderr_file, text=True, shell=False)
+                process = subprocess.Popen(command, cwd=str(SYSTEM_ROOT), stdin=subprocess.DEVNULL,
+                                           stdout=stdout_file, stderr=stderr_file, text=True, shell=False)
                 timed_out = False
                 try:
                     return_code = process.wait(timeout=35)
