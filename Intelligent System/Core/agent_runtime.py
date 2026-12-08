@@ -1,7 +1,8 @@
-"""Persistent, bounded execution runtime for host-driven AI development agents.
+"""Persistent repair-until-pass runtime for host-driven AI development agents.
 
 The host coding agent supplies model reasoning and executes approved host tools.
-This runtime owns task state, dependency scheduling, retries and evidence-aware completion.
+This runtime owns task state, dependency scheduling, repair cycles and evidence-aware completion.
+External permission, transport and approval blockers remain explicit and never become false PASS.
 """
 from __future__ import annotations
 
@@ -19,7 +20,6 @@ import adapter_manager
 
 DATA_DIR = Path(os.environ.get("INTELLIGENT_SYSTEM_DATA", core.DATA_DIR)).resolve()
 RUNS_DIR = DATA_DIR / "runs"
-MAX_ACTION_RETRIES = 2
 VALID_ACTION_RESULTS = {"PASS", "FAIL", "NOT VERIFIED"}
 
 
@@ -77,7 +77,7 @@ def start_run(task_id: str, agent_id: str, capabilities: list[str] | None = None
         "capabilities": sorted(set(verified_capabilities)),
         "state": "RUNNING", "created_at": _now(), "updated_at": _now(),
         "current_action": None, "actions": actions,
-        "retry_limit": MAX_ACTION_RETRIES,
+        "retry_policy": "UNBOUNDED_ACTIONABLE_REPAIR",
         "execution_mode": "HOST_SUBAGENT_HANDOFF" if "subagents" in verified_capabilities else "HOST_AGENT_SEQUENTIAL",
         "limitations": [
             "The connected host agent supplies model reasoning; this MCP runtime does not contain or call a separate LLM.",
@@ -120,7 +120,7 @@ def next_action(run_id: str) -> dict[str, Any]:
             }
             return {"status": "ACTION_READY", "run_id": run_id, "action": action,
                     "execution_mode": run["execution_mode"], "dispatch": dispatch,
-                    "instruction": "The framework schedules and records this assignment. The host agent performs the actual specialist handoff/execution with its approved native tools, then reports observed results and evidence."}
+                    "instruction": "The framework schedules and records this assignment. The host agent performs the actual specialist handoff/execution with its approved native tools, then reports observed results and evidence. If this is a retry, inspect the previous failure, make a concrete repair, and rerun the action; do not repeat an unchanged attempt. Keep the workflow running until COMPLETED or a genuine external blocker is proven."}
     unfinished = [x for x in run["actions"] if x["status"] not in {"COMPLETED", "SKIPPED"}]
     if unfinished:
         return {"status": "WAITING", "run_id": run_id, "blocked_actions": [
@@ -136,7 +136,7 @@ def next_action(run_id: str) -> dict[str, Any]:
 
 def report_action(run_id: str, action_id: str, status: str, summary: str,
                   evidence: list[str] | None = None, output: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Record the host agent's observed action result and schedule bounded retries."""
+    """Record observed results; actionable FAIL outcomes remain in a persistent repair loop."""
     if status not in VALID_ACTION_RESULTS:
         raise ValueError("status must be PASS, FAIL or NOT VERIFIED")
     if not isinstance(summary, str) or not summary.strip():
@@ -163,12 +163,20 @@ def report_action(run_id: str, action_id: str, status: str, summary: str,
         action["status"] = "COMPLETED"
         action["completed_at"] = _now()
         action["retry_guidance"] = None
-    elif status == "FAIL" and action["attempts"] <= run["retry_limit"]:
+    elif status == "FAIL":
         action["status"] = "RETRY_PENDING"
-        action["retry_guidance"] = "Analyze the failure, repair the owning code/configuration, then rerun this action. Record fresh evidence."
+        action["retry_guidance"] = (
+            "Persistent repair loop: inspect the latest failure, make a concrete code/configuration/tool correction, "
+            "then rerun this action with fresh evidence. Do not repeat an unchanged attempt. Continue while the issue "
+            "is actionable. If progress is impossible because of denied permission, required human approval, unavailable "
+            "MCP transport, provider quota or another external dependency, report NOT VERIFIED with exact evidence."
+        )
     else:
         action["status"] = "BLOCKED"
-        action["retry_guidance"] = "Retry limit reached or result is NOT VERIFIED. Escalate the blocker; do not mark the task complete."
+        action["retry_guidance"] = (
+            "External or unverifiable blocker. Do not claim readiness or bypass permissions. Record the exact missing "
+            "approval, connection, capability or evidence required."
+        )
         run["state"] = "BLOCKED"
     run["updated_at"] = _now()
     _save(run)
@@ -181,7 +189,8 @@ def runtime_status(run_id: str) -> dict[str, Any]:
               for key in ("PENDING", "IN_PROGRESS", "RETRY_PENDING", "COMPLETED", "BLOCKED")}
     return {"run_id": run_id, "task_id": run["task_id"], "state": run["state"],
             "counts": counts, "current_action": run.get("current_action"),
-            "execution_mode": run["execution_mode"], "updated_at": run["updated_at"]}
+            "execution_mode": run["execution_mode"], "retry_policy": run.get("retry_policy", "LEGACY_BOUNDED"),
+            "updated_at": run["updated_at"]}
 
 
 def finalize_run(run_id: str) -> dict[str, Any]:
@@ -196,7 +205,30 @@ def finalize_run(run_id: str) -> dict[str, Any]:
     import governance
     gate = governance.evaluate_task_evidence(task)
     run["governance"] = gate
-    run["state"] = "COMPLETED" if gate["status"] == "PASS" else "BLOCKED"
+    if gate["status"] != "PASS":
+        # Re-open the governance action so the host agent can repair missing/failed
+        # acceptance or QA evidence and re-enter the same persistent workflow.
+        gate_action = next((item for item in run["actions"] if item["action_id"] == "governance-gate"), None)
+        if gate_action is not None:
+            gate_action["status"] = "RETRY_PENDING"
+            gate_action["last_result"] = gate["status"]
+            gate_action["last_summary"] = "Governance did not pass; repair the listed evidence gaps and re-run this gate."
+            gate_action["retry_guidance"] = "Review governance findings, fix the underlying issue or record missing verified QA/acceptance evidence, then re-run Governance."
+            gate_action["completed_at"] = None
+            run["state"] = "RUNNING"
+            run["current_action"] = None
+            run["updated_at"] = _now()
+            _save(run)
+            task["state"] = "EXECUTING"
+            task["completion"] = gate["status"]
+            task["updated_at"] = _now()
+            core._write_json(core.TASKS_DIR / f"{task['task_id']}.json", task)
+            return {"status": "REPAIR_REQUIRED", "run_id": run_id, "governance": gate,
+                    "next_action": next_action(run_id),
+                    "detail": "Governance gaps are repairable workflow work; the run remains active until evidence-backed PASS or a genuine external blocker."}
+        run["state"] = "BLOCKED"
+    else:
+        run["state"] = "COMPLETED"
     run["updated_at"] = _now()
     _save(run)
     task["state"] = "VERIFIED" if gate["status"] == "PASS" else "NEEDS_FIX"
