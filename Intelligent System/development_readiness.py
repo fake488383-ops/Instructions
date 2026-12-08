@@ -38,6 +38,8 @@ def run_framework_self_audit() -> dict:
         "mcp_server": SYSTEM_ROOT / "MCP Server" / "server.py",
         "tool_manager": SYSTEM_ROOT / "Tool Manager" / "tool_manager.py",
         "specialist_planner": SYSTEM_ROOT / "role_planner.py",
+        "adapter_manager": SYSTEM_ROOT / "adapter_manager.py",
+        "governance_engine": SYSTEM_ROOT / "governance.py",
         "readiness_module": SYSTEM_ROOT / "development_readiness.py",
         "framework_tests": TEST_ROOT / "test_mcp_server.py",
     }
@@ -81,28 +83,24 @@ def run_framework_self_audit() -> dict:
         checks["tool_manager_health"] = _check("FAIL", error=f"{type(exc).__name__}: {exc}")
         checks["tool_catalog"] = _check("FAIL", error="Tool Manager could not be inspected.")
 
-    # Run only framework-owned tests. This does not run target-project QA/builds.
-    test_file = TEST_ROOT / "test_mcp_server.py"
-    if test_file.is_file():
-        try:
-            result = subprocess.run(
-                [sys.executable, str(test_file), "-v"],
-                cwd=str(SYSTEM_ROOT),
-                capture_output=True, text=True, timeout=180, shell=False,
-            )
-            checks["framework_self_tests"] = _check(
-                "PASS" if result.returncode == 0 else "FAIL",
-                command=[sys.executable, str(test_file), "-v"],
+    # Run the complete framework-owned backend suite, including adapter, governance and MCP stdio integration tests.
+    try:
+        command = [sys.executable, "-m", "unittest", "discover", "-s", str(TEST_ROOT), "-p", "test_*.py", "-v"]
+        result = subprocess.run(
+            command, cwd=str(SYSTEM_ROOT), capture_output=True, text=True,
+            timeout=180, shell=False,
+        )
+        checks["framework_self_tests"] = _check(
+            "PASS" if result.returncode == 0 else "FAIL",
+            command=command,
                 exit_code=result.returncode,
                 stdout=result.stdout[-12000:],
                 stderr=result.stderr[-12000:],
             )
-        except subprocess.TimeoutExpired:
-            checks["framework_self_tests"] = _check("FAIL", detail="Framework MCP self-test timed out after 180 seconds.")
-        except OSError as exc:
-            checks["framework_self_tests"] = _check("FAIL", detail=str(exc))
-    else:
-        checks["framework_self_tests"] = _check("FAIL", detail="Framework MCP self-test file is missing.")
+    except subprocess.TimeoutExpired:
+        checks["framework_self_tests"] = _check("FAIL", detail="Framework backend test suite timed out after 180 seconds.")
+    except OSError as exc:
+        checks["framework_self_tests"] = _check("FAIL", detail=str(exc))
 
     # .env is deliberately optional: this framework currently requires no secret values.
     env_file = SYSTEM_ROOT / ".env"
@@ -126,7 +124,7 @@ def run_framework_self_audit() -> dict:
 
     blocking = [
         "python_runtime", "mcp_sdk", "framework_readme", "mcp_server",
-        "tool_manager", "specialist_planner", "readiness_module",
+        "tool_manager", "specialist_planner", "adapter_manager", "governance_engine", "readiness_module",
         "framework_tests", "framework_write_access", "core_health",
         "tool_manager_health", "tool_catalog", "framework_self_tests",
     ]
