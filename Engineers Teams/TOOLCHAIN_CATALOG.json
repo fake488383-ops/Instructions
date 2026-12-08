@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "purpose": "Read-only marker and executable lookup. Detected markers are evidence, not proof that a project builds or runs.",
+  "technologies": {
+    "C++": [
+      "cmake",
+      "ninja",
+      "clang++",
+      "g++",
+      "cl"
+    ],
+    "Qt": [
+      "qtpaths",
+      "qmake",
+      "cmake"
+    ],
+    "Python": [
+      "python",
+      "python3",
+      "uv",
+      "pytest"
+    ],
+    "JavaScript/TypeScript": [
+      "node",
+      "npm",
+      "pnpm",
+      "yarn",
+      "tsc",
+      "eslint"
+    ],
+    "Web": [
+      "node",
+      "npm",
+      "playwright",
+      "chromium",
+      "google-chrome"
+    ],
+    "Flutter/Dart": [
+      "flutter",
+      "dart"
+    ],
+    "Rust": [
+      "cargo",
+      "rustc"
+    ],
+    "Go": [
+      "go"
+    ],
+    "Java/Kotlin": [
+      "java",
+      "javac",
+      "gradle",
+      "mvn"
+    ],
+    ".NET": [
+      "dotnet",
+      "msbuild"
+    ],
+    "Ruby": [
+      "ruby",
+      "bundle"
+    ],
+    "PHP": [
+      "php",
+      "composer"
+    ],
+    "Swift": [
+      "swift",
+      "xcodebuild"
+    ],
+    "Docker/Containers": [
+      "docker",
+      "podman"
+    ],
+    "Kubernetes": [
+      "kubectl",
+      "helm"
+    ],
+    "Terraform/IaC": [
+      "terraform",
+      "tofu",
+      "pulumi"
+    ],
+    "Databases": [
+      "psql",
+      "sqlite3",
+      "mysql",
+      "mongosh"
+    ],
+    "Robotics/Embedded": [
+      "ros2",
+      "colcon",
+      "platformio"
+    ]
+  },
+  "marker_rules": {
+    "C++": [
+      "CMakeLists.txt",
+      "*.sln",
+      "*.vcxproj",
+      "meson.build",
+      "Makefile"
+    ],
+    "Qt": [
+      "*.pro",
+      "*.pri",
+      "qt_add_executable",
+      "find_package(Qt6"
+    ],
+    "Python": [
+      "pyproject.toml",
+      "requirements.txt",
+      "setup.py",
+      "Pipfile"
+    ],
+    "JavaScript/TypeScript": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "Web": [
+      "index.html",
+      "vite.config.*",
+      "next.config.*",
+      "angular.json"
+    ],
+    "Flutter/Dart": [
+      "pubspec.yaml"
+    ],
+    "Rust": [
+      "Cargo.toml"
+    ],
+    "Go": [
+      "go.mod"
+    ],
+    "Java/Kotlin": [
+      "pom.xml",
+      "build.gradle",
+      "build.gradle.kts"
+    ],
+    ".NET": [
+      "*.csproj",
+      "*.fsproj",
+      "*.sln"
+    ],
+    "Ruby": [
+      "Gemfile"
+    ],
+    "PHP": [
+      "composer.json"
+    ],
+    "Swift": [
+      "Package.swift",
+      "*.xcodeproj"
+    ],
+    "Docker/Containers": [
+      "Dockerfile",
+      "docker-compose.yml",
+      "compose.yaml",
+      "compose.yml"
+    ],
+    "Kubernetes": [
+      "Chart.yaml",
+      "kustomization.yaml"
+    ],
+    "Terraform/IaC": [
+      "*.tf",
+      "Pulumi.yaml"
+    ],
+    "Databases": [
+      "*.sql",
+      "schema.prisma"
+    ],
+    "Robotics/Embedded": [
+      "platformio.ini",
+      "colcon.meta",
+      "package.xml"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "expected_engineer_count": 14,
+  "required_fields": [
+    "schema_version",
+    "engineer",
+    "profile_id",
+    "domain_summary",
+    "task_keywords",
+    "capabilities",
+    "inputs",
+    "outputs",
+    "recommended_tools",
+    "collaborates_with",
+    "verification_focus",
+    "operating_rules"
+  ],
+  "rules": [
+    "engineer must match its folder name; UI/UX Engineer uses the filesystem-safe UI-UX Engineer folder and display_name",
+    "profile_id must be unique kebab-case",
+    "recommended_tools are hints; check availability before use",
+    "profiles supplement ENGINEER.md and governance",
+    "listed responsibilities and capability keywords are not exhaustive; every Engineer must independently discover all relevant domain duties for each task",
+    "each Engineer must select, execute, verify, and report appropriate domain work within its role and authorized permissions",
+    "all operations must respect authorization and evidence boundaries",
+    "tool_executables, when present, must contain only command identifiers suitable for read-only availability checks; human-readable tool guidance remains in recommended_tools",
+    "tool availability discovery never executes, installs, or removes a command"
+  ],
+  "optional_fields": [
+    "tool_executables"
+  ]
+}

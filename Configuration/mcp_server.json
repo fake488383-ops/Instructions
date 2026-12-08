@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "agentix-development",
+  "implementation": "MCP Server/server.py",
+  "sdk_package": "mcp",
+  "transport": "stdio",
+  "startup_command": "python server.py",
+  "environment": {
+    "AGENTIX_FRAMEWORK_ROOT": "<absolute path to Intelligent System>"
+  },
+  "state_directory": "MCP Server/.runtime",
+  "tools": [
+    "framework_status",
+    "list_engineers",
+    "get_engineer_profile",
+    "assess_task",
+    "start_task",
+    "record_engineer_handoff",
+    "record_verification",
+    "record_defect",
+    "get_task_status",
+    "close_task"
+  ],
+  "no_arbitrary_shell_execution": true,
+  "no_product_source_mutation": true
+}

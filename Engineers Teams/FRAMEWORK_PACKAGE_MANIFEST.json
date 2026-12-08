@@ -1,0 +1,144 @@
+{
+  "package_name": "14 Specialist Engineer Framework",
+  "package_version": "4.0.0",
+  "canonical_repository": "fake488383-ops/Instructions",
+  "canonical_branch": "main",
+  "project_install_path": "Intelligent System/Engineers Teams/",
+  "canonical_engineer_count": 14,
+  "required_engineer_files": [
+    "ENGINEER.md",
+    "CAPABILITY_PROFILE.json"
+  ],
+  "shared_required_files": [
+    ".gitignore",
+    "AGENT_CAPABILITIES.md",
+    "AGENT_INTEGRATION_CONTRACT.md",
+    "CONTINUOUS_ENGINEERING_WORKFLOW.md",
+    "ENGINEERING_GOVERNANCE.md",
+    "ENGINEER_CAPABILITIES.md",
+    "ENGINEER_CAPABILITY_SCHEMA.json",
+    "HOST_ADAPTER_CONTRACT.md",
+    "MULTI_AGENT_EXECUTION_ARCHITECTURE.md",
+    "PROJECT_INTEGRATION_GUIDE.md",
+    "QA Automation Engineer/config/quality-gate-default.json",
+    "QA Automation Engineer/scripts/run_selftest.py",
+    "QA Automation Engineer/scripts/test_runner.py",
+    "QA Automation Engineer/tests/test_capability_registry.py",
+    "QA Testing Engineer/TEST_STRATEGY.md",
+    "TOOLCHAIN_CATALOG.json",
+    "TOOL_INSTALLATION_POLICY.md",
+    "bootstrap.py",
+    "capability_registry.py",
+    "defect_route.py",
+    "file_scope_lock.py",
+    "project_index.py",
+    "project_technology_detector.py",
+    "role_index.py",
+    "runtime/README.md",
+    "runtime/adapter_contract.py",
+    "runtime/adapters/__init__.py",
+    "runtime/bootstrap.py",
+    "runtime/connection_bridge.py",
+    "runtime/development_readiness.py",
+    "runtime/engineer_dispatch.py",
+    "runtime/host_adapter.json",
+    "runtime/host_adapter.py",
+    "runtime/pending_resume.py",
+    "runtime/self_heal.py",
+    "tests/test_connection_bridge_runtime.py",
+    "tests/test_development_readiness.py",
+    "tool_discovery.py"
+  ],
+  "qa_roles": [
+    "QA Testing Engineer",
+    "QA Automation Engineer"
+  ],
+  "testing_policy": {
+    "create_additional_qa_engineer": false,
+    "create_separate_testing_engine": false,
+    "independent_qa_required_for_meaningful_feature_changes": true,
+    "continuous_automated_checks": true,
+    "full_14_role_audit_requires_real_independent_sessions": true
+  },
+  "runtime_boundary": {
+    "instructions_adapter_reads": "Intelligent System/Engineers Teams/",
+    "agent_execution_adapter_uses": "detected active provider/runtime through verified host interfaces",
+    "github_actions_proves_local_agent_dispatch": false,
+    "mock_or_dry_run_counts_as_real_agent_execution": false,
+    "host_adapter_required_for_live_dispatch": true,
+    "first_run_bootstrap": "bootstrap.py",
+    "live_dispatch_requires_provider_adapter": true,
+    "cli_presence_is_not_dispatch_proof": true,
+    "safe_self_repair_scope": [
+      "framework .runtime directory",
+      "derived role_index.json cache"
+    ],
+    "readiness_requires_real_session_ids_completed_states_and_retrievable_outputs": true,
+    "first_run_verifies_all_14_roles_with_real_sessions": true
+  },
+  "status_values": [
+    "PASS",
+    "FAIL",
+    "PARTIAL",
+    "BLOCKED",
+    "NOT RUN",
+    "NOT VERIFIED",
+    "NOT APPLICABLE"
+  ],
+  "optional_project_overlays": [
+    "PROJECT_PROFILE.json",
+    "AGENTIC_AI_ENGINEERING_MAP.md"
+  ],
+  "required_root_files": [
+    "AGENTS.md"
+  ],
+  "required_sibling_files": [
+    "Engineers Teams/Connection Bridge/README.md",
+    "Engineers Teams/Connection Bridge/COMMUNICATION_CONTRACT.md",
+    "Engineers Teams/Connection Bridge/communication_config.json",
+    "Governance Engine/README.md",
+    "Governance Engine/ENGINEERING_CONTRACT.md",
+    "Governance Engine/completion_gate.json",
+    "Governance Engine/governance_controller.py",
+    "Governance Engine/tests/test_governance_controller.py",
+    "MCP Server/tests/test_server_contract.py"
+  ],
+  "tool_policy": {
+    "max_unique_tools": 150,
+    "inventory_scope": "one shared global managed-tool inventory across all 14 Engineers and projects using this framework",
+    "engineer_standing_authorization": true,
+    "auto_install": true,
+    "auto_update": true,
+    "auto_uninstall_obsolete_managed_tools_when_at_limit": true,
+    "per_action_confirmation_required": false,
+    "uninstall_scope": "framework-managed tools only; never pre-existing user/system tools without explicit request",
+    "removal_requires_dependency_usage_and_ownership_review": true,
+    "trusted_sources_and_least_privilege_required": true,
+    "host_os_admin_security_and_permission_boundaries_must_be_respected": true,
+    "ask_only_for_external_host_or_elevation_approval_when_required": true,
+    "no_safe_cleanup_candidate": "BLOCKED; do not exceed 150 or remove in-use tools",
+    "inventory_tracking": [
+      "name",
+      "version",
+      "source",
+      "package_manager",
+      "installing_engineer",
+      "purpose",
+      "installed_at",
+      "last_used_evidence",
+      "dependencies",
+      "scope",
+      "verification"
+    ]
+  },
+  "user_authorization_policy": {
+    "standing_approval_for_explicit_task_scope": true,
+    "per_action_confirmation_required": false,
+    "scope_expansion_allowed": false,
+    "host_security_and_permission_boundaries_must_be_respected": true,
+    "single_prompt_lifecycle": true
+  },
+  "optional_engineer_files": [
+    "README.md"
+  ]
+}

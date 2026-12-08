@@ -1,0 +1,59 @@
+import sys
+import unittest
+from pathlib import Path
+
+SERVER_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SERVER_DIR))
+import server
+
+
+class MCPServerContractTests(unittest.TestCase):
+    def test_framework_status_validates_14_roles_and_governance(self):
+        result = server.framework_status()
+        self.assertEqual(result["engineer_count"], 14)
+        self.assertEqual(result["expected_engineer_count"], 14)
+        self.assertEqual(result["status"], "PASS")
+        self.assertIn("NOT VERIFIED", result["provider_dispatch"])
+
+    def test_list_engineers_reports_canonical_registry(self):
+        result = server.list_engineers()
+        self.assertEqual(result["count"], 14)
+        self.assertEqual(result["expected_count"], 14)
+        self.assertEqual(result["status"], "PASS")
+
+    def test_baseline_tests_cannot_be_disabled(self):
+        result = server.start_task(
+            "Policy test",
+            "Verify baseline gate enforcement",
+            ["Backend Engineer"],
+            requires_tests=False,
+        )
+        self.assertEqual(result["status"], "FAIL")
+
+    def test_pass_handoff_requires_provider_session_id(self):
+        result = server.record_engineer_handoff(
+            "missing-task",
+            "Backend Engineer",
+            "PASS",
+            "Work completed",
+            "artifact://handoff",
+        )
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("session_id", result["reason"])
+
+    def test_resolved_defect_requires_both_qa_retests(self):
+        result = server.record_defect(
+            "missing-task",
+            "D-1",
+            "Backend Engineer",
+            "HIGH",
+            "Regression found",
+            status="RESOLVED",
+            fix_evidence="artifact://fix",
+        )
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("manual retest", result["reason"])
+
+
+if __name__ == "__main__":
+    unittest.main()
