@@ -49,9 +49,10 @@ def register_agent(agent_id: str, display_name: str, capabilities: list[str], mc
     folder.mkdir(parents=True, exist_ok=True)
     profile = {"schema_version": SCHEMA_VERSION, "agent_id": slug, "display_name": display_name.strip(),
         "adapter_type": "universal-mcp-host-profile", "capabilities": sorted(set(capabilities)),
-        "mcp_connected": mcp_connected, "status": "CONNECTED" if mcp_connected else "CONNECTION_NOT_VERIFIED",
+        "mcp_connected": mcp_connected, "status": ("CONNECTED" if mcp_connected and bool(evidence) else
+            ("CONNECTION_EVIDENCE_REQUIRED" if mcp_connected else "CONNECTION_NOT_VERIFIED")),
         "evidence": evidence or [], "capability_evidence": normalized_capability_evidence,
-        "verified_capabilities": sorted(normalized_capability_evidence) if mcp_connected else [],
+        "verified_capabilities": sorted(normalized_capability_evidence) if mcp_connected and bool(evidence) else [],
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "limitations": ["Host configuration and permission grants remain controlled by the user/host.",
             "Capabilities are host-reported and are not considered verified without evidence.",
