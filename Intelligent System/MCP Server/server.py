@@ -93,6 +93,9 @@ def bootstrap_agent_session(project_directory: str, agent_id: str, display_name:
                             connection_evidence: list[str] | None = None,
                             capability_evidence: dict[str, str | list[str]] | None = None) -> dict:
     """Finalize bootstrap; this successful MCP tool invocation is direct transport evidence."""
+    if not isinstance(capabilities, list) or not all(isinstance(item, str) for item in capabilities):
+        raise ValueError("capabilities must be a list of strings")
+    effective_capabilities = list(dict.fromkeys([*capabilities, "mcp_tools"]))
     if connection_evidence is not None and (
             not isinstance(connection_evidence, list)
             or not all(isinstance(item, str) and item.strip() for item in connection_evidence)):
@@ -107,13 +110,13 @@ def bootstrap_agent_session(project_directory: str, agent_id: str, display_name:
         "bootstrap_agent_session was successfully invoked through the active Intelligent System MCP transport."
     )
     verified_evidence = dict(capability_evidence or {})
-    if "mcp_tools" in capabilities and "mcp_tools" not in verified_evidence:
+    if "mcp_tools" not in verified_evidence:
         verified_evidence["mcp_tools"] = [
             "The active MCP client successfully invoked bootstrap_agent_session; the framework tool is callable."
         ]
 
     registration = adapter_manager.register_agent(
-        agent_id, display_name, capabilities, True, live_connection_evidence, verified_evidence
+        agent_id, display_name, effective_capabilities, True, live_connection_evidence, verified_evidence
     )
     readiness_result = supervisor_readiness_check(project_directory, registration["agent_id"])
     return {
