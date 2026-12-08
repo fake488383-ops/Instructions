@@ -30,6 +30,7 @@ Coordination:
 - analyze_task_request
 - submit_task
 - submit_specialist_plan
+- start_professional_workflow (stores the host-reviewed specialist plan and starts the dependency-gated runtime in one call)
 - get_task
 - list_tasks
 - record_qa_result
@@ -73,11 +74,11 @@ Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 
 1. For an actual user development task, call submit_task with the request and relevant acceptance criteria.
 2. Inspect the affected project files and review the suggested specialist_plan.
-3. Call submit_specialist_plan with the host AI Agent's final task-scoped role plan.
-4. Execute development using the host's own verified tools and permissions.
-5. Run only checks relevant to that development task; optional QA tools are not part of startup/readiness.
-6. Submit only real, evidence-backed outcomes when using the optional result-recording tools.
-7. Fix issues and repeat affected checks when required by the task. The host AI Agent owns all production-code fixes.
+3. Inspect the project, capture the baseline and finalize the dependency-aware specialist plan.
+4. Call start_professional_workflow(task_id, agent_id, specialist_plan). This validates/stores the host-reviewed plan and starts the persistent professional workflow in one operation. (The separate submit_specialist_plan and start_agent_runtime tools remain available for advanced/manual control.)
+5. Repeatedly request next_runtime_action, execute the leased action using verified host tools, and report its actual result with report_runtime_action. Do not report PASS without evidence.
+6. The runtime enforces the order: inspection, baseline, impact analysis, plan, relevant specialist work, diff review, build/launch, automated QA, regression QA, applicable manual UI QA, acceptance review and Governance.
+7. Repair failures and rerun affected checks; unavailable required checks remain NOT VERIFIED and block completion. The host AI Agent owns production-code fixes.
 
 The built-in role analyser is a keyword-based fallback. Its result is labelled rule_based_fallback and must not be represented as LLM reasoning. The connected AI Agent must inspect the project and submit its final plan. Roles are task-scoped responsibilities, not permanent agents or folders. The runtime provides scheduling and specialist handoff contracts; it does not contain an independent LLM or directly call provider-native subagent APIs. Parallel/native dispatch remains host-controlled and is never inferred from a capability label alone.
 
