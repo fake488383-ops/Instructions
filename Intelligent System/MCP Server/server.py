@@ -13,6 +13,8 @@ from mcp.server.fastmcp import FastMCP
 import intelligent_system as core
 import tool_manager
 import development_readiness as readiness
+import adapter_manager
+
 
 mcp = FastMCP("Intelligent System")
 
@@ -28,6 +30,25 @@ def run_framework_self_audit() -> dict:
     return readiness.run_framework_self_audit()
 
 
+
+
+@mcp.tool()
+def register_agent_adapter(agent_id: str, display_name: str, capabilities: list[str],
+                           mcp_connected: bool, evidence: list[str] | None = None) -> dict:
+    """Create/update this host agent's adapter profile inside Intelligent System/Adapters."""
+    return adapter_manager.register_agent(agent_id, display_name, capabilities, mcp_connected, evidence)
+
+
+@mcp.tool()
+def get_agent_adapter(agent_id: str) -> dict:
+    """Retrieve a registered host-agent adapter profile."""
+    return adapter_manager.get_agent(agent_id)
+
+
+@mcp.tool()
+def list_agent_adapters() -> dict:
+    """List dynamically registered host-agent adapter profiles."""
+    return adapter_manager.list_agents()
 
 @mcp.tool()
 def system_health() -> dict:
