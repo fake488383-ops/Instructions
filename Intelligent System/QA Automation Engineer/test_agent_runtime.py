@@ -115,5 +115,37 @@ class AgentRuntimeTests(unittest.TestCase):
         self.assertEqual(result["status"], "NOT VERIFIED")
 
 
+    def test_professional_workflow_has_baseline_review_regression_and_ui_qa(self):
+        task = self._task()
+        plan = __import__("orchestrator").build_execution_plan(core.get_task(task["task_id"]))
+        ids = [item["action_id"] for item in plan["actions"]]
+        expected = [
+            "project-inspection", "pre_change-baseline", "impact-analysis",
+            "implementation-plan", "specialist-frontend", "implementation-review",
+            "build-and-run", "automated-qa", "regression-qa", "manual-qa",
+            "acceptance-review", "governance-gate",
+        ]
+        self.assertEqual(ids, expected)
+        self.assertTrue(plan["manual_qa_required"])
+        by_id = {item["action_id"]: item for item in plan["actions"]}
+        self.assertEqual(by_id["implementation-review"]["depends_on"], ["specialist-frontend"])
+        self.assertEqual(by_id["regression-qa"]["depends_on"], ["automated-qa"])
+        self.assertEqual(by_id["manual-qa"]["depends_on"], ["regression-qa"])
+
+    def test_backend_only_task_does_not_force_manual_ui_qa(self):
+        task = core.create_task("API validation", "Fix backend API response validation")
+        plan = {"roles": [
+            {"role_id": "backend", "title": "Backend Engineer", "rationale": "API behavior",
+             "responsibilities": ["Fix API validation"], "depends_on": []}],
+            "execution_order": ["backend"], "lead_role": "backend", "qa_roles": [
+                {"owner": "QA Automation Engineer", "purpose": "Run API regression tests"}]}
+        core.submit_specialist_plan(task["task_id"], plan)
+        execution = __import__("orchestrator").build_execution_plan(core.get_task(task["task_id"]))
+        ids = [item["action_id"] for item in execution["actions"]]
+        self.assertFalse(execution["manual_qa_required"])
+        self.assertNotIn("manual-qa", ids)
+        self.assertIn("regression-qa", ids)
+
+
 if __name__ == "__main__":
     unittest.main()
