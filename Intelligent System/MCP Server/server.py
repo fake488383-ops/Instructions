@@ -32,6 +32,44 @@ def run_framework_self_audit() -> dict:
     """Run framework-owned health checks and MCP integration tests; never run target-project QA."""
     return readiness.run_framework_self_audit()
 
+
+@mcp.tool()
+def supervisor_readiness_check(project_directory: str, agent_id: str) -> dict:
+    """Verify this live MCP invocation, framework startup, registered host and required host capabilities."""
+    startup = readiness.initialize_development(project_directory)
+    profile = adapter_manager.get_agent(agent_id)
+    audit = startup.get("framework_self_audit", {})
+    gate = governance.evaluate_startup(audit, profile)
+    required_capabilities = {"mcp_tools", "project_read", "project_write", "terminal"}
+    verified = set(profile.get("verified_capabilities", []))
+    missing = sorted(required_capabilities - verified)
+    checks = {
+        "live_mcp_invocation": {"status": "PASS", "detail": "This supervisor tool was successfully invoked through the active MCP connection."},
+        "framework_startup": {"status": "PASS" if startup.get("status") == "READY_FOR_DEVELOPMENT" else "FAIL",
+                              "detail": startup.get("status"), "blocking": startup.get("checks", {})},
+        "registered_agent": {"status": "PASS" if profile.get("status") == "CONNECTED" else "FAIL",
+                             "agent_id": agent_id, "profile_status": profile.get("status", "NOT_REGISTERED")},
+        "startup_governance": {"status": "PASS" if gate.get("status") == "READY" else "FAIL", "result": gate},
+        "required_host_capabilities": {"status": "PASS" if not missing else "NOT VERIFIED",
+                                       "required": sorted(required_capabilities), "missing": missing,
+                                       "verified": sorted(verified)},
+    }
+    ready = all(item["status"] == "PASS" for item in checks.values())
+    return {
+        "status": "READY_FOR_DEVELOPMENT" if ready else "REPAIR_REQUIRED",
+        "checks": checks,
+        "next_actions": [] if ready else [
+            "Repair framework self-audit failures and invoke supervisor_readiness_check again.",
+            "If the agent profile is missing or stale, register it again with truthful MCP connection evidence.",
+            "Verify project_read, project_write and terminal with harmless host-side probes; register capability-specific evidence.",
+            "Do not claim readiness while any required check is FAIL or NOT VERIFIED.",
+        ],
+        "limitations": [
+            "A successful tool invocation proves this MCP client reached the server now; it cannot force a disconnected host to reconnect itself.",
+            "Host permissions and provider approval prompts remain controlled by the host/user and cannot be bypassed.",
+        ],
+    }
+
 @mcp.tool()
 def register_agent_adapter(agent_id: str, display_name: str, capabilities: list[str],
                            mcp_connected: bool, evidence: list[str] | None = None,
@@ -186,7 +224,6 @@ def start_agent_runtime(task_id: str, agent_id: str, capabilities: list[str] | N
     return agent_runtime.start_run(task_id, agent_id, capabilities)
 
 @mcp.tool()
-@mcp.tool()
 def start_professional_workflow(task_id: str, agent_id: str, specialist_plan: dict) -> dict:
     """Validate the host-reviewed specialist plan, store it and start the professional workflow."""
     plan = core.submit_specialist_plan(task_id, specialist_plan)
@@ -196,14 +233,15 @@ def start_professional_workflow(task_id: str, agent_id: str, specialist_plan: di
     return {"workflow": "PROFESSIONAL_DEVELOPMENT", "plan_status": plan["status"], "runtime": result}
 
 
+@mcp.tool()
 def next_runtime_action(run_id: str) -> dict:
-    """Get the next dependency-ready action for the connected host agent to execute."""
+    """Get the next dependency-ready action; keep polling while the run remains active."""
     return agent_runtime.next_action(run_id)
 
 @mcp.tool()
 def report_runtime_action(run_id: str, action_id: str, status: str, summary: str,
                           evidence: list[str] | None = None, output: dict | None = None) -> dict:
-    """Record observed action outcome; failures schedule bounded repair/retest attempts."""
+    """Record observed action outcome; actionable failures schedule persistent repair/retest cycles."""
     return agent_runtime.report_action(run_id, action_id, status, summary, evidence, output)
 
 @mcp.tool()
