@@ -19,14 +19,14 @@ class IntelligentSystemTests(unittest.TestCase):
         self.assertTrue({"ui_frontend","audio_voice"}.issubset(ids))
         core.record_result(task["task_id"],"QA Engineer","Microphone permission","FAIL","Prompt absent",expected="Prompt",actual="Absent")
         self.assertEqual(core.get_feedback(task["task_id"])[0]["to"],"AI Agent")
-        core.record_result(task["task_id"],"QA Engineer","Microphone permission","PASS","Prompt appeared")
+        core.record_result(task["task_id"],"QA Engineer","Microphone permission","PASS","Prompt appeared",evidence=["manual-verification-log"])
         for criterion in task["acceptance_criteria"]:
             core.record_acceptance_criterion(task["task_id"],criterion,"PASS","Verified with evidence",["test-evidence"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"PASS")
         self.assertEqual(core.get_feedback(task["task_id"]),[])
     def test_one_passing_check_does_not_complete_unverified_criteria(self):
         task=core.create_task("Task","Fix an API endpoint",["API returns expected response","Regression suite passes"])
-        core.record_result(task["task_id"],"QA Automation Engineer","API smoke","PASS","Response is correct")
+        core.record_result(task["task_id"],"QA Automation Engineer","API smoke","PASS","Response is correct",evidence=["api-smoke-log"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
         core.record_acceptance_criterion(task["task_id"],"API returns expected response","PASS","Verified",["api-log"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
@@ -67,7 +67,7 @@ class IntelligentSystemTests(unittest.TestCase):
             core.validate_specialist_plan({"roles":[{"role_id":"a","title":"A","rationale":"Why","responsibilities":["Work"],"depends_on":["missing"]}],"execution_order":["a"]})
     def test_latest_failure_overrides_old_pass(self):
         task=core.create_task("Task","Fix an API endpoint")
-        core.record_result(task["task_id"],"QA Automation Engineer","API test","PASS","Passed")
+        core.record_result(task["task_id"],"QA Automation Engineer","API test","PASS","Passed",evidence=["api-test-log"])
         core.record_result(task["task_id"],"QA Automation Engineer","API test","FAIL","Regression")
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"FAIL")
 
