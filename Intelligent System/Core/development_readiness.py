@@ -79,16 +79,33 @@ def run_framework_self_audit() -> dict:
         # Keep this synchronous MCP startup check below common host tool-call timeouts.
         # A timed-out test must return actionable evidence instead of holding the MCP
         # request open for the old 180-second limit.
-        result = subprocess.run(command, cwd=str(SYSTEM_ROOT), capture_output=True, text=True,
-                                timeout=35, shell=False)
-        checks["framework_self_tests"] = _check("PASS" if result.returncode == 0 else "FAIL",
-            command=command, exit_code=result.returncode, stdout=result.stdout[-12000:], stderr=result.stderr[-12000:])
-    except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        checks["framework_self_tests"] = _check("FAIL", command=command, timeout_seconds=35,
-            detail="Framework backend test suite exceeded the 35-second startup budget; MCP startup returned a bounded failure instead of hanging.",
-            stdout=stdout[-12000:], stderr=stderr[-12000:])
+        # File-backed output avoids coupling the test runner to the MCP stdio
+        # pipes. Some Windows/host combinations can stall when a child process
+        # inherits or fills captured pipes, even though the same suite runs
+        # normally in an interactive terminal.
+        with tempfile.TemporaryDirectory(prefix="framework-self-tests-") as log_dir:
+            stdout_path = Path(log_dir) / "stdout.log"
+            stderr_path = Path(log_dir) / "stderr.log"
+            with stdout_path.open("w", encoding="utf-8") as stdout_file, stderr_path.open(
+                    "w", encoding="utf-8") as stderr_file:
+                process = subprocess.Popen(command, cwd=str(SYSTEM_ROOT), stdin=subprocess.DEVNULL,
+                                           stdout=stdout_file, stderr=stderr_file, text=True, shell=False)
+                timed_out = False
+                try:
+                    return_code = process.wait(timeout=35)
+                except subprocess.TimeoutExpired:
+                    timed_out = True
+                    process.kill()
+                    process.wait(timeout=5)
+            stdout = stdout_path.read_text(encoding="utf-8", errors="replace")
+            stderr = stderr_path.read_text(encoding="utf-8", errors="replace")
+        if timed_out:
+            checks["framework_self_tests"] = _check("FAIL", command=command, timeout_seconds=35,
+                detail="Framework backend test suite exceeded the 35-second startup budget. The child process was terminated; file-backed logs were retained in this result.",
+                stdout=stdout[-12000:], stderr=stderr[-12000:])
+        else:
+            checks["framework_self_tests"] = _check("PASS" if return_code == 0 else "FAIL",
+                command=command, exit_code=return_code, stdout=stdout[-12000:], stderr=stderr[-12000:])
     except OSError as exc:
         checks["framework_self_tests"] = _check("FAIL", detail=str(exc))
 
