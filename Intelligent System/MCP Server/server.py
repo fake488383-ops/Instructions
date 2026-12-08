@@ -40,7 +40,10 @@ def supervisor_readiness_check(project_directory: str, agent_id: str) -> dict:
     profile = adapter_manager.get_agent(agent_id)
     audit = startup.get("framework_self_audit", {})
     gate = governance.evaluate_startup(audit, profile)
-    project_tool_plan = tool_manager.plan_project_tools(project_directory)
+    project_tool_plan = (tool_manager.plan_project_tools(project_directory)
+                         if Path(project_directory).expanduser().is_dir()
+                         else {"status": "NOT VERIFIED", "profile": {}, "managed_python_tools": [],
+                               "host_managed_tools": [], "recommended_checks": []})
     required_capabilities = {"mcp_tools", "project_read", "project_write", "terminal"}
     technologies = set(project_tool_plan.get("profile", {}).get("technologies", []))
     markers = set(project_tool_plan.get("profile", {}).get("markers", []))
