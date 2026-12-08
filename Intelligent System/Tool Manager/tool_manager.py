@@ -9,6 +9,11 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+CORE_ROOT = Path(__file__).resolve().parent.parent / "Core"
+if str(CORE_ROOT) not in sys.path:
+    sys.path.insert(0, str(CORE_ROOT))
+from storage_safety import atomic_write_json
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 HOME = DATA
@@ -55,9 +60,7 @@ def load():
 def save(data):
     HOME.mkdir(parents=True, exist_ok=True)
     data["history"] = data.get("history", [])[-MAX_HISTORY:]
-    tmp = STATE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    tmp.replace(STATE)
+    atomic_write_json(STATE, data)
 
 
 def _record(data, action, name=None, status="PASS", **details):
