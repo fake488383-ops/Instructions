@@ -91,6 +91,14 @@ class AgentRuntimeTests(unittest.TestCase):
         self.assertEqual(started["run"]["execution_mode"], "HOST_SUBAGENT_HANDOFF")
         self.assertEqual(started["next_action"]["dispatch"]["mode"], "HOST_SUBAGENT_HANDOFF")
 
+    def test_pass_action_requires_evidence(self):
+        task = self._task()
+        started = agent_runtime.start_run(task["task_id"], "test-agent")
+        run_id = started["run"]["run_id"]
+        action = started["next_action"]["action"]
+        with self.assertRaises(ValueError):
+            agent_runtime.report_action(run_id, action["action_id"], "PASS", "Done without evidence")
+
     def test_not_verified_blocks_run(self):
         task = self._task()
         started = agent_runtime.start_run(task["task_id"], "test-agent")
