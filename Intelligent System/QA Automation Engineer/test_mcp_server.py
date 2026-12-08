@@ -26,7 +26,18 @@ class MCPServerIntegrationTests(unittest.TestCase):
                     self.assertIn("analyze_task_request", names)
                     self.assertIn("submit_specialist_plan", names)
                     self.assertIn("record_acceptance_criterion", names)
-                    self.assertIn("auto_test_project", names)
+                    expected_tools = {
+                        "initialize_development", "run_framework_self_audit", "system_health",
+                        "analyze_task_request", "submit_task", "submit_specialist_plan",
+                        "record_acceptance_criterion", "get_task", "list_tasks",
+                        "record_qa_result", "get_agent_feedback", "evaluate_task",
+                        "list_available_tools", "check_tool", "plan_tool_install",
+                        "install_tool", "run_tool", "auto_test_project",
+                        "detect_project_technologies", "plan_project_tools",
+                        "tool_health_report", "resource_snapshot", "learning_summary",
+                        "recovery_guidance",
+                    }
+                    self.assertTrue(expected_tools.issubset(names), f"Missing MCP tools: {expected_tools - names}")
                     result = await session.call_tool("system_health", {})
                     self.assertFalse(result.isError)
                     self.assertTrue(result.content)
