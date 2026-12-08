@@ -16,9 +16,9 @@ def _requires_manual_qa(task: dict[str, Any], qa_roles: list[dict[str, Any]]) ->
     # Match UI/GUI as whole words: substring matching incorrectly treats
     # backend words such as "build" (which contains "ui") as visual work.
     user_visible_pattern = re.compile(
-        r"\\b(?:ui|gui|frontend|front-end|button|screen|page|layout|visual|voice|"
+        r"\b(?:ui|gui|frontend|front-end|button|screen|page|layout|visual|voice|"
         r"microphone|conversation|user interface|website|web app|desktop app|"
-        r"navigation|form|dialog)\\b"
+        r"navigation|form|dialog)\b"
     )
     return bool(user_visible_pattern.search(signals))
 
