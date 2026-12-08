@@ -17,6 +17,7 @@ from typing import Any
 import intelligent_system as core
 import orchestrator
 import adapter_manager
+from storage_safety import atomic_write_json
 
 DATA_DIR = Path(os.environ.get("INTELLIGENT_SYSTEM_DATA", core.DATA_DIR)).resolve()
 RUNS_DIR = DATA_DIR / "runs"
@@ -39,10 +40,7 @@ def _path(run_id: str) -> Path:
 
 def _save(run: dict[str, Any]) -> None:
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    target = _path(run["run_id"])
-    temporary = target.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(run, indent=2, ensure_ascii=False), encoding="utf-8")
-    temporary.replace(target)
+    atomic_write_json(_path(run["run_id"]), run)
 
 
 def get_run(run_id: str) -> dict[str, Any]:
