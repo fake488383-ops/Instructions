@@ -32,6 +32,28 @@ class IntelligentSystemTests(unittest.TestCase):
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
         core.record_acceptance_criterion(task["task_id"],"Regression suite passes","PASS","Verified",["test-log"])
         self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"PASS")
+    def test_pass_without_evidence_does_not_complete_task(self):
+        task=core.create_task("Task","Update a service",["Service behaves correctly"])
+        core.record_result(task["task_id"],"QA Automation Engineer","Service test","PASS","It passed")
+        core.record_acceptance_criterion(task["task_id"],"Service behaves correctly","PASS","Confirmed",["acceptance-log"])
+        self.assertEqual(core.evaluate_task(task["task_id"])["completion"],"NOT VERIFIED")
+
+    def test_dependency_order_must_be_topological(self):
+        plan={"roles":[
+            {"role_id":"frontend","title":"Frontend","rationale":"UI","responsibilities":["Build UI"],"depends_on":["backend"]},
+            {"role_id":"backend","title":"Backend","rationale":"API","responsibilities":["Build API"],"depends_on":[]}],
+            "execution_order":["frontend","backend"]}
+        with self.assertRaises(ValueError):
+            core.validate_specialist_plan(plan)
+
+    def test_dependency_cycle_rejected(self):
+        plan={"roles":[
+            {"role_id":"a","title":"A","rationale":"A","responsibilities":["A"],"depends_on":["b"]},
+            {"role_id":"b","title":"B","rationale":"B","responsibilities":["B"],"depends_on":["a"]}],
+            "execution_order":["a","b"]}
+        with self.assertRaises(ValueError):
+            core.validate_specialist_plan(plan)
+
     def test_unknown_acceptance_criterion_rejected(self):
         task=core.create_task("Task","Update backend")
         with self.assertRaises(ValueError):
