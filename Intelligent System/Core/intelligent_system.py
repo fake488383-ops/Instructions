@@ -56,7 +56,7 @@ def validate_specialist_plan(plan):
         if r["role_id"] in r["depends_on"] or len(set(r["depends_on"])) != len(r["depends_on"]) or any(x not in ids for x in r["depends_on"]):
             raise ValueError("invalid role dependency")
     order=plan.get("execution_order",[r["role_id"] for r in clean])
-    if not isinstance(order,list) or len(order)!=len(ids) or set(order)!=ids: raise ValueError("execution_order must contain each role_id exactly once")
+    if not isinstance(order,list) or not all(isinstance(item,str) for item in order) or len(order)!=len(ids) or set(order)!=ids: raise ValueError("execution_order must contain each role_id exactly once")
     # Require a topological order and reject dependency cycles before execution.
     positions={role_id:index for index,role_id in enumerate(order)}
     for role in clean:
@@ -168,7 +168,7 @@ def _refresh_completion(task):
         if task["state"]=="VERIFIED": task["state"]="TESTING"
 def get_feedback(task_id): return [x for x in get_task(task_id)["feedback"] if x.get("resolved_at") is None]
 def evaluate_task(task_id):
-    task=get_task(task_id); _refresh_completion(task); latest={}
+    task=get_task(task_id); latest={}
     for item in task["checks"]: latest[item["test_name"]]=item
     _refresh_completion(task)
     _write_json(TASKS_DIR/f"{task_id}.json",task)
