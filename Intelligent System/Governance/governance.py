@@ -23,7 +23,8 @@ def evaluate_task_evidence(task: dict) -> dict:
         criterion_results = [item for item in acceptance if isinstance(item, dict)]
     criterion_statuses = [item.get("status", "NOT VERIFIED") for item in criterion_results]
     criteria_missing_evidence = [item for item in criterion_results
-                                 if item.get("status") == "PASS" and not item.get("evidence")]
+        if item.get("status") == "PASS" and not (
+            isinstance(item.get("evidence"), list) and any(isinstance(proof, str) and proof.strip() for proof in item["evidence"]))]
     raw_results = task.get("checks", task.get("results", []))
     latest = {}
     for item in raw_results:
