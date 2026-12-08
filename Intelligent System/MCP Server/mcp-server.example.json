@@ -6,7 +6,7 @@
         "<ABSOLUTE_PATH_TO_INTELLIGENT_SYSTEM>/MCP Server/server.py"
       ],
       "env": {
-        "INTELLIGENT_SYSTEM_DATA": "<ABSOLUTE_PATH_TO_INTELLIGENT_SYSTEM>/data"
+        "INTELLIGENT_SYSTEM_DATA": "<ABSOLUTE_PATH_TO_INTELLIGENT_SYSTEM>/Core/data"
       }
     }
   }
