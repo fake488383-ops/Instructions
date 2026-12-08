@@ -21,7 +21,9 @@ def _slug(value: str) -> str:
         raise ValueError("agent_id must contain 1-64 valid characters")
     return slug
 
-def register_agent(agent_id: str, display_name: str, capabilities: list[str], mcp_connected: bool, evidence: list[str] | None = None) -> dict:
+def register_agent(agent_id: str, display_name: str, capabilities: list[str], mcp_connected: bool,
+                   evidence: list[str] | None = None,
+                   capability_evidence: dict[str, str | list[str]] | None = None) -> dict:
     if not isinstance(agent_id, str) or not isinstance(display_name, str) or not display_name.strip():
         raise ValueError("agent_id and display_name are required")
     if not isinstance(capabilities, list) or not all(isinstance(x, str) for x in capabilities):
@@ -29,15 +31,28 @@ def register_agent(agent_id: str, display_name: str, capabilities: list[str], mc
     unknown = sorted(set(capabilities) - CAPABILITIES)
     if unknown: raise ValueError("Unsupported capability names: " + ", ".join(unknown))
     if not isinstance(mcp_connected, bool): raise ValueError("mcp_connected must be boolean")
-    if evidence is not None and (not isinstance(evidence, list) or not all(isinstance(x, str) for x in evidence)):
-        raise ValueError("evidence must be a list of strings")
+    if evidence is not None and (not isinstance(evidence, list) or not all(isinstance(x, str) and x.strip() for x in evidence)):
+        raise ValueError("evidence must be a list of non-empty strings")
+    if capability_evidence is not None and not isinstance(capability_evidence, dict):
+        raise ValueError("capability_evidence must be an object")
+    capability_evidence = capability_evidence or {}
+    if set(capability_evidence) - set(capabilities):
+        raise ValueError("capability evidence can only be supplied for declared capabilities")
+    normalized_capability_evidence = {}
+    for capability, proof in capability_evidence.items():
+        proofs = [proof] if isinstance(proof, str) else proof
+        if not isinstance(proofs, list) or not proofs or not all(isinstance(item, str) and item.strip() for item in proofs):
+            raise ValueError("each capability requires non-empty evidence strings")
+        normalized_capability_evidence[capability] = [item.strip() for item in proofs]
     slug = _slug(agent_id)
     folder = ADAPTER_ROOT / slug
     folder.mkdir(parents=True, exist_ok=True)
     profile = {"schema_version": SCHEMA_VERSION, "agent_id": slug, "display_name": display_name.strip(),
         "adapter_type": "universal-mcp-host-profile", "capabilities": sorted(set(capabilities)),
         "mcp_connected": mcp_connected, "status": "CONNECTED" if mcp_connected else "CONNECTION_NOT_VERIFIED",
-        "evidence": evidence or [], "updated_at": datetime.now(timezone.utc).isoformat(),
+        "evidence": evidence or [], "capability_evidence": normalized_capability_evidence,
+        "verified_capabilities": sorted(normalized_capability_evidence) if mcp_connected else [],
+        "updated_at": datetime.now(timezone.utc).isoformat(),
         "limitations": ["Host configuration and permission grants remain controlled by the user/host.",
             "Capabilities are host-reported and are not considered verified without evidence.",
             "This profile does not implement unsupported native subagent or UI automation APIs."]}
@@ -46,7 +61,8 @@ def register_agent(agent_id: str, display_name: str, capabilities: list[str], mc
     temp.write_text(json.dumps(profile, indent=2), encoding="utf-8")
     temp.replace(target)
     return {"status": profile["status"], "adapter_path": str(target), "agent_id": slug,
-        "capabilities": profile["capabilities"], "mcp_connected": mcp_connected, "evidence_count": len(profile["evidence"])}
+        "capabilities": profile["capabilities"], "verified_capabilities": profile["verified_capabilities"],
+        "mcp_connected": mcp_connected, "evidence_count": len(profile["evidence"])}
 
 def get_agent(agent_id: str) -> dict:
     slug = _slug(agent_id)
