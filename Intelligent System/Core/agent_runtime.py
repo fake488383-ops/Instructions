@@ -69,6 +69,7 @@ def start_run(task_id: str, agent_id: str, capabilities: list[str] | None = None
     for source in execution_plan["actions"]:
         actions.append({**source, "status": "PENDING", "attempts": 0,
                         "last_result": None, "last_summary": "", "evidence": [],
+                        "attempt_history": [], "no_progress_detected": False,
                         "started_at": None, "completed_at": None})
     run = {
         "run_id": run_id, "task_id": task_id, "agent_id": agent_id.strip(),
@@ -118,7 +119,7 @@ def next_action(run_id: str) -> dict[str, Any]:
             }
             return {"status": "ACTION_READY", "run_id": run_id, "action": action,
                     "execution_mode": run["execution_mode"], "dispatch": dispatch,
-                    "instruction": "The framework schedules and records this assignment. The host agent performs the actual specialist handoff/execution with its approved native tools, then reports observed results and evidence. If this is a retry, inspect the previous failure, make a concrete repair, and rerun the action; do not repeat an unchanged attempt. Keep the workflow running until COMPLETED or a genuine external blocker is proven."}
+                    "instruction": "The framework schedules and records this assignment. The host agent performs the actual specialist handoff/execution with its approved native tools, then reports observed results and evidence. On every retry, inspect the complete attempt_history, compare prior diagnosis/changes/results, and choose a concrete repair. If no_progress_detected is true, a materially different strategy is mandatory. Rerun the failed action and affected regressions with fresh evidence. Keep the workflow running until COMPLETED or a genuine external blocker is proven."}
     unfinished = [x for x in run["actions"] if x["status"] not in {"COMPLETED", "SKIPPED"}]
     if unfinished:
         return {"status": "WAITING", "run_id": run_id, "blocked_actions": [
@@ -156,6 +157,24 @@ def report_action(run_id: str, action_id: str, status: str, summary: str,
     action["evidence"] = [str(x) for x in (evidence or [])]
     action["output"] = output or {}
     action["updated_at"] = _now()
+    attempt = {
+        "attempt": action.get("attempts", 1),
+        "status": status,
+        "summary": summary.strip(),
+        "evidence": [str(x) for x in (evidence or [])],
+        "output": output or {},
+        "recorded_at": _now(),
+    }
+    history = action.setdefault("attempt_history", [])
+    previous_failures = [item for item in history if item.get("status") == "FAIL"]
+    signature = (summary.strip().casefold(), tuple(str(x).strip().casefold() for x in (evidence or [])))
+    repeated_signature = any(
+        (item.get("summary", "").strip().casefold(),
+         tuple(str(x).strip().casefold() for x in item.get("evidence", []))) == signature
+        for item in previous_failures
+    )
+    action["no_progress_detected"] = bool(status == "FAIL" and repeated_signature)
+    history.append(attempt)
     run["current_action"] = None
     if status == "PASS":
         action["status"] = "COMPLETED"
@@ -164,10 +183,11 @@ def report_action(run_id: str, action_id: str, status: str, summary: str,
     elif status == "FAIL":
         action["status"] = "RETRY_PENDING"
         action["retry_guidance"] = (
-            "Persistent repair loop: inspect the latest failure, make a concrete code/configuration/tool correction, "
-            "then rerun this action with fresh evidence. Do not repeat an unchanged attempt. Continue while the issue "
-            "is actionable. If progress is impossible because of denied permission, required human approval, unavailable "
-            "MCP transport, provider quota or another external dependency, report NOT VERIFIED with exact evidence."
+            "Persistent repair loop: inspect the full attempt_history, diagnose the root cause, make a concrete "
+            + ("materially different repair strategy because the same failure signature repeated. " if action["no_progress_detected"] else "repair and record what changed. ")
+            + "Then rerun this action and affected regressions with fresh evidence. Continue while the issue is actionable. "
+            "If progress is impossible because of denied permission, required human approval, unavailable MCP transport, "
+            "provider quota or another external dependency, report NOT VERIFIED with exact evidence."
         )
     else:
         action["status"] = "BLOCKED"

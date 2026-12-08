@@ -69,6 +69,8 @@ class AgentRuntimeTests(unittest.TestCase):
             self.assertEqual(agent_runtime.runtime_status(run_id)["state"], "RUNNING")
             action = agent_runtime.next_action(run_id)["action"]
             self.assertEqual(action["action_id"], "project-inspection")
+        self.assertEqual(len(action["attempt_history"]), 5)
+        self.assertEqual([item["status"] for item in action["attempt_history"]], ["FAIL"] * 5)
         passed = agent_runtime.report_action(
             run_id, action["action_id"], "PASS", "Inspection now succeeds",
             ["fresh terminal output: project tree inspected"]
@@ -96,6 +98,21 @@ class AgentRuntimeTests(unittest.TestCase):
         started = agent_runtime.start_run(task["task_id"], "test-agent")
         self.assertEqual(started["run"]["execution_mode"], "HOST_SUBAGENT_HANDOFF")
         self.assertEqual(started["next_action"]["dispatch"]["mode"], "HOST_SUBAGENT_HANDOFF")
+
+    def test_repeated_failure_signature_requires_alternate_strategy(self):
+        task = self._task()
+        started = agent_runtime.start_run(task["task_id"], "test-agent")
+        run_id = started["run"]["run_id"]
+        action = started["next_action"]["action"]
+        agent_runtime.report_action(run_id, action["action_id"], "FAIL",
+                                    "Same compiler error", ["error C2039 at file.cpp:42"])
+        action = agent_runtime.next_action(run_id)["action"]
+        result = agent_runtime.report_action(run_id, action["action_id"], "FAIL",
+                                             "Same compiler error", ["error C2039 at file.cpp:42"])
+        self.assertTrue(result["action"]["no_progress_detected"])
+        self.assertIn("materially different repair strategy", result["action"]["retry_guidance"])
+        self.assertEqual(len(result["action"]["attempt_history"]), 2)
+        self.assertEqual(result["status"], "RUNNING")
 
     def test_pass_action_requires_evidence(self):
         task = self._task()
