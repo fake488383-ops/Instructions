@@ -22,6 +22,12 @@ def initialize_development(project_directory: str) -> dict:
     """Initialize the framework and verify readiness without running project tests or builds."""
     return readiness.initialize_development(project_directory)
 
+@mcp.tool()
+def run_framework_self_audit() -> dict:
+    """Run framework-owned health checks and MCP integration tests; never run target-project QA."""
+    return readiness.run_framework_self_audit()
+
+
 
 @mcp.tool()
 def system_health() -> dict:
