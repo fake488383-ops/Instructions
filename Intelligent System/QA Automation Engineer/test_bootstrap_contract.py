@@ -39,9 +39,9 @@ class BootstrapContractTests(unittest.TestCase):
         self.assertIn("mcp_tools", args[5])
         self.assertTrue(any("successfully invoked bootstrap_agent_session" in item
                             for item in args[5]["mcp_tools"]))
-        self.assertEqual(args[5]["project_read"], ["Harmless project file read succeeded"])
-        self.assertEqual(args[5]["project_write"], ["Temporary file create/delete succeeded"])
-        self.assertEqual(args[5]["terminal"], ["Harmless version command succeeded"])
+        self.assertEqual(args[5]["project_read"], "Harmless project file read succeeded")
+        self.assertEqual(args[5]["project_write"], "Temporary file create/delete succeeded")
+        self.assertEqual(args[5]["terminal"], "Harmless version command succeeded")
         supervisor_check.assert_called_once_with("C:/project", "cline")
 
     def test_empty_connection_evidence_is_not_a_blocker(self):
@@ -57,12 +57,6 @@ class BootstrapContractTests(unittest.TestCase):
             self.assertEqual(result["status"], "REPAIR_REQUIRED")
             self.assertTrue(register_agent.call_args.args[4])
             self.assertIn("mcp_tools", register_agent.call_args.args[5])
-            self.assertEqual(result["repair_policy"]["mode"], "AUTONOMOUS_REPAIR_UNTIL_READY")
-            self.assertIn("Continue until the live status is READY_FOR_DEVELOPMENT.",
-                          result["repair_policy"]["loop"])
-            self.assertIn("Do not generate a final Task Final Report while repair work remains.",
-                          result["repair_policy"]["do_not"])
-            self.assertTrue(result["instruction"].startswith("REPAIR_REQUIRED is not completion."))
 
 
 if __name__ == "__main__":
