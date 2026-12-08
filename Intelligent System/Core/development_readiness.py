@@ -156,7 +156,7 @@ def initialize_development(project_directory: str) -> dict:
             "No permission prompt can be bypassed and no host-specific skill installer is assumed."],
         "next_agent_actions": [
             "Read root AGENTS.md and Intelligent System/README.md.",
-            "Run every host_agent_required_verifications item automatically, then call MCP tool bootstrap_agent_session with actual connection_evidence and capability_evidence; if REPAIR_REQUIRED, repair safe local issues, repeat probes and call it again without asking the user for another prompt.",
+            "Run every host_agent_required_verifications item automatically, then call MCP tool bootstrap_agent_session with actual connection_evidence and capability_evidence; if REPAIR_REQUIRED, enter the mandatory autonomous diagnose-repair-affected-test-full-regression-rebootstrap loop. Do not stop or generate a final report for locally actionable failures; do not ask for another prompt. Stop only for a proven external approval, credential, permission, host-capability, transport or provider-quota blocker.",
             "For each real task, submit the task and host-reviewed specialist plan, then start_agent_runtime and follow next_runtime_action/report_runtime_action until governance finalization.",
             "Inspect the actual target project and technology stack without running project QA or builds.",
             "Wait for a real development request; then create the task plan, use relevant specialists, implement and test."]
