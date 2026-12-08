@@ -3,6 +3,7 @@ from __future__ import annotations
 import json, os, re, uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 import role_planner
 
 ROOT=Path(__file__).resolve().parent
@@ -22,15 +23,21 @@ def _write_json(path,data):
     temp.write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding="utf-8")
     temp.replace(path)
 def _read_json(path): return json.loads(path.read_text(encoding="utf-8"))
+
 def health():
-    checks={"python":{"status":"PASS","version":os.sys.version.split()[0]},"data_directory":{"status":"PASS","path":str(DATA_DIR)},"task_store_writable":{"status":"NOT VERIFIED"}}
+    checks={"python":{"status":"PASS","version":os.sys.version.split()[0]},
+            "data_directory":{"status":"PASS","path":str(DATA_DIR)},
+            "task_store_writable":{"status":"NOT VERIFIED"}}
     try:
         DATA_DIR.mkdir(parents=True,exist_ok=True)
         probe=DATA_DIR/".write_probe"; probe.write_text("ok",encoding="utf-8"); probe.unlink()
         checks["task_store_writable"]={"status":"PASS"}
     except OSError as exc: checks["task_store_writable"]={"status":"FAIL","detail":str(exc)}
     return {"status":"PASS" if all(v["status"]=="PASS" for v in checks.values()) else "FAIL","checked_at":utc_now(),"checks":checks}
-def suggest_specialist_roles(request,project_context=""): return role_planner.suggest(request,project_context)
+
+def suggest_specialist_roles(request,project_context=""):
+    return role_planner.suggest(request,project_context)
+
 def validate_specialist_plan(plan):
     if not isinstance(plan,dict): raise ValueError("plan must be an object")
     roles=plan.get("roles")
@@ -51,33 +58,57 @@ def validate_specialist_plan(plan):
     if not isinstance(order,list) or len(order)!=len(ids) or set(order)!=ids: raise ValueError("execution_order must contain each role_id exactly once")
     lead=plan.get("lead_role")
     if lead is not None and lead not in ids: raise ValueError("lead_role must belong to this task")
-    return {"analysis_method":"host_ai_agent","status":"HOST_PLAN_SUBMITTED" if clean else "NEEDS_HOST_ANALYSIS","confidence":str(plan.get("confidence","HOST_DECLARED")).upper(),"roles":clean,"qa_roles":plan.get("qa_roles",[]),"execution_order":order,"lead_role":lead,"lead_scope":"This task only" if lead else None,"parallel_execution":"NOT_ASSUMED","limitations":[]}
+    return {"analysis_method":"host_ai_agent","status":"HOST_PLAN_SUBMITTED" if clean else "NEEDS_HOST_ANALYSIS",
+            "confidence":str(plan.get("confidence","HOST_DECLARED")).upper(),"roles":clean,
+            "qa_roles":plan.get("qa_roles",[]),"execution_order":order,"lead_role":lead,
+            "lead_scope":"This task only" if lead else None,"parallel_execution":"NOT_ASSUMED","limitations":[]}
+
 def create_task(title,request,acceptance_criteria=None,project_path=None,project_context=""):
     if not isinstance(title,str) or not isinstance(request,str) or not title.strip() or not request.strip(): raise ValueError("title and request are required")
     criteria=[str(x).strip() for x in (acceptance_criteria or []) if str(x).strip()]
     if not criteria: criteria=["AI Agent confirms the requested change is implemented","Applicable automated checks have evidence-backed results","Manual UI verification is completed when user-visible behavior changes"]
     tid=str(uuid.uuid4())
-    task={"task_id":tid,"title":title.strip(),"request":request.strip(),"project_path":project_path,"created_at":utc_now(),"updated_at":utc_now(),"state":"PLANNED","acceptance_criteria":criteria,"acceptance_results":{x:{"status":"NOT VERIFIED","evidence":[],"summary":""} for x in criteria},"specialist_plan":suggest_specialist_roles(request,project_context),"plan":[{"owner":"AI Agent","action":"Inspect project and refine/submit task-scoped specialist plan"},{"owner":"AI Agent","action":"Implement using only relevant specialist responsibilities"},{"owner":"QA Automation Engineer","action":"Run relevant automated and regression checks"},{"owner":"QA Engineer","action":"Manually verify real UI when applicable"},{"owner":"Intelligent System","action":"Evaluate evidence and return actionable failures"},{"owner":"AI Agent","action":"Fix defects and request retesting"}],"checks":[],"findings":[],"feedback":[],"completion":"NOT VERIFIED"}
+    task={"task_id":tid,"title":title.strip(),"request":request.strip(),"project_path":project_path,
+          "created_at":utc_now(),"updated_at":utc_now(),"state":"PLANNED","acceptance_criteria":criteria,"acceptance_results":{x:{"status":"NOT VERIFIED","evidence":[],"summary":""} for x in criteria},
+          "specialist_plan":suggest_specialist_roles(request,project_context),
+          "plan":[{"owner":"AI Agent","action":"Inspect project and refine/submit task-scoped specialist plan"},
+                  {"owner":"AI Agent","action":"Implement using only relevant specialist responsibilities"},
+                  {"owner":"QA Automation Engineer","action":"Run relevant automated and regression checks"},
+                  {"owner":"QA Engineer","action":"Manually verify real UI when applicable"},
+                  {"owner":"Intelligent System","action":"Evaluate evidence and return actionable failures"},
+                  {"owner":"AI Agent","action":"Fix defects and request retesting"}],
+          "checks":[],"findings":[],"feedback":[],"completion":"NOT VERIFIED"}
     _write_json(TASKS_DIR/f"{tid}.json",task); return task
+
 def record_acceptance_criterion(task_id,criterion,status,summary,evidence=None):
     if status not in VALID_STATUSES: raise ValueError("status must be PASS, FAIL or NOT VERIFIED")
     if not isinstance(criterion,str) or not criterion.strip(): raise ValueError("criterion is required")
     if not isinstance(summary,str) or not summary.strip(): raise ValueError("summary is required")
     task=get_task(task_id); key=criterion.strip()
     if key not in task["acceptance_criteria"]: raise ValueError("criterion is not part of this task")
-    task.setdefault("acceptance_results",{})[key]={"status":status,"summary":summary.strip(),"evidence":[str(x) for x in (evidence or [])],"recorded_at":utc_now()}
+    task.setdefault("acceptance_results",{})[key]={"status":status,"summary":summary.strip(),
+        "evidence":[str(x) for x in (evidence or [])],"recorded_at":utc_now()}
     if status=="FAIL":
-        task["state"]="NEEDS_FIX"; task["feedback"].append({"created_at":utc_now(),"to":"AI Agent","test_name":"Acceptance: "+key,"resolved_at":None,"message":"Acceptance criterion failed: "+summary.strip(),"evidence":[str(x) for x in (evidence or [])],"severity":"High","action":"Fix the criterion and submit a new evidence-backed assessment."})
+        task["state"]="NEEDS_FIX"
+        task["feedback"].append({"created_at":utc_now(),"to":"AI Agent","test_name":"Acceptance: "+key,
+            "resolved_at":None,"message":"Acceptance criterion failed: "+summary.strip(),
+            "evidence":[str(x) for x in (evidence or [])],"severity":"High",
+            "action":"Fix the criterion and submit a new evidence-backed assessment."})
     elif status=="PASS":
         for item in task["feedback"]:
-            if item.get("test_name")=="Acceptance: "+key and item.get("resolved_at") is None: item["resolved_at"]=utc_now()
-    task["updated_at"]=utc_now(); _refresh_completion(task); _write_json(TASKS_DIR/f"{task_id}.json",task); return task["acceptance_results"][key]
+            if item.get("test_name")=="Acceptance: "+key and item.get("resolved_at") is None:
+                item["resolved_at"]=utc_now()
+    task["updated_at"]=utc_now(); _refresh_completion(task)
+    _write_json(TASKS_DIR/f"{task_id}.json",task)
+    return task["acceptance_results"][key]
+
 def get_task(task_id):
     p=TASKS_DIR/f"{_safe_id(task_id)}.json"
     if not p.is_file(): raise FileNotFoundError("Task not found")
     return _read_json(p)
 def submit_specialist_plan(task_id,plan):
-    task=get_task(task_id); task["specialist_plan"]=validate_specialist_plan(plan); task["updated_at"]=utc_now(); _write_json(TASKS_DIR/f"{task_id}.json",task); return task["specialist_plan"]
+    task=get_task(task_id); task["specialist_plan"]=validate_specialist_plan(plan); task["updated_at"]=utc_now()
+    _write_json(TASKS_DIR/f"{task_id}.json",task); return task["specialist_plan"]
 def list_tasks(limit=20):
     if not isinstance(limit,int) or not 1<=limit<=100: raise ValueError("limit must be between 1 and 100")
     if not TASKS_DIR.exists(): return []
@@ -88,22 +119,32 @@ def record_result(task_id,engineer,test_name,status,summary,evidence=None,severi
     if engineer not in OWNERS: raise ValueError("Unknown result owner")
     if severity not in SEVERITIES: raise ValueError("Invalid severity")
     if not isinstance(test_name,str) or not test_name.strip() or not isinstance(summary,str) or not summary.strip(): raise ValueError("test_name and summary are required")
-    task=get_task(task_id); result={"result_id":str(uuid.uuid4()),"engineer":engineer,"test_name":test_name.strip(),"status":status,"summary":summary.strip(),"severity":severity,"expected":expected,"actual":actual,"command":command,"evidence":[str(x) for x in (evidence or [])],"metrics":metrics or {},"recorded_at":utc_now()}
+    task=get_task(task_id); result={"result_id":str(uuid.uuid4()),"engineer":engineer,"test_name":test_name.strip(),"status":status,
+      "summary":summary.strip(),"severity":severity,"expected":expected,"actual":actual,"command":command,
+      "evidence":[str(x) for x in (evidence or [])],"metrics":metrics or {},"recorded_at":utc_now()}
     task["checks"].append(result)
     if status=="FAIL":
-        task["findings"].append(result); task["state"]="NEEDS_FIX"; task["feedback"].append({"created_at":utc_now(),"to":"AI Agent","test_name":test_name.strip(),"resolved_at":None,"message":f"{engineer}: {test_name} failed. {summary}","expected":expected,"actual":actual,"evidence":result["evidence"],"severity":severity,"action":"Investigate, fix, then rerun affected checks."})
+        task["findings"].append(result); task["state"]="NEEDS_FIX"
+        task["feedback"].append({"created_at":utc_now(),"to":"AI Agent","test_name":test_name.strip(),"resolved_at":None,
+          "message":f"{engineer}: {test_name} failed. {summary}","expected":expected,"actual":actual,
+          "evidence":result["evidence"],"severity":severity,"action":"Investigate, fix, then rerun affected checks."})
     elif status=="PASS":
         for item in task["feedback"]:
             if item.get("test_name")==test_name.strip() and item.get("resolved_at") is None: item["resolved_at"]=utc_now()
         if task["state"]=="PLANNED": task["state"]="TESTING"
     task["updated_at"]=utc_now(); _refresh_completion(task); _write_json(TASKS_DIR/f"{task_id}.json",task); return result
+
 def _refresh_completion(task):
     latest={}
     for item in task["checks"]: latest[item["test_name"]]=item
-    check_statuses=[x["status"] for x in latest.values()]; criteria=task.get("acceptance_results",{})
+    check_statuses=[x["status"] for x in latest.values()]
+    criteria=task.get("acceptance_results",{})
     criterion_statuses=[criteria.get(x,{}).get("status","NOT VERIFIED") for x in task["acceptance_criteria"]]
-    if "FAIL" in check_statuses or "FAIL" in criterion_statuses: task["completion"],task["state"]="FAIL","NEEDS_FIX"
-    elif latest and all(x=="PASS" for x in check_statuses) and criterion_statuses and all(x=="PASS" for x in criterion_statuses): task["completion"],task["state"]="PASS","VERIFIED"
+    if "FAIL" in check_statuses or "FAIL" in criterion_statuses:
+        task["completion"],task["state"]="FAIL","NEEDS_FIX"
+    elif (latest and all(x=="PASS" for x in check_statuses)
+          and criterion_statuses and all(x=="PASS" for x in criterion_statuses)):
+        task["completion"],task["state"]="PASS","VERIFIED"
     else:
         task["completion"]="NOT VERIFIED"
         if task["state"]=="VERIFIED": task["state"]="TESTING"
@@ -111,4 +152,12 @@ def get_feedback(task_id): return [x for x in get_task(task_id)["feedback"] if x
 def evaluate_task(task_id):
     task=get_task(task_id); _refresh_completion(task); latest={}
     for item in task["checks"]: latest[item["test_name"]]=item
-    return {"task_id":task_id,"state":task["state"],"completion":task["completion"],"acceptance_criteria":task["acceptance_criteria"],"acceptance_results":task.get("acceptance_results",{}),"criteria_passed":sum(task.get("acceptance_results",{}).get(x,{}).get("status")=="PASS" for x in task["acceptance_criteria"]),"criteria_total":len(task["acceptance_criteria"]),"recorded_checks":len(task["checks"]),"latest_check_count":len(latest),"passed_checks":sum(x["status"]=="PASS" for x in latest.values()),"failed_checks":sum(x["status"]=="FAIL" for x in latest.values()),"not_verified_checks":sum(x["status"]=="NOT VERIFIED" for x in latest.values()),"open_feedback":len(get_feedback(task_id)),"specialist_plan_status":task["specialist_plan"]["status"],"warning":"PASS requires every acceptance criterion and every latest recorded check to have evidence-backed PASS status."}
+    return {"task_id":task_id,"state":task["state"],"completion":task["completion"],
+      "acceptance_criteria":task["acceptance_criteria"],"acceptance_results":task.get("acceptance_results",{}),
+      "criteria_passed":sum(task.get("acceptance_results",{}).get(x,{}).get("status")=="PASS" for x in task["acceptance_criteria"]),
+      "criteria_total":len(task["acceptance_criteria"]),"recorded_checks":len(task["checks"]),
+      "latest_check_count":len(latest),"passed_checks":sum(x["status"]=="PASS" for x in latest.values()),
+      "failed_checks":sum(x["status"]=="FAIL" for x in latest.values()),
+      "not_verified_checks":sum(x["status"]=="NOT VERIFIED" for x in latest.values()),
+      "open_feedback":len(get_feedback(task_id)),"specialist_plan_status":task["specialist_plan"]["status"],
+      "warning":"PASS requires every acceptance criterion and every latest recorded check to have evidence-backed PASS status."}
