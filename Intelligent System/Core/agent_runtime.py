@@ -1,0 +1,200 @@
+"""Persistent, bounded execution runtime for host-driven AI development agents.
+
+The host coding agent supplies model reasoning and executes approved host tools.
+This runtime owns task state, dependency scheduling, retries and evidence-aware completion.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import intelligent_system as core
+import orchestrator
+
+DATA_DIR = Path(os.environ.get("INTELLIGENT_SYSTEM_DATA", core.DATA_DIR)).resolve()
+RUNS_DIR = DATA_DIR / "runs"
+MAX_ACTION_RETRIES = 2
+VALID_ACTION_RESULTS = {"PASS", "FAIL", "NOT VERIFIED"}
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _safe_run_id(value: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9-]{8,64}", value):
+        raise ValueError("Invalid runtime run ID")
+    return value
+
+
+def _path(run_id: str) -> Path:
+    return RUNS_DIR / (_safe_run_id(run_id) + ".json")
+
+
+def _save(run: dict[str, Any]) -> None:
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    target = _path(run["run_id"])
+    temporary = target.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(run, indent=2, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(target)
+
+
+def get_run(run_id: str) -> dict[str, Any]:
+    target = _path(run_id)
+    if not target.is_file():
+        raise FileNotFoundError("Runtime run not found")
+    return json.loads(target.read_text(encoding="utf-8"))
+
+
+def start_run(task_id: str, agent_id: str, capabilities: list[str] | None = None) -> dict[str, Any]:
+    """Start a run from a task and its host-reviewed specialist plan."""
+    if not isinstance(agent_id, str) or not agent_id.strip():
+        raise ValueError("agent_id is required")
+    if capabilities is not None and (not isinstance(capabilities, list) or not all(isinstance(x, str) for x in capabilities)):
+        raise ValueError("capabilities must be a list of strings")
+    task = core.get_task(task_id)
+    execution_plan = orchestrator.build_execution_plan(task)
+    if execution_plan["status"] != "READY":
+        return execution_plan
+    run_id = str(uuid.uuid4())
+    actions = []
+    for source in execution_plan["actions"]:
+        actions.append({**source, "status": "PENDING", "attempts": 0,
+                        "last_result": None, "last_summary": "", "evidence": [],
+                        "started_at": None, "completed_at": None})
+    run = {
+        "run_id": run_id, "task_id": task_id, "agent_id": agent_id.strip(),
+        "capabilities": sorted(set(capabilities or [])),
+        "state": "RUNNING", "created_at": _now(), "updated_at": _now(),
+        "current_action": None, "actions": actions,
+        "retry_limit": MAX_ACTION_RETRIES,
+        "execution_mode": "SUBAGENT_DISPATCH_AVAILABLE" if "subagents" in (capabilities or []) else "HOST_AGENT_SEQUENTIAL",
+        "limitations": [
+            "The connected host agent supplies model reasoning; this MCP runtime does not contain or call a separate LLM.",
+            "The host agent executes project filesystem, terminal, browser and native build operations under host permissions.",
+            "Subagent execution is used only when the host explicitly exposes and verifies that capability.",
+        ],
+    }
+    _save(run)
+    task["state"] = "EXECUTING"
+    task["runtime_run_id"] = run_id
+    task["updated_at"] = _now()
+    core._write_json(core.TASKS_DIR / f"{task_id}.json", task)
+    return {"status": "RUNNING", "run": run, "next_action": next_action(run_id)}
+
+
+def next_action(run_id: str) -> dict[str, Any]:
+    """Return the next dependency-ready action, or a truthful wait/completion state."""
+    run = get_run(run_id)
+    if run["state"] != "RUNNING":
+        return {"status": run["state"], "run_id": run_id, "action": None}
+    completed = {item["action_id"] for item in run["actions"] if item["status"] == "COMPLETED"}
+    for action in run["actions"]:
+        if action["status"] in {"PENDING", "RETRY_PENDING"} and set(action.get("depends_on", [])).issubset(completed):
+            action["status"] = "IN_PROGRESS"
+            action["started_at"] = action.get("started_at") or _now()
+            action["attempts"] += 1
+            run["current_action"] = action["action_id"]
+            run["updated_at"] = _now()
+            _save(run)
+            return {"status": "ACTION_READY", "run_id": run_id, "action": action,
+                    "execution_mode": run["execution_mode"],
+                    "instruction": "Execute this action with approved host tools, then call report_runtime_action with actual result and evidence."}
+    unfinished = [x for x in run["actions"] if x["status"] not in {"COMPLETED", "SKIPPED"}]
+    if unfinished:
+        return {"status": "WAITING", "run_id": run_id, "blocked_actions": [
+            {"action_id": x["action_id"], "status": x["status"], "depends_on": x.get("depends_on", [])}
+            for x in unfinished]}
+    run["state"] = "AWAITING_GOVERNANCE"
+    run["current_action"] = None
+    run["updated_at"] = _now()
+    _save(run)
+    return {"status": "AWAITING_GOVERNANCE", "run_id": run_id,
+            "instruction": "Call finalize_runtime_run after task QA and acceptance evidence have been recorded."}
+
+
+def report_action(run_id: str, action_id: str, status: str, summary: str,
+                  evidence: list[str] | None = None, output: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Record the host agent's observed action result and schedule bounded retries."""
+    if status not in VALID_ACTION_RESULTS:
+        raise ValueError("status must be PASS, FAIL or NOT VERIFIED")
+    if not isinstance(summary, str) or not summary.strip():
+        raise ValueError("A non-empty summary is required")
+    if evidence is not None and (not isinstance(evidence, list) or not all(isinstance(x, str) for x in evidence)):
+        raise ValueError("evidence must be a list of strings")
+    run = get_run(run_id)
+    if run["state"] != "RUNNING":
+        raise ValueError("Runtime run is not accepting action results")
+    action = next((x for x in run["actions"] if x["action_id"] == action_id), None)
+    if action is None or action["status"] != "IN_PROGRESS":
+        raise ValueError("Action is unknown or not currently in progress")
+    action["last_result"] = status
+    action["last_summary"] = summary.strip()
+    action["evidence"] = [str(x) for x in (evidence or [])]
+    action["output"] = output or {}
+    action["updated_at"] = _now()
+    run["current_action"] = None
+    if status == "PASS":
+        action["status"] = "COMPLETED"
+        action["completed_at"] = _now()
+        action["retry_guidance"] = None
+    elif status == "FAIL" and action["attempts"] <= run["retry_limit"]:
+        action["status"] = "RETRY_PENDING"
+        action["retry_guidance"] = "Analyze the failure, repair the owning code/configuration, then rerun this action. Record fresh evidence."
+    else:
+        action["status"] = "BLOCKED"
+        action["retry_guidance"] = "Retry limit reached or result is NOT VERIFIED. Escalate the blocker; do not mark the task complete."
+        run["state"] = "BLOCKED"
+    run["updated_at"] = _now()
+    _save(run)
+    return {"status": run["state"], "action": action, "next": next_action(run_id) if run["state"] == "RUNNING" else None}
+
+
+def runtime_status(run_id: str) -> dict[str, Any]:
+    run = get_run(run_id)
+    counts = {key: sum(x["status"] == key for x in run["actions"])
+              for key in ("PENDING", "IN_PROGRESS", "RETRY_PENDING", "COMPLETED", "BLOCKED")}
+    return {"run_id": run_id, "task_id": run["task_id"], "state": run["state"],
+            "counts": counts, "current_action": run.get("current_action"),
+            "execution_mode": run["execution_mode"], "updated_at": run["updated_at"]}
+
+
+def finalize_run(run_id: str) -> dict[str, Any]:
+    """Close only when every planned action and task evidence independently pass."""
+    run = get_run(run_id)
+    if run["state"] not in {"AWAITING_GOVERNANCE", "RUNNING"}:
+        return {"status": run["state"], "detail": "Run is blocked, cancelled or already finalized."}
+    unfinished = [x["action_id"] for x in run["actions"] if x["status"] != "COMPLETED"]
+    if unfinished:
+        return {"status": "NOT VERIFIED", "unfinished_actions": unfinished}
+    task = core.get_task(run["task_id"])
+    import governance
+    gate = governance.evaluate_task_evidence(task)
+    run["governance"] = gate
+    run["state"] = "COMPLETED" if gate["status"] == "PASS" else "BLOCKED"
+    run["updated_at"] = _now()
+    _save(run)
+    task["state"] = "VERIFIED" if gate["status"] == "PASS" else "NEEDS_FIX"
+    task["completion"] = gate["status"]
+    task["updated_at"] = _now()
+    core._write_json(core.TASKS_DIR / f"{task['task_id']}.json", task)
+    return {"status": gate["status"], "run_id": run_id, "governance": gate,
+            "detail": "PASS requires every action, acceptance criterion and latest QA result to have evidence-backed PASS."}
+
+
+def cancel_run(run_id: str, reason: str) -> dict[str, Any]:
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("A cancellation reason is required")
+    run = get_run(run_id)
+    if run["state"] in {"COMPLETED", "CANCELLED"}:
+        return {"status": run["state"], "run_id": run_id}
+    run["state"] = "CANCELLED"
+    run["cancel_reason"] = reason.strip()
+    run["updated_at"] = _now()
+    _save(run)
+    return {"status": "CANCELLED", "run_id": run_id, "reason": reason.strip()}

@@ -35,7 +35,9 @@ class MCPServerIntegrationTests(unittest.TestCase):
                         "install_tool", "run_tool", "auto_test_project",
                         "detect_project_technologies", "plan_project_tools",
                         "tool_health_report", "resource_snapshot", "learning_summary",
-                        "recovery_guidance", "register_agent_adapter", "get_agent_adapter",
+                        "recovery_guidance", "start_agent_runtime", "next_runtime_action", "report_runtime_action",
+                        "get_runtime_status", "finalize_runtime_run", "cancel_runtime_run",
+                        "register_agent_adapter", "get_agent_adapter",
                         "list_agent_adapters", "governance_startup_check", "governance_task_check",
                     }
                     self.assertTrue(expected_tools.issubset(names), f"Missing MCP tools: {expected_tools - names}")

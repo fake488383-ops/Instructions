@@ -13,9 +13,14 @@ class GovernanceTests(unittest.TestCase):
         profile={"mcp_connected":True}
         self.assertEqual(governance.evaluate_startup({"status":"PASS"}, profile)["status"], "READY")
     def test_task_requires_all_acceptance_criteria_and_qa(self):
-        task={"acceptance_criteria":["feature works"],"acceptance_results":{"feature works":{"status":"PASS"}},
-              "checks":[{"test_name":"unit","status":"PASS"}]}
+        task={"acceptance_criteria":["feature works"],"acceptance_results":{"feature works":{"status":"PASS","evidence":["acceptance-log"]}},
+              "checks":[{"test_name":"unit","status":"PASS","evidence":["unit-test-log"]}]}
         self.assertEqual(governance.evaluate_task_evidence(task)["status"], "PASS")
+    def test_pass_without_evidence_is_not_verified(self):
+        task={"acceptance_criteria":["feature works"],"acceptance_results":{"feature works":{"status":"PASS"}},
+              "checks":[{"test_name":"unit","status":"PASS","evidence":["unit-test-log"]}]}
+        self.assertEqual(governance.evaluate_task_evidence(task)["status"], "NOT VERIFIED")
+
     def test_task_without_qa_evidence_is_not_verified(self):
         task={"acceptance_criteria":["feature works"],"acceptance_results":{"feature works":{"status":"PASS"}},"checks":[]}
         self.assertEqual(governance.evaluate_task_evidence(task)["status"], "NOT VERIFIED")

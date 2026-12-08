@@ -37,10 +37,13 @@ def run_framework_self_audit() -> dict:
         "mcp_server": SYSTEM_ROOT / "MCP Server" / "server.py",
         "tool_manager": SYSTEM_ROOT / "Tool Manager" / "tool_manager.py",
         "specialist_planner": CORE_ROOT / "role_planner.py",
+        "agent_runtime": CORE_ROOT / "agent_runtime.py",
+        "orchestrator": CORE_ROOT / "orchestrator.py",
         "adapter_manager": SYSTEM_ROOT / "Adapters" / "adapter_manager.py",
         "governance_engine": SYSTEM_ROOT / "Governance" / "governance.py",
         "readiness_module": CORE_ROOT / "development_readiness.py",
         "framework_tests": TEST_ROOT / "test_mcp_server.py",
+        "runtime_tests": TEST_ROOT / "test_agent_runtime.py",
     }
     for name, path in required_files.items():
         checks[name] = _check("PASS" if path.is_file() else "FAIL", path=str(path))
@@ -93,7 +96,8 @@ def run_framework_self_audit() -> dict:
 
     blocking = ["python_runtime", "mcp_sdk", "framework_readme", "mcp_server", "tool_manager",
         "specialist_planner", "adapter_manager", "governance_engine", "readiness_module",
-        "framework_tests", "framework_write_access", "core_health", "tool_manager_health",
+        "framework_tests", "runtime_tests", "agent_runtime", "orchestrator",
+        "framework_write_access", "core_health", "tool_manager_health",
         "tool_catalog", "framework_self_tests"]
     failures = [name for name in blocking if checks.get(name, {}).get("status") != "PASS"]
     return {"status": "PASS" if not failures else "FAIL", "checks": checks, "blocking_failures": failures,
@@ -145,6 +149,7 @@ def initialize_development(project_directory: str) -> dict:
         "next_agent_actions": [
             "Read root AGENTS.md and Intelligent System/README.md.",
             "Complete every host_agent_required_verifications item and return an evidence-based startup report.",
+            "For each real task, submit the task and host-reviewed specialist plan, then start_agent_runtime and follow next_runtime_action/report_runtime_action until governance finalization.",
             "Inspect the actual target project and technology stack without running project QA or builds.",
             "Wait for a real development request; then create the task plan, use relevant specialists, implement and test."]
         if critical_pass else ["Resolve the reported blocking failures and invoke initialize_development again."]}

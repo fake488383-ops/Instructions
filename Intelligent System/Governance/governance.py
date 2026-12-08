@@ -15,9 +15,12 @@ def evaluate_task_evidence(task: dict) -> dict:
     acceptance = task.get("acceptance_results", {})
     criteria = task.get("acceptance_criteria", [])
     if isinstance(acceptance, dict):
-        criterion_statuses = [acceptance.get(name, {}).get("status", "NOT VERIFIED") for name in criteria]
+        criterion_results = [acceptance.get(name, {}) for name in criteria]
     else:
-        criterion_statuses = [item.get("status", "NOT VERIFIED") for item in acceptance if isinstance(item, dict)]
+        criterion_results = [item for item in acceptance if isinstance(item, dict)]
+    criterion_statuses = [item.get("status", "NOT VERIFIED") for item in criterion_results]
+    criteria_missing_evidence = [item for item in criterion_results
+                                 if item.get("status") == "PASS" and not item.get("evidence")]
     raw_results = task.get("checks", task.get("results", []))
     latest = {}
     for item in raw_results:
@@ -25,8 +28,13 @@ def evaluate_task_evidence(task: dict) -> dict:
             latest[item.get("test_name", item.get("name", str(len(latest))))] = item
     failed = [item for item in latest.values() if item.get("status") == "FAIL"]
     missing_criteria = [status for status in criterion_statuses if status != "PASS"]
+    missing_check_evidence = [item for item in latest.values()
+                              if item.get("status") == "PASS" and not item.get("evidence")]
     missing_checks = not latest or any(item.get("status") != "PASS" for item in latest.values())
-    status = "FAIL" if failed else ("PASS" if criterion_statuses and not missing_criteria and not missing_checks else "NOT VERIFIED")
+    evidence_missing = bool(criteria_missing_evidence or missing_check_evidence)
+    status = "FAIL" if failed else ("PASS" if criterion_statuses and not missing_criteria and not missing_checks and not evidence_missing else "NOT VERIFIED")
     return {"status": status, "failed_results": len(failed),
         "unverified_criteria": len(missing_criteria), "latest_check_count": len(latest),
-        "policy": "A task passes only when every acceptance criterion and latest QA check has explicit PASS evidence."}
+        "missing_evidence_criteria": len(criteria_missing_evidence),
+        "missing_evidence_checks": len(missing_check_evidence),
+        "policy": "A task passes only when every acceptance criterion and latest QA check has explicit PASS status plus non-empty evidence."}

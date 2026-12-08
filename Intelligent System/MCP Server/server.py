@@ -18,6 +18,7 @@ import tool_manager
 import development_readiness as readiness
 import adapter_manager
 import governance
+import agent_runtime
 
 mcp = FastMCP("Intelligent System")
 
@@ -175,6 +176,38 @@ def learning_summary(limit: int = 100) -> dict:
 def recovery_guidance(test_result: dict) -> dict:
     """Generate actionable recovery steps from observed failed QA checks."""
     return tool_manager.recovery_guidance(test_result)
+
+
+@mcp.tool()
+def start_agent_runtime(task_id: str, agent_id: str, capabilities: list[str] | None = None) -> dict:
+    """Start dependency-aware execution for a task with a host-reviewed specialist plan."""
+    return agent_runtime.start_run(task_id, agent_id, capabilities)
+
+@mcp.tool()
+def next_runtime_action(run_id: str) -> dict:
+    """Get the next dependency-ready action for the connected host agent to execute."""
+    return agent_runtime.next_action(run_id)
+
+@mcp.tool()
+def report_runtime_action(run_id: str, action_id: str, status: str, summary: str,
+                          evidence: list[str] | None = None, output: dict | None = None) -> dict:
+    """Record observed action outcome; failures schedule bounded repair/retest attempts."""
+    return agent_runtime.report_action(run_id, action_id, status, summary, evidence, output)
+
+@mcp.tool()
+def get_runtime_status(run_id: str) -> dict:
+    """Retrieve execution state, action counts and current action."""
+    return agent_runtime.runtime_status(run_id)
+
+@mcp.tool()
+def finalize_runtime_run(run_id: str) -> dict:
+    """Finalize only after every planned action and task evidence pass Governance."""
+    return agent_runtime.finalize_run(run_id)
+
+@mcp.tool()
+def cancel_runtime_run(run_id: str, reason: str) -> dict:
+    """Cancel an active runtime run with an auditable reason."""
+    return agent_runtime.cancel_run(run_id, reason)
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")

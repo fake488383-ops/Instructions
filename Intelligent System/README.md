@@ -17,7 +17,7 @@ No separate permanent roster of 35 Engineers is used. The connected AI agent per
 
 - `Adapters/`: universal adapter manager, adapter documentation and dynamically generated per-agent profiles.
 - `Governance/`: startup and task-evidence governance rules.
-- `Core/`: task coordination, role planning and development-readiness bootstrap.
+- `Core/`: task coordination, specialist planning, dependency-aware orchestration, persistent agent runtime and development-readiness bootstrap.
 - `MCP Server/`: the single MCP stdio server and connection documentation.
 - `QA Automation Engineer/` and `QA Engineer/`: automated and manual QA responsibilities.
 - `Tool Manager/`: approved tools, isolated installations and tool runtime state.
@@ -31,6 +31,16 @@ There is one shared MCP server and a generic adapter manager in `Adapters/adapte
 Supported capability labels: `mcp_tools`, `project_read`, `project_write`, `terminal`, `subagents`, `browser`, `ui_automation`, `native_build`, `file_edit`. The profile records host-reported capabilities; they are not trusted as verified until the host supplies actual evidence. Unknown capabilities are rejected. The manager validates agent IDs and prevents path traversal.
 
 MCP tools: `register_agent_adapter`, `get_agent_adapter`, `list_agent_adapters`. The agent must call registration after it has identified itself. This is automatic through the `Follow AGENTS.md` workflow, not a manual user task.
+
+## Agent Runtime and Orchestrator
+
+`Core/orchestrator.py` converts the reviewed specialist plan into dependency-gated actions: project inspection, planning, specialist implementation, build/run, automated QA, applicable manual QA, acceptance review and governance. Dependencies are enforced; parallel execution is never assumed.
+
+`Core/agent_runtime.py` persists runs under the framework data directory. It exposes the next ready action, records host-observed outcomes, retries failures up to a bounded limit, blocks on NOT VERIFIED/permission failures, supports cancellation and finalizes only after the independent Governance evidence gate passes.
+
+Runtime MCP tools: `start_agent_runtime`, `next_runtime_action`, `report_runtime_action`, `get_runtime_status`, `finalize_runtime_run`, `cancel_runtime_run`.
+
+**Execution boundary:** the connected coding agent remains the model/reasoning provider and executes project filesystem, terminal, browser and native build operations using its own approved host tools. This runtime is the persistent control loop and scheduler; it does not contain a separate LLM, bypass host approvals, or fabricate native subagent dispatch. If the host exposes verified subagents, the host may use them; otherwise actions run sequentially through the connected agent.
 
 ## Governance
 
