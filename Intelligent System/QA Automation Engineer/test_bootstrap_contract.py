@@ -57,6 +57,10 @@ class BootstrapContractTests(unittest.TestCase):
             self.assertEqual(result["status"], "REPAIR_REQUIRED")
             self.assertTrue(register_agent.call_args.args[4])
             self.assertIn("mcp_tools", register_agent.call_args.args[5])
+            self.assertEqual(result["repair_policy"]["mode"], "AUTONOMOUS_REPAIR_UNTIL_READY")
+            self.assertTrue(any("choose whether to continue" in item
+                                for item in result["repair_policy"]["do_not"]))
+            self.assertIn("Never ask the user to choose", result["instruction"])
 
 
 if __name__ == "__main__":
