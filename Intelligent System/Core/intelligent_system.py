@@ -53,14 +53,25 @@ def validate_specialist_plan(plan):
         if not isinstance(deps,list) or not all(isinstance(x,str) for x in deps): raise ValueError("depends_on must be a list")
         ids.add(rid); clean.append({"role_id":rid,"title":title,"rationale":why,"responsibilities":[x.strip() for x in resp],"depends_on":deps})
     for r in clean:
-        if r["role_id"] in r["depends_on"] or any(x not in ids for x in r["depends_on"]): raise ValueError("invalid role dependency")
+        if r["role_id"] in r["depends_on"] or len(set(r["depends_on"])) != len(r["depends_on"]) or any(x not in ids for x in r["depends_on"]):
+            raise ValueError("invalid role dependency")
     order=plan.get("execution_order",[r["role_id"] for r in clean])
     if not isinstance(order,list) or len(order)!=len(ids) or set(order)!=ids: raise ValueError("execution_order must contain each role_id exactly once")
+    # Require a topological order and reject dependency cycles before execution.
+    positions={role_id:index for index,role_id in enumerate(order)}
+    for role in clean:
+        if any(positions[dependency] >= positions[role["role_id"]] for dependency in role["depends_on"]):
+            raise ValueError("execution_order must place every dependency before its dependent role")
+    qa_roles=plan.get("qa_roles",[])
+    if not isinstance(qa_roles,list) or not all(isinstance(item,dict) and
+        isinstance(item.get("owner"),str) and item.get("owner","").strip() and
+        isinstance(item.get("purpose"),str) and item.get("purpose","").strip() for item in qa_roles):
+        raise ValueError("qa_roles must contain owner and purpose strings")
     lead=plan.get("lead_role")
     if lead is not None and lead not in ids: raise ValueError("lead_role must belong to this task")
     return {"analysis_method":"host_ai_agent","status":"HOST_PLAN_SUBMITTED" if clean else "NEEDS_HOST_ANALYSIS",
             "confidence":str(plan.get("confidence","HOST_DECLARED")).upper(),"roles":clean,
-            "qa_roles":plan.get("qa_roles",[]),"execution_order":order,"lead_role":lead,
+            "qa_roles":qa_roles,"execution_order":order,"lead_role":lead,
             "lead_scope":"This task only" if lead else None,"parallel_execution":"NOT_ASSUMED","limitations":[]}
 
 def create_task(title,request,acceptance_criteria=None,project_path=None,project_context=""):
@@ -84,6 +95,8 @@ def record_acceptance_criterion(task_id,criterion,status,summary,evidence=None):
     if status not in VALID_STATUSES: raise ValueError("status must be PASS, FAIL or NOT VERIFIED")
     if not isinstance(criterion,str) or not criterion.strip(): raise ValueError("criterion is required")
     if not isinstance(summary,str) or not summary.strip(): raise ValueError("summary is required")
+    if evidence is not None and (not isinstance(evidence,list) or not all(isinstance(x,str) and x.strip() for x in evidence)):
+        raise ValueError("evidence must be a list of non-empty strings")
     task=get_task(task_id); key=criterion.strip()
     if key not in task["acceptance_criteria"]: raise ValueError("criterion is not part of this task")
     task.setdefault("acceptance_results",{})[key]={"status":status,"summary":summary.strip(),
@@ -119,6 +132,9 @@ def record_result(task_id,engineer,test_name,status,summary,evidence=None,severi
     if engineer not in OWNERS: raise ValueError("Unknown result owner")
     if severity not in SEVERITIES: raise ValueError("Invalid severity")
     if not isinstance(test_name,str) or not test_name.strip() or not isinstance(summary,str) or not summary.strip(): raise ValueError("test_name and summary are required")
+    if evidence is not None and (not isinstance(evidence,list) or not all(isinstance(x,str) and x.strip() for x in evidence)):
+        raise ValueError("evidence must be a list of non-empty strings")
+    if not isinstance(metrics, (dict, type(None))): raise ValueError("metrics must be an object")
     task=get_task(task_id); result={"result_id":str(uuid.uuid4()),"engineer":engineer,"test_name":test_name.strip(),"status":status,
       "summary":summary.strip(),"severity":severity,"expected":expected,"actual":actual,"command":command,
       "evidence":[str(x) for x in (evidence or [])],"metrics":metrics or {},"recorded_at":utc_now()}
@@ -142,8 +158,10 @@ def _refresh_completion(task):
     criterion_statuses=[criteria.get(x,{}).get("status","NOT VERIFIED") for x in task["acceptance_criteria"]]
     if "FAIL" in check_statuses or "FAIL" in criterion_statuses:
         task["completion"],task["state"]="FAIL","NEEDS_FIX"
-    elif (latest and all(x=="PASS" for x in check_statuses)
-          and criterion_statuses and all(x=="PASS" for x in criterion_statuses)):
+    elif (latest and all(x.get("status")=="PASS" and bool(x.get("evidence")) for x in latest.values())
+          and criterion_statuses and all(x=="PASS" for x in criterion_statuses)
+          and all(bool(criteria.get(name,{}).get("evidence")) for name in task["acceptance_criteria"])
+          and not any(item.get("resolved_at") is None for item in task.get("feedback",[]))):
         task["completion"],task["state"]="PASS","VERIFIED"
     else:
         task["completion"]="NOT VERIFIED"
@@ -152,6 +170,8 @@ def get_feedback(task_id): return [x for x in get_task(task_id)["feedback"] if x
 def evaluate_task(task_id):
     task=get_task(task_id); _refresh_completion(task); latest={}
     for item in task["checks"]: latest[item["test_name"]]=item
+    _refresh_completion(task)
+    _write_json(TASKS_DIR/f"{task_id}.json",task)
     return {"task_id":task_id,"state":task["state"],"completion":task["completion"],
       "acceptance_criteria":task["acceptance_criteria"],"acceptance_results":task.get("acceptance_results",{}),
       "criteria_passed":sum(task.get("acceptance_results",{}).get(x,{}).get("status")=="PASS" for x in task["acceptance_criteria"]),
