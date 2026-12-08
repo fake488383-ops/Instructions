@@ -139,7 +139,10 @@ def bootstrap_agent_session(project_directory: str, agent_id: str, display_name:
                 "Do not ask the user to repeat Follow AGENTS.md for locally actionable failures.",
                 "Do not generate a final Task Final Report while repair work remains.",
                 "Do not weaken, skip, delete or mock away valid tests to force PASS.",
-                "Do not repeat an unchanged repair attempt or fabricate evidence."
+                "Do not repeat an unchanged repair attempt or fabricate evidence.",
+                "Do not ask the user to choose whether to continue, stop, repair, or start development when an actionable internal issue remains.",
+                "The host agent must independently choose and revise repair strategies, implementation, and verification steps; routine safe code revisions do not require user approval.",
+                "Do not offer decision menus, request another prompt, or manually declare readiness. Produce the final report only after live bootstrap and Governance PASS."
             ],
             "external_stop_conditions": [
                 "Explicit user approval or credential is required.",
@@ -150,10 +153,13 @@ def bootstrap_agent_session(project_directory: str, agent_id: str, display_name:
             "retry_policy": "No arbitrary small retry cap for actionable failures; track attempts, detect no-progress cycles and change strategy. Never bypass security or loop unchanged."
         },
         "instruction": (
-            "REPAIR_REQUIRED is not completion. Execute the repair_policy loop autonomously, keep intermediate failures "
-            "inside this task, and call bootstrap_agent_session again with fresh evidence. Do not ask the user for another "
-            "prompt or produce the final report until READY_FOR_DEVELOPMENT. Stop only for a proven external blocker; "
-            "never weaken valid tests or fabricate evidence."
+            "REPAIR_REQUIRED is not completion. You own the engineering decisions: independently choose and revise the "
+            "diagnosis, implementation, test execution and recovery strategy. Execute the repair_policy loop autonomously, "
+            "keep intermediate failures inside this task, and call bootstrap_agent_session again with fresh evidence. "
+            "Never ask the user to choose continue/stop/repair/development, approve routine safe revisions, or repeat the "
+            "prompt. Do not offer decision menus or produce the final report until live READY_FOR_DEVELOPMENT and "
+            "Governance PASS. Stop only for a proven external blocker with exact evidence; never weaken valid tests or "
+            "fabricate evidence."
         ),
     }
 
