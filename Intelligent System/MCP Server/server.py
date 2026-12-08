@@ -86,6 +86,33 @@ def supervisor_readiness_check(project_directory: str, agent_id: str) -> dict:
         ],
     }
 
+
+@mcp.tool()
+def bootstrap_agent_session(project_directory: str, agent_id: str, display_name: str,
+                            capabilities: list[str], connection_evidence: list[str],
+                            capability_evidence: dict[str, str | list[str]]) -> dict:
+    """Finalize first-run bootstrap after the host agent has autonomously run real harmless capability probes."""
+    if not isinstance(connection_evidence, list) or not connection_evidence:
+        return {"status": "REPAIR_REQUIRED", "reason": "Concrete MCP initialization and tool-discovery evidence is required."}
+    if not isinstance(capability_evidence, dict):
+        raise ValueError("capability_evidence must be an object")
+    registration = adapter_manager.register_agent(
+        agent_id, display_name, capabilities, True, connection_evidence, capability_evidence
+    )
+    readiness_result = supervisor_readiness_check(project_directory, registration["agent_id"])
+    return {
+        "status": readiness_result["status"],
+        "bootstrap": "FIRST_RUN_BOOTSTRAP",
+        "registration": registration,
+        "readiness": readiness_result,
+        "instruction": (
+            "If REPAIR_REQUIRED, the host agent must execute every locally actionable next_action itself, "
+            "repair only safe/local issues, refresh real evidence, and call bootstrap_agent_session again. "
+            "Do not ask the user for another prompt. Stop only for a genuine permission, approval, missing-host-tool, "
+            "transport, or provider-quota blocker; never fabricate evidence."
+        ),
+    }
+
 @mcp.tool()
 def register_agent_adapter(agent_id: str, display_name: str, capabilities: list[str],
                            mcp_connected: bool, evidence: list[str] | None = None,
