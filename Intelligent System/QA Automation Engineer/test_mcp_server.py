@@ -20,6 +20,8 @@ class MCPServerIntegrationTests(unittest.TestCase):
                     names = {tool.name for tool in listed.tools}
                     self.assertIn("initialize_development", names)
                     self.assertIn("run_framework_self_audit", names)
+                    self.assertIn("supervisor_readiness_check", names)
+                    self.assertIn("next_runtime_action", names)
                     self.assertIn("system_health", names)
                     self.assertIn("submit_task", names)
                     self.assertIn("record_qa_result", names)
@@ -28,7 +30,7 @@ class MCPServerIntegrationTests(unittest.TestCase):
                     self.assertIn("start_professional_workflow", names)
                     self.assertIn("record_acceptance_criterion", names)
                     expected_tools = {
-                        "initialize_development", "run_framework_self_audit", "system_health",
+                        "initialize_development", "run_framework_self_audit", "supervisor_readiness_check", "system_health",
                         "analyze_task_request", "submit_task", "submit_specialist_plan", "start_professional_workflow",
                         "record_acceptance_criterion", "get_task", "list_tasks",
                         "record_qa_result", "get_agent_feedback", "evaluate_task",
