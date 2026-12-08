@@ -9,7 +9,7 @@ Intelligent System is a self-contained AI-agent development coordinator. All fra
 3. User says `Follow AGENTS.md`.
 4. The connected agent reads this README, inspects its own identity and available tools, invokes `register_agent_adapter`, and the framework automatically creates/updates `Adapters/<agent-id>/adapter.json` inside this directory.
 5. The agent invokes `initialize_development`; the framework automatically runs its backend self-test suite and health checks. The agent verifies project access and host permissions with harmless probes.
-6. For each real development request, the agent creates a task, inspects the codebase, implements the requested work, runs applicable backend/frontend/native checks using available host tools, records evidence, fixes failures and reruns affected tests. Governance evaluates completion evidence.
+6. For each real development request, the agent creates a task and follows the dependency-gated professional workflow: project inspection, pre-change baseline, impact analysis, reviewed plan, relevant specialist implementation, diff/code review, actual build and launch, automated QA, regression QA, manual UI QA for user-visible changes, acceptance review and Governance. Failed checks are repaired and rerun with fresh evidence; pre-existing failures are distinguished from new regressions. Required unavailable checks remain NOT VERIFIED and block completion.
 
 No separate permanent roster of 35 Engineers is used. The connected AI agent performs the requested development. Intelligent System coordinates the workflow, manages backend QA and records evidence. No root-level Engineer Team or Governance Engine folders are required.
 
