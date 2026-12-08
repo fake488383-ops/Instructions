@@ -18,6 +18,8 @@ class MCPServerIntegrationTests(unittest.TestCase):
                     await session.initialize()
                     listed = await session.list_tools()
                     names = {tool.name for tool in listed.tools}
+                    self.assertIn("initialize_development", names)
+                    self.assertIn("run_framework_self_audit", names)
                     self.assertIn("system_health", names)
                     self.assertIn("submit_task", names)
                     self.assertIn("record_qa_result", names)
