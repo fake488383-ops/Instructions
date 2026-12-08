@@ -63,8 +63,13 @@ Tool management and QA (implemented in `../Tool Manager/tool_manager.py`):
 
 ## Startup and development-readiness protocol
 
-1. The host AI Agent connects to this server using standard MCP stdio configuration.
-2. On the user's `Follow AGENTS.md` instruction, invoke `initialize_development` with the absolute project root.
+1. The host AI Agent connects to this server using standard MCP stdio configuration (one-time host setup).
+2. On the user's single `Follow AGENTS.md` instruction, the host agent must autonomously enter the complete first-run bootstrap loop below; it must not ask the user for a second prompt.
+3. The host agent reads root `AGENTS.md`, resolves the actual project root, initializes MCP, discovers tools and records concrete handshake/tool-discovery evidence.
+4. The host agent safely probes project read access, creates and removes a uniquely named temporary write probe without touching existing files, and runs harmless terminal version checks. It probes only project-relevant browser/native build capabilities and records actual outputs.
+5. The host agent calls `bootstrap_agent_session` once it has real evidence. This tool registers/refreshes the adapter and runs the full framework + project readiness gate in one operation.
+6. If the result is `REPAIR_REQUIRED`, the host agent executes every safe, locally actionable repair itself, reruns the failed probe, refreshes evidence and calls `bootstrap_agent_session` again. This loop continues without another user prompt until `READY_FOR_DEVELOPMENT` or a genuine external blocker.
+7. The host agent must never invent capability evidence, mark a check PASS based only on a capability label, or start development before readiness is fully PASS.
 3. This tool invocation proves an MCP client reached the server; the tool checks the project root, readable root `AGENTS.md`, required framework files, Python version and MCP SDK.
 4. The host identifies itself and calls `register_agent_adapter`; it supplies evidence that MCP initialization/tool discovery succeeded. The profile is generated inside `../Adapters/<agent-id>/adapter.json`. Required startup capabilities are `mcp_tools`, `project_read`, `project_write` and `terminal`; C++/Qt projects additionally require verified `native_build`, and web projects require verified `browser`. Each required capability needs truthful capability-specific evidence from harmless host-side probes.
 5. Call `supervisor_readiness_check(project_directory, agent_id)`. This live tool invocation confirms that the MCP client reached the server now, then checks framework startup, registered adapter, Governance and required capabilities.
