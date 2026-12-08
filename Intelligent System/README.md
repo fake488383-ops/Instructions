@@ -10,7 +10,7 @@ The target application/project may be tested from its own project directory, but
 
 ## Entry-point analysis and operational verification
 
-The root `AGENTS.md` is the single entry point and task roadmap. This README owns the Intelligent System's internal operating instructions. When the user says `Follow AGENTS.md`, first invoke the MCP tool `initialize_development` with the absolute project root, then inspect the actual project before confirming development readiness. Do not perform project QA or builds during initialization. Whenever the root roadmap directs an agent here, perform this analysis before changing the framework:
+The root `AGENTS.md` is the single entry point and task roadmap. This README owns the Intelligent System's internal operating instructions. When the user says `Follow AGENTS.md`, invoke `initialize_development` with the absolute project root. This automatically runs the framework-only self-audit: required-file checks, Python/MCP runtime, safe write probe, core health, Tool Manager health/catalog and the framework-owned MCP integration test. The separate `run_framework_self_audit` tool is available for an explicit repeat audit. The host agent must additionally verify its own permissions, host identity, MCP tool discovery and project-required native tools/skills. Do not report host capabilities as PASS without host-side evidence. Do not perform target-project QA or builds during initialization. Whenever the root roadmap directs an agent here, perform this analysis before changing the framework:
 
 1. Inspect the complete `Intelligent System/` tree and identify each module's purpose and ownership.
 2. Read the core implementation, Tool Manager, MCP Server, QA Engineer and QA Automation Engineer documentation and source.
@@ -23,7 +23,7 @@ The root `AGENTS.md` is the single entry point and task roadmap. This README own
 
 ### Runtime setup and verification
 
-Install the framework dependencies from this directory, create its local virtual environment, and configure the host AI Agent to launch `MCP Server/server.py` with that environment's Python executable over standard MCP stdio. On `Follow AGENTS.md`, the host must invoke `initialize_development` with the absolute project root. A successful invocation proves that an MCP client reached the server; the tool also checks the project root, readable root `AGENTS.md`, framework files, Python runtime and MCP SDK. A local configuration file alone is not proof of a live connection. Do not run project tests, builds, EXE launches, UI automation or code fixes during startup/readiness.
+Install the framework dependencies from this directory, create its local virtual environment, and configure the host AI Agent to launch `MCP Server/server.py` with that environment's Python executable over standard MCP stdio. On `Follow AGENTS.md`, the host must invoke `initialize_development` with the absolute project root. A successful invocation proves that an MCP client reached the server. The tool then runs the full framework self-audit and checks the target root and readable root `AGENTS.md`. A local configuration file alone is not proof of a live connection. Host permissions, CLI identity, discovered tools, skills and native toolchains must be verified by the connected host agent and reported separately. Do not run project tests, builds, EXE launches, UI automation or code fixes during startup/readiness.
 
 The connected AI Agent remains responsible for application source edits, native builds, app launches, UI interaction and production-code fixes. The Intelligent System coordinates, records evidence, manages its own tools and guides QA; it must not claim to perform host actions it cannot actually execute.
 
@@ -72,7 +72,7 @@ A task is PASS only when at least one named check has a latest PASS result and e
 
 ## MCP tools
 
-Development readiness: `initialize_development`. Coordination: `system_health`, `analyze_task_request`, `submit_task`, `submit_specialist_plan`, `get_task`, `list_tasks`, `record_qa_result`, `record_acceptance_criterion`, `get_agent_feedback`, `evaluate_task`.
+Development readiness and automatic framework audit: `initialize_development`, `run_framework_self_audit`. Coordination: `system_health`, `analyze_task_request`, `submit_task`, `submit_specialist_plan`, `get_task`, `list_tasks`, `record_qa_result`, `record_acceptance_criterion`, `get_agent_feedback`, `evaluate_task`.
 
 Tool management and QA: `list_available_tools`, `check_tool`, `plan_tool_install`, `install_tool`, `run_tool`, `auto_test_project`, `detect_project_technologies`, `plan_project_tools`, `tool_health_report`, `resource_snapshot`, `learning_summary`, `recovery_guidance`.
 
