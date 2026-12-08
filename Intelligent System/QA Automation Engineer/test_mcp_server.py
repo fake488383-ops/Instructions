@@ -25,10 +25,11 @@ class MCPServerIntegrationTests(unittest.TestCase):
                     self.assertIn("record_qa_result", names)
                     self.assertIn("analyze_task_request", names)
                     self.assertIn("submit_specialist_plan", names)
+                    self.assertIn("start_professional_workflow", names)
                     self.assertIn("record_acceptance_criterion", names)
                     expected_tools = {
                         "initialize_development", "run_framework_self_audit", "system_health",
-                        "analyze_task_request", "submit_task", "submit_specialist_plan",
+                        "analyze_task_request", "submit_task", "submit_specialist_plan", "start_professional_workflow",
                         "record_acceptance_criterion", "get_task", "list_tasks",
                         "record_qa_result", "get_agent_feedback", "evaluate_task",
                         "list_available_tools", "check_tool", "plan_tool_install",
