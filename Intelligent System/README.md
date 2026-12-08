@@ -13,9 +13,20 @@ Intelligent System is a self-contained AI-agent development coordinator. All fra
 
 No separate permanent roster of 35 Engineers is used. The connected AI agent performs the requested development. Intelligent System coordinates the workflow, manages backend QA and records evidence. No root-level Engineer Team or Governance Engine folders are required.
 
+## Internal folder ownership
+
+- `Adapters/`: universal adapter manager, adapter documentation and dynamically generated per-agent profiles.
+- `Governance/`: startup and task-evidence governance rules.
+- `Core/`: task coordination, role planning and development-readiness bootstrap.
+- `MCP Server/`: the single MCP stdio server and connection documentation.
+- `QA Automation Engineer/` and `QA Engineer/`: automated and manual QA responsibilities.
+- `Tool Manager/`: approved tools, isolated installations and tool runtime state.
+
+Do not place implementation modules directly in the `Intelligent System/` root. Keep that root for the top-level README, requirements and ignore rules only.
+
 ## Universal adapter architecture
 
-There is one shared MCP server and a generic adapter manager, not a separate server per agent. The host agent reports its stable ID, display name, supported capabilities and connection evidence through `register_agent_adapter`. The manager creates an agent-specific profile at `Adapters/<agent-id>/adapter.json`. This is a dynamic universal adapter profile: it normalizes agent identity and capability reporting while leaving host-specific configuration and permissions under the host's control.
+There is one shared MCP server and a generic adapter manager in `Adapters/adapter_manager.py`, not a separate server per agent. The host agent reports its stable ID, display name, supported capabilities and connection evidence through `register_agent_adapter`. The manager creates an agent-specific profile at `Adapters/<agent-id>/adapter.json`. This is a dynamic universal adapter profile: it normalizes agent identity and capability reporting while leaving host-specific configuration and permissions under the host's control.
 
 Supported capability labels: `mcp_tools`, `project_read`, `project_write`, `terminal`, `subagents`, `browser`, `ui_automation`, `native_build`, `file_edit`. The profile records host-reported capabilities; they are not trusted as verified until the host supplies actual evidence. Unknown capabilities are rejected. The manager validates agent IDs and prevents path traversal.
 
@@ -23,9 +34,13 @@ MCP tools: `register_agent_adapter`, `get_agent_adapter`, `list_agent_adapters`.
 
 ## Governance
 
-`governance.py` is the internal governance gate. It blocks startup unless the framework audit passes and a live connected-agent profile is recorded. It evaluates task acceptance criteria and QA results; missing evidence remains NOT VERIFIED and any recorded failure blocks PASS. Governance does not pretend to grant permissions or verify host features from configuration alone.
+`Governance/governance.py` is the internal governance gate. It blocks startup unless the framework audit passes and a live connected-agent profile is recorded. It evaluates task acceptance criteria and QA results; missing evidence remains NOT VERIFIED and any recorded failure blocks PASS. Governance does not pretend to grant permissions or verify host features from configuration alone.
 
 MCP tools: `governance_startup_check`, `governance_task_check`.
+
+## Core coordination
+
+`Core/intelligent_system.py` manages task records, acceptance criteria, QA evidence and feedback. `Core/role_planner.py` provides transparent task-scoped role suggestions. `Core/development_readiness.py` runs the framework self-audit and backend test suite.
 
 ## Backend QA and task testing
 
