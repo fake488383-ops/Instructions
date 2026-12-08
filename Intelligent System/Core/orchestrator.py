@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any
+import re
 
 
 def _requires_manual_qa(task: dict[str, Any], qa_roles: list[dict[str, Any]]) -> bool:
@@ -12,11 +13,14 @@ def _requires_manual_qa(task: dict[str, Any], qa_roles: list[dict[str, Any]]) ->
         str(task.get("title", "")), str(task.get("request", "")),
         " ".join(str(x) for x in task.get("acceptance_criteria", [])),
     ]).lower()
-    return any(term in signals for term in (
-        "ui", "gui", "frontend", "front-end", "button", "screen", "page",
-        "layout", "visual", "voice", "microphone", "conversation", "user interface",
-        "website", "web app", "desktop app", "navigation", "form", "dialog",
-    ))
+    # Match UI/GUI as whole words: substring matching incorrectly treats
+    # backend words such as "build" (which contains "ui") as visual work.
+    user_visible_pattern = re.compile(
+        r"\\b(?:ui|gui|frontend|front-end|button|screen|page|layout|visual|voice|"
+        r"microphone|conversation|user interface|website|web app|desktop app|"
+        r"navigation|form|dialog)\\b"
+    )
+    return bool(user_visible_pattern.search(signals))
 
 
 def build_execution_plan(task: dict[str, Any]) -> dict[str, Any]:
