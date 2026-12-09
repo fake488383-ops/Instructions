@@ -405,8 +405,8 @@
   },
   "autonomous_intelligence_architecture": {
     "target": "modular_event_driven_autonomous_development_intelligence",
-    "implementation_status": "ROADMAP_DEFINED_EXISTING_CAPABILITIES_PARTIALLY_IMPLEMENTED_IN_capabilities.py",
-    "module_policy": "Do not create empty or duplicate modules. Extract existing capabilities incrementally, wire every module into server.py, and require tests plus runtime evidence before marking implemented.",
+    "implementation_status": "FOLDER_SCAFFOLD_CREATED_MODULE_MIGRATION_PENDING_EXISTING_CAPABILITIES_PARTIALLY_IMPLEMENTED_IN_ROOT_FILES",
+    "module_policy": "Core/ is the target location. Do not create empty or duplicate modules. Extract existing capabilities incrementally, wire each module into server.py/orchestrator, and require tests plus runtime evidence before marking implemented.",
     "modules": [
       {
         "file": "project_analyzer.py",
@@ -498,6 +498,24 @@
       "Agent/IDE monitoring requires actual host-side event and diagnostics integration.",
       "Autonomous remediation must be bounded, reversible where possible and approval-gated for risky actions.",
       "Self-improvement must never disable safety, approval or independent verification controls."
+    ]
+  },
+  "folder_architecture": {
+    "status": "SCAFFOLD_CREATED_RUNTIME_MIGRATION_PENDING",
+    "folders": {
+      "Core/": "Target location and migration map for the 14 intelligence modules; existing working capabilities remain in root files until safely extracted.",
+      "Agent Adapters/": "Agent-host compatibility documentation and sanitized configuration templates.",
+      "Connection Bridge/": "MCP communication contract and configuration; current transport remains stdio via root server.py.",
+      "Engineer Team/": "Existing authoritative 18 Engineer role definitions.",
+      "Governance Engine/": "Supervision, compliance and health policy scaffolding; not yet connected to runtime.",
+      "Tests/": "Unit, Integration, MCP, Security and End-to-End test organization."
+    },
+    "constraints": [
+      "Do not create a second MCP server or duplicate Engineer Team.",
+      "Do not move or break server.py or capabilities.py during the scaffold phase.",
+      "Do not create empty or duplicate Core modules; migrate existing capabilities incrementally with regression tests.",
+      "Governance Engine components are not active until implemented, wired and tested.",
+      "Test folder presence is not proof that tests exist or pass."
     ]
   }
 }
