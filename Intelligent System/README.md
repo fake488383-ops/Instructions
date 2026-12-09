@@ -53,9 +53,9 @@ The MCP server exposes `record_agent_activity` and `get_agent_activity`. The con
 ### Tests and implementation status
 
 - Unit and integration test files have been added under `Tests/Unit/` and `Tests/Integration/`.
-- Test files are authored but **have not yet been executed** in the target Python environment.
-- Live MCP startup/handshake, host tool discovery, activity-event delivery and IDE diagnostics remain NOT VERIFIED.
-- Run tests from this folder with: `python -m unittest discover -s Tests -p "test_*.py"`.
+- Unit, integration, static MCP-contract and security tests completed successfully in GitHub Actions (run #58).
+- The same suite can be run locally with: `python -m unittest discover -s Tests -p "test_*.py" -v`.
+- Live MCP startup/handshake, external host tool discovery, actual host event delivery and IDE diagnostics remain NOT VERIFIED.
 - Do not mark the system DEVELOPMENT READY until tests execute successfully and the connected host verifies live MCP tools and applicable IDE surfaces.
 
 ## Folder architecture
