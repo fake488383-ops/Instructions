@@ -15,4 +15,4 @@ The MCP server can only monitor events the connected AI Agent host explicitly se
 
 ## Verification status
 
-Governance unit/integration test files are present but have not yet been run in the target environment. Live MCP host discovery and event-delivery verification remain pending. Do not claim full governance readiness until these checks pass.
+Governance unit/integration tests passed in GitHub Actions run #58. Live MCP host discovery and real external event-delivery verification remain pending. Do not claim full governance readiness until these checks pass.
