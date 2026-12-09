@@ -30,10 +30,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **STATUS INTEGRITY:** PASS sirf successful actual verification par; FAIL actual failed check par; NOT VERIFIED jab check perform nahi hua ya evidence available nahi. Zaroori test/build/runtime status ko Before/After cell ke andar short taur par mention karo. Planned work ko completed work na likho.
 - **VISUAL STYLE:** Agent interface mein dark/black background, white text aur subtle gray borders use karo, agar renderer/theme support karta ho. Markdown mein HTML/CSS inject na karo.
 
-### Required Task Final Report Layout
-
 | Before | After |
 |---|---|
 | Missing / actual previous feature state | Actual added or updated feature state |
-| Actual previous behavior / configuration | Actual resulting behavior / configuration |
-| Actual previous verification state | Actual verified result, or NOT VERIFIED |
