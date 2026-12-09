@@ -24,19 +24,23 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 ## 5 Task Final Report
 
 - **MANDATORY REPORT:** Har task complete hone ke foran baad Task Final Report generate karo. Report active agent ke apne interface mein rendered table ki shakal mein ho, VS Code Terminal mein nahi. Sirf actual task activity aur verified evidence show karo. Task chhota ho to irrelevant rows omit karo. Koi result, Engineer, test ya metric invent na karo.
-- **REPORT STRUCTURE:** Task Final Report ek hi continuous table ho. Sab se upar `Before` aur `After` ke exactly 2 columns hon. Inke foran neeche ek full-width row ho jismein `Engineer Summary` title horizontally aur center-aligned ho; yeh row dono upar wale columns ki poori width cover kare. Is title row ke foran neeche exactly 3 equal-width columns hon, jin mein relevant active Engineers ki actual summary entries di jayen. Engineer Summary title ko teen columns mein repeat na karo.
-- **TABLE CONTENT:** Har relevant feature/change ko Before/After ke ek row mein compare karo. Left `Before` cell mein task se pehle ki actual state likho; right `After` cell mein task ke baad ki actual state likho. Agar feature pehle maujood nahi tha to `Missing` likho. Agar koi change nahi hua to actual unchanged state likho. Neeche ke 3 Engineer Summary columns mein sirf task mein waqai kaam karne wale Engineers ki entries rakho; inactive Engineers ya fabricated entries na dalo. `Actual contribution` ko alag column/field na banao.
-- **TABLE RENDERING:** Is exact merged-cell layout ke liye ek semantic HTML table use karo: `colspan="2"` se centered `Engineer Summary` title row banao, aur uske neeche 3 columns rakho. Table ko rendered table ki tarah dikhana hai, raw HTML source ya code block ki tarah nahi. Before/After aur Engineer Summary ke darmiyan koi blank row, paragraph, heading, spacer ya visual gap nahi hona chahiye. Agar agent ka renderer merged HTML table support na kare, to renderer-supported table layout use karo jo isi visual structure ko preserve kare; raw source code user ko mat dikhao.
+- **REPORT STRUCTURE:** Task Final Report sirf ek single, full-width, continuous table ho. Table ko available report area ki poori width tak stretch karo; start aur end edges aligned hon aur tamam rows ek hi table ke andar hon. Table ko alag tables, line-wise blocks, paragraphs ya sections mein split na karo. Top row mein `Before` aur `After` ke exactly 2 equal-width columns hon. Unke foran neeche `Engineer Summary` ki ek full-width row ho jo dono columns ki combined width cover kare aur center-aligned ho. Iske foran neeche exactly 3 equal-width columns hon: `Entry 1`, `Entry 2`, `Entry 3` ke liye. Yeh teen entries Engineer Summary ke neeche isi table ka hissa hon.
+- **TABLE CONTENT:** Har relevant feature/change ko Before/After ke ek row mein compare karo. Left `Before` cell mein task se pehle ki actual state likho; right `After` cell mein task ke baad ki actual state likho. Agar feature pehle maujood nahi tha to `Missing` likho. Agar koi change nahi hua to actual unchanged state likho. Engineer Summary ke neeche 3 columns mein sirf relevant active Engineers ki actual summary entries rakho; inactive Engineers ya fabricated entries na dalo. `Actual contribution` ko alag column/field na banao.
+- **TABLE RENDERING:** Ek semantic HTML table use karo jo poori available width le (`width="100%"` aur `table-layout:fixed`). Consistent 6-column grid use karo: `Before` aur `After` cells har ek `colspan="3"` hon; `Engineer Summary` title cell `colspan="6"` aur center-aligned ho; neeche ki 3 entry cells har ek `colspan="2"` hon. Is se har row ki total width exactly barabar rahegi aur tamam content ek hi table mein aligned rahega. Table ko rendered table ki tarah dikhana hai, raw HTML source ya code block ki tarah nahi. Koi gap, blank row, extra heading ya doosra table nahi. Agar renderer merged-cell table support na kare, to usi full-width single-table layout ka supported rendered alternative use karo; raw source code user ko mat dikhao.
 - **STATUS INTEGRITY:** PASS sirf successful actual verification par; FAIL actual failed check par; NOT VERIFIED jab check perform nahi hua ya evidence available nahi. Zaroori test/build/runtime status ko relevant cell mein short taur par mention karo. Planned work ko completed work na likho.
-- **VISUAL STYLE:** Agent interface mein dark/black background, white text aur subtle gray borders use karo, agar renderer/theme support karta ho. Table ke andar HTML/CSS styling inject na karo; sirf merged-cell structure aur center alignment ke liye semantic table markup use karo.
+- **VISUAL STYLE:** Agent interface mein dark/black background, white text aur subtle gray borders use karo, agar renderer/theme support karta ho. Table ko full available width mein render karo; content ko narrow ya alag line-wise tables mein mat todo.
 
-<table>
+<table width="100%" style="table-layout:fixed">
+  <colgroup>
+    <col width="16.666%"/><col width="16.666%"/><col width="16.666%"/>
+    <col width="16.666%"/><col width="16.666%"/><col width="16.666%"/>
+  </colgroup>
   <thead>
-    <tr><th>Before</th><th>After</th></tr>
+    <tr><th colspan="3">Before</th><th colspan="3">After</th></tr>
   </thead>
   <tbody>
-    <tr><td>Actual previous state</td><td>Actual updated state</td></tr>
-    <tr><th colspan="2" style="text-align:center">Engineer Summary</th></tr>
-    <tr><td>Engineer entry 1</td><td>Engineer entry 2</td><td>Engineer entry 3</td></tr>
+    <tr><td colspan="3">Actual previous state</td><td colspan="3">Actual updated state</td></tr>
+    <tr><th colspan="6" style="text-align:center">Engineer Summary</th></tr>
+    <tr><td colspan="2">Engineer entry 1</td><td colspan="2">Engineer entry 2</td><td colspan="2">Engineer entry 3</td></tr>
   </tbody>
 </table>
