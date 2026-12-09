@@ -150,9 +150,9 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><th colspan="60" style="text-align:center">BEFORE</th><th colspan="60" style="text-align:center">AFTER</th></tr>
   </thead>
   <tbody>
-    <tr><td colspan="60" style="text-align:center">Actual previous state</td><td colspan="60" style="text-align:center">Actual updated state</td></tr>
+    <tr><td colspan="60" style="text-align:center">Missing / Existing Title</td><td colspan="60" style="text-align:center">Added Title</td></tr>
     <tr><th colspan="120" style="text-align:center">ENGINEER SUMMARY</th></tr>
-    <tr><td colspan="30" style="text-align:center">Engineer entry 1</td><td colspan="30" style="text-align:center">Engineer entry 2</td><td colspan="30" style="text-align:center">Engineer entry 3</td><td colspan="30" style="text-align:center">Engineer entry 4</td></tr>
+    <tr><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td></tr>
     <tr><th colspan="120" style="text-align:center">TESTING SUMMARY</th></tr>
     <tr><td colspan="20" style="text-align:center">Testing Tool</td><td colspan="20" style="text-align:center">Testing Types</td><td colspan="20" style="text-align:center">Testing Feature</td><td colspan="20" style="text-align:center">MATRIX</td><td colspan="20" style="text-align:center">TEST</td><td colspan="20" style="text-align:center">STATUS</td></tr>
     <tr><th colspan="120" style="text-align:center">EXECUTION SUMMARY</th></tr>
@@ -163,3 +163,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="5" style="text-align:center;vertical-align:top">1</td><td colspan="115" style="text-align:left;vertical-align:top"><div>Feature Title</div><div>Short Description</div></td></tr>
   </tbody>
 </table>
+
+**BEFORE:** Agar feature project mein pehle se nahi hai to sirf `Missing` likho. Agar pehle se hai to uska exact title likho.
+**AFTER:** Project mein add ya integrate kiye gaye feature ka exact title likho.
+**ENGINEER SUMMARY:** Har active engineer ke liye `Engineer Name` aur uske neeche `Short Contribution` likho. Sirf relevant engineers include karo.
