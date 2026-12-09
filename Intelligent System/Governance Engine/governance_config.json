@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "status": "SCAFFOLD_ONLY",
+  "status": "IMPLEMENTED_INITIAL_RUNTIME_WIRING_TESTS_PENDING",
   "role": "supervision_and_policy",
   "not_a_coding_agent": true,
   "not_product_qa": true,
@@ -9,13 +9,27 @@
   "require_approval_for_paid_privileged_destructive_or_production_actions": true,
   "must_not_weaken_safety_controls": true,
   "host_monitoring": {
-    "mode": "event_driven",
+    "mode": "EXPLICIT_EVENT_DRIVEN",
     "requires_explicit_host_events": true,
-    "background_ide_visibility_assumed": false
+    "background_ide_visibility_assumed": false,
+    "unavailable_host_evidence_status": "NOT VERIFIED"
   },
-  "planned_components": [
+  "planned_components": [],
+  "implemented_components": [
     "supervision.py",
     "compliance_checker.py",
     "health_monitor.py"
-  ]
+  ],
+  "runtime_tools": [
+    "governance_review_task",
+    "record_agent_activity",
+    "get_agent_activity"
+  ],
+  "verification": {
+    "test_files_authored": true,
+    "tests_executed": false,
+    "live_mcp_handshake": "NOT VERIFIED",
+    "host_event_delivery": "NOT VERIFIED",
+    "ide_terminal_problems_debug_console": "NOT VERIFIED"
+  }
 }
