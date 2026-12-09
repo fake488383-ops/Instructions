@@ -31,7 +31,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **PROBLEM & SOLUTION:** Kaam ke dauran aane wali har actual problem ko `Problem` column mein aur uska kiya gaya hal `Solution` column mein saamne saamne likho. Dono entries short, clear aur factual hon; problem na aaye to `None`, aur hal pending ho to `Pending` likho. Sirf real problems aur unke actual solutions report karo.
 - **SUGGESTION SUMMARY:** Har report mein project ke liye exactly 7 relevant improvement suggestions do. Har suggestion mein `Feature Title` aur faida batati short description ho. Sirf ek template box rakho; 8th option `Apply for Improvement` ho, jo user ki approval par saaton suggestions apply kare.
 
-<table width="90%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
+<table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
     <col width="0.8333%"/>
     <col width="0.8333%"/>
