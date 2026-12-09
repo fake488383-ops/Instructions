@@ -30,8 +30,8 @@
       "NOT VERIFIED",
       "PARTIAL"
     ],
-    "task_storage": "in_memory",
-    "restart_behavior": "Task history is cleared when the MCP server process exits."
+    "task_storage": "in_memory_for_existing_task_reports; SQLite_for_capability_memory_and_plans",
+    "restart_behavior": "Existing dispatch/report task records clear on restart; saved memory, orchestration plans, tool inventory, incidents and checkpoints persist in local SQLite."
   },
   "safety": {
     "execute_project_commands": false,
@@ -361,6 +361,46 @@
       "host_integration_required": true,
       "unavailable_surface_status": "NOT VERIFIED",
       "no_future_error_free_guarantee": true
+    }
+  },
+  "capabilities": {
+    "persistent_memory": {
+      "enabled": true,
+      "storage": "SQLite",
+      "path": ".state/intelligent_system.sqlite3",
+      "stores_secrets": false
+    },
+    "task_orchestration": {
+      "enabled": true,
+      "dependency_graph_validation": true,
+      "cycle_detection": true,
+      "persistent_plans": true
+    },
+    "error_detection_recovery": {
+      "enabled": true,
+      "mode": "diagnose_and_recommend_bounded_actions",
+      "automatic_project_repairs": false
+    },
+    "project_understanding": {
+      "enabled": true,
+      "mode": "read_only_structure_and_manifest_inspection"
+    },
+    "tool_capability_manager": {
+      "enabled": true,
+      "mode": "inventory_and_reuse_assessment",
+      "automatic_install_or_removal": false
+    },
+    "version_control_rollback": {
+      "enabled": true,
+      "checkpoint_requires_clean_working_tree": true,
+      "rollback_mode": "prepare_command_only",
+      "server_executes_rollback": false
+    },
+    "independent_quality_verification": {
+      "enabled": true,
+      "mode": "artifact_and_report_consistency",
+      "executes_tests": false,
+      "does_not_replace_manual_qa": true
     }
   }
 }
