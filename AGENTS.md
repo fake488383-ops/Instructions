@@ -29,7 +29,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **TESTING SUMMARY:** Connected AI Agent aur Intelligent System se real-time values: Tool Name, Testing Type, Child Feature, short performance value (jaise `1.5 ms`), Count aur `PASS`/`FAIL`. Sirf actual tests report karo.
 - **EXECUTION SUMMARY:** Har actual EXE/build launch ke liye alag row show karo. `Execution Type` mein launch mode/configuration (Debug, Release ya doosri build) ke saath EXE/app ka exact title/name likho; `MATRIX` mein usi launch ki measured startup time, CPU%, RAM (MB), GPU%, CPU cycles aur Disk I/O short units mein; `STATUS` mein us launch ka `PASS`/`FAIL`. Sirf actual launches aur measured values report karo.
 - **PROBLEM & SOLUTION:** Kaam ke dauran aane wali har actual problem ko `Problem` column mein aur uska kiya gaya hal `Solution` column mein saamne saamne likho. Dono entries short, clear aur factual hon; problem na aaye to `None`, aur hal pending ho to `Pending` likho. Sirf real problems aur unke actual solutions report karo.
-- **SUGGESTION SUMMARY:** Har report mein project ke liye exactly 7 relevant improvement suggestions do. Har suggestion mein `Feature Title` aur faida batati short description ho. Sirf ek template box rakho; 8th option `Apply All` ho, jo user ki approval par saaton suggestions apply kare.
+- **SUGGESTION SUMMARY:** Har report mein project ke liye exactly 7 relevant improvement suggestions do. Har suggestion mein `Feature Title` aur faida batati short description ho. Sirf ek template box rakho; 8th option `Apply for Improvement` ho, jo user ki approval par saaton suggestions apply kare.
 
 <table width="90%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
@@ -171,6 +171,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
     <tr><td colspan="5" style="text-align:center;vertical-align:top;text-align:center !important" align="center">1</td><td colspan="115" style="text-align:left;vertical-align:top"><div>Feature Title</div><div>Short Description</div></td></tr>
-    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply All</td></tr>
+    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply for Improvement</td></tr>
   </tbody>
 </table>
