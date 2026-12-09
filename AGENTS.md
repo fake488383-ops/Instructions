@@ -15,11 +15,12 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 4 Automatic Roadmap Execution
+## 4 Intelligent System
 
-- **Primary Entry Point:** This `AGENTS.md` is the original primary entry point. Whenever an AI Agent follows it, the agent must read and follow `Intelligent System/AGENT_ROADMAP_AUTOMATION.md` as the single unified authority for Engineers, Governance, adapters, MCP, implementation, testing, verification, recovery and development-framework rules.
-- **Framework Location:** Keep all detailed development-framework instructions and components inside `Intelligent System/`, including `Engineers Teams/`, `Governance Engine/`, `MCP Server/`, `Agent Adapters/` and `Connection Bridge/`. Do not replace, shorten, rewrite or remove existing instructions in this `AGENTS.md`.
-- **Autonomous Execution:** Automatically perform all applicable roadmap automation, setup, connections and execution steps. Do not ask the user to repeat routine instructions; ask only when genuinely required user permission or credentials are needed.
+- **Roadmap Trigger:** Whenever the user says `follow agile roadmap` or requests work according to the project roadmap, the AI Agent must connect to and route the task through `Intelligent System/`. This section replaces the former Automatic Roadmap Execution point.
+- **Execution Flow:** Follow the architecture `AI Agent → Intelligent System → Engineer Team`. The Intelligent System is the central engineering controller: it understands the task and current project state, selects the relevant engineers from `Engineers Teams/`, assigns and coordinates their work, monitors progress, and manages handoffs.
+- **Governance & Verification:** The Intelligent System oversees applicable governance, testing, evidence, completion checks and blocked-task recovery. The AI Agent must use the configured MCP Server and Agent Bridge connection, follow the Intelligent System's dispatch and status results, and must not bypass the system by independently coordinating the Engineer Team.
+- **Framework Location:** Keep the Intelligent System components and their detailed instructions inside `Intelligent System/`, including `Engineers Teams/`, `Governance Engine/`, `MCP Server/`, `Agent Adapters/` and `Connection Bridge/`.
 
 ## 5 Task Final Report
 
