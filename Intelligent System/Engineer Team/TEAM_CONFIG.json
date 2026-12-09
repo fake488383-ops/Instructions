@@ -8,6 +8,10 @@
     "explicit_shared_file_authorization_required": true,
     "activate_only_relevant_engineers": true,
     "domain_self_check_required": true,
+    "professional_domain_expertise_required": true,
+    "senior_level_clean_code_required": true,
+    "domain_basic_testing_before_handoff": true,
+    "qa_sequence_enforced": true,
     "evidence_required": true,
     "autonomous_domain_discovery": true,
     "autonomous_tool_selection": true,
@@ -197,6 +201,24 @@
     }
   ],
   "qa_policy": {
+    "execution_order": [
+      {
+        "stage": 1,
+        "owner": "Implementing Domain Engineer",
+        "activity": "Write clean, maintainable, senior-level code strictly within the assigned domain, then run and record basic self-tests before handoff."
+      },
+      {
+        "stage": 2,
+        "owner": "QA Automation Engineer",
+        "activity": "Run relevant automated unit/integration/contract/regression suites and report actual results; do not implement production fixes."
+      },
+      {
+        "stage": 3,
+        "owner": "QA Testing Engineer",
+        "activity": "Independently launch and manually verify actual application/build targets and user workflows; mark unavailable targets NOT VERIFIED."
+      }
+    ],
+    "handoff_rule": "A domain engineer must complete and report basic self-testing before QA Automation begins. QA Automation must complete before QA Testing begins, unless Intelligent System explicitly records a justified dependency or blocker.",
     "qa_automation_engineer": {
       "owns": [
         "automated test frameworks",
@@ -211,6 +233,7 @@
         "production feature fixes"
       ],
       "autonomous": true,
+      "execution_stage": 2,
       "tool_limit": 500,
       "tool_limit_scope": "own managed active-tool inventory only",
       "tool_lifecycle": "Discover, evaluate, install, configure, use, update and dependency-aware prune autonomously when permitted; pause at 500 and never remove protected tools.",
@@ -282,6 +305,7 @@
       ],
       "unavailable_execution_status": "NOT VERIFIED",
       "autonomous_target_discovery": true,
+      "execution_stage": 3,
       "single_manual_pass": true,
       "automation_frameworks": false,
       "manual_policy": "One deliberate manual user-style pass per required target/workflow; no automation loops. Retest only after a fix or explicit assignment. Test relevant Debug, Release and other declared targets separately."
@@ -291,6 +315,9 @@
   "autonomy_standard": "AUTONOMY_STANDARD.md",
   "engineer_operating_contract": {
     "infer_routine_domain_work_without_user_enumeration": true,
+    "professional_senior_level_code_quality": true,
+    "engineer_basic_self_test_before_qa": true,
+    "qa_automation_before_manual_qa": true,
     "inspect_project_before_tool_selection": true,
     "reuse_existing_tools_before_installation": true,
     "strict_domain_ownership": true,
