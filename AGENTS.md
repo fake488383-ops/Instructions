@@ -156,7 +156,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><th colspan="60" style="text-align:center">BEFORE</th><th colspan="60" style="text-align:center">AFTER</th></tr>
   </thead>
   <tbody>
-    <tr><td colspan="60" style="text-align:center;vertical-align:middle">Missing Title</td><td colspan="60" style="text-align:center;vertical-align:middle">Edit Title</td></tr>
+    <tr><td colspan="60" align="center" style="text-align:center !important;vertical-align:middle">Missing Title</td><td colspan="60" align="center" style="text-align:center !important;vertical-align:middle">Edit Title</td></tr>
     <tr><th colspan="120" style="text-align:center">ENGINEER SUMMARY</th></tr>
     <tr><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top"><div>Engineer Name</div><div>Short Contribution</div></td></tr>
     <tr><th colspan="120" style="text-align:center">TESTING SUMMARY</th></tr>
