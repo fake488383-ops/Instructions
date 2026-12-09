@@ -153,7 +153,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <col width="0.8333%"/>
   </colgroup>
   <thead style="text-align:center">
-    <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
+    <tr><th colspan="120" style="text-align:center;text-align:center !important">BEFORE &amp; AFTER</th></tr>
   </thead>
   <tbody>
     <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important"><div>Existing Feature / State</div><div>Previous condition before changes</div></td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important"><div>Updated Feature / State</div><div>Final result after changes</div></td></tr>
