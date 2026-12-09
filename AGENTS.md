@@ -48,8 +48,9 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 | **EXECUTION SUMMARY** | Execution Type | Matrix | Status |  |
 |  | Debug EXE launch | Startup: actual; CPU: actual%; RAM: actual MB | PASS / FAIL / NOT VERIFIED |  |
 |  | Release EXE launch | Startup: actual; CPU: actual%; RAM: actual MB | PASS / FAIL / NOT VERIFIED |  |
-| **TESTING SUMMARY** | Testing Type | Testing Feature | Matrix | Test / Status |
-|  | UI Testing | Main Interface | Actual measured metrics | Actual result / PASS / FAIL / NOT VERIFIED |
+| **TESTING SUMMARY** |  |  |  |  |
+| Testing Type | Testing Feature | Matrix | Test | Status |
+| UI Testing | Main Interface | Actual measured metrics | Actual result | PASS / FAIL / NOT VERIFIED |
 | **PROBLEM AND SOLUTION** | Problem | Solution | Status |  |
 |  | Actual problem / None | Matching solution / Not required | Resolved / Unresolved / — |  |
 | **SUGGESTION SUMMARY** | Feature title | Short benefit | Proposed |  |
