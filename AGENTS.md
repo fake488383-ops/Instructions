@@ -15,12 +15,14 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 4 Intelligent System
+## 4 Intelligent System — Single Entry Point
 
-- **Roadmap Trigger:** Whenever the user says `follow agile roadmap` or requests work according to the project roadmap, the AI Agent must connect to and route the task through `Intelligent System/`. This section replaces the former Automatic Roadmap Execution point.
-- **Execution Flow:** Follow the architecture `AI Agent → Intelligent System → Engineer Team`. The Intelligent System is the central engineering controller: it understands the task and current project state, selects the relevant engineers from `Engineers Teams/`, assigns and coordinates their work, monitors progress, and manages handoffs.
-- **Governance & Verification:** The Intelligent System oversees applicable governance, testing, evidence, completion checks and blocked-task recovery. The AI Agent must use the configured MCP Server and Agent Bridge connection, follow the Intelligent System's dispatch and status results, and must not bypass the system by independently coordinating the Engineer Team.
-- **Framework Location:** Keep the Intelligent System components and their detailed instructions inside `Intelligent System/`, including `Engineers Teams/`, `Governance Engine/`, `MCP Server/`, `Agent Adapters/` and `Connection Bridge/`.
+- **Trigger:** When the user says `follow agents.md`, `follow AGENTS.md`, or `follow agile roadmap`, treat the root `AGENTS.md` as the single entry point and immediately execute the complete Development Readiness Gate defined in `Intelligent System/README.md` and `Intelligent System/intelligent_system.config.json`.
+- **Entry-point-only rule:** This file contains only the trigger and routing direction for Intelligent System. All detailed startup, MCP connection, Engineer activation, validation, verification, recovery, testing, evidence, and PASS-only reporting procedures must live inside `Intelligent System/`. Do not duplicate those procedures here.
+- **Mandatory route:** Follow `AI Agent (MCP host) → Intelligent System (MCP server) → Engineer Team`. Do not bypass Intelligent System or independently coordinate Engineers.
+- **No premature readiness:** Do not start project development and do not generate a Development Ready report until every mandatory readiness gate has an evidence-backed `PASS`. Any `FAIL`, `BLOCKED`, `NOT VERIFIED`, missing evidence, skipped check, timeout, or unavailable capability means readiness is not granted. Diagnose and perform only authorized safe recovery, then rerun affected checks. Never convert an unknown result into PASS.
+- **Detailed authority:** `Intelligent System/README.md` defines the executable host-side verification procedure; `Intelligent System/intelligent_system.config.json` defines the machine-readable gate policy; `Intelligent System/server.py` provides MCP tools and bounded server-side checks. If a check requires the connected AI Agent host or local project environment, the AI Agent must perform it and attach actual evidence.
+- **Root-file naming:** The repository's canonical root entry file is `AGENTS.md` (Windows paths are case-insensitive). Do not create a duplicate `agents.md` file.
 
 ## 5 Task Final Report
 
