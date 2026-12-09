@@ -71,16 +71,27 @@ Replace the example paths with the actual absolute path on the machine running t
 
 ## Task flow
 
-1. The AI agent calls `system_status` and `list_engineers` when it connects.
-2. The agent calls `dispatch_task` with the user's request and acceptance criteria.
-3. Intelligent System selects relevant engineers (or honors explicit `requested_engineers`) and returns instructions, scope, boundaries, dependencies, evidence and handoffs.
-4. The connected AI agent executes the work, observing project instructions, permissions and engineer ownership boundaries.
-5. The agent calls `report_task_result` with the actual status, changed paths and evidence.
-6. The agent can call `get_task_status` to retrieve the latest report.
+1. The AI agent calls `system_status`, `run_self_check`, and `list_engineers` when it connects.
+2. Health checks reload and validate authoritative configuration. If a local health check fails, core operations attempt one safe configuration reload and retry once.
+3. The agent can call `diagnose_system` to inspect local failures and `recover_system` to request a bounded recovery attempt.
+4. The agent calls `dispatch_task` with the user's request and acceptance criteria.
+5. Intelligent System selects relevant engineers (or honors explicit `requested_engineers`) and returns instructions, scope, boundaries, dependencies, evidence and handoffs.
+6. The connected AI agent executes the work, observing project instructions, permissions and engineer ownership boundaries.
+7. The agent calls `report_task_result` with the actual status, changed paths and evidence.
+8. The agent can call `get_task_status` to retrieve the latest report.
 
 ## Routing behavior
 
 Automatic routing uses configurable keyword matching against the task description and returns up to four relevant roles. If no role matches, Architecture Engineer is returned for initial scoping. This is a deterministic first-pass router, not an LLM semantic classifier; the connected agent should review relevance and request a corrected dispatch if needed.
+
+## Self-healing and recovery
+
+- Recovery is bounded and event-driven: health checks run on status/self-check calls and before core Engineer operations; a failed core check triggers one safe configuration reload and one retry.
+- Recovery can reload valid on-disk JSON configuration into memory, preserve the last-known-good in-memory configuration when reload fails, and revalidate Engineer instruction files and routing references.
+- `diagnose_system` reports local configuration and Engineer Team problems. `recover_system` attempts safe in-process recovery and reports whether the system remains blocked.
+- The server does not silently rewrite source/configuration files, install packages, change permissions, or perform destructive repairs. Missing or corrupted source files require restoration from a trusted source.
+- This is not a continuous external watchdog. An MCP stdio server cannot guarantee that it can restart itself after its own process exits, nor can it independently restart VS Code or reconnect a disconnected AI Agent. The MCP host must restart/reconnect the server and verify the live handshake and tool discovery.
+- Local `READY` means only that configuration and Engineer instruction checks passed. It does not prove that the AI Agent host is connected or that the host discovered/can call every tool.
 
 ## Task state and limitations
 
