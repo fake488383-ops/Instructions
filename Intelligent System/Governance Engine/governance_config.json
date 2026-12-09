@@ -27,9 +27,11 @@
   ],
   "verification": {
     "test_files_authored": true,
-    "tests_executed": false,
+    "tests_executed": true,
     "live_mcp_handshake": "NOT VERIFIED",
     "host_event_delivery": "NOT VERIFIED",
-    "ide_terminal_problems_debug_console": "NOT VERIFIED"
+    "ide_terminal_problems_debug_console": "NOT VERIFIED",
+    "test_execution_status": "PASS",
+    "github_actions_run_id": 48377989456
   }
 }
