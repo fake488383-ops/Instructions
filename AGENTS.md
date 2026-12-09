@@ -147,13 +147,13 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <col width="0.8333%"/>
   </colgroup>
   <thead style="text-align:center">
-    <tr><th colspan="60" style="text-align:center">Before</th><th colspan="60" style="text-align:center">After</th></tr>
+    <tr><th colspan="60" style="text-align:center">BEFORE</th><th colspan="60" style="text-align:center">AFTER</th></tr>
   </thead>
   <tbody>
     <tr><td colspan="60" style="text-align:center">Actual previous state</td><td colspan="60" style="text-align:center">Actual updated state</td></tr>
-    <tr><th colspan="120" style="text-align:center">Engineer Summary</th></tr>
+    <tr><th colspan="120" style="text-align:center">ENGINEER SUMMARY</th></tr>
     <tr><td colspan="30" style="text-align:center">Engineer entry 1</td><td colspan="30" style="text-align:center">Engineer entry 2</td><td colspan="30" style="text-align:center">Engineer entry 3</td><td colspan="30" style="text-align:center">Engineer entry 4</td></tr>
-    <tr><th colspan="120" style="text-align:center">Testing Summary</th></tr>
+    <tr><th colspan="120" style="text-align:center">TESTING SUMMARY</th></tr>
     <tr><td colspan="20" style="text-align:center">Testing Tool</td><td colspan="20" style="text-align:center">Testing Types</td><td colspan="20" style="text-align:center">Testing Feature</td><td colspan="20" style="text-align:center">MATRIX</td><td colspan="20" style="text-align:center">TEST</td><td colspan="20" style="text-align:center">STATUS</td></tr>
     <tr><th colspan="120" style="text-align:center">EXECUTION SUMMARY</th></tr>
     <tr><td colspan="30" style="text-align:center">Execution Type</td><td colspan="30" style="text-align:center">Matrix</td><td colspan="30" style="text-align:center">Task</td><td colspan="30" style="text-align:center">Status</td></tr>
