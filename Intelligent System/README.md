@@ -19,7 +19,7 @@ The connected AI agent remains the execution host. Intelligent System discovers 
 - `AGENT_MCP_CONFIG.example.json` — generic MCP host configuration example.
 - `Engineer Team/` — authoritative 18-engineer definitions and shared autonomy standard.
 
-All Intelligent System runtime/configuration files stay directly in this folder. Do not create a separate connector folder.
+Keep `server.py` as the root MCP entry point. Supporting architecture is organized into `Core/`, `Agent Adapters/`, `Connection Bridge/`, `Governance Engine/`, and `Tests/`. Do not create a second MCP server or duplicate the existing Engineer Team.
 
 ## Autonomous Intelligence Architecture
 
@@ -51,6 +51,19 @@ The long-term target is a modular, event-driven autonomous development intellige
 - Real agent monitoring requires supported host-side events/APIs. A stdio MCP server cannot independently observe an IDE, terminal, Problems panel or Debug Console unless the connected host exposes those capabilities.
 - Autonomous fixes must be bounded, permission-aware, tested and reversible. The system must never weaken or disable its own safety, approval or verification rules.
 - Keep the current working implementation operational during each migration. Add module-level tests and run the complete existing test suite before marking a module implemented.
+
+## Folder architecture
+
+| Folder | Purpose | Current state |
+|---|---|---|
+| `Core/` | Target home and migration map for the 14 intelligence modules | Structure documented; existing capabilities remain in root files until safely migrated |
+| `Agent Adapters/` | Agent-host compatibility guidance and sanitized config templates | Scaffold created |
+| `Connection Bridge/` | MCP communication contract and bridge configuration | Contract/config scaffold created; runtime remains stdio via root `server.py` |
+| `Engineer Team/` | Authoritative 18 Engineer role definitions | Existing |
+| `Governance Engine/` | Supervision, compliance and health policy | Scaffold created; not yet wired into runtime |
+| `Tests/` | Unit, integration, MCP, security and end-to-end test organization | Test structure created; test suites still need implementation |
+
+The folder READMEs define ownership and implementation boundaries. A README/config scaffold does not mean the corresponding runtime capability is implemented.
 
 ## Requirements
 
