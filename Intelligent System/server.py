@@ -1,13 +1,12 @@
-"""MCP entry point for Intelligent System.
+"""MCP gateway for Intelligent System with bounded self-healing.
 
 The connected AI agent remains the execution host. This server provides
-Engineer Team discovery, scoped dispatch packets, and task-result tracking.
-It does not execute project code or spawn independent LLM agents.
+Engineer Team discovery, scoped dispatch, task tracking, health diagnosis,
+and safe in-process recovery. It cannot restart the MCP host or an AI agent.
 """
 from __future__ import annotations
 
 import json
-import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,29 +19,65 @@ TEAM_ROOT = ROOT / "Engineer Team"
 TEAM_CONFIG_PATH = TEAM_ROOT / "TEAM_CONFIG.json"
 SYSTEM_CONFIG_PATH = ROOT / "intelligent_system.config.json"
 
-with TEAM_CONFIG_PATH.open("r", encoding="utf-8") as handle:
-    TEAM_CONFIG: dict[str, Any] = json.load(handle)
-with SYSTEM_CONFIG_PATH.open("r", encoding="utf-8") as handle:
-    SYSTEM_CONFIG: dict[str, Any] = json.load(handle)
-
-ENGINEERS = TEAM_CONFIG["engineers"]
-ROUTING_KEYWORDS: dict[str, list[str]] = SYSTEM_CONFIG["routing_keywords"]
-VALID_STATUSES = set(TEAM_CONFIG["statuses"])
+TEAM_CONFIG: dict[str, Any] = {}
+SYSTEM_CONFIG: dict[str, Any] = {}
+ENGINEERS: list[dict[str, Any]] = []
+ROUTING_KEYWORDS: dict[str, list[str]] = {}
+VALID_STATUSES: set[str] = set()
 TASKS: dict[str, dict[str, Any]] = {}
-
-mcp = FastMCP(
-    SYSTEM_CONFIG["mcp"]["server_name"],
-    instructions=(
-        "You are the Intelligent System gateway. Route work through the "
-        "configured Engineer Team. Read engineer instructions and dispatch "
-        "scoped assignments. The connected AI agent executes the work; "
-        "never claim that an engineer ran independently."
-    ),
-)
+LAST_RECOVERY: dict[str, Any] = {"status": "NOT_RUN", "actions": []}
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _load_runtime_config() -> None:
+    """Load and validate config atomically; retain last-known-good state on failure."""
+    global TEAM_CONFIG, SYSTEM_CONFIG, ENGINEERS, ROUTING_KEYWORDS, VALID_STATUSES
+
+    with TEAM_CONFIG_PATH.open("r", encoding="utf-8") as handle:
+        candidate_team = json.load(handle)
+    with SYSTEM_CONFIG_PATH.open("r", encoding="utf-8") as handle:
+        candidate_system = json.load(handle)
+
+    candidate_engineers = candidate_team["engineers"]
+    candidate_routing = candidate_system["routing_keywords"]
+    candidate_statuses = set(candidate_team["statuses"])
+    expected_count = candidate_system["team"]["expected_engineer_count"]
+
+    if not isinstance(candidate_engineers, list) or not candidate_engineers:
+        raise ValueError("Engineer Team configuration must contain a non-empty engineers list.")
+    role_ids = [item["role_id"] for item in candidate_engineers]
+    if len(role_ids) != len(set(role_ids)):
+        raise ValueError("Engineer Team configuration contains duplicate role IDs.")
+    if len(candidate_engineers) != candidate_team["engineer_count"] or len(candidate_engineers) != expected_count:
+        raise ValueError("Engineer Team count does not match configured expected count.")
+    if not isinstance(candidate_routing, dict):
+        raise ValueError("Routing keywords must be a JSON object.")
+    unknown_routes = sorted(set(candidate_routing) - set(role_ids))
+    if unknown_routes:
+        raise ValueError(f"Routing references unknown role IDs: {unknown_routes}")
+
+    # Swap only after every structural validation has passed.
+    TEAM_CONFIG = candidate_team
+    SYSTEM_CONFIG = candidate_system
+    ENGINEERS = candidate_engineers
+    ROUTING_KEYWORDS = candidate_routing
+    VALID_STATUSES = candidate_statuses
+
+
+def _safe_reload_runtime_config() -> dict[str, Any]:
+    """Attempt a bounded, read-only recovery by reloading valid on-disk config."""
+    try:
+        _load_runtime_config()
+        return {"status": "RECOVERED", "action": "Reloaded and validated runtime configuration."}
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
+        return {
+            "status": "FAILED",
+            "action": "Configuration reload was attempted; last-known-good in-memory state was preserved.",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
 
 
 def _find_engineer(role_id: str) -> dict[str, Any] | None:
@@ -85,37 +120,74 @@ def _select_engineers(task: str, requested: list[str] | None) -> list[dict[str, 
 
     scores.sort(reverse=True, key=lambda item: (item[0], item[1]))
     if not scores:
-        # Architecture owns initial system-level analysis when no domain is clear.
-        fallback = _find_engineer("architecture")
+        fallback = _find_engineer(SYSTEM_CONFIG["routing"]["no_match_fallback_role_id"])
         return [fallback] if fallback else []
     limit = int(SYSTEM_CONFIG["routing"]["max_automatic_engineers"])
     return [entry[2] for entry in scores[:limit]]
 
 
 def _health_check() -> dict[str, Any]:
-    missing_files = []
+    missing_files: list[str] = []
+    invalid_folders: list[str] = []
     for engineer in ENGINEERS:
-        expected = _engineer_folder(engineer) / "ENGINEER.md"
-        if not expected.is_file():
-            missing_files.append(str(expected.relative_to(ROOT)))
+        try:
+            expected = _engineer_folder(engineer) / "ENGINEER.md"
+            if not expected.is_file():
+                missing_files.append(str(expected.relative_to(ROOT)))
+        except (KeyError, OSError, ValueError) as exc:
+            invalid_folders.append(f'{engineer.get("name", "unknown")}: {exc}')
+
     role_ids = [item["role_id"] for item in ENGINEERS]
     duplicate_role_ids = sorted({role for role in role_ids if role_ids.count(role) > 1})
     unknown_routing_roles = sorted(set(ROUTING_KEYWORDS) - set(role_ids))
-    count_ok = len(ENGINEERS) == TEAM_CONFIG["engineer_count"] == SYSTEM_CONFIG["team"]["expected_engineer_count"]
-    ok = count_ok and not missing_files and not duplicate_role_ids and not unknown_routing_roles
+    expected_count = SYSTEM_CONFIG.get("team", {}).get("expected_engineer_count")
+    count_ok = len(ENGINEERS) == TEAM_CONFIG.get("engineer_count") == expected_count
+    ok = count_ok and not missing_files and not invalid_folders and not duplicate_role_ids and not unknown_routing_roles
     return {
-        "status": "READY" if ok else "CONFIG_ERROR",
+        "status": "READY" if ok else "DEGRADED",
         "team_size": len(ENGINEERS),
-        "configured_team_size": TEAM_CONFIG["engineer_count"],
+        "configured_team_size": TEAM_CONFIG.get("engineer_count"),
+        "expected_team_size": expected_count,
         "missing_engineer_files": missing_files,
+        "invalid_engineer_folders": invalid_folders,
         "duplicate_role_ids": duplicate_role_ids,
         "unknown_routing_role_ids": unknown_routing_roles,
+        "mcp_host_connection": "NOT_VERIFIABLE_FROM_SERVER_SIDE",
+        "note": "READY covers local configuration and Engineer files only; the MCP host must verify the live handshake and tool discovery.",
     }
+
+
+def _ensure_runtime_ready() -> None:
+    """Try one safe config reload before refusing a core operation."""
+    health = _health_check()
+    if health["status"] == "READY":
+        return
+    recovery = _safe_reload_runtime_config()
+    health = _health_check()
+    if health["status"] != "READY":
+        raise RuntimeError(
+            "Intelligent System is not ready after one safe recovery attempt. "
+            f"Health={health}; recovery={recovery}"
+        )
+
+
+_load_runtime_config()
+
+mcp = FastMCP(
+    SYSTEM_CONFIG["mcp"]["server_name"],
+    instructions=(
+        "You are the Intelligent System gateway. Route work through the "
+        "configured Engineer Team. Diagnose local health issues and use only "
+        "bounded, read-only self-recovery. The connected AI agent executes "
+        "project work; never claim that engineers ran independently."
+    ),
+)
 
 
 @mcp.tool()
 def system_status() -> dict[str, Any]:
-    """Run a lightweight configuration and engineer-file readiness check."""
+    """Check local gateway configuration and Engineer Team readiness."""
+    recovery = _safe_reload_runtime_config()
     health = _health_check()
     return {
         "system": SYSTEM_CONFIG["system_name"],
@@ -123,18 +195,74 @@ def system_status() -> dict[str, Any]:
         "transport": "MCP stdio",
         "task_tracking": "in-memory for this server session",
         "independent_engineer_runtimes": False,
+        "last_config_recovery": recovery,
     }
 
 
 @mcp.tool()
 def run_self_check() -> dict[str, Any]:
-    """Validate team count, role IDs, routing references, and engineer instruction files."""
-    return _health_check()
+    """Validate configuration, role IDs, routing references, and Engineer files."""
+    recovery = _safe_reload_runtime_config()
+    health = _health_check()
+    return {"health": health, "config_reload_recovery": recovery}
+
+
+@mcp.tool()
+def diagnose_system() -> dict[str, Any]:
+    """Diagnose local configuration and Engineer Team issues without modifying files."""
+    recovery = _safe_reload_runtime_config()
+    health = _health_check()
+    issues: list[dict[str, str]] = []
+    if health["status"] != "READY":
+        if health["missing_engineer_files"]:
+            issues.append({"area": "engineer_instructions", "problem": "One or more ENGINEER.md files are missing.", "suggested_action": "Restore the missing instruction file from the trusted repository."})
+        if health["invalid_engineer_folders"]:
+            issues.append({"area": "engineer_paths", "problem": "One or more Engineer folder paths are invalid.", "suggested_action": "Correct the folder name/path in the trusted configuration after review."})
+        if health["duplicate_role_ids"] or health["unknown_routing_role_ids"] or health["team_size"] != health["expected_team_size"]:
+            issues.append({"area": "team_configuration", "problem": "Engineer Team IDs, routing references, or configured count are inconsistent.", "suggested_action": "Correct the authoritative TEAM_CONFIG.json and routing configuration, then rerun self-check."})
+    return {
+        "diagnosis": "NO_LOCAL_CONFIGURATION_ISSUES" if not issues else "ISSUES_FOUND",
+        "health": health,
+        "recovery_attempt": recovery,
+        "issues": issues,
+        "host_connection": "Cannot be diagnosed from inside an MCP stdio server; verify from the AI agent host by checking connection, tool discovery, and successful tool calls.",
+    }
+
+
+@mcp.tool()
+def recover_system() -> dict[str, Any]:
+    """Attempt safe in-process recovery; never edits files, restarts the host, or changes permissions."""
+    global LAST_RECOVERY
+    actions = [_safe_reload_runtime_config()]
+    health = _health_check()
+    if health["status"] == "READY":
+        result = {
+            "status": "RECOVERED_OR_HEALTHY",
+            "actions": actions,
+            "health": health,
+            "scope": "Reloaded and validated local runtime configuration and Engineer instruction paths.",
+            "limitations": [
+                "No project files or configuration files were modified.",
+                "This tool cannot restart a stopped MCP process or reconnect a disconnected AI agent.",
+                "The AI agent host must perform and verify host-side reconnection and tool discovery.",
+            ],
+        }
+    else:
+        result = {
+            "status": "BLOCKED",
+            "actions": actions,
+            "health": health,
+            "scope": "Safe in-process recovery only.",
+            "next_step": "Restore or correct the reported source configuration/instruction files, then retry. No destructive automatic edits were made.",
+        }
+    LAST_RECOVERY = {"status": result["status"], "actions": actions, "at": _utc_now()}
+    return result
 
 
 @mcp.tool()
 def list_engineers() -> list[dict[str, Any]]:
-    """List all configured engineers, role IDs, domains, and boundaries."""
+    """List all configured Engineers, role IDs, domains, and boundaries."""
+    _ensure_runtime_ready()
     return [
         {
             "sequence": item["sequence"],
@@ -150,6 +278,7 @@ def list_engineers() -> list[dict[str, Any]]:
 @mcp.tool()
 def get_engineer_instructions(role_id: str) -> dict[str, str]:
     """Read the authoritative ENGINEER.md for one role_id."""
+    _ensure_runtime_ready()
     engineer = _find_engineer(role_id)
     if engineer is None:
         raise ValueError(f"Unknown engineer role_id: {role_id}")
@@ -170,13 +299,8 @@ def dispatch_task(
     dependencies: list[str] | None = None,
     required_evidence: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Create a scoped task packet and route it to relevant Engineer Team roles.
-
-    Use requested_engineers only when the task owner/roles are already known.
-    Otherwise Intelligent System selects relevant roles from task wording.
-    This tool dispatches instructions to the connected AI agent; it does not
-    launch separate AI workers or execute repository changes itself.
-    """
+    """Create a scoped task packet and route it to relevant Engineer Team roles."""
+    _ensure_runtime_ready()
     if not task_description.strip():
         raise ValueError("task_description must not be empty.")
 
