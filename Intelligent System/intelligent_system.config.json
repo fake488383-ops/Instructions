@@ -405,88 +405,89 @@
   },
   "autonomous_intelligence_architecture": {
     "target": "modular_event_driven_autonomous_development_intelligence",
-    "implementation_status": "FOLDER_SCAFFOLD_CREATED_MODULE_MIGRATION_PENDING_EXISTING_CAPABILITIES_PARTIALLY_IMPLEMENTED_IN_ROOT_FILES",
+    "implementation_status": "INITIAL_MODULAR_SERVICES_ADDED_AND_SERVER_WIRED_TEST_EXECUTION_AND_LIVE_HOST_VERIFICATION_PENDING",
     "module_policy": "Core/ is the target location. Do not create empty or duplicate modules. Extract existing capabilities incrementally, wire each module into server.py/orchestrator, and require tests plus runtime evidence before marking implemented.",
     "modules": [
       {
         "file": "project_analyzer.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Project structure, manifests, dependencies and stack discovery",
         "existing_coverage": "capabilities.py: inspect_project (read-only initial coverage)"
       },
       {
         "file": "architecture_intelligence.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Architecture, module boundaries, naming and file/folder placement"
       },
       {
         "file": "task_planner.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Subtask planning, dependency graph validation and acceptance criteria",
         "existing_coverage": "capabilities.py: orchestrate_task (initial coverage)"
       },
       {
         "file": "autonomous_orchestrator.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Coordinate connected agent, Engineers, handoffs and task lifecycle",
         "existing_coverage": "server.py: dispatch_task and report_task_result (initial lifecycle coverage)"
       },
       {
         "file": "agent_monitor.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Consume supported agent-host events and track execution state",
-        "constraint": "Requires real host-side event/API integration; no inferred background visibility."
+        "constraint": "Requires real host-side event/API integration; no inferred background visibility.",
+        "host_constraint": "Receives only explicit events submitted by the connected host; no background IDE visibility."
       },
       {
         "file": "diagnostic_engine.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Correlate diagnostics and failures to identify root causes",
         "existing_coverage": "capabilities.py: analyze_failure (initial classification coverage)"
       },
       {
         "file": "self_healing_engine.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Coordinate bounded fix, retest and escalation cycles",
         "constraint": "Execution is performed by the connected agent and remains permission-gated."
       },
       {
         "file": "performance_optimizer.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Find bottlenecks and compare measured before/after benchmarks"
       },
       {
         "file": "memory_engine.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Persist and retrieve non-secret decisions, lessons and verified solutions",
         "existing_coverage": "capabilities.py: memory_save and memory_recall"
       },
       {
         "file": "tool_manager.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Tool inventory, reuse assessment and approved lifecycle management",
         "existing_coverage": "capabilities.py: manage_tool_inventory"
       },
       {
         "file": "verification_engine.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Independent test, artifact, diagnostic and evidence verification",
         "existing_coverage": "capabilities.py: verify_evidence_bundle (metadata/artifact consistency only)"
       },
       {
         "file": "self_improvement_engine.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Propose benchmark-backed, controlled system improvements",
         "constraint": "Cannot modify or weaken safety, approval or verification controls."
       },
       {
         "file": "recovery_manager.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Checkpoints, safe recovery plans and approval-gated rollback",
         "existing_coverage": "capabilities.py: create_git_checkpoint and prepare_rollback"
       },
       {
         "file": "safety_policy_engine.py",
-        "status": "PLANNED",
+        "status": "CODE_ADDED_TESTS_AUTHORED_RUNTIME_VERIFICATION_PENDING",
         "responsibility": "Permissions, risk checks and approval boundaries",
         "existing_coverage": "intelligent_system.config.json safety policy (initial declarative coverage)"
       }
@@ -497,18 +498,21 @@
       "Require module tests, full regression tests and live MCP runtime verification before changing a module status to IMPLEMENTED.",
       "Agent/IDE monitoring requires actual host-side event and diagnostics integration.",
       "Autonomous remediation must be bounded, reversible where possible and approval-gated for risky actions.",
-      "Self-improvement must never disable safety, approval or independent verification controls."
+      "Self-improvement must never disable safety, approval or independent verification controls.",
+      "Run Tests/Unit and Tests/Integration in the target Python 3.10+ environment; do not infer PASS from test-file presence.",
+      "Verify server startup, MCP handshake, discovery and successful calls to the new activity and governance tools from the actual connected host.",
+      "Verify host event delivery and IDE diagnostics using real supported host APIs; unavailable surfaces remain NOT VERIFIED."
     ]
   },
   "folder_architecture": {
-    "status": "SCAFFOLD_CREATED_RUNTIME_MIGRATION_PENDING",
+    "status": "INITIAL_RUNTIME_MODULES_AND_GOVERNANCE_WIRED_TEST_EXECUTION_PENDING",
     "folders": {
-      "Core/": "Target location and migration map for the 14 intelligence modules; existing working capabilities remain in root files until safely extracted.",
+      "Core/": "14 initial Python service modules added and imported by server.py; advanced capabilities and runtime verification remain pending.",
       "Agent Adapters/": "Agent-host compatibility documentation and sanitized configuration templates.",
       "Connection Bridge/": "MCP communication contract and configuration; current transport remains stdio via root server.py.",
       "Engineer Team/": "Existing authoritative 18 Engineer role definitions.",
-      "Governance Engine/": "Supervision, compliance and health policy scaffolding; not yet connected to runtime.",
-      "Tests/": "Unit, Integration, MCP, Security and End-to-End test organization."
+      "Governance Engine/": "supervision, compliance and event-health modules added and loaded by server.py; tests and live host verification pending.",
+      "Tests/": "Unit and integration test files added; not yet executed in target environment."
     },
     "constraints": [
       "Do not create a second MCP server or duplicate Engineer Team.",
@@ -517,5 +521,19 @@
       "Governance Engine components are not active until implemented, wired and tested.",
       "Test folder presence is not proof that tests exist or pass."
     ]
+  },
+  "runtime_integration": {
+    "core_module_imports": "WIRED_IN_SERVER",
+    "governance_tools": [
+      "governance_review_task"
+    ],
+    "agent_activity_tools": [
+      "record_agent_activity",
+      "get_agent_activity"
+    ],
+    "host_activity_mode": "EXPLICIT_EVENTS_ONLY",
+    "live_mcp_handshake": "NOT VERIFIED",
+    "test_execution": "NOT RUN",
+    "ide_terminal_problems_debug_console": "NOT VERIFIED"
   }
 }
