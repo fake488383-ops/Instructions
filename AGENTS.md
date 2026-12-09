@@ -147,7 +147,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <col width="0.8333%"/>
   </colgroup>
   <thead>
-    <tr><th colspan="60">Before</th><th colspan="60">After</th></tr>
+    <tr><th colspan="60" style="text-align:center">Before</th><th colspan="60" style="text-align:center">After</th></tr>
   </thead>
   <tbody>
     <tr><td colspan="60">Actual previous state</td><td colspan="60">Actual updated state</td></tr>
