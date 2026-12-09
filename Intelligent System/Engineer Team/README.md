@@ -6,8 +6,6 @@
 All 18 engineers must follow [AUTONOMY_STANDARD.md](AUTONOMY_STANDARD.md) and their own `ENGINEER.md`. They inspect the actual project, infer routine domain work, select suitable tools/checks, execute within their domain, self-verify and report evidence. Users should not need to enumerate every ordinary step. Paid, privileged, destructive, production-impacting and cross-domain actions remain controlled.
 
 ## Domain ownership
-
-## Domain ownership
 | # | Engineer | Exclusive responsibility |
 |---:|---|---|
 | 1 | UI-UX Engineer | UX research, user journeys, wireframes, prototypes, visual design, interaction states, design systems, usability and accessibility design. |
