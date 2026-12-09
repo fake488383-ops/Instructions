@@ -220,9 +220,9 @@
     "health_checks": "Run on system status, self-check, and before core Engineer operations.",
     "diagnosis": "Identify local configuration, routing, Engineer instruction, and folder-path failures.",
     "automatic_recovery": [
-      "Reload authoritative JSON configuration into memory after validation.",
-      "Preserve last-known-good in-memory configuration if reload fails.",
-      "Retry a core operation once after a failed health check and safe reload.",
+      "Reload authoritative JSON configuration into memory after structural validation.",
+      "Preserve last-known-good in-memory configuration if reload fails, while marking readiness DEGRADED.",
+      "Before each core Engineer operation, perform one bounded configuration reload and health validation; block the operation if validation remains unhealthy.",
       "Revalidate Engineer instruction files and routing references after recovery."
     ],
     "forbidden_actions": [
