@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "system_name": "Intelligent System",
+  "purpose": "Vendor-neutral MCP gateway between a connected AI agent and the Engineer Team.",
+  "mcp": {
+    "server_name": "intelligent-system",
+    "transport": "stdio",
+    "entry_point": "server.py",
+    "python": "3.10+",
+    "startup_command": "python server.py"
+  },
+  "team": {
+    "config_file": "Engineer Team/TEAM_CONFIG.json",
+    "autonomy_standard": "Engineer Team/AUTONOMY_STANDARD.md",
+    "source_of_truth": "Engineer Team/*/ENGINEER.md",
+    "expected_engineer_count": 18
+  },
+  "routing": {
+    "mode": "keyword-assisted with explicit role override",
+    "max_automatic_engineers": 4,
+    "no_match_fallback_role_id": "architecture",
+    "note": "AI agent must review assignment relevance and may request a corrected dispatch before implementation."
+  },
+  "task_lifecycle": {
+    "statuses": [
+      "DISPATCHED",
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT VERIFIED",
+      "PARTIAL"
+    ],
+    "task_storage": "in_memory",
+    "restart_behavior": "Task history is cleared when the MCP server process exits."
+  },
+  "safety": {
+    "execute_project_commands": false,
+    "modify_project_files": false,
+    "spawn_independent_llm_agents": false,
+    "connected_agent_executes_assignments": true,
+    "respect_engineer_domain_boundaries": true,
+    "require_approval_for_paid_privileged_destructive_or_production_actions": true,
+    "never_claim_unrun_checks_passed": true
+  },
+  "routing_keywords": {
+    "ui_ux": [
+      "ux",
+      "ui design",
+      "wireframe",
+      "prototype",
+      "user journey",
+      "design system",
+      "accessibility design"
+    ],
+    "architecture": [
+      "architecture",
+      "folder structure",
+      "file structure",
+      "module boundary",
+      "dependency",
+      "technical design"
+    ],
+    "frontend": [
+      "frontend",
+      "front-end",
+      "html",
+      "css",
+      "javascript",
+      "typescript",
+      "react",
+      "vue",
+      "screen",
+      "browser ui"
+    ],
+    "backend": [
+      "backend",
+      "back-end",
+      "server",
+      "business logic",
+      "service",
+      "background job"
+    ],
+    "database": [
+      "database",
+      "sql",
+      "schema",
+      "migration",
+      "query",
+      "index",
+      "postgres",
+      "mysql",
+      "sqlite"
+    ],
+    "api_integration": [
+      "api integration",
+      "third-party api",
+      "sdk",
+      "oauth",
+      "webhook",
+      "external api",
+      "rest api",
+      "graphql"
+    ],
+    "ai_ml": [
+      "ai model",
+      "machine learning",
+      "llm",
+      "inference",
+      "embedding",
+      "rag",
+      "training",
+      "fine-tuning"
+    ],
+    "network": [
+      "network",
+      "wifi",
+      "wi-fi",
+      "ethernet",
+      "dns",
+      "dhcp",
+      "routing",
+      "firewall",
+      "connectivity",
+      "lan",
+      "wan",
+      "mdns"
+    ],
+    "security": [
+      "security",
+      "vulnerability",
+      "threat model",
+      "authentication",
+      "authorization",
+      "encryption",
+      "access control"
+    ],
+    "privacy": [
+      "privacy",
+      "personal data",
+      "consent",
+      "data retention",
+      "data deletion",
+      "privacy policy"
+    ],
+    "performance": [
+      "performance",
+      "latency",
+      "throughput",
+      "profiling",
+      "memory usage",
+      "cpu usage",
+      "benchmark",
+      "optimization"
+    ],
+    "reliability": [
+      "reliability",
+      "resilience",
+      "recovery",
+      "failover",
+      "availability",
+      "fault tolerance"
+    ],
+    "observability": [
+      "logging",
+      "logs",
+      "metrics",
+      "tracing",
+      "telemetry",
+      "dashboard",
+      "alert"
+    ],
+    "devops": [
+      "ci/cd",
+      "pipeline",
+      "build automation",
+      "github actions",
+      "continuous integration",
+      "continuous delivery"
+    ],
+    "cloud": [
+      "cloud",
+      "aws",
+      "azure",
+      "gcp",
+      "hosting",
+      "infrastructure as code",
+      "terraform"
+    ],
+    "release": [
+      "release",
+      "packaging",
+      "installer",
+      "artifact",
+      "versioning",
+      "distribution",
+      "signing"
+    ],
+    "qa_automation": [
+      "automated test",
+      "test automation",
+      "pytest",
+      "playwright",
+      "regression suite",
+      "test framework",
+      "ci tests"
+    ],
+    "qa_testing": [
+      "manual test",
+      "launch app",
+      "test executable",
+      "debug build",
+      "release build",
+      "manual qa",
+      "user workflow test"
+    ]
+  }
+}
