@@ -402,5 +402,102 @@
       "executes_tests": false,
       "does_not_replace_manual_qa": true
     }
+  },
+  "autonomous_intelligence_architecture": {
+    "target": "modular_event_driven_autonomous_development_intelligence",
+    "implementation_status": "ROADMAP_DEFINED_EXISTING_CAPABILITIES_PARTIALLY_IMPLEMENTED_IN_capabilities.py",
+    "module_policy": "Do not create empty or duplicate modules. Extract existing capabilities incrementally, wire every module into server.py, and require tests plus runtime evidence before marking implemented.",
+    "modules": [
+      {
+        "file": "project_analyzer.py",
+        "status": "PLANNED",
+        "responsibility": "Project structure, manifests, dependencies and stack discovery",
+        "existing_coverage": "capabilities.py: inspect_project (read-only initial coverage)"
+      },
+      {
+        "file": "architecture_intelligence.py",
+        "status": "PLANNED",
+        "responsibility": "Architecture, module boundaries, naming and file/folder placement"
+      },
+      {
+        "file": "task_planner.py",
+        "status": "PLANNED",
+        "responsibility": "Subtask planning, dependency graph validation and acceptance criteria",
+        "existing_coverage": "capabilities.py: orchestrate_task (initial coverage)"
+      },
+      {
+        "file": "autonomous_orchestrator.py",
+        "status": "PLANNED",
+        "responsibility": "Coordinate connected agent, Engineers, handoffs and task lifecycle",
+        "existing_coverage": "server.py: dispatch_task and report_task_result (initial lifecycle coverage)"
+      },
+      {
+        "file": "agent_monitor.py",
+        "status": "PLANNED",
+        "responsibility": "Consume supported agent-host events and track execution state",
+        "constraint": "Requires real host-side event/API integration; no inferred background visibility."
+      },
+      {
+        "file": "diagnostic_engine.py",
+        "status": "PLANNED",
+        "responsibility": "Correlate diagnostics and failures to identify root causes",
+        "existing_coverage": "capabilities.py: analyze_failure (initial classification coverage)"
+      },
+      {
+        "file": "self_healing_engine.py",
+        "status": "PLANNED",
+        "responsibility": "Coordinate bounded fix, retest and escalation cycles",
+        "constraint": "Execution is performed by the connected agent and remains permission-gated."
+      },
+      {
+        "file": "performance_optimizer.py",
+        "status": "PLANNED",
+        "responsibility": "Find bottlenecks and compare measured before/after benchmarks"
+      },
+      {
+        "file": "memory_engine.py",
+        "status": "PLANNED",
+        "responsibility": "Persist and retrieve non-secret decisions, lessons and verified solutions",
+        "existing_coverage": "capabilities.py: memory_save and memory_recall"
+      },
+      {
+        "file": "tool_manager.py",
+        "status": "PLANNED",
+        "responsibility": "Tool inventory, reuse assessment and approved lifecycle management",
+        "existing_coverage": "capabilities.py: manage_tool_inventory"
+      },
+      {
+        "file": "verification_engine.py",
+        "status": "PLANNED",
+        "responsibility": "Independent test, artifact, diagnostic and evidence verification",
+        "existing_coverage": "capabilities.py: verify_evidence_bundle (metadata/artifact consistency only)"
+      },
+      {
+        "file": "self_improvement_engine.py",
+        "status": "PLANNED",
+        "responsibility": "Propose benchmark-backed, controlled system improvements",
+        "constraint": "Cannot modify or weaken safety, approval or verification controls."
+      },
+      {
+        "file": "recovery_manager.py",
+        "status": "PLANNED",
+        "responsibility": "Checkpoints, safe recovery plans and approval-gated rollback",
+        "existing_coverage": "capabilities.py: create_git_checkpoint and prepare_rollback"
+      },
+      {
+        "file": "safety_policy_engine.py",
+        "status": "PLANNED",
+        "responsibility": "Permissions, risk checks and approval boundaries",
+        "existing_coverage": "intelligent_system.config.json safety policy (initial declarative coverage)"
+      }
+    ],
+    "integration_requirements": [
+      "Every implemented module must be imported and wired into the MCP server or orchestrator.",
+      "Do not duplicate capabilities already implemented in capabilities.py; migrate them incrementally while preserving behavior.",
+      "Require module tests, full regression tests and live MCP runtime verification before changing a module status to IMPLEMENTED.",
+      "Agent/IDE monitoring requires actual host-side event and diagnostics integration.",
+      "Autonomous remediation must be bounded, reversible where possible and approval-gated for risky actions.",
+      "Self-improvement must never disable safety, approval or independent verification controls."
+    ]
   }
 }
