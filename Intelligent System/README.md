@@ -87,6 +87,20 @@ The root `AGENTS.md` is only the entry point. When the user says `follow agents.
 8. **Evidence and gate decision.** Maintain a per-check record containing check ID, expected condition, command/tool/action, timestamp, actual result, evidence reference/output, duration, and PASS/FAIL/BLOCKED/NOT VERIFIED/N/A. N/A requires an explicit applicability reason. Re-run failed checks after safe remediation. Do not suppress errors or warnings that the project's governance defines as blockers.
 9. **PASS-only report.** Generate the final `DEVELOPMENT READY` report only when every mandatory applicable check is PASS and every N/A has a valid reason. If any check remains FAIL, BLOCKED, NOT VERIFIED, skipped, timed out or lacks evidence, do not generate a readiness-success report. Instead return a concise `DEVELOPMENT NOT READY` blocker report listing each failed/unverified gate, evidence and next action. Never label partial readiness as full readiness.
 
+### IDE diagnostics and zero-output gate (strict)
+
+The Development Readiness Gate MUST inspect and validate the project's actual diagnostics, not merely state that the IDE looks clean.
+
+**Required surfaces**
+- **Terminal:** Run the project's relevant configure, build, test, lint, type-check and validation commands through the connected AI Agent host. Capture complete stdout, stderr, process exit code and command. Fail on non-zero exit, compiler/build/test errors, or any warning/error diagnostic emitted by the project's required validation commands under the strict zero-warning policy.
+- **Problems:** Obtain diagnostics from the actual VS Code Problems collection through a supported IDE/agent integration when available. Also run the project's authoritative compiler, language-server-compatible CLI, linter, formatter check, type checker and static-analysis tools where configured. Record severity, file, line, source and message. The CLI checks are supporting evidence; they are not proof that the VS Code Problems panel itself is empty.
+- **Debug Console:** Start the real configured debug launch through the connected IDE/agent host when that launch is part of the project readiness requirements. Capture Debug Console output and debug-session termination/exit status. Fail on runtime exceptions, unhandled errors, failed assertions, crash reports, or warning/error diagnostics under the strict zero-warning policy. If the host cannot read Debug Console output, mark this surface NOT VERIFIED; do not infer it is empty from a successful build.
+- **Warnings policy:** The user's strict readiness target is zero unresolved errors AND zero warnings across the required project diagnostics. Do not hide, suppress, downgrade, filter out, or relabel diagnostics merely to obtain PASS. Existing third-party/toolchain informational notices may be separately classified only if the project's policy explicitly permits them; otherwise they remain blockers under strict zero-warning mode.
+- **Fix and retest loop:** For each finding, capture evidence, identify the owning Engineer, dispatch the correction through Intelligent System, apply only authorized changes, rerun the exact failing command/debug scenario, then rerun the broader affected test suite. Repeat while progress is being made; if a fix is unsafe, needs approval, cannot be reproduced, or remains unresolved, stop and report BLOCKED/NOT VERIFIED with evidence. Never claim that all future runs will be warning-free.
+- **Clean baseline:** PASS requires fresh post-fix evidence showing zero errors and zero warnings on every required surface, successful exit codes, and all applicable tests passing. A clean build alone does not prove a clean Problems panel or Debug Console. If the VS Code host integration does not expose a surface, that surface is NOT VERIFIED and the Development Ready gate stays closed.
+
+**Important capability boundary:** An MCP stdio server does not automatically receive VS Code Terminal, Problems or Debug Console contents. The connected AI Agent needs actual host-side IDE/terminal/debugger capabilities or an explicitly configured supported integration to read them. If those capabilities are unavailable, it must report NOT VERIFIED rather than fabricate output. This policy checks and repairs current findings; it cannot guarantee that no new warning/error will ever appear after future code or environment changes.
+
 ### Required gate groups
 
 - **G0 — Entry & project identity:** root path, root instruction file, Intelligent System folder, authoritative config and team registry.
@@ -97,8 +111,9 @@ The root `AGENTS.md` is only the entry point. When the user says `follow agents.
 - **G5 — Development environment:** project toolchain, dependencies, services, permissions and relevant command availability.
 - **G6 — Build & automated testing:** applicable syntax, compile, configuration, unit, integration, static and build checks.
 - **G7 — QA/manual/release capability:** QA role readiness, test runner availability and actual required target launch/observation where applicable.
-- **G8 — Evidence integrity:** every result traceable to actual output; no fabricated metrics or inferred PASS.
-- **G9 — Final decision:** PASS-only readiness report or explicit blocker report.
+- **G8 — IDE diagnostics:** actual Terminal, VS Code Problems and Debug Console evidence; zero unresolved errors and warnings under strict policy.
+- **G9 — Evidence integrity:** every result traceable to actual output; no fabricated metrics or inferred PASS.
+- **G10 — Final decision:** PASS-only readiness report or explicit blocker report.
 
 ### Host/server responsibility boundary
 
