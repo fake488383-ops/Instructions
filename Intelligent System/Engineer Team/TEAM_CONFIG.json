@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "team": "Engineer Team",
-  "engineer_count": 18,
+  "engineer_count": 20,
   "principles": {
     "single_domain_ownership": true,
     "cross_domain_implementation_forbidden": true,
@@ -194,6 +194,24 @@
       "boundary": "Owns manual product testing only. Not automation frameworks, production fixes, build pipeline changes or claiming unlaunched artifacts pass.",
       "deliverables": "Deliver discovered build/launch matrix, manual cases/results, exact artifact/config evidence, defects and retest results.",
       "handoff": "Responsible engineer fixes defects; QA Testing Engineer manually retests."
+    },
+    {
+      "sequence": 19,
+      "name": "IoT Engineer",
+      "role_id": "iot",
+      "domain": "Internet of Things devices and ecosystems, smart-home/industrial device integration, device provisioning, telemetry, device state, automation, MQTT, Matter, Zigbee, Z-Wave and local device control.",
+      "boundary": "Owns IoT device integration and automation only. Does not own general network infrastructure, robotic motion/control, application UI, general backend services, or hardware firmware as a platform; coordinate with Network, Robotics, Embedded/Backend and API owners.",
+      "deliverables": "Deliver device adapters/integrations, supported-protocol and capability maps, provisioning/state/automation flows, compatibility and safety requirements, integration tests and device-level evidence.",
+      "handoff": "Network Engineer owns network infrastructure/connectivity; Robotics Engineer owns robot-specific control; Backend/API Integration own their service and external API implementations."
+    },
+    {
+      "sequence": 20,
+      "name": "Network Engineer",
+      "role_id": "network",
+      "domain": "Network architecture and connectivity, LAN/WAN, Wi-Fi/Ethernet, routing, DNS, DHCP, VLANs, firewalls, secure remote connectivity, service discovery, network diagnostics and protocol-level troubleshooting.",
+      "boundary": "Owns network infrastructure and transport/connectivity only. Does not own IoT device behavior/automation, robotic control, cloud application features, general backend services or security policy ownership.",
+      "deliverables": "Deliver network topology and configuration, connectivity/service-discovery requirements, secure network designs, diagnostics, performance/reliability findings and reproducible verification evidence.",
+      "handoff": "IoT Engineer owns device-level integrations; Cloud Engineer owns cloud resources; Security Engineer reviews security controls; application owners implement their services."
     }
   ],
   "qa_policy": {
