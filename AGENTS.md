@@ -23,9 +23,14 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-**BEFORE:** Agar feature project mein pehle se nahi hai to sirf `Missing` likho. Agar pehle se hai to uska exact title likho.
-**AFTER:** Project mein add ya integrate kiye gaye feature ka exact title likho.
-**ENGINEER SUMMARY:** Har active engineer ke liye `Engineer Name` aur uske neeche `Short Contribution` likho. Sirf relevant engineers include karo.
+### BEFORE
+Agar feature project mein pehle se nahi hai to sirf `Missing` likho. Agar pehle se hai to uska exact title likho.
+
+### AFTER
+Project mein add ya integrate kiye gaye feature ka exact title likho.
+
+### ENGINEER SUMMARY
+Har active engineer ke liye `Engineer Name` aur uske neeche `Short Contribution` likho. Sirf relevant engineers include karo.
 
 <table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
