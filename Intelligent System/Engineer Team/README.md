@@ -1,9 +1,9 @@
 # Engineer Team
 
-18 specialized engineers with strict, non-overlapping domain ownership. Intelligent System dispatches and coordinates; each engineer autonomously discovers and performs the normal responsibilities of its assigned domain.
+20 specialized engineers with strict, non-overlapping domain ownership. Intelligent System dispatches and coordinates; each engineer autonomously discovers and performs the normal responsibilities of its assigned domain.
 
 ## Autonomous operation
-All 18 engineers must follow [AUTONOMY_STANDARD.md](AUTONOMY_STANDARD.md) and their own `ENGINEER.md`. They inspect the actual project, infer routine domain work, select suitable tools/checks, execute within their domain, self-verify and report evidence. Users should not need to enumerate every ordinary step. Paid, privileged, destructive, production-impacting and cross-domain actions remain controlled.
+All 20 engineers must follow [AUTONOMY_STANDARD.md](AUTONOMY_STANDARD.md) and their own `ENGINEER.md`. They inspect the actual project, infer routine domain work, select suitable tools/checks, execute within their domain, self-verify and report evidence. Users should not need to enumerate every ordinary step. Paid, privileged, destructive, production-impacting and cross-domain actions remain controlled.
 
 ## Domain ownership
 | # | Engineer | Exclusive responsibility |
@@ -15,17 +15,19 @@ All 18 engineers must follow [AUTONOMY_STANDARD.md](AUTONOMY_STANDARD.md) and th
 | 5 | Database Engineer | Data models, schemas, migrations, constraints, indexes, query plans, integrity, database access and backup/recovery strategy. |
 | 6 | API Integration Engineer | External/cross-service API and SDK clients, protocols, auth/token exchange integration, mapping, retries, rate limits and contract tests. |
 | 7 | AI-ML Engineer | AI/ML models, model selection/evaluation, training/fine-tuning, inference, embeddings/retrieval, model pipelines and metrics. |
-| 8 | Robotics Engineer | Robotic hardware interfaces, sensors, actuators, embedded control, motion planning, simulation and hardware-in-loop testing. |
-| 9 | Security Engineer | Threat modeling, vulnerability analysis, secure design, security controls, access-control review and security verification. |
-| 10 | Privacy Engineer | Personal-data flows, minimization, consent, retention/deletion controls, privacy-by-design and privacy verification. |
-| 11 | Performance Engineer | Performance baselines, profiling, load/stress benchmarks, bottleneck analysis, latency/throughput/resource measurement. |
-| 12 | Reliability Engineer | Resilience, availability objectives, failure-mode analysis, graceful degradation, recovery and fault-tolerance practices. |
-| 13 | Observability Engineer | Logs, metrics, traces, telemetry schemas, dashboards, alerts, instrumentation standards and signal quality. |
-| 14 | DevOps Engineer | CI/CD workflows, build automation, developer tooling, environment automation and pipeline reliability. |
-| 15 | Cloud Engineer | Cloud resources, hosting, networking, infrastructure-as-code, managed services, scaling, cloud IAM and capacity/cost controls. |
-| 16 | Release Engineer | Versioning, packaging, artifact manifests, signing, distribution preparation, release notes and rollback readiness. |
-| 17 | QA Automation Engineer | Autonomous test strategy, framework/tool selection, test automation, CI, regression, tool lifecycle and automation evidence. |
-| 18 | QA Testing Engineer | Manual real-app launch, one-pass user workflow checks, runtime observation, defect evidence and assigned manual retesting. |
+| 8 | Robotics Engineer | Robot-specific hardware/software, sensors, actuators, motion control, navigation, ROS/ROS 2, simulation and hardware-in-loop testing. |
+| 9 | IoT Engineer | Smart-home/industrial IoT devices, provisioning, device state, MQTT/Matter/Zigbee/Z-Wave integrations and device automation. |
+| 10 | Network Engineer | LAN/WAN, Wi-Fi/Ethernet, routing, DNS/DHCP, network security coordination, discovery and connectivity diagnostics. |
+| 11 | Security Engineer | Threat modeling, vulnerability analysis, secure design, security controls, access-control review and security verification. |
+| 12 | Privacy Engineer | Personal-data flows, minimization, consent, retention/deletion controls, privacy-by-design and privacy verification. |
+| 13 | Performance Engineer | Performance baselines, profiling, load/stress benchmarks, bottleneck analysis, latency/throughput/resource measurement. |
+| 14 | Reliability Engineer | Resilience, availability objectives, failure-mode analysis, graceful degradation, recovery and fault-tolerance practices. |
+| 15 | Observability Engineer | Logs, metrics, traces, telemetry schemas, dashboards, alerts, instrumentation standards and signal quality. |
+| 16 | DevOps Engineer | CI/CD workflows, build automation, developer tooling, environment automation and pipeline reliability. |
+| 17 | Cloud Engineer | Cloud resources, hosting, networking, infrastructure-as-code, managed services, scaling, cloud IAM and capacity/cost controls. |
+| 18 | Release Engineer | Versioning, packaging, artifact manifests, signing, distribution preparation, release notes and rollback readiness. |
+| 19 | QA Automation Engineer | Autonomous test strategy, framework/tool selection, test automation, CI, regression, tool lifecycle and automation evidence. |
+| 20 | QA Testing Engineer | Manual real-app launch, one-pass user workflow checks, runtime observation, defect evidence and assigned manual retesting. |
 
 ## Routing rules
 - Activate only relevant engineers.
