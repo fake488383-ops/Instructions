@@ -14,11 +14,11 @@ Run from the `Intelligent System` directory:
 python -m unittest discover -s Tests -p "test_*.py" -v
 ```
 
-**Current verification status:** Unit, Integration, static MCP-contract and Security suites passed in GitHub Actions run #58. This does not prove a live MCP host handshake or real IDE visibility.
+**Current verification status:** Unit, Integration, static MCP-contract and Security suites passed in GitHub Actions run #65. This does not prove a live MCP host handshake or real IDE visibility.
 
 ## Remaining live tests
 
-- `MCP/`: actual stdio handshake, complete tool discovery and successful tool-call round trips from the connected AI Agent host.
+- `MCP/`: The in-process MCP server dispatch/activity/result/governance flow passed in CI. Actual stdio handshake, external host tool discovery and host-to-server tool-call round trips remain NOT VERIFIED.
 - `End-to-End/`: dispatch a real task, receive host activity events, report results, review evidence, and verify failure/recovery behavior.
 - Host diagnostics: obtain real Terminal, VS Code Problems and Debug Console evidence where supported. Unsupported/unavailable surfaces remain NOT VERIFIED.
 
