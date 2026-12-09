@@ -1,6 +1,6 @@
 # Engineer Team
 
-18 independent main-domain engineering roles, arranged in practical project execution order.
+18 independent main-domain engineering roles, arranged in practical project execution order. Activate only the engineers relevant to each project.
 
 01. UI-UX Engineer
 02. Architecture Engineer
@@ -15,8 +15,10 @@
 11. Performance Engineer
 12. Reliability Engineer
 13. Observability Engineer
-14. QA Automation Engineer
-15. QA Testing Engineer
-16. DevOps Engineer
-17. Cloud Engineer
-18. Release Engineer
+14. DevOps Engineer
+15. Cloud Engineer
+16. Release Engineer
+17. QA Automation Engineer
+18. QA Testing Engineer
+
+QA Automation and QA Testing are placed at the end for final verification. Quality checks may still run throughout development.
