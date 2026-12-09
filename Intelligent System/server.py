@@ -167,12 +167,9 @@ def _apply_reload_health(health: dict[str, Any], recovery: dict[str, Any]) -> di
 
 
 def _ensure_runtime_ready() -> None:
-    """Try one safe config reload before refusing a core operation."""
-    health = _health_check()
-    if health["status"] == "READY":
-        return
+    """Reload and validate local state before core operations; fail safely if degraded."""
     recovery = _safe_reload_runtime_config()
-    health = _health_check()
+    health = _apply_reload_health(_health_check(), recovery)
     if health["status"] != "READY":
         raise RuntimeError(
             "Intelligent System is not ready after one safe recovery attempt. "
