@@ -153,7 +153,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <col width="0.8333%"/>
   </colgroup>
   <thead style="text-align:center">
-    <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
+    <tr><th colspan="60" style="text-align:center;text-align:center !important">PREVIOUS STATE</th><th colspan="60" style="text-align:center;text-align:center !important">UPDATED STATE</th></tr>
   </thead>
   <tbody>
     <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Missing Title</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Edit Title</td></tr>
