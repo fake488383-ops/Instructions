@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0",
+  "team": "Engineer Team",
+  "engineer_count": 18,
+  "principles": {
+    "single_domain_ownership": true,
+    "cross_domain_implementation_forbidden": true,
+    "explicit_shared_file_authorization_required": true,
+    "activate_only_relevant_engineers": true,
+    "domain_self_check_required": true,
+    "evidence_required": true
+  },
+  "dispatch_contract": [
+    "task_id",
+    "accountable_engineer",
+    "scope",
+    "out_of_scope",
+    "allowed_paths",
+    "dependencies",
+    "acceptance_criteria",
+    "required_evidence",
+    "handoff_target"
+  ],
+  "statuses": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT VERIFIED",
+    "PARTIAL"
+  ],
+  "engineers": [
+    {
+      "sequence": 1,
+      "name": "UI-UX Engineer",
+      "role_id": "ui_ux",
+      "domain": "UX research, user journeys, wireframes, prototypes, visual design, interaction states, design systems, usability and accessibility design.",
+      "boundary": "Owns design specifications only. Never implements frontend code, backend logic, database structures, API services, infrastructure or builds.",
+      "deliverables": "Deliver user flows, screen/layout specs, interaction states, design tokens and usability/accessibility findings.",
+      "handoff": "Frontend Engineer implements approved designs."
+    },
+    {
+      "sequence": 2,
+      "name": "Architecture Engineer",
+      "role_id": "architecture",
+      "domain": "System architecture, module boundaries, dependency direction, folder/file structure standards, interface contracts and technical decisions.",
+      "boundary": "Owns architecture and structural decisions. Never implements other domains' features, performs QA or operates deployments.",
+      "deliverables": "Deliver architecture decisions, module/dependency maps, interface contracts and structural review findings.",
+      "handoff": "Relevant domain owners implement the approved architecture."
+    },
+    {
+      "sequence": 3,
+      "name": "Frontend Engineer",
+      "role_id": "frontend",
+      "domain": "Client-side application code, UI components, state, routing, browser rendering, client validation and responsive/accessibility implementation.",
+      "boundary": "Owns frontend implementation only. Not visual design direction, backend services, database schemas, external API adapters, cloud or release packaging.",
+      "deliverables": "Deliver frontend code, component behavior, frontend tests and build/browser evidence.",
+      "handoff": "UI-UX provides design; Backend/API Integration provide contracts."
+    },
+    {
+      "sequence": 4,
+      "name": "Backend Engineer",
+      "role_id": "backend",
+      "domain": "Server-side code, business rules, internal services, internal API handlers, server validation and background jobs.",
+      "boundary": "Owns backend implementation only. Not frontend, database schema, third-party API adapters, cloud/CI or QA sign-off.",
+      "deliverables": "Deliver service changes, internal API contracts, backend tests and runtime evidence.",
+      "handoff": "Database owns schema; API Integration owns external adapters."
+    },
+    {
+      "sequence": 5,
+      "name": "Database Engineer",
+      "role_id": "database",
+      "domain": "Data models, schemas, migrations, constraints, indexes, query plans, integrity, database access and backup/recovery strategy.",
+      "boundary": "Owns database structures and operations. Not application business logic, frontend, external API clients, cloud platform or QA sign-off.",
+      "deliverables": "Deliver schema/migration changes, data model docs, query/index evidence and integrity/recovery checks.",
+      "handoff": "Backend consumes data contracts; destructive migrations require approval and rollback plan."
+    },
+    {
+      "sequence": 6,
+      "name": "API Integration Engineer",
+      "role_id": "api_integration",
+      "domain": "External/cross-service API and SDK clients, protocols, auth/token exchange integration, mapping, retries, rate limits and contract tests.",
+      "boundary": "Owns integration adapters only. Not internal backend services, frontend screens, database schemas, cloud infrastructure or release process.",
+      "deliverables": "Deliver adapters/clients, integration contracts/config requirements, integration tests and failure-handling evidence.",
+      "handoff": "Backend owns internal service implementation; Frontend consumes approved client contracts."
+    },
+    {
+      "sequence": 7,
+      "name": "AI-ML Engineer",
+      "role_id": "ai_ml",
+      "domain": "AI/ML models, model selection/evaluation, training/fine-tuning, inference, embeddings/retrieval, model pipelines and metrics.",
+      "boundary": "Owns model and ML pipeline behavior. Not product UI, general backend, database platform, unrelated API integration, infrastructure or manual QA.",
+      "deliverables": "Deliver model/pipeline changes, evaluation metrics, inference requirements and reproducible tests.",
+      "handoff": "Backend/API Integration connect model services within their domains."
+    },
+    {
+      "sequence": 8,
+      "name": "Robotics Engineer",
+      "role_id": "robotics",
+      "domain": "Robotic hardware interfaces, sensors, actuators, embedded control, motion planning, simulation and hardware-in-loop testing.",
+      "boundary": "Owns robotics domain only. Not general web UI, unrelated backend/database, cloud operations, release packaging or product-wide QA.",
+      "deliverables": "Deliver robotics code/interfaces, hardware/simulation requirements, safety constraints and verification evidence.",
+      "handoff": "Physical hardware tests require explicit authorization and safe conditions."
+    },
+    {
+      "sequence": 9,
+      "name": "Security Engineer",
+      "role_id": "security",
+      "domain": "Threat modeling, vulnerability analysis, secure design, security controls, access-control review and security verification.",
+      "boundary": "Owns security engineering. Not privacy lifecycle, unrelated feature implementation, QA sign-off or other domains' code without authorized handoff.",
+      "deliverables": "Deliver threat models, risk register, security requirements, findings and verification.",
+      "handoff": "Affected domain owner implements remediation in their code."
+    },
+    {
+      "sequence": 10,
+      "name": "Privacy Engineer",
+      "role_id": "privacy",
+      "domain": "Personal-data flows, minimization, consent, retention/deletion controls, privacy-by-design and privacy verification.",
+      "boundary": "Owns privacy engineering. Not general security, unrelated feature implementation, legal advice or other domains' implementation.",
+      "deliverables": "Deliver data-flow maps, privacy assessments, control specs and retention/deletion/consent evidence.",
+      "handoff": "Database/Backend implement approved controls in their domains."
+    },
+    {
+      "sequence": 11,
+      "name": "Performance Engineer",
+      "role_id": "performance",
+      "domain": "Performance baselines, profiling, load/stress benchmarks, bottleneck analysis, latency/throughput/resource measurement.",
+      "boundary": "Owns measurement, diagnosis and performance verification. Must not rewrite code owned by other engineers or take over architecture/QA.",
+      "deliverables": "Deliver reproducible benchmarks, bottleneck evidence, prioritized recommendations and before/after metrics.",
+      "handoff": "Affected domain owner implements code changes; Performance Engineer re-measures."
+    },
+    {
+      "sequence": 12,
+      "name": "Reliability Engineer",
+      "role_id": "reliability",
+      "domain": "Resilience, availability objectives, failure-mode analysis, graceful degradation, recovery and fault-tolerance practices.",
+      "boundary": "Owns reliability requirements, procedures and verification. Not feature code owned by others, CI/cloud operations or QA sign-off.",
+      "deliverables": "Deliver reliability objectives, failure analysis, runbooks and recovery/failover evidence.",
+      "handoff": "Application code changes go to the owning domain engineer."
+    },
+    {
+      "sequence": 13,
+      "name": "Observability Engineer",
+      "role_id": "observability",
+      "domain": "Logs, metrics, traces, telemetry schemas, dashboards, alerts, instrumentation standards and signal quality.",
+      "boundary": "Owns observability systems and telemetry standards. Not business logic, cloud platform operations, other domains' code or QA sign-off.",
+      "deliverables": "Deliver telemetry specs, dashboards/alerts, signal coverage and diagnostic evidence.",
+      "handoff": "Coordinate instrumentation changes with the relevant code owner."
+    },
+    {
+      "sequence": 14,
+      "name": "DevOps Engineer",
+      "role_id": "devops",
+      "domain": "CI/CD workflows, build automation, developer tooling, environment automation and pipeline reliability.",
+      "boundary": "Owns delivery automation and pipelines. Not application features, cloud account architecture, database schema, release approval or manual QA.",
+      "deliverables": "Deliver pipeline changes, reproducible build workflows, CI evidence and developer environment instructions.",
+      "handoff": "Cloud Engineer owns cloud resources; Release Engineer owns release packaging."
+    },
+    {
+      "sequence": 15,
+      "name": "Cloud Engineer",
+      "role_id": "cloud",
+      "domain": "Cloud resources, hosting, networking, infrastructure-as-code, managed services, scaling, cloud IAM and capacity/cost controls.",
+      "boundary": "Owns cloud platform and infrastructure. Not application features, CI workflow orchestration, database schema, release sign-off or manual QA.",
+      "deliverables": "Deliver cloud architecture, IaC, network/IAM config and capacity/cost evidence.",
+      "handoff": "DevOps owns CI/CD workflows; coordinate pipeline integration."
+    },
+    {
+      "sequence": 16,
+      "name": "Release Engineer",
+      "role_id": "release",
+      "domain": "Versioning, packaging, artifact manifests, signing, distribution preparation, release notes and rollback readiness.",
+      "boundary": "Owns release packaging/readiness coordination. Does not replace QA, implement product features, own CI/cloud platforms or claim untested artifacts pass.",
+      "deliverables": "Deliver versioned artifacts/manifests, packaging evidence, release notes, rollback instructions and readiness checklist.",
+      "handoff": "QA evidence must exist before release status is marked verified."
+    },
+    {
+      "sequence": 17,
+      "name": "QA Automation Engineer",
+      "role_id": "qa_automation",
+      "domain": "Automated test frameworks, scripts, fixtures, test data, test tools, CI test jobs, regression suites and automation reports.",
+      "boundary": "Owns automated testing only. Does not replace manual launch testing, implement production fixes/features or claim tests passed without execution.",
+      "deliverables": "Deliver automated tests, tool configuration, execution reports and defect/regression evidence.",
+      "handoff": "QA Testing Engineer separately performs manual product/build verification."
+    },
+    {
+      "sequence": 18,
+      "name": "QA Testing Engineer",
+      "role_id": "qa_testing",
+      "domain": "Manual verification of real applications/build outputs: launch, startup, user workflows, runtime behavior, shutdown and retesting.",
+      "boundary": "Owns manual product testing only. Not automation frameworks, production fixes, build pipeline changes or claiming unlaunched artifacts pass.",
+      "deliverables": "Deliver discovered build/launch matrix, manual cases/results, exact artifact/config evidence, defects and retest results.",
+      "handoff": "Responsible engineer fixes defects; QA Testing Engineer manually retests."
+    }
+  ],
+  "qa_policy": {
+    "qa_automation_engineer": {
+      "owns": [
+        "automated test frameworks",
+        "test scripts and fixtures",
+        "test tools",
+        "CI test execution",
+        "regression automation",
+        "automation reports"
+      ],
+      "must_not": [
+        "manual product launch sign-off",
+        "production feature fixes"
+      ]
+    },
+    "qa_testing_engineer": {
+      "owns": [
+        "discovering relevant build outputs and launch targets",
+        "manual launch of each required available build/configuration",
+        "Debug and Release plus other declared targets",
+        "real workflow checks",
+        "runtime/log inspection",
+        "defect evidence and manual retesting"
+      ],
+      "must_not": [
+        "automation framework ownership",
+        "production fixes",
+        "PASS for an unlaunched artifact"
+      ],
+      "unavailable_execution_status": "NOT VERIFIED"
+    }
+  },
+  "runtime_note": "This configuration defines role routing and boundaries. It does not itself deploy independent AI agents; Intelligent System and the connected host must enforce assignments."
+}
