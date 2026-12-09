@@ -14,6 +14,8 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+from capabilities import register_capability_tools
+
 ROOT = Path(__file__).resolve().parent
 TEAM_ROOT = ROOT / "Engineer Team"
 TEAM_CONFIG_PATH = TEAM_ROOT / "TEAM_CONFIG.json"
@@ -403,6 +405,9 @@ def get_task_status(task_id: str) -> dict[str, Any]:
     if task is None:
         raise ValueError("Unknown task_id in this server session.")
     return task
+
+
+register_capability_tools(mcp)
 
 
 if __name__ == "__main__":
