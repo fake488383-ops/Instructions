@@ -92,18 +92,44 @@ def _select_engineers(task: str, requested: list[str] | None) -> list[dict[str, 
     return [entry[2] for entry in scores[:limit]]
 
 
-@mcp.tool()
-def system_status() -> dict[str, Any]:
-    """Return Intelligent System readiness and configured Engineer Team size."""
+def _health_check() -> dict[str, Any]:
+    missing_files = []
+    for engineer in ENGINEERS:
+        expected = _engineer_folder(engineer) / "ENGINEER.md"
+        if not expected.is_file():
+            missing_files.append(str(expected.relative_to(ROOT)))
+    role_ids = [item["role_id"] for item in ENGINEERS]
+    duplicate_role_ids = sorted({role for role in role_ids if role_ids.count(role) > 1})
+    unknown_routing_roles = sorted(set(ROUTING_KEYWORDS) - set(role_ids))
+    count_ok = len(ENGINEERS) == TEAM_CONFIG["engineer_count"] == SYSTEM_CONFIG["team"]["expected_engineer_count"]
+    ok = count_ok and not missing_files and not duplicate_role_ids and not unknown_routing_roles
     return {
-        "system": SYSTEM_CONFIG["system_name"],
-        "status": "READY" if len(ENGINEERS) == TEAM_CONFIG["engineer_count"] else "CONFIG_ERROR",
+        "status": "READY" if ok else "CONFIG_ERROR",
         "team_size": len(ENGINEERS),
         "configured_team_size": TEAM_CONFIG["engineer_count"],
+        "missing_engineer_files": missing_files,
+        "duplicate_role_ids": duplicate_role_ids,
+        "unknown_routing_role_ids": unknown_routing_roles,
+    }
+
+
+@mcp.tool()
+def system_status() -> dict[str, Any]:
+    """Run a lightweight configuration and engineer-file readiness check."""
+    health = _health_check()
+    return {
+        "system": SYSTEM_CONFIG["system_name"],
+        **health,
         "transport": "MCP stdio",
         "task_tracking": "in-memory for this server session",
         "independent_engineer_runtimes": False,
     }
+
+
+@mcp.tool()
+def run_self_check() -> dict[str, Any]:
+    """Validate team count, role IDs, routing references, and engineer instruction files."""
+    return _health_check()
 
 
 @mcp.tool()
