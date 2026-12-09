@@ -29,7 +29,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **TESTING SUMMARY:** Connected AI Agent aur Intelligent System se real-time values: Tool Name, Testing Type, Child Feature, short performance value (jaise `1.5 ms`), Count aur `PASS`/`FAIL`. Sirf actual tests report karo.
 - **EXECUTION SUMMARY:** `Execution Type` ke neeche `Runtime Configuration`; `MATRIX` ke neeche `Performance Matrix`, jismein real-time startup time, CPU%, RAM (MB), GPU%, CPU cycles aur Disk I/O jaisi available performance readings short units mein show hon; `STATUS` mein `PASS`/`FAIL`. Sirf waqai measured values dikhayein.
 
-<table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
+<table width="90%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
     <col width="0.8333%"/>
     <col width="0.8333%"/>
