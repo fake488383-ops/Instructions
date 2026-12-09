@@ -14,7 +14,7 @@ Run from the `Intelligent System` directory:
 python -m unittest discover -s Tests -p "test_*.py" -v
 ```
 
-**Current verification status:** test files are committed but have not been executed in the target Python environment. Do not report PASS until the command is actually run and its output/exit code are captured.
+**Current verification status:** Unit, Integration, static MCP-contract and Security suites passed in GitHub Actions run #58. This does not prove a live MCP host handshake or real IDE visibility.
 
 ## Remaining live tests
 
