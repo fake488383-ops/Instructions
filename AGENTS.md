@@ -22,17 +22,82 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-- **MANDATORY REPORT:** Har task complete hone ke foran baad Task Final Report generate karo. Report active agent ke apne interface mein rendered table ki shakal mein ho, VS Code Terminal mein nahi. Sirf actual task activity aur verified evidence show karo. Task chhota ho to report bhi chhoti rakho; irrelevant rows omit karo. Koi result, Engineer, test ya metric invent na karo.
-- **ONE CONNECTED VARIABLE-COLUMN TABLE:** Poora report ek hi visually connected table mein banao. Har section ke liye uski zaroorat ke mutabiq columns ki tadaad alag hogi. Fixed 5-column layout bilkul use na karo. Table ko section ke darmiyan close karke alag tables mein divide na karo. Cells ke darmiyan borders connected hon; koi separate cards, panels ya floating boxes nahi.
-- **DARK BACKGROUND DESIGN:** Table ka background black ya sab se dark available shade ho; text white/high-contrast ho; borders aur separators subtle gray hon. BEFORE label red accent mein, AFTER label green accent mein. Verified PASS green, FAIL red, NOT VERIFIED amber/gray. Har section isi black table ka hissa ho. Section headers ko dark background par clear bold text mein show karo. Extra bright backgrounds, gradients, decorative cards aur oversized spacing nahi.
-- **RENDERING METHOD:** User ke required variable-column layout ko preserve karne ke liye ek single rendered HTML table with appropriate `colspan` use karo (Markdown table ki fixed-column limitation ki wajah se). Inline table/cell styling se black background, white text, gray borders aur accent colors set karo. HTML ko code block mein mat dikhana; actual rendered table hi report ho. Agar host HTML styling strip kare to uske dark-theme table renderer mein same merged-cell layout reproduce karo. Layout ko fixed 5-column Markdown table mein convert mat karna.
-- **SECTION ORDER:** 1) BEFORE / AFTER, 2) TESTING SUMMARY, 3) ENGINEER SUMMARY, 4) EXECUTION SUMMARY, 5) PROBLEM AND SOLUTION, 6) SUGGESTION SUMMARY. Isi order ko lazmi follow karo.
-- **BEFORE / AFTER — 2 COLUMNS:** Report ke top par do barabar-width columns side-by-side hon: BEFORE aur AFTER. Har feature ki purani aur nayi state apne respective column mein ho. BEFORE mein feature pehle se na ho to `Missing`; AFTER mein actual added/updated feature title. Sirf short feature/domain titles.
-- **TESTING SUMMARY — 5 COLUMNS:** BEFORE / AFTER ke foran neeche testing summary ho. Is section ke 5 columns hon: `Testing Type`, `Testing Feature`, `Matrix`, `Test Result`, `Status`. Sirf waqai run kiye gaye tests aur actual metrics show karo. Summary mein Total, Passed, Failed aur Not Verified counts bhi actual evidence se do. Test run na hua ho to `NOT VERIFIED`.
-- **ENGINEER SUMMARY — 3 COLUMNS:** Testing Summary ke neeche 3 horizontal columns hon. Har column mein ek active Engineer ka exact title aur uska short contribution ho. Sirf waqai kaam karne wale Engineers; inactive Engineers nahi. Zaroorat par additional engineer rows/three-column groups add karo.
-- **EXECUTION SUMMARY — 4 COLUMNS:** Engineer Summary ke neeche 4 columns hon: `Build / Configuration`, `EXE / Run Target`, `Runtime Metrics`, `Status`. Sirf actual Debug/Release EXE launch aur relevant Qt run-configuration results. Runtime Metrics mein measured startup time, performance time, CPU %, RAM MB, GPU % aur seconds/ms show karo. Missing measurements invent na karo.
-- **PROBLEM AND SOLUTION:** Isi connected table mein problem aur matching solution ko paired cells mein show karo: Problem, Solution, Status. Koi problem na ho to `None`.
-- **SUGGESTION SUMMARY:** Aakhri section. Isi table mein suggestion title aur short benefit show karo; maximum 7 suggestions. Approval ke baghair implement na karo. Suggestions hon to aakhri row mein `Apply All` offer karo.
-- **STATUS INTEGRITY:** `PASS` sirf successful actual verification par; `FAIL` actual failed check par; `NOT VERIFIED` jab check perform nahi hua ya evidence available nahi. Planned work ko completed work na likho.
-- **TABLE GRID / MERGED CELLS:** Single table ko 12-column underlying grid par build karo taa-ke sections mein merged cells align rahen: BEFORE/AFTER mein 2 cells, har cell `colspan=6`; TESTING SUMMARY mein 5 cells with widths spanning the 12-grid evenly/as closely as possible; ENGINEER SUMMARY mein 3 cells each `colspan=4`; EXECUTION SUMMARY mein 4 cells each `colspan=3`. Problem/Solution aur Suggestions mein content ke mutabiq merged cells use karo. Section title row ko full width `colspan=12` do. Table ka outer border aur internal borders continuous hon.
+- **MANDATORY REPORT:** Har task complete hone ke foran baad report active agent ke apne interface mein rendered form mein do. Sirf actual task activity aur verified evidence show karo. Task chhota ho to report bhi chhoti rakho. Koi result, Engineer, test ya metric invent na karo.
+- **EXACT TABLE SHAPE:** Report ek hi continuous table hoga. Is table mein har section ki apni column layout hogi: BEFORE / AFTER = 2 columns; TESTING SUMMARY = 5 columns; ENGINEER SUMMARY = 3 columns; EXECUTION SUMMARY = 4 columns. Ye sections isi ek table ki consecutive rows honge. Har section ko naya table, card, panel ya alag box mat banana.
+- **DARK DESIGN:** Table ka background black (#000000) ya near-black (#111111), text white (#ffffff), borders thin dark-gray (#555555). BEFORE heading red accent (#ff6666), AFTER heading green accent (#65d995), PASS green, FAIL red, NOT VERIFIED amber/gray. Dark background poori table aur tamam cells par consistent ho. No gradients, bright backgrounds, floating cards, ya large gaps.
+- **IMPLEMENTATION:** Variable number of cells ko support karne ke liye ek single HTML <table> render karo; rows mein `colspan` use karke cells ko merge karo. Raw HTML ko user-facing code block mein print mat karo: actual rendered table show karo. Agar host HTML rendering/style allow na kare, uske supported table renderer mein isi merged-cell layout ko recreate karo. Fixed 5-column Markdown table ya multiple separate Markdown tables is design ka substitute nahi.
+- **SECTION ORDER:** 1) BEFORE / AFTER, 2) TESTING SUMMARY, 3) ENGINEER SUMMARY, 4) EXECUTION SUMMARY, 5) PROBLEM AND SOLUTION, 6) SUGGESTION SUMMARY.
+- **BEFORE / AFTER — 2 COLUMNS:** Table ke top par do equal-width columns side-by-side hon: BEFORE aur AFTER. Har feature ki purani aur nayi state corresponding column mein. BEFORE mein pehle se feature na ho to `Missing`; AFTER mein actual added/updated feature title. Sirf short feature/domain titles.
+- **TESTING SUMMARY — 5 COLUMNS:** Iske foran neeche isi table mein 5 columns: `Testing Type`, `Testing Feature`, `Matrix`, `Test Result`, `Status`. Sirf waqai run kiye gaye tests aur actual metrics. Total, Passed, Failed, Not Verified counts bhi evidence se do. Test run na hua ho to `NOT VERIFIED`.
+- **ENGINEER SUMMARY — 3 COLUMNS:** Iske neeche isi table mein 3 equal-width columns. Har cell mein active Engineer ka exact title aur short contribution. Sirf waqai kaam karne wale Engineers.
+- **EXECUTION SUMMARY — 4 COLUMNS:** Iske neeche isi table mein 4 columns: `Build / Configuration`, `EXE / Run Target`, `Runtime Metrics`, `Status`. Sirf actual Debug/Release EXE launch aur relevant Qt run-configuration results. Metrics mein measured startup/performance time, CPU %, RAM MB, GPU % aur seconds/ms; missing metrics invent nahi karne.
+- **PROBLEM AND SOLUTION:** Isi table mein paired Problem, Solution aur Status cells. Koi issue na ho to `None`.
+- **SUGGESTION SUMMARY:** Aakhri section isi table mein. Suggestion title aur short benefit; maximum 7. Approval ke baghair implement na karo. Suggestions hon to `Apply All` offer karo.
+- **TABLE GRID:** Ek 12-column underlying grid use karo: BEFORE/AFTER ke 2 cells `colspan=6` each; TESTING SUMMARY ke 5 cells ka span total 12 (2,2,3,3,2); ENGINEER SUMMARY ke 3 cells `colspan=4` each; EXECUTION SUMMARY ke 4 cells `colspan=3` each. Section-heading rows `colspan=12`. Is tarah ek outer border aur connected internal borders rehte hue visible columns section-wise 2 → 5 → 3 → 4 honge.
+- **STATUS INTEGRITY:** `PASS` sirf successful actual verification par; `FAIL` actual failed check par; `NOT VERIFIED` jab check perform nahi hua ya evidence nahi. Planned work ko completed work na likho.
 
+### Required single-table structure (render this as ONE table)
+
+```html
+<table style="width:100%;border-collapse:collapse;background:#000;color:#fff;border:1px solid #555">
+  <tr><th colspan="12" style="background:#111;border:1px solid #555">BEFORE / AFTER</th></tr>
+  <tr>
+    <th colspan="6" style="color:#ff6666;border:1px solid #555">BEFORE</th>
+    <th colspan="6" style="color:#65d995;border:1px solid #555">AFTER</th>
+  </tr>
+  <tr>
+    <td colspan="6" style="border:1px solid #555">Old state / Missing</td>
+    <td colspan="6" style="border:1px solid #555">New verified state</td>
+  </tr>
+  <tr><th colspan="12" style="background:#111;border:1px solid #555">TESTING SUMMARY</th></tr>
+  <tr>
+    <th colspan="2" style="border:1px solid #555">Testing Type</th>
+    <th colspan="2" style="border:1px solid #555">Testing Feature</th>
+    <th colspan="3" style="border:1px solid #555">Matrix</th>
+    <th colspan="3" style="border:1px solid #555">Test Result</th>
+    <th colspan="2" style="border:1px solid #555">Status</th>
+  </tr>
+  <tr>
+    <td colspan="2" style="border:1px solid #555">Actual test type</td>
+    <td colspan="2" style="border:1px solid #555">Feature tested</td>
+    <td colspan="3" style="border:1px solid #555">Measured value</td>
+    <td colspan="3" style="border:1px solid #555">Actual result</td>
+    <td colspan="2" style="border:1px solid #555">PASS / FAIL / NOT VERIFIED</td>
+  </tr>
+  <tr><th colspan="12" style="background:#111;border:1px solid #555">ENGINEER SUMMARY</th></tr>
+  <tr>
+    <td colspan="4" style="border:1px solid #555">Engineer 1 — contribution</td>
+    <td colspan="4" style="border:1px solid #555">Engineer 2 — contribution</td>
+    <td colspan="4" style="border:1px solid #555">Engineer 3 — contribution</td>
+  </tr>
+  <tr><th colspan="12" style="background:#111;border:1px solid #555">EXECUTION SUMMARY</th></tr>
+  <tr>
+    <th colspan="3" style="border:1px solid #555">Build / Configuration</th>
+    <th colspan="3" style="border:1px solid #555">EXE / Run Target</th>
+    <th colspan="3" style="border:1px solid #555">Runtime Metrics</th>
+    <th colspan="3" style="border:1px solid #555">Status</th>
+  </tr>
+  <tr>
+    <td colspan="3" style="border:1px solid #555">Debug / Release</td>
+    <td colspan="3" style="border:1px solid #555">Actual EXE launched</td>
+    <td colspan="3" style="border:1px solid #555">Measured startup, CPU, RAM, GPU</td>
+    <td colspan="3" style="border:1px solid #555">PASS / FAIL / NOT VERIFIED</td>
+  </tr>
+  <tr><th colspan="12" style="background:#111;border:1px solid #555">PROBLEM AND SOLUTION</th></tr>
+  <tr>
+    <th colspan="3" style="border:1px solid #555">Problem</th>
+    <th colspan="6" style="border:1px solid #555">Solution</th>
+    <th colspan="3" style="border:1px solid #555">Status</th>
+  </tr>
+  <tr>
+    <td colspan="3" style="border:1px solid #555">Actual issue / None</td>
+    <td colspan="6" style="border:1px solid #555">Matching fix</td>
+    <td colspan="3" style="border:1px solid #555">Resolved / Unresolved</td>
+  </tr>
+  <tr><th colspan="12" style="background:#111;border:1px solid #555">SUGGESTION SUMMARY</th></tr>
+  <tr>
+    <td colspan="5" style="border:1px solid #555">Suggestion title</td>
+    <td colspan="7" style="border:1px solid #555">Short benefit / Apply All offer</td>
+  </tr>
+</table>
+```
