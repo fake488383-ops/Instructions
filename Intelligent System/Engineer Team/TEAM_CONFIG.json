@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "team": "Engineer Team",
   "engineer_count": 18,
   "principles": {
@@ -8,7 +8,11 @@
     "explicit_shared_file_authorization_required": true,
     "activate_only_relevant_engineers": true,
     "domain_self_check_required": true,
-    "evidence_required": true
+    "evidence_required": true,
+    "autonomous_domain_discovery": true,
+    "autonomous_tool_selection": true,
+    "autonomous_self_verification": true,
+    "approval_required_for_paid_privileged_destructive_or_production_actions": true
   },
   "dispatch_contract": [
     "task_id",
@@ -205,7 +209,62 @@
       "must_not": [
         "manual product launch sign-off",
         "production feature fixes"
-      ]
+      ],
+      "autonomous": true,
+      "tool_limit": 500,
+      "tool_limit_scope": "own managed active-tool inventory only",
+      "tool_lifecycle": "Discover, evaluate, install, configure, use, update and dependency-aware prune autonomously when permitted; pause at 500 and never remove protected tools.",
+      "strategy": "Derive relevant test levels, tools, sequence, repetition count and stop conditions from project stack, feature behavior, acceptance criteria, risk and observed failures.",
+      "tool_candidates": {
+        "Python": [
+          "pytest"
+        ],
+        "Browser UI/E2E": [
+          "Playwright",
+          "Selenium"
+        ],
+        "API": [
+          "Postman",
+          "Newman"
+        ],
+        "Native mobile": [
+          "Appium"
+        ],
+        "Frontend": [
+          "Vitest",
+          "Jest",
+          "Testing Library"
+        ],
+        "Java": [
+          "JUnit"
+        ],
+        ".NET": [
+          "xUnit",
+          "NUnit",
+          "MSTest"
+        ],
+        "Load/stress": [
+          "k6",
+          "Apache JMeter",
+          "Locust"
+        ],
+        "Contract": [
+          "Pact",
+          "Schemathesis"
+        ],
+        "Accessibility": [
+          "axe-core"
+        ],
+        "Security automation": [
+          "OWASP ZAP",
+          "Semgrep",
+          "dependency scanners"
+        ],
+        "Visual regression": [
+          "Playwright screenshots",
+          "Percy"
+        ]
+      }
     },
     "qa_testing_engineer": {
       "owns": [
@@ -221,8 +280,56 @@
         "production fixes",
         "PASS for an unlaunched artifact"
       ],
-      "unavailable_execution_status": "NOT VERIFIED"
+      "unavailable_execution_status": "NOT VERIFIED",
+      "autonomous_target_discovery": true,
+      "single_manual_pass": true,
+      "automation_frameworks": false,
+      "manual_policy": "One deliberate manual user-style pass per required target/workflow; no automation loops. Retest only after a fix or explicit assignment. Test relevant Debug, Release and other declared targets separately."
     }
   },
-  "runtime_note": "This configuration defines role routing and boundaries. It does not itself deploy independent AI agents; Intelligent System and the connected host must enforce assignments."
+  "runtime_note": "This configuration defines role routing and boundaries. It does not itself deploy independent AI agents; Intelligent System and the connected host must enforce assignments.",
+  "autonomy_standard": "AUTONOMY_STANDARD.md",
+  "engineer_operating_contract": {
+    "infer_routine_domain_work_without_user_enumeration": true,
+    "inspect_project_before_tool_selection": true,
+    "reuse_existing_tools_before_installation": true,
+    "strict_domain_ownership": true,
+    "evidence_based_completion": true,
+    "ask_only_for_material_missing_decisions_or_permissions": true
+  },
+  "tool_lifecycle_policy": {
+    "scope": "QA Automation Engineer's own managed active-tool inventory",
+    "max_active_tools": 500,
+    "count_definition": "Distinct installed/enabled tools managed by this engineer; exclude catalog entries, search results and merely transitive dependencies.",
+    "target": "500 is a hard ceiling, not a target; install only justified tools.",
+    "review_thresholds": {
+      "400": "Review inventory growth and usage.",
+      "450": "Perform dependency-aware cleanup review before further expansion.",
+      "500": "Pause installations; remove only safe unused agent-managed tools before adding another."
+    },
+    "cleanup": [
+      "Check last use, dependency graph, project references, pinned versions and shared use.",
+      "Preserve recovery metadata.",
+      "Remove only unused tools installed and managed by this engineer.",
+      "Never remove user-managed, system, shared, required, pinned or active tools without approval.",
+      "Never delete project source, tests, reports, user data or configuration."
+    ],
+    "installation": [
+      "Prefer isolated environments and reproducible versions.",
+      "Check existing capability before installing.",
+      "Evaluate trusted source, compatibility, maintenance, license and security.",
+      "Paid services, admin/system-wide changes, credentials, external data transfer and production-impacting actions require approval."
+    ],
+    "inventory_fields": [
+      "name",
+      "version",
+      "purpose",
+      "source",
+      "install_scope",
+      "dependencies",
+      "last_used",
+      "owner",
+      "status"
+    ]
+  }
 }
