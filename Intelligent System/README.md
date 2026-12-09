@@ -21,6 +21,37 @@ The connected AI agent remains the execution host. Intelligent System discovers 
 
 All Intelligent System runtime/configuration files stay directly in this folder. Do not create a separate connector folder.
 
+## Autonomous Intelligence Architecture
+
+The long-term target is a modular, event-driven autonomous development intelligence layer. These are the planned Python module boundaries; they are not represented as implemented or connected until each module has working code, server registration, tests, and verified runtime integration.
+
+| Python file | Responsibility |
+|---|---|
+| `project_analyzer.py` | Discover project structure, manifests, dependencies and technology stack. |
+| `architecture_intelligence.py` | Evaluate architecture, module boundaries, naming and file/folder placement. |
+| `task_planner.py` | Convert user goals into ordered subtasks, dependencies and acceptance criteria. |
+| `autonomous_orchestrator.py` | Coordinate the connected AI agent, relevant Engineers, task handoffs and lifecycle. |
+| `agent_monitor.py` | Consume supported host/agent events and track execution state; no fabricated background visibility. |
+| `diagnostic_engine.py` | Correlate errors, warnings, logs and failed checks to identify likely root causes. |
+| `self_healing_engine.py` | Coordinate bounded fix-and-retest cycles through the connected agent. |
+| `performance_optimizer.py` | Identify bottlenecks and compare measured before/after performance. |
+| `memory_engine.py` | Store and retrieve durable, non-secret decisions, lessons and verified solutions. |
+| `tool_manager.py` | Inventory tools, assess reuse and manage approved tool lifecycle actions. |
+| `verification_engine.py` | Independently validate test results, artifacts, diagnostics and evidence. |
+| `self_improvement_engine.py` | Propose controlled improvements using verified outcomes and benchmarks. |
+| `recovery_manager.py` | Manage checkpoints, safe recovery plans and approval-gated rollback. |
+| `safety_policy_engine.py` | Enforce permissions, approval boundaries, risk checks and immutable safety constraints. |
+
+### Existing implementation and modularization rules
+
+- `server.py` is the MCP entry point and currently registers the existing capability tools.
+- `capabilities.py` already contains the initial implementations for persistent memory, dependency-aware task planning, failure classification, read-only project inspection, tool inventory, Git checkpoint/rollback preparation and evidence consistency checks.
+- Do not create duplicate implementations for those existing capabilities. Extract and move them into the target modules incrementally, preserving behavior and MCP tool contracts.
+- The target modules must be imported and wired through the server/orchestrator; standalone or empty files do not count as implementation.
+- Real agent monitoring requires supported host-side events/APIs. A stdio MCP server cannot independently observe an IDE, terminal, Problems panel or Debug Console unless the connected host exposes those capabilities.
+- Autonomous fixes must be bounded, permission-aware, tested and reversible. The system must never weaken or disable its own safety, approval or verification rules.
+- Keep the current working implementation operational during each migration. Add module-level tests and run the complete existing test suite before marking a module implemented.
+
 ## Requirements
 
 - Python 3.10 or newer.
