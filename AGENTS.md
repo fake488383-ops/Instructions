@@ -22,53 +22,38 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-- **MANDATORY REPORT:** Har task complete hone ke foran baad report active agent ke apne interface mein rendered native Markdown tables ki shakal mein do. Sirf actual task activity aur verified evidence show karo. Task chhota ho to report bhi chhoti rakho. Koi result, Engineer, test ya metric invent na karo.
-- **NATIVE MARKDOWN ONLY:** Sirf native Markdown (GFM) tables use karo. HTML, `<table>`, `<tr>`, `<td>`, `colspan`, CSS, JSX ya code-fenced table markup bilkul mat likho. Tables ko code block mein mat dikhana; agent interface mein actual rendered Markdown tables show karo.
-- **EXACT SECTION COLUMNS:** Har section ki apni Markdown table hogi aur us mein sirf required columns honge. Extra blank columns, fixed 5-column padding, ya sections ko zabardasti ek hi column grid mein fit karna mana hai. Markdown ki har table mein column count fixed hota hai; is liye different column counts ke liye separate native Markdown tables lazmi hain. Tables ko report ke andar consecutive order mein rakho, cards/panels use na karo.
+- **MANDATORY REPORT:** Har task complete hone ke foran baad report active agent ke apne interface mein rendered native Markdown table ki shakal mein do. Sirf actual task activity aur verified evidence show karo. Task chhota ho to report bhi chhoti rakho. Koi result, Engineer, test ya metric invent na karo.
+- **NATIVE MARKDOWN ONLY:** Sirf native Markdown (GFM) table use karo. HTML, `<table>`, `<tr>`, `<td>`, `colspan`, CSS, JSX ya code-fenced table markup bilkul mat likho. Table ko code block mein mat dikhana; agent interface mein actual rendered Markdown table show karo.
+- **ONE VERTICAL TABLE:** BEFORE / AFTER se le kar SUGGESTION SUMMARY tak tamam sections ko ek hi continuous Markdown table mein vertically stack karo. Har section pichle section ke foran neeche isi table ke andar aaye. Koi separate table, card, panel ya side-by-side layout nahi.
+- **UNIFORM SIZE:** Poori report ek hi table hogi aur har row mein exactly 5 columns honge, taa-ke table ki width aur size consistent rahe. Markdown mein merged cells ya per-row column widths possible nahi. Jis section ko 2, 3 ya 4 columns chahiye, uske required columns left se use karo aur remaining cells khaali rakho. Section heading apni alag row mein pehle cell mein likho aur baqi 4 cells khaali rakho. Section heading ke neeche us section ka column-header row aur data rows rakho.
 - **SECTION ORDER:** 1) BEFORE / AFTER, 2) ENGINEER SUMMARY, 3) EXECUTION SUMMARY, 4) TESTING SUMMARY, 5) PROBLEM AND SOLUTION, 6) SUGGESTION SUMMARY.
-- **BEFORE / AFTER:** Exactly 2 columns: `BEFORE` aur `AFTER`. Har feature ki purani aur nayi state corresponding column mein likho. BEFORE mein pehle se feature na ho to `Missing`; AFTER mein actual added/updated feature title. Sirf short feature/domain titles.
-- **ENGINEER SUMMARY:** Exactly 3 columns: `Engineer Title`, `Contribution`, `Result`. Har active Engineer ka exact title aur short contribution do. Sirf waqai kaam karne wale Engineers.
-- **EXECUTION SUMMARY:** Exactly 4 columns: `Build / Configuration`, `EXE / Run Target`, `Runtime Metrics`, `Status`. Sirf actual Debug/Release EXE launch aur relevant Qt run-configuration results. Metrics mein measured startup/performance time, CPU %, RAM MB, GPU % aur seconds/ms; missing metrics invent nahi karne.
-- **TESTING SUMMARY:** Exactly 5 columns: `Testing Type`, `Testing Feature`, `Matrix`, `Test Result`, `Status`. Sirf waqai run kiye gaye tests aur actual metrics. Total, Passed, Failed, Not Verified counts bhi evidence se do. Test run na hua ho to `NOT VERIFIED`.
-- **PROBLEM AND SOLUTION:** Exactly 3 columns: `Problem`, `Solution`, `Status`. Koi issue na ho to `None`.
-- **SUGGESTION SUMMARY:** Exactly 2 columns: `Suggestion`, `Benefit`. Maximum 7 suggestions. Approval ke baghair implement na karo. Suggestions hon to `Apply All` offer karo.
+- **BEFORE / AFTER:** Exactly 2 active columns: `BEFORE`, `AFTER`; baqi 3 cells khaali. Har feature ki purani aur nayi state corresponding column mein likho. BEFORE mein pehle se feature na ho to `Missing`; AFTER mein actual added/updated feature title. Sirf short feature/domain titles.
+- **ENGINEER SUMMARY:** Exactly 3 active columns: `Engineer Title`, `Contribution`, `Result`; baqi 2 cells khaali. Har active Engineer ka exact title aur short contribution do. Sirf waqai kaam karne wale Engineers.
+- **EXECUTION SUMMARY:** Exactly 4 active columns: `Build / Configuration`, `EXE / Run Target`, `Runtime Metrics`, `Status`; aakhri cell khaali. Sirf actual Debug/Release EXE launch aur relevant Qt run-configuration results. Metrics mein measured startup/performance time, CPU %, RAM MB, GPU % aur seconds/ms; missing metrics invent nahi karne.
+- **TESTING SUMMARY:** Tamam 5 columns use karo: `Testing Type`, `Testing Feature`, `Matrix`, `Test Result`, `Status`. Sirf waqai run kiye gaye tests aur actual metrics. Total, Passed, Failed, Not Verified counts bhi evidence se do. Test run na hua ho to `NOT VERIFIED`.
+- **PROBLEM AND SOLUTION:** Exactly 3 active columns: `Problem`, `Solution`, `Status`; aakhri 2 cells khaali. Koi issue na ho to `None`.
+- **SUGGESTION SUMMARY:** Exactly 2 active columns: `Suggestion`, `Benefit`; baqi 3 cells khaali. Maximum 7 suggestions. Approval ke baghair implement na karo. Suggestions hon to `Apply All` offer karo.
 - **RENDERING:** Markdown table ka visual theme active agent interface control karega. Dark theme available ho to dark background, readable text aur subtle borders use karo; Markdown source mein HTML/CSS styling inject mat karo.
 - **STATUS INTEGRITY:** `PASS` sirf successful actual verification par; `FAIL` actual failed check par; `NOT VERIFIED` jab check perform nahi hua ya evidence nahi. Planned work ko completed work na likho.
 
-### Required native Markdown table structure
+### Required single vertically stacked native Markdown table
 
-**TASK FINAL REPORT — BEFORE / AFTER**
-
-| BEFORE | AFTER |
-|---|---|
-| Missing feature | Implemented feature |
-
-**ENGINEER SUMMARY**
-
-| Engineer Title | Contribution | Result |
-|---|---|---|
-| Frontend Engineer | UI implementation | Complete |
-
-**EXECUTION SUMMARY**
-
-| Build / Configuration | EXE / Run Target | Runtime Metrics | Status |
-|---|---|---|---|
-| Debug | Actual EXE launch | Measured values only | NOT VERIFIED |
-
-**TESTING SUMMARY**
-
-| Testing Type | Testing Feature | Matrix | Test Result | Status |
+| **TASK FINAL REPORT — BEFORE / AFTER** |  |  |  |  |
 |---|---|---|---|---|
+| BEFORE | AFTER |  |  |  |
+| Missing feature | Implemented feature |  |  |  |
+| **ENGINEER SUMMARY** |  |  |  |  |
+| Engineer Title | Contribution | Result |  |  |
+| Frontend Engineer | UI implementation | Complete |  |  |
+| **EXECUTION SUMMARY** |  |  |  |  |
+| Build / Configuration | EXE / Run Target | Runtime Metrics | Status |  |
+| Debug | Actual EXE launch | Measured values only | NOT VERIFIED |  |
+| **TESTING SUMMARY** |  |  |  |  |
+| Testing Type | Testing Feature | Matrix | Test Result | Status |
 | UI Testing | Main Interface | Actual measured values | Actual result | NOT VERIFIED |
-
-**PROBLEM AND SOLUTION**
-
-| Problem | Solution | Status |
-|---|---|---|
-| None | Not required | — |
-
-**SUGGESTION SUMMARY**
-
-| Suggestion | Benefit |
-|---|---|
-| Improve interface | Better usability |
+| **PROBLEM AND SOLUTION** |  |  |  |  |
+| Problem | Solution | Status |  |  |
+| None | Not required | — |  |  |
+| **SUGGESTION SUMMARY** |  |  |  |  |
+| Suggestion | Benefit |  |  |  |
+| Improve interface | Better usability |  |  |  |
