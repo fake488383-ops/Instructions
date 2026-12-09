@@ -160,6 +160,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><th colspan="120" style="text-align:center">PROBLEM AND SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center">Problem</td><td colspan="60" style="text-align:center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="120" style="text-align:left;vertical-align:middle;padding-left:12px"><div style="display:flex;align-items:flex-start;gap:12px;text-align:left"><span style="flex:0 0 auto">1</span><div style="display:flex;flex-direction:column;align-items:flex-start;text-align:left"><div>Feature Title</div><div>Short Description</div></div></div></td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:middle;padding-left:12px"><div style="display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;text-align:left"><span style="display:block;flex:0 0 auto;text-align:left">1</span><div style="display:flex;flex-direction:column;align-items:flex-start;text-align:left"><div>Feature Title</div><div>Short Description</div></div></div></td></tr>
   </tbody>
 </table>
