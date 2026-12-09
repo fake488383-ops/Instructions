@@ -157,6 +157,15 @@ def _health_check() -> dict[str, Any]:
     }
 
 
+def _apply_reload_health(health: dict[str, Any], recovery: dict[str, Any]) -> dict[str, Any]:
+    """Do not report READY when the authoritative on-disk config could not be reloaded."""
+    result = dict(health)
+    if recovery.get("status") != "RECOVERED":
+        result["status"] = "DEGRADED"
+        result["configuration_reload_error"] = recovery.get("error", "Configuration reload did not complete.")
+    return result
+
+
 def _ensure_runtime_ready() -> None:
     """Try one safe config reload before refusing a core operation."""
     health = _health_check()
@@ -188,7 +197,7 @@ mcp = FastMCP(
 def system_status() -> dict[str, Any]:
     """Check local gateway configuration and Engineer Team readiness."""
     recovery = _safe_reload_runtime_config()
-    health = _health_check()
+    health = _apply_reload_health(_health_check(), recovery)
     return {
         "system": SYSTEM_CONFIG["system_name"],
         **health,
@@ -203,7 +212,7 @@ def system_status() -> dict[str, Any]:
 def run_self_check() -> dict[str, Any]:
     """Validate configuration, role IDs, routing references, and Engineer files."""
     recovery = _safe_reload_runtime_config()
-    health = _health_check()
+    health = _apply_reload_health(_health_check(), recovery)
     return {"health": health, "config_reload_recovery": recovery}
 
 
@@ -211,7 +220,7 @@ def run_self_check() -> dict[str, Any]:
 def diagnose_system() -> dict[str, Any]:
     """Diagnose local configuration and Engineer Team issues without modifying files."""
     recovery = _safe_reload_runtime_config()
-    health = _health_check()
+    health = _apply_reload_health(_health_check(), recovery)
     issues: list[dict[str, str]] = []
     if health["status"] != "READY":
         if health["missing_engineer_files"]:
@@ -235,7 +244,7 @@ def recover_system() -> dict[str, Any]:
     global LAST_RECOVERY
     actions = [_safe_reload_runtime_config()]
     health = _health_check()
-    if health["status"] == "READY":
+    if health["status"] == "READY" and actions[0]["status"] == "RECOVERED":
         result = {
             "status": "RECOVERED_OR_HEALTHY",
             "actions": actions,
@@ -246,6 +255,13 @@ def recover_system() -> dict[str, Any]:
                 "This tool cannot restart a stopped MCP process or reconnect a disconnected AI agent.",
                 "The AI agent host must perform and verify host-side reconnection and tool discovery.",
             ],
+        }
+    elif health["status"] == "READY":
+        result = {
+            "status": "DEGRADED_USING_LAST_KNOWN_GOOD",
+            "actions": actions,
+            "health": health,
+            "next_step": "Runtime is using its last-known-good in-memory configuration, but the authoritative on-disk configuration could not be reloaded. Restore/fix it and retry.",
         }
     else:
         result = {
