@@ -22,53 +22,28 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-- **MANDATORY REPORT:** Har task complete hone ke foran baad Task Final Report generate karo. Report active agent ke interface mein render ho, VS Code Terminal mein nahi. Sirf actual task activity aur verified evidence show karo. Task chhota ho to report bhi chhoti rakho; irrelevant sections omit karo. Koi result, metric, test, Engineer ya status invent na karo.
-- **NATIVE MARKDOWN TABLE:** Report ko actual Markdown tables mein render karo, plain paragraphs, raw HTML, code-fenced tables ya pseudo-table text mein nahi. Table headings aur columns neeche diye gaye exact order mein rakho. Table ki width stable ho aur rows content ke mutabiq barh sakti hain.
-- **RENDERER PRIORITY:** Pehle agent ka native Markdown Table renderer use karo. OpenCode mein GitHub-Flavored Markdown (GFM) use karo; raw HTML nahi. Agar native Markdown table supported na ho to OpenCode GFM use karo. Agar Markdown/GFM dono render na hon to ASCII/Unicode table fallback use karo.
-- **REPORT SECTION ORDER:** Sections ko is order mein rakho: BEFORE / AFTER, ENGINEER SUMMARY, EXECUTION SUMMARY, TESTING SUMMARY, PROBLEM AND SOLUTION, SUGGESTION SUMMARY. Sirf relevant sections show karo.
-- **BEFORE / AFTER:** Sirf short feature/domain titles show karo. BEFORE mein task se pehle ki state likho; agar feature pehle maujood nahi tha to `Missing`. AFTER mein task ke baad actual added/updated feature title likho. Descriptions nahi.
-- **ENGINEER SUMMARY:** Sirf waqai kaam karne wale Engineers show karo. 3-column horizontal Markdown table use karo; zaroorat par additional rows add karo. Har cell mein exact Engineer title aur neeche uska short contribution ho. Inactive Engineers include na karo.
-- **EXECUTION SUMMARY:** TESTING SUMMARY se pehle show karo. Sirf actual Debug/Release EXE launch aur relevant Qt run-configuration runtime results include karo. Column order: `EXECUTION`, `MATRIX`, `STATUS`. EXECUTION mein build/configuration aur EXE title; MATRIX mein measured startup time, performance time, CPU %, RAM MB, GPU % aur seconds/ms jaisay relevant metrics; STATUS mein evidence-backed `PASS`/`FAIL`. Jo EXE launch nahi hua usay successful na dikhao; verify na hua ho to `NOT VERIFIED`.
-- **TESTING SUMMARY:** Sirf waqai run kiye gaye tests show karo. Column order bilkul yeh ho: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. TESTING FEATURE mein main feature ke andar tested child-feature ka short user-facing title ho. MATRIX mein actual measured metric/units; TEST mein actual test result ya numeric count; STATUS mein evidence-backed `PASS`/`FAIL`. Test run na hua ho to `NOT VERIFIED`; tool ya metric guess na karo.
-- **PROBLEM AND SOLUTION:** Actual problems aur unke matching solutions ko side-by-side short Markdown table mein likho. Unresolved problem ko clearly mark karo. Koi problem na ho to `None`.
-- **SUGGESTION SUMMARY:** Relevant suggestions ko Markdown table mein show karo. Har suggestion mein short feature title aur ek short benefit line ho. Maximum 7 suggestions; agar koi relevant suggestion na ho to section omit karo. Suggestions implement karne se pehle user approval lo. `Apply All` sirf tab offer karo jab suggestions available hon.
+- **MANDATORY REPORT:** Har task complete hone ke foran baad Task Final Report generate karo. Report active agent ke interface mein render ho, VS Code Terminal mein nahi. Sirf actual task activity aur verified evidence show karo. Task chhota ho to report bhi chhoti rakho; irrelevant rows omit karo. Koi result, Engineer, test ya metric invent na karo.
+- **ONE CONNECTED MARKDOWN TABLE:** Poora Task Final Report ek hi continuous Markdown table ho. BEFORE/AFTER, ENGINEER SUMMARY, EXECUTION SUMMARY, TESTING SUMMARY, PROBLEM AND SOLUTION aur SUGGESTION SUMMARY sab isi ek table ke andar hon. In sections ke liye separate tables, cards, panels ya standalone blocks kabhi na banao. Har section ka naam isi table ke andar dedicated section-header row mein aaye; table ko section ke darmiyan close/restart na karo.
+- **TABLE RENDERING:** Native rendered Markdown table use karo, plain text, raw HTML, code-fenced table ya pseudo-table nahi. OpenCode mein GitHub-Flavored Markdown (GFM) use karo. Renderer unsupported ho tabhi ASCII/Unicode fallback use karo. Table ki columns consistent rahen aur rows content ke mutabiq barh sakti hain.
+- **UNIFIED TABLE COLUMNS:** Ek hi consistent 5-column table use karo: `SECTION`, `TYPE / ITEM`, `FEATURE / EXECUTION`, `MATRIX / CONTRIBUTION`, `STATUS / RESULT`. Har section ka data inhi columns mein map karo; kisi section ke liye naya table ya different column count create na karo.
+- **SECTION ORDER:** Isi order mein rows add karo: BEFORE / AFTER, ENGINEER SUMMARY, EXECUTION SUMMARY, TESTING SUMMARY, PROBLEM AND SOLUTION, SUGGESTION SUMMARY. Sirf relevant sections include karo, lekin sab included sections ek hi table mein hon.
+- **BEFORE / AFTER:** Section header row ke baad BEFORE aur AFTER ko alag item rows mein show karo. Sirf short feature/domain titles. BEFORE mein feature pehle se na ho to `Missing`; AFTER mein actual added/updated feature title. Unnecessary descriptions nahi.
+- **ENGINEER SUMMARY:** Sirf waqai kaam karne wale Engineers. Har Engineer ki apni row; exact Engineer title aur short contribution. Inactive Engineers include na karo. Rows ek hi unified table ka hissa rahen.
+- **EXECUTION SUMMARY:** TESTING SUMMARY se pehle. Sirf actual Debug/Release EXE launch aur relevant Qt run-configuration runtime results. TYPE / ITEM mein build/configuration aur EXE title; MATRIX / CONTRIBUTION mein measured startup time, performance time, CPU %, RAM MB, GPU % aur relevant seconds/ms; STATUS / RESULT mein evidence-backed `PASS`, `FAIL` ya `NOT VERIFIED`.
+- **TESTING SUMMARY:** Sirf waqai run kiye gaye tests. TYPE / ITEM mein testing type; FEATURE / EXECUTION mein short user-facing tested feature; MATRIX / CONTRIBUTION mein actual measured metric/units; STATUS / RESULT mein actual test count/result aur status. Tool/metric guess na karo. Test run na hua ho to `NOT VERIFIED`.
+- **PROBLEM AND SOLUTION:** Har actual problem aur matching solution ko isi table ki row mein rakho. TYPE / ITEM mein `Problem`; FEATURE / EXECUTION mein short problem; MATRIX / CONTRIBUTION mein matching solution; STATUS / RESULT mein `Resolved` ya `Unresolved`. Koi problem na ho to `None`.
+- **SUGGESTION SUMMARY:** Relevant suggestions ki rows isi table mein add karo. FEATURE / EXECUTION mein short feature title; MATRIX / CONTRIBUTION mein short benefit. Maximum 7 suggestions. Approval ke baghair implement na karo. Suggestions hon to aakhri row mein `Apply All` offer karo.
 - **STATUS INTEGRITY:** `PASS` sirf successful actual verification par; `FAIL` actual failed check par; `NOT VERIFIED` jab check perform nahi hua ya evidence available nahi. Planned work ko completed work na likho.
 
-### Standard Markdown Table Structure
+### One-Table Markdown Layout
 
-**BEFORE / AFTER**
-
-| BEFORE | AFTER |
-|---|---|
-| Feature title / Missing | Feature title |
-
-**ENGINEER SUMMARY**
-
-| Engineer 1 | Engineer 2 | Engineer 3 |
-|---|---|---|
-| Short contribution | Short contribution | Short contribution |
-
-**EXECUTION SUMMARY**
-
-| EXECUTION | MATRIX | STATUS |
-|---|---|---|
-| Debug / Release — EXE title | Startup: ms; CPU: %; RAM: MB; GPU: % | PASS / FAIL / NOT VERIFIED |
-
-**TESTING SUMMARY**
-
-| TESTING TYPE | TESTING FEATURE | MATRIX | TEST | STATUS |
+| SECTION | TYPE / ITEM | FEATURE / EXECUTION | MATRIX / CONTRIBUTION | STATUS / RESULT |
 |---|---|---|---|---|
-| Test type | Feature title | Actual metric | Actual result/count | PASS / FAIL / NOT VERIFIED |
-
-**PROBLEM AND SOLUTION**
-
-| PROBLEM | SOLUTION |
-|---|---|
-| Actual problem / None | Matching solution |
-
-**SUGGESTION SUMMARY**
-
-| FEATURE TITLE | BENEFIT |
-|---|---|
-| Suggestion title | Short benefit |
-| Apply All | Apply approved suggestions |
+| **BEFORE / AFTER** | BEFORE | Feature title / Missing | — | — |
+|  | AFTER | Feature title | — | — |
+| **ENGINEER SUMMARY** | Engineer title | Short contribution | — | — |
+| **EXECUTION SUMMARY** | Debug / Release — EXE title | Startup / performance | CPU %, RAM MB, GPU % | PASS / FAIL / NOT VERIFIED |
+| **TESTING SUMMARY** | Testing type | Feature title | Actual metric | Actual count/result + status |
+| **PROBLEM AND SOLUTION** | Problem | Short problem | Matching solution | Resolved / Unresolved |
+| **SUGGESTION SUMMARY** | Suggestion | Feature title | Short benefit | Proposed |
+|  | Apply All | Approved suggestions | — | Awaiting approval |
