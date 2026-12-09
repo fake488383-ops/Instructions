@@ -219,6 +219,8 @@ def diagnose_system() -> dict[str, Any]:
     recovery = _safe_reload_runtime_config()
     health = _apply_reload_health(_health_check(), recovery)
     issues: list[dict[str, str]] = []
+    if recovery.get("status") != "RECOVERED":
+        issues.append({"area": "configuration_reload", "problem": "The authoritative on-disk configuration could not be reloaded; last-known-good memory state was retained.", "suggested_action": "Check JSON syntax, file access, and restore the valid configuration from the trusted source."})
     if health["status"] != "READY":
         if health["missing_engineer_files"]:
             issues.append({"area": "engineer_instructions", "problem": "One or more ENGINEER.md files are missing.", "suggested_action": "Restore the missing instruction file from the trusted repository."})
