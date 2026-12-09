@@ -62,6 +62,7 @@ Replace the example paths with the actual absolute path on the machine running t
 | Tool | Purpose |
 |---|---|
 | `system_status` | Check gateway/team readiness. |
+| `run_self_check` | Validate engineer files, team count and routing references. |
 | `list_engineers` | List the configured engineer roles and boundaries. |
 | `get_engineer_instructions` | Read one role's `ENGINEER.md`. |
 | `dispatch_task` | Select relevant engineers and return scoped assignments/instructions. |
