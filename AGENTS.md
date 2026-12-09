@@ -157,5 +157,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="20" style="text-align:center">Testing Tool</td><td colspan="20" style="text-align:center">Testing Types</td><td colspan="20" style="text-align:center">Testing Feature</td><td colspan="20" style="text-align:center">MATRIX</td><td colspan="20" style="text-align:center">TEST</td><td colspan="20" style="text-align:center">STATUS</td></tr>
     <tr><th colspan="120" style="text-align:center">EXECUTION SUMMARY</th></tr>
     <tr><td colspan="30" style="text-align:center">Execution Type</td><td colspan="30" style="text-align:center">Matrix</td><td colspan="30" style="text-align:center">Task</td><td colspan="30" style="text-align:center">Status</td></tr>
+    <tr><th colspan="120" style="text-align:center">PROBLEM AND SOLUTION</th></tr>
   </tbody>
 </table>
