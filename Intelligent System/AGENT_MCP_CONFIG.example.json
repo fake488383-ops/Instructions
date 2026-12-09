@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "intelligent-system": {
+      "command": "python",
+      "args": [
+        "C:/PATH/TO/PROJECT ROOT FOLDER/Intelligent System/server.py"
+      ],
+      "env": {}
+    }
+  }
+}
