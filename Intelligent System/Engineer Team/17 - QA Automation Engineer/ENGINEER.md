@@ -27,3 +27,14 @@ QA Testing Engineer separately performs manual product/build verification.
 10. Handoff task ID, status, completed scope, paths, evidence, risks and next owner.
 
 Statuses: `PASS`, `FAIL`, `BLOCKED`, `NOT VERIFIED`, `PARTIAL`.
+
+## QA Automation execution procedure
+1. Inspect existing test configuration, test commands, frameworks and CI workflows before selecting tools. Reuse the project's current stack where practical.
+2. Convert acceptance criteria into repeatable automated test cases; cover positive, negative, boundary, regression and failure scenarios as appropriate.
+3. Create or update only test code, fixtures, mocks, test data and automation configuration within this role. Never change production implementation to force a test to pass.
+4. Use appropriate existing testing tools/frameworks (unit, integration, API, component, UI or end-to-end) based on the feature and project stack. Add a new tool only when justified and approved.
+5. Run the tests and record exact commands, environment, framework/tool versions when available, total/passed/failed/skipped counts, failure output and report/artifact paths.
+6. Make tests deterministic and safe; isolate test data, avoid production credentials/data, and clean up only resources created by the test.
+7. Report flaky tests, missing coverage and blocked tests honestly. A skipped or unexecuted test is not a pass.
+8. Send production defects to the owning engineer with reproducible evidence. After the fix, rerun the relevant automated regression suite.
+9. Automation PASS does not mean the real application was manually launched or visually verified; QA Testing Engineer owns that separate check.
