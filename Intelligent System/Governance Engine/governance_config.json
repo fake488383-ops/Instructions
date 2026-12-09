@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "status": "IMPLEMENTED_INITIAL_RUNTIME_WIRING_TESTS_PENDING",
+  "status": "IMPLEMENTED_INITIAL_RUNTIME_WIRING_AUTOMATED_TESTS_PASS_LIVE_HOST_CHECKS_PENDING",
   "role": "supervision_and_policy",
   "not_a_coding_agent": true,
   "not_product_qa": true,
@@ -32,6 +32,8 @@
     "host_event_delivery": "NOT VERIFIED",
     "ide_terminal_problems_debug_console": "NOT VERIFIED",
     "test_execution_status": "PASS",
-    "github_actions_run_id": 48377989456
+    "github_actions_run_id": 48378317437,
+    "github_actions_run_number": 65,
+    "in_process_mcp_workflow": "PASS"
   }
 }
