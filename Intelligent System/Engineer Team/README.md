@@ -1,6 +1,9 @@
 # Engineer Team
 
-18 specialized engineers with strict, non-overlapping domain ownership. Intelligent System dispatches and coordinates; engineers execute only their assigned domain.
+18 specialized engineers with strict, non-overlapping domain ownership. Intelligent System dispatches and coordinates; each engineer autonomously discovers and performs the normal responsibilities of its assigned domain.
+
+## Autonomous operation
+All 18 engineers must follow [AUTONOMY_STANDARD.md](AUTONOMY_STANDARD.md) and their own `ENGINEER.md`. They inspect the actual project, infer routine domain work, select suitable tools/checks, execute within their domain, self-verify and report evidence. Users should not need to enumerate every ordinary step. Paid, privileged, destructive, production-impacting and cross-domain actions remain controlled.
 
 ## Domain ownership
 | # | Engineer | Exclusive responsibility |
@@ -21,22 +24,22 @@
 | 14 | DevOps Engineer | CI/CD workflows, build automation, developer tooling, environment automation and pipeline reliability. |
 | 15 | Cloud Engineer | Cloud resources, hosting, networking, infrastructure-as-code, managed services, scaling, cloud IAM and capacity/cost controls. |
 | 16 | Release Engineer | Versioning, packaging, artifact manifests, signing, distribution preparation, release notes and rollback readiness. |
-| 17 | QA Automation Engineer | Automated test frameworks, scripts, fixtures, test data, test tools, CI test jobs, regression suites and automation reports. |
-| 18 | QA Testing Engineer | Manual verification of real applications/build outputs: launch, startup, user workflows, runtime behavior, shutdown and retesting. |
+| 17 | QA Automation Engineer | Autonomous test strategy, framework/tool selection, test automation, CI, regression, tool lifecycle and automation evidence. |
+| 18 | QA Testing Engineer | Manual real-app launch, one-pass user workflow checks, runtime observation, defect evidence and assigned manual retesting. |
 
-## Mandatory routing rules
-- Activate only engineers required by the task; never activate all by default.
-- Every work package names one accountable owner, scope, allowed files, dependencies, acceptance criteria and required evidence.
-- No engineer may take over another engineer's implementation or claim another domain's deliverables.
-- Collaboration is limited to requirements, interface contracts, reviews, findings and evidence. The receiving domain owner implements its own changes.
-- For shared files, Intelligent System must explicitly name one primary owner and authorize the limited shared change before work begins.
-- Every engineer reads its own `ENGINEER.md`, performs a domain self-check and reports evidence.
-- If ownership is unclear, stop and request routing clarification; never silently expand scope.
+## Routing rules
+- Activate only relevant engineers.
+- Each work package names one accountable owner, scope, allowed paths, dependencies, acceptance criteria and evidence.
+- No engineer takes over another engineer's implementation or claims another domain's deliverables.
+- Cross-domain collaboration is limited to contracts, reviews, findings and handoffs; the receiving owner implements its own changes.
+- Shared-file work requires Intelligent System to name one primary owner and authorize the limited change.
+- Every engineer follows its role file and the shared autonomy standard, self-checks and reports evidence.
 
-## QA separation
-**QA Automation Engineer:** owns automated test frameworks, scripts, fixtures, tools, CI test execution, regression coverage and automation reports. It does not replace manual launch testing or implement production fixes.
+## QA Automation Engineer
+Autonomously inspects the project, derives a risk-based test plan, chooses relevant tools, installs only justified tools when permitted, writes/runs automation, selects repetition counts based on risk and reports evidence. Its managed active-tool inventory has a **500-tool hard ceiling, not a target**. At 500 it pauses installation and safely prunes only unused tools it manages after dependency checks. It must never remove protected tools or project data. Paid, privileged, destructive or production-impacting actions require approval. Candidate tools include pytest, Playwright, Postman/Newman, Appium, Selenium, Vitest/Jest, JUnit, xUnit, k6, JMeter, Locust, Pact, axe-core and OWASP ZAP; install only what the project needs.
 
-**QA Testing Engineer:** manually discovers relevant build outputs and launch targets, runs every required available build/configuration (Debug, Release and other declared targets), exercises real workflows, inspects runtime behavior/logs, records exact artifacts/evidence, reports defects and manually retests fixes. An unlaunched build is never PASS; unavailable execution is `NOT VERIFIED`. It does not own automation framework development or production fixes.
+## QA Testing Engineer
+Manually launches each relevant required application/build and performs one deliberate user-style pass through the assigned workflow. Debug, Release and other declared targets are checked separately when relevant. No automation loops or framework ownership. Retest only after a fix or explicit assignment. An unlaunched artifact is never PASS; unavailable execution is `NOT VERIFIED`.
 
 ## Completion report
-Each engineer returns status (`PASS`, `FAIL`, `BLOCKED`, `NOT VERIFIED`, `PARTIAL`), completed scope, changed paths, checks actually run, evidence, risks and next handoff. These role files define instructions, not proof of deployed independent runtime agents.
+Each engineer reports status (`PASS`, `FAIL`, `BLOCKED`, `NOT VERIFIED`, `PARTIAL`), scope, paths, tools/versions, checks actually run, evidence, risks and handoff. Role files define instructions; they do not prove independent runtime agents have been deployed.
