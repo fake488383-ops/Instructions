@@ -7,5 +7,25 @@
   "require_tool_discovery": true,
   "host_events_are_explicitly_reported": true,
   "unavailable_host_evidence_status": "NOT VERIFIED",
-  "secrets_allowed": false
+  "secrets_allowed": false,
+  "activity_reporting": {
+    "enabled": true,
+    "tool": "record_agent_activity",
+    "retrieval_tool": "get_agent_activity",
+    "event_fields": [
+      "task_id",
+      "event_type",
+      "detail",
+      "source"
+    ],
+    "storage": "in_memory_for_current_server_session",
+    "host_must_send_events": true,
+    "passive_ide_monitoring": false
+  },
+  "governance_review": {
+    "enabled": true,
+    "tool": "governance_review_task",
+    "requires_structured_check_records_for_compliance": true,
+    "not_a_product_qa_replacement": true
+  }
 }
