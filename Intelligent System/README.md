@@ -12,7 +12,8 @@ The connected AI agent remains the execution host. Intelligent System discovers 
 
 ## Files
 
-- `server.py` — MCP server and task-routing tools.
+- `server.py` — MCP server, task-routing tools and capability registration.
+- `capabilities.py` — persistent memory, dependency-aware task orchestration, failure diagnosis, read-only project inspection, tool inventory, Git rollback preparation and evidence validation.
 - `intelligent_system.config.json` — system, routing, lifecycle and safety configuration.
 - `requirements.txt` — Python dependency.
 - `AGENT_MCP_CONFIG.example.json` — generic MCP host configuration example.
@@ -166,3 +167,24 @@ Run:
 ```
 
 A successful local startup and MCP handshake must still be verified on the machine and host that will run the agent.
+
+
+## Seven capability groups
+
+The connected AI agent remains the coding and command-execution host. These services give it durable context, structured planning and evidence checks without pretending that the MCP server is a second coding agent.
+
+1. **Persistent Memory System** — `memory_save` and `memory_recall` store non-secret project decisions, constraints and context in local SQLite at `.state/intelligent_system.sqlite3`. This data survives MCP server restarts; credentials and secrets must never be stored.
+2. **Task Orchestration** — `orchestrate_task` accepts explicit subtasks, engineer ownership, acceptance criteria and dependencies; it validates unknown dependencies and cycles, then persists a topological execution plan. It does not spawn independent workers.
+3. **Error Detection & Recovery** — `analyze_failure` classifies reported errors, stores incident history and recommends bounded next actions. It does not silently edit files, install packages or claim that a repair ran.
+4. **Project Understanding Engine** — `inspect_project` performs bounded, read-only directory and manifest discovery. It excludes common generated/dependency directories and does not read source contents or secrets.
+5. **Tool & Capability Manager** — `manage_tool_inventory` supports inventory sync/list and reuse assessment. It never installs, updates or removes tools; the connected agent must check compatibility and obtain required approval.
+6. **Version Control & Rollback** — `create_git_checkpoint` records a Git commit only when the working tree is clean. `prepare_rollback` returns a rollback command only after the exact `ROLLBACK <checkpoint_id>` phrase. The server never executes the rollback; the connected agent must present the destructive effect and obtain user confirmation.
+7. **Independent Quality Verification** — `verify_evidence_bundle` checks supplied command metadata, exit codes, evidence-file existence and SHA-256 hashes. Its result is only `EVIDENCE_VALID` / `EVIDENCE_INVALID`; it does not run tests or replace QA Testing Engineer's real launch/runtime checks.
+
+### Capability boundaries and persistence
+
+- SQLite capability records (memory, plans, tool inventory, incidents and checkpoints) persist across server restarts and are stored under `.state/`, which is excluded from Git.
+- Existing `dispatch_task` / `report_task_result` task-session records remain in memory and still clear when the MCP server restarts. Use the persistent orchestration plan and memory tools for durable context.
+- Project inspection and Git checkpoint creation use read-only inspection. No project source edits, package installation, tool removal, test execution, or rollback execution are performed by this server.
+- Evidence validation confirms artifact/report consistency only. A connected agent must still run the commands, capture genuine outputs, and complete independent automated and manual QA.
+- New capability tools must be discovered and individually called by the MCP host after deployment. A successful GitHub commit does not prove a live MCP connection or host discovery.
