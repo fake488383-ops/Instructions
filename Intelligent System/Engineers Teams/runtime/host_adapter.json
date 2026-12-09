@@ -1,8 +1,0 @@
-{
-  "schema_version": 2,
-  "provider": "opencode",
-  "adapter_module": "runtime.adapters.service_api_adapter",
-  "fallback_adapter_module": "runtime.adapters.opencode_adapter",
-  "discovery": "OpenCode v2 active host: create_adapter() prefers the documented local background-service HTTP API (POST /api/session child dispatch, POST /api/experimental/session/<id>/wait, GET /api/experimental/session/<id>/export) because child sessions inherit the authorized provider connection of the running host session. When the service is unreachable it falls back to the OpenCode CLI adapter (opencode run --format json + opencode session export).",
-  "adapter_contract": "../HOST_ADAPTER_CONTRACT.md"
-}
