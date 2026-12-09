@@ -159,7 +159,22 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="30" style="text-align:center">Execution Type</td><td colspan="30" style="text-align:center">Matrix</td><td colspan="30" style="text-align:center">Task</td><td colspan="30" style="text-align:center">Status</td></tr>
     <tr><th colspan="120" style="text-align:center">PROBLEM AND SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center">Problem</td><td colspan="60" style="text-align:center">Solution</td></tr>
-    <tr><th colspan="120" style="text-align:center">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="120" style="text-align:left;vertical-align:top;padding-left:12px"><span style="display:inline-block;vertical-align:top;margin-right:12px;text-align:left">1</span><span style="display:inline-block;vertical-align:top;text-align:left"><span style="display:block;text-align:left">Feature Title</span><span style="display:block;text-align:left">Short Description</span></span></td></tr>
+  </tbody>
+</table>
+
+<table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-collapse:collapse">
+  <thead>
+    <tr><th colspan="2" style="text-align:center">SUGGESTION SUMMARY</th></tr>
+    <tr><th style="width:10%;text-align:center">#</th><th style="text-align:left">Feature Suggestion</th></tr>
+  </thead>
+  <tbody>
+    <tr><td style="text-align:center">1</td><td>Feature Title</td></tr>
+    <tr><td style="text-align:center">2</td><td>Feature Title</td></tr>
+    <tr><td style="text-align:center">3</td><td>Feature Title</td></tr>
+    <tr><td style="text-align:center">4</td><td>Feature Title</td></tr>
+    <tr><td style="text-align:center">5</td><td>Feature Title</td></tr>
+    <tr><td style="text-align:center">6</td><td>Feature Title</td></tr>
+    <tr><td style="text-align:center">7</td><td>Feature Title</td></tr>
+    <tr><td></td><td style="text-align:right">Apply All</td></tr>
   </tbody>
 </table>
