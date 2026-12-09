@@ -251,5 +251,53 @@
         "missing or corrupted source files"
       ]
     }
+  },
+  "readiness_gate": {
+    "enabled": true,
+    "trigger_phrases": [
+      "follow agents.md",
+      "follow AGENTS.md",
+      "follow agile roadmap"
+    ],
+    "entry_point": "../AGENTS.md",
+    "detailed_procedure": "README.md#one-command-development-readiness-gate",
+    "decision_policy": "PASS_ONLY",
+    "block_development_until_all_mandatory_checks_pass": true,
+    "required_gate_groups": [
+      "G0_ENTRY_AND_PROJECT_IDENTITY",
+      "G1_MCP_HOST_CONNECTION",
+      "G2_INTELLIGENT_SYSTEM_HEALTH",
+      "G3_ENGINEER_TEAM_18_OF_18",
+      "G4_ENGINEER_ACTIVATION_AND_TASK_LIFECYCLE",
+      "G5_PROJECT_ENVIRONMENT",
+      "G6_BUILD_AND_AUTOMATED_TESTING",
+      "G7_QA_MANUAL_AND_RELEASE_READINESS",
+      "G8_EVIDENCE_INTEGRITY",
+      "G9_FINAL_DECISION"
+    ],
+    "mandatory_result_states": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT VERIFIED",
+      "N/A"
+    ],
+    "na_requires_applicability_reason": true,
+    "required_evidence_fields": [
+      "check_id",
+      "expected_condition",
+      "action_or_command",
+      "timestamp",
+      "actual_result",
+      "evidence",
+      "duration",
+      "status"
+    ],
+    "success_report_allowed_only_when": "Every mandatory applicable check is PASS and every N/A has a documented applicability reason.",
+    "failure_behavior": "Do not generate a DEVELOPMENT READY report; return DEVELOPMENT NOT READY with blockers, evidence and next actions.",
+    "host_side_checks_must_be_executed_by_connected_ai_agent": true,
+    "server_side_ready_does_not_prove_host_connection": true,
+    "never_infer_pass_or_fabricate_metrics": true,
+    "no_automatic_privileged_or_destructive_recovery": true
   }
 }
