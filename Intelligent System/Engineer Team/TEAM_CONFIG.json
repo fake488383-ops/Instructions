@@ -194,9 +194,9 @@
       "sequence": 18,
       "name": "QA Testing Engineer",
       "role_id": "qa_testing",
-      "domain": "Manual verification of real applications/build outputs: launch, startup, user workflows, runtime behavior, shutdown and retesting.",
-      "boundary": "Owns manual product testing only. Not automation frameworks, production fixes, build pipeline changes or claiming unlaunched artifacts pass.",
-      "deliverables": "Deliver discovered build/launch matrix, manual cases/results, exact artifact/config evidence, defects and retest results.",
+      "domain": "Manual verification of all four required runnable targets: Application Debug, Application Release and both actual QA Framework builds; launch, startup, user workflows, runtime behavior, shutdown, defect evidence, retesting and final manual QA report.",
+      "boundary": "Owns four-build manual verification and final manual QA report only. Not automation frameworks, production fixes, build pipeline implementation or another domain's code.",
+      "deliverables": "Deliver a four-target manual launch matrix for Application Debug, Application Release and both actual QA Framework builds; exact artifact/configuration evidence, workflow/runtime/shutdown results, defects, retest results and final manual QA report.",
       "handoff": "Responsible engineer fixes defects; QA Testing Engineer manually retests."
     }
   ],
@@ -215,10 +215,10 @@
       {
         "stage": 3,
         "owner": "QA Testing Engineer",
-        "activity": "Independently launch and manually verify actual application/build targets and user workflows; mark unavailable targets NOT VERIFIED."
+        "activity": "After QA Automation completes, launch and manually verify all four required runnable targets: Application Debug, Application Release and the two actual QA Framework builds. Discover exact target names and paths from project configuration. Record separate launch, workflow, runtime/log and shutdown evidence for each. Generate the final manual QA report only after all four targets have an outcome."
       }
     ],
-    "handoff_rule": "A domain engineer must complete and report basic self-testing before QA Automation begins. QA Automation must complete before QA Testing begins, unless Intelligent System explicitly records a justified dependency or blocker.",
+    "handoff_rule": "A domain engineer must complete and report basic self-testing before QA Automation begins. QA Automation must complete before QA Testing begins. QA Testing Engineer must record an outcome for all four required build targets and generate the final manual QA report before the task can be reported as fully QA-verified, unless Intelligent System records a justified blocker; blocked or unavailable targets must never be represented as PASS.",
     "qa_automation_engineer": {
       "owns": [
         "automated test frameworks",
@@ -308,7 +308,49 @@
       "execution_stage": 3,
       "single_manual_pass": true,
       "automation_frameworks": false,
-      "manual_policy": "One deliberate manual user-style pass per required target/workflow; no automation loops. Retest only after a fix or explicit assignment. Test relevant Debug, Release and other declared targets separately."
+      "manual_policy": "One deliberate manual user-style pass per required target/workflow; no automation loops. Retest only after a fix or explicit assignment. Test relevant Debug, Release and other declared targets separately.",
+      "required_build_matrix": [
+        {
+          "stage": 1,
+          "target": "Application Debug",
+          "identify_from": "Actual project build configuration and output"
+        },
+        {
+          "stage": 2,
+          "target": "Application Release",
+          "identify_from": "Actual project build configuration and output"
+        },
+        {
+          "stage": 3,
+          "target": "QA Framework build 1",
+          "identify_from": "Actual QA framework build configuration and output"
+        },
+        {
+          "stage": 4,
+          "target": "QA Framework build 2",
+          "identify_from": "Actual QA framework build configuration and output"
+        }
+      ],
+      "required_build_count": 4,
+      "all_four_targets_mandatory": true,
+      "target_discovery_must_use_project_configuration": true,
+      "must_not_invent_target_names_or_paths": true,
+      "final_report_after_all_four_target_outcomes": true,
+      "final_report_owner": "QA Testing Engineer",
+      "final_report_required_fields": [
+        "overall_status",
+        "qa_automation_result",
+        "four_target_build_matrix",
+        "actual_executable_paths",
+        "launch_results",
+        "workflow_and_functionality_results",
+        "runtime_log_and_shutdown_results",
+        "evidence",
+        "defects_and_responsible_domain_owners",
+        "untested_scope_and_blockers"
+      ],
+      "overall_pass_requires_all_four_builds_to_launch_and_pass": true,
+      "unavailable_target_status": "NOT VERIFIED"
     }
   },
   "runtime_note": "This configuration defines role routing and boundaries. It does not itself deploy independent AI agents; Intelligent System and the connected host must enforce assignments.",
@@ -322,7 +364,9 @@
     "reuse_existing_tools_before_installation": true,
     "strict_domain_ownership": true,
     "evidence_based_completion": true,
-    "ask_only_for_material_missing_decisions_or_permissions": true
+    "ask_only_for_material_missing_decisions_or_permissions": true,
+    "qa_testing_four_build_launch_required": true,
+    "final_qa_report_after_four_builds": true
   },
   "tool_lifecycle_policy": {
     "scope": "QA Automation Engineer's own managed active-tool inventory",
