@@ -253,15 +253,15 @@ def get_agent_activity(task_id: str, limit: int = 100) -> dict[str, Any]:
 
 
 @mcp.tool()
-def governance_review_task(task_id: str) -> dict[str, Any]:
+def governance_review_task(task_id: str, check_records: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Review task lifecycle and supplied evidence without claiming independent test execution."""
     task = TASKS.get(task_id)
     if task is None:
         raise ValueError("Unknown task_id in this server session.")
     supervision = GOVERNANCE_SUPERVISION.review_task(task)
-    compliance = GOVERNANCE_COMPLIANCE.review_compliance(task)
+    compliance = GOVERNANCE_COMPLIANCE.review_compliance(task, check_records)
     return {"task_id": task_id, "supervision": supervision, "compliance": compliance,
-            "decision": "PASS" if supervision["decision"] == "ACCEPTED_FOR_REVIEW" and compliance["status"] == "COMPLIANT" else "FOLLOW_UP_REQUIRED",
+            "decision": "COMPLIANT_FOR_REVIEW" if supervision["decision"] == "ACCEPTED_FOR_REVIEW" and compliance["status"] == "COMPLIANT_FOR_REVIEW" else "FOLLOW_UP_REQUIRED",
             "limitations": ["Reported evidence is not independently authenticated.", "IDE Terminal, Problems and Debug Console are not visible unless the host explicitly supplies evidence."]}
 
 
