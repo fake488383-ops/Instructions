@@ -23,7 +23,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-<table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed">
+<table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
     <col width="0.8333%"/>
     <col width="0.8333%"/>
