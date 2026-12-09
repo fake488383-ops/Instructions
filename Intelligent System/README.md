@@ -68,6 +68,8 @@ Replace the example paths with the actual absolute path on the machine running t
 | `dispatch_task` | Select relevant engineers and return scoped assignments/instructions. |
 | `report_task_result` | Record the connected agent's actual task result and evidence. |
 | `get_task_status` | Retrieve task status during the current server session. |
+| `diagnose_system` | Diagnose local configuration and Engineer Team issues. |
+| `recover_system` | Attempt bounded, safe in-process recovery and verify the result. |
 
 ## Task flow
 
