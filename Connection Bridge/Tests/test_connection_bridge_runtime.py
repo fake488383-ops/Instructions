@@ -1,8 +1,9 @@
 import sys, tempfile, unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
-sys.path.insert(0,str(ROOT/'runtime'))
+FRAMEWORK_ROOT=Path(__file__).resolve().parents[2]
+ENGINEERS_ROOT=FRAMEWORK_ROOT/'Engineers Teams'
+sys.path.insert(0,str(ENGINEERS_ROOT))
+sys.path.insert(0,str(ENGINEERS_ROOT/'runtime'))
 from connection_bridge import ConnectionBridge, BridgeError
 from self_heal import repair_framework_state
 

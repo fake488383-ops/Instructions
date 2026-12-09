@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+FRAMEWORK_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(FRAMEWORK_ROOT / 'Engineers Teams'))
 
 from runtime.adapters import service_api_adapter as module
 from runtime.adapters.service_api_adapter import ServiceApiAdapter

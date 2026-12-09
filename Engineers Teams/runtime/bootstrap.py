@@ -24,7 +24,10 @@ def _run_tests(root: Path) -> dict[str, Any]:
     test_dirs = [
         root / "tests",
         root / "QA Testing Engineer" / "tests",
+        root.parent / "Agent Adapters" / "Tests",
+        root.parent / "Connection Bridge" / "Tests",
         root.parent / "Governance Engine" / "tests",
+        root.parent / "MCP Server" / "tests",
     ]
     existing = [p for p in test_dirs if p.is_dir()]
     reports=[]

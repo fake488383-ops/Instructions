@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+FRAMEWORK_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(FRAMEWORK_ROOT / 'Engineers Teams'))
 
 from runtime.adapters import opencode_adapter as adapter_module
 from runtime.adapters.opencode_adapter import (
