@@ -36,6 +36,5 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="6">Engineer entry 1</td><td colspan="6">Engineer entry 2</td><td colspan="6">Engineer entry 3</td><td colspan="6">Engineer entry 4</td></tr>
     <tr><th colspan="24" style="text-align:center">Testing Summary</th></tr>
     <tr><td colspan="6">Testing entry 1</td><td colspan="6">Testing entry 2</td><td colspan="6">Testing entry 3</td><td colspan="6">Testing entry 4</td></tr>
-    <tr><td colspan="6">Testing detail 1</td><td colspan="6">Testing detail 2</td><td colspan="6">Testing detail 3</td><td colspan="6">Testing detail 4</td></tr>
   </tbody>
 </table>
