@@ -26,6 +26,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **BEFORE:** Feature pehle se nahi hai to `Missing`, warna uska exact title.
 - **AFTER:** Add ya integrate kiye gaye feature ka exact title.
 - **ENGINEER SUMMARY:** Har relevant engineer ka naam aur uski short contribution.
+- **TESTING SUMMARY:** Tamam values connected AI Agent aur Intelligent System se real-time/dynamically aayengi. `Testing Tool` mein sirf tool name; `Testing Types` mein testing type; `Testing Feature` mein tested child-feature name; `MATRIX` mein sirf short numeric value aur unit (jaise `1.5 ms`, `2 s`, `1 min`) — metric labels nahi; `TEST` mein total test count (jaise `50 Tests`); `STATUS` mein sirf `PASS` ya `FAIL` likho. Sirf actual executed tests aur measured values report karo.
 
 <table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
@@ -168,5 +169,3 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="5" style="text-align:center;vertical-align:top">1</td><td colspan="115" style="text-align:left;vertical-align:top"><div>Feature Title</div><div>Short Description</div></td></tr>
   </tbody>
 </table>
-
-- **TESTING SUMMARY:** Tamam values connected AI Agent aur Intelligent System se real-time/dynamically aayengi. `Testing Tool` mein sirf tool name; `Testing Types` mein testing type; `Testing Feature` mein tested child-feature name; `MATRIX` mein sirf short numeric value aur unit (jaise `1.5 ms`, `2 s`, `1 min`) — metric labels nahi; `TEST` mein total test count (jaise `50 Tests`); `STATUS` mein sirf `PASS` ya `FAIL` likho. Sirf actual executed tests aur measured values report karo.
