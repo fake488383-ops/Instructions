@@ -71,6 +71,43 @@ Replace the example paths with the actual absolute path on the machine running t
 | `diagnose_system` | Diagnose local configuration and Engineer Team issues. |
 | `recover_system` | Attempt bounded, safe in-process recovery and verify the result. |
 
+## One-command Development Readiness Gate
+
+The root `AGENTS.md` is only the entry point. When the user says `follow agents.md` (also accept `follow AGENTS.md` and the legacy `follow agile roadmap`), the connected AI agent MUST run this complete gate automatically. Do not ask the user to repeat steps that are already defined here.
+
+### Gate execution contract
+
+1. **Discover the actual project root.** Confirm that the root `AGENTS.md` and this `Intelligent System/` directory are present. Read the authoritative configuration and Engineer Team files. Do not assume a copied framework is connected merely because files exist.
+2. **MCP process and live connection.** From the AI Agent host, verify the configured MCP server process/session, complete a live MCP handshake, discover all tools actually advertised by the server, and successfully call every advertised tool. For the current server, expect these nine tools: `system_status`, `run_self_check`, `list_engineers`, `get_engineer_instructions`, `dispatch_task`, `report_task_result`, `get_task_status`, `diagnose_system`, and `recover_system`. Compare discovered tools with the actual server advertisement; missing, extra-unexpected, undiscoverable, or uncallable required tools are not PASS. Record tool names, results, errors and measured latency. A server-side `READY` response alone is not proof of host connectivity.
+3. **Server and configuration health.** Call `system_status`, `run_self_check`, and `diagnose_system`. Require valid JSON, correct paths, healthy routing, no missing/duplicate role IDs, and all 18 configured Engineer instruction files. If degraded, call `recover_system` once within its documented safe limits, then rerun affected checks. Do not edit authoritative files or perform privileged/destructive recovery without approval.
+4. **Engineer activation and dispatch round-trip.** Call `list_engineers`; verify the configured 18 roles and their boundaries. Load each role's `ENGINEER.md` using `get_engineer_instructions` and confirm the returned role matches the requested role. Run a harmless readiness-probe dispatch using the appropriate configured Engineer(s), then report the probe result and retrieve it with `get_task_status`. Confirm that dispatch, result reporting, status retrieval and handoff metadata work. This proves instruction delivery and routing, not 18 independent running AI processes; Engineers are role instruction sets executed by the connected AI Agent.
+5. **Project environment readiness.** Inspect the actual project stack, required SDKs/toolchains, dependency manifests, configured build system, environment variables by presence only (never reveal secrets), required local services, permissions and available test commands. Run only safe, relevant environment checks. Do not install, upgrade, delete or change system settings without authorization. A capability that is irrelevant to the current project must be marked N/A with a reason, not silently skipped.
+6. **Build and test capability.** Identify and run the project's existing non-destructive validation commands, such as syntax/compile checks, configuration validation, unit tests, integration tests, static analysis and build checks where applicable. Verify that test discovery works and that results are real. Do not claim GUI/manual/EXE tests unless the connected agent actually launches and observes the application. Do not invent performance, CPU, RAM, GPU, latency or timing measurements.
+7. **QA and release readiness.** Verify that QA Automation and QA Testing instructions load and their responsibilities are distinct. Confirm available test runners and manual launch access. For projects requiring multiple build targets, check every required target; any unlaunched or unobserved target is NOT VERIFIED. Do not mark release readiness from configuration inspection alone.
+8. **Evidence and gate decision.** Maintain a per-check record containing check ID, expected condition, command/tool/action, timestamp, actual result, evidence reference/output, duration, and PASS/FAIL/BLOCKED/NOT VERIFIED/N/A. N/A requires an explicit applicability reason. Re-run failed checks after safe remediation. Do not suppress errors or warnings that the project's governance defines as blockers.
+9. **PASS-only report.** Generate the final `DEVELOPMENT READY` report only when every mandatory applicable check is PASS and every N/A has a valid reason. If any check remains FAIL, BLOCKED, NOT VERIFIED, skipped, timed out or lacks evidence, do not generate a readiness-success report. Instead return a concise `DEVELOPMENT NOT READY` blocker report listing each failed/unverified gate, evidence and next action. Never label partial readiness as full readiness.
+
+### Required gate groups
+
+- **G0 — Entry & project identity:** root path, root instruction file, Intelligent System folder, authoritative config and team registry.
+- **G1 — MCP host connection:** process/session, handshake, advertised tool discovery, successful call of every required tool.
+- **G2 — Intelligent System health:** config parse, self-check, diagnostics, recovery result and healthy status.
+- **G3 — Engineer Team:** expected count 18/18, unique role IDs, all instruction files readable, correct role mapping and domain boundaries.
+- **G4 — Activation & lifecycle:** Engineer instruction retrieval, scoped dispatch, result reporting, task status retrieval and handoff validation.
+- **G5 — Development environment:** project toolchain, dependencies, services, permissions and relevant command availability.
+- **G6 — Build & automated testing:** applicable syntax, compile, configuration, unit, integration, static and build checks.
+- **G7 — QA/manual/release capability:** QA role readiness, test runner availability and actual required target launch/observation where applicable.
+- **G8 — Evidence integrity:** every result traceable to actual output; no fabricated metrics or inferred PASS.
+- **G9 — Final decision:** PASS-only readiness report or explicit blocker report.
+
+### Host/server responsibility boundary
+
+The connected AI Agent host performs host-side MCP handshake/tool discovery and executes project commands/tests. The MCP server performs its own local configuration and Engineer Team checks and supplies routing/instructions/task tracking. The stdio server cannot prove its own host connection, call its own tools through the host, restart its parent host, or reconnect a disconnected agent. If the host cannot reconnect it, the gate must stop as BLOCKED/NOT VERIFIED. Do not claim continuous monitoring or autonomous recovery that is not implemented.
+
+### Development start rule
+
+After all mandatory gates pass, the AI Agent may begin development and must continue using Intelligent System dispatch, Engineer domain ownership, evidence-based testing and task-result reporting. The readiness gate is a preflight, not a substitute for testing each development task.
+
 ## Task flow
 
 1. The AI agent calls `system_status`, `run_self_check`, and `list_engineers` when it connects.
