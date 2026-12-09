@@ -26,8 +26,8 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **BEFORE:** Feature pehle se nahi hai to `Missing`, warna uska exact title.
 - **AFTER:** Add ya integrate kiye gaye feature ka exact title.
 - **ENGINEER SUMMARY:** Har relevant engineer ka naam aur uski short contribution.
-- **TESTING SUMMARY:** Connected AI Agent aur Intelligent System se real-time values: Tool Name, Testing Type, Child Feature, short performance value (jaise `1.5 ms`), Test Count aur `PASS`/`FAIL`. Sirf actual tests report karo.
-- **EXECUTION SUMMARY:** Real-time values: `Execution Type` mein Build, Debug ya Release EXE Launch; `MATRIX` mein startup time, CPU%, RAM (MB), GPU%, CPU cycles aur Disk I/O jaisi available performance readings short units mein; `STATUS` mein `PASS`/`FAIL`. Sirf waqai measured values dikhayein.
+- **TESTING SUMMARY:** Tool, Testing Type, Child Feature, Performance, Test Count aur PASS/FAIL — tamam values real-time/dynamic hon.
+- **EXECUTION SUMMARY:** Execution Type mein EXE launch type; MATRIX mein real-time performance metrics; STATUS mein PASS/FAIL. Koi sample ya fixed value nahi.
 
 <table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
@@ -164,7 +164,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="20" style="text-align:center;vertical-align:top">Tool Name</td><td colspan="20" style="text-align:center;vertical-align:top">Testing Type</td><td colspan="20" style="text-align:center;vertical-align:top">Child Feature Name</td><td colspan="20" style="text-align:center;vertical-align:top">1.5 ms</td><td colspan="20" style="text-align:center;vertical-align:top">50 Tests</td><td colspan="20" style="text-align:center;vertical-align:top">PASS / FAIL</td></tr>
     <tr><th colspan="120" style="text-align:center">EXECUTION SUMMARY</th></tr>
     <tr><td colspan="40" style="text-align:center">Execution Type</td><td colspan="40" style="text-align:center">Matrix</td><td colspan="40" style="text-align:center">Status</td></tr>
-    <tr><td colspan="40" style="text-align:center;vertical-align:top">Build / Debug / Release EXE Launch</td><td colspan="40" style="text-align:center;vertical-align:top">1.5 s · 8% CPU · 120 MB · 4% GPU · 2.1M cycles</td><td colspan="40" style="text-align:center;vertical-align:top">PASS / FAIL</td></tr>
     <tr><th colspan="120" style="text-align:center">PROBLEM AND SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center">Problem</td><td colspan="60" style="text-align:center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center">SUGGESTION SUMMARY</th></tr>
