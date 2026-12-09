@@ -213,5 +213,43 @@
       "manual qa",
       "user workflow test"
     ]
+  },
+  "self_healing": {
+    "enabled": true,
+    "mode": "event_driven_bounded_recovery",
+    "health_checks": "Run on system status, self-check, and before core Engineer operations.",
+    "diagnosis": "Identify local configuration, routing, Engineer instruction, and folder-path failures.",
+    "automatic_recovery": [
+      "Reload authoritative JSON configuration into memory after validation.",
+      "Preserve last-known-good in-memory configuration if reload fails.",
+      "Retry a core operation once after a failed health check and safe reload.",
+      "Revalidate Engineer instruction files and routing references after recovery."
+    ],
+    "forbidden_actions": [
+      "Do not edit project source files or authoritative configuration automatically.",
+      "Do not restart VS Code or the AI Agent host.",
+      "Do not change permissions, install packages, access credentials, or perform destructive actions."
+    ],
+    "host_reconnection": {
+      "responsibility": "MCP host / connected AI agent",
+      "server_can_reconnect_host": false,
+      "required_host_verification": [
+        "MCP server process status",
+        "live MCP handshake",
+        "discovery of every advertised tool",
+        "successful call to each advertised tool"
+      ],
+      "failure_status": "BLOCKED or NOT VERIFIED; never report READY based only on local server checks"
+    },
+    "recovery_limits": {
+      "continuous_background_monitor": false,
+      "reason": "The stdio MCP server lifecycle is controlled by its host; server-side code cannot guarantee recovery after its own process or host has stopped.",
+      "manual_or_host_action_required_for": [
+        "stopped MCP process",
+        "disconnected AI Agent",
+        "host configuration errors",
+        "missing or corrupted source files"
+      ]
+    }
   }
 }
