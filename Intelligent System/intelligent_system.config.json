@@ -533,7 +533,16 @@
     ],
     "host_activity_mode": "EXPLICIT_EVENTS_ONLY",
     "live_mcp_handshake": "NOT VERIFIED",
-    "test_execution": "NOT RUN",
-    "ide_terminal_problems_debug_console": "NOT VERIFIED"
+    "test_execution": "PASS",
+    "ide_terminal_problems_debug_console": "NOT VERIFIED",
+    "test_run_id": 48377989456,
+    "test_run_url": "https://github.com/fake488383-ops/Instructions/actions/runs/48377989456",
+    "test_scope": [
+      "Unit",
+      "Integration",
+      "MCP static contract",
+      "Security"
+    ],
+    "host_event_delivery": "NOT VERIFIED"
   }
 }
