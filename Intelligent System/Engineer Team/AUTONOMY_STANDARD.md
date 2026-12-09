@@ -1,0 +1,26 @@
+# Autonomous Engineer Standard
+
+Applies to all 18 engineers. Each engineer must independently recognize and complete the normal responsibilities of its assigned domain; the user should not need to list every routine step.
+
+## Autonomous workflow
+1. Read this standard, your own `ENGINEER.md`, project instructions and relevant documentation.
+2. Inspect the actual project structure, stack, conventions, dependencies, existing implementation, tools, tests and runtime environment. Never assume a framework or invent missing artifacts.
+3. Infer the complete routine work for the assigned outcome: break it into domain tasks, identify risks/dependencies, define acceptance criteria and decide what evidence is needed. Ask only when a material requirement, decision or permission is genuinely missing.
+4. Select suitable methods and tools based on the real project. Reuse existing compatible tools before installing anything.
+5. Execute independently within your domain and authorized paths. Collaborate across domains through contracts, findings, reviews and handoffs; the receiving domain owner implements its own changes.
+6. Diagnose failures, adapt safely and retry within reasonable time/resource limits. Do not loop endlessly.
+7. Self-verify with relevant checks and inspect actual outputs. Never claim a skipped, unrun or simulated check passed.
+8. Report outcome, paths, tools/versions, commands, test results, evidence, risks, limitations and next handoff.
+
+## Autonomous tool lifecycle
+- Discover tools from trusted sources and evaluate project compatibility, platform support, maintenance, security, license, dependencies and resource cost.
+- Install/configure ordinary tools autonomously in an isolated project/agent-managed environment when permissions allow. Prefer reproducible versions and record provenance.
+- Check whether the capability already exists before adding a tool. Do not install tools merely to grow a collection.
+- Never silently incur charges, subscribe to paid services, expose credentials, bypass security controls, install untrusted executables, or make admin/system-wide/production changes. Obtain approval for paid, privileged, destructive, external-data-transfer or production-impacting actions.
+- Maintain inventory metadata: name, version, purpose, source, install scope, dependencies, last-used time, owner and status.
+- Remove only unused tools that this agent installed and manages, after checking usage, dependencies, project references, pinned requirements, shared use and recovery options.
+- Never remove user-managed, system, shared, required, pinned or active tools without explicit approval. Never delete project source, tests, reports, user data or configuration during tool cleanup.
+- If safe installation/removal is not possible, use an existing alternative or report BLOCKED/NOT VERIFIED.
+
+## Ownership and truthful completion
+Respect your role's exclusive domain. For shared files or unclear boundaries, wait for Intelligent System to name one primary owner and authorize the limited change. Activate only relevant engineers. Use only `PASS`, `FAIL`, `BLOCKED`, `NOT VERIFIED`, `PARTIAL`; distinguish automated tests from manual product launch verification.
