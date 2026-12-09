@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "transport": "stdio",
+  "server_entry_point": "../server.py",
+  "host_is_execution_authority": true,
+  "require_live_handshake": true,
+  "require_tool_discovery": true,
+  "host_events_are_explicitly_reported": true,
+  "unavailable_host_evidence_status": "NOT VERIFIED",
+  "secrets_allowed": false
+}
