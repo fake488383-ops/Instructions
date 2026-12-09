@@ -156,7 +156,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><th colspan="120" style="text-align:center;text-align:center !important">BEFORE &amp; AFTER</th></tr>
   </thead>
   <tbody>
-    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important"><div>Existing Feature / State</div><div>Previous condition before changes</div></td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important"><div>Updated Feature / State</div><div>Final result after changes</div></td></tr>
+    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Existing Feature</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Update Feature</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">ENGINEER SUMMARY</th></tr>
     <tr><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Role</div><div>Completed Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Role</div><div>Completed Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Role</div><div>Completed Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Role</div><div>Completed Contribution</div></td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">TESTING SUMMARY</th></tr>
