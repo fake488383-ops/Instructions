@@ -74,7 +74,7 @@ Replace the example paths with the actual absolute path on the machine running t
 ## Task flow
 
 1. The AI agent calls `system_status`, `run_self_check`, and `list_engineers` when it connects.
-2. Health checks reload and validate authoritative configuration. If a local health check fails, core operations attempt one safe configuration reload and retry once.
+2. Health checks reload and validate authoritative configuration. Before a core Engineer operation, the server makes one bounded reload/validation attempt and blocks the operation if the system remains unhealthy.
 3. The agent can call `diagnose_system` to inspect local failures and `recover_system` to request a bounded recovery attempt.
 4. The agent calls `dispatch_task` with the user's request and acceptance criteria.
 5. Intelligent System selects relevant engineers (or honors explicit `requested_engineers`) and returns instructions, scope, boundaries, dependencies, evidence and handoffs.
@@ -88,7 +88,7 @@ Automatic routing uses configurable keyword matching against the task descriptio
 
 ## Self-healing and recovery
 
-- Recovery is bounded and event-driven: health checks run on status/self-check calls and before core Engineer operations; a failed core check triggers one safe configuration reload and one retry.
+- Recovery is bounded and event-driven: health checks run on status/self-check calls and before core Engineer operations; each core operation gets one safe configuration reload and validation attempt, and remains blocked if health is still degraded.
 - Recovery can reload valid on-disk JSON configuration into memory, preserve the last-known-good in-memory configuration when reload fails, and revalidate Engineer instruction files and routing references.
 - `diagnose_system` reports local configuration and Engineer Team problems. `recover_system` attempts safe in-process recovery and reports whether the system remains blocked.
 - The server does not silently rewrite source/configuration files, install packages, change permissions, or perform destructive repairs. Missing or corrupted source files require restoration from a trusted source.
