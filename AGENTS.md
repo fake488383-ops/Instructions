@@ -159,5 +159,6 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="30" style="text-align:center">Execution Type</td><td colspan="30" style="text-align:center">Matrix</td><td colspan="30" style="text-align:center">Task</td><td colspan="30" style="text-align:center">Status</td></tr>
     <tr><th colspan="120" style="text-align:center">PROBLEM AND SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center">Problem</td><td colspan="60" style="text-align:center">Solution</td></tr>
+    <tr><th colspan="120" style="text-align:center">SUGGESTION SUMMARY</th></tr>
   </tbody>
 </table>
