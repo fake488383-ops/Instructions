@@ -272,8 +272,9 @@
       "G5_PROJECT_ENVIRONMENT",
       "G6_BUILD_AND_AUTOMATED_TESTING",
       "G7_QA_MANUAL_AND_RELEASE_READINESS",
-      "G8_EVIDENCE_INTEGRITY",
-      "G9_FINAL_DECISION"
+      "G8_IDE_TERMINAL_PROBLEMS_DEBUG_CONSOLE_ZERO_DIAGNOSTICS",
+      "G9_EVIDENCE_INTEGRITY",
+      "G10_FINAL_DECISION"
     ],
     "mandatory_result_states": [
       "PASS",
@@ -298,6 +299,68 @@
     "host_side_checks_must_be_executed_by_connected_ai_agent": true,
     "server_side_ready_does_not_prove_host_connection": true,
     "never_infer_pass_or_fabricate_metrics": true,
-    "no_automatic_privileged_or_destructive_recovery": true
+    "no_automatic_privileged_or_destructive_recovery": true,
+    "ide_diagnostics": {
+      "enabled": true,
+      "strict_zero_diagnostics": true,
+      "required_surfaces": [
+        "VS_CODE_TERMINAL",
+        "VS_CODE_PROBLEMS",
+        "VS_CODE_DEBUG_CONSOLE"
+      ],
+      "pass_condition": "Zero unresolved errors and zero warnings on every applicable required surface, with fresh captured evidence and successful relevant command/debug exit status.",
+      "terminal": {
+        "capture": [
+          "command",
+          "stdout",
+          "stderr",
+          "exit_code"
+        ],
+        "fail_on": [
+          "nonzero_exit",
+          "error_diagnostic",
+          "warning_diagnostic"
+        ]
+      },
+      "problems": {
+        "require_actual_ide_collection": true,
+        "also_run_configured_cli_analyzers": true,
+        "record": [
+          "severity",
+          "file",
+          "line",
+          "source",
+          "message"
+        ],
+        "empty_panel_must_be_verified_directly": true
+      },
+      "debug_console": {
+        "require_real_debug_session_when_applicable": true,
+        "capture": [
+          "debug_configuration",
+          "console_output",
+          "session_exit_status"
+        ],
+        "fail_on": [
+          "runtime_exception",
+          "unhandled_error",
+          "failed_assertion",
+          "crash",
+          "warning_diagnostic",
+          "error_diagnostic"
+        ],
+        "unreadable_surface_status": "NOT VERIFIED"
+      },
+      "fix_loop": {
+        "route_to_domain_engineer": true,
+        "rerun_exact_failed_check": true,
+        "rerun_affected_suite": true,
+        "never_suppress_diagnostics": true,
+        "stop_and_report_if_unresolved": true
+      },
+      "host_integration_required": true,
+      "unavailable_surface_status": "NOT VERIFIED",
+      "no_future_error_free_guarantee": true
+    }
   }
 }
