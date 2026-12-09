@@ -26,7 +26,8 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **BEFORE:** Feature pehle se nahi hai to `Missing`, warna uska exact title.
 - **AFTER:** Add ya integrate kiye gaye feature ka exact title.
 - **ENGINEER SUMMARY:** Har relevant engineer ka naam aur uski short contribution.
-- **TESTING SUMMARY:** Tamam values connected AI Agent aur Intelligent System se real-time/dynamically aayengi. `Testing Tool` mein sirf tool name; `Testing Types` mein testing type; `Testing Feature` mein tested child-feature name; `MATRIX` mein sirf short numeric value aur unit (jaise `1.5 ms`, `2 s`, `1 min`) — metric labels nahi; `TEST` mein total test count (jaise `50 Tests`); `STATUS` mein sirf `PASS` ya `FAIL` likho. Sirf actual executed tests aur measured values report karo.
+- **TESTING SUMMARY:** Connected AI Agent aur Intelligent System se real-time values: Tool Name, Testing Type, Child Feature, short performance value (jaise `1.5 ms`), Test Count aur `PASS`/`FAIL`. Sirf actual tests report karo.
+- **EXECUTION SUMMARY:** Real-time values: `Execution Type` mein Build, Debug ya Release EXE Launch; `MATRIX` mein startup time, CPU, RAM aur zaroori performance values short units ke saath; `STATUS` mein `PASS`/`FAIL`. Sirf waqai launch aur measured results dikhayein.
 
 <table width="100%" style="margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
@@ -163,6 +164,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
     <tr><td colspan="20" style="text-align:center;vertical-align:top">Tool Name</td><td colspan="20" style="text-align:center;vertical-align:top">Testing Type</td><td colspan="20" style="text-align:center;vertical-align:top">Child Feature Name</td><td colspan="20" style="text-align:center;vertical-align:top">1.5 ms</td><td colspan="20" style="text-align:center;vertical-align:top">50 Tests</td><td colspan="20" style="text-align:center;vertical-align:top">PASS / FAIL</td></tr>
     <tr><th colspan="120" style="text-align:center">EXECUTION SUMMARY</th></tr>
     <tr><td colspan="40" style="text-align:center">Execution Type</td><td colspan="40" style="text-align:center">Matrix</td><td colspan="40" style="text-align:center">Status</td></tr>
+    <tr><td colspan="40" style="text-align:center;vertical-align:top">Build / Debug / Release EXE Launch</td><td colspan="40" style="text-align:center;vertical-align:top">1.5 s · 8% · 120 MB</td><td colspan="40" style="text-align:center;vertical-align:top">PASS / FAIL</td></tr>
     <tr><th colspan="120" style="text-align:center">PROBLEM AND SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center">Problem</td><td colspan="60" style="text-align:center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center">SUGGESTION SUMMARY</th></tr>
