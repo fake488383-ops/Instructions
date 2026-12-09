@@ -98,6 +98,15 @@
     },
     {
       "sequence": 8,
+      "name": "Network Engineer",
+      "role_id": "network",
+      "domain": "Network architecture and connectivity, LAN/WAN, Wi-Fi/Ethernet, routing, DNS, DHCP, VLANs, firewalls, secure remote connectivity, service discovery, network diagnostics and protocol-level troubleshooting.",
+      "boundary": "Owns network infrastructure and transport/connectivity only. Does not own device behavior, application features, cloud resources or security policy ownership.",
+      "deliverables": "Deliver network topology and configuration, connectivity/service-discovery requirements, secure network designs, diagnostics, performance/reliability findings and reproducible verification evidence.",
+      "handoff": "Cloud Engineer owns cloud resources; Security Engineer reviews security controls; application owners implement their services."
+    },
+    {
+      "sequence": 9,
       "name": "Security Engineer",
       "role_id": "security",
       "domain": "Threat modeling, vulnerability analysis, secure design, security controls, access-control review and security verification.",
@@ -106,7 +115,7 @@
       "handoff": "Affected domain owner implements remediation in their code."
     },
     {
-      "sequence": 9,
+      "sequence": 10,
       "name": "Privacy Engineer",
       "role_id": "privacy",
       "domain": "Personal-data flows, minimization, consent, retention/deletion controls, privacy-by-design and privacy verification.",
@@ -115,7 +124,7 @@
       "handoff": "Database/Backend implement approved controls in their domains."
     },
     {
-      "sequence": 10,
+      "sequence": 11,
       "name": "Performance Engineer",
       "role_id": "performance",
       "domain": "Performance baselines, profiling, load/stress benchmarks, bottleneck analysis, latency/throughput/resource measurement.",
@@ -124,7 +133,7 @@
       "handoff": "Affected domain owner implements code changes; Performance Engineer re-measures."
     },
     {
-      "sequence": 11,
+      "sequence": 12,
       "name": "Reliability Engineer",
       "role_id": "reliability",
       "domain": "Resilience, availability objectives, failure-mode analysis, graceful degradation, recovery and fault-tolerance practices.",
@@ -133,7 +142,7 @@
       "handoff": "Application code changes go to the owning domain engineer."
     },
     {
-      "sequence": 12,
+      "sequence": 13,
       "name": "Observability Engineer",
       "role_id": "observability",
       "domain": "Logs, metrics, traces, telemetry schemas, dashboards, alerts, instrumentation standards and signal quality.",
@@ -142,7 +151,7 @@
       "handoff": "Coordinate instrumentation changes with the relevant code owner."
     },
     {
-      "sequence": 13,
+      "sequence": 14,
       "name": "DevOps Engineer",
       "role_id": "devops",
       "domain": "CI/CD workflows, build automation, developer tooling, environment automation and pipeline reliability.",
@@ -151,7 +160,7 @@
       "handoff": "Cloud Engineer owns cloud resources; Release Engineer owns release packaging."
     },
     {
-      "sequence": 14,
+      "sequence": 15,
       "name": "Cloud Engineer",
       "role_id": "cloud",
       "domain": "Cloud resources, hosting, networking, infrastructure-as-code, managed services, scaling, cloud IAM and capacity/cost controls.",
@@ -160,7 +169,7 @@
       "handoff": "DevOps owns CI/CD workflows; coordinate pipeline integration."
     },
     {
-      "sequence": 15,
+      "sequence": 16,
       "name": "Release Engineer",
       "role_id": "release",
       "domain": "Versioning, packaging, artifact manifests, signing, distribution preparation, release notes and rollback readiness.",
@@ -169,7 +178,7 @@
       "handoff": "QA evidence must exist before release status is marked verified."
     },
     {
-      "sequence": 16,
+      "sequence": 17,
       "name": "QA Automation Engineer",
       "role_id": "qa_automation",
       "domain": "Automated test frameworks, scripts, fixtures, test data, test tools, CI test jobs, regression suites and automation reports.",
@@ -178,22 +187,13 @@
       "handoff": "QA Testing Engineer separately performs manual product/build verification."
     },
     {
-      "sequence": 17,
+      "sequence": 18,
       "name": "QA Testing Engineer",
       "role_id": "qa_testing",
       "domain": "Manual verification of real applications/build outputs: launch, startup, user workflows, runtime behavior, shutdown and retesting.",
       "boundary": "Owns manual product testing only. Not automation frameworks, production fixes, build pipeline changes or claiming unlaunched artifacts pass.",
       "deliverables": "Deliver discovered build/launch matrix, manual cases/results, exact artifact/config evidence, defects and retest results.",
       "handoff": "Responsible engineer fixes defects; QA Testing Engineer manually retests."
-    },
-    {
-      "sequence": 18,
-      "name": "Network Engineer",
-      "role_id": "network",
-      "domain": "Network architecture and connectivity, LAN/WAN, Wi-Fi/Ethernet, routing, DNS, DHCP, VLANs, firewalls, secure remote connectivity, service discovery, network diagnostics and protocol-level troubleshooting.",
-      "boundary": "Owns network infrastructure and transport/connectivity only. Does not own device behavior, application features, cloud resources or security policy ownership.",
-      "deliverables": "Deliver network topology and configuration, connectivity/service-discovery requirements, secure network designs, diagnostics, performance/reliability findings and reproducible verification evidence.",
-      "handoff": "Cloud Engineer owns cloud resources; Security Engineer reviews security controls; application owners implement their services."
     }
   ],
   "qa_policy": {
