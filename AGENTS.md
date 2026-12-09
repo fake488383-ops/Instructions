@@ -25,16 +25,135 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 <table width="90%" style="margin-left:auto;margin-right:auto;table-layout:fixed">
   <colgroup>
-    <col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/><col width="4.1666%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
   </colgroup>
   <thead>
-    <tr><th colspan="12">Before</th><th colspan="12">After</th></tr>
+    <tr><th colspan="60">Before</th><th colspan="60">After</th></tr>
   </thead>
   <tbody>
-    <tr><td colspan="12">Actual previous state</td><td colspan="12">Actual updated state</td></tr>
-    <tr><th colspan="24" style="text-align:center">Engineer Summary</th></tr>
-    <tr><td colspan="6">Engineer entry 1</td><td colspan="6">Engineer entry 2</td><td colspan="6">Engineer entry 3</td><td colspan="6">Engineer entry 4</td></tr>
-    <tr><th colspan="24" style="text-align:center">Testing Summary</th></tr>
-    <tr><td colspan="6">Testing Tool</td><td colspan="6">Testing Types</td><td colspan="6">Testing Feature</td><td colspan="6">MATRIX</td></tr>
+    <tr><td colspan="60">Actual previous state</td><td colspan="60">Actual updated state</td></tr>
+    <tr><th colspan="120" style="text-align:center">Engineer Summary</th></tr>
+    <tr><td colspan="30">Engineer entry 1</td><td colspan="30">Engineer entry 2</td><td colspan="30">Engineer entry 3</td><td colspan="30">Engineer entry 4</td></tr>
+    <tr><th colspan="120" style="text-align:center">Testing Summary</th></tr>
+    <tr><td colspan="24" style="text-align:center">Testing Tool</td><td colspan="24" style="text-align:center">Testing Types</td><td colspan="24" style="text-align:center">Testing Feature</td><td colspan="24" style="text-align:center">MATRIX</td><td colspan="24" style="text-align:center">TEST</td></tr>
   </tbody>
 </table>
