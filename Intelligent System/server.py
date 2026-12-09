@@ -6,6 +6,7 @@ and safe in-process recovery. It cannot restart the MCP host or an AI agent.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import uuid
 from datetime import datetime, timezone
@@ -15,6 +16,21 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from capabilities import register_capability_tools
+from Core import (
+    agent_monitor, architecture_intelligence, diagnostic_engine, performance_optimizer,
+    project_analyzer, safety_policy_engine, task_planner,
+)
+from Core.agent_monitor import AgentEventMonitor
+
+
+def _load_governance_module(module_name: str, filename: str) -> Any:
+    path = ROOT / "Governance Engine" / filename
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Unable to load governance module: {filename}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 ROOT = Path(__file__).resolve().parent
 TEAM_ROOT = ROOT / "Engineer Team"
@@ -28,6 +44,23 @@ ROUTING_KEYWORDS: dict[str, list[str]] = {}
 VALID_STATUSES: set[str] = set()
 TASKS: dict[str, dict[str, Any]] = {}
 LAST_RECOVERY: dict[str, Any] = {"status": "NOT_RUN", "actions": []}
+AGENT_MONITOR = AgentEventMonitor()
+GOVERNANCE_SUPERVISION = _load_governance_module("governance_supervision", "supervision.py")
+GOVERNANCE_COMPLIANCE = _load_governance_module("governance_compliance", "compliance_checker.py")
+GOVERNANCE_HEALTH = _load_governance_module("governance_health_monitor", "health_monitor.py")
+INTELLIGENCE_MODULES = {
+    "project_analyzer": project_analyzer, "architecture_intelligence": architecture_intelligence,
+    "task_planner": task_planner, "autonomous_orchestrator": __import__("Core.autonomous_orchestrator", fromlist=["*"]),
+    "agent_monitor": agent_monitor, "diagnostic_engine": diagnostic_engine,
+    "self_healing_engine": __import__("Core.self_healing_engine", fromlist=["*"]),
+    "performance_optimizer": performance_optimizer,
+    "memory_engine": __import__("Core.memory_engine", fromlist=["*"]),
+    "tool_manager": __import__("Core.tool_manager", fromlist=["*"]),
+    "verification_engine": __import__("Core.verification_engine", fromlist=["*"]),
+    "self_improvement_engine": __import__("Core.self_improvement_engine", fromlist=["*"]),
+    "recovery_manager": __import__("Core.recovery_manager", fromlist=["*"]),
+    "safety_policy_engine": safety_policy_engine,
+}
 
 
 def _utc_now() -> str:
@@ -190,6 +223,78 @@ mcp = FastMCP(
         "project work; never claim that engineers ran independently."
     ),
 )
+
+
+@mcp.tool()
+def intelligence_modules_status() -> dict[str, Any]:
+    """Report importable Core modules; this is not a substitute for their unit/runtime tests."""
+    return {"module_count": len(INTELLIGENCE_MODULES),
+            "modules": [{"name": name, "loaded": module is not None} for name, module in INTELLIGENCE_MODULES.items()],
+            "status": "MODULES_IMPORTED" if len(INTELLIGENCE_MODULES) == 14 else "MODULE_SET_INCOMPLETE",
+            "verification": "IMPORT_CHECK_ONLY"}
+
+
+@mcp.tool()
+def record_agent_activity(task_id: str, event_type: str, detail: str, source: str = "connected_agent_host") -> dict[str, Any]:
+    """Record an explicit activity event reported by the connected AI agent host."""
+    if task_id not in TASKS:
+        raise ValueError("Unknown task_id. Dispatch the task in this server session first.")
+    return AGENT_MONITOR.record(task_id, event_type, detail, source)
+
+
+@mcp.tool()
+def get_agent_activity(task_id: str, limit: int = 100) -> dict[str, Any]:
+    """Retrieve explicit host-reported events; no background IDE visibility is implied."""
+    if task_id not in TASKS:
+        raise ValueError("Unknown task_id in this server session.")
+    result = AGENT_MONITOR.list_for_task(task_id, limit)
+    result["health_summary"] = GOVERNANCE_HEALTH.summarize_events(result["events"])
+    return result
+
+
+@mcp.tool()
+def governance_review_task(task_id: str) -> dict[str, Any]:
+    """Review task lifecycle and supplied evidence without claiming independent test execution."""
+    task = TASKS.get(task_id)
+    if task is None:
+        raise ValueError("Unknown task_id in this server session.")
+    supervision = GOVERNANCE_SUPERVISION.review_task(task)
+    compliance = GOVERNANCE_COMPLIANCE.review_compliance(task)
+    return {"task_id": task_id, "supervision": supervision, "compliance": compliance,
+            "decision": "PASS" if supervision["decision"] == "ACCEPTED_FOR_REVIEW" and compliance["status"] == "COMPLIANT" else "FOLLOW_UP_REQUIRED",
+            "limitations": ["Reported evidence is not independently authenticated.", "IDE Terminal, Problems and Debug Console are not visible unless the host explicitly supplies evidence."]}
+
+
+@mcp.tool()
+def run_architecture_review(project_root: str, max_entries: int = 500) -> dict[str, Any]:
+    """Run read-only project path inspection and basic architecture heuristics."""
+    inventory = project_analyzer.inspect_project(project_root, max_entries)
+    assessment = architecture_intelligence.assess_layout(inventory["entries"])
+    return {"inventory": inventory, "assessment": assessment}
+
+
+@mcp.tool()
+def create_dependency_plan(subtasks: list[dict[str, Any]]) -> dict[str, Any]:
+    """Validate and order a dependency-aware task plan."""
+    return task_planner.build_plan(subtasks)
+
+
+@mcp.tool()
+def classify_reported_failure(message: str) -> dict[str, Any]:
+    """Classify supplied failure text; root cause still requires Engineer confirmation."""
+    return diagnostic_engine.classify_failure(message)
+
+
+@mcp.tool()
+def compare_reported_benchmarks(before: dict[str, float], after: dict[str, float]) -> dict[str, Any]:
+    """Compare caller-supplied benchmark values; this tool does not run benchmarks."""
+    return performance_optimizer.compare_benchmarks(before, after)
+
+
+@mcp.tool()
+def evaluate_action_policy(action: str, explicit_approval: bool = False) -> dict[str, Any]:
+    """Evaluate conservative risk flags; the connected host must enforce actual permissions."""
+    return safety_policy_engine.evaluate_action(action, explicit_approval)
 
 
 @mcp.tool()
