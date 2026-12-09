@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "status": "SCAFFOLD_ONLY",
+  "role": "supervision_and_policy",
+  "not_a_coding_agent": true,
+  "not_product_qa": true,
+  "require_evidence_for_pass": true,
+  "unknown_or_unavailable_evidence": "NOT VERIFIED",
+  "require_approval_for_paid_privileged_destructive_or_production_actions": true,
+  "must_not_weaken_safety_controls": true,
+  "host_monitoring": {
+    "mode": "event_driven",
+    "requires_explicit_host_events": true,
+    "background_ide_visibility_assumed": false
+  },
+  "planned_components": [
+    "supervision.py",
+    "compliance_checker.py",
+    "health_monitor.py"
+  ]
+}
