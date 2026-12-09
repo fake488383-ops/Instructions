@@ -23,47 +23,53 @@ Keep `server.py` as the root MCP entry point. Supporting architecture is organiz
 
 ## Autonomous Intelligence Architecture
 
-The long-term target is a modular, event-driven autonomous development intelligence layer. These are the planned Python module boundaries; they are not represented as implemented or connected until each module has working code, server registration, tests, and verified runtime integration.
+The 14 Core Python modules now contain initial working service logic and are imported by the MCP gateway. The connected AI agent remains the execution host; these modules plan, inspect, classify, compare, validate and coordinate rather than independently editing project code.
 
-| Python file | Responsibility |
-|---|---|
-| `project_analyzer.py` | Discover project structure, manifests, dependencies and technology stack. |
-| `architecture_intelligence.py` | Evaluate architecture, module boundaries, naming and file/folder placement. |
-| `task_planner.py` | Convert user goals into ordered subtasks, dependencies and acceptance criteria. |
-| `autonomous_orchestrator.py` | Coordinate the connected AI agent, relevant Engineers, task handoffs and lifecycle. |
-| `agent_monitor.py` | Consume supported host/agent events and track execution state; no fabricated background visibility. |
-| `diagnostic_engine.py` | Correlate errors, warnings, logs and failed checks to identify likely root causes. |
-| `self_healing_engine.py` | Coordinate bounded fix-and-retest cycles through the connected agent. |
-| `performance_optimizer.py` | Identify bottlenecks and compare measured before/after performance. |
-| `memory_engine.py` | Store and retrieve durable, non-secret decisions, lessons and verified solutions. |
-| `tool_manager.py` | Inventory tools, assess reuse and manage approved tool lifecycle actions. |
-| `verification_engine.py` | Independently validate test results, artifacts, diagnostics and evidence. |
-| `self_improvement_engine.py` | Propose controlled improvements using verified outcomes and benchmarks. |
-| `recovery_manager.py` | Manage checkpoints, safe recovery plans and approval-gated rollback. |
-| `safety_policy_engine.py` | Enforce permissions, approval boundaries, risk checks and immutable safety constraints. |
+| Python file | Current implementation | Remaining boundary |
+|---|---|---|
+| `project_analyzer.py` | Read-only path and manifest discovery; exposed through architecture review | No deep source/dependency analysis |
+| `architecture_intelligence.py` | Basic layout heuristics; exposed through architecture review | No semantic architecture graph |
+| `task_planner.py` | Dependency ordering and cycle validation; MCP tool | Does not execute subtasks |
+| `autonomous_orchestrator.py` | Handoff packet helper; imported by gateway | Agent executes the handoff; advanced orchestration pending |
+| `agent_monitor.py` | Bounded explicit-event recorder; MCP activity tools | No passive/background IDE monitoring |
+| `diagnostic_engine.py` | Failure-text classification; MCP tool | Root cause requires evidence and Engineer review |
+| `self_healing_engine.py` | Safe recovery-plan generation; imported by gateway | Does not apply fixes or run retests |
+| `performance_optimizer.py` | Supplied before/after metric comparison; MCP tool | Does not run benchmarks |
+| `memory_engine.py` | Adapter to existing persistent memory tools; imported by gateway | SQLite implementation remains in `capabilities.py` |
+| `tool_manager.py` | Inventory assessment; imported by gateway | No install/update/removal actions |
+| `verification_engine.py` | Structured evidence-record validation; imported by gateway | Does not authenticate outputs or execute tests |
+| `self_improvement_engine.py` | Evidence-gated proposal helper; imported by gateway | No self-modification; approval remains required |
+| `recovery_manager.py` | Rollback approval validation; imported by gateway | Existing Git checkpoint tools remain in `capabilities.py`; no rollback execution |
+| `safety_policy_engine.py` | Conservative risk screening; MCP tool | Host permissions remain authoritative |
 
-### Existing implementation and modularization rules
+### Governance Engine
 
-- `server.py` is the MCP entry point and currently registers the existing capability tools.
-- `capabilities.py` already contains the initial implementations for persistent memory, dependency-aware task planning, failure classification, read-only project inspection, tool inventory, Git checkpoint/rollback preparation and evidence consistency checks.
-- Do not create duplicate implementations for those existing capabilities. Extract and move them into the target modules incrementally, preserving behavior and MCP tool contracts.
-- The target modules must be imported and wired through the server/orchestrator; standalone or empty files do not count as implementation.
-- Real agent monitoring requires supported host-side events/APIs. A stdio MCP server cannot independently observe an IDE, terminal, Problems panel or Debug Console unless the connected host exposes those capabilities.
-- Autonomous fixes must be bounded, permission-aware, tested and reversible. The system must never weaken or disable its own safety, approval or verification rules.
-- Keep the current working implementation operational during each migration. Add module-level tests and run the complete existing test suite before marking a module implemented.
+The `Governance Engine/` now contains `supervision.py`, `compliance_checker.py` and `health_monitor.py`. The MCP server loads these components and exposes `governance_review_task`. It checks task lifecycle and supplied evidence records; it does not independently prove that a test or IDE check ran. The review returns `COMPLIANT_FOR_REVIEW` or `FOLLOW_UP_REQUIRED`, not an automatic product release approval.
+
+### Agent activity and monitoring
+
+The MCP server exposes `record_agent_activity` and `get_agent_activity`. The connected host must explicitly send task events. The monitor cannot passively see the agent's internal activity, VS Code Terminal, Problems panel or Debug Console. Missing event/diagnostic data remains NOT VERIFIED.
+
+### Tests and implementation status
+
+- Unit and integration test files have been added under `Tests/Unit/` and `Tests/Integration/`.
+- Test files are authored but **have not yet been executed** in the target Python environment.
+- Live MCP startup/handshake, host tool discovery, activity-event delivery and IDE diagnostics remain NOT VERIFIED.
+- Run tests from this folder with: `python -m unittest discover -s Tests -p "test_*.py"`.
+- Do not mark the system DEVELOPMENT READY until tests execute successfully and the connected host verifies live MCP tools and applicable IDE surfaces.
 
 ## Folder architecture
 
 | Folder | Purpose | Current state |
 |---|---|---|
-| `Core/` | Target home and migration map for the 14 intelligence modules | Structure documented; existing capabilities remain in root files until safely migrated |
-| `Agent Adapters/` | Agent-host compatibility guidance and sanitized config templates | Scaffold created |
-| `Connection Bridge/` | MCP communication contract and bridge configuration | Contract/config scaffold created; runtime remains stdio via root `server.py` |
+| `Core/` | 14 initial Python intelligence services | Code added and imported by MCP gateway; test execution pending |
+| `Agent Adapters/` | Agent-host compatibility guidance and sanitized config templates | Documentation/config scaffold; concrete provider-specific adapters pending |
+| `Connection Bridge/` | MCP communication contract and bridge configuration | stdio contract documented; explicit host event reporting added through MCP tools |
 | `Engineer Team/` | Authoritative 18 Engineer role definitions | Existing |
-| `Governance Engine/` | Supervision, compliance and health policy | Scaffold created; not yet wired into runtime |
-| `Tests/` | Unit, integration, MCP, security and end-to-end test organization | Test structure created; test suites still need implementation |
+| `Governance Engine/` | Supervision, compliance and event-health services | Initial code wired into MCP gateway; tests/live verification pending |
+| `Tests/` | Unit, integration, MCP, security and end-to-end checks | Unit/integration test files added; not yet run; other suites pending |
 
-The folder READMEs define ownership and implementation boundaries. A README/config scaffold does not mean the corresponding runtime capability is implemented.
+A code file or test file is not proof of a passing runtime. Preserve the distinction between IMPLEMENTED, TESTED and LIVE-VERIFIED in all reports.
 
 ## Requirements
 
