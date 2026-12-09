@@ -24,18 +24,12 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 ## 5 Task Final Report
 
 - **MANDATORY REPORT:** Har task complete hone ke foran baad Task Final Report generate karo. Report active agent ke apne interface mein rendered native Markdown table ki shakal mein ho, VS Code Terminal mein nahi. Sirf actual task activity aur verified evidence show karo. Task chhota ho to irrelevant rows omit karo. Koi result, Engineer, test ya metric invent na karo.
-- **REPORT STRUCTURE:** Task Final Report mein pehle `Before / After` comparison table ho, exactly 2 horizontal columns ke sath. Iske foran neeche `Engineer Summary` section ho, apni separate horizontal table mein exactly 3 columns ke sath. In dono ke ilawa koi extra section ya table add na karo.
+- **REPORT STRUCTURE:** Task Final Report sirf ek continuous native Markdown table ho, exactly 3 horizontal columns ke sath: `Before`, `After`, aur `Engineer Summary`. `Engineer Summary` bhi isi table ka teesra column hoga; iske liye separate heading, table ya section na banao.
 - **TABLE CONTENT:** Har relevant feature/change ko ek row mein compare karo. Left `Before` cell mein task se pehle ki actual state likho; right `After` cell mein task ke baad ki actual state likho. Agar feature pehle maujood nahi tha to `Missing` likho. Agar koi change nahi hua to actual unchanged state likho. Sirf relevant rows rakho.
 - **TABLE RENDERING:** Native rendered Markdown table / GFM use karo; raw HTML, code-fenced table, plain text ya pseudo-table nahi. Table ke tamam cells visually connected hon aur report agent ke apne interface mein render ho.
 - **STATUS INTEGRITY:** PASS sirf successful actual verification par; FAIL actual failed check par; NOT VERIFIED jab check perform nahi hua ya evidence available nahi. Zaroori test/build/runtime status ko Before/After cell ke andar short taur par mention karo. Planned work ko completed work na likho.
 - **VISUAL STYLE:** Agent interface mein dark/black background, white text aur subtle gray borders use karo, agar renderer/theme support karta ho. Markdown mein HTML/CSS inject na karo.
 
-| Before | After |
-|---|---|
-| Missing / actual previous feature state | Actual added or updated feature state |
-
-### Engineer Summary
-
-| Engineer Title | Contribution | Result |
+| Before | After | Engineer Summary |
 |---|---|---|
-| Actual active Engineer | Short actual contribution | Actual verified result |
+| Missing / actual previous feature state | Actual added or updated feature state | Active Engineer title and short actual contribution, with verified result |
