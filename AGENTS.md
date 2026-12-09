@@ -22,13 +22,53 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 5 Task Final Report
 
-- **TASK FINAL REPORT:** Har task complete karne ke foran baad Task Final Report lazmi generate karo. Report real task activity se dynamically banao; rows, Engineers, features, tests ya metrics ki koi fixed tadaad nahi. Sirf actual verified work aur evidence dikhao. Har entry short title/value mein ho; lambi descriptions na likho. Jo section ya result apply nahi hota, usay invent na karo.
-- **OPENCODE REPORT RENDERER:** Active agent ka supported native Markdown/table renderer use karo. OpenCode ke liye GitHub-Flavored Markdown (GFM) use karo; raw HTML/markup output na karo.
-- **CLINE REPORT RENDERER:** Cline must render every Task Final Report using this template as an ASCII table, not raw markup.
-- **BEFORE / AFTER:** `BEFORE` mein sirf woh feature title ho jo task se pehle project mein maujood tha. `AFTER` mein woh feature title ho jis par agent ne actual kaam karke add/update kiya. Naya feature ho to `BEFORE: Missing`. Sirf short feature titles; koi description nahi.
-- **ENGINEER SUMMARY:** Sirf woh Engineers dikhao jinhon ne waqai task par kaam kiya. 3-column horizontal layout rakho aur zaroorat par rows barhao. Har cell mein exact Engineer title aur neeche us feature/work ka bohat short contribution ho. Koi extra description ya inactive Engineer nahi.
-- **TESTING SUMMARY:** Sirf waqai run kiye gaye tests dikhao. Column order: `TESTING TYPE` (test method/type), `TESTING TOOL` (actual tool ka exact naam), `TESTING FEATURE` (main feature ke andar tested child-feature title, jaise STT/TTS/microphone), `MATRIX` (short measured metric, jaise response time/latency in ms), `TEST` (actual numeric test count), `STATUS` (`PASS`/`FAIL`). Tool ya metric guess na karo. Pehle se maujood test/result ko evidence ke mutabiq rehne do; jo test nahi hua usay performed na dikhao.
-- **EXECUTION SUMMARY:** Sirf actual Debug/Release build ke EXE launch/runtime results dikhao. `EXECUTION` mein build/configuration aur EXE title ho. `MATRIX` mein measured start time, CPU %, GPU %, RAM MB aur zaroori runtime metrics short units ke sath hon. `STATUS` sirf evidence-backed `PASS`/`FAIL` ho. Build ya launch na hua ho to successful execution claim na karo.
-- **PROBLEM AND SOLUTION:** Kaam ke dauran aane wali har actual problem aur uska matching solution side-by-side likho; dono short hon. Unresolved problem ko clearly mark karo. Koi problem na ho to `None` likho.
-- **SUGGESTION SUMMARY:** Har suggestion mein sirf short `FEATURE TITLE` aur neeche ek short line ho ke feature add karne se kya faida hoga. Sirf relevant, evidence-based suggestions; fixed count nahi. Approval ke baghair implement na karo.
+- **MANDATORY REPORT:** Har task complete hone ke foran baad Task Final Report generate karo. Report active agent ke interface mein render ho, VS Code Terminal mein nahi. Sirf actual task activity aur verified evidence show karo. Task chhota ho to report bhi chhoti rakho; irrelevant sections omit karo. Koi result, metric, test, Engineer ya status invent na karo.
+- **NATIVE MARKDOWN TABLE:** Report ko actual Markdown tables mein render karo, plain paragraphs, raw HTML, code-fenced tables ya pseudo-table text mein nahi. Table headings aur columns neeche diye gaye exact order mein rakho. Table ki width stable ho aur rows content ke mutabiq barh sakti hain.
+- **RENDERER PRIORITY:** Pehle agent ka native Markdown Table renderer use karo. OpenCode mein GitHub-Flavored Markdown (GFM) use karo; raw HTML nahi. Agar native Markdown table supported na ho to OpenCode GFM use karo. Agar Markdown/GFM dono render na hon to ASCII/Unicode table fallback use karo.
+- **REPORT SECTION ORDER:** Sections ko is order mein rakho: BEFORE / AFTER, ENGINEER SUMMARY, EXECUTION SUMMARY, TESTING SUMMARY, PROBLEM AND SOLUTION, SUGGESTION SUMMARY. Sirf relevant sections show karo.
+- **BEFORE / AFTER:** Sirf short feature/domain titles show karo. BEFORE mein task se pehle ki state likho; agar feature pehle maujood nahi tha to `Missing`. AFTER mein task ke baad actual added/updated feature title likho. Descriptions nahi.
+- **ENGINEER SUMMARY:** Sirf waqai kaam karne wale Engineers show karo. 3-column horizontal Markdown table use karo; zaroorat par additional rows add karo. Har cell mein exact Engineer title aur neeche uska short contribution ho. Inactive Engineers include na karo.
+- **EXECUTION SUMMARY:** TESTING SUMMARY se pehle show karo. Sirf actual Debug/Release EXE launch aur relevant Qt run-configuration runtime results include karo. Column order: `EXECUTION`, `MATRIX`, `STATUS`. EXECUTION mein build/configuration aur EXE title; MATRIX mein measured startup time, performance time, CPU %, RAM MB, GPU % aur seconds/ms jaisay relevant metrics; STATUS mein evidence-backed `PASS`/`FAIL`. Jo EXE launch nahi hua usay successful na dikhao; verify na hua ho to `NOT VERIFIED`.
+- **TESTING SUMMARY:** Sirf waqai run kiye gaye tests show karo. Column order bilkul yeh ho: `TESTING TYPE`, `TESTING FEATURE`, `MATRIX`, `TEST`, `STATUS`. TESTING FEATURE mein main feature ke andar tested child-feature ka short user-facing title ho. MATRIX mein actual measured metric/units; TEST mein actual test result ya numeric count; STATUS mein evidence-backed `PASS`/`FAIL`. Test run na hua ho to `NOT VERIFIED`; tool ya metric guess na karo.
+- **PROBLEM AND SOLUTION:** Actual problems aur unke matching solutions ko side-by-side short Markdown table mein likho. Unresolved problem ko clearly mark karo. Koi problem na ho to `None`.
+- **SUGGESTION SUMMARY:** Relevant suggestions ko Markdown table mein show karo. Har suggestion mein short feature title aur ek short benefit line ho. Maximum 7 suggestions; agar koi relevant suggestion na ho to section omit karo. Suggestions implement karne se pehle user approval lo. `Apply All` sirf tab offer karo jab suggestions available hon.
+- **STATUS INTEGRITY:** `PASS` sirf successful actual verification par; `FAIL` actual failed check par; `NOT VERIFIED` jab check perform nahi hua ya evidence available nahi. Planned work ko completed work na likho.
 
+### Standard Markdown Table Structure
+
+**BEFORE / AFTER**
+
+| BEFORE | AFTER |
+|---|---|
+| Feature title / Missing | Feature title |
+
+**ENGINEER SUMMARY**
+
+| Engineer 1 | Engineer 2 | Engineer 3 |
+|---|---|---|
+| Short contribution | Short contribution | Short contribution |
+
+**EXECUTION SUMMARY**
+
+| EXECUTION | MATRIX | STATUS |
+|---|---|---|
+| Debug / Release — EXE title | Startup: ms; CPU: %; RAM: MB; GPU: % | PASS / FAIL / NOT VERIFIED |
+
+**TESTING SUMMARY**
+
+| TESTING TYPE | TESTING FEATURE | MATRIX | TEST | STATUS |
+|---|---|---|---|---|
+| Test type | Feature title | Actual metric | Actual result/count | PASS / FAIL / NOT VERIFIED |
+
+**PROBLEM AND SOLUTION**
+
+| PROBLEM | SOLUTION |
+|---|---|
+| Actual problem / None | Matching solution |
+
+**SUGGESTION SUMMARY**
+
+| FEATURE TITLE | BENEFIT |
+|---|---|
+| Suggestion title | Short benefit |
+| Apply All | Apply approved suggestions |
