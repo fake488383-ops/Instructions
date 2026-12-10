@@ -147,7 +147,7 @@ def record_manual_qa(status: str, summary: str, evidence: str) -> dict[str, Any]
     if value.get("phase") != "manual_qa" or (value.get("automation_qa") or {}).get("status") != "PASS":
         raise ValueError("Manual QA se pehle Automation QA ka PASS lazmi hai.")
     status = check_status(status, evidence)
-    evidence_check = verify_evidence_payload(evidence) if status == "PASS" else None
+    evidence_check = verify_evidence_payload(evidence, value.get("task_id")) if status == "PASS" else None
     value["manual_qa"] = {"status": status, "summary": summary.strip(),
                           "evidence": evidence.strip(), "evidence_verification": evidence_check, "recorded_at": now()}
     value["phase"] = "complete" if status == "PASS" else "rework"
