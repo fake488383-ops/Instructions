@@ -238,3 +238,8 @@ python -m unittest discover -s "Intelligent System/engines/tests" -v
 ```
 
 Tests evidence hash/path validation, impact fallback, self-improvement empty-history handling aur health reporting cover karte hain. Test run ke baghair PASS claim na karo.
+
+
+## Automatic QA Tool Bootstrap
+
+Development Readiness Gate ke start par `AUTO_TOOL_SETUP.md` lazmi follow karo. Connected AI Agent dono QA Engineers ke isolated `Tools/` folders inspect kare, missing tools ko apne Terminal/PowerShell se install kare, aur versions/inventory/status verify kare. User ko routine PowerShell installation command manually chalane ko na kaho. Already verified tools ko reinstall na karo. Installation ya verification fail ho to readiness `BLOCKED`/`NOT_VERIFIED` rahe; installation ko QA test PASS na samjho.
