@@ -1,0 +1,5 @@
+# QA Automation Engineer scoped Python dependencies.
+# Keep this file limited to required automation tooling; install into an isolated
+# QA virtual environment, not the Intelligent System MCP server environment.
+# Add pinned, project-compatible packages only after confirming the project stack.
+# The MCP server dependency remains in Intelligent System/requirements.txt.
