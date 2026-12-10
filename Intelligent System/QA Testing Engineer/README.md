@@ -94,3 +94,13 @@ PASS, FAIL, BLOCKED, NOT_VERIFIED mein se actual status submit karo. Evidence mi
 
 ## Dedicated Tools Directory
 Manual testing utilities MUST be installed only inside `QA Testing Engineer/Tools/<ToolName>/`, each in its own isolated subfolder. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. If isolation is unsupported, do not install elsewhere; report BLOCKED. See `Tools/README.md`. Automated testing frameworks and the 500-tool inventory remain owned by QA Automation Engineer.
+
+
+## Recommended Core Manual QA Tools
+
+Install only into separate isolated directories under this engineer's `Tools/`:
+- `Tools/pywinauto/.venv`: Windows desktop UI automation and control inspection.
+- `Tools/uiautomation/.venv`: Windows UI Automation tree/control inspection.
+- `Tools/screenshot-utility/.venv`: Pillow for screenshot handling and psutil for process/resource observation.
+
+Run `Intelligent System/install_qa_tools.ps1 -Engineer Manual` from the project root. The installer uses per-tool virtual environments and does not use global or user-profile package installs. Windows UI Automation APIs are provided by Windows; the Python libraries remain isolated here. Installation is not proof that UI tests have passed.
