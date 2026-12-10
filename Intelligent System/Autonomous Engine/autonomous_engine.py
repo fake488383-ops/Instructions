@@ -23,7 +23,7 @@ def analyze_and_plan(project_root: Path, changed_files: list[str] | None = None)
     findings = sorted(findings, key=lambda item: priorities.get(item.get("severity"), 0), reverse=True)
     return {
         "status": "ANALYSIS_COMPLETE",
-        "engine": "Autonomous Intelligent Engine",
+        "engine": "Autonomous Engine",
         "project_root": str(root),
         "autonomous_execution_required": True,
         "audit": audit,

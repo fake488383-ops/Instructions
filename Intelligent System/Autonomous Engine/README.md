@@ -1,4 +1,4 @@
-# Autonomous Intelligent Engine
+# Autonomous Engine
 
 **One engine. Two inseparable capabilities: autonomous execution and continuous self-optimization.**
 
@@ -33,7 +33,7 @@ The engine must not wait for the user to enumerate checks, files, defects or imp
 
 ## Capabilities in this single engine
 
-- `autonomous_intelligent_engine.py`: unified inspection, prioritization and execution plan.
+- `autonomous_engine.py`: unified inspection, prioritization and execution plan.
 - `self_optimization_engine.py`: read-only weakness discovery and audit.
 - `self_healing_engine.py`: recovery/retry policy.
 - `project_impact_analyzer.py`: changed-file impact and test selection.
@@ -62,8 +62,16 @@ The engine coordinates and supplies policy/tools; the connected MCP AI Agent per
 ## Local checks
 
 ```powershell
-python "Intelligent System/Autonomous Intelligent Engine/autonomous_intelligent_engine.py" --project-root .
-python -m unittest discover -s "Intelligent System/Autonomous Intelligent Engine/tests" -v
+python "Intelligent System/Autonomous Engine/autonomous_engine.py" --project-root .
+python -m unittest discover -s "Intelligent System/Autonomous Engine/tests" -v
 ```
 
 Repository presence is not runtime verification. Tests, Windows execution, live MCP behavior and real performance gains remain NOT VERIFIED until run in the target environment.
+
+
+## Adaptive learning (integrated capability)
+
+- `adaptive_learning_engine.py` records task experiences, retrieves relevant VERIFIED lessons, and validates new lessons.
+- `experience_history.jsonl` is created locally on first use; it is not committed as runtime history.
+- New lessons remain PENDING until independent QA evidence confirms PASS. Only VERIFIED lessons are reused by default.
+- This is evidence-gated experience retrieval, not model training; it never blindly replays actions or changes governance automatically.

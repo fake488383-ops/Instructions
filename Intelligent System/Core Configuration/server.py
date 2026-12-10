@@ -12,9 +12,9 @@ from mcp.server.fastmcp import FastMCP
 CONFIG_ROOT = Path(__file__).resolve().parent
 ROOT = CONFIG_ROOT.parent
 import sys
-sys.path.insert(0, str(ROOT / "Autonomous Intelligent Engine"))
+sys.path.insert(0, str(ROOT / "Autonomous Engine"))
 from self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
-sys.path.insert(0, str(ROOT / "Adaptive Intelligence Engine"))
+sys.path.insert(0, str(ROOT / "Autonomous Engine"))
 from adaptive_learning_engine import record_experience_entry, search_experience_entries, validate_experience_entry
 
 from self_optimization_engine import audit_project
@@ -135,7 +135,7 @@ def start_task(user_prompt: str, analysis: str, execution_plan: str) -> dict[str
         raise ValueError("Prompt, analysis aur execution plan required hain.")
     lesson_query = "\n".join((user_prompt.strip(), analysis.strip(), execution_plan.strip()))
     lessons = search_experience_entries(
-        ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+        ROOT / "Autonomous Engine" / "experience_history.jsonl",
         lesson_query
     )
     value = {"task_id": str(uuid.uuid4()), "created_at": now(), "updated_at": now(),
@@ -210,11 +210,11 @@ def record_manual_qa(status: str, summary: str, evidence: str) -> dict[str, Any]
         )[:1000]
         try:
             recorded = record_experience_entry(
-                ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+                ROOT / "Autonomous Engine" / "experience_history.jsonl",
                 value["user_prompt"][:2000], "completed_task", "PASS", lesson, evidence_reference
             )
             learning = validate_experience_entry(
-                ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+                ROOT / "Autonomous Engine" / "experience_history.jsonl",
                 recorded["experience_id"], "PASS", evidence_reference,
                 "QA Automation Engineer + QA Testing Engineer"
             )
@@ -338,17 +338,17 @@ def get_recovery_status(recovery_id: str = "") -> dict[str, Any]:
 @mcp.tool()
 def record_experience(task_summary: str, category: str, outcome: str, lesson: str, evidence_reference: str = "") -> dict[str, Any]:
     """Store a task experience as pending until independently validated."""
-    return record_experience_entry(ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl", task_summary, category, outcome, lesson, evidence_reference)
+    return record_experience_entry(ROOT / "Autonomous Engine" / "experience_history.jsonl", task_summary, category, outcome, lesson, evidence_reference)
 
 @mcp.tool()
 def search_experiences(query: str, category: str = "", include_pending: bool = False) -> dict[str, Any]:
     """Retrieve relevant verified lessons; pending records are opt-in only."""
-    return search_experience_entries(ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl", query, category, include_pending)
+    return search_experience_entries(ROOT / "Autonomous Engine" / "experience_history.jsonl", query, category, include_pending)
 
 @mcp.tool()
 def validate_experience(experience_id: str, verification_status: str, verification_evidence: str, verifier: str) -> dict[str, Any]:
     """Promote a lesson only after independent evidence-backed PASS."""
-    return validate_experience_entry(ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl", experience_id, verification_status, verification_evidence, verifier)
+    return validate_experience_entry(ROOT / "Autonomous Engine" / "experience_history.jsonl", experience_id, verification_status, verification_evidence, verifier)
 
 
 
@@ -382,7 +382,7 @@ def record_optimization_result(summary: str, outcome: str, changed_files: str,
               "outcome": status, "changed_files": changed_files.strip(),
               "before_after_metrics": before_after_metrics.strip(),
               "verification_evidence": verification_evidence.strip()}
-    history = ROOT / "Autonomous Intelligent Engine" / "optimization_history.jsonl"
+    history = ROOT / "Autonomous Engine" / "optimization_history.jsonl"
     history.parent.mkdir(parents=True, exist_ok=True)
     with history.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -397,7 +397,7 @@ def get_optimization_history(limit: int = 20) -> dict[str, Any]:
     """Return recent optimization records without modifying project files."""
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
         raise ValueError("limit 1 se 200 ke darmiyan hona chahiye.")
-    history = ROOT / "Autonomous Intelligent Engine" / "optimization_history.jsonl"
+    history = ROOT / "Autonomous Engine" / "optimization_history.jsonl"
     if not history.exists():
         return {"count": 0, "records": []}
     records = []

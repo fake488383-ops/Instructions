@@ -483,26 +483,6 @@
       "recovery_requires_safe_action": true,
       "mode": "read_only"
     },
-    "adaptive_intelligence": {
-      "enabled": true,
-      "engine": "Adaptive Intelligence Engine/adaptive_learning_engine.py",
-      "experience_store": "Adaptive Intelligence Engine/experience_history.jsonl",
-      "features": [
-        "automatically_search_verified_lessons_at_every_task_start",
-        "automatically_record_and_verify_experience_after_both_qa_pass",
-        "record_task_experience",
-        "retrieve_relevant_verified_lessons",
-        "validate_lessons_before_reuse",
-        "identify_recurring_failures"
-      ],
-      "learning_policy": "Every start_task returns relevant VERIFIED lessons to the connected AI Agent. After both independent QA stages pass, the MCP server records and promotes the task lesson using the verified QA evidence. Only VERIFIED lessons are reused by default.",
-      "safety": [
-        "never_claim_unverified_learning",
-        "never_auto_modify_source_or_governance",
-        "exclude_secrets_and_personal_data",
-        "check_current_context_before_reusing_lessons"
-      ]
-    },
     "autonomous_intelligence": {
       "enabled": true,
       "engine": "Autonomous Intelligent Engine/autonomous_intelligent_engine.py",
@@ -561,7 +541,27 @@
         "heuristics_are_not_proof",
         "connected_ai_agent_must_execute_actions_and_attach_actual_evidence"
       ],
-      "local_runtime_status": "repository_configuration_updated_pending_local_execution_and_live_mcp_verification"
+      "local_runtime_status": "repository_configuration_updated_pending_local_execution_and_live_mcp_verification",
+      "learning": {
+        "enabled": true,
+        "engine": "Adaptive Intelligence Engine/adaptive_learning_engine.py",
+        "experience_store": "Adaptive Intelligence Engine/experience_history.jsonl",
+        "features": [
+          "automatically_search_verified_lessons_at_every_task_start",
+          "automatically_record_and_verify_experience_after_both_qa_pass",
+          "record_task_experience",
+          "retrieve_relevant_verified_lessons",
+          "validate_lessons_before_reuse",
+          "identify_recurring_failures"
+        ],
+        "learning_policy": "Every start_task returns relevant VERIFIED lessons to the connected AI Agent. After both independent QA stages pass, the MCP server records and promotes the task lesson using the verified QA evidence. Only VERIFIED lessons are reused by default.",
+        "safety": [
+          "never_claim_unverified_learning",
+          "never_auto_modify_source_or_governance",
+          "exclude_secrets_and_personal_data",
+          "check_current_context_before_reusing_lessons"
+        ]
+      }
     }
   },
   "capability_implementation_status": {
@@ -574,20 +574,20 @@
     "autonomous_self_healing": "MCP recovery case tools and policy committed; local Windows execution and end-to-end agent recovery must be verified before operational PASS"
   },
   "engine_resources": {
-    "autonomous_intelligent_engine": "Autonomous Intelligent Engine/autonomous_intelligent_engine.py",
-    "engine_readme": "Autonomous Intelligent Engine/README.md",
-    "evidence_verifier": "Autonomous Intelligent Engine/evidence_verifier.py",
-    "project_impact_analyzer": "Autonomous Intelligent Engine/project_impact_analyzer.py",
-    "self_improvement_engine": "Autonomous Intelligent Engine/self_improvement_engine.py",
-    "runtime_health_monitor": "Autonomous Intelligent Engine/health_monitor.py",
-    "self_healing_engine": "Autonomous Intelligent Engine/self_healing_engine.py",
-    "self_optimization_audit": "Autonomous Intelligent Engine/self_optimization_engine.py",
+    "engine_readme": "Autonomous Engine/README.md",
+    "evidence_verifier": "Autonomous Engine/evidence_verifier.py",
+    "project_impact_analyzer": "Autonomous Engine/project_impact_analyzer.py",
+    "self_improvement_engine": "Autonomous Engine/self_improvement_engine.py",
+    "runtime_health_monitor": "Autonomous Engine/health_monitor.py",
+    "self_healing_engine": "Autonomous Engine/self_healing_engine.py",
+    "self_optimization_audit": "Autonomous Engine/self_optimization_engine.py",
     "qa_tools_manifest": "qa_tools_manifest.json",
     "windows_tool_installer": "install_qa_tools.ps1",
     "install_status_output": "tool_installation_status.json",
-    "self_tests": "Autonomous Intelligent Engine/tests",
-    "self_test_command": "python -m unittest discover -s \"Intelligent System/Autonomous Intelligent Engine/tests\" -v",
-    "optimization_history": "Autonomous Intelligent Engine/optimization_history.jsonl"
+    "self_tests": "Autonomous Engine/tests",
+    "self_test_command": "python -m unittest discover -s \"Intelligent System/Autonomous Engine/tests\" -v",
+    "optimization_history": "Autonomous Engine/optimization_history.jsonl",
+    "autonomous_engine": "Autonomous Engine/autonomous_engine.py"
   },
   "agent_compatibility": {
     "standard": "MCP",

@@ -54,7 +54,7 @@ Har user task ke liye connected AI Agent:
 1. MCP handshake kare aur `start_task` call kare. Yeh call prompt/analysis/plan ke mutabiq relevant `VERIFIED` experience lessons bhi return karta hai.
 2. Har relevant lesson ko current files, versions, dependencies aur error evidence ke against check kare; applicable lesson ko actual implementation plan mein use kare. Purana fix blindly copy na kare.
 3. Project files inspect karke assigned kaam khud implement kare. Sirf bataye nahi ke kya karna chahiye; verified host tools ke zariye changes aur commands execute kare.
-4. Har failure par Autonomous Intelligent Engine recovery case khole, root cause diagnose kare, safe distinct strategy choose kare, AI Agent se actual repair karwaye aur relevant QA se independent retest karwaye.
+4. Har failure par Autonomous Engine recovery case khole, root cause diagnose kare, safe distinct strategy choose kare, AI Agent se actual repair karwaye aur relevant QA se independent retest karwaye.
 5. FAIL/NOT_VERIFIED ke baad task ko rework mein wapas le, fix kare aur impacted automated + manual checks dobara chalaye. Yeh convergence loop evidence-backed PASS tak chalta rahe jab tak koi external approval, unavailable host capability, unsafe action, ya koi nayi safe strategy na bachne wala genuine blocker na ho.
 6. Successful task ke baad implementation/repair details aur QA evidence record kare. Dono QA PASS ke baad MCP automatically ek VERIFIED experience lesson save karta hai; future `start_task` calls matching lessons return karengi.
 
@@ -230,15 +230,15 @@ Manifest example:
 
 ## 14. Project Impact Analysis (Capability 4)
 
-Run `python "Intelligent System/Autonomous Intelligent Engine/project_impact_analyzer.py" --project-root .`. It maps changed files to likely references and test files. This is heuristic analysis; if no reliable impact/test mapping is found, run full regression rather than trusting an incomplete map.
+Run `python "Intelligent System/Autonomous Engine/project_impact_analyzer.py" --project-root .`. It maps changed files to likely references and test files. This is heuristic analysis; if no reliable impact/test mapping is found, run full regression rather than trusting an incomplete map.
 
 ## 15. Self-Improvement (Capability 5)
 
-Run `python "Intelligent System/Autonomous Intelligent Engine/self_improvement_engine.py" --history "Intelligent System/qa_history.jsonl"`. It analyzes recorded verified history and produces recommendations. It does not edit source code, install dependencies, change governance/security policy or adopt recommendations without validation and approval.
+Run `python "Intelligent System/Autonomous Engine/self_improvement_engine.py" --history "Intelligent System/qa_history.jsonl"`. It analyzes recorded verified history and produces recommendations. It does not edit source code, install dependencies, change governance/security policy or adopt recommendations without validation and approval.
 
 ## 16. Runtime Health Monitor (Capability 6)
 
-Run `python "Intelligent System/Autonomous Intelligent Engine/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
+Run `python "Intelligent System/Autonomous Engine/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
 
 **Verification status:** Engine files, configuration and Windows installer are committed to GitHub. They still require execution on the user's Windows project environment. Do not mark local runtime installation or health as PASS until that evidence exists.
 
@@ -248,7 +248,7 @@ Run `python "Intelligent System/Autonomous Intelligent Engine/health_monitor.py"
 Capability engines ke standard-library self-tests run karo:
 
 ```powershell
-python -m unittest discover -s "Intelligent System/Autonomous Intelligent Engine/tests" -v
+python -m unittest discover -s "Intelligent System/Autonomous Engine/tests" -v
 ```
 
 Tests evidence hash/path validation, impact fallback, self-improvement empty-history handling aur health reporting cover karte hain. Test run ke baghair PASS claim na karo.
@@ -301,9 +301,9 @@ Recovery ka default attempt budget unlimited hai; arbitrary retry count par kaam
 
 
 
-## 20. Adaptive Intelligence Engine — Experience-Based Learning
+## 20. Autonomous Engine — Experience-Based Learning
 
-The Adaptive Intelligence Engine stores task experiences so the connected agent can learn from previous outcomes instead of repeating known mistakes.
+The Autonomous Engine stores task experiences so the connected agent can learn from previous outcomes instead of repeating known mistakes.
 
 - adaptive_learning_engine.py records experiences, retrieves relevant lessons and validates lessons.
 - experience_history.jsonl is created locally on first use.
@@ -330,9 +330,9 @@ Never store credentials, secrets, personal data or unrestricted source dumps. Th
 Repository implementation and tests are added; local Windows execution and live Kilo Code MCP invocation remain unverified until run in the user's environment.
 
 
-## 21. Autonomous Intelligent Engine — Autonomous Execution and Continuous Self-Optimization
+## 21. Autonomous Engine — Autonomous Execution and Continuous Self-Optimization
 
-`Autonomous Intelligent Engine/` is the proactive optimization and continuous improvement layer. It works through the existing MCP server and the already-connected AI Agent; it does not add a second agent, adapter or connection.
+`Autonomous Engine/` is the proactive optimization and continuous improvement layer. It works through the existing MCP server and the already-connected AI Agent; it does not add a second agent, adapter or connection.
 
 ### Required behavior
 
@@ -361,7 +361,7 @@ Administrator/elevated access, system-wide ya user-profile changes, firewall/ant
 Run unified engine tests:
 
 ```powershell
-python -m unittest discover -s "Intelligent System/Autonomous Intelligent Engine/tests" -v
+python -m unittest discover -s "Intelligent System/Autonomous Engine/tests" -v
 ```
 
 Repository implementation is not proof of local runtime operation. Live MCP handshake, test execution, Windows project audit and measured application performance remain NOT_VERIFIED until the connected agent executes them and supplies evidence.
@@ -369,4 +369,4 @@ Repository implementation is not proof of local runtime operation. Live MCP hand
 
 ### Single-engine autonomy rule
 
-The Autonomous Intelligent Engine is the only autonomy/optimization engine. It owns autonomous planning, task execution coordination, proactive whole-project inspection, self-healing policy, impact analysis, runtime health checks, optimization planning and evidence-based continuous improvement. It must run automatically at the start of every task and whenever a health/QA signal indicates degradation. The connected MCP AI Agent is the executor: it must not stop after reporting findings or recommendations. It must implement safe project-scoped improvements, run focused and risk-based regression checks, coordinate QA Automation Engineer then QA Testing Engineer, repair failures using distinct safe strategies, re-audit, and record measured before/after evidence. Continue until verified PASS or a genuine external/approval blocker. Routine project-scoped actions do not require repeated user approval. This does NOT grant administrator, system-wide, account-wide, secrets, paid-service, production-data, irreversible destructive, or out-of-project permissions; those remain approval-gated.
+The Autonomous Engine is the only autonomy/optimization engine. It owns autonomous planning, task execution coordination, proactive whole-project inspection, self-healing policy, impact analysis, runtime health checks, optimization planning and evidence-based continuous improvement. It must run automatically at the start of every task and whenever a health/QA signal indicates degradation. The connected MCP AI Agent is the executor: it must not stop after reporting findings or recommendations. It must implement safe project-scoped improvements, run focused and risk-based regression checks, coordinate QA Automation Engineer then QA Testing Engineer, repair failures using distinct safe strategies, re-audit, and record measured before/after evidence. Continue until verified PASS or a genuine external/approval blocker. Routine project-scoped actions do not require repeated user approval. This does NOT grant administrator, system-wide, account-wide, secrets, paid-service, production-data, irreversible destructive, or out-of-project permissions; those remain approval-gated.
