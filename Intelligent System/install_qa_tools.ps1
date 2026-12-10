@@ -39,9 +39,11 @@ function Install-NpmTool($Owner,$Tool,$Packages) {
   foreach($pkg in $Packages) { npm install --prefix $folder --no-save $pkg; if($LASTEXITCODE -ne 0){throw "npm install failed for $pkg"} }
   $cli=Join-Path $folder "node_modules/pyright/index.js"
   if (!(Test-Path $cli)) { throw "Pyright local CLI missing after installation" }
-  $version=& node $cli --version
+  $versionOutput=& node $cli --version
   if($LASTEXITCODE -ne 0){throw "Pyright version verification failed"}
-  return [pscustomobject]@{owner=$Owner;tool=$Tool;install_path=$folder;packages=$Packages;verified=$true;versions=$version}
+  $versionMatch=[regex]::Match([string]$versionOutput,'([0-9]+\\.[0-9]+\\.[0-9]+)')
+  if(!$versionMatch.Success){throw "Pyright semantic version could not be verified"}
+  return [pscustomobject]@{owner=$Owner;tool=$Tool;install_path=$folder;packages=$Packages;verified=$true;versions=("pyright=="+$versionMatch.Groups[1].Value)}
 }
 if ($Engineer -in @("Automation","All")) {
   foreach($t in $Manifest.automation) {
@@ -65,20 +67,27 @@ if ($autoResults.Count -gt 0) {
     if($item.tool -eq "CTest + Qt Test") { continue }
     $packageLines=@()
     if($item.versions) { $packageLines=@(([string]$item.versions) -split ";") }
-    if($item.tool -eq "pyright" -and $item.versions) { $packageLines=@("pyright==$($item.versions)") }
     foreach($line in $packageLines) {
       if($line -match "^([A-Za-z0-9_.-]+)==(.+)$") {
         $pkg=$Matches[1]; $ver=$Matches[2]
-        if(-not ($records | Where-Object { $_.package_name -eq $pkg -and $_.install_path -eq $item.install_path })) {
+        $isPyright=($item.tool -eq "pyright")
+        $ecosystem=if($isPyright){"npm"}else{"python"}
+        $source=if($isPyright){"npm registry"}else{"PyPI"}
+        $manager=if($isPyright){"npm"}else{"pip"}
+        $existing=@($records | Where-Object { $_.package_name -eq $pkg -and $_.install_path -eq $item.install_path })
+        if($existing.Count -gt 0) {
+          $existing[0].version=$ver
+          $existing[0].install_date=(Get-Date).ToUniversalTime().ToString("o")
+          $existing[0].pinned=$true; $existing[0].core=$true; $existing[0].active=$false
+        } else {
           $records+=@([pscustomobject]@{
-            ecosystem=if($item.tool -eq "pyright"){"npm"}else{"python"}
-            package_name=$pkg; version=$ver; purpose="QA tool: $($item.tool)"
-            source=if($item.tool -eq "pyright"){"npm registry"}else{"PyPI"}
+            ecosystem=$ecosystem; package_name=$pkg; version=$ver
+            purpose="QA tool: $($item.tool)"; source=$source
             install_date=(Get-Date).ToUniversalTime().ToString("o"); last_used=$null
             dependent_tests=@(); install_scope="engineer_owned_tools_subfolder"
             owner="QA Automation Engineer"; pinned=$true; core=$true; active=$false
             usage_count=0; lifecycle_class="CORE"; used_by_tasks=@()
-            install_path=$item.install_path; package_manager=if($item.tool -eq "pyright"){"npm"}else{"pip"}
+            install_path=$item.install_path; package_manager=$manager
             environment_path=$item.environment
           })
         }
