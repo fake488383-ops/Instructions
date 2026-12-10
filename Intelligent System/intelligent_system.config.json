@@ -81,7 +81,7 @@
     "auto_select_tools_per_feature": true,
     "auto_select_testing_types_per_feature": true,
     "auto_select_test_case_count_and_execution_frequency": true,
-    "auto_install_update_and_cleanup": false,
+    "auto_install_update_and_cleanup": "install_missing_tools_automatically_during_development_readiness_gate; reuse_verified_tools; no_unnecessary_reinstall",
     "prefer_reuse_before_install": true,
     "trusted_sources_only": true,
     "inventory_metadata": [
@@ -236,9 +236,25 @@
       }
     ],
     "installer_available": true,
-    "installer_execution": "explicit local PowerShell invocation; no global installation",
+    "installer_execution": "automatic_by_connected_ai_agent_during_readiness_when_tools_are_missing; no_global_install",
     "automatic_update": "not_implemented",
-    "automatic_uninstall": "not_implemented"
+    "automatic_uninstall": "not_implemented",
+    "bootstrap": {
+      "required_on_development_readiness": true,
+      "instructions": "AUTO_TOOL_SETUP.md",
+      "execution_owner": "connected_ai_agent",
+      "execute_installer_in_agent_terminal": true,
+      "ask_user_to_run_routine_powershell": false,
+      "windows_installer": "install_qa_tools.ps1",
+      "windows_engineer_argument": "All",
+      "verify_real_installation_and_versions": true,
+      "reuse_verified_tools": true,
+      "installation_is_not_qa_pass": true,
+      "fail_status": [
+        "BLOCKED",
+        "NOT_VERIFIED"
+      ]
+    }
   },
   "qa_roles": {
     "QA Automation Engineer": {
