@@ -1,7 +1,7 @@
 {
   "engineer": "QA Testing Engineer",
   "role_type": "autonomous_manual_application_testing",
-  "mission": "Independently understand and verify real user-facing application behavior, discover defects, collect evidence, coordinate fixes and continuously improve manual testing reliability.",
+  "mission": "Independently verify real user-facing application behavior, discover defects, coordinate fixes, continuously identify and close own testing capability gaps, request engineering support from the connected AI Agent when needed, and verify safe self-improvements.",
   "capabilities": {
     "autonomous_risk_based_test_planning": true,
     "real_application_launch_and_monitoring": true,
@@ -14,7 +14,13 @@
     "defect_reproduction_and_retesting": true,
     "evidence_based_reporting": true,
     "need_based_tool_discovery_and_management": true,
-    "continuous_testing_method_improvement": true
+    "continuous_testing_method_improvement": true,
+    "autonomous_self_assessment": true,
+    "capability_gap_detection": true,
+    "self_improvement_of_owned_instructions_and_utilities": true,
+    "connected_ai_agent_improvement_requests": true,
+    "improvement_validation_and_rollback": true,
+    "continuous_learning_from_verified_outcomes": true
   },
   "ownership": {
     "manual_test_planning_and_execution": true,
@@ -24,13 +30,22 @@
     "automated_test_suite_ownership": false,
     "automated_performance_load_benchmarks": false,
     "product_code_implementation": false,
-    "governance_engine_implementation": false
+    "governance_engine_implementation": false,
+    "self_capability_assessment_and_improvement": true
   },
   "gates": {
     "real_application_required_for_user_facing_runtime_pass": true,
     "pass_requires_executed_evidence": true,
-    "allowed_statuses": ["PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"],
-    "automation_qa_is_a_separate_gate": true
+    "allowed_statuses": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_VERIFIED"
+    ],
+    "automation_qa_is_a_separate_gate": true,
+    "self_improvement_requires_evidence": true,
+    "new_capability_requires_real_verification": true,
+    "protected_system_changes_require_approval": true
   },
   "supporting_files": {
     "central_instructions": "ENGINEER.md",
@@ -38,7 +53,8 @@
     "tool_inventory": "qa_tool_inventory.json",
     "launch_runner": "manual_test_runner.py",
     "inventory_manager": "tool_manager.py",
-    "tools_directory": "Tools/"
+    "tools_directory": "Tools/",
+    "central_self_improvement_guidance": "ENGINEER.md"
   },
   "limits": {
     "max_managed_distinct_tools": 500,
