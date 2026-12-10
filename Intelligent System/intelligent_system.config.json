@@ -458,7 +458,7 @@
   },
   "capability_implementation_status": {
     "task_intelligence_point_1": "unchanged_and_out_of_scope_for_this_update",
-    "evidence_verification": "MCP PASS gate implemented in repository; pending Windows execution tests",
+    "evidence_verification": "MCP Automation QA and Manual QA PASS gates require a task-matched schema_version 1 manifest, successful command records, and verified qa-evidence artifact SHA-256 hashes; pending local Windows execution tests",
     "isolated_tool_installer": "repository_installer_added_pending_local_install_and_verification",
     "project_impact_analysis": "repository_implementation_added_pending_project_runtime_validation",
     "self_improvement": "recommendation_engine_added; no autonomous governance_or_security_self_modification",
@@ -472,6 +472,8 @@
     "engine_readme": "engines/README.md",
     "qa_tools_manifest": "qa_tools_manifest.json",
     "windows_tool_installer": "install_qa_tools.ps1",
-    "install_status_output": "tool_installation_status.json"
+    "install_status_output": "tool_installation_status.json",
+    "self_tests": "engines/tests/test_engines.py",
+    "self_test_command": "python -m unittest discover -s \"Intelligent System/engines/tests\" -v"
   }
 }
