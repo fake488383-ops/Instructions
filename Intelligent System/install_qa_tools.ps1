@@ -21,8 +21,15 @@ function Install-PythonTool($Owner,$Tool,$Packages,$Browser) {
     & $py -m playwright install chromium
     if ($LASTEXITCODE -ne 0) { throw "Playwright browser install failed" }
   }
-  $version=& $py -m pip freeze
-  return [pscustomobject]@{owner=$Owner;tool=$Tool;install_path=$folder;environment=$venv;packages=$Packages;verified=$true;versions=($version -join ";")}
+  $versionLines=@()
+  foreach($pkg in $Packages) {
+    $show=& $py -m pip show $pkg
+    if($LASTEXITCODE -ne 0) { throw "Installed package verification failed: $pkg" }
+    $versionLine=$show | Where-Object { $_ -like "Version:*" } | Select-Object -First 1
+    if(!$versionLine) { throw "Version metadata missing for $pkg" }
+    $versionLines+=("$pkg==$($versionLine -replace '^Version:\\s*','')")
+  }
+  return [pscustomobject]@{owner=$Owner;tool=$Tool;install_path=$folder;environment=$venv;packages=$Packages;verified=$true;versions=($versionLines -join ";")}
 }
 function Install-NpmTool($Owner,$Tool,$Packages) {
   if (!(Get-Command node -ErrorAction SilentlyContinue) -or !(Get-Command npm -ErrorAction SilentlyContinue)) { throw "Node.js/npm is required for $Tool. No global install attempted." }
