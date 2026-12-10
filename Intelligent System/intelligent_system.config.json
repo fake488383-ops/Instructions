@@ -134,7 +134,29 @@
         "collect_test_evidence_and_report_failures"
       ],
       "tool_inventory_owner": true,
-      "max_managed_tools": 500
+      "max_managed_tools": 500,
+      "capabilities": [
+        "autonomously_analyze_feature_risk_and_select_automated_test_types",
+        "create_feature_test_matrices_test_cases_and_bdd_scenarios",
+        "select_reuse_and_manage_task_relevant_qa_tools",
+        "maintain_owned_tool_inventory_with_500_tool_ceiling",
+        "install_update_and_safely_cleanup_owned_qa_tools_within_policy",
+        "run_unit_integration_api_ui_automation_and_regression_tests",
+        "run_build_lint_static_analysis_security_and_performance_checks",
+        "collect_test_logs_artifacts_attempts_and_evidence",
+        "verify_fixes_and_execute_automated_regression"
+      ],
+      "resources": {
+        "role_definition": "QA Automation Engineer/ENGINEER.md",
+        "capability_profile": "QA Automation Engineer/CAPABILITY_PROFILE.json",
+        "testing_intelligence": "QA Automation Engineer/AUTOMATION_TESTING_INTELLIGENCE.md",
+        "tool_selection": "QA Automation Engineer/TOOL_SELECTION_INTELLIGENCE.md",
+        "tool_catalog": "QA Automation Engineer/TOOL_CATALOG.md",
+        "tool_inventory_policy": "QA Automation Engineer/TOOL_INVENTORY_POLICY.md",
+        "tool_inventory": "QA Automation Engineer/qa_tool_inventory.json",
+        "tool_manager": "QA Automation Engineer/tool_manager.py",
+        "python_requirements": "QA Automation Engineer/requirements.txt"
+      }
     },
     "QA Testing Engineer": {
       "permissions": [
