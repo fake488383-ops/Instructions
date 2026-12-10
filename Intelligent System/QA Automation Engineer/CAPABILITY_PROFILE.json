@@ -12,13 +12,19 @@
     "trusted_tool_install_update": true,
     "safe_owned_tool_cleanup": true,
     "evidence_collection_and_defect_handoff": true,
-    "automated_regression_after_fixes": true
+    "automated_regression_after_fixes": true,
+    "autonomous_test_level_selection": true,
+    "risk_based_automated_test_generation": true,
+    "automated_performance_and_load_benchmarks": true
   },
   "ownership": {
     "automation_testing": true,
     "qa_tool_inventory": true,
     "manual_ui_signoff": false,
-    "product_implementation": false
+    "product_implementation": false,
+    "automated_test_frameworks": true,
+    "manual_real_application_signoff": false,
+    "real_runtime_manual_observation": false
   },
   "limits": {
     "max_managed_distinct_tools": 500,
@@ -35,5 +41,18 @@
     "catalog": "TOOL_CATALOG.md",
     "selection_policy": "TOOL_SELECTION_INTELLIGENCE.md",
     "testing_strategy": "AUTOMATION_TESTING_INTELLIGENCE.md"
-  }
+  },
+  "testing_levels": [
+    "static_build",
+    "unit",
+    "integration_contract",
+    "api",
+    "automated_ui_workflow",
+    "regression_compatibility",
+    "accessibility",
+    "security",
+    "automated_performance_load",
+    "reliability"
+  ],
+  "role_boundary": "Owns repeatable automated verification; QA Testing Engineer owns hands-on real application, visual/exploratory and manual E2E sign-off."
 }
