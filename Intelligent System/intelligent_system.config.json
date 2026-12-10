@@ -181,7 +181,60 @@
     "allow_global_install": false,
     "allow_user_profile_install": false,
     "allow_cross_engineer_tool_sharing": false,
-    "block_if_isolated_install_unsupported": true
+    "block_if_isolated_install_unsupported": true,
+    "recommended_core_tools": [
+      {
+        "name": "pytest",
+        "owner": "QA Automation Engineer",
+        "install_path": "QA Automation Engineer/Tools/pytest",
+        "ecosystem": "python",
+        "packages": [
+          "pytest",
+          "pytest-cov"
+        ],
+        "core": true
+      },
+      {
+        "name": "playwright",
+        "owner": "QA Automation Engineer",
+        "install_path": "QA Automation Engineer/Tools/playwright",
+        "ecosystem": "python",
+        "packages": [
+          "playwright"
+        ],
+        "core": true,
+        "browser_cache": "QA Automation Engineer/Tools/playwright/.cache/ms-playwright"
+      },
+      {
+        "name": "pyright",
+        "owner": "QA Automation Engineer",
+        "install_path": "QA Automation Engineer/Tools/pyright",
+        "ecosystem": "npm",
+        "packages": [
+          "pyright"
+        ],
+        "core": true
+      },
+      {
+        "name": "ruff",
+        "owner": "QA Automation Engineer",
+        "install_path": "QA Automation Engineer/Tools/ruff",
+        "ecosystem": "python",
+        "packages": [
+          "ruff"
+        ],
+        "core": true
+      },
+      {
+        "name": "CTest + Qt Test",
+        "owner": "QA Automation Engineer",
+        "install_path": "reuse_verified_project_qt_cmake_installation",
+        "ecosystem": "project_native",
+        "packages": [],
+        "core": true,
+        "install_policy": "detect_and_reuse_existing_qt_cmake_tools; do_not_duplicate_or_install_globally"
+      }
+    ]
   },
   "qa_roles": {
     "QA Automation Engineer": {
@@ -282,7 +335,37 @@
         "allow_user_profile_install": false,
         "allow_cross_engineer_tool_sharing": false,
         "block_if_isolated_install_unsupported": true
-      }
+      },
+      "recommended_core_tools": [
+        {
+          "name": "pywinauto",
+          "install_path": "QA Testing Engineer/Tools/pywinauto",
+          "ecosystem": "python",
+          "packages": [
+            "pywinauto"
+          ],
+          "core": true
+        },
+        {
+          "name": "uiautomation",
+          "install_path": "QA Testing Engineer/Tools/uiautomation",
+          "ecosystem": "python",
+          "packages": [
+            "uiautomation"
+          ],
+          "core": true
+        },
+        {
+          "name": "screenshot-utility",
+          "install_path": "QA Testing Engineer/Tools/screenshot-utility",
+          "ecosystem": "python",
+          "packages": [
+            "Pillow",
+            "psutil"
+          ],
+          "core": true
+        }
+      ]
     }
   },
   "mcp_tools": [
@@ -315,5 +398,60 @@
     "evidence_standards": "QA Testing Engineer/EVIDENCE_STANDARDS.md",
     "automation_qa_pass_required": true,
     "real_application_runtime_evidence_required": true
+  },
+  "capabilities": {
+    "evidence_verification": {
+      "enabled": true,
+      "engine": "engines/evidence_verifier.py",
+      "require_structured_manifest": true,
+      "verify_file_hashes": true,
+      "verify_command_exit_codes": true,
+      "pass_requires_verified_artifacts": true
+    },
+    "isolated_tool_installation": {
+      "enabled": true,
+      "installer": "install_qa_tools.ps1",
+      "manifest": "qa_tools_manifest.json",
+      "install_only_under_engineer_tools": true,
+      "verify_after_install": true,
+      "global_install_allowed": false
+    },
+    "project_impact_analysis": {
+      "enabled": true,
+      "engine": "engines/project_impact_analyzer.py",
+      "analyze_changed_files": true,
+      "map_imports_and_build_references": true,
+      "select_affected_tests": true,
+      "full_regression_when_impact_unknown": true
+    },
+    "self_improvement": {
+      "enabled": true,
+      "engine": "engines/self_improvement_engine.py",
+      "learn_from_verified_history": true,
+      "generate_recommendations": true,
+      "require_validation_before_adoption": true,
+      "self_modify_governance_or_security": false,
+      "rollback_plan_required": true
+    },
+    "runtime_health": {
+      "enabled": true,
+      "engine": "engines/health_monitor.py",
+      "checks": [
+        "mcp_state_integrity",
+        "stale_task_detection",
+        "evidence_directory_health",
+        "tool_environment_health"
+      ],
+      "auto_restart": false,
+      "recovery_requires_safe_action": true
+    }
+  },
+  "capability_implementation_status": {
+    "task_intelligence_point_1": "unchanged_and_out_of_scope_for_this_update",
+    "evidence_verification": "repository_implementation_added_pending_local_windows_execution",
+    "isolated_tool_installer": "repository_installer_added_pending_local_install_and_verification",
+    "project_impact_analysis": "repository_implementation_added_pending_project_runtime_validation",
+    "self_improvement": "recommendation_engine_added; no autonomous governance_or_security_self_modification",
+    "runtime_health": "health_checks_added_pending_local_runtime_validation"
   }
 }
