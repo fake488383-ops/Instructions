@@ -19,3 +19,11 @@ Examples: `Tools/screenshot-utility/`, `Tools/accessibility-inspector/`, `Tools/
 - Project source, user files, shared runtimes aur Automation QA tools ko touch/delete na karo.
 
 Owner: QA Testing Engineer. Automated test frameworks aur 500-tool inventory QA Automation Engineer ke paas rahenge.
+
+
+## Core baseline
+- pywinauto: isolated Python venv for Windows desktop UI controls.
+- uiautomation: isolated Python venv for UI Automation tree inspection.
+- screenshot-utility: isolated Python venv with Pillow and psutil for screenshots and process/resource observation.
+
+Windows built-in UI Automation is reused; no system-wide utility installation is required. Actual packages are installed by running `install_qa_tools.ps1 -Engineer Manual` from the Intelligent System root.
