@@ -36,6 +36,6 @@ Do not hard-code CLINE, Kilo Code, VS Code, or another product as the required i
 
 ## Readiness-only first run
 
-The first `follow AGENTS.md` run verifies the MCP connection, project technology and structure, QA framework resources, isolated QA tool installation and smoke tests, framework self-tests, and existing build/launch targets. It must not implement features or modify application source code.
+The first time the Intelligent System folder is introduced into a project, the `follow agent roadmap` trigger runs the complete Development Readiness Gate. Later task runs reuse the same single MCP stdio connection, perform a live handshake and task-specific checks, and do not repeat already verified installations. The first gate verifies the MCP connection, project technology and structure, QA framework resources, isolated QA tool installation and smoke tests, framework self-tests, and existing build/launch targets. It must not implement features or modify application source code.
 
-Use bounded retries and alternate safe recovery strategies. Do not create an uncontrolled infinite loop. Never report readiness PASS while a required check is failed, blocked, unverified, or missing evidence.
+Use a persistent safe recovery cycle with new strategies and independent retests until PASS or a genuine external/safety blocker. Do not repeat identical failed actions blindly. Never report readiness PASS while a required check is failed, blocked, unverified, or missing evidence.
