@@ -58,3 +58,7 @@ Run a lightweight usage/inventory reconciliation at task start and task close. R
 
 ## Current implementation boundary
 The lifecycle policy and usage-decision module are framework resources. Package installation/uninstallation adapters and scheduled Windows execution must be verified in the local runtime before claiming end-to-end automation. Until then, the engine may record usage and produce cleanup recommendations, but must not claim that packages were actually installed or removed.
+
+
+## Mandatory per-tool installation root
+Every QA Automation tool must live under `QA Automation Engineer/Tools/<ToolName>/` with its own isolated environment. Do not install globally, system-wide, in the user profile, in the application dependency environment, or in another engineer's Tools folder. Python venvs and Node package prefixes must be rooted inside the tool's dedicated folder. If isolation is unsupported, stop and report BLOCKED. Record exact install path and package manager in the inventory. Cleanup may target only that verified tool directory after active-use and dependency checks.
