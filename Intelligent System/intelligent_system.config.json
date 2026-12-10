@@ -81,7 +81,7 @@
     "auto_select_tools_per_feature": true,
     "auto_select_testing_types_per_feature": true,
     "auto_select_test_case_count_and_execution_frequency": true,
-    "auto_install_update_and_cleanup": true,
+    "auto_install_update_and_cleanup": false,
     "prefer_reuse_before_install": true,
     "trusted_sources_only": true,
     "inventory_metadata": [
@@ -171,7 +171,7 @@
       "current_runtime_status": {
         "usage_recording": "implemented_in_repository_pending_local_execution_verification",
         "cleanup_recommendations": "dry_run_only",
-        "package_install_uninstall": "not_implemented",
+        "package_install_uninstall": "allowlisted initial installation script implemented; automatic update/uninstall not implemented; local Windows execution pending",
         "scheduled_artifact_deletion": "not_implemented"
       }
     },
@@ -234,7 +234,11 @@
         "core": true,
         "install_policy": "detect_and_reuse_existing_qt_cmake_tools; do_not_duplicate_or_install_globally"
       }
-    ]
+    ],
+    "installer_available": true,
+    "installer_execution": "explicit local PowerShell invocation; no global installation",
+    "automatic_update": "not_implemented",
+    "automatic_uninstall": "not_implemented"
   },
   "qa_roles": {
     "QA Automation Engineer": {
