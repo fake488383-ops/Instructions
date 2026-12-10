@@ -18,7 +18,7 @@ Examples: `Tools/screenshot-utility/`, `Tools/accessibility-inspector/`, `Tools/
 - Uninstall se pehle active process aur dependency checks lazmi hain.
 - Project source, user files, shared runtimes aur Automation QA tools ko touch/delete na karo.
 
-Owner: QA Testing Engineer. Automated test frameworks aur 500-tool inventory QA Automation Engineer ke paas rahenge.
+Owner: QA Testing Engineer. Is engineer ka independent managed-tool inventory 500 packages tak hai. QA Automation Engineer ka apna separate 500-package inventory hai; dono inventories independent rahengi.
 
 
 ## Core baseline
@@ -29,3 +29,8 @@ Owner: QA Testing Engineer. Automated test frameworks aur 500-tool inventory QA 
 Windows built-in UI Automation is reused; no system-wide utility installation is required. Actual packages are installed by running `install_qa_tools.ps1 -Engineer Manual` from the Intelligent System root.
 
 - For Qt WebEngine desktop UI, use pywinauto/uiautomation for native window and control inspection. Playwright may attach to the embedded page only through an explicitly enabled test-only CDP endpoint; do not enable remote debugging in production builds.
+
+
+## Inventory registration
+
+After a package is actually installed in its isolated tool folder and its version is verified, register it in `../qa_tool_inventory.json` using `../tool_manager.py`. The registry manager does not install or uninstall packages. Follow `../TOOL_INVENTORY_POLICY.md` and `../TOOL_LIFECYCLE_ENGINE.md`.
