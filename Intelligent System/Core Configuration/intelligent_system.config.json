@@ -402,7 +402,10 @@
     "get_recovery_status",
     "record_experience",
     "search_experiences",
-    "validate_experience"
+    "validate_experience",
+    "run_self_optimization_audit",
+    "record_optimization_result",
+    "get_optimization_history"
   ],
   "state_file": ".intelligent_system_state.json",
   "engineers": {
@@ -560,6 +563,66 @@
         "exclude_secrets_and_personal_data",
         "check_current_context_before_reusing_lessons"
       ]
+    },
+    "self_optimization": {
+      "enabled": true,
+      "engine": "Self-Optimization Engine/self_optimization_engine.py",
+      "policy": "Self-Optimization Engine/README.md",
+      "mode": "proactive_evidence_driven_project_and_agent_optimization",
+      "audit_scope": [
+        "project_structure",
+        "source_syntax",
+        "configuration_integrity",
+        "maintenance_debt",
+        "duplicate_content",
+        "performance_telemetry",
+        "workflow_efficiency",
+        "reliability",
+        "security_posture"
+      ],
+      "operating_cycle": [
+        "discover_unlisted_weaknesses",
+        "collect_evidence_and_confidence",
+        "rank_by_impact_and_risk",
+        "connected_ai_agent_implements_safe_in_scope_changes",
+        "automation_qa_and_manual_qa_verify",
+        "record_before_after_metrics_and_evidence",
+        "promote_only_verified_lessons"
+      ],
+      "autonomous_permissions": [
+        "read_project_files",
+        "inspect_project_configuration_and_dependencies",
+        "run_project_local_builds_tests_linters_profilers_and_security_scanners",
+        "edit_project_source_tests_docs_and_project_local_configuration",
+        "install_trusted_task_relevant_dependencies_in_isolated_project_or_engineer_owned_environments",
+        "optimize_algorithms_memory_io_caching_concurrency_and_workflows",
+        "create_backups_and_rollback_plans",
+        "continue_safe_repair_retest_cycles_using_distinct_strategies"
+      ],
+      "approval_required_for": [
+        "administrator_or_elevated_access",
+        "system_wide_or_user_profile_changes",
+        "firewall_antivirus_or_security_control_changes",
+        "credentials_tokens_or_secrets_access",
+        "paid_services_or_license_purchases",
+        "production_data_changes",
+        "destructive_or_irreversible_operations",
+        "deleting_user_data_or_project_history",
+        "governance_approval_boundary_or_security_policy_changes",
+        "files_outside_assigned_project"
+      ],
+      "safeguards": [
+        "audit_is_read_only",
+        "never_escalate_privileges",
+        "never_weaken_security_controls",
+        "never_delete_uncertain_dependencies_or_user_data",
+        "unknown_scope_means_skip_and_request_approval",
+        "backup_and_rollback_for_risky_changes",
+        "no_performance_claim_without_before_after_measurements",
+        "independent_qa_required_for_pass",
+        "heuristics_are_not_proof"
+      ],
+      "local_runtime_status": "repository_implementation_added_pending_local_execution_and_live_mcp_verification"
     }
   },
   "capability_implementation_status": {
@@ -581,7 +644,11 @@
     "windows_tool_installer": "install_qa_tools.ps1",
     "install_status_output": "tool_installation_status.json",
     "self_tests": "Autonomy Engine/tests/test_engines.py",
-    "self_test_command": "python -m unittest discover -s \"Intelligent System/Autonomy Engine/tests\" -v"
+    "self_test_command": "python -m unittest discover -s \"Intelligent System/Autonomy Engine/tests\" -v",
+    "self_optimization_engine": "Self-Optimization Engine/self_optimization_engine.py",
+    "self_optimization_readme": "Self-Optimization Engine/README.md",
+    "self_optimization_tests": "Self-Optimization Engine/tests/test_self_optimization_engine.py",
+    "self_optimization_history": "Self-Optimization Engine/optimization_history.jsonl"
   },
   "agent_compatibility": {
     "standard": "MCP",
