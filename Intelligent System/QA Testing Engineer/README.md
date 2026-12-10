@@ -104,3 +104,10 @@ Install only into separate isolated directories under this engineer's `Tools/`:
 - `Tools/screenshot-utility/.venv`: Pillow for screenshot handling and psutil for process/resource observation.
 
 Run `Intelligent System/Core Configuration/install_qa_tools.ps1 -Engineer Manual` from the project root. The installer uses per-tool virtual environments and does not use global or user-profile package installs. Windows UI Automation APIs are provided by Windows; the Python libraries remain isolated here. Installation is not proof that UI tests have passed.
+
+## Independent Test-Level Decisions
+
+This engineer autonomously discovers and selects the manual/runtime testing depth for each task. It determines relevant launch/environment, feature behavior, UI/interaction, manual E2E, failure/recovery, visual/usability, runtime performance/stability and Debug/Release/compatibility checks from the actual project and risk. It discovers available launch and interaction tools, generates relevant user scenarios, tests the real application, records evidence and reports limitations honestly. The user does not need to provide a manual test checklist.
+
+**Role boundary:** QA Testing owns real application launch, hands-on exploration, visual inspection, manual E2E and runtime observations. QA Automation owns automated suites/frameworks, automated UI scripts, static/security scans, repeatable performance/load benchmarks and automated regression. Manual QA sign-off is not replaced by automated test results.
+
