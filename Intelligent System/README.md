@@ -71,7 +71,23 @@ The Intelligent System has exactly two engineer roles and no others:
 
 CLINE is the implementation AI Agent, not an additional engineer. Do not load, create, infer, count, or report any other engineer roles. Any stale external registry or status output showing a different engineer count must be treated as a configuration mismatch and must not override this authoritative two-role definition.
 
-## 7. QA Tool, Installation aur Execution Permissions
+## 8. Autonomous Manual QA System
+
+QA Testing Engineer ka complete manual-testing playbook aur supporting files:
+
+- QA Testing Engineer/ENGINEER.md — role ownership aur operating rules.
+- QA Testing Engineer/CAPABILITY_PROFILE.json — machine-readable capabilities aur QA gates.
+- QA Testing Engineer/MANUAL_TESTING_INTELLIGENCE.md — risk-based test planning aur feature-wise manual scenarios.
+- QA Testing Engineer/EXPLORATORY_TESTING.md — structured exploratory sessions aur safe bug discovery.
+- QA Testing Engineer/UI_INSPECTION_STANDARDS.md — visual, layout, interaction aur Qt WebEngine checks.
+- QA Testing Engineer/APPLICATION_LAUNCH_MATRIX.json — sirf verified Debug/Release/Qt launch targets; targets actual project inspect karne ke baad populate hon.
+- QA Testing Engineer/manual_test_runner.py — explicit verified EXE launch, stdout/stderr capture aur session metadata. Yeh UI automation nahi karta aur khud PASS declare nahi karta.
+- QA Testing Engineer/DEFECT_VERIFICATION_PROTOCOL.md — defect handoff, correction loop aur retesting.
+- QA Testing Engineer/EVIDENCE_STANDARDS.md — screenshot, logs, reproduction steps aur truthful statuses.
+
+Manual QA ka order Automation QA PASS ke baad hai. Actual application launch aur evidence ke baghair runtime PASS allowed nahi. CLINE fix ke baad Automation QA aur phir Manual QA dono relevant checks dobara execute karenge.
+
+## 9. QA Tool, Installation aur Execution Permissions
 
 Dono QA Engineers ko assigned task ke scope mein routine testing tools use, install, configure, update aur execute karne ki standing permission hai. Har routine tool installation, test run ya QA-launched application ke liye repeated user approval na maango.
 
