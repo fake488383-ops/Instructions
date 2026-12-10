@@ -16,3 +16,15 @@ Yeh catalog discovery guide hai, install list nahi. QA Automation Engineer har t
 | Dependency/security | ecosystem-native trusted scanners | Authorized dependency/security review ho |
 
 Versions, licenses aur compatibility install se pehle official sources se verify karo. Catalog ke tamam tools install karna mana hai.
+
+
+## Recommended Core Baseline (not blanket install)
+| Tool | Purpose | Install/Reuse rule |
+|---|---|---|
+| pytest + pytest-cov | Python tests and coverage | Isolated `Tools/pytest/.venv` |
+| Playwright | Browser/frontend automation | Isolated `Tools/playwright/.venv`; browser cache inside same folder |
+| Pyright | Python static type analysis | Local npm prefix under `Tools/pyright`; Node runtime must exist |
+| Ruff | Python linting | Isolated `Tools/ruff/.venv` |
+| CTest + Qt Test | C++/Qt test execution | Detect and reuse verified project CMake/Qt SDK; never duplicate SDK |
+
+Use the installer manifest as the authoritative package list. Only install tools relevant to the actual stack; core classification means protected when installed, not permission to install an incompatible tool.
