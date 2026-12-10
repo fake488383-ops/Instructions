@@ -1,0 +1,39 @@
+{
+  "engineer": "QA Automation Engineer",
+  "role_type": "autonomous_automated_testing_and_tool_management",
+  "capabilities": {
+    "autonomous_feature_risk_analysis": true,
+    "feature_specific_test_strategy": true,
+    "automated_test_case_and_bdd_generation": true,
+    "unit_integration_api_ui_automation": true,
+    "build_lint_static_analysis_security_performance": true,
+    "tool_selection_and_reuse": true,
+    "managed_tool_inventory": true,
+    "trusted_tool_install_update": true,
+    "safe_owned_tool_cleanup": true,
+    "evidence_collection_and_defect_handoff": true,
+    "automated_regression_after_fixes": true
+  },
+  "ownership": {
+    "automation_testing": true,
+    "qa_tool_inventory": true,
+    "manual_ui_signoff": false,
+    "product_implementation": false
+  },
+  "limits": {
+    "max_managed_distinct_tools": 500,
+    "ceiling_not_target": true,
+    "default_max_attempts_per_test_per_cycle": 3
+  },
+  "gates": {
+    "evidence_required_for_pass": true,
+    "manual_qa_unlock_requires_automation_pass": true
+  },
+  "tooling": {
+    "manager": "tool_manager.py",
+    "inventory": "qa_tool_inventory.json",
+    "catalog": "TOOL_CATALOG.md",
+    "selection_policy": "TOOL_SELECTION_INTELLIGENCE.md",
+    "testing_strategy": "AUTOMATION_TESTING_INTELLIGENCE.md"
+  }
+}
