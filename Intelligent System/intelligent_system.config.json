@@ -389,6 +389,7 @@
     }
   },
   "mcp_tools": [
+    "get_system_capabilities",
     "start_task",
     "record_execution",
     "record_automation_qa",
