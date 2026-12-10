@@ -45,7 +45,20 @@ Connection tabhi verified hai jab AI Agent host server ko start/connect kar sake
 - `get_workflow_status`: Current task aur stage status deta hai.
 - `generate_final_report`: Sirf dono QA PASS honay par verified workflow report deta hai.
 
-MCP server khud user prompt ka AI analysis ya project code execution nahi karta. Analysis aur implementation connected AI Agent karta hai; server workflow stages, evidence aur QA gates ko enforce karta hai.
+MCP server khud user prompt ka AI analysis ya project code execution nahi karta. Analysis aur implementation connected AI Agent karta hai; server workflow stages, evidence aur QA gates ko enforce karta hai. Is liye connected AI Agent ko har assigned action waqai execute karna hai; sirf guidance, recommendations ya TODO list de kar rukna allowed nahi.
+
+## 3A. Mandatory autonomous execution cycle
+
+Har user task ke liye connected AI Agent:
+
+1. MCP handshake kare aur `start_task` call kare. Yeh call prompt/analysis/plan ke mutabiq relevant `VERIFIED` experience lessons bhi return karta hai.
+2. Har relevant lesson ko current files, versions, dependencies aur error evidence ke against check kare; applicable lesson ko actual implementation plan mein use kare. Purana fix blindly copy na kare.
+3. Project files inspect karke assigned kaam khud implement kare. Sirf bataye nahi ke kya karna chahiye; verified host tools ke zariye changes aur commands execute kare.
+4. Har failure par Autonomy Engine recovery case khole, root cause diagnose kare, safe distinct strategy choose kare, AI Agent se actual repair karwaye aur relevant QA se independent retest karwaye.
+5. FAIL/NOT_VERIFIED ke baad task ko rework mein wapas le, fix kare aur impacted automated + manual checks dobara chalaye. Yeh convergence loop evidence-backed PASS tak chalta rahe jab tak koi external approval, unavailable host capability, unsafe action, ya koi nayi safe strategy na bachne wala genuine blocker na ho.
+6. Successful task ke baad implementation/repair details aur QA evidence record kare. Dono QA PASS ke baad MCP automatically ek VERIFIED experience lesson save karta hai; future `start_task` calls matching lessons return karengi.
+
+**No advice-only completion:** "Yeh fix karna chahiye", "user khud command chalaye", ya "implementation pending" ko completed work na samjho jab connected host khud action kar sakta ho. Routine project-scoped actions, trusted isolated QA tool setup aur tests connected agent khud kare. User approval sirf documented permission boundaries par lo.
 
 ## 4. Evidence aur truthful status
 
@@ -207,9 +220,9 @@ Manifest example:
 ## 13. Isolated QA Tool Installer (Capability 3)
 
 - `qa_tools_manifest.json` is the allowlisted package manifest.
-- `install_qa_tools.ps1 -Engineer Automation` installs QA Automation packages into each tool's dedicated folder.
-- `install_qa_tools.ps1 -Engineer Manual` installs manual QA utilities into their own dedicated folders.
-- `install_qa_tools.ps1 -Engineer All` installs both groups.
+- `Core Configuration/install_qa_tools.ps1 -Engineer Automation` installs QA Automation packages into each tool's dedicated folder.
+- `Core Configuration/install_qa_tools.ps1 -Engineer Manual` installs manual QA utilities into their own dedicated folders.
+- `Core Configuration/install_qa_tools.ps1 -Engineer All` installs both groups.
 - Python packages use per-tool `.venv`; Pyright uses a local npm prefix; Playwright browser binaries use its local `.cache`.
 - CTest + Qt Test are detect-and-reuse only; the existing project Qt/CMake SDK is not duplicated.
 - Node.js/npm and Python must already be available. The script does not perform system-wide runtime installation.
@@ -297,14 +310,14 @@ The Adaptive Intelligence Engine stores task experiences so the connected agent 
 - tests/test_adaptive_learning_engine.py covers pending/verified lesson rules and retrieval.
 
 ### Learning loop
-1. Before a task, search relevant VERIFIED lessons.
+1. Every task start automatically searches relevant VERIFIED lessons through `start_task`; the connected AI Agent must inspect and use applicable results.
 2. After work, record the outcome, category, concise lesson and evidence reference.
 3. New lessons remain PENDING; a failure is diagnostic history, not a trusted fix.
 4. Independently reproduce or verify the proposed lesson.
 5. Only PASS with verification evidence and a named verifier promotes it to VERIFIED.
 6. Future searches return VERIFIED lessons by default. Pending lessons are opt-in and never proven fixes.
 
-The engine uses keyword matching; it is not a trained model and does not guarantee automatic intelligence growth. The connected agent must call the MCP tools at task start/end and check current project context before reusing a lesson.
+The engine uses keyword matching; it is not a trained model. It retrieves experience to improve the connected AI Agent's next implementation decisions. The MCP server automatically returns matching lessons at task start and automatically records/promotes a lesson after both QA stages pass. The connected AI Agent must still check current project context before applying it.
 
 ### Safety
 Never store credentials, secrets, personal data or unrestricted source dumps. This engine does not automatically edit source code, governance/security rules or dependencies, and does not blindly replay old actions. Verified lessons may become stale and must be checked against the current project.
