@@ -37,11 +37,13 @@
     "require_repeated_user_approval_for_routine_qa_actions": false,
     "allowed_actions": [
       "inspect_project_and_detect_test_tools",
-      "install_task_relevant_tools_from_trusted_official_sources",
-      "configure_project_local_test_environments",
-      "create_and_run_bdd_gherkin_scenarios",
-      "create_and_run_automated_test_cases",
-      "run_build_test_lint_static_analysis_and_regression_commands",
+      "autonomously_select_feature_specific_testing_types",
+      "create_feature_test_matrix_and_bdd_scenarios",
+      "autonomously_select_tools_and_test_cases",
+      "decide_test_execution_frequency_and_bounded_retries",
+      "install_update_and_uninstall_task_relevant_qa_tools_from_trusted_sources",
+      "configure_project_local_or_isolated_test_environments",
+      "run_automated_tests_build_lint_static_analysis_security_performance_and_regression_checks",
       "launch_debug_and_release_applications_for_testing",
       "close_only_qa_launched_test_processes",
       "collect_logs_screenshots_test_artifacts_and_runtime_metrics",
@@ -59,29 +61,90 @@
       "firewall_or_security_configuration_changes",
       "credentials_or_secrets_access",
       "paid_services_or_license_purchases",
-      "destructive_cleanup_or_data_deletion",
+      "destructive_cleanup_outside_managed_qa_tools",
       "production_data_modification",
       "changes_outside_the_assigned_project_scope"
     ],
     "never_close_user_owned_active_processes": true,
     "installation_success_is_not_test_pass": true
   },
+  "qa_tool_management": {
+    "owner": "QA Automation Engineer",
+    "inventory_type": "managed_distinct_tool_packages",
+    "max_installed_tools": 500,
+    "limit_is_ceiling_not_target": true,
+    "auto_select_tools_per_feature": true,
+    "auto_select_testing_types_per_feature": true,
+    "auto_select_test_case_count_and_execution_frequency": true,
+    "auto_install_update_and_cleanup": true,
+    "prefer_reuse_before_install": true,
+    "trusted_sources_only": true,
+    "inventory_metadata": [
+      "name",
+      "version",
+      "purpose",
+      "source",
+      "install_date",
+      "last_used",
+      "dependent_tests",
+      "install_scope",
+      "owner",
+      "pinned"
+    ],
+    "cleanup": {
+      "enabled": true,
+      "trigger": [
+        "inventory_capacity_required",
+        "tool_obsolete_or_unused"
+      ],
+      "strategy": "remove_least_recently_used_safe_managed_tools_first",
+      "only_remove_tools_owned_by_qa_tool_manager": true,
+      "protect": [
+        "active_task_tools",
+        "pinned_tools",
+        "core_tools",
+        "project_dependencies",
+        "shared_runtimes",
+        "user_installed_tools",
+        "other_agent_tools",
+        "project_source_files"
+      ],
+      "verify_dependency_graph_before_uninstall": true,
+      "never_force_delete_uncertain_dependencies": true,
+      "log_every_install_update_and_uninstall": true
+    },
+    "retries": {
+      "default_max_total_attempts_per_test_per_verification_cycle": 3,
+      "adapt_to_flakiness_and_test_type": true,
+      "record_every_attempt": true,
+      "never_hide_repeated_failures": true
+    }
+  },
   "qa_roles": {
     "QA Automation Engineer": {
       "permissions": [
-        "install_and_configure_automation_and_bdd_tools",
-        "create_and_run_automated_test_suites",
-        "run_build_lint_static_analysis_and_regression_checks",
-        "collect_automation_logs_and_test_artifacts"
-      ]
+        "inspect_project_and_features",
+        "design_risk_based_feature_test_matrix",
+        "select_relevant_testing_types_per_feature",
+        "select_tools_and_test_cases_autonomously",
+        "decide_execution_frequency_and_bounded_retries",
+        "install_update_and_cleanup_owned_qa_tools_within_500_tool_limit",
+        "create_and_run_bdd_and_automated_test_suites",
+        "run_build_lint_static_analysis_security_performance_and_regression_checks",
+        "collect_test_evidence_and_report_failures"
+      ],
+      "tool_inventory_owner": true,
+      "max_managed_tools": 500
     },
     "QA Testing Engineer": {
       "permissions": [
         "launch_application_and_exe_for_manual_testing",
         "test_ui_controls_and_user_flows",
+        "install_task_relevant_trusted_runtime_utilities_within_approval_boundaries",
         "collect_screenshots_runtime_logs_and_test_evidence",
         "close_only_qa_launched_test_processes"
-      ]
+      ],
+      "tool_inventory_owner": false
     }
   },
   "mcp_tools": [
