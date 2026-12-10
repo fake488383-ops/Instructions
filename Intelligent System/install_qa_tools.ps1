@@ -41,7 +41,7 @@ function Install-NpmTool($Owner,$Tool,$Packages) {
   if (!(Test-Path $cli)) { throw "Pyright local CLI missing after installation" }
   $versionOutput=& node $cli --version
   if($LASTEXITCODE -ne 0){throw "Pyright version verification failed"}
-  $versionMatch=[regex]::Match([string]$versionOutput,'([0-9]+\\.[0-9]+\\.[0-9]+)')
+  $versionMatch=[regex]::Match([string]$versionOutput,'([0-9]+\.[0-9]+\.[0-9]+)')
   if(!$versionMatch.Success){throw "Pyright semantic version could not be verified"}
   return [pscustomobject]@{owner=$Owner;tool=$Tool;install_path=$folder;packages=$Packages;verified=$true;versions=("pyright=="+$versionMatch.Groups[1].Value)}
 }
