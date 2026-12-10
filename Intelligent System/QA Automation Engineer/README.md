@@ -87,3 +87,13 @@ Har task par khud decision lo; user se test type, tool name, feature-wise test m
 - Environment limitations aur unresolved risks
 
 Final status hamesha real test evidence par based ho.
+
+
+## Tool Lifecycle & Self-Improvement Engine
+
+- `TOOL_LIFECYCLE_ENGINE.md` — core/adaptive/temporary/protected lifecycle, usage intelligence, safe install/cleanup gates and self-improvement loop.
+- `ARTIFACT_RETENTION_POLICY.md` — separate retention rules for temporary files, operational logs, durable evidence and user/project data.
+- `tool_lifecycle_engine.py` — records verified tool usage and generates conservative dry-run cleanup recommendations; it does not yet install/uninstall packages or delete files.
+- `tool_lifecycle_audit.jsonl` — append-only lifecycle decision and usage audit trail, created at runtime when the module is executed.
+
+Core tools stay installed. Adaptive tools are eligible for review after 45 days of inactivity by default, but inactivity alone never authorizes removal: active tasks, dependents, ownership, package-manager target and evidence retention must all be verified. Cleanup runs at task close and on a weekly review schedule, without interrupting active work.
