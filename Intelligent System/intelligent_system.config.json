@@ -315,7 +315,7 @@
         "inspect_visual_layout_rendering_scaling_and_ui_states",
         "test_error_loading_empty_success_recovery_and_restart_states",
         "collect_screenshots_logs_reproduction_steps_and_runtime_evidence",
-        "verify_cline_fixes_and_repeat_affected_manual_regression"
+        "verify_connected AI Agent_fixes_and_repeat_affected_manual_regression"
       ],
       "manual_testing_policy": {
         "automation_qa_pass_required_first": true,
