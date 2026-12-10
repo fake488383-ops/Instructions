@@ -89,7 +89,12 @@
       "dependent_tests",
       "install_scope",
       "owner",
-      "pinned"
+      "pinned",
+      "usage_count",
+      "lifecycle_class",
+      "used_by_tasks",
+      "core",
+      "active"
     ],
     "cleanup": {
       "enabled": true,
@@ -118,6 +123,49 @@
       "adapt_to_flakiness_and_test_type": true,
       "record_every_attempt": true,
       "never_hide_repeated_failures": true
+    },
+    "lifecycle_engine": {
+      "resource": "QA Automation Engineer/tool_lifecycle_engine.py",
+      "policy": "QA Automation Engineer/TOOL_LIFECYCLE_ENGINE.md",
+      "artifact_retention_policy": "QA Automation Engineer/ARTIFACT_RETENTION_POLICY.md",
+      "audit_log": "QA Automation Engineer/tool_lifecycle_audit.jsonl",
+      "classes": [
+        "CORE",
+        "ADAPTIVE",
+        "TEMPORARY",
+        "PROTECTED"
+      ],
+      "default_inactivity_review_days": 45,
+      "reconcile_at": [
+        "task_start",
+        "task_close"
+      ],
+      "deep_review_schedule": "weekly",
+      "core_tools_remain_installed": true,
+      "usage_tracking_requires_real_invocation": true,
+      "self_improvement_metrics": [
+        "verified_usage",
+        "test_reliability",
+        "coverage",
+        "execution_time",
+        "maintenance_cost",
+        "compatibility"
+      ],
+      "cleanup_requires_all_safety_gates": true,
+      "cleanup_unknown_means_skip": true,
+      "artifact_retention": {
+        "ephemeral_qa_temp_hours_after_task_close": 24,
+        "operational_logs_days_after_task_close": 30,
+        "durable_evidence": "retain_indefinitely_by_default",
+        "project_and_user_data_deletion_allowed": false,
+        "dry_run_manifest_required": true
+      },
+      "current_runtime_status": {
+        "usage_recording": "implemented_in_repository_pending_local_execution_verification",
+        "cleanup_recommendations": "dry_run_only",
+        "package_install_uninstall": "not_implemented",
+        "scheduled_artifact_deletion": "not_implemented"
+      }
     }
   },
   "qa_roles": {
@@ -155,7 +203,10 @@
         "tool_inventory_policy": "QA Automation Engineer/TOOL_INVENTORY_POLICY.md",
         "tool_inventory": "QA Automation Engineer/qa_tool_inventory.json",
         "tool_manager": "QA Automation Engineer/tool_manager.py",
-        "python_requirements": "QA Automation Engineer/requirements.txt"
+        "python_requirements": "QA Automation Engineer/requirements.txt",
+        "lifecycle_engine": "QA Automation Engineer/tool_lifecycle_engine.py",
+        "lifecycle_policy": "QA Automation Engineer/TOOL_LIFECYCLE_ENGINE.md",
+        "artifact_retention_policy": "QA Automation Engineer/ARTIFACT_RETENTION_POLICY.md"
       }
     },
     "QA Testing Engineer": {
