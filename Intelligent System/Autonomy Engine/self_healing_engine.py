@@ -36,7 +36,7 @@ def status_after_attempt(result: str, attempt_count: int, max_attempts: int | No
     return "retry_ready" if max_attempts is None or attempt_count < max_attempts else "blocked_retry_budget_exhausted"
 
 
-def status_after_verification(status: str, attempt_count: int, max_attempts: int) -> str:
+def status_after_verification(status: str, attempt_count: int, max_attempts: int | None) -> str:
     status = status.strip().upper()
     if status not in ALLOWED_VERIFICATION_RESULTS:
         raise ValueError("Verification status PASS, FAIL, BLOCKED ya NOT_VERIFIED hona chahiye.")
@@ -44,4 +44,4 @@ def status_after_verification(status: str, attempt_count: int, max_attempts: int
         return "resolved"
     if status == "BLOCKED":
         return "awaiting_approval"
-    return "retry_ready" if attempt_count < max_attempts else "blocked_retry_budget_exhausted"
+    return "retry_ready" if max_attempts is None or attempt_count < max_attempts else "blocked_retry_budget_exhausted"
