@@ -183,3 +183,7 @@ QA Automation Engineer ka tool lifecycle module tools ko CORE, ADAPTIVE, TEMPORA
 - `QA Automation Engineer/tool_lifecycle_engine.py` — real tool usage record aur dry-run cleanup recommendations.
 
 **Implementation boundary:** repository mein usage recording aur dry-run recommendation logic add ki gayi hai. Actual package installation/uninstallation, automatic file deletion aur Windows scheduled execution abhi local runtime mein implement/test nahi hue. Inhein complete kehne se pehle package-manager adapters, path-safe retention executor aur scheduler ko implement aur verify karna lazmi hai.
+
+
+## 11. Per-Engineer Isolated Tools Directories
+Each QA Engineer has a dedicated `Tools/` directory. Every tool must be installed in its own subfolder under its owning engineer's directory. QA Automation tools belong only to `QA Automation Engineer/Tools/<ToolName>/`; manual QA utilities belong only to `QA Testing Engineer/Tools/<ToolName>/`. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. If isolated installation is unsupported, report BLOCKED rather than installing elsewhere. The two tool directories and environments must not be shared.
