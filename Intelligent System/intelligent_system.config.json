@@ -1,0 +1,44 @@
+{
+  "name": "Intelligent System",
+  "version": "1.0.0",
+  "entry_point": "../AGENTS.md",
+  "mcp_server": {
+    "script": "server.py",
+    "transport": "stdio",
+    "command": "python",
+    "arguments": [
+      "server.py"
+    ],
+    "python_minimum": "3.10",
+    "requirements_file": "requirements.txt"
+  },
+  "workflow": [
+    "user_prompt",
+    "intelligent_system_analysis_and_planning",
+    "ai_agent_execution",
+    "qa_automation_engineer",
+    "qa_testing_engineer",
+    "final_report"
+  ],
+  "qa_policy": {
+    "automation_before_manual": true,
+    "manual_qa_requires_automation_pass": true,
+    "final_report_requires_both_qa_pass": true,
+    "pass_requires_evidence": true,
+    "allowed_statuses": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_VERIFIED"
+    ]
+  },
+  "mcp_tools": [
+    "start_task",
+    "record_execution",
+    "record_automation_qa",
+    "record_manual_qa",
+    "get_workflow_status",
+    "generate_final_report"
+  ],
+  "state_file": ".intelligent_system_state.json"
+}
