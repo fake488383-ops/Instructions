@@ -1,7 +1,7 @@
 {
   "name": "Intelligent System",
   "version": "1.0.0",
-  "entry_point": "../AGENTS.md",
+  "entry_point": "../../AGENTS.md",
   "mcp_server": {
     "script": "server.py",
     "transport": "stdio",
@@ -40,7 +40,7 @@
       "autonomously_select_feature_specific_testing_types",
       "create_feature_test_matrix_and_bdd_scenarios",
       "autonomously_select_tools_and_test_cases",
-      "decide_test_execution_frequency_and_bounded_retries",
+      "decide_test_execution_frequency_and_risk_based_retries",
       "install_update_and_uninstall_task_relevant_qa_tools_from_trusted_sources",
       "configure_project_local_or_isolated_test_environments",
       "run_automated_tests_build_lint_static_analysis_security_performance_and_regression_checks",
@@ -504,8 +504,10 @@
         "governance_evidence_verification",
         "resolve_or_continue_recovery"
       ],
-      "default_max_attempts": 8,
-      "hard_max_attempts": 12,
+      "default_max_attempts": null,
+      "hard_max_attempts": null,
+      "retry_mode": "continue_with_new_safe_strategies_until_verified_pass_or_genuine_external_blocker",
+      "unbounded_retries_allowed": true,
       "forbid_repeating_identical_failed_strategy": true,
       "require_backup_or_rollback_for_risky_changes": true,
       "approval_required_for": [
@@ -523,7 +525,6 @@
       "agent_executes_local_repairs": true,
       "mcp_server_records_and_enforces_recovery_state": true,
       "stop_conditions": [
-        "retry_budget_exhausted",
         "approval_required",
         "unsafe_or_irreversible_action",
         "missing_host_capability",
@@ -536,7 +537,7 @@
         "awaiting_verification",
         "awaiting_approval",
         "resolved",
-        "blocked_retry_budget_exhausted"
+        "blocked_no_safe_recovery_path"
       ]
     },
     "adaptive_intelligence": {
@@ -544,12 +545,14 @@
       "engine": "Adaptive Intelligence Engine/adaptive_learning_engine.py",
       "experience_store": "Adaptive Intelligence Engine/experience_history.jsonl",
       "features": [
+        "automatically_search_verified_lessons_at_every_task_start",
+        "automatically_record_and_verify_experience_after_both_qa_pass",
         "record_task_experience",
         "retrieve_relevant_verified_lessons",
         "validate_lessons_before_reuse",
         "identify_recurring_failures"
       ],
-      "learning_policy": "New experiences remain PENDING until independent evidence-backed validation; only VERIFIED lessons are trusted by default.",
+      "learning_policy": "Every start_task returns relevant VERIFIED lessons to the connected AI Agent. After both independent QA stages pass, the MCP server records and promotes the task lesson using the verified QA evidence. Only VERIFIED lessons are reused by default.",
       "safety": [
         "never_claim_unverified_learning",
         "never_auto_modify_source_or_governance",
@@ -559,7 +562,7 @@
     }
   },
   "capability_implementation_status": {
-    "task_intelligence_point_1": "unchanged_and_out_of_scope_for_this_update",
+    "task_intelligence_point_1": "existing_workflow_preserved; autonomous_agent_execution_and_learning_handoff_strengthened",
     "evidence_verification": "MCP Automation QA and Manual QA PASS gates require a task-matched schema_version 1 manifest, successful command records, and verified qa-evidence artifact SHA-256 hashes; pending local Windows execution tests",
     "isolated_tool_installer": "repository_installer_added_pending_local_install_and_verification",
     "project_impact_analysis": "repository_implementation_added_pending_project_runtime_validation",
