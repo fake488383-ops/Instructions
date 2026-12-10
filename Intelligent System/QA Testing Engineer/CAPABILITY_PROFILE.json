@@ -42,7 +42,7 @@
   "tooling": {
     "runner": "manual_test_runner.py",
     "launch_matrix": "APPLICATION_LAUNCH_MATRIX.json",
-    "tool_inventory_owner": "QA Automation Engineer",
+    "tool_inventory_owner": "QA Testing Engineer",
     "manager": "tool_manager.py",
     "inventory": "qa_tool_inventory.json",
     "inventory_policy": "TOOL_INVENTORY_POLICY.md",
