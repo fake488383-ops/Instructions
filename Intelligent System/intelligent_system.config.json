@@ -40,5 +40,14 @@
     "get_workflow_status",
     "generate_final_report"
   ],
-  "state_file": ".intelligent_system_state.json"
+  "state_file": ".intelligent_system_state.json",
+  "engineers": {
+    "expected_count": 2,
+    "allowed": [
+      "QA Automation Engineer",
+      "QA Testing Engineer"
+    ],
+    "additional_engineers_allowed": false,
+    "implementation_agent": "CLINE"
+  }
 }
