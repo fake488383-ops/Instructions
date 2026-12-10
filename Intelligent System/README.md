@@ -187,3 +187,43 @@ QA Automation Engineer ka tool lifecycle module tools ko CORE, ADAPTIVE, TEMPORA
 
 ## 11. Per-Engineer Isolated Tools Directories
 Each QA Engineer has a dedicated `Tools/` directory. Every tool must be installed in its own subfolder under its owning engineer's directory. QA Automation tools belong only to `QA Automation Engineer/Tools/<ToolName>/`; manual QA utilities belong only to `QA Testing Engineer/Tools/<ToolName>/`. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. If isolated installation is unsupported, report BLOCKED rather than installing elsewhere. The two tool directories and environments must not be shared.
+
+
+## 12. Evidence Verification (Capability 2)
+
+QA PASS submissions must include a schema-version 1 JSON evidence manifest in the MCP `evidence` field. It must contain successful command exit-code records and artifact paths relative to the project-root `qa-evidence/` directory with SHA-256 hashes. The MCP server verifies file existence, path containment and hashes before accepting PASS. Plain-text evidence cannot unlock PASS. This verifies the submitted artifacts and recorded results; it does not independently execute the test command.
+
+Manifest example:
+```json
+{
+  "schema_version": 1,
+  "task_id": "current-task-id",
+  "commands": [{"command":"python -m pytest","exit_code":0,"executed_at":"2026-12-10T10:00:00Z"}],
+  "artifacts": [{"path":"automation/report.txt","sha256":"actual-sha256-of-file"}]
+}
+```
+
+## 13. Isolated QA Tool Installer (Capability 3)
+
+- `qa_tools_manifest.json` is the allowlisted package manifest.
+- `install_qa_tools.ps1 -Engineer Automation` installs QA Automation packages into each tool's dedicated folder.
+- `install_qa_tools.ps1 -Engineer Manual` installs manual QA utilities into their own dedicated folders.
+- `install_qa_tools.ps1 -Engineer All` installs both groups.
+- Python packages use per-tool `.venv`; Pyright uses a local npm prefix; Playwright browser binaries use its local `.cache`.
+- CTest + Qt Test are detect-and-reuse only; the existing project Qt/CMake SDK is not duplicated.
+- Node.js/npm and Python must already be available. The script does not perform system-wide runtime installation.
+- `tool_installation_status.json` is generated only after the installer runs. GitHub containing the script is not proof that local packages are installed.
+
+## 14. Project Impact Analysis (Capability 4)
+
+Run `python "Intelligent System/engines/project_impact_analyzer.py" --project-root .`. It maps changed files to likely references and test files. This is heuristic analysis; if no reliable impact/test mapping is found, run full regression rather than trusting an incomplete map.
+
+## 15. Self-Improvement (Capability 5)
+
+Run `python "Intelligent System/engines/self_improvement_engine.py" --history "Intelligent System/qa_history.jsonl"`. It analyzes recorded verified history and produces recommendations. It does not edit source code, install dependencies, change governance/security policy or adopt recommendations without validation and approval.
+
+## 16. Runtime Health Monitor (Capability 6)
+
+Run `python "Intelligent System/engines/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
+
+**Verification status:** Engine files, configuration and Windows installer are committed to GitHub. They still require execution on the user's Windows project environment. Do not mark local runtime installation or health as PASS until that evidence exists.
