@@ -97,3 +97,7 @@ Final status hamesha real test evidence par based ho.
 - `tool_lifecycle_audit.jsonl` — append-only lifecycle decision and usage audit trail, created at runtime when the module is executed.
 
 Core tools stay installed. Adaptive tools are eligible for review after 45 days of inactivity by default, but inactivity alone never authorizes removal: active tasks, dependents, ownership, package-manager target and evidence retention must all be verified. Cleanup runs at task close and on a weekly review schedule, without interrupting active work.
+
+
+## Dedicated Tools Directory
+All QA Automation tools MUST be installed only inside `QA Automation Engineer/Tools/<ToolName>/`, each with its own isolated environment. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. Python virtual environments, Node package prefixes and portable binaries must remain inside that tool's folder. If isolation is unsupported, do not install elsewhere; report BLOCKED. See `Tools/README.md`.
