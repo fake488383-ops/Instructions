@@ -1,37 +1,44 @@
-# Automatic QA Tool Setup
+# Automatic QA Tool Bootstrap
 
 ## Purpose
 
-Jab koi AI Agent root `AGENTS.md` follow karke Intelligent System ka Development Readiness Gate start kare, to QA tools ki installation agent khud manage kare. User ko PowerShell command manually chalane ke liye na kaha jaye aur routine QA tool installation ke liye repeated approval na manga jaye.
+Jab koi AI Agent root `AGENTS.md` follow karke Development Readiness Gate start kare, to woh required QA tools khud detect, install aur verify kare. User ko routine installation ke liye PowerShell command manually chalane ko na kaha jaye.
 
-## Mandatory startup procedure
+## Required tools (source of truth)
 
-1. Project root aur `Intelligent System/` locate karo. `intelligent_system.config.json`, `qa_tools_manifest.json`, dono QA Engineers ke `qa_tool_inventory.json` aur `tool_installation_status.json` inspect karo.
-2. Dono engineers ke dedicated `Tools/` folders mein required tools ki real availability aur versions verify karo. Sirf status JSON ya inventory record ko installation ka proof mat samjho.
-3. Agar koi required tool missing ho, uska environment corrupt ho, ya version verification fail ho, to connected AI Agent apne available Terminal/PowerShell se installer khud execute kare. Windows par project root se yeh command use karo:
+Tool names, packages aur ownership `qa_tools_manifest.json` mein defined hain:
+
+- **QA Automation Engineer:** pytest, pytest-cov, Playwright + Chromium, Pyright, Ruff.
+- **QA Testing Engineer:** pywinauto, uiautomation, Pillow, psutil.
+- **Project-native detection only:** CTest + CMake/Qt Test. Existing project Qt/CMake installation reuse karo; SDK ko is bootstrap se install ya duplicate mat karo.
+
+Har tool apne owner ke `Tools/<ToolName>/` folder mein isolated install hona chahiye. Python tools apne dedicated `.venv` mein hon; Pyright local npm prefix mein ho. Global/system-wide installs mana hain.
+
+## Mandatory first-time procedure
+
+1. Project root aur `Intelligent System/` locate karo. `intelligent_system.config.json`, `qa_tools_manifest.json` aur dono QA Engineers ke tool folders inspect karo.
+2. Connected AI Agent apne integrated Terminal/PowerShell se project root par yeh bootstrap script khud execute kare:
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File ".\Intelligent System\install_qa_tools.ps1" -Engineer All
+   powershell -NoProfile -ExecutionPolicy Bypass -File ".\Intelligent System\bootstrap_qa_tools.ps1" -Engineer All
    ```
 
-4. Installer ko sirf ek martaba tab run karo jab required tools missing hon ya verification fail ho. Agar tamam tools pehle se installed aur verified hon to dobara install na karo.
-5. Installer complete hone ke baad har package ka version, Playwright Chromium browser, isolated install path, QA inventory aur `tool_installation_status.json` verify karo. CTest/CMake ko detect-and-reuse karo; Qt SDK ya project dependencies duplicate/install/upgrade mat karo.
-6. Automation tools sirf `QA Automation Engineer/Tools/<ToolName>/` mein aur manual tools sirf `QA Testing Engineer/Tools/<ToolName>/` mein hon. Global, system-wide, user-profile-wide ya cross-engineer installation mana hai.
-7. Installation ya verification fail ho to exact command/output aur missing capability record karo; relevant readiness gate ko `BLOCKED` ya `NOT_VERIFIED` rakho. Fake PASS mat do. Elevated/admin permission, system-wide change, paid service ya project ke bahar change required ho to user approval lo.
-8. Installation complete hona QA test PASS nahi hai. Tool runtime smoke checks aur actual task-specific QA alag execute karna lazmi hai.
+3. Bootstrap manifest ke tamam required packages, isolated environments, Pyright CLI aur Playwright Chromium ko check karta hai. Sab verified hon to installation skip hoti hai. Koi required tool missing ho to yeh existing `install_qa_tools.ps1` ko automatically invoke karta hai.
+4. Installer complete hone ke baad bootstrap output, package versions, install paths aur `tool_installation_status.json` verify karo. Installation success ko QA test PASS na samjho; runtime smoke tests aur task-specific QA alag hain.
+5. CTest/CMake/Qt Test ko detect-and-reuse karo. Qt SDK, project dependencies ya unrelated development tools ko is QA bootstrap se install/upgrade mat karo.
+6. Tool installation ya verification fail ho to exact output record karo aur readiness ko `BLOCKED` ya `NOT_VERIFIED` rakho. Fake PASS mat do. Admin elevation, paid service ya project ke bahar system-wide change required ho to user approval lo.
 
 ## Agent execution rules
 
-- Commands connected AI Agent khud apne integrated Terminal/PowerShell mein chalaye; user ko manual command copy/paste karne ko na kahe.
-- Terminal execution capability available na ho to honestly `BLOCKED` report karo; command execute hone ka claim mat karo.
-- Installer aur manifest ko source of truth samjho. Tool names, package lists ya install paths invent mat karo.
-- Existing compatible installations reuse karo. Installer ko unrelated project dependency changes ke liye use mat karo.
-- Installation output, verified versions aur final status ko task evidence mein attach karo.
-- Yeh bootstrap har naye project environment/machine par readiness ke waqt automatically chalega, lekin already verified environment mein unnecessary reinstall nahi karega.
+- Command AI Agent khud apne Terminal/PowerShell mein execute kare; user ko copy/paste karne ko na kahe.
+- Terminal execution unavailable ho to `BLOCKED` report karo; execution ka jhoota claim mat karo.
+- First-time bootstrap har naye project environment/machine par readiness gate ke waqt chalega.
+- Already installed aur verified tools dobara install nahi honge.
+- Development ke additional tools alag category hain: unhein sirf project ki actual requirements ke mutabiq discover/install karo.
 
-## Installer
+## Files
 
-- Script: `Intelligent System/install_qa_tools.ps1`
+- Bootstrap: `Intelligent System/bootstrap_qa_tools.ps1`
+- Installer: `Intelligent System/install_qa_tools.ps1`
 - Manifest: `Intelligent System/qa_tools_manifest.json`
-- Automation inventory: `Intelligent System/QA Automation Engineer/qa_tool_inventory.json`
-- Installation status: `Intelligent System/tool_installation_status.json`
+- Status: `Intelligent System/tool_installation_status.json`
