@@ -34,6 +34,7 @@ class SelfHealingPolicyTests(unittest.TestCase):
         self.assertEqual(status_after_attempt("FIXED", 1, 8), "awaiting_verification")
         self.assertEqual(status_after_verification("PASS", 1, 8), "resolved")
         self.assertEqual(status_after_verification("FAIL", 1, 8), "retry_ready")
+        self.assertEqual(status_after_verification("FAIL", 80, None), "retry_ready")
 
 
 if __name__ == "__main__":
