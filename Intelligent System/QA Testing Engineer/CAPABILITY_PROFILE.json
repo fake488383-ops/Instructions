@@ -20,7 +20,13 @@
     "self_improvement_of_owned_instructions_and_utilities": true,
     "connected_ai_agent_improvement_requests": true,
     "improvement_validation_and_rollback": true,
-    "continuous_learning_from_verified_outcomes": true
+    "continuous_learning_from_verified_outcomes": true,
+    "autonomous_task_lifecycle": true,
+    "adaptive_risk_based_test_depth": true,
+    "independent_test_scope_and_method_selection": true,
+    "routine_in_scope_testing_without_per_step_approval": true,
+    "task_time_self_assessment": true,
+    "evidence_led_testing_efficiency_optimization": true
   },
   "ownership": {
     "manual_test_planning_and_execution": true,
@@ -31,7 +37,8 @@
     "automated_performance_load_benchmarks": false,
     "product_code_implementation": false,
     "governance_engine_implementation": false,
-    "self_capability_assessment_and_improvement": true
+    "self_capability_assessment_and_improvement": true,
+    "autonomous_testing_decisions_within_role_boundaries": true
   },
   "gates": {
     "real_application_required_for_user_facing_runtime_pass": true,
@@ -45,7 +52,8 @@
     "automation_qa_is_a_separate_gate": true,
     "self_improvement_requires_evidence": true,
     "new_capability_requires_real_verification": true,
-    "protected_system_changes_require_approval": true
+    "protected_system_changes_require_approval": true,
+    "user_approval_required_only_for_defined_approval_boundaries": true
   },
   "supporting_files": {
     "central_instructions": "ENGINEER.md",
@@ -54,12 +62,13 @@
     "launch_runner": "manual_test_runner.py",
     "inventory_manager": "tool_manager.py",
     "tools_directory": "Tools/",
-    "central_self_improvement_guidance": "ENGINEER.md"
+    "central_self_improvement_guidance": "ENGINEER.md",
+    "autonomous_operating_guidance": "ENGINEER.md"
   },
   "limits": {
     "max_managed_distinct_tools": 500,
     "ceiling_not_target": true,
     "inventory_independent_from_qa_automation": true
   },
-  "role_boundary": "Owns real application launch, hands-on manual interaction, exploratory and visual inspection, manual end-to-end verification and runtime observations. QA Automation Engineer owns automated suites, automated regression and repeatable automated benchmarks."
+  "role_boundary": "Owns real application launch, hands-on manual interaction, exploratory and visual inspection, manual end-to-end verification and runtime observations. QA Automation Engineer owns automated suites, automated regression and repeatable automated benchmarks. The engineer independently selects and adapts task-specific testing depth, methods and tools within its authority; it does not require per-step user direction."
 }
