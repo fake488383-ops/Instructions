@@ -406,7 +406,10 @@
       "require_structured_manifest": true,
       "verify_file_hashes": true,
       "verify_command_exit_codes": true,
-      "pass_requires_verified_artifacts": true
+      "pass_requires_verified_artifacts": true,
+      "mcp_gate": "record_automation_qa and record_manual_qa require a schema_version 1 JSON manifest with successful command exit codes and qa-evidence files whose SHA-256 hashes verify.",
+      "evidence_root": "../qa-evidence",
+      "status": "PASS accepted only after local file/hash checks"
     },
     "isolated_tool_installation": {
       "enabled": true,
@@ -422,7 +425,8 @@
       "analyze_changed_files": true,
       "map_imports_and_build_references": true,
       "select_affected_tests": true,
-      "full_regression_when_impact_unknown": true
+      "full_regression_when_impact_unknown": true,
+      "unknown_impact_fallback": "full_regression"
     },
     "self_improvement": {
       "enabled": true,
@@ -431,7 +435,8 @@
       "generate_recommendations": true,
       "require_validation_before_adoption": true,
       "self_modify_governance_or_security": false,
-      "rollback_plan_required": true
+      "rollback_plan_required": true,
+      "approval_required_for_adoption": true
     },
     "runtime_health": {
       "enabled": true,
@@ -443,15 +448,26 @@
         "tool_environment_health"
       ],
       "auto_restart": false,
-      "recovery_requires_safe_action": true
+      "recovery_requires_safe_action": true,
+      "mode": "read_only"
     }
   },
   "capability_implementation_status": {
     "task_intelligence_point_1": "unchanged_and_out_of_scope_for_this_update",
-    "evidence_verification": "repository_implementation_added_pending_local_windows_execution",
+    "evidence_verification": "MCP PASS gate implemented in repository; pending Windows execution tests",
     "isolated_tool_installer": "repository_installer_added_pending_local_install_and_verification",
     "project_impact_analysis": "repository_implementation_added_pending_project_runtime_validation",
     "self_improvement": "recommendation_engine_added; no autonomous governance_or_security_self_modification",
     "runtime_health": "health_checks_added_pending_local_runtime_validation"
+  },
+  "engine_resources": {
+    "evidence_verifier": "engines/evidence_verifier.py",
+    "project_impact_analyzer": "engines/project_impact_analyzer.py",
+    "self_improvement_engine": "engines/self_improvement_engine.py",
+    "runtime_health_monitor": "engines/health_monitor.py",
+    "engine_readme": "engines/README.md",
+    "qa_tools_manifest": "qa_tools_manifest.json",
+    "windows_tool_installer": "install_qa_tools.ps1",
+    "install_status_output": "tool_installation_status.json"
   }
 }
