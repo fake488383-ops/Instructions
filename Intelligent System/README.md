@@ -105,7 +105,7 @@ QA Testing Engineer ka complete manual-testing playbook aur supporting files:
 - QA Testing Engineer/DEFECT_VERIFICATION_PROTOCOL.md — defect handoff, correction loop aur retesting.
 - QA Testing Engineer/EVIDENCE_STANDARDS.md — screenshot, logs, reproduction steps aur truthful statuses.
 
-Manual QA ka order Automation QA PASS ke baad hai. Actual application launch aur evidence ke baghair runtime PASS allowed nahi. CLINE fix ke baad Automation QA aur phir Manual QA dono relevant checks dobara execute karenge.
+Manual QA ka order Automation QA PASS ke baad hai. Actual application launch aur evidence ke baghair runtime PASS allowed nahi. connected AI Agent fix ke baad Automation QA aur phir Manual QA dono relevant checks dobara execute karenge.
 
 ## 9. QA Tool, Installation aur Execution Permissions
 
@@ -122,7 +122,7 @@ Har task par QA Automation Engineer khud:
 5. Test cases/scenarios, test data, execution order, parallelism aur run/retry count risk, coverage, runtime, flakiness aur failure history ke mutabiq decide kare.
 6. Tool install karne se pehle availability, compatibility, license/cost, security, version aur project impact inspect kare.
 7. Tests execute kare, results analyze kare, failures reproduce kare aur evidence record kare.
-8. CLINE ki correction ke baad affected tests aur risk-based regression suite dobara run kare.
+8. connected AI Agent ki correction ke baad affected tests aur risk-based regression suite dobara run kare.
 
 ### Autonomous Tool Inventory — Hard Limit 500
 
@@ -156,7 +156,7 @@ Har task par QA Automation Engineer khud:
 - Debug/Release application ya EXE launch karna, aur test ke baad sirf apni launched test instance close karna.
 - Test ke liye temporary files, logs, screenshots, reports aur test artifacts create karna.
 - Test output, process exit codes, runtime logs aur available performance/resource metrics collect karna.
-- Failure reproduce karna, evidence record karna aur CLINE ko correction ke liye return karna.
+- Failure reproduce karna, evidence record karna aur connected AI Agent ko correction ke liye return karna.
 
 ### Permission boundaries
 
@@ -247,7 +247,7 @@ Development Readiness Gate ke start par `AUTO_TOOL_SETUP.md` lazmi follow karo. 
 
 ## 18 Universal MCP Agent Compatibility
 
-Intelligent System is an MCP server, not a CLINE-, Kilo Code-, VS Code-, or vendor-specific integration. Any AI agent host that implements the Model Context Protocol (MCP) and supports a local stdio server can connect to this framework.
+Intelligent System is an MCP server, not a connected AI Agent-, Kilo Code-, VS Code-, or vendor-specific integration. Any AI agent host that implements the Model Context Protocol (MCP) and supports a local stdio server can connect to this framework.
 
 ### Host-neutral connection contract
 
