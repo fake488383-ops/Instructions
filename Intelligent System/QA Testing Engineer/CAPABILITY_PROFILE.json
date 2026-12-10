@@ -20,12 +20,13 @@
   "ownership": {
     "manual_test_execution": true,
     "automated_test_suite_ownership": false,
-    "qa_tool_inventory_ownership": false,
+    "qa_tool_inventory_ownership": true,
     "product_code_implementation": false,
     "real_application_manual_quality": true,
     "manual_e2e_and_exploratory_signoff": true,
     "automated_test_frameworks": false,
-    "automated_performance_load_benchmarks": false
+    "automated_performance_load_benchmarks": false,
+    "qa_tool_inventory": true
   },
   "gates": {
     "automation_qa_pass_required": true,
@@ -41,7 +42,12 @@
   "tooling": {
     "runner": "manual_test_runner.py",
     "launch_matrix": "APPLICATION_LAUNCH_MATRIX.json",
-    "tool_inventory_owner": "QA Automation Engineer"
+    "tool_inventory_owner": "QA Automation Engineer",
+    "manager": "tool_manager.py",
+    "inventory": "qa_tool_inventory.json",
+    "inventory_policy": "TOOL_INVENTORY_POLICY.md",
+    "lifecycle_engine": "TOOL_LIFECYCLE_ENGINE.md",
+    "tools_root": "Tools/"
   },
   "testing_levels": [
     "launch_environment",
@@ -54,5 +60,10 @@
     "runtime_performance_stability",
     "debug_release_compatibility"
   ],
-  "role_boundary": "Owns real application and manual/runtime quality verification; QA Automation Engineer owns automated suites, repeatable benchmarks and automated regression."
+  "role_boundary": "Owns real application and manual/runtime quality verification; QA Automation Engineer owns automated suites, repeatable benchmarks and automated regression.",
+  "limits": {
+    "max_managed_distinct_tools": 500,
+    "ceiling_not_target": true,
+    "inventory_independent_from_qa_automation": true
+  }
 }
