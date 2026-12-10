@@ -172,3 +172,14 @@ Har task par QA Automation Engineer khud:
 QA Testing Engineer application/EXE launch kar sakta hai, UI aur user flows manually test kar sakta hai, approved trusted sources se task-relevant runtime/testing utility install kar sakta hai, screenshots/logs collect kar sakta hai aur sirf apni QA-launched test instance close kar sakta hai. Automated test strategy aur 500-tool inventory ki ownership QA Automation Engineer ke paas rahegi.
 
 Yeh standing permissions sirf in do QA roles aur assigned task ke relevant scope par apply hoti hain.
+
+
+## 10. Tool Lifecycle & Self-Improvement
+
+QA Automation Engineer ka tool lifecycle module tools ko CORE, ADAPTIVE, TEMPORARY aur PROTECTED classes mein manage karta hai. Repeatedly used core tools installed aur protected rahenge; task-scoped tools real usage aur dependency checks ke mutabiq review honge. Inventory reconciliation task start/close par aur deeper review weekly schedule hogi.
+
+- `QA Automation Engineer/TOOL_LIFECYCLE_ENGINE.md` — lifecycle intelligence, safe install/cleanup gates aur self-improvement loop.
+- `QA Automation Engineer/ARTIFACT_RETENTION_POLICY.md` — logs, temporary artifacts aur durable evidence ki separate retention.
+- `QA Automation Engineer/tool_lifecycle_engine.py` — real tool usage record aur dry-run cleanup recommendations.
+
+**Implementation boundary:** repository mein usage recording aur dry-run recommendation logic add ki gayi hai. Actual package installation/uninstallation, automatic file deletion aur Windows scheduled execution abhi local runtime mein implement/test nahi hue. Inhein complete kehne se pehle package-manager adapters, path-safe retention executor aur scheduler ko implement aur verify karna lazmi hai.
