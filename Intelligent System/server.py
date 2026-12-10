@@ -1,0 +1,135 @@
+"""MCP workflow gate for Intelligent System."""
+from __future__ import annotations
+import json
+import os
+import tempfile
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from mcp.server.fastmcp import FastMCP
+
+ROOT = Path(__file__).resolve().parent
+STATE = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", str(ROOT / ".intelligent_system_state.json")))
+STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"}
+mcp = FastMCP("Intelligent System")
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+def load() -> dict[str, Any]:
+    if not STATE.exists():
+        return {"task_id": None, "phase": "idle"}
+    try:
+        value = json.loads(STATE.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {"task_id": None, "phase": "state_error"}
+    except (OSError, json.JSONDecodeError):
+        return {"task_id": None, "phase": "state_error"}
+
+def save(value: dict[str, Any]) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix="intelligent-system-", suffix=".tmp", dir=str(STATE.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(value, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        os.replace(tmp, STATE)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+def require_task(value: dict[str, Any]) -> None:
+    if not value.get("task_id"):
+        raise ValueError("Active task nahi. Pehle start_task call karo.")
+
+def check_status(status: str, evidence: str) -> str:
+    status = status.strip().upper()
+    if status not in STATUSES:
+        raise ValueError("Status PASS, FAIL, BLOCKED ya NOT_VERIFIED hona chahiye.")
+    if status == "PASS" and not evidence.strip():
+        raise ValueError("PASS ke liye actual evidence lazmi hai.")
+    return status
+
+@mcp.tool()
+def start_task(user_prompt: str, analysis: str, execution_plan: str) -> dict[str, Any]:
+    """Register prompt, analysis aur plan before implementation."""
+    if not all(x.strip() for x in (user_prompt, analysis, execution_plan)):
+        raise ValueError("Prompt, analysis aur execution plan required hain.")
+    value = {"task_id": str(uuid.uuid4()), "created_at": now(), "updated_at": now(),
+             "user_prompt": user_prompt.strip(), "analysis": analysis.strip(),
+             "execution_plan": execution_plan.strip(), "phase": "execution",
+             "execution": None, "automation_qa": None, "manual_qa": None}
+    save(value)
+    return {"status": "READY_FOR_EXECUTION", "task_id": value["task_id"]}
+
+@mcp.tool()
+def record_execution(execution_summary: str, changed_files: str, evidence: str) -> dict[str, Any]:
+    """Record AI Agent implementation evidence and unlock Automation QA."""
+    value = load()
+    require_task(value)
+    if value.get("phase") not in {"execution", "rework"}:
+        raise ValueError("Execution is not expected in current workflow phase.")
+    if not execution_summary.strip() or not evidence.strip():
+        raise ValueError("Execution summary aur actual evidence required hain.")
+    value["execution"] = {"summary": execution_summary.strip(), "changed_files": changed_files.strip(),
+                          "evidence": evidence.strip(), "recorded_at": now()}
+    value["automation_qa"] = None
+    value["manual_qa"] = None
+    value["phase"] = "automation_qa"
+    value["updated_at"] = now()
+    save(value)
+    return {"status": "READY_FOR_AUTOMATION_QA", "task_id": value["task_id"]}
+
+@mcp.tool()
+def record_automation_qa(status: str, summary: str, evidence: str) -> dict[str, Any]:
+    """Record automated test result; only PASS unlocks Manual QA."""
+    value = load()
+    require_task(value)
+    if value.get("phase") != "automation_qa":
+        raise ValueError("Automation QA se pehle AI Agent execution record lazmi hai.")
+    status = check_status(status, evidence)
+    value["automation_qa"] = {"status": status, "summary": summary.strip(),
+                              "evidence": evidence.strip(), "recorded_at": now()}
+    value["manual_qa"] = None
+    value["phase"] = "manual_qa" if status == "PASS" else "rework"
+    value["updated_at"] = now()
+    save(value)
+    return {"status": "READY_FOR_MANUAL_QA" if status == "PASS" else "RETURN_TO_AI_AGENT"}
+
+@mcp.tool()
+def record_manual_qa(status: str, summary: str, evidence: str) -> dict[str, Any]:
+    """Record manual application verification; only PASS completes the workflow."""
+    value = load()
+    require_task(value)
+    if value.get("phase") != "manual_qa" or (value.get("automation_qa") or {}).get("status") != "PASS":
+        raise ValueError("Manual QA se pehle Automation QA ka PASS lazmi hai.")
+    status = check_status(status, evidence)
+    value["manual_qa"] = {"status": status, "summary": summary.strip(),
+                          "evidence": evidence.strip(), "recorded_at": now()}
+    value["phase"] = "complete" if status == "PASS" else "rework"
+    value["updated_at"] = now()
+    save(value)
+    return {"status": "WORKFLOW_COMPLETE" if status == "PASS" else "RETURN_TO_AI_AGENT"}
+
+@mcp.tool()
+def get_workflow_status() -> dict[str, Any]:
+    """Return active workflow phase and recorded evidence."""
+    return load()
+
+@mcp.tool()
+def generate_final_report() -> dict[str, Any]:
+    """Return report data only after both QA roles have evidence-backed PASS."""
+    value = load()
+    require_task(value)
+    auto = value.get("automation_qa") or {}
+    manual = value.get("manual_qa") or {}
+    if value.get("phase") != "complete" or auto.get("status") != "PASS" or manual.get("status") != "PASS":
+        raise ValueError("Final Report locked: Automation QA aur Manual QA dono ka evidence-backed PASS required hai.")
+    return {"status": "PASS", "task_id": value["task_id"], "user_prompt": value["user_prompt"],
+            "analysis": value["analysis"], "execution_plan": value["execution_plan"],
+            "execution": value["execution"], "automation_qa": auto, "manual_qa": manual,
+            "completed_at": value["updated_at"],
+            "report_instruction": "Root AGENTS.md ka existing Task Final Report format use karo; sirf verified facts likho."}
+
+if __name__ == "__main__":
+    mcp.run()
