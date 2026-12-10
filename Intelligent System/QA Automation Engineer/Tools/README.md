@@ -32,3 +32,5 @@ Owner: QA Automation Engineer. 500-tool limit hard ceiling hai, target nahi.
 - CTest + Qt Test: discover/reuse the project's existing verified CMake/Qt installation; do not copy or reinstall Qt SDK here.
 
 Use `../..` relative to this Tools directory to find `install_qa_tools.ps1` at the Intelligent System root. Actual installation occurs only when the PowerShell installer is run on Windows.
+
+- Playwright browser automation targets browser-based frontend tests. For an embedded Qt WebEngine page, attach through Chromium DevTools Protocol only when the application explicitly enables a test-only remote-debugging endpoint; otherwise use the Windows UI Automation/manual QA route. Never expose a debugging port in production.
