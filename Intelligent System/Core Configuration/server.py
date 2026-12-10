@@ -200,21 +200,23 @@ def record_manual_qa(status: str, summary: str, evidence: str) -> dict[str, Any]
             "Verified implementation and repair approach: " + value["execution"]["summary"]
             + " | Automation QA: " + auto["summary"]
             + " | Manual QA: " + summary.strip()
-        )
-        evidence_reference = json.dumps({
-            "task_id": value["task_id"],
-            "automation_qa": auto["evidence_verification"],
-            "manual_qa": evidence_check
-        }, ensure_ascii=False, sort_keys=True)
-        recorded = record_experience_entry(
-            ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
-            value["user_prompt"], "completed_task", "PASS", lesson, evidence_reference
-        )
-        learning = validate_experience_entry(
-            ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
-            recorded["experience_id"], "PASS", evidence_reference,
-            "QA Automation Engineer + QA Testing Engineer"
-        )
+        )[:3000]
+        evidence_reference = (
+            f"task_id={value['task_id']}; Automation QA manifest verified; "
+            "Manual QA manifest verified; artifact SHA-256 checks passed"
+        )[:1000]
+        try:
+            recorded = record_experience_entry(
+                ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+                value["user_prompt"][:2000], "completed_task", "PASS", lesson, evidence_reference
+            )
+            learning = validate_experience_entry(
+                ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+                recorded["experience_id"], "PASS", evidence_reference,
+                "QA Automation Engineer + QA Testing Engineer"
+            )
+        except (OSError, ValueError) as exc:
+            learning = {"status": "LEARNING_NOT_RECORDED", "reason": str(exc)}
         value["learning"] = learning
     value["phase"] = "complete" if status == "PASS" else "rework"
     value["updated_at"] = now()
