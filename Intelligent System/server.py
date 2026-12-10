@@ -112,6 +112,10 @@ def get_system_capabilities() -> dict[str, Any]:
         "readiness_entry_point": "../AGENTS.md",
         "readiness_instructions": "README.md",
         "readiness_only_no_product_development": True,
+        "autonomous_self_healing": True,
+        "recovery_tools": ["start_recovery", "record_recovery_attempt", "complete_recovery", "get_recovery_status"],
+        "recovery_execution_owner": "connected_mcp_client",
+        "recovery_requires_independent_retest": True,
         "connection_indicator_alone_is_proof": False
     }
 
