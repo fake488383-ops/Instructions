@@ -9,7 +9,7 @@ Har user request par isi order ko follow karo:
 1. **User Prompt:** User ka exact goal, constraints aur acceptance criteria samjho.
 2. **Intelligent System Analysis:** Existing project ko inspect karo, request ko analyze karo, scope aur risks identify karo, aur clear execution plan banao. Jo information verify nahi hui usay assumption ke taur par label karo.
 3. **AI Agent Execution:** AI Agent approved plan ke mutabiq code changes aur project commands execute kare. Actual changed files, commands aur results ka evidence record kare.
-4. **QA Automation Engineer:** Automated checks pehle chalaye: relevant unit, integration, regression, static checks, BDD scenarios aur build/tests. Sirf project mein available aur task-relevant checks run hon. Missing test infrastructure ko PASS na samjho.
+4. **QA Automation Engineer:** Automated checks pehle chalaye. Yeh engineer har task ke liye khud test strategy, relevant testing types, feature-wise coverage, tools, test cases, execution frequency aur repetition decide kare. BDD/Gherkin, unit, integration, regression, static, security, performance aur doosre test types sirf jab task/risk ke liye relevant hon tab select kare. Missing test infrastructure ko PASS na samjho.
 5. **QA Testing Engineer:** Automation PASS ke baad application ko manually launch karke real UI, navigation, user flow aur requested feature verify kare. Jahan applicable ho Debug/Release launch ko alag verify kare.
 6. **Final Report:** Dono QA stages evidence-backed PASS honay ke baad hi task complete declare karo aur root `AGENTS.md` ka existing Task Final Report format use karo.
 
@@ -57,8 +57,8 @@ MCP server khud user prompt ka AI analysis ya project code execution nahi karta.
 
 ## 5. QA ownership
 
-- `QA Automation Engineer/README.md`: automated testing, BDD scenarios aur test-tool setup ki responsibility aur acceptance criteria.
-- `QA Testing Engineer/README.md`: manual application launch, UI testing aur runtime verification ki responsibility aur acceptance criteria.
+- `QA Automation Engineer/README.md`: autonomous test strategy, feature-wise test selection, BDD scenarios, tool lifecycle aur automated testing.
+- `QA Testing Engineer/README.md`: manual application launch, UI testing aur runtime verification.
 
 Dono QA roles ek doosre ka substitute nahi hain. Automation QA pehle aur Manual QA baad mein chalegi.
 
@@ -66,23 +66,58 @@ Dono QA roles ek doosre ka substitute nahi hain. Automation QA pehle aur Manual 
 
 The Intelligent System has exactly two engineer roles and no others:
 
-1. `QA Automation Engineer` — performs automated checks first.
+1. `QA Automation Engineer` — plans and performs autonomous automated checks first.
 2. `QA Testing Engineer` — performs manual application testing only after Automation QA passes.
 
 CLINE is the implementation AI Agent, not an additional engineer. Do not load, create, infer, count, or report any other engineer roles. Any stale external registry or status output showing a different engineer count must be treated as a configuration mismatch and must not override this authoritative two-role definition.
 
 ## 7. QA Tool, Installation aur Execution Permissions
 
-Dono QA Engineers ko task ke scope ke andar required testing tools use karne, install karne, configure karne aur execute karne ki standing permission hai. Har choti installation ya application launch ke liye user se dobara permission na maango.
+Dono QA Engineers ko assigned task ke scope mein routine testing tools use, install, configure, update aur execute karne ki standing permission hai. Har routine tool installation, test run ya QA-launched application ke liye repeated user approval na maango.
+
+### QA Automation Engineer — Autonomous Test Intelligence
+
+Har task par QA Automation Engineer khud:
+
+1. Changed files, feature boundaries, dependencies, architecture aur risk inspect kare.
+2. Feature-wise test matrix banaye: kis feature ko kaunsi testing type chahiye aur kyun.
+3. Relevant test types select kare, jaise unit, integration, API/contract, UI automation, BDD/Gherkin, regression, smoke, compatibility, accessibility, security, performance/load, static analysis aur build verification. Har type har task par chalana zaroori nahi; irrelevant tests skip karne ki wajah record karo.
+4. Har selected test type ke liye best compatible tool choose kare; existing project tools ko priority de aur duplicate tools install na kare.
+5. Test cases/scenarios, test data, execution order, parallelism aur run/retry count risk, coverage, runtime, flakiness aur failure history ke mutabiq decide kare.
+6. Tool install karne se pehle availability, compatibility, license/cost, security, version aur project impact inspect kare.
+7. Tests execute kare, results analyze kare, failures reproduce kare aur evidence record kare.
+8. CLINE ki correction ke baad affected tests aur risk-based regression suite dobara run kare.
+
+### Autonomous Tool Inventory — Hard Limit 500
+
+- QA Automation Engineer ke managed QA tool inventory mein maximum **500 distinct tool packages/tools** ho sakte hain. 500 ceiling hai, target nahi; sirf zaroorat ke tools install karo.
+- Har managed tool ka name, version, purpose, source, install date, last-used time, dependent tests, install scope aur owner record karo.
+- Install se pehle inventory count check karo. Existing compatible tool reuse karo; zaroorat ho to approved trusted source se install karo.
+- Capacity full ho to pehle unused/obsolete managed tools identify karo. Least-recently-used tools jo kisi active test, project dependency ya current task ke liye required nahi, unko safe tareeqay se uninstall karke phir required tool install karo.
+- Cleanup automatic ho sakta hai, magar sirf QA Tool Manager ke explicitly registered/owned tools aur unki isolated dependencies tak. Project source files, user files, shared runtimes, system components, doosre agents ke tools ya user-installed software kabhi delete na karo.
+- Shared dependency ko tab tak remove na karo jab tak dependency graph confirm na kare ke koi active project/test usay use nahi karta. Uncertain ownership/dependency ho to uninstall mat karo; BLOCKED note karo.
+- Core tools, currently-used tools, pinned tools aur tools required by active tasks ko eviction se protect karo.
+- Tool uninstall se pehle dependents check karo, removal log banao aur inventory count update karo. Cleanup fail ho to overwrite/force-delete na karo.
+- Usage history aur inventory metadata retain karo; sirf managed package ko safe cleanup candidate samjho.
+- Tool selection, installation, usage frequency aur cleanup task ki need ke mutabiq autonomous hon; fixed tool list ya fixed number of test runs force na karo.
+
+### Testing frequency aur retries
+
+- Test run count QA Automation Engineer evidence/risk ke mutabiq choose kare; har test ko arbitrary fixed number of times chalana zaroori nahi.
+- Normal deterministic tests ke liye required successful execution aur relevant regression coverage verify karo.
+- Flaky/transient failure par limited retries use karo (default maximum 3 total attempts per test per verification cycle); har attempt ka result record karo. Repeated failure ko hide ya PASS mein convert na karo.
+- Performance/load tests ke iterations aur duration test objective, baseline aur environment ke mutabiq define karo.
+- Correction ke baad impacted tests lazmi rerun hon; broader regression risk ke mutabiq select karo.
+- Report mein actual test runs, attempts, selected tools aur skipped test types ki reasons show karo.
 
 ### Allowed automatic actions
 
 - Project inspect karna aur relevant test framework/tool detect karna.
-- Required test tools aur dependencies ko official package managers ya trusted official sources se install/update karna.
-- Jahan mumkin ho project-local virtual environment, project-local package scope ya isolated tool installation use karna.
+- Trusted official package managers/sources se task-relevant QA tools install/update/uninstall karna.
+- Project-local ya isolated test environments configure karna.
 - BDD/Gherkin scenarios aur automated test cases create/update/run karna.
-- Build, test, lint, static analysis, coverage aur regression commands execute karna.
-- Debug/Release application ya EXE launch karna, test ke baad apni launched test instance close karna.
+- Build, test, lint, static analysis, coverage, security, performance aur regression commands execute karna.
+- Debug/Release application ya EXE launch karna, aur test ke baad sirf apni launched test instance close karna.
 - Test ke liye temporary files, logs, screenshots, reports aur test artifacts create karna.
 - Test output, process exit codes, runtime logs aur available performance/resource metrics collect karna.
 - Failure reproduce karna, evidence record karna aur CLINE ko correction ke liye return karna.
@@ -90,15 +125,14 @@ Dono QA Engineers ko task ke scope ke andar required testing tools use karne, in
 ### Permission boundaries
 
 - Tool installation task-relevant, minimum-required aur trusted source se honi chahiye. Unknown scripts/binaries ya untrusted download execute na karo.
-- Admin/elevated privileges, system-wide settings changes, firewall/security changes, credentials/secrets access, paid services, license purchase, destructive cleanup, production data modification, ya project se bahar broad changes ke liye pehle user approval lazmi hai.
+- Admin/elevated privileges, system-wide settings changes, firewall/security changes, credentials/secrets access, paid services/license purchase, destructive cleanup outside managed QA tools, production data modification, ya project se bahar broad changes ke liye pehle user approval lazmi hai.
 - Existing project dependencies ya lockfiles ko bila-wajah replace/upgrade na karo. Compatible version prefer karo aur changes document karo.
 - User ki active application/session ko band na karo; sirf woh process close karo jo QA ne khud test ke liye launch kiya ho.
 - Tool install ya test fail ho to reason aur evidence report karo. Permission boundary ki wajah se action rukay to BLOCKED report karo.
 - Installation successful hona test PASS ka proof nahi. Har test ka actual result alag verify karo.
 
-### Role-specific access
+### QA Testing Engineer access
 
-- **QA Automation Engineer:** Automated/BDD test tools install aur configure kar sakta hai; test scripts, test suites, build/test commands aur logs execute kar sakta hai.
-- **QA Testing Engineer:** Application/EXE launch kar sakta hai; UI aur user flows manually test kar sakta hai; screenshots/logs collect kar sakta hai. Automated test framework ki ownership QA Automation Engineer ke paas rahegi.
+QA Testing Engineer application/EXE launch kar sakta hai, UI aur user flows manually test kar sakta hai, approved trusted sources se task-relevant runtime/testing utility install kar sakta hai, screenshots/logs collect kar sakta hai aur sirf apni QA-launched test instance close kar sakta hai. Automated test strategy aur 500-tool inventory ki ownership QA Automation Engineer ke paas rahegi.
 
 Yeh standing permissions sirf in do QA roles aur assigned task ke relevant scope par apply hoti hain.
