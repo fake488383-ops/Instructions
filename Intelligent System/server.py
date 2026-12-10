@@ -93,6 +93,29 @@ def check_status(status: str, evidence: str) -> str:
     return status
 
 @mcp.tool()
+def get_system_capabilities() -> dict[str, Any]:
+    """Return the host-neutral MCP contract and required first-connection checks."""
+    return {
+        "system": "Intelligent System",
+        "protocol": "MCP",
+        "transport": "stdio",
+        "host_restriction": None,
+        "compatible_host_requirements": [
+            "launch_stdio_mcp_server",
+            "discover_mcp_tools",
+            "invoke_mcp_tools"
+        ],
+        "required_handshake": ["get_system_capabilities", "get_workflow_status"],
+        "implementation_agent": "connected_mcp_client",
+        "engineer_roles": ["QA Automation Engineer", "QA Testing Engineer"],
+        "readiness_entry_point": "../AGENTS.md",
+        "readiness_instructions": "README.md",
+        "readiness_only_no_product_development": True,
+        "connection_indicator_alone_is_proof": False
+    }
+
+
+@mcp.tool()
 def start_task(user_prompt: str, analysis: str, execution_plan: str) -> dict[str, Any]:
     """Register prompt, analysis aur plan before implementation."""
     if not all(x.strip() for x in (user_prompt, analysis, execution_plan)):
