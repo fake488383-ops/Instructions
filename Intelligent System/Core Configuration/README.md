@@ -328,3 +328,40 @@ Never store credentials, secrets, personal data or unrestricted source dumps. Th
 - validate_experience: independently validate a lesson and promote it only on evidence-backed PASS.
 
 Repository implementation and tests are added; local Windows execution and live Kilo Code MCP invocation remain unverified until run in the user's environment.
+
+
+## 21. Self-Optimization Engine — Proactive Weakness Discovery
+
+`Self-Optimization Engine/` is the proactive optimization and continuous improvement layer. It works through the existing MCP server and the already-connected AI Agent; it does not add a second agent, adapter or connection.
+
+### Required behavior
+
+- Discover weaknesses even when the user has not named them: inspect project structure, source syntax, configuration integrity, maintenance debt, duplicated content and available performance telemetry.
+- Evaluate performance, reliability, maintainability, security posture, workflow efficiency and implementation quality. Use dedicated profilers/scanners and real runtime evidence for claims that static inspection cannot prove.
+- Prioritize findings by impact, confidence, affected scope and change risk. Separate confirmed defects from heuristic opportunities.
+- The audit itself is read-only. The connected AI Agent reviews findings, checks current project context and verified lessons, then performs safe in-scope implementation—not advice-only output.
+- After implementation, run relevant automated QA and actual application/manual QA where applicable. Capture before/after measurements, changed files, logs and reproducible evidence.
+- On failure, return to the connected agent for a distinct safe repair strategy and retest. Never repeat a failed strategy blindly or claim improvement without evidence.
+- Record optimization outcomes through MCP. Only independently verified PASS outcomes may become trusted Adaptive Intelligence experiences.
+
+### Standing project-scoped autonomy
+
+Connected AI Agent ko assigned project ke andar source, tests, documentation aur project-local configuration inspect/update karne; project-local builds, tests, profilers, linters aur security scanners chalane; trusted task-relevant dependencies isolated environments mein install karne; algorithms, memory, I/O, caching, concurrency aur workflows optimize karne; aur risky edits se pehle backup/rollback banane ki standing permission hai. Routine safe work ke liye baar baar approval mat mango.
+
+### Approval boundary
+
+Administrator/elevated access, system-wide ya user-profile changes, firewall/antivirus/security controls, credentials/secrets, paid services, production data, destructive/irreversible actions, user-data/history deletion, governance/security-policy changes aur assigned project se bahar edits approval ke baghair allowed nahi. Unknown scope par action skip karo. Kabhi privilege escalate, security weaken, user-owned process terminate ya uncertain dependency delete na karo.
+
+### MCP tools
+
+- `run_self_optimization_audit`: read-only project audit.
+- `record_optimization_result`: task-linked optimization outcome and evidence record.
+- `get_optimization_history`: recent optimization history.
+
+Run self-optimization tests:
+
+```powershell
+python -m unittest discover -s "Intelligent System/Self-Optimization Engine/tests" -v
+```
+
+Repository implementation is not proof of local runtime operation. Live MCP handshake, test execution, Windows project audit and measured application performance remain NOT_VERIFIED until the connected agent executes them and supplies evidence.
