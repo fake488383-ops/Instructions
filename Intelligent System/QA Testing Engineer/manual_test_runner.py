@@ -88,7 +88,8 @@ def main() -> int:
             "status": "EXITED" if code is not None else "STILL_RUNNING",
         })
         metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    print(f"Session status: {metadata[chr(115)+chr(116)+chr(97)+chr(116)+chr(117)+chr(115)]}")
+    session_status = metadata["status"]
+    print(f"Session status: {session_status}")
     print("Review logs and complete the manual test record separately.")
     return 0
 
