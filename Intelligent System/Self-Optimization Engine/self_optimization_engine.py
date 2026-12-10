@@ -48,7 +48,11 @@ def audit_project(project_root: Path, telemetry_path: Path | None = None) -> dic
                          "recommendation": recommendation, "change_risk": risk})
 
     for path in root.rglob("*"):
-        if not path.is_file() or any(part in EXCLUDED for part in path.relative_to(root).parts):
+        if files_seen >= 20000:
+            add("SCAN_LIMIT_REACHED", "INFO", "HIGH", ".", "20,000 relevant files scanned; remaining files skipped.",
+                "Narrow the audit scope or run a targeted audit for the remaining project area.")
+            break
+        if not path.is_file() or not _inside(root, path) or any(part in EXCLUDED for part in path.relative_to(root).parts):
             continue
         try:
             size = path.stat().st_size
