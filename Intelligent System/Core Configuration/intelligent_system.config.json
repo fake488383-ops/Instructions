@@ -434,7 +434,7 @@
   "capabilities": {
     "evidence_verification": {
       "enabled": true,
-      "engine": "Autonomy Engine/evidence_verifier.py",
+      "engine": "Autonomous Intelligent Engine/evidence_verifier.py",
       "require_structured_manifest": true,
       "verify_file_hashes": true,
       "verify_command_exit_codes": true,
@@ -453,7 +453,7 @@
     },
     "project_impact_analysis": {
       "enabled": true,
-      "engine": "Autonomy Engine/project_impact_analyzer.py",
+      "engine": "Autonomous Intelligent Engine/project_impact_analyzer.py",
       "analyze_changed_files": true,
       "map_imports_and_build_references": true,
       "select_affected_tests": true,
@@ -462,7 +462,7 @@
     },
     "self_improvement": {
       "enabled": true,
-      "engine": "Autonomy Engine/self_improvement_engine.py",
+      "engine": "Autonomous Intelligent Engine/self_improvement_engine.py",
       "learn_from_verified_history": true,
       "generate_recommendations": true,
       "require_validation_before_adoption": true,
@@ -472,7 +472,7 @@
     },
     "runtime_health": {
       "enabled": true,
-      "engine": "Autonomy Engine/health_monitor.py",
+      "engine": "Autonomous Intelligent Engine/health_monitor.py",
       "checks": [
         "mcp_state_integrity",
         "stale_task_detection",
@@ -482,67 +482,6 @@
       "auto_restart": false,
       "recovery_requires_safe_action": true,
       "mode": "read_only"
-    },
-    "autonomous_self_healing": {
-      "enabled": true,
-      "engine": "Autonomy Engine/self_healing_engine.py",
-      "policy": "AUTONOMOUS_SELF_HEALING_ENGINE.md",
-      "scope": [
-        "project_structure_and_source",
-        "agent_and_mcp_connectivity",
-        "engineer_activation_and_handoff",
-        "qa_and_test_infrastructure",
-        "tools_and_dependencies",
-        "build_and_deployment",
-        "application_runtime_and_ui",
-        "configuration_and_environment",
-        "framework_health_and_evidence"
-      ],
-      "operating_loop": [
-        "detect",
-        "diagnose_root_cause",
-        "plan_safe_repair",
-        "execute_repair_via_connected_ai_agent",
-        "independent_retest_by_relevant_qa_engineer",
-        "governance_evidence_verification",
-        "resolve_or_continue_recovery"
-      ],
-      "default_max_attempts": null,
-      "hard_max_attempts": null,
-      "retry_mode": "continue_with_new_safe_strategies_until_verified_pass_or_genuine_external_blocker",
-      "unbounded_retries_allowed": true,
-      "forbid_repeating_identical_failed_strategy": true,
-      "require_backup_or_rollback_for_risky_changes": true,
-      "approval_required_for": [
-        "administrator_or_elevated_privileges",
-        "system_wide_settings_changes",
-        "firewall_or_security_configuration_changes",
-        "credentials_or_secrets_access",
-        "paid_services_or_license_purchases",
-        "destructive_or_irreversible_changes",
-        "production_data_modification",
-        "changes_outside_assigned_project_scope"
-      ],
-      "never_mark_resolved_without_independent_verification": true,
-      "never_convert_unknown_or_missing_evidence_to_pass": true,
-      "agent_executes_local_repairs": true,
-      "mcp_server_records_and_enforces_recovery_state": true,
-      "stop_conditions": [
-        "approval_required",
-        "unsafe_or_irreversible_action",
-        "missing_host_capability",
-        "no_new_safe_strategy",
-        "repeated_identical_failure"
-      ],
-      "status_values": [
-        "diagnosing",
-        "retry_ready",
-        "awaiting_verification",
-        "awaiting_approval",
-        "resolved",
-        "blocked_no_safe_recovery_path",
-        "blocked_retry_budget_exhausted"
-      ]
     },
     "adaptive_intelligence": {
       "enabled": true,
@@ -564,40 +503,39 @@
         "check_current_context_before_reusing_lessons"
       ]
     },
-    "self_optimization": {
+    "autonomous_intelligence": {
       "enabled": true,
-      "engine": "Self-Optimization Engine/self_optimization_engine.py",
-      "policy": "Self-Optimization Engine/README.md",
-      "mode": "proactive_evidence_driven_project_and_agent_optimization",
-      "audit_scope": [
-        "project_structure",
-        "source_syntax",
-        "configuration_integrity",
-        "maintenance_debt",
-        "duplicate_content",
-        "performance_telemetry",
-        "workflow_efficiency",
-        "reliability",
-        "security_posture"
+      "engine": "Autonomous Intelligent Engine/autonomous_intelligent_engine.py",
+      "policy": "Autonomous Intelligent Engine/README.md",
+      "mode": "proactive_autonomous_execution_and_continuous_self_optimization",
+      "responsibilities": [
+        "autonomously_analyze_every_task_and_the_assigned_project_without_waiting_for_checklists",
+        "discover_unlisted_defects_risks_bottlenecks_missing_tests_and_improvement_opportunities",
+        "plan_prioritize_and_execute_safe_in_scope_project_and_framework_improvements_via_connected_ai_agent",
+        "coordinate_self_healing_project_impact_analysis_health_monitoring_and_optimization",
+        "run_focused_checks_and_coordinate_both_independent_qa_roles",
+        "measure_before_after_results_record_evidence_and_learn_only_from_verified_outcomes"
       ],
-      "operating_cycle": [
-        "discover_unlisted_weaknesses",
-        "collect_evidence_and_confidence",
-        "rank_by_impact_and_risk",
-        "connected_ai_agent_implements_safe_in_scope_changes",
-        "automation_qa_and_manual_qa_verify",
-        "record_before_after_metrics_and_evidence",
-        "promote_only_verified_lessons"
+      "operating_loop": [
+        "inspect_project_and_framework_at_task_start",
+        "retrieve_verified_learning_and_check_system_health",
+        "audit_project_and_detect_unlisted_issues",
+        "rank_opportunities_by_impact_confidence_and_risk",
+        "implement_safe_in_scope_improvements_via_connected_ai_agent",
+        "run_focused_tests_and_relevant_regression",
+        "run_qa_automation_then_qa_testing",
+        "re_audit_measure_and_record_evidence",
+        "repair_with_a_distinct_safe_strategy_until_pass_or_genuine_blocker"
       ],
       "autonomous_permissions": [
-        "read_project_files",
-        "inspect_project_configuration_and_dependencies",
-        "run_project_local_builds_tests_linters_profilers_and_security_scanners",
-        "edit_project_source_tests_docs_and_project_local_configuration",
-        "install_trusted_task_relevant_dependencies_in_isolated_project_or_engineer_owned_environments",
-        "optimize_algorithms_memory_io_caching_concurrency_and_workflows",
+        "read_and_analyze_all_files_inside_assigned_project",
+        "inspect_project_configuration_dependencies_git_history_builds_tests_logs_and_runtime_metrics",
+        "run_project_local_builds_tests_linters_profilers_and_trusted_security_scanners",
+        "create_update_refactor_and_remove_project_owned_source_tests_docs_and_project_local_configuration_when_safe",
+        "install_update_and_remove_task_relevant_dependencies_in_project_local_or_isolated_environments",
         "create_backups_and_rollback_plans",
-        "continue_safe_repair_retest_cycles_using_distinct_strategies"
+        "repeat_safe_diagnose_implement_test_and_repair_cycles_without_repeated_user_approval",
+        "optimize_performance_reliability_maintainability_security_posture_and_agent_workflows_within_project_scope"
       ],
       "approval_required_for": [
         "administrator_or_elevated_access",
@@ -612,17 +550,18 @@
         "files_outside_assigned_project"
       ],
       "safeguards": [
-        "audit_is_read_only",
-        "never_escalate_privileges",
-        "never_weaken_security_controls",
+        "all_permissions_are_project_scoped_not_unrestricted_computer_or_account_access",
+        "never_escalate_privileges_or_weaken_security_controls",
+        "never_exfiltrate_secrets_or_personal_data",
         "never_delete_uncertain_dependencies_or_user_data",
-        "unknown_scope_means_skip_and_request_approval",
+        "unknown_scope_or_material_risk_requires_approval",
         "backup_and_rollback_for_risky_changes",
-        "no_performance_claim_without_before_after_measurements",
         "independent_qa_required_for_pass",
-        "heuristics_are_not_proof"
+        "no_performance_claim_without_before_after_measurements",
+        "heuristics_are_not_proof",
+        "connected_ai_agent_must_execute_actions_and_attach_actual_evidence"
       ],
-      "local_runtime_status": "repository_implementation_added_pending_local_execution_and_live_mcp_verification"
+      "local_runtime_status": "repository_configuration_updated_pending_local_execution_and_live_mcp_verification"
     }
   },
   "capability_implementation_status": {
@@ -635,20 +574,20 @@
     "autonomous_self_healing": "MCP recovery case tools and policy committed; local Windows execution and end-to-end agent recovery must be verified before operational PASS"
   },
   "engine_resources": {
-    "evidence_verifier": "Autonomy Engine/evidence_verifier.py",
-    "project_impact_analyzer": "Autonomy Engine/project_impact_analyzer.py",
-    "self_improvement_engine": "Autonomy Engine/self_improvement_engine.py",
-    "runtime_health_monitor": "Autonomy Engine/health_monitor.py",
-    "engine_readme": "Autonomy Engine/README.md",
+    "autonomous_intelligent_engine": "Autonomous Intelligent Engine/autonomous_intelligent_engine.py",
+    "engine_readme": "Autonomous Intelligent Engine/README.md",
+    "evidence_verifier": "Autonomous Intelligent Engine/evidence_verifier.py",
+    "project_impact_analyzer": "Autonomous Intelligent Engine/project_impact_analyzer.py",
+    "self_improvement_engine": "Autonomous Intelligent Engine/self_improvement_engine.py",
+    "runtime_health_monitor": "Autonomous Intelligent Engine/health_monitor.py",
+    "self_healing_engine": "Autonomous Intelligent Engine/self_healing_engine.py",
+    "self_optimization_audit": "Autonomous Intelligent Engine/self_optimization_engine.py",
     "qa_tools_manifest": "qa_tools_manifest.json",
     "windows_tool_installer": "install_qa_tools.ps1",
     "install_status_output": "tool_installation_status.json",
-    "self_tests": "Autonomy Engine/tests/test_engines.py",
-    "self_test_command": "python -m unittest discover -s \"Intelligent System/Autonomy Engine/tests\" -v",
-    "self_optimization_engine": "Self-Optimization Engine/self_optimization_engine.py",
-    "self_optimization_readme": "Self-Optimization Engine/README.md",
-    "self_optimization_tests": "Self-Optimization Engine/tests/test_self_optimization_engine.py",
-    "self_optimization_history": "Self-Optimization Engine/optimization_history.jsonl"
+    "self_tests": "Autonomous Intelligent Engine/tests",
+    "self_test_command": "python -m unittest discover -s \"Intelligent System/Autonomous Intelligent Engine/tests\" -v",
+    "optimization_history": "Autonomous Intelligent Engine/optimization_history.jsonl"
   },
   "agent_compatibility": {
     "standard": "MCP",

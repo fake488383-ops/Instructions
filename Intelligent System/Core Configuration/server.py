@@ -12,11 +12,11 @@ from mcp.server.fastmcp import FastMCP
 CONFIG_ROOT = Path(__file__).resolve().parent
 ROOT = CONFIG_ROOT.parent
 import sys
-sys.path.insert(0, str(ROOT / "Autonomy Engine"))
+sys.path.insert(0, str(ROOT / "Autonomous Intelligent Engine"))
 from self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
 sys.path.insert(0, str(ROOT / "Adaptive Intelligence Engine"))
 from adaptive_learning_engine import record_experience_entry, search_experience_entries, validate_experience_entry
-sys.path.insert(0, str(ROOT / "Self-Optimization Engine"))
+
 from self_optimization_engine import audit_project
 STATE = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", str(ROOT / ".intelligent_system_state.json")))
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"}
@@ -148,7 +148,7 @@ def start_task(user_prompt: str, analysis: str, execution_plan: str) -> dict[str
             "relevant_verified_lessons": lessons.get("experiences", []),
             "lesson_count": lessons.get("count", 0),
             "instruction": "Check each lesson against current project context and use applicable lessons in actual implementation.",
-            "optimization_instruction": "Before implementation, invoke run_self_optimization_audit on the actual project root. Review findings and high-value opportunities, implement safe in-scope improvements where relevant, run focused checks and both QA stages, then re-audit and record before/after evidence with record_optimization_result."}
+            "optimization_instruction": "At EVERY task start, autonomously inspect the entire assigned project and Intelligent System health; invoke run_self_optimization_audit, project impact analysis, relevant verified learning, and health checks without waiting for the user to name checks. Discover unlisted defects, missing tests, structural problems, performance/reliability/security risks and workflow bottlenecks. Plan and implement every high-value safe in-scope improvement through this connected AI Agent, not merely recommend it. Continue diagnose -> repair using a new safe strategy -> focused tests -> Automation QA -> Manual QA -> re-audit until verified PASS or a genuine external/approval blocker. Record exact changed files, backups/rollback, before/after measurements and evidence. Never claim checks or improvements that were not actually run and verified."}
 
 @mcp.tool()
 def record_execution(execution_summary: str, changed_files: str, evidence: str) -> dict[str, Any]:
@@ -382,7 +382,7 @@ def record_optimization_result(summary: str, outcome: str, changed_files: str,
               "outcome": status, "changed_files": changed_files.strip(),
               "before_after_metrics": before_after_metrics.strip(),
               "verification_evidence": verification_evidence.strip()}
-    history = ROOT / "Self-Optimization Engine" / "optimization_history.jsonl"
+    history = ROOT / "Autonomous Intelligent Engine" / "optimization_history.jsonl"
     history.parent.mkdir(parents=True, exist_ok=True)
     with history.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -397,7 +397,7 @@ def get_optimization_history(limit: int = 20) -> dict[str, Any]:
     """Return recent optimization records without modifying project files."""
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
         raise ValueError("limit 1 se 200 ke darmiyan hona chahiye.")
-    history = ROOT / "Self-Optimization Engine" / "optimization_history.jsonl"
+    history = ROOT / "Autonomous Intelligent Engine" / "optimization_history.jsonl"
     if not history.exists():
         return {"count": 0, "records": []}
     records = []

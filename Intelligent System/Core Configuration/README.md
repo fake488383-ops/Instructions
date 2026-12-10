@@ -230,15 +230,15 @@ Manifest example:
 
 ## 14. Project Impact Analysis (Capability 4)
 
-Run `python "Intelligent System/Autonomy Engine/project_impact_analyzer.py" --project-root .`. It maps changed files to likely references and test files. This is heuristic analysis; if no reliable impact/test mapping is found, run full regression rather than trusting an incomplete map.
+Run `python "Intelligent System/Autonomous Intelligent Engine/project_impact_analyzer.py" --project-root .`. It maps changed files to likely references and test files. This is heuristic analysis; if no reliable impact/test mapping is found, run full regression rather than trusting an incomplete map.
 
 ## 15. Self-Improvement (Capability 5)
 
-Run `python "Intelligent System/Autonomy Engine/self_improvement_engine.py" --history "Intelligent System/qa_history.jsonl"`. It analyzes recorded verified history and produces recommendations. It does not edit source code, install dependencies, change governance/security policy or adopt recommendations without validation and approval.
+Run `python "Intelligent System/Autonomous Intelligent Engine/self_improvement_engine.py" --history "Intelligent System/qa_history.jsonl"`. It analyzes recorded verified history and produces recommendations. It does not edit source code, install dependencies, change governance/security policy or adopt recommendations without validation and approval.
 
 ## 16. Runtime Health Monitor (Capability 6)
 
-Run `python "Intelligent System/Autonomy Engine/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
+Run `python "Intelligent System/Autonomous Intelligent Engine/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
 
 **Verification status:** Engine files, configuration and Windows installer are committed to GitHub. They still require execution on the user's Windows project environment. Do not mark local runtime installation or health as PASS until that evidence exists.
 
@@ -248,7 +248,7 @@ Run `python "Intelligent System/Autonomy Engine/health_monitor.py" --state "Inte
 Capability engines ke standard-library self-tests run karo:
 
 ```powershell
-python -m unittest discover -s "Intelligent System/Autonomy Engine/tests" -v
+python -m unittest discover -s "Intelligent System/Autonomous Intelligent Engine/tests" -v
 ```
 
 Tests evidence hash/path validation, impact fallback, self-improvement empty-history handling aur health reporting cover karte hain. Test run ke baghair PASS claim na karo.
@@ -330,9 +330,9 @@ Never store credentials, secrets, personal data or unrestricted source dumps. Th
 Repository implementation and tests are added; local Windows execution and live Kilo Code MCP invocation remain unverified until run in the user's environment.
 
 
-## 21. Self-Optimization Engine — Proactive Weakness Discovery
+## 21. Autonomous Intelligent Engine — Autonomous Execution and Continuous Self-Optimization
 
-`Self-Optimization Engine/` is the proactive optimization and continuous improvement layer. It works through the existing MCP server and the already-connected AI Agent; it does not add a second agent, adapter or connection.
+`Autonomous Intelligent Engine/` is the proactive optimization and continuous improvement layer. It works through the existing MCP server and the already-connected AI Agent; it does not add a second agent, adapter or connection.
 
 ### Required behavior
 
@@ -354,14 +354,19 @@ Administrator/elevated access, system-wide ya user-profile changes, firewall/ant
 
 ### MCP tools
 
-- `run_self_optimization_audit`: read-only project audit.
+- `run_self_optimization_audit`: read-only discovery stage used by the unified engine; the connected AI Agent then performs safe approved implementation and verification.
 - `record_optimization_result`: task-linked optimization outcome and evidence record.
 - `get_optimization_history`: recent optimization history.
 
-Run self-optimization tests:
+Run unified engine tests:
 
 ```powershell
-python -m unittest discover -s "Intelligent System/Self-Optimization Engine/tests" -v
+python -m unittest discover -s "Intelligent System/Autonomous Intelligent Engine/tests" -v
 ```
 
 Repository implementation is not proof of local runtime operation. Live MCP handshake, test execution, Windows project audit and measured application performance remain NOT_VERIFIED until the connected agent executes them and supplies evidence.
+
+
+### Single-engine autonomy rule
+
+The Autonomous Intelligent Engine is the only autonomy/optimization engine. It owns autonomous planning, task execution coordination, proactive whole-project inspection, self-healing policy, impact analysis, runtime health checks, optimization planning and evidence-based continuous improvement. It must run automatically at the start of every task and whenever a health/QA signal indicates degradation. The connected MCP AI Agent is the executor: it must not stop after reporting findings or recommendations. It must implement safe project-scoped improvements, run focused and risk-based regression checks, coordinate QA Automation Engineer then QA Testing Engineer, repair failures using distinct safe strategies, re-audit, and record measured before/after evidence. Continue until verified PASS or a genuine external/approval blocker. Routine project-scoped actions do not require repeated user approval. This does NOT grant administrator, system-wide, account-wide, secrets, paid-service, production-data, irreversible destructive, or out-of-project permissions; those remain approval-gated.
