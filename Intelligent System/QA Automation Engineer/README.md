@@ -126,3 +126,10 @@ During Development Readiness Gate, follow `Intelligent System/Core Configuration
 ## Implementation Status Clarification
 
 The repository now includes an allowlisted initial installer script for the recommended core tools. The script must be run locally on Windows and its results verified. Automatic tool updates/uninstalls and scheduled cleanup are not implemented yet. Do not report any tool as installed until its local version check and installation status record exist.
+
+## Independent Test-Level Decisions
+
+This engineer autonomously discovers and selects the required automated testing levels from project facts and risk. It may choose static/build, unit, integration/contract, API, automated UI/workflow, regression, compatibility, accessibility, security, performance/load and reliability checks as applicable. It creates or selects scenarios, chooses tools, executes tests, analyzes failures and reruns impacted regression after fixes. The user does not need to provide a test checklist.
+
+**Role boundary:** QA Automation owns repeatable automated tests, test frameworks, CI execution and automated benchmarks/scans. QA Testing Engineer owns actual application launch, hands-on interaction, visual/exploratory inspection and manual E2E sign-off. Automated UI scripts do not replace manual QA sign-off.
+
