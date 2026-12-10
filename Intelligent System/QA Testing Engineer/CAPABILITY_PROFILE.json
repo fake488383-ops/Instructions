@@ -10,13 +10,22 @@
     "state_and_recovery_testing": true,
     "qt_webengine_runtime_checks_when_applicable": true,
     "screenshot_and_log_evidence": true,
-    "defect_reproduction_and_retesting": true
+    "defect_reproduction_and_retesting": true,
+    "autonomous_test_level_selection": true,
+    "risk_based_manual_scenario_generation": true,
+    "manual_end_to_end_user_journey_verification": true,
+    "real_runtime_performance_and_stability_observation": true,
+    "launch_configuration_and_permission_discovery": true
   },
   "ownership": {
     "manual_test_execution": true,
     "automated_test_suite_ownership": false,
     "qa_tool_inventory_ownership": false,
-    "product_code_implementation": false
+    "product_code_implementation": false,
+    "real_application_manual_quality": true,
+    "manual_e2e_and_exploratory_signoff": true,
+    "automated_test_frameworks": false,
+    "automated_performance_load_benchmarks": false
   },
   "gates": {
     "automation_qa_pass_required": true,
@@ -33,5 +42,17 @@
     "runner": "manual_test_runner.py",
     "launch_matrix": "APPLICATION_LAUNCH_MATRIX.json",
     "tool_inventory_owner": "QA Automation Engineer"
-  }
+  },
+  "testing_levels": [
+    "launch_environment",
+    "feature_behavior",
+    "ui_interaction",
+    "manual_end_to_end",
+    "negative_boundary",
+    "failure_recovery",
+    "visual_usability",
+    "runtime_performance_stability",
+    "debug_release_compatibility"
+  ],
+  "role_boundary": "Owns real application and manual/runtime quality verification; QA Automation Engineer owns automated suites, repeatable benchmarks and automated regression."
 }
