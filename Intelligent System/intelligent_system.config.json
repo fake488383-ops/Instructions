@@ -144,7 +144,48 @@
         "collect_screenshots_runtime_logs_and_test_evidence",
         "close_only_qa_launched_test_processes"
       ],
-      "tool_inventory_owner": false
+      "tool_inventory_owner": false,
+      "capabilities": [
+        "autonomously_plan_risk_based_manual_tests_per_feature",
+        "launch_and_monitor_actual_debug_release_and_defined_qt_targets",
+        "simulate_real_user_click_keyboard_input_navigation_and_window_actions",
+        "perform_exploratory_testing_and_discover_unlisted_defects",
+        "inspect_visual_layout_rendering_scaling_and_ui_states",
+        "test_error_loading_empty_success_recovery_and_restart_states",
+        "collect_screenshots_logs_reproduction_steps_and_runtime_evidence",
+        "verify_cline_fixes_and_repeat_affected_manual_regression"
+      ],
+      "manual_testing_policy": {
+        "automation_qa_pass_required_first": true,
+        "plan_tests_by_feature_risk": true,
+        "include_positive_negative_boundary_and_recovery_scenarios": true,
+        "exploratory_testing_enabled": true,
+        "visual_inspection_enabled": true,
+        "real_application_launch_required_for_runtime_pass": true,
+        "pass_requires_reproducible_evidence": true,
+        "allowed_statuses": [
+          "PASS",
+          "FAIL",
+          "BLOCKED",
+          "NOT_VERIFIED"
+        ],
+        "never_close_user_owned_processes": true,
+        "qt_webengine_checks_when_applicable": [
+          "page_load_and_blank_screen",
+          "javascript_runtime_errors",
+          "webchannel_integration",
+          "frontend_backend_round_trip",
+          "debug_release_launch"
+        ]
+      },
+      "evidence": {
+        "capture_screenshots": true,
+        "record_exact_reproduction_steps": true,
+        "record_expected_and_actual_results": true,
+        "record_app_build_and_environment": true,
+        "record_timestamps_and_log_references": true,
+        "redact_sensitive_data": true
+      }
     }
   },
   "mcp_tools": [
@@ -164,5 +205,18 @@
     ],
     "additional_engineers_allowed": false,
     "implementation_agent": "CLINE"
+  },
+  "manual_testing": {
+    "owner": "QA Testing Engineer",
+    "mode": "autonomous_risk_based_manual_testing",
+    "application_launch_matrix": "QA Testing Engineer/APPLICATION_LAUNCH_MATRIX.json",
+    "runner": "QA Testing Engineer/manual_test_runner.py",
+    "planning_guide": "QA Testing Engineer/MANUAL_TESTING_INTELLIGENCE.md",
+    "exploratory_protocol": "QA Testing Engineer/EXPLORATORY_TESTING.md",
+    "visual_standards": "QA Testing Engineer/UI_INSPECTION_STANDARDS.md",
+    "defect_protocol": "QA Testing Engineer/DEFECT_VERIFICATION_PROTOCOL.md",
+    "evidence_standards": "QA Testing Engineer/EVIDENCE_STANDARDS.md",
+    "automation_qa_pass_required": true,
+    "real_application_runtime_evidence_required": true
   }
 }
