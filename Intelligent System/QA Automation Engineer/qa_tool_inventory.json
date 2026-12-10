@@ -21,7 +21,7 @@
     "active"
   ],
   "policy_ref": "TOOL_INVENTORY_POLICY.md",
-  "note": "Empty registry until actual installation and ownership are verified. Core/adaptive lifecycle metadata is added by the lifecycle engine; this file does not prove any tools are installed.",
+  "note": "No packages are claimed installed by this repository update. Run the Windows installer and verify each tool before registering it in tools[].",
   "lifecycle_classes": [
     "CORE",
     "ADAPTIVE",
@@ -33,5 +33,52 @@
     "lifecycle_class",
     "used_by_tasks"
   ],
-  "default_inactivity_review_days": 45
+  "default_inactivity_review_days": 45,
+  "recommended_core_baseline": [
+    {
+      "name": "pytest",
+      "ecosystem": "python",
+      "package_names": [
+        "pytest",
+        "pytest-cov"
+      ],
+      "install_path": "Tools/pytest/.venv",
+      "status": "NOT_INSTALLED"
+    },
+    {
+      "name": "playwright",
+      "ecosystem": "python",
+      "package_names": [
+        "playwright"
+      ],
+      "install_path": "Tools/playwright/.venv",
+      "browser_cache": "Tools/playwright/.cache/ms-playwright",
+      "status": "NOT_INSTALLED"
+    },
+    {
+      "name": "pyright",
+      "ecosystem": "npm",
+      "package_names": [
+        "pyright"
+      ],
+      "install_path": "Tools/pyright",
+      "status": "NOT_INSTALLED"
+    },
+    {
+      "name": "ruff",
+      "ecosystem": "python",
+      "package_names": [
+        "ruff"
+      ],
+      "install_path": "Tools/ruff/.venv",
+      "status": "NOT_INSTALLED"
+    },
+    {
+      "name": "CTest + Qt Test",
+      "ecosystem": "project_native",
+      "package_names": [],
+      "install_path": "reuse_verified_project_qt_cmake_installation",
+      "status": "DETECT_REQUIRED"
+    }
+  ]
 }
