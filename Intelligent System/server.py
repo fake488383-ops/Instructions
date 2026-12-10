@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parent
 import sys
 sys.path.insert(0, str(ROOT / "Autonomy Engine"))
 from self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
+sys.path.insert(0, str(ROOT / "Adaptive Intelligence Engine"))
+from adaptive_learning_engine import record_experience_entry, search_experience_entries, validate_experience_entry
 STATE = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", str(ROOT / ".intelligent_system_state.json")))
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"}
 mcp = FastMCP("Intelligent System")
@@ -114,6 +116,8 @@ def get_system_capabilities() -> dict[str, Any]:
         "readiness_instructions": "README.md",
         "readiness_only_no_product_development": True,
         "autonomous_self_healing": True,
+        "adaptive_intelligence": True,
+        "learning_tools": ["record_experience", "search_experiences", "validate_experience"],
         "recovery_tools": ["start_recovery", "record_recovery_attempt", "complete_recovery", "get_recovery_status"],
         "recovery_execution_owner": "connected_mcp_client",
         "recovery_requires_independent_retest": True,
@@ -290,6 +294,22 @@ def get_recovery_status(recovery_id: str = "") -> dict[str, Any]:
             raise ValueError("Recovery case nahi mila.")
         return case
     return {"count": len(cases), "recovery_cases": cases}
+
+
+@mcp.tool()
+def record_experience(task_summary: str, category: str, outcome: str, lesson: str, evidence_reference: str = "") -> dict[str, Any]:
+    """Store a task experience as pending until independently validated."""
+    return record_experience_entry(ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl", task_summary, category, outcome, lesson, evidence_reference)
+
+@mcp.tool()
+def search_experiences(query: str, category: str = "", include_pending: bool = False) -> dict[str, Any]:
+    """Retrieve relevant verified lessons; pending records are opt-in only."""
+    return search_experience_entries(ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl", query, category, include_pending)
+
+@mcp.tool()
+def validate_experience(experience_id: str, verification_status: str, verification_evidence: str, verifier: str) -> dict[str, Any]:
+    """Promote a lesson only after independent evidence-backed PASS."""
+    return validate_experience_entry(ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl", experience_id, verification_status, verification_evidence, verifier)
 
 
 if __name__ == "__main__":

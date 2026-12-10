@@ -399,7 +399,10 @@
     "start_recovery",
     "record_recovery_attempt",
     "complete_recovery",
-    "get_recovery_status"
+    "get_recovery_status",
+    "record_experience",
+    "search_experiences",
+    "validate_experience"
   ],
   "state_file": ".intelligent_system_state.json",
   "engineers": {
@@ -534,6 +537,24 @@
         "awaiting_approval",
         "resolved",
         "blocked_retry_budget_exhausted"
+      ]
+    },
+    "adaptive_intelligence": {
+      "enabled": true,
+      "engine": "Adaptive Intelligence Engine/adaptive_learning_engine.py",
+      "experience_store": "Adaptive Intelligence Engine/experience_history.jsonl",
+      "features": [
+        "record_task_experience",
+        "retrieve_relevant_verified_lessons",
+        "validate_lessons_before_reuse",
+        "identify_recurring_failures"
+      ],
+      "learning_policy": "New experiences remain PENDING until independent evidence-backed validation; only VERIFIED lessons are trusted by default.",
+      "safety": [
+        "never_claim_unverified_learning",
+        "never_auto_modify_source_or_governance",
+        "exclude_secrets_and_personal_data",
+        "check_current_context_before_reusing_lessons"
       ]
     }
   },

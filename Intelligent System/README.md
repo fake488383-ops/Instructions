@@ -286,3 +286,32 @@ Default recovery budget is 8 attempts, with a hard maximum of 12 per case. The a
 
 **Execution boundary:** MCP records and governs recovery; it does not itself execute local PowerShell, edit files or operate the desktop. Those actions must be performed by the connected AI Agent using capabilities it has actually verified. A recovery is RESOLVED only after independent retesting and evidence-backed verification. Repository changes alone do not prove the feature works on Windows.
 
+
+
+## 20. Adaptive Intelligence Engine — Experience-Based Learning
+
+The Adaptive Intelligence Engine stores task experiences so the connected agent can learn from previous outcomes instead of repeating known mistakes.
+
+- adaptive_learning_engine.py records experiences, retrieves relevant lessons and validates lessons.
+- experience_history.jsonl is created locally on first use.
+- tests/test_adaptive_learning_engine.py covers pending/verified lesson rules and retrieval.
+
+### Learning loop
+1. Before a task, search relevant VERIFIED lessons.
+2. After work, record the outcome, category, concise lesson and evidence reference.
+3. New lessons remain PENDING; a failure is diagnostic history, not a trusted fix.
+4. Independently reproduce or verify the proposed lesson.
+5. Only PASS with verification evidence and a named verifier promotes it to VERIFIED.
+6. Future searches return VERIFIED lessons by default. Pending lessons are opt-in and never proven fixes.
+
+The engine uses keyword matching; it is not a trained model and does not guarantee automatic intelligence growth. The connected agent must call the MCP tools at task start/end and check current project context before reusing a lesson.
+
+### Safety
+Never store credentials, secrets, personal data or unrestricted source dumps. This engine does not automatically edit source code, governance/security rules or dependencies, and does not blindly replay old actions. Verified lessons may become stale and must be checked against the current project.
+
+### MCP tools
+- record_experience: save an outcome and proposed lesson as PENDING.
+- search_experiences: retrieve relevant VERIFIED lessons; optionally include pending records for investigation.
+- validate_experience: independently validate a lesson and promote it only on evidence-backed PASS.
+
+Repository implementation and tests are added; local Windows execution and live Kilo Code MCP invocation remain unverified until run in the user's environment.
