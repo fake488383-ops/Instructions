@@ -147,7 +147,8 @@ def start_task(user_prompt: str, analysis: str, execution_plan: str) -> dict[str
     return {"status": "READY_FOR_EXECUTION", "task_id": value["task_id"],
             "relevant_verified_lessons": lessons.get("experiences", []),
             "lesson_count": lessons.get("count", 0),
-            "instruction": "Check each lesson against current project context and use applicable lessons in actual implementation."}
+            "instruction": "Check each lesson against current project context and use applicable lessons in actual implementation.",
+            "optimization_instruction": "Before implementation, invoke run_self_optimization_audit on the actual project root. Review findings and high-value opportunities, implement safe in-scope improvements where relevant, run focused checks and both QA stages, then re-audit and record before/after evidence with record_optimization_result."}
 
 @mcp.tool()
 def record_execution(execution_summary: str, changed_files: str, evidence: str) -> dict[str, Any]:
@@ -379,7 +380,7 @@ def record_optimization_result(summary: str, outcome: str, changed_files: str,
     history = ROOT / "Self-Optimization Engine" / "optimization_history.jsonl"
     history.parent.mkdir(parents=True, exist_ok=True)
     with history.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(record, ensure_ascii=False) + "\\n")
+        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     value.setdefault("optimizations", []).append(record)
     value["updated_at"] = now()
     save(value)
