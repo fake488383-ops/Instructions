@@ -37,6 +37,7 @@ Connection tabhi verified hai jab AI Agent host server ko start/connect kar sake
 
 ## 3. MCP workflow tools
 
+- `get_system_capabilities`: Host-neutral handshake; identifies MCP stdio requirements, supported client capabilities and engineer roles.
 - `start_task`: User prompt, analysis aur execution plan register karta hai.
 - `record_execution`: AI Agent ke implementation summary aur evidence ko register karta hai; iske baad Automation QA stage khulti hai.
 - `record_automation_qa`: Automation QA ka PASS/FAIL/BLOCKED/NOT_VERIFIED result aur evidence record karta hai.
