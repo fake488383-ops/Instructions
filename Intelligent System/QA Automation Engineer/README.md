@@ -121,3 +121,8 @@ Run `Intelligent System/install_qa_tools.ps1 -Engineer Automation` from the proj
 - Project Impact Analysis: changed-file and dependency impact mapping to choose affected tests; unknown impact triggers broader regression.
 - Self-Improvement: learn from verified QA history and recommend changes; sandbox/validation and rollback required. Governance/security rules cannot self-weaken.
 - Runtime Health: MCP state, stale task, evidence storage and tool environment health checks. Health monitor does not silently restart or rewrite user processes.
+
+
+## Implementation Status Clarification
+
+The repository now includes an allowlisted initial installer script for the recommended core tools. The script must be run locally on Windows and its results verified. Automatic tool updates/uninstalls and scheduled cleanup are not implemented yet. Do not report any tool as installed until its local version check and installation status record exist.
