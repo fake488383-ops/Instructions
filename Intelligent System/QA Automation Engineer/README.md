@@ -26,8 +26,8 @@ Har task par khud decision lo; user se test type, tool name, feature-wise test m
 4. Har selected test ke liye compatible tool khud choose karo. Existing tools reuse karo; unnecessary duplicate tools install na karo.
 5. Test cases, scenarios, test data, execution order, parallelism, run count aur retries risk, coverage, runtime, flakiness aur failure history se decide karo.
 6. Har selected aur skipped test type ki wajah record karo.
-7. Tests run karo, output analyze karo, failures reproduce karo aur evidence CLINE ko do.
-8. CLINE ki correction ke baad impacted tests aur risk-based regression suite rerun karo.
+7. Tests run karo, output analyze karo, failures reproduce karo aur evidence connected AI Agent ko do.
+8. connected AI Agent ki correction ke baad impacted tests aur risk-based regression suite rerun karo.
 
 ## Autonomous Tool Inventory — Maximum 500
 
@@ -69,12 +69,12 @@ Har task par khud decision lo; user se test type, tool name, feature-wise test m
 
 ## Workflow
 
-1. CLINE implementation complete karke execution evidence record kare.
+1. connected AI Agent implementation complete karke execution evidence record kare.
 2. Intelligent System Automation QA stage unlock kare.
 3. Feature-wise plan ke mutabiq automated suites execute karo.
 4. PASS, FAIL, BLOCKED ya NOT_VERIFIED status aur evidence submit karo.
 5. Sirf evidence-backed PASS ke baad QA Testing Engineer ka stage unlock hoga.
-6. Non-PASS result par task correction ke liye CLINE ko wapas jayega.
+6. Non-PASS result par task correction ke liye connected AI Agent ko wapas jayega.
 
 ## Required Evidence
 
