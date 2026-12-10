@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "owner": "QA Automation Engineer",
   "max_managed_tools": 500,
   "limit_is_ceiling_not_target": true,
@@ -21,5 +21,17 @@
     "active"
   ],
   "policy_ref": "TOOL_INVENTORY_POLICY.md",
-  "note": "Initial empty registry. Populate only after verifying actual tool installation and ownership; do not assume tools are installed."
+  "note": "Empty registry until actual installation and ownership are verified. Core/adaptive lifecycle metadata is added by the lifecycle engine; this file does not prove any tools are installed.",
+  "lifecycle_classes": [
+    "CORE",
+    "ADAPTIVE",
+    "TEMPORARY",
+    "PROTECTED"
+  ],
+  "usage_tracking_fields": [
+    "usage_count",
+    "lifecycle_class",
+    "used_by_tasks"
+  ],
+  "default_inactivity_review_days": 45
 }
