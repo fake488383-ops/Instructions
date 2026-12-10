@@ -32,12 +32,12 @@ For every detected problem, the connected AI Agent must execute this cycle:
 
 ## Autonomy and retry policy
 
-- Start with 8 attempts by default; the policy permits a maximum of 12 attempts per recovery case.
+- Recovery has no arbitrary attempt ceiling by default. Continue the diagnose → new safe strategy → actual repair → independent retest cycle until verified PASS or a genuine stop condition is reached. An explicit per-case attempt budget may be supplied only when the task requires one.
 - Every attempt must record diagnosis, distinct strategy, action, result, evidence and rollback details.
 - Do not repeat an identical strategy after it has failed unless materially new evidence changes the diagnosis; record that new evidence and why the strategy is now different.
 - After a failed attempt, inspect the new evidence and choose an alternate strategy rather than blindly rerunning the same command.
-- If the attempt budget is exhausted, preserve state and evidence, report the exact blocker, and allow a new recovery case only when new evidence or an approved scope change exists.
-- Never use an uncontrolled infinite loop, unbounded command repetition, or silent retries. Continue autonomously while safe, useful, distinct recovery strategies remain.
+- Do not stop merely because a fixed retry count was reached. Preserve state and evidence while selecting new safe strategies; never repeat the same failed strategy without materially new evidence.
+- This is a persistent convergence loop, not blind command repetition: every cycle must add diagnosis/evidence, change strategy, execute a real repair, and independently retest. Stop only for verified PASS, required user approval, unavailable host capability, unsafe/out-of-scope action, or when no new safe strategy remains.
 
 ## Safety, permissions and rollback
 
@@ -64,7 +64,7 @@ Exactly these two QA engineer roles exist. Do not invent additional engineers.
 
 ## MCP recovery tools
 
-- `start_recovery`: opens a durable recovery case with problem, category, severity, evidence and retry budget.
+- `start_recovery`: opens a durable recovery case with problem, category, severity, evidence and optional retry budget (unlimited by default).
 - `record_recovery_attempt`: records diagnosis, strategy, action, result and evidence; rejects repeating an identical failed strategy.
 - `complete_recovery`: closes only after independent verification evidence; failed/unverified checks return to retry or blocked state.
 - `get_recovery_status`: retrieves recovery history and current state.
