@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from autonomous_intelligent_engine import analyze_and_plan
+from autonomous_engine import analyze_and_plan
 
 
 class UnifiedEngineTests(unittest.TestCase):

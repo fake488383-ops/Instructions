@@ -1,6 +1,8 @@
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from adaptive_learning_engine import record_experience_entry, search_experience_entries, validate_experience_entry
 
 class AdaptiveLearningTests(unittest.TestCase):
