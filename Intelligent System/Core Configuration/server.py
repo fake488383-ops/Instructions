@@ -128,15 +128,24 @@ def get_system_capabilities() -> dict[str, Any]:
 
 @mcp.tool()
 def start_task(user_prompt: str, analysis: str, execution_plan: str) -> dict[str, Any]:
-    """Register prompt, analysis aur plan before implementation."""
+    """Register task and automatically retrieve relevant verified lessons."""
     if not all(x.strip() for x in (user_prompt, analysis, execution_plan)):
         raise ValueError("Prompt, analysis aur execution plan required hain.")
+    lesson_query = "\n".join((user_prompt.strip(), analysis.strip(), execution_plan.strip()))
+    lessons = search_experience_entries(
+        ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+        lesson_query
+    )
     value = {"task_id": str(uuid.uuid4()), "created_at": now(), "updated_at": now(),
              "user_prompt": user_prompt.strip(), "analysis": analysis.strip(),
              "execution_plan": execution_plan.strip(), "phase": "execution",
-             "execution": None, "automation_qa": None, "manual_qa": None}
+             "execution": None, "automation_qa": None, "manual_qa": None,
+             "relevant_verified_lessons": lessons.get("experiences", [])}
     save(value)
-    return {"status": "READY_FOR_EXECUTION", "task_id": value["task_id"]}
+    return {"status": "READY_FOR_EXECUTION", "task_id": value["task_id"],
+            "relevant_verified_lessons": lessons.get("experiences", []),
+            "lesson_count": lessons.get("count", 0),
+            "instruction": "Check each lesson against current project context and use applicable lessons in actual implementation."}
 
 @mcp.tool()
 def record_execution(execution_summary: str, changed_files: str, evidence: str) -> dict[str, Any]:
@@ -184,10 +193,34 @@ def record_manual_qa(status: str, summary: str, evidence: str) -> dict[str, Any]
     evidence_check = verify_evidence_payload(evidence, value.get("task_id")) if status == "PASS" else None
     value["manual_qa"] = {"status": status, "summary": summary.strip(),
                           "evidence": evidence.strip(), "evidence_verification": evidence_check, "recorded_at": now()}
+    learning = None
+    if status == "PASS":
+        auto = value["automation_qa"]
+        lesson = (
+            "Verified implementation and repair approach: " + value["execution"]["summary"]
+            + " | Automation QA: " + auto["summary"]
+            + " | Manual QA: " + summary.strip()
+        )
+        evidence_reference = json.dumps({
+            "task_id": value["task_id"],
+            "automation_qa": auto["evidence_verification"],
+            "manual_qa": evidence_check
+        }, ensure_ascii=False, sort_keys=True)
+        recorded = record_experience_entry(
+            ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+            value["user_prompt"], "completed_task", "PASS", lesson, evidence_reference
+        )
+        learning = validate_experience_entry(
+            ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl",
+            recorded["experience_id"], "PASS", evidence_reference,
+            "QA Automation Engineer + QA Testing Engineer"
+        )
+        value["learning"] = learning
     value["phase"] = "complete" if status == "PASS" else "rework"
     value["updated_at"] = now()
     save(value)
-    return {"status": "WORKFLOW_COMPLETE" if status == "PASS" else "RETURN_TO_AI_AGENT"}
+    return {"status": "WORKFLOW_COMPLETE" if status == "PASS" else "RETURN_TO_AI_AGENT",
+            "learning": learning}
 
 @mcp.tool()
 def get_workflow_status() -> dict[str, Any]:
@@ -211,7 +244,7 @@ def generate_final_report() -> dict[str, Any]:
 
 
 @mcp.tool()
-def start_recovery(problem: str, category: str, severity: str, evidence: str, max_attempts: int = 8) -> dict[str, Any]:
+def start_recovery(problem: str, category: str, severity: str, evidence: str, max_attempts: int | None = None) -> dict[str, Any]:
     """Open a universal recovery case for any project/framework/agent/tool/build/runtime problem."""
     if not all(x.strip() for x in (problem, category, severity, evidence)):
         raise ValueError("Problem, category, severity aur initial evidence required hain.")
@@ -255,7 +288,7 @@ def record_recovery_attempt(recovery_id: str, diagnosis: str, strategy: str, act
     case["updated_at"] = now()
     save(value)
     return {"status": case["status"].upper(), "attempt": attempt["number"],
-            "attempts_remaining": max(0, case["max_attempts"] - len(case["attempts"])),
+            "attempts_remaining": None if case["max_attempts"] is None else max(0, case["max_attempts"] - len(case["attempts"])),
             "next_action": "independent_retest_required" if result == "FIXED" else
                            ("request_user_approval_for_blocked_action" if result == "BLOCKED" else
                             ("choose_a_different_safe_strategy" if case["status"] == "retry_ready" else "stop_and_report_blocker"))}
@@ -280,7 +313,7 @@ def complete_recovery(recovery_id: str, verification_status: str, verification_e
     case["updated_at"] = now()
     save(value)
     return {"status": case["status"].upper(),
-            "attempts_remaining": max(0, case["max_attempts"] - len(case["attempts"])),
+            "attempts_remaining": None if case["max_attempts"] is None else max(0, case["max_attempts"] - len(case["attempts"])),
             "next_action": "recovery_closed" if status == "PASS" else
                            ("choose_an_alternate_repair_strategy" if case["status"] == "retry_ready" else "stop_and_report_or_request_approval")}
 
