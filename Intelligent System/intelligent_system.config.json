@@ -404,7 +404,8 @@
       "QA Testing Engineer"
     ],
     "additional_engineers_allowed": false,
-    "implementation_agent": "CLINE"
+    "implementation_agent": "connected_mcp_client",
+    "implementation_agent_is_vendor_specific": false
   },
   "manual_testing": {
     "owner": "QA Testing Engineer",
@@ -491,5 +492,32 @@
     "install_status_output": "tool_installation_status.json",
     "self_tests": "engines/tests/test_engines.py",
     "self_test_command": "python -m unittest discover -s \"Intelligent System/engines/tests\" -v"
+  },
+  "agent_compatibility": {
+    "standard": "MCP",
+    "server_transport": "stdio",
+    "host_specific": false,
+    "supported_hosts": "Any AI agent host implementing MCP stdio server launch, tool discovery and tool invocation",
+    "implementation_agent": "connected_mcp_client",
+    "vendor_lock_in": false,
+    "required_handshake_tools": [
+      "get_system_capabilities",
+      "get_workflow_status"
+    ],
+    "host_capabilities_to_verify": [
+      "stdio_server_launch",
+      "mcp_tool_discovery",
+      "mcp_tool_invocation",
+      "terminal_command_execution",
+      "powershell_execution_when_windows",
+      "project_file_inspection",
+      "build_and_executable_launch",
+      "desktop_ui_interaction_when_required"
+    ],
+    "unsupported_capability_status": [
+      "BLOCKED",
+      "NOT_VERIFIED"
+    ],
+    "connection_indicator_alone_is_proof": false
   }
 }
