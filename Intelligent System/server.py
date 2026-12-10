@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from mcp.server.fastmcp import FastMCP
+from engines.self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
 
 ROOT = Path(__file__).resolve().parent
 STATE = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", str(ROOT / ".intelligent_system_state.json")))
@@ -206,8 +207,7 @@ def start_recovery(problem: str, category: str, severity: str, evidence: str, ma
         raise ValueError("Problem, category, severity aur initial evidence required hain.")
     if severity.strip().upper() not in {"LOW", "MEDIUM", "HIGH", "CRITICAL"}:
         raise ValueError("Severity LOW, MEDIUM, HIGH ya CRITICAL honi chahiye.")
-    if not isinstance(max_attempts, int) or not 1 <= max_attempts <= 12:
-        raise ValueError("max_attempts 1 se 12 ke darmiyan hona chahiye.")
+    validate_attempt_budget(max_attempts)
     value = load()
     cases = value.setdefault("recovery_cases", [])
     case = {"recovery_id": str(uuid.uuid4()), "problem": problem.strip(),
@@ -235,19 +235,13 @@ def record_recovery_attempt(recovery_id: str, diagnosis: str, strategy: str, act
     result = result.strip().upper()
     if result not in {"FIXED", "FAILED", "BLOCKED"}:
         raise ValueError("Result FIXED, FAILED ya BLOCKED hona chahiye.")
-    previous_failed = {a.get("strategy", "").casefold() for a in case["attempts"] if a.get("result") == "FAILED"}
-    if result == "FAILED" and strategy.strip().casefold() in previous_failed:
+    if result == "FAILED" and has_failed_strategy(case["attempts"], strategy):
         raise ValueError("Same failed strategy repeat nahi ho sakti; alternate strategy ya new evidence required hai.")
     attempt = {"number": len(case["attempts"]) + 1, "diagnosis": diagnosis.strip(),
                "strategy": strategy.strip(), "action_taken": action_taken.strip(), "result": result,
                "evidence": evidence.strip(), "rollback_summary": rollback_summary.strip(), "recorded_at": now()}
     case["attempts"].append(attempt)
-    if result == "FIXED":
-        case["status"] = "awaiting_verification"
-    elif result == "BLOCKED":
-        case["status"] = "awaiting_approval"
-    else:
-        case["status"] = "retry_ready" if len(case["attempts"]) < case["max_attempts"] else "blocked_retry_budget_exhausted"
+    case["status"] = status_after_attempt(result, len(case["attempts"]), case["max_attempts"])
     case["updated_at"] = now()
     save(value)
     return {"status": case["status"].upper(), "attempt": attempt["number"],
@@ -272,12 +266,7 @@ def complete_recovery(recovery_id: str, verification_status: str, verification_e
         raise ValueError("Valid verification status, evidence aur verifier required hain.")
     case["verification"] = {"status": status, "evidence": verification_evidence.strip(),
                             "verifier": verifier.strip(), "recorded_at": now()}
-    if status == "PASS":
-        case["status"] = "resolved"
-    elif status == "BLOCKED":
-        case["status"] = "awaiting_approval"
-    else:
-        case["status"] = "retry_ready" if len(case["attempts"]) < case["max_attempts"] else "blocked_retry_budget_exhausted"
+    case["status"] = status_after_verification(status, len(case["attempts"]), case["max_attempts"])
     case["updated_at"] = now()
     save(value)
     return {"status": case["status"].upper(),
