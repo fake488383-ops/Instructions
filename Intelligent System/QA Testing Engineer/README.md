@@ -13,7 +13,7 @@ QA Automation Engineer ke evidence-backed PASS ke baad application ko manually r
 5. **Visual Inspection:** Layout, alignment, clipping, overlap, scaling, missing controls, rendering, loading/empty/error/success states aur readability inspect karo.
 6. **State & Recovery Testing:** Startup, idle, loading, success, failure, reconnect, repeated open/close aur restart behavior verify karo.
 7. **Evidence Collection:** Screenshots, exact reproduction steps, app/build identity, timestamps, runtime logs aur expected-versus-actual results record karo.
-8. **Defect Verification:** Failure CLINE ko return karo; fix ke baad original reproduction steps aur related scenarios dobara manually test karo.
+8. **Defect Verification:** Failure connected AI Agent ko return karo; fix ke baad original reproduction steps aur related scenarios dobara manually test karo.
 
 ## Manual testing lifecycle
 
@@ -25,7 +25,7 @@ QA Automation Engineer ke evidence-backed PASS ke baad application ko manually r
 6. User-like interactions perform karo; expected aur actual behavior compare karo.
 7. Exploratory testing ke dauran discovered issue ko reproduce karke record karo.
 8. Failure par FAIL; launch/access/environment unavailable ho to BLOCKED ya NOT_VERIFIED report karo.
-9. Defect CLINE ko return karo. Fix ke baad Automation QA rerun ke baad Manual QA dobara execute karo.
+9. Defect connected AI Agent ko return karo. Fix ke baad Automation QA rerun ke baad Manual QA dobara execute karo.
 10. record_manual_qa mein status aur evidence submit karo. Final report tabhi jab required QA gates PASS hon.
 
 ## Manual test coverage
@@ -84,7 +84,7 @@ PASS tabhi jab test waqai execute hua aur expected result evidence se support ho
 
 - Automated test strategy, automated suites aur 500-tool inventory ka owner QA Automation Engineer hai.
 - Manual launch, real UI interaction, visual inspection aur manual defect verification QA Testing Engineer ki responsibility hai.
-- CLINE implementation/fixes karta hai; QA engineer project feature implement ya defect ko chupane ke liye test alter nahi karta.
+- connected AI Agent implementation/fixes karta hai; QA engineer project feature implement ya defect ko chupane ke liye test alter nahi karta.
 - Automation QA PASS ke baghair manual stage ko PASS ke liye bypass mat karo.
 - Manual QA fail ho to correction ke baad Automation QA aur Manual QA dono dobara execute hon.
 
