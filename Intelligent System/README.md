@@ -71,6 +71,26 @@ The Intelligent System has exactly two engineer roles and no others:
 
 CLINE is the implementation AI Agent, not an additional engineer. Do not load, create, infer, count, or report any other engineer roles. Any stale external registry or status output showing a different engineer count must be treated as a configuration mismatch and must not override this authoritative two-role definition.
 
+## 7. QA Role Separation and Dedicated Resources
+
+The two QA roles have separate folders and ownership. Do not place manual-testing files under QA Automation Engineer, and do not place automated-tool-management files under QA Testing Engineer.
+
+### QA Automation Engineer — automated testing and QA tools
+- ENGINEER.md — role ownership and boundaries.
+- CAPABILITY_PROFILE.json — machine-readable automation capabilities.
+- AUTOMATION_TESTING_INTELLIGENCE.md — autonomous feature-wise automated test planning.
+- TOOL_SELECTION_INTELLIGENCE.md — tool discovery, reuse and selection.
+- TOOL_CATALOG.md — example tool categories, not a blanket install list.
+- TOOL_INVENTORY_POLICY.md — ownership, 500-tool ceiling and safe cleanup.
+- qa_tool_inventory.json — registry of verified QA-owned installed tools.
+- tool_manager.py — inventory registry validation and management.
+- requirements.txt — isolated QA automation Python dependency manifest.
+
+### QA Testing Engineer — manual application testing
+Manual Testing Intelligence, exploratory testing, UI inspection, application launch matrix, manual runner, defect verification and evidence standards remain exclusively in the QA Testing Engineer folder.
+
+Automation QA runs first. Only its evidence-backed PASS unlocks Manual QA. Both QA roles must PASS with evidence before final report generation.
+
 ## 8. Autonomous Manual QA System
 
 QA Testing Engineer ka complete manual-testing playbook aur supporting files:
