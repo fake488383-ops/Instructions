@@ -91,3 +91,6 @@ PASS tabhi jab test waqai execute hua aur expected result evidence se support ho
 ## Final status
 
 PASS, FAIL, BLOCKED, NOT_VERIFIED mein se actual status submit karo. Evidence missing ho to PASS mat do. Final report mein manual coverage, executed test count, failures, unresolved risks aur evidence references include hon.
+
+## Dedicated Tools Directory
+Manual testing utilities MUST be installed only inside `QA Testing Engineer/Tools/<ToolName>/`, each in its own isolated subfolder. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. If isolation is unsupported, do not install elsewhere; report BLOCKED. See `Tools/README.md`. Automated testing frameworks and the 500-tool inventory remain owned by QA Automation Engineer.
