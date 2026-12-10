@@ -22,3 +22,13 @@ Examples: `Tools/pytest/`, `Tools/playwright/`, `Tools/pyright/`, `Tools/lightho
 - Cleanup se pehle active process, dependency aur evidence checks lazmi hain.
 
 Owner: QA Automation Engineer. 500-tool limit hard ceiling hai, target nahi.
+
+
+## Core baseline
+- pytest: isolated Python venv, pytest + pytest-cov.
+- Playwright: isolated Python venv; browser cache must be inside this folder.
+- Pyright: local npm prefix under this tool folder (Node.js runtime must already exist).
+- Ruff: isolated Python venv.
+- CTest + Qt Test: discover/reuse the project's existing verified CMake/Qt installation; do not copy or reinstall Qt SDK here.
+
+Use `../..` relative to this Tools directory to find `install_qa_tools.ps1` at the Intelligent System root. Actual installation occurs only when the PowerShell installer is run on Windows.
