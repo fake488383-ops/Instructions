@@ -103,4 +103,4 @@ Install only into separate isolated directories under this engineer's `Tools/`:
 - `Tools/uiautomation/.venv`: Windows UI Automation tree/control inspection.
 - `Tools/screenshot-utility/.venv`: Pillow for screenshot handling and psutil for process/resource observation.
 
-Run `Intelligent System/install_qa_tools.ps1 -Engineer Manual` from the project root. The installer uses per-tool virtual environments and does not use global or user-profile package installs. Windows UI Automation APIs are provided by Windows; the Python libraries remain isolated here. Installation is not proof that UI tests have passed.
+Run `Intelligent System/Core Configuration/install_qa_tools.ps1 -Engineer Manual` from the project root. The installer uses per-tool virtual environments and does not use global or user-profile package installs. Windows UI Automation APIs are provided by Windows; the Python libraries remain isolated here. Installation is not proof that UI tests have passed.
