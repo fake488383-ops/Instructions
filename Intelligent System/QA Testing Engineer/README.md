@@ -92,18 +92,27 @@ PASS tabhi jab test waqai execute hua aur expected result evidence se support ho
 
 PASS, FAIL, BLOCKED, NOT_VERIFIED mein se actual status submit karo. Evidence missing ho to PASS mat do. Final report mein manual coverage, executed test count, failures, unresolved risks aur evidence references include hon.
 
+## Independent Tool Inventory — Maximum 500
+
+- Maintain a separate inventory of up to 500 distinct managed packages in `qa_tool_inventory.json`; this is a ceiling, not a target.
+- QA Automation Engineer has a separate 500-tool inventory. Do not share or combine inventory counts.
+- Discover, select, install, verify, update and safely retire tools according to actual task needs and the existing security/permission boundaries.
+- Reuse suitable installed tools first. Install each tool only in its own isolated `Tools/<ToolName>/` directory.
+- Register only after real installation and version verification using `tool_manager.py`.
+- Follow `TOOL_INVENTORY_POLICY.md` and `TOOL_LIFECYCLE_ENGINE.md`.
+
 ## Dedicated Tools Directory
-Manual testing utilities MUST be installed only inside `QA Testing Engineer/Tools/<ToolName>/`, each in its own isolated subfolder. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. If isolation is unsupported, do not install elsewhere; report BLOCKED. See `Tools/README.md`. Automated testing frameworks and the 500-tool inventory remain owned by QA Automation Engineer.
+Manual testing utilities MUST be installed only inside `QA Testing Engineer/Tools/<ToolName>/`, each in its own isolated subfolder. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. If isolation is unsupported, do not install elsewhere; report BLOCKED. See `Tools/README.md`. QA Testing Engineer owns its own separate 500-tool inventory; QA Automation Engineer independently owns another separate 500-tool inventory.
 
 
-## Recommended Core Manual QA Tools
+## Example Manual QA Tools (Not a Fixed Install List)
 
 Install only into separate isolated directories under this engineer's `Tools/`:
 - `Tools/pywinauto/.venv`: Windows desktop UI automation and control inspection.
 - `Tools/uiautomation/.venv`: Windows UI Automation tree/control inspection.
 - `Tools/screenshot-utility/.venv`: Pillow for screenshot handling and psutil for process/resource observation.
 
-Run `Intelligent System/Core Configuration/install_qa_tools.ps1 -Engineer Manual` from the project root. The installer uses per-tool virtual environments and does not use global or user-profile package installs. Windows UI Automation APIs are provided by Windows; the Python libraries remain isolated here. Installation is not proof that UI tests have passed.
+The shared installer can install the currently allowlisted baseline with `Intelligent System/Core Configuration/install_qa_tools.ps1 -Engineer Manual` from the project root. After verifying each installation and version, register it in this engineer's own inventory. For other task-required tools, discover a trusted compatible source and install them in isolated per-tool folders. The installer itself does not prove that UI tests have passed.
 
 ## Independent Test-Level Decisions
 
