@@ -27,3 +27,5 @@ Owner: QA Testing Engineer. Automated test frameworks aur 500-tool inventory QA 
 - screenshot-utility: isolated Python venv with Pillow and psutil for screenshots and process/resource observation.
 
 Windows built-in UI Automation is reused; no system-wide utility installation is required. Actual packages are installed by running `install_qa_tools.ps1 -Engineer Manual` from the Intelligent System root.
+
+- For Qt WebEngine desktop UI, use pywinauto/uiautomation for native window and control inspection. Playwright may attach to the embedded page only through an explicitly enabled test-only CDP endpoint; do not enable remote debugging in production builds.
