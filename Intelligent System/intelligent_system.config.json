@@ -395,7 +395,11 @@
     "record_automation_qa",
     "record_manual_qa",
     "get_workflow_status",
-    "generate_final_report"
+    "generate_final_report",
+    "start_recovery",
+    "record_recovery_attempt",
+    "complete_recovery",
+    "get_recovery_status"
   ],
   "state_file": ".intelligent_system_state.json",
   "engineers": {
@@ -472,6 +476,65 @@
       "auto_restart": false,
       "recovery_requires_safe_action": true,
       "mode": "read_only"
+    },
+    "autonomous_self_healing": {
+      "enabled": true,
+      "engine": "engines/self_healing_engine.py",
+      "policy": "AUTONOMOUS_SELF_HEALING_ENGINE.md",
+      "scope": [
+        "project_structure_and_source",
+        "agent_and_mcp_connectivity",
+        "engineer_activation_and_handoff",
+        "qa_and_test_infrastructure",
+        "tools_and_dependencies",
+        "build_and_deployment",
+        "application_runtime_and_ui",
+        "configuration_and_environment",
+        "framework_health_and_evidence"
+      ],
+      "operating_loop": [
+        "detect",
+        "diagnose_root_cause",
+        "plan_safe_repair",
+        "execute_repair_via_connected_ai_agent",
+        "independent_retest_by_relevant_qa_engineer",
+        "governance_evidence_verification",
+        "resolve_or_continue_recovery"
+      ],
+      "default_max_attempts": 8,
+      "hard_max_attempts": 12,
+      "forbid_repeating_identical_failed_strategy": true,
+      "require_backup_or_rollback_for_risky_changes": true,
+      "approval_required_for": [
+        "administrator_or_elevated_privileges",
+        "system_wide_settings_changes",
+        "firewall_or_security_configuration_changes",
+        "credentials_or_secrets_access",
+        "paid_services_or_license_purchases",
+        "destructive_or_irreversible_changes",
+        "production_data_modification",
+        "changes_outside_assigned_project_scope"
+      ],
+      "never_mark_resolved_without_independent_verification": true,
+      "never_convert_unknown_or_missing_evidence_to_pass": true,
+      "agent_executes_local_repairs": true,
+      "mcp_server_records_and_enforces_recovery_state": true,
+      "stop_conditions": [
+        "retry_budget_exhausted",
+        "approval_required",
+        "unsafe_or_irreversible_action",
+        "missing_host_capability",
+        "no_new_safe_strategy",
+        "repeated_identical_failure"
+      ],
+      "status_values": [
+        "diagnosing",
+        "retry_ready",
+        "awaiting_verification",
+        "awaiting_approval",
+        "resolved",
+        "blocked_retry_budget_exhausted"
+      ]
     }
   },
   "capability_implementation_status": {
@@ -480,7 +543,8 @@
     "isolated_tool_installer": "repository_installer_added_pending_local_install_and_verification",
     "project_impact_analysis": "repository_implementation_added_pending_project_runtime_validation",
     "self_improvement": "recommendation_engine_added; no autonomous governance_or_security_self_modification",
-    "runtime_health": "health_checks_added_pending_local_runtime_validation"
+    "runtime_health": "health_checks_added_pending_local_runtime_validation",
+    "autonomous_self_healing": "MCP recovery case tools and policy committed; local Windows execution and end-to-end agent recovery must be verified before operational PASS"
   },
   "engine_resources": {
     "evidence_verifier": "engines/evidence_verifier.py",
