@@ -6,7 +6,7 @@ Jab koi AI Agent root `AGENTS.md` follow karke Development Readiness Gate start 
 
 ## Required tools (source of truth)
 
-Tool names, packages aur ownership `qa_tools_manifest.json` mein defined hain:
+Tool names, packages aur ownership `Core Configuration/qa_tools_manifest.json` mein defined hain:
 
 - **QA Automation Engineer:** pytest, pytest-cov, Playwright + Chromium, Pyright, Ruff.
 - **QA Testing Engineer:** pywinauto, uiautomation, Pillow, psutil.
@@ -16,11 +16,11 @@ Har tool apne owner ke `Tools/<ToolName>/` folder mein isolated install hona cha
 
 ## Mandatory first-time procedure
 
-1. Project root aur `Intelligent System/` locate karo. `intelligent_system.config.json`, `qa_tools_manifest.json` aur dono QA Engineers ke tool folders inspect karo.
+1. Project root aur `Intelligent System/` locate karo. `Core Configuration/intelligent_system.config.json`, `Core Configuration/qa_tools_manifest.json` aur dono QA Engineers ke tool folders inspect karo.
 2. Connected AI Agent apne integrated Terminal/PowerShell se project root par yeh bootstrap script khud execute kare:
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File ".\Intelligent System\bootstrap_qa_tools.ps1" -Engineer All
+   powershell -NoProfile -ExecutionPolicy Bypass -File ".\Intelligent System\Core Configuration\bootstrap_qa_tools.ps1" -Engineer All
    ```
 
 3. Bootstrap manifest ke tamam required packages, isolated environments, Pyright CLI aur Playwright Chromium ko check karta hai. Sab verified hon to installation skip hoti hai. Koi required tool missing ho to yeh existing `install_qa_tools.ps1` ko automatically invoke karta hai.
@@ -38,7 +38,7 @@ Har tool apne owner ke `Tools/<ToolName>/` folder mein isolated install hona cha
 
 ## Files
 
-- Bootstrap: `Intelligent System/bootstrap_qa_tools.ps1`
-- Installer: `Intelligent System/install_qa_tools.ps1`
-- Manifest: `Intelligent System/qa_tools_manifest.json`
+- Bootstrap: `Intelligent System/Core Configuration/bootstrap_qa_tools.ps1`
+- Installer: `Intelligent System/Core Configuration/install_qa_tools.ps1`
+- Manifest: `Intelligent System/Core Configuration/qa_tools_manifest.json`
 - Status: `Intelligent System/tool_installation_status.json`

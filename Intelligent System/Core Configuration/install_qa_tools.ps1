@@ -2,7 +2,7 @@
 param([ValidateSet("Automation","Manual","All")][string]$Engineer="All")
 $ErrorActionPreference="Stop"
 $SystemRoot=Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$Manifest=Get-Content (Join-Path $SystemRoot "qa_tools_manifest.json") -Raw | ConvertFrom-Json
+$Manifest=Get-Content (Join-Path $SystemRoot "Core Configuration/qa_tools_manifest.json") -Raw | ConvertFrom-Json
 $Results=@()
 function Install-PythonTool($Owner,$Tool,$Packages,$Browser) {
   $folder=Join-Path $SystemRoot (Join-Path $Owner (Join-Path "Tools" $Tool))

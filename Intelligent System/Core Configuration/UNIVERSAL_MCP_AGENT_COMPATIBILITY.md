@@ -10,7 +10,7 @@ Any AI agent host can use this framework when it supports all of these MCP clien
 - Discover tools exposed by the server.
 - Invoke discovered tools and receive their real responses.
 
-The host connects to the same `Intelligent System/server.py`. Only the host's MCP settings differ. Keep those settings in the host's own configuration; do not create vendor-specific project adapters unless a real protocol incompatibility is demonstrated.
+The host connects to the same `Intelligent System/Core Configuration/server.py`. Only the host's MCP settings differ. Keep those settings in the host's own configuration; do not create vendor-specific project adapters unless a real protocol incompatibility is demonstrated.
 
 ## First connection handshake
 
