@@ -198,5 +198,105 @@ def generate_final_report() -> dict[str, Any]:
             "completed_at": value["updated_at"],
             "report_instruction": "Root AGENTS.md ka existing Task Final Report format use karo; sirf verified facts likho."}
 
+
+@mcp.tool()
+def start_recovery(problem: str, category: str, severity: str, evidence: str, max_attempts: int = 8) -> dict[str, Any]:
+    """Open a universal recovery case for any project/framework/agent/tool/build/runtime problem."""
+    if not all(x.strip() for x in (problem, category, severity, evidence)):
+        raise ValueError("Problem, category, severity aur initial evidence required hain.")
+    if severity.strip().upper() not in {"LOW", "MEDIUM", "HIGH", "CRITICAL"}:
+        raise ValueError("Severity LOW, MEDIUM, HIGH ya CRITICAL honi chahiye.")
+    if not isinstance(max_attempts, int) or not 1 <= max_attempts <= 12:
+        raise ValueError("max_attempts 1 se 12 ke darmiyan hona chahiye.")
+    value = load()
+    cases = value.setdefault("recovery_cases", [])
+    case = {"recovery_id": str(uuid.uuid4()), "problem": problem.strip(),
+            "category": category.strip(), "severity": severity.strip().upper(),
+            "initial_evidence": evidence.strip(), "status": "diagnosing",
+            "max_attempts": max_attempts, "attempts": [], "created_at": now(), "updated_at": now()}
+    cases.append(case)
+    save(value)
+    return {"status": "RECOVERY_OPENED", "recovery_id": case["recovery_id"],
+            "max_attempts": max_attempts, "next_action": "diagnose_root_cause_and_select_a_safe_repair_strategy"}
+
+
+@mcp.tool()
+def record_recovery_attempt(recovery_id: str, diagnosis: str, strategy: str, action_taken: str,
+                            result: str, evidence: str, rollback_summary: str = "") -> dict[str, Any]:
+    """Record a repair attempt and prevent repeating an identical failed strategy."""
+    value = load()
+    case = next((x for x in value.get("recovery_cases", []) if x.get("recovery_id") == recovery_id), None)
+    if not case:
+        raise ValueError("Recovery case nahi mila.")
+    if case.get("status") not in {"diagnosing", "retry_ready"}:
+        raise ValueError("Recovery case ab attempt ke liye open nahi hai.")
+    if not all(x.strip() for x in (diagnosis, strategy, action_taken, result, evidence)):
+        raise ValueError("Diagnosis, strategy, action, result aur evidence required hain.")
+    result = result.strip().upper()
+    if result not in {"FIXED", "FAILED", "BLOCKED"}:
+        raise ValueError("Result FIXED, FAILED ya BLOCKED hona chahiye.")
+    previous_failed = {a.get("strategy", "").casefold() for a in case["attempts"] if a.get("result") == "FAILED"}
+    if result == "FAILED" and strategy.strip().casefold() in previous_failed:
+        raise ValueError("Same failed strategy repeat nahi ho sakti; alternate strategy ya new evidence required hai.")
+    attempt = {"number": len(case["attempts"]) + 1, "diagnosis": diagnosis.strip(),
+               "strategy": strategy.strip(), "action_taken": action_taken.strip(), "result": result,
+               "evidence": evidence.strip(), "rollback_summary": rollback_summary.strip(), "recorded_at": now()}
+    case["attempts"].append(attempt)
+    if result == "FIXED":
+        case["status"] = "awaiting_verification"
+    elif result == "BLOCKED":
+        case["status"] = "awaiting_approval"
+    else:
+        case["status"] = "retry_ready" if len(case["attempts"]) < case["max_attempts"] else "blocked_retry_budget_exhausted"
+    case["updated_at"] = now()
+    save(value)
+    return {"status": case["status"].upper(), "attempt": attempt["number"],
+            "attempts_remaining": max(0, case["max_attempts"] - len(case["attempts"])),
+            "next_action": "independent_retest_required" if result == "FIXED" else
+                           ("request_user_approval_for_blocked_action" if result == "BLOCKED" else
+                            ("choose_a_different_safe_strategy" if case["status"] == "retry_ready" else "stop_and_report_blocker"))}
+
+
+@mcp.tool()
+def complete_recovery(recovery_id: str, verification_status: str, verification_evidence: str,
+                      verifier: str) -> dict[str, Any]:
+    """Close recovery only after independent post-repair verification evidence."""
+    value = load()
+    case = next((x for x in value.get("recovery_cases", []) if x.get("recovery_id") == recovery_id), None)
+    if not case:
+        raise ValueError("Recovery case nahi mila.")
+    if case.get("status") != "awaiting_verification":
+        raise ValueError("Successful repair attempt aur retest stage required hai.")
+    status = verification_status.strip().upper()
+    if status not in {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"} or not verification_evidence.strip() or not verifier.strip():
+        raise ValueError("Valid verification status, evidence aur verifier required hain.")
+    case["verification"] = {"status": status, "evidence": verification_evidence.strip(),
+                            "verifier": verifier.strip(), "recorded_at": now()}
+    if status == "PASS":
+        case["status"] = "resolved"
+    elif status == "BLOCKED":
+        case["status"] = "awaiting_approval"
+    else:
+        case["status"] = "retry_ready" if len(case["attempts"]) < case["max_attempts"] else "blocked_retry_budget_exhausted"
+    case["updated_at"] = now()
+    save(value)
+    return {"status": case["status"].upper(),
+            "attempts_remaining": max(0, case["max_attempts"] - len(case["attempts"])),
+            "next_action": "recovery_closed" if status == "PASS" else
+                           ("choose_an_alternate_repair_strategy" if case["status"] == "retry_ready" else "stop_and_report_or_request_approval")}
+
+
+@mcp.tool()
+def get_recovery_status(recovery_id: str = "") -> dict[str, Any]:
+    """Return one recovery case or all recovery cases."""
+    cases = load().get("recovery_cases", [])
+    if recovery_id:
+        case = next((x for x in cases if x.get("recovery_id") == recovery_id), None)
+        if not case:
+            raise ValueError("Recovery case nahi mila.")
+        return case
+    return {"count": len(cases), "recovery_cases": cases}
+
+
 if __name__ == "__main__":
     mcp.run()
