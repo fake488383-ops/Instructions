@@ -112,7 +112,7 @@ Core baseline (install only when missing; each gets its own directory):
 - `Tools/ruff/.venv`: Ruff.
 - CTest + Qt Test: detect and reuse the project's verified CMake/Qt installation; do not duplicate the Qt SDK or alter the application dependency graph.
 
-Run `Intelligent System/install_qa_tools.ps1 -Engineer Automation` from the project root to install missing supported packages into their dedicated folders. It does not install globally. Verify versions and inventory after installation. The repository commit itself does not mean the packages are installed on a Windows machine.
+During Development Readiness Gate, follow `Intelligent System/AUTO_TOOL_SETUP.md`. The connected AI Agent must inspect both QA tool folders and automatically run the Windows installer from its own Terminal/PowerShell with `-Engineer All` only when required tools are missing or verification fails. Do not ask the user to run routine installation commands. The installer does not install globally. Verify real versions and inventory after installation. The repository commit itself does not mean packages are installed on a Windows machine.
 
 ## New System Capabilities (Points 2–6)
 
