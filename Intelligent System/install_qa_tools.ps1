@@ -48,6 +48,40 @@ if ($Engineer -in @("Automation","All")) {
 if ($Engineer -in @("Manual","All")) {
   foreach($t in $Manifest.manual) { $Results+=Install-PythonTool "QA Testing Engineer" $t.tool $t.packages $false }
 }
+# Register only packages whose isolated installation and version check succeeded.
+$autoResults=@($Results | Where-Object { $_.owner -eq "QA Automation Engineer" -and $_.verified -eq $true -and $_.tool })
+if ($autoResults.Count -gt 0) {
+  $inventoryPath=Join-Path $SystemRoot "QA Automation Engineer/qa_tool_inventory.json"
+  $inventory=Get-Content $inventoryPath -Raw | ConvertFrom-Json
+  $records=@($inventory.tools)
+  foreach($item in $autoResults) {
+    if($item.tool -eq "CTest + Qt Test") { continue }
+    $packageLines=@()
+    if($item.versions) { $packageLines=@(([string]$item.versions) -split ";") }
+    if($item.tool -eq "pyright" -and $item.versions) { $packageLines=@("pyright==$($item.versions)") }
+    foreach($line in $packageLines) {
+      if($line -match "^([A-Za-z0-9_.-]+)==(.+)$") {
+        $pkg=$Matches[1]; $ver=$Matches[2]
+        if(-not ($records | Where-Object { $_.package_name -eq $pkg -and $_.install_path -eq $item.install_path })) {
+          $records+=@([pscustomobject]@{
+            ecosystem=if($item.tool -eq "pyright"){"npm"}else{"python"}
+            package_name=$pkg; version=$ver; purpose="QA tool: $($item.tool)"
+            source=if($item.tool -eq "pyright"){"npm registry"}else{"PyPI"}
+            install_date=(Get-Date).ToUniversalTime().ToString("o"); last_used=$null
+            dependent_tests=@(); install_scope="engineer_owned_tools_subfolder"
+            owner="QA Automation Engineer"; pinned=$true; core=$true; active=$false
+            usage_count=0; lifecycle_class="CORE"; used_by_tasks=@()
+            install_path=$item.install_path; package_manager=if($item.tool -eq "pyright"){"npm"}else{"pip"}
+            environment_path=$item.environment
+          })
+        }
+      }
+    }
+  }
+  $inventory.tools=@($records)
+  $inventory.count=$inventory.tools.Count
+  $inventory | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $inventoryPath
+}
 $statusPath=Join-Path $SystemRoot "tool_installation_status.json"
 $report=[pscustomobject]@{updated_at=(Get-Date).ToUniversalTime().ToString("o");engineer=$Engineer;results=$Results}
 $report | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $statusPath
