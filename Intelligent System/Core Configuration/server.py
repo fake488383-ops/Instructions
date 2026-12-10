@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT / "Autonomy Engine"))
 from self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
 sys.path.insert(0, str(ROOT / "Adaptive Intelligence Engine"))
 from adaptive_learning_engine import record_experience_entry, search_experience_entries, validate_experience_entry
+sys.path.insert(0, str(ROOT / "Self-Optimization Engine"))
+from self_optimization_engine import audit_project
 STATE = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", str(ROOT / ".intelligent_system_state.json")))
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"}
 mcp = FastMCP("Intelligent System")
@@ -346,6 +348,61 @@ def search_experiences(query: str, category: str = "", include_pending: bool = F
 def validate_experience(experience_id: str, verification_status: str, verification_evidence: str, verifier: str) -> dict[str, Any]:
     """Promote a lesson only after independent evidence-backed PASS."""
     return validate_experience_entry(ROOT / "Adaptive Intelligence Engine" / "experience_history.jsonl", experience_id, verification_status, verification_evidence, verifier)
+
+
+
+@mcp.tool()
+def run_self_optimization_audit(project_root: str, telemetry_path: str = "") -> dict[str, Any]:
+    """Run a read-only, evidence-based project weakness and optimization audit."""
+    root = Path(project_root).expanduser().resolve()
+    telemetry = Path(telemetry_path).expanduser().resolve() if telemetry_path.strip() else None
+    return audit_project(root, telemetry)
+
+
+@mcp.tool()
+def record_optimization_result(summary: str, outcome: str, changed_files: str,
+                               before_after_metrics: str, verification_evidence: str) -> dict[str, Any]:
+    """Persist an optimization outcome; PASS requires explicit verification evidence."""
+    value = load()
+    require_task(value)
+    status = outcome.strip().upper()
+    if status not in STATUSES:
+        raise ValueError("Outcome PASS, FAIL, BLOCKED ya NOT_VERIFIED hona chahiye.")
+    if not summary.strip():
+        raise ValueError("Optimization summary required hai.")
+    if status == "PASS" and not verification_evidence.strip():
+        raise ValueError("PASS ke liye independent verification evidence required hai.")
+    record = {"task_id": value["task_id"], "recorded_at": now(), "summary": summary.strip(),
+              "outcome": status, "changed_files": changed_files.strip(),
+              "before_after_metrics": before_after_metrics.strip(),
+              "verification_evidence": verification_evidence.strip()}
+    history = ROOT / "Self-Optimization Engine" / "optimization_history.jsonl"
+    history.parent.mkdir(parents=True, exist_ok=True)
+    with history.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False) + "\\n")
+    value.setdefault("optimizations", []).append(record)
+    value["updated_at"] = now()
+    save(value)
+    return {"status": status, "task_id": value["task_id"], "recorded": True}
+
+
+@mcp.tool()
+def get_optimization_history(limit: int = 20) -> dict[str, Any]:
+    """Return recent optimization records without modifying project files."""
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+        raise ValueError("limit 1 se 200 ke darmiyan hona chahiye.")
+    history = ROOT / "Self-Optimization Engine" / "optimization_history.jsonl"
+    if not history.exists():
+        return {"count": 0, "records": []}
+    records = []
+    for line in history.read_text(encoding="utf-8").splitlines():
+        try:
+            item = json.loads(line)
+            if isinstance(item, dict):
+                records.append(item)
+        except json.JSONDecodeError:
+            continue
+    return {"count": len(records), "records": records[-limit:]}
 
 
 if __name__ == "__main__":
