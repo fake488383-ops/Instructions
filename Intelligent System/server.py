@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from mcp.server.fastmcp import FastMCP
-from engines.self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
+import sys
+sys.path.insert(0, str(ROOT / "Intelligent Core Engine"))
+from self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
 
 ROOT = Path(__file__).resolve().parent
 STATE = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", str(ROOT / ".intelligent_system_state.json")))

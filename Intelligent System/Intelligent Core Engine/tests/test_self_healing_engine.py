@@ -2,10 +2,10 @@ import sys
 import unittest
 from pathlib import Path
 
-INTELLIGENT_SYSTEM_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(INTELLIGENT_SYSTEM_ROOT))
+ENGINE_DIRECTORY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ENGINE_DIRECTORY))
 
-from engines.self_healing_engine import (
+from self_healing_engine import (
     has_failed_strategy,
     status_after_attempt,
     status_after_verification,

@@ -1,4 +1,4 @@
-# Intelligent System Engines (Capabilities 2–6)
+# Intelligent Core Engine (Capabilities 2–6)
 
 1. `evidence_verifier.py`: checks structured command records, evidence files and SHA-256 hashes. It does not execute tests.
 2. `tool_installer.py` / root `install_qa_tools.ps1`: controlled, allowlisted installation into each engineer's isolated Tools directory.

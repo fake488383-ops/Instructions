@@ -428,7 +428,7 @@
   "capabilities": {
     "evidence_verification": {
       "enabled": true,
-      "engine": "engines/evidence_verifier.py",
+      "engine": "Intelligent Core Engine/evidence_verifier.py",
       "require_structured_manifest": true,
       "verify_file_hashes": true,
       "verify_command_exit_codes": true,
@@ -447,7 +447,7 @@
     },
     "project_impact_analysis": {
       "enabled": true,
-      "engine": "engines/project_impact_analyzer.py",
+      "engine": "Intelligent Core Engine/project_impact_analyzer.py",
       "analyze_changed_files": true,
       "map_imports_and_build_references": true,
       "select_affected_tests": true,
@@ -456,7 +456,7 @@
     },
     "self_improvement": {
       "enabled": true,
-      "engine": "engines/self_improvement_engine.py",
+      "engine": "Intelligent Core Engine/self_improvement_engine.py",
       "learn_from_verified_history": true,
       "generate_recommendations": true,
       "require_validation_before_adoption": true,
@@ -466,7 +466,7 @@
     },
     "runtime_health": {
       "enabled": true,
-      "engine": "engines/health_monitor.py",
+      "engine": "Intelligent Core Engine/health_monitor.py",
       "checks": [
         "mcp_state_integrity",
         "stale_task_detection",
@@ -479,7 +479,7 @@
     },
     "autonomous_self_healing": {
       "enabled": true,
-      "engine": "engines/self_healing_engine.py",
+      "engine": "Intelligent Core Engine/self_healing_engine.py",
       "policy": "AUTONOMOUS_SELF_HEALING_ENGINE.md",
       "scope": [
         "project_structure_and_source",
@@ -547,16 +547,16 @@
     "autonomous_self_healing": "MCP recovery case tools and policy committed; local Windows execution and end-to-end agent recovery must be verified before operational PASS"
   },
   "engine_resources": {
-    "evidence_verifier": "engines/evidence_verifier.py",
-    "project_impact_analyzer": "engines/project_impact_analyzer.py",
-    "self_improvement_engine": "engines/self_improvement_engine.py",
-    "runtime_health_monitor": "engines/health_monitor.py",
-    "engine_readme": "engines/README.md",
+    "evidence_verifier": "Intelligent Core Engine/evidence_verifier.py",
+    "project_impact_analyzer": "Intelligent Core Engine/project_impact_analyzer.py",
+    "self_improvement_engine": "Intelligent Core Engine/self_improvement_engine.py",
+    "runtime_health_monitor": "Intelligent Core Engine/health_monitor.py",
+    "engine_readme": "Intelligent Core Engine/README.md",
     "qa_tools_manifest": "qa_tools_manifest.json",
     "windows_tool_installer": "install_qa_tools.ps1",
     "install_status_output": "tool_installation_status.json",
-    "self_tests": "engines/tests/test_engines.py",
-    "self_test_command": "python -m unittest discover -s \"Intelligent System/engines/tests\" -v"
+    "self_tests": "Intelligent Core Engine/tests/test_engines.py",
+    "self_test_command": "python -m unittest discover -s \"Intelligent System/Intelligent Core Engine/tests\" -v"
   },
   "agent_compatibility": {
     "standard": "MCP",
