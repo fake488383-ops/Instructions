@@ -537,7 +537,8 @@
         "awaiting_verification",
         "awaiting_approval",
         "resolved",
-        "blocked_no_safe_recovery_path"
+        "blocked_no_safe_recovery_path",
+        "blocked_retry_budget_exhausted"
       ]
     },
     "adaptive_intelligence": {
