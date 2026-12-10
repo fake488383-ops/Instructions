@@ -61,3 +61,12 @@ MCP server khud user prompt ka AI analysis ya project code execution nahi karta.
 - `QA Testing Engineer/README.md`: manual application testing ki responsibility aur acceptance criteria.
 
 Dono QA roles ek doosre ka substitute nahi hain. Automation QA pehle aur Manual QA baad mein chalegi.
+
+## 6 Fixed Engineer Roles
+
+The Intelligent System has exactly two engineer roles and no others:
+
+1. `QA Automation Engineer` — performs automated checks first.
+2. `QA Testing Engineer` — performs manual application testing only after Automation QA passes.
+
+CLINE is the implementation AI Agent, not an additional engineer. Do not load, create, infer, count, or report any other engineer roles. Any stale external registry or status output showing a different engineer count must be treated as a configuration mismatch and must not override this authoritative two-role definition.
