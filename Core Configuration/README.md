@@ -22,13 +22,13 @@ Is folder ka `server.py` MCP server hai aur stdio transport use karta hai. AI Ag
 Server launch command:
 
 ```bash
-python "Intelligent System/server.py"
+python "Intelligent System/Core Configuration/server.py"
 ```
 
 Python 3.10+ aur dependency install:
 
 ```bash
-python -m pip install -r "Intelligent System/requirements.txt"
+python -m pip install -r "Intelligent System/Core Configuration/requirements.txt"
 ```
 
 `intelligent_system.config.json` mein generic launch metadata aur required workflow tools listed hain. Is file ko host-specific MCP config samajh kar blindly copy na karo; host ke MCP settings mein command aur absolute `server.py` path map karo.
@@ -243,7 +243,7 @@ Tests evidence hash/path validation, impact fallback, self-improvement empty-his
 
 ## Automatic QA Tool Bootstrap
 
-Development Readiness Gate ke start par `AUTO_TOOL_SETUP.md` lazmi follow karo. Connected AI Agent dono QA Engineers ke isolated `Tools/` folders inspect kare, missing tools ko apne Terminal/PowerShell se install kare, aur versions/inventory/status verify kare. User ko routine PowerShell installation command manually chalane ko na kaho. Already verified tools ko reinstall na karo. Installation ya verification fail ho to readiness `BLOCKED`/`NOT_VERIFIED` rahe; installation ko QA test PASS na samjho.
+Development Readiness Gate ke start par `Core Configuration/AUTO_TOOL_SETUP.md` lazmi follow karo. Connected AI Agent dono QA Engineers ke isolated `Tools/` folders inspect kare, missing tools ko apne Terminal/PowerShell se install kare, aur versions/inventory/status verify kare. User ko routine PowerShell installation command manually chalane ko na kaho. Already verified tools ko reinstall na karo. Installation ya verification fail ho to readiness `BLOCKED`/`NOT_VERIFIED` rahe; installation ko QA test PASS na samjho.
 
 
 ## 18 Universal MCP Agent Compatibility
@@ -252,7 +252,7 @@ Intelligent System is an MCP server, not a connected AI Agent-, Kilo Code-, VS C
 
 ### Host-neutral connection contract
 
-1. The host launches the configured Python command with `Intelligent System/server.py` as the stdio MCP server.
+1. The host launches the configured Python command with `Intelligent System/Core Configuration/server.py` as the stdio MCP server.
 2. The host must support MCP tool discovery and invocation. It must not assume that merely displaying a connected-server indicator proves tool execution.
 3. After connecting, the agent must discover the available tools and call `get_system_capabilities` and `get_workflow_status`. A successful real tool response is the minimum MCP handshake evidence.
 4. The agent then follows this README and the root `AGENTS.md`; the host-specific MCP configuration belongs only in that host's settings. Do not add host-specific configuration files to the project unless the user explicitly requests them.
@@ -278,7 +278,7 @@ This is a readiness-only operation: do not implement product features, refactor 
 
 ## 19. Universal Autonomous Self-Healing Engine
 
-`AUTONOMOUS_SELF_HEALING_ENGINE.md` is the mandatory recovery policy for all task and readiness failures. It covers project/code/configuration, agent/MCP, both QA roles, tools/dependencies, build/deployment, EXE/runtime/UI, framework health and evidence/governance failures—not only a particular DLL or technology.
+`Core Configuration/AUTONOMOUS_SELF_HEALING_ENGINE.md` is the mandatory recovery policy for all task and readiness failures. It covers project/code/configuration, agent/MCP, both QA roles, tools/dependencies, build/deployment, EXE/runtime/UI, framework health and evidence/governance failures—not only a particular DLL or technology.
 
 The connected AI Agent detects, diagnoses, plans and executes authorized local repairs. QA Automation Engineer and QA Testing Engineer perform their respective automated and real-runtime retests. Governance verifies evidence and prevents false PASS. The MCP server persists recovery cases and enforces the recovery state machine through `start_recovery`, `record_recovery_attempt`, `complete_recovery` and `get_recovery_status`.
 

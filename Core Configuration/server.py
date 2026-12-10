@@ -9,7 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from mcp.server.fastmcp import FastMCP
-ROOT = Path(__file__).resolve().parent
+CONFIG_ROOT = Path(__file__).resolve().parent
+ROOT = CONFIG_ROOT.parent
 import sys
 sys.path.insert(0, str(ROOT / "Autonomy Engine"))
 from self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
@@ -113,7 +114,7 @@ def get_system_capabilities() -> dict[str, Any]:
         "implementation_agent": "connected_mcp_client",
         "engineer_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "readiness_entry_point": "../AGENTS.md",
-        "readiness_instructions": "README.md",
+        "readiness_instructions": "Core Configuration/README.md",
         "readiness_only_no_product_development": True,
         "autonomous_self_healing": True,
         "adaptive_intelligence": True,

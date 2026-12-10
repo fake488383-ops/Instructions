@@ -4,7 +4,7 @@ param(
   [string]$Engineer = "All"
 )
 $ErrorActionPreference = "Stop"
-$SystemRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$SystemRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $ManifestPath = Join-Path $SystemRoot "qa_tools_manifest.json"
 $InstallerPath = Join-Path $SystemRoot "install_qa_tools.ps1"
 $Manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
