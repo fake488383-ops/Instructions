@@ -50,9 +50,8 @@
       "record_test_evidence_and_report_failures"
     ],
     "preferred_install_scope": [
-      "project_local",
-      "isolated_virtual_environment",
-      "user_scope_when_project_local_is_not_supported"
+      "engineer_owned_tools_subfolder",
+      "tool_specific_isolated_environment"
     ],
     "trusted_install_sources_only": true,
     "approval_required_for": [
@@ -66,7 +65,13 @@
       "changes_outside_the_assigned_project_scope"
     ],
     "never_close_user_owned_active_processes": true,
-    "installation_success_is_not_test_pass": true
+    "installation_success_is_not_test_pass": true,
+    "forbidden_install_scopes": [
+      "global",
+      "system_wide",
+      "user_profile_wide",
+      "other_engineer_tools_directory"
+    ]
   },
   "qa_tool_management": {
     "owner": "QA Automation Engineer",
@@ -94,7 +99,10 @@
       "lifecycle_class",
       "used_by_tasks",
       "core",
-      "active"
+      "active",
+      "install_path",
+      "package_manager",
+      "environment_path"
     ],
     "cleanup": {
       "enabled": true,
@@ -166,7 +174,14 @@
         "package_install_uninstall": "not_implemented",
         "scheduled_artifact_deletion": "not_implemented"
       }
-    }
+    },
+    "install_root": "QA Automation Engineer/Tools",
+    "install_layout": "QA Automation Engineer/Tools/<ToolName>/<isolated_environment>",
+    "require_separate_directory_per_tool": true,
+    "allow_global_install": false,
+    "allow_user_profile_install": false,
+    "allow_cross_engineer_tool_sharing": false,
+    "block_if_isolated_install_unsupported": true
   },
   "qa_roles": {
     "QA Automation Engineer": {
@@ -206,7 +221,8 @@
         "python_requirements": "QA Automation Engineer/requirements.txt",
         "lifecycle_engine": "QA Automation Engineer/tool_lifecycle_engine.py",
         "lifecycle_policy": "QA Automation Engineer/TOOL_LIFECYCLE_ENGINE.md",
-        "artifact_retention_policy": "QA Automation Engineer/ARTIFACT_RETENTION_POLICY.md"
+        "artifact_retention_policy": "QA Automation Engineer/ARTIFACT_RETENTION_POLICY.md",
+        "tools_directory": "QA Automation Engineer/Tools"
       }
     },
     "QA Testing Engineer": {
@@ -258,6 +274,14 @@
         "record_app_build_and_environment": true,
         "record_timestamps_and_log_references": true,
         "redact_sensitive_data": true
+      },
+      "tooling": {
+        "install_root": "QA Testing Engineer/Tools",
+        "install_layout": "QA Testing Engineer/Tools/<ToolName>/<isolated_environment>",
+        "allow_global_install": false,
+        "allow_user_profile_install": false,
+        "allow_cross_engineer_tool_sharing": false,
+        "block_if_isolated_install_unsupported": true
       }
     }
   },
