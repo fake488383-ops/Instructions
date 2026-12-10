@@ -217,15 +217,15 @@ Manifest example:
 
 ## 14. Project Impact Analysis (Capability 4)
 
-Run `python "Intelligent System/Intelligent Core Engine/project_impact_analyzer.py" --project-root .`. It maps changed files to likely references and test files. This is heuristic analysis; if no reliable impact/test mapping is found, run full regression rather than trusting an incomplete map.
+Run `python "Intelligent System/Autonomy Engine/project_impact_analyzer.py" --project-root .`. It maps changed files to likely references and test files. This is heuristic analysis; if no reliable impact/test mapping is found, run full regression rather than trusting an incomplete map.
 
 ## 15. Self-Improvement (Capability 5)
 
-Run `python "Intelligent System/Intelligent Core Engine/self_improvement_engine.py" --history "Intelligent System/qa_history.jsonl"`. It analyzes recorded verified history and produces recommendations. It does not edit source code, install dependencies, change governance/security policy or adopt recommendations without validation and approval.
+Run `python "Intelligent System/Autonomy Engine/self_improvement_engine.py" --history "Intelligent System/qa_history.jsonl"`. It analyzes recorded verified history and produces recommendations. It does not edit source code, install dependencies, change governance/security policy or adopt recommendations without validation and approval.
 
 ## 16. Runtime Health Monitor (Capability 6)
 
-Run `python "Intelligent System/Intelligent Core Engine/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
+Run `python "Intelligent System/Autonomy Engine/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
 
 **Verification status:** Engine files, configuration and Windows installer are committed to GitHub. They still require execution on the user's Windows project environment. Do not mark local runtime installation or health as PASS until that evidence exists.
 
@@ -235,7 +235,7 @@ Run `python "Intelligent System/Intelligent Core Engine/health_monitor.py" --sta
 Capability engines ke standard-library self-tests run karo:
 
 ```powershell
-python -m unittest discover -s "Intelligent System/Intelligent Core Engine/tests" -v
+python -m unittest discover -s "Intelligent System/Autonomy Engine/tests" -v
 ```
 
 Tests evidence hash/path validation, impact fallback, self-improvement empty-history handling aur health reporting cover karte hain. Test run ke baghair PASS claim na karo.

@@ -11,7 +11,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 ROOT = Path(__file__).resolve().parent
 import sys
-sys.path.insert(0, str(ROOT / "Intelligent Core Engine"))
+sys.path.insert(0, str(ROOT / "Autonomy Engine"))
 from self_healing_engine import validate_attempt_budget, has_failed_strategy, status_after_attempt, status_after_verification
 STATE = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", str(ROOT / ".intelligent_system_state.json")))
 STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"}
