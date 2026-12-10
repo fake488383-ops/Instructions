@@ -43,7 +43,7 @@ def require_task(value: dict[str, Any]) -> None:
     if not value.get("task_id"):
         raise ValueError("Active task nahi. Pehle start_task call karo.")
 
-def verify_evidence_payload(evidence: str) -> dict[str, Any]:
+def verify_evidence_payload(evidence: str, expected_task_id: str | None = None) -> dict[str, Any]:
     """Require a structured manifest and verify evidence files before accepting PASS."""
     try:
         manifest = json.loads(evidence)
@@ -51,6 +51,8 @@ def verify_evidence_payload(evidence: str) -> dict[str, Any]:
         raise ValueError("PASS ke liye evidence plain text nahi; structured JSON evidence manifest hona chahiye.")
     if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
         raise ValueError("Evidence manifest schema_version 1 required hai.")
+    if expected_task_id and manifest.get("task_id") != expected_task_id:
+        raise ValueError("Evidence manifest task_id active task se match nahi karta.")
     commands = manifest.get("commands")
     artifacts = manifest.get("artifacts")
     if not isinstance(commands, list) or not commands:
@@ -60,8 +62,8 @@ def verify_evidence_payload(evidence: str) -> dict[str, Any]:
     evidence_root = (ROOT.parent / "qa-evidence").resolve()
     verified = []
     for command in commands:
-        if not isinstance(command, dict) or not isinstance(command.get("exit_code"), int):
-            raise ValueError("Har command record mein integer exit_code required hai.")
+        if not isinstance(command, dict) or not isinstance(command.get("exit_code"), int) or not command.get("command") or not command.get("executed_at"):
+            raise ValueError("Har command record mein command, executed_at aur integer exit_code required hain.")
         if command["exit_code"] != 0:
             raise ValueError(f"Evidence command failed: {command.get('command', 'unknown')}")
     for artifact in artifacts:
@@ -128,7 +130,7 @@ def record_automation_qa(status: str, summary: str, evidence: str) -> dict[str, 
     if value.get("phase") != "automation_qa":
         raise ValueError("Automation QA se pehle AI Agent execution record lazmi hai.")
     status = check_status(status, evidence)
-    evidence_check = verify_evidence_payload(evidence) if status == "PASS" else None
+    evidence_check = verify_evidence_payload(evidence, value.get("task_id")) if status == "PASS" else None
     value["automation_qa"] = {"status": status, "summary": summary.strip(),
                               "evidence": evidence.strip(), "evidence_verification": evidence_check, "recorded_at": now()}
     value["manual_qa"] = None
