@@ -182,7 +182,7 @@ QA Automation Engineer ka tool lifecycle module tools ko CORE, ADAPTIVE, TEMPORA
 - `QA Automation Engineer/ARTIFACT_RETENTION_POLICY.md` — logs, temporary artifacts aur durable evidence ki separate retention.
 - `QA Automation Engineer/tool_lifecycle_engine.py` — real tool usage record aur dry-run cleanup recommendations.
 
-**Implementation boundary:** repository mein usage recording aur dry-run recommendation logic add ki gayi hai. Actual package installation/uninstallation, automatic file deletion aur Windows scheduled execution abhi local runtime mein implement/test nahi hue. Inhein complete kehne se pehle package-manager adapters, path-safe retention executor aur scheduler ko implement aur verify karna lazmi hai.
+**Implementation boundary:** usage recording aur dry-run cleanup recommendations maujood hain. Allowlisted initial package installation ke liye `install_qa_tools.ps1` add kiya gaya hai. Automatic package updates/uninstalls, automatic artifact deletion aur Windows scheduled execution abhi implement nahi hue. Installer ko Windows par run aur verify karna abhi baqi hai.
 
 
 ## 11. Per-Engineer Isolated Tools Directories
@@ -227,3 +227,14 @@ Run `python "Intelligent System/engines/self_improvement_engine.py" --history "I
 Run `python "Intelligent System/engines/health_monitor.py" --state "Intelligent System/.intelligent_system_state.json" --evidence-root "qa-evidence" --tools-root "Intelligent System/QA Automation Engineer/Tools" "Intelligent System/QA Testing Engineer/Tools"`. It performs read-only checks and reports stale tasks, missing tool directories and low evidence-storage capacity. It does not restart services, terminate processes or delete data.
 
 **Verification status:** Engine files, configuration and Windows installer are committed to GitHub. They still require execution on the user's Windows project environment. Do not mark local runtime installation or health as PASS until that evidence exists.
+
+
+## 17. Built-in Engine Self-Tests
+
+Capability engines ke standard-library self-tests run karo:
+
+```powershell
+python -m unittest discover -s "Intelligent System/engines/tests" -v
+```
+
+Tests evidence hash/path validation, impact fallback, self-improvement empty-history handling aur health reporting cover karte hain. Test run ke baghair PASS claim na karo.
