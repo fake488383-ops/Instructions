@@ -1,69 +1,49 @@
 {
   "engineer": "QA Testing Engineer",
-  "role_type": "manual_application_testing",
+  "role_type": "autonomous_manual_application_testing",
+  "mission": "Independently understand and verify real user-facing application behavior, discover defects, collect evidence, coordinate fixes and continuously improve manual testing reliability.",
   "capabilities": {
-    "autonomous_manual_test_planning": true,
+    "autonomous_risk_based_test_planning": true,
     "real_application_launch_and_monitoring": true,
-    "user_behavior_simulation": true,
+    "user_behavior_simulation_when_tools_available": true,
     "exploratory_testing": true,
-    "visual_ui_inspection": true,
-    "state_and_recovery_testing": true,
-    "qt_webengine_runtime_checks_when_applicable": true,
-    "screenshot_and_log_evidence": true,
-    "defect_reproduction_and_retesting": true,
-    "autonomous_test_level_selection": true,
-    "risk_based_manual_scenario_generation": true,
+    "visual_ui_inspection_when_tools_available": true,
     "manual_end_to_end_user_journey_verification": true,
-    "real_runtime_performance_and_stability_observation": true,
-    "launch_configuration_and_permission_discovery": true
+    "state_failure_and_recovery_testing": true,
+    "runtime_performance_and_stability_observation": true,
+    "defect_reproduction_and_retesting": true,
+    "evidence_based_reporting": true,
+    "need_based_tool_discovery_and_management": true,
+    "continuous_testing_method_improvement": true
   },
   "ownership": {
-    "manual_test_execution": true,
-    "automated_test_suite_ownership": false,
-    "qa_tool_inventory_ownership": true,
-    "product_code_implementation": false,
+    "manual_test_planning_and_execution": true,
     "real_application_manual_quality": true,
     "manual_e2e_and_exploratory_signoff": true,
-    "automated_test_frameworks": false,
+    "independent_tool_inventory": true,
+    "automated_test_suite_ownership": false,
     "automated_performance_load_benchmarks": false,
-    "qa_tool_inventory": true
+    "product_code_implementation": false,
+    "governance_engine_implementation": false
   },
   "gates": {
-    "automation_qa_pass_required": true,
-    "runtime_pass_requires_real_application_launch": true,
-    "pass_requires_evidence": true,
-    "allowed_statuses": [
-      "PASS",
-      "FAIL",
-      "BLOCKED",
-      "NOT_VERIFIED"
-    ]
+    "real_application_required_for_user_facing_runtime_pass": true,
+    "pass_requires_executed_evidence": true,
+    "allowed_statuses": ["PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"],
+    "automation_qa_is_a_separate_gate": true
   },
-  "tooling": {
-    "runner": "manual_test_runner.py",
-    "launch_matrix": "APPLICATION_LAUNCH_MATRIX.json",
-    "tool_inventory_owner": "QA Testing Engineer",
-    "manager": "tool_manager.py",
-    "inventory": "qa_tool_inventory.json",
-    "inventory_policy": "TOOL_INVENTORY_POLICY.md",
-    "lifecycle_engine": "TOOL_LIFECYCLE_ENGINE.md",
-    "tools_root": "Tools/"
+  "supporting_files": {
+    "central_instructions": "ENGINEER.md",
+    "launch_configuration": "APPLICATION_LAUNCH_MATRIX.json",
+    "tool_inventory": "qa_tool_inventory.json",
+    "launch_runner": "manual_test_runner.py",
+    "inventory_manager": "tool_manager.py",
+    "tools_directory": "Tools/"
   },
-  "testing_levels": [
-    "launch_environment",
-    "feature_behavior",
-    "ui_interaction",
-    "manual_end_to_end",
-    "negative_boundary",
-    "failure_recovery",
-    "visual_usability",
-    "runtime_performance_stability",
-    "debug_release_compatibility"
-  ],
-  "role_boundary": "Owns real application and manual/runtime quality verification; QA Automation Engineer owns automated suites, repeatable benchmarks and automated regression.",
   "limits": {
     "max_managed_distinct_tools": 500,
     "ceiling_not_target": true,
     "inventory_independent_from_qa_automation": true
-  }
+  },
+  "role_boundary": "Owns real application launch, hands-on manual interaction, exploratory and visual inspection, manual end-to-end verification and runtime observations. QA Automation Engineer owns automated suites, automated regression and repeatable automated benchmarks."
 }
