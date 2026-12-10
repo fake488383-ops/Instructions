@@ -278,7 +278,7 @@ MCP compatibility means the server can expose its tools to any conforming host. 
 
 ### First connection and readiness
 
-On the first `follow AGENTS.md` request in a project environment, perform the Development Readiness Gate before feature development. The gate is host-neutral and must:
+Jab project mein Intelligent System folder pehli dafa add ho, `follow agent roadmap` trigger par Development Readiness Gate feature development se pehle complete karo. Baad ke tasks par same MCP connection reuse karo, live handshake aur task-specific checks chalao; verified tools ko dobara install na karo. The gate is host-neutral and must:
 - verify the live MCP handshake by invoking real tools;
 - inspect the project root, technology stack, build targets and existing test setup without changing application source;
 - verify the two QA roles and their required resources;
@@ -287,7 +287,7 @@ On the first `follow AGENTS.md` request in a project environment, perform the De
 - verify that evidence and temporary outputs stay in the designated QA/evidence locations;
 - produce a truthful readiness report, with every check marked PASS, FAIL, BLOCKED or NOT_VERIFIED.
 
-This is a readiness-only operation: do not implement product features, refactor application code, or alter application source. Use bounded retries with alternate safe strategies; never run an uncontrolled infinite loop. If a check cannot be repaired safely, stop that check with its exact blocker and continue other independent checks.
+This is a readiness-only operation: do not implement product features, refactor application code, or alter application source. Har safely repairable readiness failure par connected AI Agent actual repair kare aur relevant check dobara run kare. Persistent safe recovery cycle ko verified PASS tak continue karo; sirf approval boundary, unavailable host capability, unsafe action ya no-new-safe-strategy par us check ko genuine blocker ke saath rok do. Independent checks phir bhi continue karo.
 
 ## 19. Universal Autonomous Self-Healing Engine
 
@@ -295,7 +295,7 @@ This is a readiness-only operation: do not implement product features, refactor 
 
 The connected AI Agent detects, diagnoses, plans and executes authorized local repairs. QA Automation Engineer and QA Testing Engineer perform their respective automated and real-runtime retests. Governance verifies evidence and prevents false PASS. The MCP server persists recovery cases and enforces the recovery state machine through `start_recovery`, `record_recovery_attempt`, `complete_recovery` and `get_recovery_status`.
 
-Default recovery budget is 8 attempts, with a hard maximum of 12 per case. The agent must use new evidence and alternate safe strategies, not repeat an identical failed action. Risky changes require backups/rollback. Elevated/system-wide/security/destructive/paid/credential or out-of-scope actions require user approval. If no safe strategy remains or the retry budget is exhausted, preserve evidence and report BLOCKED rather than looping forever.
+Recovery ka default attempt budget unlimited hai; arbitrary retry count par kaam band nahi hoga. Agent har attempt mein naya evidence aur distinct safe strategy use kare, failed action blindly repeat na kare. Risky changes require backups/rollback. Elevated/system-wide/security/destructive/paid/credential or out-of-scope actions require user approval. Sirf jab approval, unavailable host capability, unsafe action ya koi nayi safe strategy na bache, tab evidence preserve karke genuine BLOCKED report karo.
 
 **Execution boundary:** MCP records and governs recovery; it does not itself execute local PowerShell, edit files or operate the desktop. Those actions must be performed by the connected AI Agent using capabilities it has actually verified. A recovery is RESOLVED only after independent retesting and evidence-backed verification. Repository changes alone do not prove the feature works on Windows.
 
