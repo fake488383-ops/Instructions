@@ -17,6 +17,10 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Intelligent System — Single Entry Point
 
+- **Primary entry point and connection:** Root `AGENTS.md` is the only entry point. When the user requests the Intelligent System workflow, the AI Agent must read `Intelligent System/README.md`, connect to `Intelligent System/server.py` through the configured MCP host, and use the system workflow tools before executing the task. If the MCP server cannot be started or connected, report `BLOCKED` or `NOT VERIFIED`; never claim a successful connection without evidence.
+- **Active task sequence:** User Prompt → Intelligent System analysis and planning → AI Agent execution → QA Automation Engineer → QA Testing Engineer → Final Report. A failed or unverified QA stage sends the task back for correction; the Final Report may claim completion only after both QA stages return evidence-backed `PASS`.
+
+
 - **Trigger:** When the user says `follow agents.md`, `follow AGENTS.md`, or `follow agile roadmap`, treat the root `AGENTS.md` as the single entry point and immediately execute the complete Development Readiness Gate defined in `Intelligent System/README.md` and `Intelligent System/intelligent_system.config.json`.
 - **Entry-point-only rule:** This file contains only the trigger and routing direction for Intelligent System. All detailed startup, MCP connection, Engineer activation, validation, verification, recovery, testing, evidence, and PASS-only reporting procedures must live inside `Intelligent System/`. Do not duplicate those procedures here.
 - **Mandatory route:** Follow `AI Agent (MCP host) → Intelligent System (MCP server) → Engineer Team`. Do not bypass Intelligent System or independently coordinate Engineers.
