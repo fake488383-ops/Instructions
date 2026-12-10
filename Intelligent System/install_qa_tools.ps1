@@ -10,9 +10,9 @@ function Install-PythonTool($Owner,$Tool,$Packages,$Browser) {
   $venv=Join-Path $folder ".venv"
   if (!(Test-Path (Join-Path $venv "Scripts/python.exe"))) { python -m venv $venv }
   $py=Join-Path $venv "Scripts/python.exe"
-  & $py -m pip install --disable-pip-version-check --upgrade pip
+  & $py -m pip install --disable-pip-version-check --index-url https://pypi.org/simple --upgrade pip
   if ($LASTEXITCODE -ne 0) { throw "pip bootstrap failed for $Owner/$Tool" }
-  & $py -m pip install --disable-pip-version-check @Packages
+  & $py -m pip install --disable-pip-version-check --index-url https://pypi.org/simple @Packages
   if ($LASTEXITCODE -ne 0) { throw "Package installation failed for $Owner/$Tool" }
   if ($Browser) {
     $cache=Join-Path $folder ".cache/ms-playwright"
@@ -36,7 +36,7 @@ function Install-NpmTool($Owner,$Tool,$Packages) {
   $folder=Join-Path $SystemRoot (Join-Path $Owner (Join-Path "Tools" $Tool))
   New-Item -ItemType Directory -Force -Path $folder | Out-Null
   $env:npm_config_cache=Join-Path $folder ".npm-cache"
-  foreach($pkg in $Packages) { npm install --prefix $folder --no-save $pkg; if($LASTEXITCODE -ne 0){throw "npm install failed for $pkg"} }
+  foreach($pkg in $Packages) { npm install --registry=https://registry.npmjs.org --prefix $folder --no-save $pkg; if($LASTEXITCODE -ne 0){throw "npm install failed for $pkg"} }
   $cli=Join-Path $folder "node_modules/pyright/index.js"
   if (!(Test-Path $cli)) { throw "Pyright local CLI missing after installation" }
   $versionOutput=& node $cli --version
