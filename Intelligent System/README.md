@@ -69,7 +69,7 @@ The Intelligent System has exactly two engineer roles and no others:
 1. `QA Automation Engineer` — plans and performs autonomous automated checks first.
 2. `QA Testing Engineer` — performs manual application testing only after Automation QA passes.
 
-CLINE is the implementation AI Agent, not an additional engineer. Do not load, create, infer, count, or report any other engineer roles. Any stale external registry or status output showing a different engineer count must be treated as a configuration mismatch and must not override this authoritative two-role definition.
+The connected MCP-compatible AI Agent is the implementation agent, not an additional engineer. Do not load, create, infer, count, or report any other engineer roles. Any stale external registry or status output showing a different engineer count must be treated as a configuration mismatch and must not override this authoritative two-role definition.
 
 ## 7. QA Role Separation and Dedicated Resources
 
@@ -243,3 +243,34 @@ Tests evidence hash/path validation, impact fallback, self-improvement empty-his
 ## Automatic QA Tool Bootstrap
 
 Development Readiness Gate ke start par `AUTO_TOOL_SETUP.md` lazmi follow karo. Connected AI Agent dono QA Engineers ke isolated `Tools/` folders inspect kare, missing tools ko apne Terminal/PowerShell se install kare, aur versions/inventory/status verify kare. User ko routine PowerShell installation command manually chalane ko na kaho. Already verified tools ko reinstall na karo. Installation ya verification fail ho to readiness `BLOCKED`/`NOT_VERIFIED` rahe; installation ko QA test PASS na samjho.
+
+
+## 18 Universal MCP Agent Compatibility
+
+Intelligent System is an MCP server, not a CLINE-, Kilo Code-, VS Code-, or vendor-specific integration. Any AI agent host that implements the Model Context Protocol (MCP) and supports a local stdio server can connect to this framework.
+
+### Host-neutral connection contract
+
+1. The host launches the configured Python command with `Intelligent System/server.py` as the stdio MCP server.
+2. The host must support MCP tool discovery and invocation. It must not assume that merely displaying a connected-server indicator proves tool execution.
+3. After connecting, the agent must discover the available tools and call `get_system_capabilities` and `get_workflow_status`. A successful real tool response is the minimum MCP handshake evidence.
+4. The agent then follows this README and the root `AGENTS.md`; the host-specific MCP configuration belongs only in that host's settings. Do not add host-specific configuration files to the project unless the user explicitly requests them.
+5. If a host cannot launch stdio MCP servers, discover tools, or invoke them, report `BLOCKED` with the exact unsupported capability. Do not claim compatibility based only on configuration syntax.
+6. Agent identity is runtime metadata, not a fixed framework role. Record the connected host/agent name and version when available; never hard-code a particular vendor as the implementation agent.
+
+### Compatibility boundary
+
+MCP compatibility means the server can expose its tools to any conforming host. It does not guarantee every host can execute PowerShell, install packages, launch desktop applications, inspect screenshots, or interact with the local project. The connected agent must independently verify those host capabilities during Development Readiness. Missing capabilities must be reported as `BLOCKED` or `NOT_VERIFIED`, never silently assumed.
+
+### First connection and readiness
+
+On the first `follow AGENTS.md` request in a project environment, perform the Development Readiness Gate before feature development. The gate is host-neutral and must:
+- verify the live MCP handshake by invoking real tools;
+- inspect the project root, technology stack, build targets and existing test setup without changing application source;
+- verify the two QA roles and their required resources;
+- bootstrap only missing allowlisted QA tools in isolated engineer-owned folders;
+- execute tool smoke checks, framework self-tests and relevant project build/launch checks where available;
+- verify that evidence and temporary outputs stay in the designated QA/evidence locations;
+- produce a truthful readiness report, with every check marked PASS, FAIL, BLOCKED or NOT_VERIFIED.
+
+This is a readiness-only operation: do not implement product features, refactor application code, or alter application source. Use bounded retries with alternate safe strategies; never run an uncontrolled infinite loop. If a check cannot be repaired safely, stop that check with its exact blocker and continue other independent checks.
