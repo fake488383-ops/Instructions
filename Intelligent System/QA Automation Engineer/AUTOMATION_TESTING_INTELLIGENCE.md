@@ -29,3 +29,23 @@ Har task par khud determine karo ke kaun se features automated tests maangte hai
 - Latency/resource concerns: performance/load with safe limits.
 
 Har feature par tamam test categories chalana lazmi nahi. Selected aur skipped types ki wajah record karo.
+
+## Autonomous Test-Level Selection & Role Boundary
+
+Independently choose the necessary automation depth for every task; the user must not have to enumerate test types or test cases.
+
+Use this decision model:
+1. Inspect changed files, project architecture, build/test commands, dependencies, acceptance criteria and prior failures.
+2. Map changed components to affected features and dependencies. If impact is uncertain, widen regression coverage rather than assuming no impact.
+3. Assign risk using user impact, criticality, change size, failure likelihood, security/data sensitivity and operational cost.
+4. Select relevant automated levels: static/build, unit, integration/contract, API, automated UI/workflow, regression/compatibility, accessibility, security, performance/load and reliability.
+5. Generate suitable test scenarios and test data from the actual feature behavior, including positive, negative, boundary and failure/recovery cases.
+6. Select compatible tools and execution depth based on project stack, available interfaces, risk, coverage, runtime and flakiness. Reuse existing tools first.
+7. Run tests, preserve exact commands, exit codes, raw output and artifacts; classify failures and distinguish product defects from test/environment failures.
+8. After a product fix, rerun impacted automated tests plus risk-based regression. Update test coverage where a missing test allowed a defect through.
+
+### What belongs to the other QA role
+QA Testing Engineer independently decides and performs real application launch, hands-on mouse/keyboard interaction, visual/UI inspection, exploratory testing and manual end-to-end user journeys. It also observes actual runtime responsiveness and resource behavior on the running app. You provide automated benchmarks and repeatable performance/load measurements; it provides real-use runtime observations and manual sign-off.
+
+Do not assume that every feature needs every testing level. Record selected and skipped levels with a concise evidence-based reason. A tool being available or installed is not proof that a test ran.
+
