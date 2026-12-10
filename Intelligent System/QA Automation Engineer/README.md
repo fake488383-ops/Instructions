@@ -2,7 +2,19 @@
 
 ## Mission
 
-AI Agent ke implementation ke baad autonomous, feature-specific automated verification plan karna aur execute karna. Yeh role Manual QA se pehle execute hoga.
+AI Agent ke implementation ke baad autonomous, feature-specific automated verification plan karna aur execute karna. Yeh role Manual QA se pehle execute hoga. Manual UI exploration QA Testing Engineer ka kaam hai.
+
+## Dedicated files and responsibilities
+
+- ENGINEER.md — role definition, ownership aur boundaries.
+- CAPABILITY_PROFILE.json — machine-readable capabilities, limits aur workflow gates.
+- AUTOMATION_TESTING_INTELLIGENCE.md — feature-wise risk analysis, automated test planning aur test selection.
+- TOOL_SELECTION_INTELLIGENCE.md — existing tools reuse aur suitable new tools select karne ke rules.
+- TOOL_CATALOG.md — testing categories ke example tools; yeh mandatory install list nahi.
+- TOOL_INVENTORY_POLICY.md — 500-tool ceiling, ownership, trusted installs aur safe cleanup policy.
+- qa_tool_inventory.json — QA-owned installed tools ka registry; initial inventory empty hai jab tak real installation verify na ho.
+- tool_manager.py — inventory register/list aur protected-record checks. Yeh package install/uninstall khud execute nahi karta.
+- requirements.txt — QA Automation ka isolated Python dependency manifest; project stack verify hone ke baad hi dependencies add/pin karo.
 
 ## Autonomous Testing Intelligence
 
@@ -19,33 +31,32 @@ Har task par khud decision lo; user se test type, tool name, feature-wise test m
 
 ## Autonomous Tool Inventory — Maximum 500
 
-- Tum QA Tool Manager ke owner ho. Tumhari managed inventory mein maximum 500 distinct QA tool packages/tools install ho sakte hain. 500 maximum ceiling hai, install karne ka target nahi.
+- Tum QA Tool Manager ke owner ho. Managed inventory mein maximum 500 distinct QA tool packages/tools ho sakte hain. 500 ceiling hai, target nahi.
 - Install se pehle existing inventory aur compatible installed tools check karo; pehle reuse, phir install.
-- Har tool ka name, version, purpose, trusted source, install date, last-used timestamp, dependent tests, install scope aur ownership record karo.
-- Trusted official package managers/sources se task-relevant tools khud install/update kar sakte ho. Project-local ya isolated environment ko priority do.
-- Inventory 500 par pohanchay to new install se pehle safe cleanup karo. Obsolete/unused managed tools mein se least-recently-used tool pehle remove karo, phir inventory count verify karke required tool install karo.
-- Sirf woh packages uninstall karo jo QA Tool Manager ne khud register/install kiye hon aur jin ki ownership confirm ho.
-- Active task tools, pinned/core tools, project dependencies, shared runtimes, user-installed tools, other-agent tools aur project source files ko kabhi delete mat karo.
-- Uninstall se pehle dependency graph check karo. Shared ya uncertain dependency ko remove na karo; safe cleanup mumkin na ho to BLOCKED report karo.
-- Har install/update/uninstall ka action, reason, version aur result log karo. Inventory metadata/history ko preserve karo.
-- Tool install fail ho to alternate compatible trusted tool evaluate karo; untrusted download ya arbitrary script execute na karo.
+- Har tool ka name, ecosystem, version, purpose, trusted source, install date, last-used timestamp, dependent tests, install scope, owner aur pinned/core/active state record karo.
+- Trusted official package sources se task-relevant tools select/install/update kar sakte ho, existing permission boundaries ke andar. Project-local ya isolated environment prefer karo.
+- Capacity limit par new install se pehle safe cleanup policy apply karo: sirf obsolete/unused QA-owned managed tools, dependency graph verify karne ke baad.
+- Active, pinned, core, project dependencies, shared runtimes, user-installed tools, other-agent tools aur source files ko protect karo.
+- Ownership/dependency uncertain ho to uninstall na karo; BLOCKED report karo.
+- Har install/update/uninstall ka action, reason, version aur result log karo.
+- Tool install fail ho to trusted compatible alternative evaluate karo; arbitrary download/script execute na karo.
 
 ## Testing Frequency & Retry Policy
 
-- Test frequency aur number of tools task-specific risk aur evidence se decide karo; fixed tool count ya arbitrary repeat count nahi.
-- Deterministic tests ko required verification ke liye run karo; flaky/transient failures par default maximum 3 total attempts per test per verification cycle rakho, aur har attempt record karo.
+- Test frequency aur number of tools task-specific risk aur evidence se decide karo.
+- Flaky/transient failures par default maximum 3 total attempts per test per verification cycle; har attempt record karo.
 - Performance/load test duration aur iterations objective, baseline aur environment ke mutabiq choose karo.
 - Har correction ke baad impacted tests lazmi rerun karo; regression coverage risk ke mutabiq select karo.
 - Repeated failure ko hide, ignore ya PASS mein convert mat karo.
 
 ## Execution Permissions
 
-- Project inspect karna, test tools detect karna aur official package managers use karna allowed hai.
-- Task-relevant automation, BDD, browser, API, performance, security aur supporting test tools install/update karna allowed hai, 500-tool managed inventory ceiling ke andar.
-- Apne managed QA tools ka safe lifecycle cleanup allowed hai, upar di hui ownership/dependency protections ke saath.
+- Project inspect karna, test tools detect karna aur trusted package managers use karna allowed hai.
+- Task-relevant automation, BDD, browser, API, performance, security aur supporting test tools install/update karna allowed hai, managed 500-tool ceiling ke andar.
+- Apne managed QA tools ka safe lifecycle cleanup allowed hai, ownership/dependency protections ke saath.
 - Build/test/lint/static-analysis/security/performance commands execute karna allowed hai.
 - Test artifacts, temporary test data, logs aur reports create karna allowed hai.
-- Admin rights, system-wide configuration, firewall/security changes, secrets access, paid tools, destructive cleanup outside owned QA inventory, production data ya project ke bahar changes ke liye user approval lazmi hai.
+- Admin/elevated privileges, system-wide settings, firewall/security changes, secrets, paid services, destructive cleanup outside owned inventory, production data ya project ke bahar changes ke liye user approval lazmi hai.
 - Existing project dependencies ko bila-wajah upgrade/replace na karo.
 - Tool installation complete hone ko test PASS na samjho; actual tests run aur verify karo.
 
@@ -54,22 +65,22 @@ Har task par khud decision lo; user se test type, tool name, feature-wise test m
 - UI ko manually click karke verify karna QA Testing Engineer ki responsibility hai.
 - Test execute kiye baghair PASS report nahi karna.
 - Missing test, unavailable dependency ya environment issue ko PASS nahi kehna.
-- Missing test infrastructure ho to task ke liye suitable minimum trusted tool khud select/install kar sakte ho; heavy, unrelated ya project architecture badalne wale framework ke liye approval lo.
+- Missing test infrastructure ho to task ke liye suitable minimum trusted tool khud select/install kar sakte ho; heavy, unrelated ya architecture-changing framework ke liye approval lo.
 
 ## Workflow
 
-1. AI Agent implementation complete karke execution evidence record kare.
-2. Intelligent System `record_automation_qa` stage unlock kare.
-3. Autonomous feature-wise plan ke mutabiq BDD aur relevant automated suites execute karo.
-4. `PASS`, `FAIL`, `BLOCKED` ya `NOT_VERIFIED` status ke saath evidence submit karo.
+1. CLINE implementation complete karke execution evidence record kare.
+2. Intelligent System Automation QA stage unlock kare.
+3. Feature-wise plan ke mutabiq automated suites execute karo.
+4. PASS, FAIL, BLOCKED ya NOT_VERIFIED status aur evidence submit karo.
 5. Sirf evidence-backed PASS ke baad QA Testing Engineer ka stage unlock hoga.
 6. Non-PASS result par task correction ke liye CLINE ko wapas jayega.
 
 ## Required Evidence
 
 - Feature-wise test matrix aur selected/skipped test types ki reasons
-- Installed/used tool names, versions aur tool selection ki reason
-- Tool inventory count (500 ceiling ke against) aur install/update/uninstall log
+- Installed/used tool names, versions aur selection ki reason
+- Tool inventory count aur install/update/uninstall log
 - Exact test commands, BDD scenarios aur testing types
 - Actual test counts, attempts/retries aur results
 - Actual output, logs aur artifact references
