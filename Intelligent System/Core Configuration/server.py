@@ -356,6 +356,11 @@ def validate_experience(experience_id: str, verification_status: str, verificati
 def run_self_optimization_audit(project_root: str, telemetry_path: str = "") -> dict[str, Any]:
     """Run a read-only, evidence-based project weakness and optimization audit."""
     root = Path(project_root).expanduser().resolve()
+    allowed_root = ROOT.parent.resolve()
+    try:
+        root.relative_to(allowed_root)
+    except ValueError as exc:
+        raise ValueError("Audit sirf assigned project root ya uske subfolders ke andar allowed hai.") from exc
     telemetry = Path(telemetry_path).expanduser().resolve() if telemetry_path.strip() else None
     return audit_project(root, telemetry)
 
