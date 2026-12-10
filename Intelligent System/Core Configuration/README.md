@@ -54,7 +54,7 @@ Har user task ke liye connected AI Agent:
 1. MCP handshake kare aur `start_task` call kare. Yeh call prompt/analysis/plan ke mutabiq relevant `VERIFIED` experience lessons bhi return karta hai.
 2. Har relevant lesson ko current files, versions, dependencies aur error evidence ke against check kare; applicable lesson ko actual implementation plan mein use kare. Purana fix blindly copy na kare.
 3. Project files inspect karke assigned kaam khud implement kare. Sirf bataye nahi ke kya karna chahiye; verified host tools ke zariye changes aur commands execute kare.
-4. Har failure par Autonomy Engine recovery case khole, root cause diagnose kare, safe distinct strategy choose kare, AI Agent se actual repair karwaye aur relevant QA se independent retest karwaye.
+4. Har failure par Autonomous Intelligent Engine recovery case khole, root cause diagnose kare, safe distinct strategy choose kare, AI Agent se actual repair karwaye aur relevant QA se independent retest karwaye.
 5. FAIL/NOT_VERIFIED ke baad task ko rework mein wapas le, fix kare aur impacted automated + manual checks dobara chalaye. Yeh convergence loop evidence-backed PASS tak chalta rahe jab tak koi external approval, unavailable host capability, unsafe action, ya koi nayi safe strategy na bachne wala genuine blocker na ho.
 6. Successful task ke baad implementation/repair details aur QA evidence record kare. Dono QA PASS ke baad MCP automatically ek VERIFIED experience lesson save karta hai; future `start_task` calls matching lessons return karengi.
 
