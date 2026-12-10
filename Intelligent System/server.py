@@ -1,6 +1,7 @@
 """MCP workflow gate for Intelligent System."""
 from __future__ import annotations
 import json
+import hashlib
 import os
 import tempfile
 import uuid
@@ -41,6 +42,45 @@ def save(value: dict[str, Any]) -> None:
 def require_task(value: dict[str, Any]) -> None:
     if not value.get("task_id"):
         raise ValueError("Active task nahi. Pehle start_task call karo.")
+
+def verify_evidence_payload(evidence: str) -> dict[str, Any]:
+    """Require a structured manifest and verify evidence files before accepting PASS."""
+    try:
+        manifest = json.loads(evidence)
+    except (TypeError, json.JSONDecodeError):
+        raise ValueError("PASS ke liye evidence plain text nahi; structured JSON evidence manifest hona chahiye.")
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
+        raise ValueError("Evidence manifest schema_version 1 required hai.")
+    commands = manifest.get("commands")
+    artifacts = manifest.get("artifacts")
+    if not isinstance(commands, list) or not commands:
+        raise ValueError("Evidence manifest mein executed command records required hain.")
+    if not isinstance(artifacts, list) or not artifacts:
+        raise ValueError("Evidence manifest mein verified artifact files required hain.")
+    evidence_root = (ROOT.parent / "qa-evidence").resolve()
+    verified = []
+    for command in commands:
+        if not isinstance(command, dict) or not isinstance(command.get("exit_code"), int):
+            raise ValueError("Har command record mein integer exit_code required hai.")
+        if command["exit_code"] != 0:
+            raise ValueError(f"Evidence command failed: {command.get('command', 'unknown')}")
+    for artifact in artifacts:
+        if not isinstance(artifact, dict) or not artifact.get("path") or not artifact.get("sha256"):
+            raise ValueError("Har artifact mein path aur sha256 required hain.")
+        candidate = (evidence_root / str(artifact["path"])).resolve()
+        try:
+            candidate.relative_to(evidence_root)
+        except ValueError:
+            raise ValueError("Evidence artifact qa-evidence directory ke bahar point nahi kar sakta.")
+        if not candidate.is_file():
+            raise ValueError(f"Evidence artifact file nahi mili: {artifact['path']}")
+        digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        if digest.lower() != str(artifact["sha256"]).lower():
+            raise ValueError(f"Evidence SHA-256 mismatch: {artifact['path']}")
+        verified.append({"path": str(candidate), "sha256": digest})
+    return {"verified": True, "task_id": manifest.get("task_id"),
+            "command_count": len(commands), "artifacts": verified}
+
 
 def check_status(status: str, evidence: str) -> str:
     status = status.strip().upper()
@@ -88,8 +128,9 @@ def record_automation_qa(status: str, summary: str, evidence: str) -> dict[str, 
     if value.get("phase") != "automation_qa":
         raise ValueError("Automation QA se pehle AI Agent execution record lazmi hai.")
     status = check_status(status, evidence)
+    evidence_check = verify_evidence_payload(evidence) if status == "PASS" else None
     value["automation_qa"] = {"status": status, "summary": summary.strip(),
-                              "evidence": evidence.strip(), "recorded_at": now()}
+                              "evidence": evidence.strip(), "evidence_verification": evidence_check, "recorded_at": now()}
     value["manual_qa"] = None
     value["phase"] = "manual_qa" if status == "PASS" else "rework"
     value["updated_at"] = now()
