@@ -275,3 +275,14 @@ On the first `follow AGENTS.md` request in a project environment, perform the De
 - produce a truthful readiness report, with every check marked PASS, FAIL, BLOCKED or NOT_VERIFIED.
 
 This is a readiness-only operation: do not implement product features, refactor application code, or alter application source. Use bounded retries with alternate safe strategies; never run an uncontrolled infinite loop. If a check cannot be repaired safely, stop that check with its exact blocker and continue other independent checks.
+
+## 19. Universal Autonomous Self-Healing Engine
+
+`AUTONOMOUS_SELF_HEALING_ENGINE.md` is the mandatory recovery policy for all task and readiness failures. It covers project/code/configuration, agent/MCP, both QA roles, tools/dependencies, build/deployment, EXE/runtime/UI, framework health and evidence/governance failures—not only a particular DLL or technology.
+
+The connected AI Agent detects, diagnoses, plans and executes authorized local repairs. QA Automation Engineer and QA Testing Engineer perform their respective automated and real-runtime retests. Governance verifies evidence and prevents false PASS. The MCP server persists recovery cases and enforces the recovery state machine through `start_recovery`, `record_recovery_attempt`, `complete_recovery` and `get_recovery_status`.
+
+Default recovery budget is 8 attempts, with a hard maximum of 12 per case. The agent must use new evidence and alternate safe strategies, not repeat an identical failed action. Risky changes require backups/rollback. Elevated/system-wide/security/destructive/paid/credential or out-of-scope actions require user approval. If no safe strategy remains or the retry budget is exhausted, preserve evidence and report BLOCKED rather than looping forever.
+
+**Execution boundary:** MCP records and governs recovery; it does not itself execute local PowerShell, edit files or operate the desktop. Those actions must be performed by the connected AI Agent using capabilities it has actually verified. A recovery is RESOLVED only after independent retesting and evidence-backed verification. Repository changes alone do not prove the feature works on Windows.
+
