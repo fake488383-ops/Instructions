@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "owner": "QA Automation Engineer",
+  "max_managed_tools": 500,
+  "limit_is_ceiling_not_target": true,
+  "count": 0,
+  "tools": [],
+  "required_record_fields": [
+    "ecosystem",
+    "package_name",
+    "version",
+    "purpose",
+    "source",
+    "install_date",
+    "last_used",
+    "dependent_tests",
+    "install_scope",
+    "owner",
+    "pinned",
+    "core",
+    "active"
+  ],
+  "policy_ref": "TOOL_INVENTORY_POLICY.md",
+  "note": "Initial empty registry. Populate only after verifying actual tool installation and ownership; do not assume tools are installed."
+}
