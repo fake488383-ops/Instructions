@@ -101,3 +101,23 @@ Core tools stay installed. Adaptive tools are eligible for review after 45 days 
 
 ## Dedicated Tools Directory
 All QA Automation tools MUST be installed only inside `QA Automation Engineer/Tools/<ToolName>/`, each with its own isolated environment. Global, system-wide, user-profile-wide and cross-engineer installs are prohibited. Python virtual environments, Node package prefixes and portable binaries must remain inside that tool's folder. If isolation is unsupported, do not install elsewhere; report BLOCKED. See `Tools/README.md`.
+
+
+## Recommended Core Tools and Isolated Installer
+
+Core baseline (install only when missing; each gets its own directory):
+- `Tools/pytest/.venv`: pytest + pytest-cov.
+- `Tools/playwright/.venv`: Playwright Python package; browser binaries stay under `Tools/playwright/.cache/ms-playwright`.
+- `Tools/pyright/`: Pyright installed with a local npm prefix; requires an existing Node.js runtime.
+- `Tools/ruff/.venv`: Ruff.
+- CTest + Qt Test: detect and reuse the project's verified CMake/Qt installation; do not duplicate the Qt SDK or alter the application dependency graph.
+
+Run `Intelligent System/install_qa_tools.ps1 -Engineer Automation` from the project root to install missing supported packages into their dedicated folders. It does not install globally. Verify versions and inventory after installation. The repository commit itself does not mean the packages are installed on a Windows machine.
+
+## New System Capabilities (Points 2–6)
+
+- Evidence Verification: structured manifests, real file existence/hash checks and command exit-code validation.
+- Tool Installer: allowlisted package installation into engineer-owned isolated directories only.
+- Project Impact Analysis: changed-file and dependency impact mapping to choose affected tests; unknown impact triggers broader regression.
+- Self-Improvement: learn from verified QA history and recommend changes; sandbox/validation and rollback required. Governance/security rules cannot self-weaken.
+- Runtime Health: MCP state, stale task, evidence storage and tool environment health checks. Health monitor does not silently restart or rewrite user processes.
