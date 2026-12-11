@@ -58,6 +58,11 @@ def execute_package(eco,folder,pkg,version,action):
 def lifecycle(a):
     d=load(); item=find(d,a.ecosystem,a.package)
     folder=safe_dir(a.tool_dir or a.package.replace("/","_").replace("@",""))
+    if a.action=="deactivate":
+        if not item: raise ValueError("Tool is not registered")
+        if item.get("owner")!=OWNER or item.get("core") or item.get("pinned") or item.get("dependent_tests") or item.get("used_by_tasks"):
+            raise ValueError("Cannot deactivate protected or task-referenced tool")
+        item["active"]=False; save(d); audit({"event":"deactivated","package":a.package}); print("Tool marked inactive after caller verified no process/task is using it."); return 0
     if a.action in ("install","update"):
         if item and Path(item.get("install_path","")).resolve()!=folder: raise ValueError("Registered tool path mismatch")
         if a.action=="install" and item and folder.exists():
@@ -92,7 +97,7 @@ def record_use(a):
     save(d); audit({"event":"tool_used","package":a.package,"task_id":a.task_id,"test_id":a.test_id}); return 0
 def main():
     p=argparse.ArgumentParser(); s=p.add_subparsers(dest="cmd",required=True)
-    for action in ("install","update","uninstall"):
+    for action in ("install","update","deactivate","uninstall"):
         q=s.add_parser(action); q.add_argument("--ecosystem",choices=["python","npm"],required=True); q.add_argument("--package",required=True); q.add_argument("--version"); q.add_argument("--tool-dir"); q.add_argument("--purpose"); q.add_argument("--source"); q.add_argument("--core",action="store_true"); q.set_defaults(action=action)
     q=s.add_parser("record-use"); q.add_argument("--ecosystem",required=True); q.add_argument("--package",required=True); q.add_argument("--task-id"); q.add_argument("--test-id")
     a=p.parse_args()
