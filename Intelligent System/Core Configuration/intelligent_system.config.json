@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "entry_point": "../../AGENTS.md",
   "mcp_server": {
-    "script": "server.py",
+    "script": "Core Configuration/server.py",
     "transport": "stdio",
     "command": "python",
     "arguments": [
-      "server.py"
+      "Core Configuration/server.py"
     ],
     "python_minimum": "3.10",
     "requirements_file": "requirements.txt"
@@ -405,7 +405,8 @@
     "validate_experience",
     "run_self_optimization_audit",
     "record_optimization_result",
-    "get_optimization_history"
+    "get_optimization_history",
+    "validate_workflow_configuration"
   ],
   "state_file": ".intelligent_system_state.json",
   "engineers": {
