@@ -4,7 +4,9 @@ Yeh folder AI Agent ke task workflow ko control aur verify karta hai. Root `AGEN
 
 ## 1. Task ka complete workflow
 
-Har user request par isi order ko follow karo:
+**Important mode separation:** Jab tak first Development Readiness Gate fully PASS nahi hota, sirf Section 18 ka verification-only readiness workflow allowed hai. Product feature development aur application-source changes locked rahenge. Readiness ke dauran sirf Intelligent System/MCP/host/QA tooling ki safe setup repairs allowed hain. Readiness PASS ke baad hi neeche diya gaya development workflow user ke development task par chalega.
+
+Har development request par isi order ko follow karo:
 
 1. **User Prompt:** User ka exact goal, constraints aur acceptance criteria samjho.
 2. **Intelligent System Analysis:** Existing project ko inspect karo, request ko analyze karo, scope aur risks identify karo, aur clear execution plan banao. Jo information verify nahi hui usay assumption ke taur par label karo.
@@ -33,7 +35,7 @@ python -m pip install -r "Intelligent System/Core Configuration/requirements.txt
 
 `intelligent_system.config.json` mein generic launch metadata aur required workflow tools listed hain. Is file ko host-specific MCP config samajh kar blindly copy na karo; host ke MCP settings mein command aur absolute `server.py` path map karo.
 
-Connection tabhi verified hai jab AI Agent host server ko start/connect kar sake aur `get_workflow_status` tool ka real response receive kare. Sirf config file likh dena successful connection ka proof nahi hai.
+Connection tabhi verified hai jab connected AI Agent host server ko start/connect kare, MCP tools discover kare, `get_system_capabilities` aur `get_workflow_status` dono invoke kare, aur unke real responses receive kare. Sirf config file ya connected badge successful connection ka proof nahi hai. First readiness gate mein actual request/response round-trip evidence record karo.
 
 ## 3. MCP workflow tools
 
@@ -276,18 +278,30 @@ Intelligent System is an MCP server, not a connected AI Agent-, Kilo Code-, VS C
 
 MCP compatibility means the server can expose its tools to any conforming host. It does not guarantee every host can execute PowerShell, install packages, launch desktop applications, inspect screenshots, or interact with the local project. The connected agent must independently verify those host capabilities during Development Readiness. Missing capabilities must be reported as `BLOCKED` or `NOT_VERIFIED`, never silently assumed.
 
-### First connection and readiness
+### First connection: verification-only Development Readiness Gate
 
-Jab project mein Intelligent System folder pehli dafa add ho, `follow agent roadmap` trigger par Development Readiness Gate feature development se pehle complete karo. Baad ke tasks par same MCP connection reuse karo, live handshake aur task-specific checks chalao; verified tools ko dobara install na karo. The gate is host-neutral and must:
-- verify the live MCP handshake by invoking real tools;
-- inspect the project root, technology stack, build targets and existing test setup without changing application source;
-- verify the two QA roles and their required resources;
-- bootstrap only missing allowlisted QA tools in isolated engineer-owned folders;
-- execute tool smoke checks, framework self-tests and relevant project build/launch checks where available;
-- verify that evidence and temporary outputs stay in the designated QA/evidence locations;
-- produce a truthful readiness report, with every check marked PASS, FAIL, BLOCKED or NOT_VERIFIED.
+Jab Intelligent System kisi project mein pehli dafa setup ho, ya uski readiness/MCP connection abhi verified na ho, user ke `follow agent.md`, `follow agents.md`, `follow AGENTS.md` ya `follow agent roadmap` kehne par yeh gate automatically start karo. Root entry file ka actual naam `AGENTS.md` hai; trigger phrase `follow agent.md` bhi isi file ko refer karta hai.
 
-This is a readiness-only operation: do not implement product features, refactor application code, or alter application source. Har safely repairable readiness failure par connected AI Agent actual repair kare aur relevant check dobara run kare. Persistent safe recovery cycle ko verified PASS tak continue karo; sirf approval boundary, unavailable host capability, unsafe action ya no-new-safe-strategy par us check ko genuine blocker ke saath rok do. Independent checks phir bhi continue karo.
+**Is phase ka maqsad sirf Intelligent System ko development ke liye ready aur verified banana hai.** Is phase mein:
+- Product feature implement nahi karna.
+- Application source code edit, refactor ya restructure nahi karna.
+- User ke development task par coding start nahi karni.
+- Sirf readiness se related configuration, MCP connection, framework dependency, QA tool setup, test harness ya verification defect ko safe project-scoped tareeqay se repair kiya ja sakta hai.
+
+The connected AI Agent must autonomously verify:
+1. **MCP server:** Python/runtime requirement, server script path, stdio launch, clean startup, shutdown behavior and absence of startup errors.
+2. **Live connection:** MCP client successfully connects; discovers the real server tools; invokes `get_system_capabilities` and `get_workflow_status`; receives valid responses; and records a genuine request/response round trip.
+3. **Agent communication:** The connected AI Agent can invoke the Intelligent System tools and correctly receive/interpret their responses. A saved config or green connection indicator alone is not proof.
+4. **Host capabilities:** Actual availability of terminal/PowerShell (when applicable), project file inspection, command execution, build/test execution, EXE launch and desktop interaction where required. Verify each separately; unavailable capabilities are BLOCKED/NOT_VERIFIED, never assumed.
+5. **Intelligent System resources:** Required configuration, workflow tools, Autonomous Engine, recovery/evidence mechanisms and self-tests are present and operational.
+6. **QA roles:** Exactly two roles exist and are correctly separated: QA Automation Engineer and QA Testing Engineer. Verify their role files, capability profiles, policies, folders and ownership boundaries. No other engineer roles or Engineer Team are to be created or assumed.
+7. **QA tools:** Inspect both isolated QA tool environments, reuse verified installations, install only missing allowlisted tools through the connected agent's own terminal, verify installed versions and run tool smoke checks. Installation by itself is not a QA PASS.
+8. **Framework and project readiness:** Run Intelligent System self-tests, inspect the existing project structure/technology/build configuration and verify available build/launch prerequisites without modifying product source. Run only non-destructive readiness probes.
+9. **Evidence and reporting:** Record actual commands, exit codes, tool responses, versions, logs and artifact hashes where required. Every mandatory gate must have a truthful PASS/FAIL/BLOCKED/NOT_VERIFIED result.
+
+**Persistent repair and verification loop:** Har safely repairable readiness failure par connected AI Agent root cause diagnose kare, sirf readiness-related safe repair execute kare, phir failed check aur uske dependent checks dobara run kare. Koi fixed retry limit nahi; har retry mein distinct evidence-based strategy use karo, failed command ko blindly repeat na karo. Independent checks continue rakho. Loop tab tak chale jab tak tamam mandatory checks evidence-backed PASS na hon ya genuine external capability, approval, permission ya safety blocker document na ho.
+
+**Development lock:** Jab tak tamam mandatory checks PASS nahi hotay, Intelligent System ko `NOT READY` rakho aur product development start na karo. Sirf complete PASS ke baad `DEVELOPMENT READY` report do. Uske baad future development prompts par existing verified MCP connection reuse karo; readiness tools ko bila-wajah reinstall na karo.
 
 ## 19. Universal Autonomous Self-Healing Engine
 
