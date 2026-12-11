@@ -15,3 +15,10 @@ QA Testing Engineer owns hands-on real-application testing, manual exploration, 
 
 ## Tool ceiling
 Maximum 500 distinct QA-owned managed tools. This is a ceiling, not an installation target. Reuse suitable tools and retain repeatedly needed installations; remove only safe, obsolete QA-owned tools after dependency and ownership checks.
+
+## Full manual UI and tool capabilities
+- `desktop_ui_controller.py` — checks desktop interaction availability and provides screenshot, mouse, keyboard, typing, pointer movement and scrolling actions through the connected interactive host session.
+- `tool_lifecycle_engine.py` — installs, updates, deactivates and safely uninstalls QA Testing-owned Python/npm tools in isolated per-tool folders.
+- `qa_tool_inventory.json` — independent inventory for QA Testing Engineer; do not share or overwrite QA Automation Engineer's inventory.
+
+Use all project-scoped QA permissions already granted. Verify actual host desktop, terminal and filesystem capabilities before use; written permissions cannot create OS/host access that is not exposed. Never claim a manual UI PASS without real interaction and evidence.
