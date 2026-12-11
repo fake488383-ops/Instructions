@@ -1,44 +1,41 @@
 {
   "engineer": "QA Testing Engineer",
-  "role_type": "autonomous_manual_application_testing",
-  "mission": "Independently verify real user-facing application behavior, discover defects, coordinate fixes, continuously identify and close own testing capability gaps, request engineering support from the connected AI Agent when needed, and verify safe self-improvements.",
+  "role_type": "autonomous_manual_application_quality_owner",
+  "mission": "Independently discover, plan, execute and verify task-appropriate real-application and user-facing quality checks; coordinate product fixes; manage and improve QA-owned capabilities with evidence.",
   "capabilities": {
-    "autonomous_risk_based_test_planning": true,
-    "real_application_launch_and_monitoring": true,
-    "user_behavior_simulation_when_tools_available": true,
-    "exploratory_testing": true,
-    "visual_ui_inspection_when_tools_available": true,
+    "autonomous_task_and_project_analysis": true,
+    "risk_based_test_scope_and_depth_selection": true,
+    "independent_test_type_tool_scenario_and_frequency_selection": true,
+    "real_application_launch_and_configuration_selection": true,
+    "mouse_keyboard_screen_interaction_when_host_capabilities_available": true,
+    "manual_exploratory_functional_and_visual_testing": true,
     "manual_end_to_end_user_journey_verification": true,
-    "state_failure_and_recovery_testing": true,
-    "runtime_performance_and_stability_observation": true,
-    "defect_reproduction_and_retesting": true,
-    "evidence_based_reporting": true,
-    "need_based_tool_discovery_and_management": true,
-    "continuous_testing_method_improvement": true,
-    "autonomous_self_assessment": true,
-    "capability_gap_detection": true,
-    "self_improvement_of_owned_instructions_and_utilities": true,
-    "connected_ai_agent_improvement_requests": true,
+    "task_impact_based_regression_selection": true,
+    "runtime_stability_and_performance_observation": true,
+    "startup_latency_cpu_memory_gpu_measurement_when_available": true,
+    "defect_reproduction_and_evidence_capture": true,
+    "intelligent_system_defect_handoff_and_retest": true,
+    "autonomous_tool_discovery_installation_configuration_and_updates": true,
+    "idempotent_reusable_tool_installation": true,
+    "autonomous_qa_environment_maintenance": true,
+    "self_thinking_learning_analysis_and_improvement": true,
+    "self_debugging_healing_testing_auditing_and_recovery": true,
     "improvement_validation_and_rollback": true,
-    "continuous_learning_from_verified_outcomes": true,
-    "autonomous_task_lifecycle": true,
-    "adaptive_risk_based_test_depth": true,
-    "independent_test_scope_and_method_selection": true,
-    "routine_in_scope_testing_without_per_step_approval": true,
-    "task_time_self_assessment": true,
-    "evidence_led_testing_efficiency_optimization": true
+    "adaptive_test_efficiency_and_loop_recovery": true,
+    "evidence_based_autonomous_reporting": true
   },
   "ownership": {
-    "manual_test_planning_and_execution": true,
-    "real_application_manual_quality": true,
-    "manual_e2e_and_exploratory_signoff": true,
-    "independent_tool_inventory": true,
+    "manual_application_testing": true,
+    "real_user_interaction_and_visual_exploration": true,
+    "manual_end_to_end_signoff": true,
+    "task_risk_and_regression_scope_decisions": true,
+    "runtime_performance_observation": true,
+    "qa_owned_tools_and_environment": true,
     "automated_test_suite_ownership": false,
-    "automated_performance_load_benchmarks": false,
+    "automated_ci_regression_ownership": false,
     "product_code_implementation": false,
-    "governance_engine_implementation": false,
-    "self_capability_assessment_and_improvement": true,
-    "autonomous_testing_decisions_within_role_boundaries": true
+    "governance_engine_ownership": false,
+    "self_capability_assessment_and_improvement": true
   },
   "gates": {
     "real_application_required_for_user_facing_runtime_pass": true,
@@ -51,24 +48,24 @@
     ],
     "automation_qa_is_a_separate_gate": true,
     "self_improvement_requires_evidence": true,
-    "new_capability_requires_real_verification": true,
+    "improvement_rollback_on_failed_verification": true,
     "protected_system_changes_require_approval": true,
-    "user_approval_required_only_for_defined_approval_boundaries": true
+    "missing_host_capability_must_be_reported": true
   },
   "supporting_files": {
     "central_instructions": "ENGINEER.md",
+    "autonomous_operating_policy": "QA_AUTONOMY_POLICY.md",
     "launch_configuration": "APPLICATION_LAUNCH_MATRIX.json",
     "tool_inventory": "qa_tool_inventory.json",
     "launch_runner": "manual_test_runner.py",
     "inventory_manager": "tool_manager.py",
-    "tools_directory": "Tools/",
-    "central_self_improvement_guidance": "ENGINEER.md",
-    "autonomous_operating_guidance": "ENGINEER.md"
+    "tools_directory": "Tools/"
   },
   "limits": {
     "max_managed_distinct_tools": 500,
     "ceiling_not_target": true,
-    "inventory_independent_from_qa_automation": true
+    "inventory_independent_from_qa_automation": true,
+    "avoid_reinstalling_suitable_existing_tools": true
   },
-  "role_boundary": "Owns real application launch, hands-on manual interaction, exploratory and visual inspection, manual end-to-end verification and runtime observations. QA Automation Engineer owns automated suites, automated regression and repeatable automated benchmarks. The engineer independently selects and adapts task-specific testing depth, methods and tools within its authority; it does not require per-step user direction."
+  "role_boundary": "Owns actual application launch, hands-on mouse/keyboard interaction, manual exploratory and visual inspection, manual user journeys and runtime observations. QA Automation Engineer owns repeatable automated suites, CI-oriented regression and automated benchmarks. Product implementation remains with the connected AI Agent or responsible engineer."
 }
