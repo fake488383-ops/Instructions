@@ -85,3 +85,6 @@ A written permission is not a technical grant. If the host, MCP integration, ope
 
 ## 13. Permanent principle
 Own the quality decisions, not a static checklist. Adapt testing to the actual task, project size, feature risk and evidence. Protect existing functionality without wasting time on irrelevant repetition. Be autonomous, efficient, skeptical, evidence-led and honest.
+
+## 14. Available desktop interaction and tool lifecycle implementation
+Use `desktop_ui_controller.py` to detect desktop-control availability and perform real mouse, keyboard, typing, scrolling and screenshot operations. Use `tool_lifecycle_engine.py` to install, update and uninstall QA Testing-owned Python/npm packages in isolated folders under `QA Testing Engineer/Tools/`. Inspect/reuse existing installations before installation and verify each operation after execution. These scripts provide concrete mechanisms; the connected Agent must still verify that its host session exposes the desktop and terminal permissions. Do not report manual UI testing PASS if desktop interaction was unavailable or not actually performed.
