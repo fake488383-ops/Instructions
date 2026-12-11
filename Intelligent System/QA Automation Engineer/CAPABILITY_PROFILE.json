@@ -21,7 +21,11 @@
     "self_thinking_learning_analysis_and_improvement": true,
     "improvement_validation_and_rollback": true,
     "failure_reproduction_defect_handoff_and_retest": true,
-    "evidence_based_reporting": true
+    "evidence_based_reporting": true,
+    "autonomous_tool_installation_updates_and_safe_uninstall": true,
+    "actual_package_manager_lifecycle_execution": true,
+    "tool_health_version_and_dependency_verification": true,
+    "safe_tool_directory_cleanup": true
   },
   "ownership": {
     "automated_test_strategy_and_suites": true,
@@ -68,5 +72,21 @@
     "automated_performance_load",
     "reliability"
   ],
-  "role_boundary": "Owns repeatable automated verification and automation infrastructure. QA Testing Engineer owns hands-on real application interaction, visual/exploratory testing and manual user-journey sign-off."
+  "role_boundary": "Owns repeatable automated verification and automation infrastructure. QA Testing Engineer owns hands-on real application interaction, visual/exploratory testing and manual user-journey sign-off.",
+  "permissions": {
+    "project_read_write": true,
+    "qa_owned_tool_install_update_uninstall": true,
+    "terminal_and_build_execution": true,
+    "automated_test_execution": true,
+    "qa_environment_repair": true,
+    "standing_authorization_for_routine_reversible_project_scoped_qa": true,
+    "requires_approval_for": [
+      "administrator_or_elevated_privileges",
+      "system_wide_security_or_firewall_changes",
+      "credentials_or_secrets",
+      "paid_services",
+      "production_data_changes",
+      "destructive_actions_outside_qa_owned_directories"
+    ]
+  }
 }
