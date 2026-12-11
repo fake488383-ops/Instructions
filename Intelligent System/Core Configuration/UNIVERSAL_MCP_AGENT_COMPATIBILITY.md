@@ -1,41 +1,46 @@
 # Universal MCP Agent Compatibility
 
-Intelligent System is an MCP server and is not tied to a specific AI coding agent, editor, IDE, or vendor.
+Intelligent System is a vendor-neutral MCP server. It can be connected to any AI agent host that implements the required MCP client capabilities; the framework must not depend on a named agent, editor, IDE or vendor.
 
 ## Supported host contract
 
-Any AI agent host can use this framework when it supports all of these MCP client capabilities:
+A compatible AI agent host must be able to:
+- Launch a local MCP server over stdio.
+- Discover the tools exposed by that server.
+- Invoke discovered tools and receive/interpret real responses.
+- Use its own available project/terminal capabilities for checks that the MCP server cannot perform itself.
 
-- Launch a local MCP server using stdio.
-- Discover tools exposed by the server.
-- Invoke discovered tools and receive their real responses.
-
-The host connects to the same `Intelligent System/Core Configuration/server.py`. Only the host's MCP settings differ. Keep those settings in the host's own configuration; do not create vendor-specific project adapters unless a real protocol incompatibility is demonstrated.
+Every compatible host connects to the same `Intelligent System/Core Configuration/server.py`. Only the host's MCP client configuration differs. Keep host-specific settings in that host's own configuration; do not create vendor-specific project adapters unless an actual protocol incompatibility is proven.
 
 ## First connection handshake
 
-After connecting, the agent must invoke:
+The connected AI agent must:
+1. Launch/connect to the MCP server over stdio.
+2. Discover the server's actual tools.
+3. Invoke `get_system_capabilities`.
+4. Invoke `get_workflow_status`.
+5. Capture and validate both real responses and the complete request/response round trip.
 
-1. `get_system_capabilities`
-2. `get_workflow_status`
+A saved configuration or visible connected badge is not proof of successful communication.
 
-A visible connected badge or saved configuration is not sufficient. Both calls must return real responses.
+## First-run Development Readiness Gate — verification only
 
-## Host capability checks
+When the Intelligent System is first introduced into a project, or its readiness/connection is not verified, the root trigger phrases `follow agent.md`, `follow agents.md`, `follow AGENTS.md` and `follow agent roadmap` start the Development Readiness Gate.
 
-MCP tool connectivity does not automatically grant terminal, PowerShell, filesystem, build, EXE-launch, or desktop UI access. During the first Development Readiness Gate, verify each capability separately and report PASS, FAIL, BLOCKED, or NOT_VERIFIED with evidence.
+This first-run phase is strictly for verification and readiness. It must not implement user-facing features, start project development, or modify application source code. Safe, project-scoped repairs are permitted only when required to make the Intelligent System, MCP connection, connected host, QA environments or verification checks operational.
 
-## Agent-neutral roles
+The gate verifies the live MCP connection and tool invocation, agent-to-server request/response communication, host capabilities, Intelligent System workflow/recovery/evidence tools, exactly the two QA roles and their resources, required isolated QA tools and smoke checks, framework self-tests, existing project/build prerequisites, and evidence/reporting.
 
-The connected AI agent is the implementation agent. The only framework engineer roles are:
+The connected AI agent must autonomously repair safely repairable readiness failures and rerun the failed and dependent checks. Continue without an arbitrary retry limit, using a distinct evidence-based strategy after each failure. Never repeat an identical failed action blindly. The gate ends only when every mandatory check has evidence-backed PASS or a genuine external/permission/safety blocker is recorded. No development is allowed before full PASS.
 
-- QA Automation Engineer
-- QA Testing Engineer
+After full readiness PASS, later development prompts use the already verified connection and the normal implementation → QA Automation Engineer → QA Testing Engineer workflow. Do not reinstall already verified tools unnecessarily.
 
-Do not hard-code CLINE, Kilo Code, VS Code, or another product as the required implementation agent.
+## Multiple AI agent hosts
 
-## Readiness-only first run
+The framework is agent-neutral and may be configured as an MCP client connection in multiple compatible AI agent hosts. With stdio, each host normally launches its own server process/session against the same server script. Each host must independently pass the handshake and host-capability checks.
 
-The first time the Intelligent System folder is introduced into a project, the `follow agent roadmap` trigger runs the complete Development Readiness Gate. Later task runs reuse the same single MCP stdio connection, perform a live handshake and task-specific checks, and do not repeat already verified installations. The first gate verifies the MCP connection, project technology and structure, QA framework resources, isolated QA tool installation and smoke tests, framework self-tests, and existing build/launch targets. It must not implement features or modify application source code.
+Do not assume concurrent agents can safely modify the same project or shared workflow state simultaneously. Before concurrent execution, verify state isolation/locking and define task ownership; otherwise serialize project-changing tasks. The framework must not hard-code vendor names.
 
-Use a persistent safe recovery cycle with new strategies and independent retests until PASS or a genuine external/safety blocker. Do not repeat identical failed actions blindly. Never report readiness PASS while a required check is failed, blocked, unverified, or missing evidence.
+## Capability boundary
+
+MCP connectivity does not automatically grant terminal, PowerShell, filesystem, build, EXE-launch or desktop UI access. Verify each required host capability separately and report PASS, FAIL, BLOCKED or NOT_VERIFIED with evidence. Unsupported capabilities must never be silently assumed.
