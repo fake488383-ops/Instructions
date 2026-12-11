@@ -399,6 +399,16 @@
             "psutil"
           ],
           "core": true
+        },
+        {
+          "name": "pyautogui",
+          "install_path": "QA Testing Engineer/Tools/pyautogui",
+          "ecosystem": "python",
+          "packages": [
+            "pyautogui"
+          ],
+          "core": true,
+          "purpose": "Desktop mouse keyboard and screenshot automation used by desktop_ui_controller.py"
         }
       ],
       "resources": {
