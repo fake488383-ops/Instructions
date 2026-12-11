@@ -19,12 +19,18 @@ Agar Automation QA fail, blocked ya unverified ho to Manual QA ko PASS ke liye b
 
 ## 2. MCP connection
 
-Is folder ka `server.py` MCP server hai aur stdio transport use karta hai. AI Agent host ko is server se connect karna hoga. Host configuration ka exact format AI Agent ke supported MCP client ke mutabiq set karo.
+Canonical MCP server `Intelligent System/Core Configuration/server.py` hai aur stdio transport use karta hai. `Intelligent System/server.py` ek compatibility launcher hai jo isi canonical server ko run karta hai; is liye purani Kilo Code MCP configuration ka root-level path bhi sahi server tak pohanchta hai. Dono entry points ek hi implementation launch karte hain.
 
-Server launch command:
+Canonical server launch command:
 
 ```bash
 python "Intelligent System/Core Configuration/server.py"
+```
+
+Legacy-compatible launch command:
+
+```bash
+python "Intelligent System/server.py"
 ```
 
 Python 3.10+ aur dependency install:
@@ -35,11 +41,12 @@ python -m pip install -r "Intelligent System/Core Configuration/requirements.txt
 
 `intelligent_system.config.json` mein generic launch metadata aur required workflow tools listed hain. Is file ko host-specific MCP config samajh kar blindly copy na karo; host ke MCP settings mein command aur absolute `server.py` path map karo.
 
-Connection tabhi verified hai jab connected AI Agent host server ko start/connect kare, MCP tools discover kare, `get_system_capabilities` aur `get_workflow_status` dono invoke kare, aur unke real responses receive kare. Sirf config file ya connected badge successful connection ka proof nahi hai. First readiness gate mein actual request/response round-trip evidence record karo.
+Connection tabhi verified hai jab connected AI Agent host server ko start/connect kare, MCP tools discover kare, `get_system_capabilities`, `get_workflow_status` aur `validate_workflow_configuration` invoke kare, aur unke real responses receive kare. `validate_workflow_configuration` server source ke actual MCP tool decorators ko JSON registry se compare karta hai, exactly do QA roles aur workflow order validate karta hai. Expected result `status: PASS`, `engineer_count: 2` hona chahiye. Sirf config file ya connected badge successful connection ka proof nahi hai. First readiness gate mein actual request/response round-trip evidence record karo.
 
 ## 3. MCP workflow tools
 
-- `get_system_capabilities`: Host-neutral handshake; identifies MCP stdio requirements, supported client capabilities and engineer roles.
+- `get_system_capabilities`: Host-neutral handshake; identifies MCP stdio requirements, supported client capabilities and exactly two engineer roles.
+- `validate_workflow_configuration`: Server ke actual MCP tool names ko JSON registry se compare karta hai aur two-role configuration, QA order aur final-report gates validate karta hai.
 - `start_task`: User prompt, analysis aur execution plan register karta hai.
 - `record_execution`: AI Agent ke implementation summary aur evidence ko register karta hai; iske baad Automation QA stage khulti hai.
 - `record_automation_qa`: Automation QA ka PASS/FAIL/BLOCKED/NOT_VERIFIED result aur evidence record karta hai.
