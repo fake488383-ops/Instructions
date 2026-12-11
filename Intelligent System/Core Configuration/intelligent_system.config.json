@@ -593,7 +593,7 @@
     "standard": "MCP",
     "server_transport": "stdio",
     "host_specific": false,
-    "supported_hosts": "Any AI agent host implementing MCP stdio server launch, tool discovery and tool invocation",
+    "supported_hosts": "Any AI agent host implementing MCP stdio server launch, tool discovery and tool invocation; no vendor-specific dependency.",
     "implementation_agent": "connected_mcp_client",
     "vendor_lock_in": false,
     "required_handshake_tools": [
@@ -614,6 +614,71 @@
       "BLOCKED",
       "NOT_VERIFIED"
     ],
-    "connection_indicator_alone_is_proof": false
+    "connection_indicator_alone_is_proof": false,
+    "multiple_hosts": {
+      "supported": true,
+      "connection_model": "Each compatible host launches its own stdio MCP server process/session using the same server.py.",
+      "require_independent_handshake_per_host": true,
+      "concurrent_project_writes": "Require verified shared-state isolation/locking and task ownership; otherwise serialize."
+    }
+  },
+  "readiness_gate": {
+    "mode": "verification_only",
+    "required_before_development": true,
+    "trigger_phrases": [
+      "follow agent.md",
+      "follow agents.md",
+      "follow AGENTS.md",
+      "follow agent roadmap"
+    ],
+    "first_run_or_unverified_connection_only": true,
+    "feature_development_allowed": false,
+    "application_source_modification_allowed": false,
+    "safe_readiness_repairs_allowed": true,
+    "allowed_readiness_repairs": [
+      "Intelligent System configuration and dependencies",
+      "MCP server launch and host connection setup",
+      "connected AI Agent MCP client configuration",
+      "missing allowlisted isolated QA tool installation",
+      "QA environment and verification harness repair",
+      "readiness test and evidence pipeline repair"
+    ],
+    "required_checks": [
+      "mcp_server_stdio_launch",
+      "mcp_tool_discovery",
+      "get_system_capabilities_invocation",
+      "get_workflow_status_invocation",
+      "agent_server_request_response_round_trip",
+      "connected_host_capabilities",
+      "intelligent_system_workflow_and_recovery_tools",
+      "exactly_two_qa_roles_and_resource_integrity",
+      "isolated_qa_tool_installation_and_smoke_checks",
+      "intelligent_system_framework_self_tests",
+      "existing_project_and_build_prerequisite_inspection",
+      "evidence_and_readiness_report_integrity"
+    ],
+    "verification_loop": {
+      "enabled": true,
+      "retry_budget": "unlimited_until_all_required_checks_pass_or_genuine_blocker",
+      "repair_only_readiness_scope": true,
+      "require_distinct_evidence_based_strategy_after_failure": true,
+      "blindly_repeat_failed_action": false,
+      "rerun_failed_and_dependent_checks": true,
+      "continue_independent_checks": true,
+      "stop_conditions": [
+        "all_required_checks_evidence_backed_PASS",
+        "genuine_external_capability_blocker",
+        "permission_or_approval_blocker",
+        "unsafe_or_irreversible_action_requires_approval"
+      ]
+    },
+    "development_unlock_condition": "all_required_checks_evidence_backed_PASS",
+    "readiness_statuses": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_VERIFIED"
+    ],
+    "never_claim_pass_without_execution_evidence": true
   }
 }
