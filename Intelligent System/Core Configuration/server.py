@@ -1,6 +1,7 @@
 """MCP workflow gate for Intelligent System."""
 from __future__ import annotations
 import json
+import ast
 import hashlib
 import os
 import tempfile
@@ -115,6 +116,8 @@ def get_system_capabilities() -> dict[str, Any]:
         "required_handshake": ["get_system_capabilities", "get_workflow_status"],
         "implementation_agent": "connected_mcp_client",
         "engineer_roles": ["QA Automation Engineer", "QA Testing Engineer"],
+        "engineer_count": 2,
+        "workflow_validation_tool": "validate_workflow_configuration",
         "readiness_entry_point": "../AGENTS.md",
         "readiness_instructions": "Core Configuration/README.md",
         "readiness_only_no_product_development": True,
@@ -125,6 +128,78 @@ def get_system_capabilities() -> dict[str, Any]:
         "recovery_execution_owner": "connected_mcp_client",
         "recovery_requires_independent_retest": True,
         "connection_indicator_alone_is_proof": False
+    }
+
+
+
+@mcp.tool()
+def validate_workflow_configuration() -> dict[str, Any]:
+    """Validate that the live server source, JSON tool registry, workflow and two QA roles agree."""
+    config_path = CONFIG_ROOT / "intelligent_system.config.json"
+    if not config_path.is_file():
+        return {"status": "FAIL", "errors": [f"Configuration file missing: {config_path}"]}
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        source = Path(__file__).read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(__file__))
+    except (OSError, json.JSONDecodeError, SyntaxError) as exc:
+        return {"status": "FAIL", "errors": [f"Unable to inspect server/configuration: {exc}"]}
+
+    actual_tools: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for decorator in node.decorator_list:
+            if (isinstance(decorator, ast.Call)
+                    and isinstance(decorator.func, ast.Attribute)
+                    and isinstance(decorator.func.value, ast.Name)
+                    and decorator.func.value.id == "mcp"
+                    and decorator.func.attr == "tool"):
+                actual_tools.add(node.name)
+
+    configured_tools = set(config.get("mcp_tools", []))
+    expected_roles = {"QA Automation Engineer", "QA Testing Engineer"}
+    engineer_config = config.get("engineers", {})
+    allowed_roles = set(engineer_config.get("allowed", []))
+    workflow = config.get("workflow", [])
+    expected_workflow = [
+        "user_prompt",
+        "intelligent_system_analysis_and_planning",
+        "ai_agent_execution",
+        "qa_automation_engineer",
+        "qa_testing_engineer",
+        "final_report",
+    ]
+
+    errors: list[str] = []
+    if actual_tools != configured_tools:
+        errors.append("MCP tool registry mismatch: "
+                      f"missing_from_config={sorted(actual_tools - configured_tools)}, "
+                      f"stale_in_config={sorted(configured_tools - actual_tools)}")
+    if engineer_config.get("expected_count") != 2 or allowed_roles != expected_roles:
+        errors.append("Engineer configuration must contain exactly QA Automation Engineer "
+                      "and QA Testing Engineer.")
+    if engineer_config.get("additional_engineers_allowed") is not False:
+        errors.append("Additional engineer roles must remain disabled.")
+    if workflow != expected_workflow:
+        errors.append("Configured workflow order does not match the required execution/QA sequence.")
+    if config.get("qa_policy", {}).get("automation_before_manual") is not True:
+        errors.append("Automation QA must run before Manual QA.")
+    if config.get("qa_policy", {}).get("manual_qa_requires_automation_pass") is not True:
+        errors.append("Manual QA must require Automation QA PASS.")
+    if config.get("qa_policy", {}).get("final_report_requires_both_qa_pass") is not True:
+        errors.append("Final report must require both QA PASS results.")
+
+    return {
+        "status": "FAIL" if errors else "PASS",
+        "errors": errors,
+        "server_file": str(Path(__file__).resolve()),
+        "config_file": str(config_path.resolve()),
+        "server_tool_count": len(actual_tools),
+        "configured_tool_count": len(configured_tools),
+        "engineer_count": engineer_config.get("expected_count"),
+        "engineer_roles": sorted(allowed_roles),
+        "workflow": workflow,
     }
 
 
