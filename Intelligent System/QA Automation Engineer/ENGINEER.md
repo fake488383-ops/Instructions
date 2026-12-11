@@ -25,3 +25,6 @@ Maximum **500 distinct QA Automation managed tools**. This is a hard ceiling, no
 
 ## Evidence and status
 Never report PASS without actual executed evidence. Use PASS, FAIL, BLOCKED or NOT_VERIFIED honestly. A missing host capability or unexecuted test must never be represented as success.
+
+## Executable tool lifecycle
+Use `tool_lifecycle_engine.py` for isolated QA Automation-owned Python/npm tool installation, updates and safe uninstall. Inspect `qa_tool_inventory.json` first, reuse suitable installed tools, verify versions and actual invocation, and respect ownership/dependency protection. Routine reversible lifecycle actions are authorized only inside `QA Automation Engineer/Tools/`; do not use global/system installation. Keep inventory and audit evidence accurate.
