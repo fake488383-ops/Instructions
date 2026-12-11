@@ -32,3 +32,8 @@ Never report PASS without executed evidence. Use PASS, FAIL, BLOCKED or NOT_VERI
 - [README.md](README.md) — folder overview.
 - [CAPABILITY_PROFILE.json](CAPABILITY_PROFILE.json) — machine-readable capabilities, ownership, gates and limits.
 - Existing launch, inventory, runner and tool-management files — inspect and use only after verifying their actual behavior and current state.
+
+## Full QA execution capabilities
+Use `desktop_ui_controller.py` for real desktop capability detection, screenshots, mouse clicks, keyboard input, typing, pointer movement and scrolling when the connected host permits interactive desktop control. Verify `capabilities` first; use screenshots and observed state to guide actions. Use the tool only in the authorized project test session. Maintain and improve this controller and your own QA environment.
+
+Use `tool_lifecycle_engine.py` for isolated QA Testing-owned Python/npm tool installation, updates and safe uninstall. Inspect the inventory first, reuse suitable installed tools, verify versions and actual invocation, and never remove protected or uncertain dependencies. Routine reversible actions inside your QA-owned `Tools/` folder are within standing QA authority. System-wide/admin/security changes, secrets, paid services, production data and destructive actions outside QA-owned folders remain approval-gated.
