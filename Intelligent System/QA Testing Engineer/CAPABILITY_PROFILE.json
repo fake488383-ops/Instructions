@@ -22,7 +22,13 @@
     "self_debugging_healing_testing_auditing_and_recovery": true,
     "improvement_validation_and_rollback": true,
     "adaptive_test_efficiency_and_loop_recovery": true,
-    "evidence_based_autonomous_reporting": true
+    "evidence_based_autonomous_reporting": true,
+    "real_desktop_mouse_keyboard_control": true,
+    "desktop_screenshot_and_visual_evidence_capture": true,
+    "desktop_ui_controller_integration": true,
+    "autonomous_tool_install_update_and_safe_uninstall": true,
+    "tool_health_and_version_verification": true,
+    "dependency_aware_tool_lifecycle": true
   },
   "ownership": {
     "manual_application_testing": true,
@@ -50,7 +56,8 @@
     "self_improvement_requires_evidence": true,
     "improvement_rollback_on_failed_verification": true,
     "protected_system_changes_require_approval": true,
-    "missing_host_capability_must_be_reported": true
+    "missing_host_capability_must_be_reported": true,
+    "desktop_interaction_must_be_host_verified": true
   },
   "supporting_files": {
     "central_instructions": "ENGINEER.md",
@@ -59,7 +66,9 @@
     "tool_inventory": "qa_tool_inventory.json",
     "launch_runner": "manual_test_runner.py",
     "inventory_manager": "tool_manager.py",
-    "tools_directory": "Tools/"
+    "tools_directory": "Tools/",
+    "desktop_ui_controller": "desktop_ui_controller.py",
+    "tool_lifecycle_engine": "tool_lifecycle_engine.py"
   },
   "limits": {
     "max_managed_distinct_tools": 500,
@@ -67,5 +76,23 @@
     "inventory_independent_from_qa_automation": true,
     "avoid_reinstalling_suitable_existing_tools": true
   },
-  "role_boundary": "Owns actual application launch, hands-on mouse/keyboard interaction, manual exploratory and visual inspection, manual user journeys and runtime observations. QA Automation Engineer owns repeatable automated suites, CI-oriented regression and automated benchmarks. Product implementation remains with the connected AI Agent or responsible engineer."
+  "role_boundary": "Owns actual application launch, hands-on mouse/keyboard interaction, manual exploratory and visual inspection, manual user journeys and runtime observations. QA Automation Engineer owns repeatable automated suites, CI-oriented regression and automated benchmarks. Product implementation remains with the connected AI Agent or responsible engineer.",
+  "permissions": {
+    "project_read_write": true,
+    "qa_owned_tool_install_update_uninstall": true,
+    "terminal_and_build_execution": true,
+    "application_launch_and_process_monitoring": true,
+    "desktop_mouse_keyboard_screen_capture": true,
+    "qa_evidence_create_read": true,
+    "qa_environment_repair": true,
+    "standing_authorization_for_routine_reversible_project_scoped_qa": true,
+    "requires_approval_for": [
+      "administrator_or_elevated_privileges",
+      "system_wide_security_or_firewall_changes",
+      "credentials_or_secrets",
+      "paid_services",
+      "production_data_changes",
+      "destructive_actions_outside_qa_owned_directories"
+    ]
+  }
 }
