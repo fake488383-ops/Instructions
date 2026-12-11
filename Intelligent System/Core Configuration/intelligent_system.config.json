@@ -170,9 +170,9 @@
       },
       "current_runtime_status": {
         "usage_recording": "implemented_in_repository_pending_local_execution_verification",
-        "cleanup_recommendations": "dry_run_only",
-        "package_install_uninstall": "allowlisted initial installation script implemented; automatic update/uninstall not implemented; local Windows execution pending",
-        "scheduled_artifact_deletion": "not_implemented"
+        "cleanup_recommendations": "dry_run_only; actual removal requires explicit safe lifecycle invocation after ownership/dependency checks",
+        "package_install_uninstall": "isolated Python/npm install, update, deactivate and guarded uninstall commands implemented for QA Automation and QA Testing; local Windows execution and package verification pending",
+        "scheduled_artifact_deletion": "not_implemented; durable QA evidence and project/user data remain protected"
       }
     },
     "install_root": "QA Automation Engineer/Tools",
@@ -267,7 +267,10 @@
         "install_update_and_cleanup_owned_qa_tools_within_500_tool_limit",
         "create_and_run_bdd_and_automated_test_suites",
         "run_build_lint_static_analysis_security_performance_and_regression_checks",
-        "collect_test_evidence_and_report_failures"
+        "collect_test_evidence_and_report_failures",
+        "install_update_deactivate_and_safely_uninstall_owned_tools_in_isolated_tools_directory",
+        "verify_tool_versions_dependencies_and_real_invocation",
+        "repair_qa_owned_scripts_tooling_and_test_environment"
       ],
       "tool_inventory_owner": true,
       "max_managed_tools": 500,
@@ -280,7 +283,10 @@
         "run_unit_integration_api_ui_automation_and_regression_tests",
         "run_build_lint_static_analysis_security_and_performance_checks",
         "collect_test_logs_artifacts_attempts_and_evidence",
-        "verify_fixes_and_execute_automated_regression"
+        "verify_fixes_and_execute_automated_regression",
+        "actual_isolated_python_npm_tool_install_update_and_guarded_uninstall",
+        "tool_deactivation_and_dependency_protected_cleanup",
+        "verify_installed_versions_and_package_manager_results"
       ],
       "resources": {
         "role_definition": "QA Automation Engineer/ENGINEER.md",
@@ -304,9 +310,14 @@
         "test_ui_controls_and_user_flows",
         "install_task_relevant_trusted_runtime_utilities_within_approval_boundaries",
         "collect_screenshots_runtime_logs_and_test_evidence",
-        "close_only_qa_launched_test_processes"
+        "close_only_qa_launched_test_processes",
+        "own_and_manage_independent_qa_testing_tool_inventory_with_500_tool_limit",
+        "install_update_deactivate_and_safely_uninstall_owned_tools_in_isolated_tools_directory",
+        "verify_tool_versions_dependencies_and_real_invocation",
+        "use_desktop_mouse_keyboard_screen_capture_capabilities_when_host_permits",
+        "repair_qa_owned_scripts_tooling_and_test_environment"
       ],
-      "tool_inventory_owner": false,
+      "tool_inventory_owner": true,
       "capabilities": [
         "autonomously_plan_risk_based_manual_tests_per_feature",
         "launch_and_monitor_actual_debug_release_and_defined_qt_targets",
@@ -315,7 +326,11 @@
         "inspect_visual_layout_rendering_scaling_and_ui_states",
         "test_error_loading_empty_success_recovery_and_restart_states",
         "collect_screenshots_logs_reproduction_steps_and_runtime_evidence",
-        "verify_connected AI Agent_fixes_and_repeat_affected_manual_regression"
+        "verify_connected AI Agent_fixes_and_repeat_affected_manual_regression",
+        "autonomous_tool_lifecycle_install_update_deactivate_and_guarded_uninstall",
+        "desktop_ui_controller_real_mouse_keyboard_screenshot_and_scroll",
+        "independent_qa_testing_tool_inventory_and_audit",
+        "verify_desktop_interaction_capability_before_manual_pass"
       ],
       "manual_testing_policy": {
         "automation_qa_pass_required_first": true,
@@ -385,7 +400,12 @@
           ],
           "core": true
         }
-      ]
+      ],
+      "resources": {
+        "desktop_ui_controller": "QA Testing Engineer/desktop_ui_controller.py",
+        "tool_lifecycle_engine": "QA Testing Engineer/tool_lifecycle_engine.py",
+        "tool_inventory": "QA Testing Engineer/qa_tool_inventory.json"
+      }
     }
   },
   "mcp_tools": [
@@ -430,7 +450,9 @@
     "defect_protocol": "QA Testing Engineer/DEFECT_VERIFICATION_PROTOCOL.md",
     "evidence_standards": "QA Testing Engineer/EVIDENCE_STANDARDS.md",
     "automation_qa_pass_required": true,
-    "real_application_runtime_evidence_required": true
+    "real_application_runtime_evidence_required": true,
+    "desktop_ui_controller": "QA Testing Engineer/desktop_ui_controller.py",
+    "tool_lifecycle_engine": "QA Testing Engineer/tool_lifecycle_engine.py"
   },
   "capabilities": {
     "evidence_verification": {
