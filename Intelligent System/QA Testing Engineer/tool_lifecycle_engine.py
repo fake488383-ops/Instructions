@@ -36,7 +36,7 @@ def safe_dir(name):
     return p
 def find(d,eco,pkg): return next((x for x in d["tools"] if x.get("ecosystem")==eco and x.get("package_name")==pkg),None)
 def execute_package(eco,folder,pkg,version,action):
-    spec=pkg+("@"+version if version else "")
+    spec=pkg+("=="+version if version and eco=="python" else ("@"+version if version else ""))
     if eco=="python":
         py=folder/".venv"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
         if action=="install":
@@ -65,8 +65,6 @@ def lifecycle(a):
         item["active"]=False; save(d); audit({"event":"deactivated","package":a.package}); print("Tool marked inactive after caller verified no process/task is using it."); return 0
     if a.action in ("install","update"):
         if item and Path(item.get("install_path","")).resolve()!=folder: raise ValueError("Registered tool path mismatch")
-        if a.action=="install" and item and folder.exists():
-            print("Already registered/present: reuse and verify; no reinstall."); return 0
         if len(d["tools"])>=LIMIT and not item: raise ValueError("500-tool ceiling reached; safe cleanup required")
         folder.mkdir(parents=True,exist_ok=True)
         result,verify=execute_package(a.ecosystem,folder,a.package,a.version,a.action)
