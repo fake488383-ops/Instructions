@@ -11,7 +11,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", Path(__file__).resolve().parents[2])).resolve()
-TEAM_DIR = ROOT / "Engineer Team"
+TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 CONFIG_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = CONFIG_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", CONFIG_DIR / ".intelligent_system_state.json"))
