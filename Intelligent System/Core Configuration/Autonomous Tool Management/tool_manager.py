@@ -79,6 +79,29 @@ def run(command: list[str], timeout: int = 1800) -> None:
     subprocess.run(command, check=True, timeout=timeout)
 
 
+def log_event(tools: Path, action: str, details: dict[str, Any]) -> None:
+    log_dir = tools / "Logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    with (log_dir / "lifecycle.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"timestamp": utc_now(), "action": action, **details}, ensure_ascii=False) + "\\n")
+
+
+def installed_version(manager: str, env_dir: Path, package: str) -> str:
+    if manager == "pip":
+        result = subprocess.run([str(env_python(env_dir)), "-m", "pip", "show", package],
+                                check=True, capture_output=True, text=True, timeout=120)
+        match = re.search(r"^Version:\\s*(.+)$", result.stdout, re.MULTILINE)
+        return match.group(1).strip() if match else "verified-version-unknown"
+    npm = shutil.which("npm")
+    if not npm:
+        raise RuntimeError("npm is unavailable.")
+    result = subprocess.run([npm, "list", "--prefix", str(env_dir), "--depth=0", "--json", package],
+                            check=True, capture_output=True, text=True, timeout=120)
+    data = json.loads(result.stdout or "{}")
+    dependency = data.get("dependencies", {}).get(package, {})
+    return str(dependency.get("version", "verified-version-unknown"))
+
+
 def env_python(env_dir: Path) -> Path:
     return env_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
@@ -107,7 +130,9 @@ def ensure_tool(engineer: str, tool_id: str, manager: str, package: str, version
         run([npm, "install", "--prefix", str(env_dir), "--registry", "https://registry.npmjs.org/", "--ignore-scripts", "--no-audit", "--no-fund", spec])
         verify_cmd = [npm, "list", "--prefix", str(env_dir), "--depth=0", package]
     subprocess.run(verify_cmd, check=True, timeout=120)
-    entry = {"tool_id": tool_id, "manager": manager, "package": package, "version": version or "latest",
+    actual_version = installed_version(manager, env_dir, package)
+    entry = {"tool_id": tool_id, "manager": manager, "package": package, "version": actual_version,
+             "requested_version": version or "latest",
              "environment": str(env_dir.relative_to(tools)), "installed_at": utc_now(), "last_used_at": utc_now(),
              "status": "VERIFIED", "registry": "https://pypi.org/simple" if manager == "pip" else "https://registry.npmjs.org/"}
     entries[tool_id] = entry
@@ -116,6 +141,7 @@ def ensure_tool(engineer: str, tool_id: str, manager: str, package: str, version
     inv[tool_id] = dict(entry)
     inventory["tools"] = list(inv.values())
     save_engineer(tools, manifest, inventory)
+    log_event(tools, "INSTALL", {"tool_id": tool_id, "package": package, "manager": manager, "version": actual_version, "status": "VERIFIED"})
     print(json.dumps({"status": "VERIFIED", "engineer": engineer, "tool": entry}, indent=2))
 
 
@@ -139,6 +165,7 @@ def verify_tool(engineer: str, tool_id: str) -> None:
     entry["last_verified_at"] = utc_now()
     entry["status"] = status
     save_engineer(tools, manifest, inventory)
+    log_event(tools, "VERIFY", {"tool_id": tool_id, "status": status})
     print(json.dumps({"status": status, "tool_id": tool_id, "stdout": result.stdout[-4000:], "stderr": result.stderr[-4000:]}, indent=2))
     if result.returncode:
         raise SystemExit(result.returncode)
@@ -161,7 +188,7 @@ def update_tool(engineer: str, tool_id: str) -> None:
         shutil.copytree(env_dir, backup)
     try:
         package_spec = entry["package"]
-        version = entry.get("version", "latest")
+        version = entry.get("requested_version", "latest")
         if version and version != "latest":
             package_spec += (("==" + version) if entry["manager"] == "pip" else ("@" + version))
         if entry["manager"] == "pip":
@@ -180,6 +207,7 @@ def update_tool(engineer: str, tool_id: str) -> None:
         else:
             raise ValueError("Unsupported package manager.")
         subprocess.run(check, check=True, timeout=120)
+        entry["version"] = installed_version(entry["manager"], env_dir, entry["package"])
         entry["updated_at"] = utc_now()
         entry["last_verified_at"] = utc_now()
         entry["last_used_at"] = utc_now()
@@ -188,6 +216,7 @@ def update_tool(engineer: str, tool_id: str) -> None:
             if item["tool_id"] == tool_id:
                 item.update(entry)
         save_engineer(tools, manifest, inventory)
+        log_event(tools, "UPDATE", {"tool_id": tool_id, "version": entry["version"], "status": "VERIFIED"})
         if backup.exists():
             shutil.rmtree(backup)
         print(json.dumps({"status": "UPDATED_AND_VERIFIED", "engineer": engineer, "tool": entry}, indent=2))
@@ -198,6 +227,7 @@ def update_tool(engineer: str, tool_id: str) -> None:
             backup.rename(env_dir)
         entry["status"] = "ROLLED_BACK_AFTER_UPDATE_FAILURE"
         save_engineer(tools, manifest, inventory)
+        log_event(tools, "UPDATE_ROLLBACK", {"tool_id": tool_id, "status": "ROLLED_BACK"})
         raise
 
 def remove_tool(engineer: str, tool_id: str) -> None:
@@ -214,6 +244,7 @@ def remove_tool(engineer: str, tool_id: str) -> None:
     manifest["tools"] = [x for x in manifest["tools"] if x["tool_id"] != tool_id]
     inventory["tools"] = [x for x in inventory["tools"] if x["tool_id"] != tool_id]
     save_engineer(tools, manifest, inventory)
+    log_event(tools, "REMOVE", {"tool_id": tool_id, "status": "REMOVED"})
     print(json.dumps({"status": "REMOVED", "engineer": engineer, "tool_id": tool_id}))
 
 
@@ -227,6 +258,7 @@ def touch_tool(engineer: str, tool_id: str) -> None:
         if item["tool_id"] == tool_id:
             item["last_used_at"] = entry["last_used_at"]
     save_engineer(tools, manifest, inventory)
+    log_event(tools, "TOUCH", {"tool_id": tool_id, "status": "USED"})
 
 
 def list_tools(engineer: str) -> None:
