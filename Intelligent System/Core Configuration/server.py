@@ -197,14 +197,14 @@ def verify_readiness() -> dict[str, Any]:
     """Run the complete non-destructive Intelligent System readiness audit; never edits project files."""
     checks = run_self_check()
     return {
-        "readiness": "READY_FOR_DEVELOPMENT" if checks["status"] == "PASS" else "NOT_READY",
+        "readiness": "SERVER_BASELINE_PASS_HOST_AUDIT_REQUIRED" if checks["status"] == "PASS" else "NOT_READY",
         "audit_mode": "READ_ONLY_NO_CODING", "server_self_check": checks,
         "mcp_connection": {
             "live_tool_invocation_confirmed": True, "expected_tool_count": len(MCP_TOOL_NAMES),
             "expected_tool_names": list(MCP_TOOL_NAMES), "host_tool_discovery_must_be_compared": True,
             "note": "The connected AI Agent must compare its actual MCP tools/list with this exact list and report any missing or extra Intelligent System tools. Other MCP servers' tools are not included in this count."
         },
-        "next_step": "Proceed to development only when server_self_check is PASS and the connected AI Agent confirms exact MCP tool discovery and host permissions."
+        "next_step": "Do not declare overall READY from this read-only server check. Start autonomous_engine_step(operation=begin), complete host-side MCP discovery and all applicable project/runtime checks, repair failures, and record a final evidence-backed verification PASS before development."
     }
 @mcp.tool()
 def autonomous_engine_step(operation: str, details: str = "", status: str = "",
@@ -444,7 +444,9 @@ def generate_final_report(task_id: str = "") -> dict[str, Any]:
     qa_pass = bool(automation and manual) and all(x["status"] == "PASS" for x in automation + manual)
     execution_pass = bool(execution) and all(x["status"] == "PASS" for x in execution)
     open_fixes = [x for x in corrections if x["status"] not in {"RESUBMITTED_FOR_QA", "CLOSED"}]
-    all_pass = execution_pass and engineer_checks_pass and qa_pass and not open_fixes
+    autonomous_cycles = task.get("autonomous_engine", [])
+    autonomous_engine_pass = bool(autonomous_cycles) and autonomous_cycles[-1].get("status") == "READY"
+    all_pass = execution_pass and engineer_checks_pass and qa_pass and autonomous_engine_pass and not open_fixes
     statuses = [x["status"] for x in execution + engineer_work + automation + manual]
     final_status = "PASS" if all_pass else ("FAIL" if "FAIL" in statuses else "BLOCKED")
     task["final_status"] = final_status
@@ -455,7 +457,7 @@ def generate_final_report(task_id: str = "") -> dict[str, Any]:
     return {"task_id": task["task_id"], "final_status": final_status, "request": task["request"],
         "execution": execution, "engineer_work": engineer_work, "qa_automation": automation,
         "qa_testing": manual, "corrections": corrections,
-        "rule": "PASS requires execution PASS, every recorded Engineer self-test PASS, both QA stages PASS, and no unresolved correction assignments."}
+        "autonomous_engine": autonomous_cycles, "rule": "PASS requires the latest Autonomous Intelligent Engine cycle READY with verification evidence, execution PASS, every recorded Engineer self-test PASS, both QA stages PASS, and no unresolved correction assignments."}
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
