@@ -17,11 +17,9 @@ Har selected tool apne owner ke `Tools/<ToolName>/` folder mein isolated install
 ## Mandatory first-time procedure
 
 1. Project root aur `Intelligent System/` locate karo. `Core Configuration/intelligent_system.config.json`, `Core Configuration/qa_tools_manifest.json` aur dono QA Engineers ke tool folders inspect karo.
-2. Connected AI Agent project aur dono QA roles ki required baseline capabilities determine kare. Existing verified tools reuse kare aur sirf selected/missing tools install kare. Agar current bootstrap script ka `-Engineer All` path selected aur optional tools ke darmiyan farq na kar sake, to isay blanket install instruction na samjho: role-specific lifecycle manager ya verified selective setup path use karo; zaroorat par bootstrap implementation ko safe project-scoped tareeqay se improve karo.
+2. Connected AI Agent project aur dono QA roles ki required baseline capabilities determine kare. Existing verified tools reuse kare aur sirf selected/missing tools install kare. Bootstrap/installer explicit `-Tool` selection require karte hain aur sirf selected tools ko check/install karte hain. `-Engineer` owning role(s) ko scope karta hai; `-Tool` exact manifest tool names select karta hai. Empty tool selection par blanket installation reject hoti hai.
 
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File ".\Intelligent System\Core Configuration\bootstrap_qa_tools.ps1" -Engineer All
-   ```
+   Agent selected tools ko explicit `-Tool` arguments ke saath bootstrap kare. Misal ke taur par, agar sirf `pytest` aur `pywinauto` required hon to sirf yehi tools select hon; poora catalog install na ho.
 
 3. Selected tool ke isolated environment, package versions, CLI/browser (jahan applicable ho) aur real invocation verify karo. Sirf selected aur genuinely required missing tool install ho. Optional tools aur unrelated development dependencies ko first-run par blanket install na karo.
 4. Installer complete hone ke baad bootstrap output, package versions, install paths aur `tool_installation_status.json` verify karo. Installation success ko QA test PASS na samjho; runtime smoke tests aur task-specific QA alag hain.
