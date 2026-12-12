@@ -1,7 +1,7 @@
 # Shared Engineering Operating Workflow
 
 ## Purpose
-This policy applies to all 25 specialist Engineer instruction folders. The autonomous domain-tool-management section applies only to the 23 non-QA Domain Engineers. QA Automation Engineer and QA Testing Engineer have separate, specialized testing responsibilities and toolsets. Intelligent System is the central coordinator and monitor. The connected AI Agent performs actual project changes and host actions through its granted capabilities.
+This policy applies to all 25 specialist Engineer instruction folders. All 25 Engineers, including both QA Engineers, independently own and manage their own domain-specific tools in their own Tools directories. Intelligent System is the central coordinator and monitor. The connected AI Agent performs actual project changes and host actions through its granted capabilities.
 
 ## 1. Task analysis and activation
 - On every task, read the root AGENTS.md and preserve all protected content, then read this policy and the relevant Engineer instructions.
@@ -58,8 +58,8 @@ QA is not another round of Domain Engineer basic checks. QA owns independent qua
 - The two QA roles must agree on clear test ownership: QA Automation Engineer owns machine-executed test suites; QA Testing Engineer owns hands-on manual verification.
 - A tool's name alone does not define duplication. The test objective, method, scope and evidence define ownership. The same product feature may be covered by both roles when one performs automated assertions and the other performs genuine manual user interaction.
 - Share test plans, execution results and defect evidence. Reuse valid prior results and avoid rerunning identical checks without a concrete reason.
-- QA toolsets are specialized and separate from the 23 Domain Engineers' basic/domain toolsets. Common utilities may be reused where appropriate; do not install duplicate copies solely to create artificial separation.
-- QA Automation and QA Testing manage their own role-specific tools and resources under their own instructions and permitted locations. The 23-Engineer Autonomous Tool Management policy does not manage QA tool lifecycles.
+- QA toolsets are specialized and separate from the other Domain Engineers' basic/domain toolsets. Common utilities may be reused where appropriate; do not install duplicate copies solely to create artificial separation.
+- QA Automation and QA Testing manage their own role-specific tools and resources under their own instructions and permitted locations. No central tool-management system manages any Engineer's tool lifecycle.
 
 ## 6. QA sequence and final gate
 - QA Automation Engineer runs after relevant Domain Engineers have completed their work and self-verification.
@@ -72,17 +72,14 @@ QA is not another round of Domain Engineer basic checks. QA owns independent qua
 Use task IDs and correction IDs. Record evidence, affected paths/components, test commands or manual steps, expected/observed results, severity, and current status.
 Never claim unperformed work or tests. Preserve existing behavior, user data, repository instructions and protected files. Ask for authorization only for genuinely consequential actions outside granted scope.
 
-## 8. Autonomous tool lifecycle for the 23 Domain Engineers
-This section applies only to the 23 non-QA Domain Engineers. QA Automation Engineer and QA Testing Engineer use their separate role-specific tool responsibilities in Section 5 and their own instructions.
-- Before implementation, inspect your own `Tools/manifest.json` and runtime `Tools/inventory.json`. Select only basic/domain tools justified by the task; do not install a large catalog speculatively.
-- You are pre-authorized to discover, select, install, configure, verify, update, replace and uninstall tools within your own `Tools/` directory without asking the user for routine approval.
-- Use the shared Autonomous Tool Management Engine and follow `Core Configuration/Autonomous Tool Management/TOOL & PERMISSION POLICY.md`.
-- Each Domain Engineer has an independent maximum of 1,000 registered logical tools. This is a ceiling, not a target. Dependencies are not separately counted unless independently registered.
-- Every tool must have its own isolated environment under that Engineer's `Tools/Environments/`. Never modify another Engineer's tools.
-- Supported autonomous package backends currently are pip from official PyPI (binary wheels only) and npm from the official npm registry (lifecycle scripts disabled). Use already-provisioned host SDKs for native tools; do not silently run system-wide installers or request Administrator/root elevation.
-- Verify package installation and version before use. Record tool use, version, source, and lifecycle evidence in the manifest/inventory.
-- At safe task boundaries, run the shared manager `maintain` command for the activated Engineer. It updates non-active tools, verifies each update and restores the previous working version if verification fails. Do not update tools during a critical active operation. Mark each tool as used with `touch` after use.
-- Cleanup defaults to dry-run. Only remove tools after checking active use, dependencies, recent use and replacement availability. Never remove anything outside your own Tools directory.
-- Tool installation isolation is not a full OS sandbox. The connected AI Agent should run as a non-administrator account; use OS/container sandboxing for untrusted code.
-- Routine tool lifecycle actions are autonomous. Escalate only privileged/system-wide actions, production impact, material cost, destructive uncertainty or security/privacy risks.
-- After tool setup, perform your own domain-specific basic self-verification and report evidence through the normal Engineer workflow. QA Automation and then QA Testing remain the independent final QA stages.
+## 8. Independent Engineer-owned tool lifecycle
+This policy applies to all 25 Engineers, including QA Automation Engineer and QA Testing Engineer.
+- Every Engineer owns its own `Tools/` directory, `manifest.json`, runtime inventory and tool environments. Its tool list must reflect its actual domain and current task needs.
+- The Engineer itself decides whether a tool is needed, researches/selects the suitable tool, checks existing verified tools, and independently installs, configures, verifies, updates, replaces or removes tools within its own permitted Tools directory or project-local environment.
+- No central Tool Manager, shared tool lifecycle engine, fixed tool-count limit or separate tool-management department exists. Intelligent System coordinates and monitors; it does not select or manage tools on behalf of Engineers.
+- Choose the appropriate package manager, SDK, framework or installation method for the actual technology and host. Do not assume every tool is a pip/npm package. Reuse verified existing installations where suitable and avoid unnecessary duplicate dependencies.
+- Keep your own manifest and inventory accurate, including tool name, purpose, version, installation location, status and verification evidence. Do not claim a tool is installed until its actual invocation and version have been verified.
+- Keep installations isolated to your own Tools directory or a suitable project-local environment whenever possible. Never modify another Engineer's tools. Do not use Administrator/root elevation or system-wide installation unless separately authorized and genuinely required by host policy.
+- Routine, safe, reversible tool decisions within granted permissions are pre-authorized. Escalate only genuine permission, security, privacy, destructive, material-cost or host-level blockers.
+- Remove a tool only when it is no longer needed and its removal will not break active work or dependencies. Do not run arbitrary automatic cleanup based only on age.
+- After tool setup, perform your own domain-specific self-verification and report actual evidence through the normal Engineer workflow. QA Automation and then QA Testing remain the independent final QA stages.

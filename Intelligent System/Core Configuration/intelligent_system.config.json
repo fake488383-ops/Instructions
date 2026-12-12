@@ -56,56 +56,13 @@
     "server_coordinates_monitors_and_records": true,
     "preserve_existing_project_instructions": true,
     "routine_decisions_autonomous": true,
-    "no_arbitrary_tool_count_limit": false,
-    "per_engineer_max_managed_tools": 1000,
-    "tool_installation_on_demand": true
+    "no_arbitrary_tool_count_limit": true,
+    "tool_installation_on_demand": true,
+    "per_engineer_tool_ownership": true,
+    "central_tool_manager": false
   },
   "state": {
     "file": ".intelligent_system_state.json",
     "local_only_by_default": true
-  },
-  "tool_management": {
-    "enabled": true,
-    "engine": "Core Configuration/Autonomous Tool Management/tool_manager.py",
-    "policy": "Core Configuration/Autonomous Tool Management/TOOL & PERMISSION POLICY.md",
-    "scope": "23_non_qa_domain_engineers",
-    "per_engineer_max_managed_tools": 1000,
-    "count_unit": "unique_registered_logical_tool_id",
-    "on_demand_installation": true,
-    "autonomous_actions": [
-      "discover",
-      "select",
-      "install",
-      "configure",
-      "verify",
-      "update",
-      "replace",
-      "uninstall",
-      "inventory",
-      "safe_cleanup"
-    ],
-    "per_engineer_isolation": true,
-    "installation_backends": {
-      "pip": {
-        "registry": "https://pypi.org/simple",
-        "scope": "per_tool_virtual_environment",
-        "binary_wheels_only": true
-      },
-      "npm": {
-        "registry": "https://registry.npmjs.org/",
-        "scope": "per_tool_prefix",
-        "ignore_lifecycle_scripts": true
-      }
-    },
-    "cleanup": {
-      "default_mode": "automatic_safe_cleanup",
-      "default_inactive_days": 90,
-      "never_remove_active_or_required_tools": true,
-      "preview_flag": "--dry-run"
-    },
-    "privileged_system_installation": false,
-    "administrator_or_root_elevation": false,
-    "qa_engineers_excluded_from_this_phase": true,
-    "note": "1,000 is a maximum ceiling, not a target. Tool installs are on-demand. Host OS/container sandboxing is still required for untrusted code."
   }
 }
