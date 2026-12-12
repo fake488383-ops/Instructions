@@ -436,29 +436,81 @@ def get_workflow_status(task_id: str = "") -> dict[str, Any]:
     return get_task(state(), task_id)
 
 @mcp.tool()
-def generate_final_report(task_id: str = "") -> dict[str, Any]:
-    data = state(); task = get_task(data, task_id)
-    execution = task.get("execution", []); engineer_work = task.get("engineer_work", [])
-    automation = task.get("qa_automation", []); manual = task.get("qa_manual", [])
+def generate_final_report(task_id: str = "", engine_final_status: str = "") -> dict[str, Any]:
+    """Assemble recorded evidence and persist the Engine's final decision.
+
+    The MCP layer computes transparent gate facts only. The Autonomous Intelligent
+    Engine owns the PASS/FAIL/BLOCKED decision and must submit it explicitly.
+    """
+    data = state()
+    task = get_task(data, task_id)
+    execution = task.get("execution", [])
+    engineer_work = task.get("engineer_work", [])
+    automation = task.get("qa_automation", [])
+    manual = task.get("qa_manual", [])
     corrections = task.get("corrections", [])
-    engineer_checks_pass = bool(engineer_work) and all(x["status"] == "PASS" and x["self_test_status"] == "PASS" for x in engineer_work)
-    qa_pass = bool(automation and manual) and all(x["status"] == "PASS" for x in automation + manual)
-    execution_pass = bool(execution) and all(x["status"] == "PASS" for x in execution)
-    open_fixes = [x for x in corrections if x["status"] not in {"RESUBMITTED_FOR_QA", "CLOSED"}]
+
+    engineer_checks_pass = bool(engineer_work) and all(
+        item["status"] == "PASS" and item["self_test_status"] == "PASS"
+        for item in engineer_work
+    )
+    qa_pass = bool(automation and manual) and all(
+        item["status"] == "PASS" for item in automation + manual
+    )
+    execution_pass = bool(execution) and all(
+        item["status"] == "PASS" for item in execution
+    )
+    open_fixes = [
+        item for item in corrections
+        if item["status"] not in {"RESUBMITTED_FOR_QA", "CLOSED"}
+    ]
     autonomous_cycles = task.get("autonomous_engine", [])
-    autonomous_engine_pass = bool(autonomous_cycles) and autonomous_cycles[-1].get("status") == "READY"
-    all_pass = execution_pass and engineer_checks_pass and qa_pass and autonomous_engine_pass and not open_fixes
-    statuses = [x["status"] for x in execution + engineer_work + automation + manual]
-    final_status = "PASS" if all_pass else ("FAIL" if "FAIL" in statuses else "BLOCKED")
-    task["final_status"] = final_status
-    task["status"] = "COMPLETED" if final_status == "PASS" else "NEEDS_ATTENTION"
-    task["phase"] = "FINAL_REPORT"; task["completed_at"] = now()
-    add_event(data, "FINAL_REPORT_GENERATED", {"task_id": task["task_id"], "final_status": final_status})
-    write_state(data)
-    return {"task_id": task["task_id"], "final_status": final_status, "request": task["request"],
-        "execution": execution, "engineer_work": engineer_work, "qa_automation": automation,
-        "qa_testing": manual, "corrections": corrections,
-        "autonomous_engine": autonomous_cycles, "rule": "PASS requires the latest Autonomous Intelligent Engine cycle READY with verification evidence, execution PASS, every recorded Engineer self-test PASS, both QA stages PASS, and no unresolved correction assignments."}
+    autonomous_engine_pass = (
+        bool(autonomous_cycles)
+        and autonomous_cycles[-1].get("status") == "READY"
+    )
+    gate_checks = {
+        "execution_pass_with_evidence": execution_pass,
+        "recorded_engineer_self_tests_pass": engineer_checks_pass,
+        "qa_automation_and_manual_pass": qa_pass,
+        "autonomous_engine_cycle_verified": autonomous_engine_pass,
+        "no_unresolved_corrections": not open_fixes,
+    }
+    all_pass = all(gate_checks.values())
+
+    requested_status = engine_final_status.strip().upper()
+    if requested_status and requested_status not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("engine_final_status must be PASS, FAIL, BLOCKED, or empty.")
+    if requested_status == "PASS" and not all_pass:
+        raise ValueError("Engine cannot persist PASS because one or more evidence gates are not satisfied.")
+
+    final_status = requested_status or "ENGINE_DECISION_REQUIRED"
+    if requested_status:
+        task["final_status"] = requested_status
+        task["status"] = "COMPLETED" if requested_status == "PASS" else "NEEDS_ATTENTION"
+        task["phase"] = "FINAL_REPORT"
+        task["completed_at"] = now()
+        add_event(data, "ENGINE_FINAL_DECISION_RECORDED", {
+            "task_id": task["task_id"],
+            "final_status": requested_status,
+            "gate_checks": gate_checks,
+        })
+        write_state(data)
+
+    return {
+        "task_id": task["task_id"],
+        "final_status": final_status,
+        "engine_decision_required": not bool(requested_status),
+        "gate_checks": gate_checks,
+        "request": task["request"],
+        "execution": execution,
+        "engineer_work": engineer_work,
+        "qa_automation": automation,
+        "qa_testing": manual,
+        "corrections": corrections,
+        "autonomous_engine": autonomous_cycles,
+        "rule": "The Autonomous Intelligent Engine owns the final PASS/FAIL/BLOCKED decision. The MCP layer only reports evidence gate facts and stores the Engine's explicit decision. PASS is rejected unless every evidence gate is satisfied.",
+    }
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
