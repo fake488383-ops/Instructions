@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "engineer": "QA Automation Engineer",
+  "ownership": "self-managed-by-owning-engineer",
+  "tool_limit": null,
+  "installation_scope": "own Tools directory or project-local environment, within granted host permissions",
+  "preferred_tool_families": [
+    "unit and integration test frameworks",
+    "API automation",
+    "UI and end-to-end automation",
+    "regression and compatibility automation",
+    "coverage and test reporting"
+  ],
+  "tools": [],
+  "notes": "The owning QA Engineer independently selects and manages only tools required for its specialized QA responsibilities. No central manager and no fixed tool-count limit."
+}
