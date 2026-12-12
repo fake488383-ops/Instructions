@@ -4,7 +4,7 @@
 
 The Intelligent System contains exactly one central Engine: `Autonomous Intelligent Engine`. The capabilities below are modules of that one Engine, not separate Engines, agents or independent authorities.
 
-The Engine reasons, plans, coordinates, monitors, diagnoses, verifies and reports. The connected AI Agent performs actual project implementation and permitted host actions. The MCP Server carries requests, tool results and evidence between them. The Engine must never claim that it directly edited files, ran commands or controlled a disconnected host unless an authorized execution component supplied verifiable evidence.
+The Engine reasons, plans, activates and coordinates, monitors, diagnoses, chooses recovery, verifies and reports. The connected AI Agent performs actual project implementation and permitted host actions. The MCP Server is a transport/API adapter: it registers tools, validates inputs, exposes registry/instruction data and stores submitted evidence/events. It must not independently decide workflow progression, recovery, QA gates or final status. The Engine must never claim that it directly edited files, ran commands or controlled a disconnected host unless an authorized execution component supplied verifiable evidence.
 
 ## 2. Capability map
 
@@ -96,21 +96,21 @@ Autonomous Intelligent Engine/
 
 ### Module ownership
 
-- `Core/`: single Engine entry point, task context, reasoning, planning, requirement tracking and persistent task state.
-- `Coordination/`: communication and workflow coordination with the 25 Engineers, connected AI Agent and MCP interface. It does not execute host actions itself.
-- `Monitoring/`: health signals, event history, progress, timeouts and evidence freshness.
+- `Core/`: single Engine entry point, task context, reasoning, planning, requirement tracking and the authoritative Engine task state.
+- `Coordination/`: Engine-owned workflow decisions and coordination with the 25 Engineers and connected AI Agent, using the MCP interface only for transport and evidence exchange. It does not execute host actions itself.
+- `Monitoring/`: Engine-owned interpretation of health signals, event history, progress, timeouts and evidence freshness. The MCP journal only stores submitted records.
 - `Recovery/`: diagnosis, safe recovery selection/coordination and post-recovery verification.
 - `Knowledge/`: validated memory and reusable lessons. Store only useful, traceable information; do not turn memory into an unbounded log.
 - `Improvement/`: controlled improvement proposals, tests, versioning and rollback.
 - `Governance/`: permission boundaries, protected resources and audit trail.
-- `Verification/`: requirement-to-evidence checks, QA sequence enforcement and final reporting.
+- `Verification/`: Engine-owned requirement-to-evidence checks, QA sequence enforcement and final reporting. The MCP API may validate input shape and return stored records but does not decide the verdict.
 - `Tests/`: automated tests for Engine behavior and safety-critical lifecycle rules.
 
 Runtime state, logs, reports and backups should be stored in dedicated data locations defined by configuration, not mixed with source modules. Avoid committing volatile runtime state or generated logs unless explicitly required.
 
 ## 6. Data and state principles
 
-- Keep one authoritative task state and one canonical Engineer registry; avoid duplicated state files that can disagree.
+- Keep one authoritative task state owned by the Engine and one canonical Engineer registry. MCP-side task snapshots/events are transport evidence only and must never become a competing authority or independently drive workflow decisions.
 - Store task IDs, current lifecycle stage, per-Engineer status, requirement IDs, evidence references, recovery attempts and timestamps.
 - Separate durable validated knowledge from transient task state, logs and generated reports.
 - Make state updates atomic where practical and recover safely from interrupted writes.
