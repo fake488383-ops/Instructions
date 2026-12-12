@@ -14,7 +14,7 @@ Only tools installed and registered by QA Tool Manager are eligible for automati
 - Do not silently upgrade project dependencies or alter lockfiles outside task scope.
 
 ## Cleanup
-- Trigger only when a required install would exceed capacity or a managed tool is obsolete/unused.
+- Review when a required capability is missing, a managed tool becomes obsolete/unused, or inventory health, resource use or dependency risk indicates cleanup is warranted.
 - Check active task, pinned/core status, reverse dependencies and shared usage first.
 - Remove least-recently-used eligible managed tool first.
 - If ownership or dependency safety is uncertain, do not uninstall; report BLOCKED and request direction.
@@ -37,7 +37,7 @@ Routine task-scoped tool lifecycle actions may proceed within existing approval 
 All ownership, inactivity, task-closure, process, reverse-dependency, package-manager target and evidence-retention checks must pass. Unknown means skip/BLOCKED. Never force uninstall or remove project/user files.
 
 ## Self-improvement and scheduling
-Reconcile inventory at task start/close; run deeper review weekly and when capacity is needed. Evaluate reliability, test coverage, execution time and maintenance cost—not frequency alone. Propose changes with evidence and rollback path. Never interrupt active tasks.
+Reconcile inventory when tools are added, updated, used or removed; run deeper review when inventory health, resource use or dependency risk warrants it. Evaluate reliability, test coverage, execution time and maintenance cost—not frequency alone. Propose changes with evidence and rollback path. Never interrupt active tasks.
 
 ## Artifact retention
 - Ephemeral QA scratch/cache/temp data: eligible 24 hours after task closure, only inside an allow-listed QA temp root.
