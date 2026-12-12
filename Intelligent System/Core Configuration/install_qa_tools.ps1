@@ -4,6 +4,11 @@ $ErrorActionPreference="Stop"
 $SystemRoot=Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Manifest=Get-Content (Join-Path $SystemRoot "Core Configuration/qa_tools_manifest.json") -Raw | ConvertFrom-Json
 if (!$Tool -or $Tool.Count -eq 0) { throw "Explicitly select only the required QA tools with -Tool. Blanket installation is disabled." }
+$KnownTools = @()
+if ($Engineer -in @("Automation","All")) { $KnownTools += @($Manifest.automation | ForEach-Object { $_.tool }) }
+if ($Engineer -in @("Manual","All")) { $KnownTools += @($Manifest.manual | ForEach-Object { $_.tool }) }
+$InvalidTools = @($Tool | Where-Object { $_ -notin $KnownTools })
+if ($InvalidTools.Count -gt 0) { throw "Selected tool does not belong to the selected engineer scope: $($InvalidTools -join ", ")" }
 $Results=@()
 function Install-PythonTool($Owner,$Tool,$Packages,$Browser) {
   $folder=Join-Path $SystemRoot (Join-Path $Owner (Join-Path "Tools" $Tool))
