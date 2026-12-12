@@ -1,10 +1,19 @@
 # Autonomous Intelligent Engine
 
 ## Purpose
-
 The `Autonomous Intelligent Engine` is the single workflow authority inside Intelligent System. It owns task planning, the ordered 25-Engineer assessment, coordination, monitoring, failure diagnosis, recovery coordination, evidence verification, knowledge and final reporting. Its modules are capabilities of one Engine, not separate Engines.
 
 The Engine does not edit project files, run host commands or control applications itself. A connected host integration must supply the `AgentAdapter` defined in `Coordination/coordinator.py`; that adapter delegates actual implementation and permitted host actions to the connected AI Agent. No adapter or disconnected Agent means BLOCKED, never simulated success. The MCP Server remains a transport and evidence interface, not a second decision-making Engine.
+
+## Strict artifact and folder ownership
+
+- The complete Intelligent System framework, its source code, configuration, runtime state, audit records, logs, recovery data, integration adapters, documentation and AI-Agent working artifacts that belong to this framework must remain inside `Intelligent System/`.
+- The root `AGENTS.md` is the single intentional root-level entry point. It points to this framework; do not create additional Intelligent System files, logs, reports, caches, temporary files or configuration beside it in the project root.
+- Each Engineer exclusively owns its own folder under `Intelligent System/Engineer Team/<Engineer Name>/`. That Engineer's instructions, tools, manifests, tool environments, test assets, domain knowledge, working notes and Engineer-specific reports belong inside that folder or its explicitly designated subfolders.
+- One Engineer must not create, modify, move or manage another Engineer's owned files or tools. Shared framework policy, coordination, runtime and audit records belong to their corresponding locations inside `Intelligent System/`, not inside an arbitrary Engineer folder.
+- When an Engineer performs legitimate product development, product source files must still go to the project's established product-code locations. The ownership rule does not mean putting application source code, production configuration or user deliverables inside an Engineer's private folder. The Engineer remains the domain owner and must use the designated project destination.
+- Never use the project root as a scratch, staging, download, build, report or runtime directory. Keep generated framework artifacts inside the framework and generated Engineer artifacts inside their owner folder.
+- Before creating or changing an artifact, identify its owner and canonical destination. If the destination is ambiguous or conflicts with another owner's boundary, stop and report the conflict rather than writing elsewhere.
 
 ## Implemented module layout
 
@@ -17,8 +26,17 @@ The Engine does not edit project files, run host commands or control application
 - `Governance/`: protected-path and high-impact-action policy checks.
 - `Verification/`: all-25 assessment, domain self-test and ordered QA evidence gates.
 - `Tests/`: automated unit tests for the Engine lifecycle and safety gates.
+- `Runtime/`: local-only Engine state and runtime artifacts; never commit generated runtime data.
 
-Configuration is in `ENGINE CONFIGURATION.json`; policy is in `ENGINE POLICY.md`. Runtime SQLite state is created under `Runtime/` and must not be committed.
+Configuration is in `ENGINE CONFIGURATION.json`; policy is in `ENGINE POLICY.md`. Runtime SQLite state is created under `Intelligent System/Runtime/` and must not be committed.
+
+## First-run readiness and permissions
+
+When the user invokes `Follow AGENTS.md`, the connected AI Agent must first perform a readiness-only audit. It must verify the live MCP connection by invoking actual Intelligent System tools, inspect the Engine and all 25 Engineer folders, verify required host capabilities, discover the real project structure and build outputs, and check the applicable Debug and Release build/launch paths. It must not begin requested product development during this initial gate.
+
+The Engine coordinates, monitors, diagnoses and assigns work; the connected AI Agent performs actual host actions. The Agent should use already-granted, least-privilege capabilities for project read/write, terminal and process execution, build execution, MCP tool invocation, network access when required for dependencies, and GUI/application interaction when manual launch verification requires it. A capability is considered available only after a harmless real probe or equivalent fresh host evidence. Instructions and MCP tools cannot grant, elevate or bypass operating-system, account, repository, sandbox or host permissions.
+
+The audit may repair framework-owned configuration and bootstrap required tools inside their owning locations when the Agent already has permission. It must not silently change product code during readiness-only verification. If an approval, credential, external service or unavailable host capability is genuinely required, record the exact blocker and minimum user action. Never report READY while a required check is unverified or blocked.
 
 ## Local core checks
 
@@ -42,7 +60,7 @@ The host integration must provide these methods:
 - `qa_testing(task)`: run the manual/runtime QA stage after automation and return status/evidence.
 - `recover(failure)`: request recovery through an independent permitted channel and report whether it was restored.
 
-The adapter must not fabricate evidence. It must preserve Engineer ownership, permissions, protected files and QA order. MCP tool availability alone is not proof that the host Agent is connected or can execute the requested action.
+The adapter must not fabricate evidence. It must preserve Engineer ownership, permissions, protected files, artifact destinations and QA order. MCP tool availability alone is not proof that the host Agent is connected or can execute the requested action.
 
 ## Current readiness boundary
 
