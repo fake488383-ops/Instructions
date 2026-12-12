@@ -1,13 +1,15 @@
 [CmdletBinding()]
 param(
   [ValidateSet("Automation","Manual","All")]
-  [string]$Engineer = "All"
+  [string]$Engineer = "All",
+  [string[]]$Tool = @()
 )
 $ErrorActionPreference = "Stop"
 $SystemRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $ManifestPath = Join-Path $SystemRoot "Core Configuration/qa_tools_manifest.json"
 $InstallerPath = Join-Path $SystemRoot "Core Configuration/install_qa_tools.ps1"
 $Manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
+if (!$Tool -or $Tool.Count -eq 0) { throw "Explicitly select only the required QA tools with -Tool. Blanket installation is disabled." }
 $Missing = @()
 
 function Test-PythonPackages($Owner, $Tool, $Packages, $Browser) {
@@ -48,7 +50,7 @@ function Test-NpmPackages($Owner, $Tool, $Packages) {
   }
 }
 if ($Engineer -in @("Automation","All")) {
-  foreach ($tool in $Manifest.automation) {
+  foreach ($tool in $Manifest.automation | Where-Object { $_.tool -in $Tool }) {
     if ($tool.kind -in @("python","playwright")) {
       Test-PythonPackages "QA Automation Engineer" $tool.tool $tool.packages ($tool.kind -eq "playwright")
     } elseif ($tool.kind -eq "npm") {
@@ -57,19 +59,19 @@ if ($Engineer -in @("Automation","All")) {
   }
 }
 if ($Engineer -in @("Manual","All")) {
-  foreach ($tool in $Manifest.manual) {
+  foreach ($tool in $Manifest.manual | Where-Object { $_.tool -in $Tool }) {
     Test-PythonPackages "QA Testing Engineer" $tool.tool $tool.packages $false
   }
 }
 if ($Missing.Count -eq 0) {
   Write-Output "QA_BOOTSTRAP=ALREADY_VERIFIED"
-  Write-Output "Required QA tools are present in their engineer-owned Tools folders. No installation needed."
+  Write-Output "Selected QA tools are present in their engineer-owned Tools folders. No installation needed."
 } else {
   Write-Output "QA_BOOTSTRAP=MISSING_TOOLS"
   $Missing | ForEach-Object { Write-Output "MISSING: $_" }
   if (!(Test-Path $InstallerPath)) { throw "Installer not found: $InstallerPath" }
   Write-Output "Installing/verifying required QA tools..."
-  & $InstallerPath -Engineer $Engineer
+  & $InstallerPath -Engineer $Engineer -Tool $Tool
   if ($LASTEXITCODE -ne 0) { throw "QA tool installer failed with exit code $LASTEXITCODE" }
   Write-Output "QA_BOOTSTRAP=INSTALLER_COMPLETED"
 }
