@@ -178,6 +178,9 @@ def update_tool(engineer: str, tool_id: str) -> None:
     entry = next((x for x in manifest["tools"] if x["tool_id"] == tool_id), None)
     if not entry:
         raise ValueError("Tool is not registered.")
+    active_ids = set(filter(None, os.environ.get("INTELLIGENT_SYSTEM_ACTIVE_TOOL_IDS", "").split(",")))
+    if tool_id in active_ids:
+        raise RuntimeError("Cannot update a tool marked active in the current task.")
     env_dir = (tools / entry["environment"]).resolve()
     if tools.resolve() not in env_dir.parents:
         raise ValueError("Unsafe tool environment path.")
@@ -289,6 +292,24 @@ def prune_tools(engineer: str, inactive_days: int, apply: bool) -> None:
             remove_tool(engineer, tool_id)
 
 
+def maintain_tools(engineer: str) -> None:
+    _, manifest, _ = load_engineer(engineer)
+    active_ids = set(filter(None, os.environ.get("INTELLIGENT_SYSTEM_ACTIVE_TOOL_IDS", "").split(",")))
+    results = []
+    for item in list(manifest["tools"]):
+        tool_id = item["tool_id"]
+        if tool_id in active_ids:
+            results.append({"tool_id": tool_id, "status": "SKIPPED_ACTIVE"})
+            continue
+        try:
+            update_tool(engineer, tool_id)
+            results.append({"tool_id": tool_id, "status": "UPDATED_AND_VERIFIED"})
+        except Exception as exc:
+            results.append({"tool_id": tool_id, "status": "UPDATE_FAILED_ROLLED_BACK_OR_UNCHANGED", "reason": str(exc)})
+    prune_tools(engineer, 90, True)
+    print(json.dumps({"engineer": engineer, "maintenance": results}, indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Isolated per-Engineer tool lifecycle manager.")
     parser.add_argument("--engineer", required=True, help="Exact Engineer folder name.")
@@ -299,7 +320,8 @@ def main() -> None:
     p = sub.add_parser("remove"); p.add_argument("--tool-id", required=True)
     p = sub.add_parser("touch"); p.add_argument("--tool-id", required=True)
     sub.add_parser("list")
-    p = sub.add_parser("prune"); p.add_argument("--inactive-days", type=int, default=90); p.add_argument("--apply", action="store_true", help="Actually remove candidates; default is dry-run.")
+    p = sub.add_parser("prune"); p.add_argument("--inactive-days", type=int, default=90); p.add_argument("--dry-run", action="store_true", help="Preview cleanup without removing candidates.")
+    sub.add_parser("maintain", help="Update inactive tools, verify them, and automatically remove safe 90-day inactive tools.")
     args = parser.parse_args()
     if args.action == "ensure": ensure_tool(args.engineer, args.tool_id, args.manager, args.package, args.version)
     elif args.action == "verify": verify_tool(args.engineer, args.tool_id)
@@ -307,7 +329,8 @@ def main() -> None:
     elif args.action == "remove": remove_tool(args.engineer, args.tool_id)
     elif args.action == "touch": touch_tool(args.engineer, args.tool_id)
     elif args.action == "list": list_tools(args.engineer)
-    elif args.action == "prune": prune_tools(args.engineer, args.inactive_days, args.apply)
+    elif args.action == "prune": prune_tools(args.engineer, args.inactive_days, not args.dry_run)
+    elif args.action == "maintain": maintain_tools(args.engineer)
 
 
 if __name__ == "__main__":
