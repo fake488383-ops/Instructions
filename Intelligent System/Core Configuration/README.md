@@ -50,7 +50,7 @@ Restart/reload Kilo Code MCP connections after saving.
 
 ## MCP tools
 - `system_status`, `get_system_capabilities`, `run_self_check`
-- `list_engineers`, `get_engineer_instructions`, `start_task`
+- `list_engineers`, `get_engineer_instructions`, `get_engineer_tool_inventory`, `start_task`
 - `record_execution`, `report_engineer_work`
 - `assign_engineer_correction` — direct QA-to-owner correction fast path, centrally recorded
 - `record_automation_qa`, `record_manual_qa`
@@ -61,3 +61,26 @@ Server self-check verifies server-side files only. It cannot prove local Kilo ha
 
 ## State and privacy
 Workflow state is local in `.intelligent_system_state.json` beside this config by default. Do not store credentials or unnecessary personal data.
+
+## Autonomous Engineer Tool Management
+The 23 non-QA Engineers each have an independent `Tools/` directory and `manifest.json`. Their tools are selected and managed on demand; no large catalog is preinstalled.
+
+The shared lifecycle engine is:
+`Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py`
+
+Policy:
+`Intelligent System/Core Configuration/Autonomous Tool Management/TOOL & PERMISSION POLICY.md`
+
+Each Engineer may autonomously install, verify, update and remove tools within its own isolated Tools environment. Maximum 1,000 registered logical tools per Engineer (ceiling, not target). Current safe installation backends are isolated pip environments using official PyPI binary wheels and isolated npm prefixes using the official npm registry with lifecycle scripts disabled. No system-wide installer, Administrator/root elevation, or cross-Engineer tool access is granted.
+
+Example:
+```powershell
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" list
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" ensure --tool-id eslint --manager npm --package eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" verify --tool-id eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" update --tool-id eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" touch --tool-id eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" maintain
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" prune --dry-run
+```
+The `maintain` command updates and verifies non-active tools and performs safe automatic cleanup. `prune` applies safe cleanup by default; use `--dry-run` to preview. Tool management isolation is not a complete OS sandbox. Keep the host AI Agent non-elevated.

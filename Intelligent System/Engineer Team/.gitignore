@@ -1,0 +1,5 @@
+# Runtime-only per-Engineer tool environments and state
+*/Tools/Environments/
+*/Tools/Cache/
+*/Tools/Logs/
+*/Tools/inventory.json

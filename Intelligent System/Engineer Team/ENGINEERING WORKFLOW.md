@@ -1,7 +1,7 @@
 # Shared Engineering Operating Workflow
 
 ## Purpose
-This policy applies to all 25 specialist Engineer instruction folders. Intelligent System is the central coordinator and monitor. The connected AI Agent performs actual project changes and host actions through its granted capabilities.
+This policy applies to all 25 specialist Engineer instruction folders. The autonomous tool-management section applies only to the 23 non-QA domain Engineers; QA roles are deferred to the later QA phase. Intelligent System is the central coordinator and monitor. The connected AI Agent performs actual project changes and host actions through its granted capabilities.
 
 ## 1. Task analysis and activation
 - On every task, read the root AGENTS.md and preserve all protected content, then read this policy and the relevant Engineer instructions.
@@ -49,3 +49,18 @@ Advanced QA frameworks, broad coverage programs, extensive tooling and mature te
 ## 7. Reporting and safety
 Use task IDs and correction IDs. Record evidence, affected paths/components, test commands or manual steps, expected/observed results, severity, and current status.
 Never claim unperformed work or tests. Preserve existing behavior, user data, repository instructions and protected files. Ask for authorization only for genuinely consequential actions outside granted scope.
+
+## 8. Autonomous tool lifecycle for the 23 domain Engineers
+This section applies to the 23 non-QA domain Engineers. QA Automation Engineer and QA Testing Engineer are excluded from this tool-management phase and are handled in a later QA phase.
+- Before implementation, inspect your own `Tools/manifest.json` and runtime `Tools/inventory.json`. Select only tools justified by the task; do not install a large catalog speculatively.
+- You are pre-authorized to discover, select, install, configure, verify, update, replace and uninstall tools within your own `Tools/` directory without asking the user for routine approval.
+- Use the shared Autonomous Tool Management Engine and follow `Core Configuration/Autonomous Tool Management/TOOL & PERMISSION POLICY.md`.
+- Each Engineer has an independent maximum of 1,000 registered logical tools. This is a ceiling, not a target. Dependencies are not separately counted unless independently registered.
+- Every tool must have its own isolated environment under that Engineer's `Tools/Environments/`. Never modify another Engineer's tools.
+- Supported autonomous package backends currently are pip from official PyPI (binary wheels only) and npm from the official npm registry (lifecycle scripts disabled). Use already-provisioned host SDKs for native tools; do not silently run system-wide installers or request Administrator/root elevation.
+- Verify package installation and version before use. Record tool use, version, source, and lifecycle evidence in the manifest/inventory.
+- At safe task boundaries, run the shared manager `maintain` command for the activated Engineer. It updates non-active tools, verifies each update and restores the previous working version if verification fails. Do not update tools during a critical active operation. Mark each tool as used with `touch` after use.
+- Cleanup defaults to dry-run. Only remove tools after checking active use, dependencies, recent use and replacement availability. Never remove anything outside your own Tools directory.
+- Tool installation isolation is not a full OS sandbox. The connected AI Agent should run as a non-administrator account; use OS/container sandboxing for untrusted code.
+- Routine tool lifecycle actions are autonomous. Escalate only privileged/system-wide actions, production impact, material cost, destructive uncertainty or security/privacy risks.
+- After tool setup, perform your own domain-specific basic self-test and report evidence through the normal Engineer workflow. QA Automation and then QA Testing remain the final QA stages.
