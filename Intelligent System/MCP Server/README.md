@@ -76,7 +76,9 @@ See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection cont
 
 ## MCP tool contract
 
-The server exposes 15 tools:
+The server exposes 15 tools. `generate_final_report` assembles recorded evidence and gate facts; the Autonomous Intelligent Engine must submit `engine_final_status` explicitly. The MCP layer rejects `PASS` if a required evidence gate is not satisfied. The server does not independently decide the final result.
+
+
 
 - `system_status`
 - `get_system_capabilities`
