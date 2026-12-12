@@ -40,7 +40,7 @@ Own a maximum inventory of 500 distinct QA Automation managed tools. This is a h
 
 Before installation, inspect inventory and the actual environment; reuse a suitable installed tool. Make setup idempotent: verify tool, version and configuration before installing or updating. Repeatedly required tools should remain stable and reusable rather than being repeatedly uninstalled and reinstalled.
 
-Track identity, version, purpose, trusted source, install scope, dependencies, ownership, usage, last-used time and core/pinned status. Prefer official trusted sources and isolated engineer-owned environments. At capacity, remove only obsolete or unused QA Automation-owned managed tools after verifying ownership, dependency graph, active tasks and replacement availability. Never remove project dependencies, user-owned/shared tools, other engineers' tools, core tools or anything with uncertain ownership/dependencies. If safe cleanup cannot be established, stop and report BLOCKED rather than forcing space.
+Track identity, version, purpose, trusted source, install scope, dependencies, ownership, usage, last-used time and core/pinned status. Prefer official trusted sources and isolated engineer-owned environments. Remove only obsolete or unused QA Automation-owned managed tools after verifying ownership, dependency graph, active tasks and replacement availability. Never remove project dependencies, user-owned/shared tools, other engineers' tools, core tools or anything with uncertain ownership/dependencies. If safe cleanup cannot be established, stop and report BLOCKED rather than forcing space.
 
 Tool installation success is not a test result. Verify tool health and actual test execution. Log every lifecycle decision and outcome.
 
