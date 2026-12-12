@@ -17,7 +17,10 @@ python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_ma
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" verify --tool-id fastapi
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" touch --tool-id fastapi
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" prune
-python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" prune --inactive-days 90 --apply
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" update --tool-id fastapi
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" touch --tool-id fastapi
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" maintain
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Backend Engineer" prune --dry-run
 ```
 
 ## Current supported installation backends
