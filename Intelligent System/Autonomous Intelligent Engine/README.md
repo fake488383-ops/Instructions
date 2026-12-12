@@ -1,43 +1,61 @@
 # Autonomous Intelligent Engine
 
 ## Purpose
-This is the single autonomous problem-solving engine inside Intelligent System. There is no Adaptive Intelligence Engine.
+This is the one and only central intelligence, planning, supervision, monitoring and verification component inside Intelligent System. It does not implement project code or execute project commands itself. The connected AI Agent performs actual implementation and host actions; the 25 Engineers provide domain decisions, instructions, implementation ownership and QA.
 
-## Responsibilities
-- Analyze the complete readiness state and task context.
-- Diagnose failures from concrete logs, tool responses, process state and test evidence.
-- Identify the responsible Engineer or infrastructure owner and create a specific repair plan.
-- Coordinate safe, least-change repairs through the connected AI Agent.
-- Recover failed MCP/server/tool workflows where the host grants the required capabilities.
-- Re-run the failed check and relevant regression checks after every repair.
-- Continue diagnosis and alternate repair strategies while progress is possible; never repeat an unchanged failed action.
-- Record findings, repair attempts, blockers and verification evidence in the local Intelligent System state.
-- Declare READY only when all required checks have current PASS evidence and all task QA gates are satisfied.
+## Simple task workflow
+1. Receive the user's task and understand its requirements and constraints.
+2. Prepare the task, acceptance criteria and a concise execution plan.
+3. Activate all 25 registered Engineers for one quick, ordered domain assessment. Do not skip an Engineer. The 23 Domain Engineers identify relevant work; irrelevant domains record `NO CHANGE REQUIRED`.
+4. Coordinate the 23 Domain Engineers' relevant implementation through the connected AI Agent. Each activated Domain Engineer completes its own domain work and proportionate basic self-verification.
+5. After all relevant Domain Engineer work is complete, coordinate QA Automation Engineer.
+6. After QA Automation passes, coordinate QA Testing Engineer for hands-on manual/runtime/UI verification.
+7. Check all completion records, requirement coverage, execution evidence, Engineer self-checks, both QA results, connection health and unresolved blockers. Generate the final report and declare PASS only when every required gate has current passing evidence.
 
-## Operating cycle
-1. Audit: inspect root AGENTS.md read-only, MCP Server process and live host tool discovery, 25 Engineer registrations/instructions/tool manifests, dependencies, permissions and applicable project/runtime/UI checks.
-2. Analyze: compare expected state with observed state and classify each failure.
-3. Diagnose: identify the root cause, not merely the symptom.
-4. Plan: select the smallest safe and reversible fix, the owner, dependencies and a verification test.
-5. Repair: ask the connected AI Agent to perform the permitted host/file/terminal action and capture evidence.
-6. Recover: if a repair fails, analyze its evidence and choose a materially different strategy; do not blindly repeat it.
-7. Verify: rerun the failed check and relevant regression checks. A successful command is not proof of a successful repair.
-8. Repeat until READY or a genuine external/safety blocker requires user intervention.
+## Continuous monitoring during the task
+The Engine supervises the workflow from task preparation through final reporting. It monitors:
+- Whether the MCP Server is reachable and the connected AI Agent has discovered and can invoke the expected Intelligent System tools.
+- Whether all 25 Engineers were activated for assessment, responded, and reported their domain decision.
+- Whether each relevant Engineer actually completed its assigned work and basic self-verification.
+- Whether the AI Agent is executing the assigned work and reporting concrete evidence rather than unsupported completion claims.
+- Whether requirements, dependencies, progress, QA sequence and correction assignments are being handled correctly.
+- Whether the AI Agent, MCP connection, Engineer workflow or required host capability becomes unavailable or disconnected.
 
-## Execution boundary
-The MCP server is the coordinator and evidence ledger. The connected AI Agent/client that implements MCP and supports the required host capabilities performs actual local filesystem, process, terminal, browser and UI actions using its granted capabilities. The engine must not claim it can inspect host MCP discovery or control host processes unless the connected agent supplies evidence. It must never bypass host permissions.
+The Engine uses tool responses, task-state records, heartbeats/health checks supplied by the host, process/service status where available, logs and fresh execution/test evidence. It must distinguish an observed healthy connection from a merely configured connection.
 
-## Safety and termination
-- Routine, reversible actions within granted permissions may proceed autonomously.
-- Require authorization for destructive/data-loss, privileged/system-wide, credential, production, financial, physical-safety or irreversible actions.
-- On external outages, missing credentials, unavailable hardware or denied permissions, record the precise blocker and minimum required intervention; resume the cycle when resolved.
-- Prevent infinite repetition of an unchanged failed action. Use new evidence and a different strategy after failure.
-- READY is evidence-based, never inferred from a successful repair attempt alone.
+## Autonomous problem handling and recovery
+When an Engineer fails to activate/respond, a tool call fails, a connection drops, or execution stops:
+1. Detect and record the failure and its evidence.
+2. Diagnose the likely root cause.
+3. Choose the smallest safe recovery action available within granted permissions.
+4. Coordinate a retry, reconnection, reactivation or correction through the connected AI Agent or an independent host recovery mechanism.
+5. Re-check the affected connection/workflow and continue from the last verified state.
+6. If the first recovery fails, use new evidence and a materially different strategy; do not repeat an unchanged failed action.
+7. Continue monitoring until the task is healthy and complete, or report the exact external/permission blocker.
+
+The Engine owns recovery decisions and coordination. It does not itself execute project code, shell commands, file edits or host process operations. Those actions are performed by the connected AI Agent or an authorized independent host service.
+
+## Execution and recovery boundary
+The MCP Server is the communication interface and evidence ledger. The connected AI Agent performs actual local filesystem, process, terminal, browser and UI actions only through capabilities and permissions its host provides.
+
+A crashed MCP Server cannot restart itself through its own unavailable MCP channel. Its restart requires an independent host-side watchdog, service manager or a separate host-agent recovery path. Likewise, if the connected AI Agent is fully disconnected, the Engine cannot send it commands until an independent reconnection/recovery path restores communication. The Engine must detect this limitation, request/coordinate available recovery, and verify reconnection before continuing. Never claim recovery succeeded without fresh evidence.
+
+## Self-improvement
+The Engine may evaluate and improve its own task planning, monitoring, coordination, diagnosis and verification procedures. Each change must be evidence-based, tested and reversible, with the previous working version retained for rollback. It must not weaken its own permission boundaries, disable monitoring, remove required QA gates or modify protected root `AGENTS.md` content.
+
+Each Engineer separately owns its own domain knowledge, instructions and `Tools/` lifecycle. Engineers may improve their own domain practices over time, validate changes and report evidence. The Engine monitors outcomes; it does not take over Engineer tool ownership.
+
+## Final reporting and PASS gate
+The final report must show:
+- User requirements and acceptance results.
+- All 25 Engineer assessment outcomes, including explicit `NO CHANGE REQUIRED` where appropriate.
+- Completion and basic self-verification evidence for every relevant Domain Engineer.
+- AI Agent execution evidence and any recovery attempts.
+- QA Automation result followed by QA Testing result.
+- Connection/workflow health at final verification.
+- Unresolved issues or blockers.
+
+Declare PASS only when all required work and both QA stages pass, all required evidence is current, all required connections are healthy, and no correction remains unresolved. Otherwise declare FAIL or BLOCKED accurately.
 
 ## MCP integration
-The `autonomous_engine_step` MCP tool maintains the cycle. Start with `operation="begin"`; then use `diagnosis`, `repair`, and `verification` as needed. Every step returns the next required action and persists the cycle in the local task state.
-
-
-## MCP Server failure and independent recovery
-
-The engine coordinates monitoring and recovery, but it cannot use a crashed MCP Server as the only channel to restart that same server. MCP process supervision and restart must be provided by an independent host-side watchdog, service manager, or the connected host agent with a separate recovery path. The engine requests and verifies that recovery through the available host capability; it must not claim autonomous restart when no independent supervisor or host capability is available. After restart, rediscover the live MCP tools and re-run the relevant readiness checks before declaring the connection healthy.
+The `autonomous_engine_step` MCP tool maintains the evidence-driven audit, diagnosis, repair coordination and re-verification cycle. The Engine remains one logical component; its capabilities are organized within this single Engine rather than split into additional Engines.
