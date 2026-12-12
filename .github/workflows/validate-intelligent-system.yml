@@ -37,7 +37,10 @@ jobs:
               manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
               assert manifest.get("engineer") == folder.name
               assert manifest.get("max_managed_tools") == 1000
-              assert (folder / "Tools" / manifest["manager"]).resolve().is_relative_to(root.resolve()) is False if False else True
+              manager_path = (folder / "Tools" / manifest["manager"]).resolve()
+              policy_path = (folder / "Tools" / manifest["policy"]).resolve()
+              assert manager_path.is_file(), f"Invalid manager path: {manager_path}"
+              assert policy_path.is_file(), f"Invalid policy path: {policy_path}"
           config = json.loads((root / "Intelligent System" / "Core Configuration" / "intelligent_system.config.json").read_text(encoding="utf-8"))
           assert config["tool_management"]["per_engineer_max_managed_tools"] == 1000
           assert config["tool_management"]["qa_engineers_excluded_from_this_phase"] is True
