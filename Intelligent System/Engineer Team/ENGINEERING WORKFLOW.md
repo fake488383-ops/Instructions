@@ -16,7 +16,7 @@ This policy applies to all 25 specialist Engineer instruction folders. All 25 En
 - The 23 Domain Engineers own domain implementation and basic self-verification. QA Automation Engineer owns professional automated testing. QA Testing Engineer owns final professional manual testing. QA roles do not take over domain implementation.
 
 ## 0A. Central Engine monitoring and recovery
-- One `Autonomous Intelligent Engine` owns task preparation, activation tracking, continuous monitoring, diagnosis, recovery coordination, requirement verification and final reporting. Do not create additional Engines or shift implementation execution into this Engine.
+- One `Intelligence Engine` owns task preparation, activation tracking, continuous monitoring, diagnosis, recovery coordination, requirement verification and final reporting. Do not create additional Engines or shift implementation execution into this Engine.
 - Activate all 25 Engineers for one quick, ordered assessment. Track an explicit response/status for each Engineer; all 23 Domain Engineers must complete their assessment before the two QA stages. A domain with no applicable work records `NO CHANGE REQUIRED`.
 - During implementation, monitor the connected AI Agent and MCP tool availability, Engineer activation/responses, assigned work, basic self-verification, dependencies, user requirement coverage and evidence. Do not rely only on self-reported claims; check available tool results, logs, health signals and actual test/build evidence.
 - If an Engineer does not activate/respond, or a task/tool/connection fails, diagnose the cause and coordinate a safe retry, reactivation, reconnection or correction. After recovery, verify the affected component and resume from the last verified state.
