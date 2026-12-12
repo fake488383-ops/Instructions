@@ -1,7 +1,7 @@
 # QA Tool Inventory and Lifecycle Policy
 
-## Inventory ceiling
-Maximum 500 distinct managed QA tool packages. This is a hard ceiling, not a target. Count distinct managed package/tool identities, not every dependency file or test case. Define counting identity consistently and record package name, ecosystem and version.
+## Inventory management
+There is no fixed numerical ceiling for managed QA tools. Keep the inventory as small as practical while meeting verified project needs. Track distinct package/tool identities consistently, including package name, ecosystem, version, purpose, owner, install scope, dependencies and usage.
 
 ## Ownership
 Only tools installed and registered by QA Tool Manager are eligible for automatic removal. Existing user tools, project dependencies, shared runtimes and other agent tools are not owned by QA.
