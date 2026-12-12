@@ -36,7 +36,7 @@ Every activated Domain Engineer must perform proportionate, domain-specific basi
 - Other specialists: define and run a proportionate check that directly validates their own domain deliverable.
 - Reuse valid evidence from a check already run for the same code and unchanged environment. Do not rerun an identical check without a reason such as changed code, changed environment, stale evidence, or a QA sampling/independence requirement.
 - If no executable check is applicable, perform a documented review/check and state its limits. Never invent test execution or claim PASS without evidence.
-- Record summary, PASS/FAIL/BLOCKED, self-test evidence and intended handoff using report_engineer_work.
+- Keep self-verification evidence brief and attached to the work/status already being tracked. Do not create a separate lengthy report or a no-work report; record a blocker or failed check clearly.
 
 ## 3. Direct coordination and ownership
 - Engineers coordinate directly when another domain needs an interface, requirement, dependency or concise finding. Do not create a formal handoff for routine collaboration.
