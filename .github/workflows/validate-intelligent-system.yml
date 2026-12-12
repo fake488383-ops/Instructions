@@ -20,9 +20,9 @@ jobs:
       - name: Compile MCP server and Engine modules
         run: |
           python -m py_compile "Intelligent System/MCP Server/server.py"
-          python -m compileall -q "Intelligent System/Autonomous Intelligent Engine"
-      - name: Test Autonomous Intelligent Engine
-        working-directory: "Intelligent System/Autonomous Intelligent Engine"
+          python -m compileall -q "Intelligent System/Intelligence Engine"
+      - name: Test Intelligence Engine
+        working-directory: "Intelligent System/Intelligence Engine"
         run: python -m unittest discover -s Tests -v
       - name: Validate configuration and all 25 Engineer tool manifests
         run: |
