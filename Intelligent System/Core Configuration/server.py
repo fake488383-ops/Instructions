@@ -357,10 +357,11 @@ def generate_final_report(task_id: str = "") -> dict[str, Any]:
     task["phase"] = "FINAL_REPORT"; task["completed_at"] = now()
     add_event(data, "FINAL_REPORT_GENERATED", {"task_id": task["task_id"], "final_status": final_status})
     write_state(data)
+    notification = announce_completion(task["task_id"]) if final_status == "PASS" else None
     return {"task_id": task["task_id"], "final_status": final_status, "request": task["request"],
         "execution": execution, "engineer_work": engineer_work, "qa_automation": automation,
         "qa_testing": manual, "corrections": corrections, "release_launch": release,
-        "completion_notification": task.get("completion_notification"),
+        "completion_notification": (notification or {}).get("notification") if notification else task.get("completion_notification"),
         "rule": "PASS requires execution PASS, every recorded Engineer self-test PASS, both QA stages PASS, no unresolved correction assignments, and a verified single-instance Release Mode launch."}
 
 if __name__ == "__main__":
