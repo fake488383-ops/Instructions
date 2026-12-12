@@ -50,7 +50,7 @@ Restart/reload Kilo Code MCP connections after saving.
 
 ## MCP tools
 - `system_status`, `get_system_capabilities`, `run_self_check`
-- `list_engineers`, `get_engineer_instructions`, `start_task`
+- `list_engineers`, `get_engineer_instructions`, `get_engineer_tool_inventory`, `start_task`
 - `record_execution`, `report_engineer_work`
 - `assign_engineer_correction` — direct QA-to-owner correction fast path, centrally recorded
 - `record_automation_qa`, `record_manual_qa`
