@@ -40,20 +40,7 @@ Yeh folder AI Agent ke task workflow ko control aur verify karta hai. Root `AGEN
 
 ## 1A. Autonomous Engineering Intelligence
 
-Intelligent System ka central operating principle Autonomous Engineering Intelligence hai. User desired outcome aur relevant constraints deta hai; system task aur real project context se routine engineering decisions khud derive karta hai. User ko file/folder destination, naming, inspection depth, implementation pattern, QA scope, launch mode, tool choice ya routine verification steps manually define karne ki zaroorat nahi honi chahiye.
-
-Connected AI Agent project architecture, existing conventions, related files, dependencies, history, build/runtime setup aur user intent ko samajh kar decide kare:
-- Kaunsa context inspect karna correctness ke liye zaroori hai aur kab wider audit justified hai.
-- Naye ya modified files ki sahi location, folder structure aur purpose-based naming kya honi chahiye.
-- Existing UI, code, architecture aur documentation patterns ke saath consistency kaise maintain karni hai.
-- QA Automation Engineer aur QA Testing Engineer ke liye kaunsi capabilities/tools required hain, kya pehle se verified hai, aur kya isolated install karna zaroori hai.
-- Kaun se tests, application launches, runtime checks aur regression coverage task ke risk aur impact ke mutabiq honi chahiye.
-
-Yeh fixed checklist ya har task par full-project scan ka hukm nahi. Investigation aur verification ka scope evidence, uncertainty, dependencies, shared impact aur risk ke mutabiq intelligently adjust ho. Unnecessary scans, tools, duplicate installs, unrelated refactoring, files aur overengineering se bacho; lekin material risk ya unknown impact ko ignore mat karo.
-
-Pehli `Follow Agent` readiness par dono QA roles ki baseline capability aur available host/project environment assess karo, required tools ko unke apne isolated `Tools/` folders mein setup/verify karo, aur verified installations reuse karo. Baad ke tasks mein additional tools sirf actual need par discover/install karo. Tool catalogs examples hain, mandatory install lists nahi. Har tool ko real version/invocation se verify kiye baghair available mark na karo.
-
-Self-thinking, reasoning, decision-making, planning, execution, monitoring, correction, healing, adaptive learning aur self-improvement ek unified capability hain. Failures se root cause seekho, safe repair aur independent retest karo. Sirf evidence-backed verified lessons future tasks mein reuse hon; har lesson ko current project context ke against dobara validate karo. Repository instructions host/OS permissions ya approval boundaries ko bypass nahi kartin.
+Autonomous planning, contextual inspection, decision-making, execution, self-correction, learning aur optimization ki detailed authority [Autonomous Engine/README.md](../Autonomous%20Engine/README.md) mein hai. Is README mein woh policy dobara maintain na karo; yahan sirf central workflow aur governance define hoti hai.
 
 ## 1. Task ka complete workflow
 
@@ -149,106 +136,16 @@ The connected MCP-compatible AI Agent is the implementation agent, not an additi
 
 ## 7. QA Role Separation and Dedicated Resources
 
-The two QA roles have separate folders and ownership. Do not place manual-testing files under QA Automation Engineer, and do not place automated-tool-management files under QA Testing Engineer.
-
-### QA Automation Engineer — automated testing and QA tools
-- ENGINEER.md — role ownership and boundaries.
-- CAPABILITY_PROFILE.json — machine-readable automation capabilities.
-- AUTOMATION_TESTING_INTELLIGENCE.md — autonomous feature-wise automated test planning.
-- TOOL_SELECTION_INTELLIGENCE.md — tool discovery, reuse and selection.
-- TOOL_CATALOG.md — example tool categories, not a blanket install list.
-- TOOL_INVENTORY_POLICY.md — ownership, 500-tool ceiling and safe cleanup.
-- qa_tool_inventory.json — registry of verified QA-owned installed tools.
-- tool_manager.py — inventory registry validation and management.
-- requirements.txt — isolated QA automation Python dependency manifest.
-
-### QA Testing Engineer — manual application testing
-Manual Testing Intelligence, exploratory testing, UI inspection, application launch matrix, manual runner, defect verification and evidence standards remain exclusively in the QA Testing Engineer folder.
-
-Automation QA runs first. Only its evidence-backed PASS unlocks Manual QA. Both QA roles must PASS with evidence before final report generation.
-
-## 8. Autonomous Manual QA System
-
-QA Testing Engineer ka complete manual-testing playbook aur supporting files:
-
-- QA Testing Engineer/ENGINEER.md — role ownership aur operating rules.
-- QA Testing Engineer/CAPABILITY_PROFILE.json — machine-readable capabilities aur QA gates.
-- QA Testing Engineer/MANUAL_TESTING_INTELLIGENCE.md — risk-based test planning aur feature-wise manual scenarios.
-- QA Testing Engineer/EXPLORATORY_TESTING.md — structured exploratory sessions aur safe bug discovery.
-- QA Testing Engineer/UI_INSPECTION_STANDARDS.md — visual, layout, interaction aur Qt WebEngine checks.
-- QA Testing Engineer/APPLICATION_LAUNCH_MATRIX.json — sirf verified Debug/Release/Qt launch targets; targets actual project inspect karne ke baad populate hon.
-- QA Testing Engineer/manual_test_runner.py — explicit verified EXE launch, stdout/stderr capture aur session metadata. Yeh UI automation nahi karta aur khud PASS declare nahi karta.
-- QA Testing Engineer/DEFECT_VERIFICATION_PROTOCOL.md — defect handoff, correction loop aur retesting.
-- QA Testing Engineer/EVIDENCE_STANDARDS.md — screenshot, logs, reproduction steps aur truthful statuses.
-
-Manual QA ka order Automation QA PASS ke baad hai. Actual application launch aur evidence ke baghair runtime PASS allowed nahi. connected AI Agent fix ke baad Automation QA aur phir Manual QA dono relevant checks dobara execute karenge.
+Exactly do QA roles hain: [QA Automation Engineer](../QA%20Automation%20Engineer/README.md) automated verification own karta hai; [QA Testing Engineer](../QA%20Testing%20Engineer/README.md) real application/manual verification own karta hai. Dono ki detailed responsibilities aur operating rules unki apni role definition aur linked autonomy policy mein maintain hoti hain. Dono ke Tools folders, inventories aur tool environments isolated rahenge.
 
 ## 9. QA Tool, Installation aur Execution Permissions
 
-Dono QA Engineers ko assigned task ke scope mein routine testing tools use, install, configure, update aur execute karne ki standing permission hai. Har routine tool installation, test run ya QA-launched application ke liye repeated user approval na maango.
+Dono QA roles apni canonical autonomy policies ke mutabiq assigned project aur isolated QA environment mein routine, reversible tool discovery, selection, installation, configuration, execution aur maintenance independently manage karte hain. Koi fixed numerical tool-count ceiling nahi hai. Tool quantity need, compatibility, security, resource impact, ownership aur dependency safety se govern hogi. Detailed test selection, tool lifecycle aur role-specific permission rules sirf in documents mein maintain karo:
 
-### QA Automation Engineer — Autonomous Test Intelligence
+- [QA Automation Engineer — AUTOMATION_AUTONOMY_POLICY.md](../QA%20Automation%20Engineer/AUTOMATION_AUTONOMY_POLICY.md)
+- [QA Testing Engineer — QA_AUTONOMY_POLICY.md](../QA%20Testing%20Engineer/QA_AUTONOMY_POLICY.md)
 
-Har task par QA Automation Engineer khud:
-
-1. Changed files, feature boundaries, dependencies, architecture aur risk inspect kare.
-2. Feature-wise test matrix banaye: kis feature ko kaunsi testing type chahiye aur kyun.
-3. Relevant test types select kare, jaise unit, integration, API/contract, UI automation, BDD/Gherkin, regression, smoke, compatibility, accessibility, security, performance/load, static analysis aur build verification. Har type har task par chalana zaroori nahi; irrelevant tests skip karne ki wajah record karo.
-4. Har selected test type ke liye best compatible tool choose kare; existing project tools ko priority de aur duplicate tools install na kare.
-5. Test cases/scenarios, test data, execution order, parallelism aur run/retry count risk, coverage, runtime, flakiness aur failure history ke mutabiq decide kare.
-6. Tool install karne se pehle availability, compatibility, license/cost, security, version aur project impact inspect kare.
-7. Tests execute kare, results analyze kare, failures reproduce kare aur evidence record kare.
-8. connected AI Agent ki correction ke baad affected tests aur risk-based regression suite dobara run kare.
-
-### Autonomous Tool Inventory — Hard Limit 500
-
-- QA Automation Engineer ke managed QA tool inventory mein maximum **500 distinct tool packages/tools** ho sakte hain. 500 ceiling hai, target nahi; sirf zaroorat ke tools install karo.
-- Har managed tool ka name, version, purpose, source, install date, last-used time, dependent tests, install scope aur owner record karo.
-- Install se pehle inventory count check karo. Existing compatible tool reuse karo; zaroorat ho to approved trusted source se install karo.
-- Capacity full ho to pehle unused/obsolete managed tools identify karo. Least-recently-used tools jo kisi active test, project dependency ya current task ke liye required nahi, unko safe tareeqay se uninstall karke phir required tool install karo.
-- Cleanup automatic ho sakta hai, magar sirf QA Tool Manager ke explicitly registered/owned tools aur unki isolated dependencies tak. Project source files, user files, shared runtimes, system components, doosre agents ke tools ya user-installed software kabhi delete na karo.
-- Shared dependency ko tab tak remove na karo jab tak dependency graph confirm na kare ke koi active project/test usay use nahi karta. Uncertain ownership/dependency ho to uninstall mat karo; BLOCKED note karo.
-- Core tools, currently-used tools, pinned tools aur tools required by active tasks ko eviction se protect karo.
-- Tool uninstall se pehle dependents check karo, removal log banao aur inventory count update karo. Cleanup fail ho to overwrite/force-delete na karo.
-- Usage history aur inventory metadata retain karo; sirf managed package ko safe cleanup candidate samjho.
-- Tool selection, installation, usage frequency aur cleanup task ki need ke mutabiq autonomous hon; fixed tool list ya fixed number of test runs force na karo.
-
-### Testing frequency aur retries
-
-- Test run count QA Automation Engineer evidence/risk ke mutabiq choose kare; har test ko arbitrary fixed number of times chalana zaroori nahi.
-- Normal deterministic tests ke liye required successful execution aur relevant regression coverage verify karo.
-- Flaky/transient failure par limited retries use karo (default maximum 3 total attempts per test per verification cycle); har attempt ka result record karo. Repeated failure ko hide ya PASS mein convert na karo.
-- Performance/load tests ke iterations aur duration test objective, baseline aur environment ke mutabiq define karo.
-- Correction ke baad impacted tests lazmi rerun hon; broader regression risk ke mutabiq select karo.
-- Report mein actual test runs, attempts, selected tools aur skipped test types ki reasons show karo.
-
-### Allowed automatic actions
-
-- Project inspect karna aur relevant test framework/tool detect karna.
-- Trusted official package managers/sources se task-relevant QA tools install/update/uninstall karna.
-- Project-local ya isolated test environments configure karna.
-- BDD/Gherkin scenarios aur automated test cases create/update/run karna.
-- Build, test, lint, static analysis, coverage, security, performance aur regression commands execute karna.
-- Debug/Release application ya EXE launch karna, aur test ke baad sirf apni launched test instance close karna.
-- Test ke liye temporary files, logs, screenshots, reports aur test artifacts create karna.
-- Test output, process exit codes, runtime logs aur available performance/resource metrics collect karna.
-- Failure reproduce karna, evidence record karna aur connected AI Agent ko correction ke liye return karna.
-
-### Permission boundaries
-
-- Tool installation task-relevant, minimum-required aur trusted source se honi chahiye. Unknown scripts/binaries ya untrusted download execute na karo.
-- Admin/elevated privileges, system-wide settings changes, firewall/security changes, credentials/secrets access, paid services/license purchase, destructive cleanup outside managed QA tools, production data modification, ya project se bahar broad changes ke liye pehle user approval lazmi hai.
-- Existing project dependencies ya lockfiles ko bila-wajah replace/upgrade na karo. Compatible version prefer karo aur changes document karo.
-- User ki active application/session ko band na karo; sirf woh process close karo jo QA ne khud test ke liye launch kiya ho.
-- Tool install ya test fail ho to reason aur evidence report karo. Permission boundary ki wajah se action rukay to BLOCKED report karo.
-- Installation successful hona test PASS ka proof nahi. Har test ka actual result alag verify karo.
-
-### QA Testing Engineer access
-
-QA Testing Engineer application/EXE launch kar sakta hai, UI aur user flows manually test kar sakta hai, approved trusted sources se task-relevant runtime/testing utility install kar sakta hai, screenshots/logs collect kar sakta hai aur sirf apni QA-launched test instance close kar sakta hai. Automated test strategy aur 500-tool inventory ki ownership QA Automation Engineer ke paas rahegi.
-
-Yeh standing permissions sirf in do QA roles aur assigned task ke relevant scope par apply hoti hain.
-
+Is central README mein un policies ke test checklists ya tool lifecycle steps dobara copy na karo.
 
 ## 10. Tool Lifecycle & Self-Improvement
 
@@ -321,125 +218,21 @@ Tests evidence hash/path validation, impact fallback, self-improvement empty-his
 Development Readiness Gate ke start par `Core Configuration/AUTO_TOOL_SETUP.md` lazmi follow karo. Connected AI Agent dono QA Engineers ke isolated `Tools/` folders inspect kare, missing tools ko apne Terminal/PowerShell se install kare, aur versions/inventory/status verify kare. User ko routine PowerShell installation command manually chalane ko na kaho. Already verified tools ko reinstall na karo. Installation ya verification fail ho to readiness `BLOCKED`/`NOT_VERIFIED` rahe; installation ko QA test PASS na samjho.
 
 
-## 18 Universal MCP Agent Compatibility
+## 18. Universal MCP Agent Compatibility
 
-Intelligent System is an MCP server, not a connected AI Agent-, Kilo Code-, VS Code-, or vendor-specific integration. Any AI agent host that implements the Model Context Protocol (MCP) and supports a local stdio server can connect to this framework.
-
-### Host-neutral connection contract
-
-1. The host launches the configured Python command with `Intelligent System/Core Configuration/server.py` as the stdio MCP server.
-2. The host must support MCP tool discovery and invocation. It must not assume that merely displaying a connected-server indicator proves tool execution.
-3. After connecting, the agent must discover the available tools and call `get_system_capabilities` and `get_workflow_status`. A successful real tool response is the minimum MCP handshake evidence.
-4. The agent then follows this README and the root `AGENTS.md`; the host-specific MCP configuration belongs only in that host's settings. Do not add host-specific configuration files to the project unless the user explicitly requests them.
-5. If a host cannot launch stdio MCP servers, discover tools, or invoke them, report `BLOCKED` with the exact unsupported capability. Do not claim compatibility based only on configuration syntax.
-6. Agent identity is runtime metadata, not a fixed framework role. Record the connected host/agent name and version when available; never hard-code a particular vendor as the implementation agent.
-
-### Compatibility boundary
-
-MCP compatibility means the server can expose its tools to any conforming host. It does not guarantee every host can execute PowerShell, install packages, launch desktop applications, inspect screenshots, or interact with the local project. The connected agent must independently verify those host capabilities during Development Readiness. Missing capabilities must be reported as `BLOCKED` or `NOT_VERIFIED`, never silently assumed.
-
-### First connection: verification-only Development Readiness Gate
-
-Jab Intelligent System kisi project mein pehli dafa setup ho, ya uski readiness/MCP connection abhi verified na ho, user ke `follow agent.md`, `follow agents.md`, `follow AGENTS.md` ya `follow agent roadmap` kehne par yeh gate automatically start karo. Root entry file ka actual naam `AGENTS.md` hai; trigger phrase `follow agent.md` bhi isi file ko refer karta hai.
-
-**Is phase ka maqsad sirf Intelligent System ko development ke liye ready aur verified banana hai.** Is phase mein:
-- Product feature implement nahi karna.
-- Application source code edit, refactor ya restructure nahi karna.
-- User ke development task par coding start nahi karni.
-- Sirf readiness se related configuration, MCP connection, framework dependency, QA tool setup, test harness ya verification defect ko safe project-scoped tareeqay se repair kiya ja sakta hai.
-
-The connected AI Agent must autonomously verify:
-1. **MCP server:** Python/runtime requirement, server script path, stdio launch, clean startup, shutdown behavior and absence of startup errors.
-2. **Live connection:** MCP client successfully connects; discovers the real server tools; invokes `get_system_capabilities` and `get_workflow_status`; receives valid responses; and records a genuine request/response round trip.
-3. **Agent communication:** The connected AI Agent can invoke the Intelligent System tools and correctly receive/interpret their responses. A saved config or green connection indicator alone is not proof.
-4. **Host capabilities:** Actual availability of terminal/PowerShell (when applicable), project file inspection, command execution, build/test execution, EXE launch and desktop interaction where required. Verify each separately; unavailable capabilities are BLOCKED/NOT_VERIFIED, never assumed.
-5. **Intelligent System resources:** Required configuration, workflow tools, Autonomous Engine, recovery/evidence mechanisms and self-tests are present and operational.
-6. **QA roles:** Exactly two roles exist and are correctly separated: QA Automation Engineer and QA Testing Engineer. Verify their role files, capability profiles, policies, folders and ownership boundaries. No other engineer roles or Engineer Team are to be created or assumed.
-7. **QA tools:** Inspect both isolated QA tool environments, reuse verified installations, install only missing allowlisted tools through the connected agent's own terminal, verify installed versions and run tool smoke checks. Installation by itself is not a QA PASS.
-8. **Framework and project readiness:** Run Intelligent System self-tests, inspect the existing project structure/technology/build configuration and verify available build/launch prerequisites without modifying product source. Run only non-destructive readiness probes.
-9. **Evidence and reporting:** Record actual commands, exit codes, tool responses, versions, logs and artifact hashes where required. Every mandatory gate must have a truthful PASS/FAIL/BLOCKED/NOT_VERIFIED result.
-
-**Persistent repair and verification loop:** Har safely repairable readiness failure par connected AI Agent root cause diagnose kare, sirf readiness-related safe repair execute kare, phir failed check aur uske dependent checks dobara run kare. Koi fixed retry limit nahi; har retry mein distinct evidence-based strategy use karo, failed command ko blindly repeat na karo. Independent checks continue rakho. Loop tab tak chale jab tak tamam mandatory checks evidence-backed PASS na hon ya genuine external capability, approval, permission ya safety blocker document na ho.
-
-**Development lock:** Jab tak tamam mandatory checks PASS nahi hotay, Intelligent System ko `NOT READY` rakho aur product development start na karo. Sirf complete PASS ke baad `DEVELOPMENT READY` report do. Uske baad future development prompts par existing verified MCP connection reuse karo; readiness tools ko bila-wajah reinstall na karo.
+Host-neutral MCP compatibility, first-connection handshake, host capability boundaries aur verification-only Development Readiness Gate ki canonical policy [UNIVERSAL_MCP_AGENT_COMPATIBILITY.md](UNIVERSAL_MCP_AGENT_COMPATIBILITY.md) mein hai. Is README mein MCP workflow ke project-specific tools aur task gates hi define honge; connection/readiness policy yahan duplicate na karo.
 
 ## 19. Universal Autonomous Self-Healing Engine
 
-`Core Configuration/AUTONOMOUS_SELF_HEALING_ENGINE.md` is the mandatory recovery policy for all task and readiness failures. It covers project/code/configuration, agent/MCP, both QA roles, tools/dependencies, build/deployment, EXE/runtime/UI, framework health and evidence/governance failures—not only a particular DLL or technology.
-
-The connected AI Agent detects, diagnoses, plans and executes authorized local repairs. QA Automation Engineer and QA Testing Engineer perform their respective automated and real-runtime retests. Governance verifies evidence and prevents false PASS. The MCP server persists recovery cases and enforces the recovery state machine through `start_recovery`, `record_recovery_attempt`, `complete_recovery` and `get_recovery_status`.
-
-Recovery ka default attempt budget unlimited hai; arbitrary retry count par kaam band nahi hoga. Agent har attempt mein naya evidence aur distinct safe strategy use kare, failed action blindly repeat na kare. Risky changes require backups/rollback. Elevated/system-wide/security/destructive/paid/credential or out-of-scope actions require user approval. Sirf jab approval, unavailable host capability, unsafe action ya koi nayi safe strategy na bache, tab evidence preserve karke genuine BLOCKED report karo.
-
-**Execution boundary:** MCP records and governs recovery; it does not itself execute local PowerShell, edit files or operate the desktop. Those actions must be performed by the connected AI Agent using capabilities it has actually verified. A recovery is RESOLVED only after independent retesting and evidence-backed verification. Repository changes alone do not prove the feature works on Windows.
-
-
+Har task/readiness failure ke recovery scope, permissions, retry strategy aur evidence requirements ki canonical policy [AUTONOMOUS_SELF_HEALING_ENGINE.md](AUTONOMOUS_SELF_HEALING_ENGINE.md) mein hai. Autonomous Engine aur dono QA roles us policy ko follow karenge; recovery rules yahan dobara define na karo.
 
 ## 20. Autonomous Engine — Experience-Based Learning
 
-The Autonomous Engine stores task experiences so the connected agent can learn from previous outcomes instead of repeating known mistakes.
+Task experiences, VERIFIED lessons, evidence-gated learning aur retrieval ki implementation [Autonomous Engine/README.md](../Autonomous%20Engine/README.md) mein document hai. MCP start_task aur experience tools ki current implementation ko source of truth samjho; learning policy yahan duplicate na karo.
 
-- adaptive_learning_engine.py records experiences, retrieves relevant lessons and validates lessons.
-- experience_history.jsonl is created locally on first use.
-- tests/test_adaptive_learning_engine.py covers pending/verified lesson rules and retrieval.
+## 21. Autonomous Execution and Continuous Self-Optimization
 
-### Learning loop
-1. Every task start automatically searches relevant VERIFIED lessons through `start_task`; the connected AI Agent must inspect and use applicable results.
-2. After work, record the outcome, category, concise lesson and evidence reference.
-3. New lessons remain PENDING; a failure is diagnostic history, not a trusted fix.
-4. Independently reproduce or verify the proposed lesson.
-5. Only PASS with verification evidence and a named verifier promotes it to VERIFIED.
-6. Future searches return VERIFIED lessons by default. Pending lessons are opt-in and never proven fixes.
-
-The engine uses keyword matching; it is not a trained model. It retrieves experience to improve the connected AI Agent's next implementation decisions. The MCP server automatically returns matching lessons at task start and automatically records/promotes a lesson after both QA stages pass. The connected AI Agent must still check current project context before applying it.
-
-### Safety
-Never store credentials, secrets, personal data or unrestricted source dumps. This engine does not automatically edit source code, governance/security rules or dependencies, and does not blindly replay old actions. Verified lessons may become stale and must be checked against the current project.
-
-### MCP tools
-- record_experience: save an outcome and proposed lesson as PENDING.
-- search_experiences: retrieve relevant VERIFIED lessons; optionally include pending records for investigation.
-- validate_experience: independently validate a lesson and promote it only on evidence-backed PASS.
-
-Repository implementation and tests are added; local Windows execution and live Kilo Code MCP invocation remain unverified until run in the user's environment.
-
-
-## 21. Autonomous Engine — Autonomous Execution and Continuous Self-Optimization
-
-`Autonomous Engine/` is the proactive optimization and continuous improvement layer. It works through the existing MCP server and the already-connected AI Agent; it does not add a second agent, adapter or connection.
-
-### Required behavior
-
-- Discover weaknesses even when the user has not named them: inspect project structure, source syntax, configuration integrity, maintenance debt, duplicated content and available performance telemetry.
-- Evaluate performance, reliability, maintainability, security posture, workflow efficiency and implementation quality. Use dedicated profilers/scanners and real runtime evidence for claims that static inspection cannot prove.
-- Prioritize findings by impact, confidence, affected scope and change risk. Separate confirmed defects from heuristic opportunities.
-- The audit itself is read-only. The connected AI Agent reviews findings, checks current project context and verified lessons, then performs safe in-scope implementation—not advice-only output.
-- After implementation, run relevant automated QA and actual application/manual QA where applicable. Capture before/after measurements, changed files, logs and reproducible evidence.
-- On failure, return to the connected agent for a distinct safe repair strategy and retest. Never repeat a failed strategy blindly or claim improvement without evidence.
-- Record optimization outcomes through MCP. Only independently verified PASS outcomes may become trusted Adaptive Intelligence experiences.
-
-### Standing project-scoped autonomy
-
-Connected AI Agent ko assigned project ke andar source, tests, documentation aur project-local configuration inspect/update karne; project-local builds, tests, profilers, linters aur security scanners chalane; trusted task-relevant dependencies isolated environments mein install karne; algorithms, memory, I/O, caching, concurrency aur workflows optimize karne; aur risky edits se pehle backup/rollback banane ki standing permission hai. Routine safe work ke liye baar baar approval mat mango.
-
-### Approval boundary
-
-Administrator/elevated access, system-wide ya user-profile changes, firewall/antivirus/security controls, credentials/secrets, paid services, production data, destructive/irreversible actions, user-data/history deletion, governance/security-policy changes aur assigned project se bahar edits approval ke baghair allowed nahi. Unknown scope par action skip karo. Kabhi privilege escalate, security weaken, user-owned process terminate ya uncertain dependency delete na karo.
-
-### MCP tools
-
-- `run_self_optimization_audit`: read-only discovery stage used by the unified engine; the connected AI Agent then performs safe approved implementation and verification.
-- `record_optimization_result`: task-linked optimization outcome and evidence record.
-- `get_optimization_history`: recent optimization history.
-
-Run unified engine tests:
-
-```powershell
-python -m unittest discover -s "Intelligent System/Autonomous Engine/tests" -v
-```
-
-Repository implementation is not proof of local runtime operation. Live MCP handshake, test execution, Windows project audit and measured application performance remain NOT_VERIFIED until the connected agent executes them and supplies evidence.
-
+Autonomous Engine ek hi unified engine hai. Iski responsibilities, operating loop, module ownership aur project-scoped permissions [Autonomous Engine/README.md](../Autonomous%20Engine/README.md) mein canonical hain. run_self_optimization_audit, record_optimization_result aur get_optimization_history MCP tools ki actual implementation server registry/source se verify karo; is README mein autonomy policy dobara maintain na karo.
 
 ### Single-engine autonomy rule
 
