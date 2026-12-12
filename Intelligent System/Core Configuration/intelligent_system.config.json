@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "system_name": "Intelligent System",
+  "mcp": {
+    "transport": "stdio",
+    "entrypoint": "Core Configuration/server.py",
+    "host_compatibility": "Any MCP-compatible AI agent supporting local stdio servers",
+    "first_host": "Kilo Code"
+  },
+  "project": {
+    "root_env": "AGENTIX_FRAMEWORK_ROOT",
+    "default_root_relative_to_server": "../..",
+    "engineer_team": "Engineer Team"
+  },
+  "workflow": {
+    "phases": [
+      "INTAKE",
+      "PLANNING",
+      "EXECUTION",
+      "QA_AUTOMATION",
+      "QA_TESTING",
+      "FINAL_REPORT"
+    ],
+    "qa_order": [
+      "QA Automation Engineer",
+      "QA Testing Engineer"
+    ],
+    "pass_requires": [
+      "execution_pass_with_evidence",
+      "qa_automation_pass_with_evidence",
+      "qa_testing_pass_with_evidence"
+    ],
+    "never_claim_unverified_success": true
+  },
+  "agent_policy": {
+    "agent_neutral": true,
+    "connected_agent_executes_host_actions": true,
+    "server_coordinates_and_records_evidence": true,
+    "preserve_existing_project_instructions": true,
+    "routine_decisions_autonomous": true,
+    "no_arbitrary_tool_count_limit": true
+  },
+  "state": {
+    "file": ".intelligent_system_state.json",
+    "local_only_by_default": true
+  }
+}
