@@ -1,94 +1,63 @@
 # Intelligent System — MCP Core Configuration
 
 ## Purpose
-
-This directory contains the agent-neutral MCP entry point for Intelligent System. Kilo Code is the first configured host, but any AI agent that supports MCP over local stdio can connect using the same server.
-
-The connected AI Agent performs implementation through its own granted editor, terminal, filesystem, and UI capabilities. Intelligent System coordinates task intake, Engineer guidance, workflow state, QA evidence, and final reporting. The MCP server must never claim that it performed host actions that the connected agent did not actually execute.
+This agent-neutral MCP server coordinates the Intelligent System engineering workflow. Kilo Code is the first host, but any compatible MCP stdio agent can connect. The connected AI Agent executes project changes and host actions; Intelligent System plans, coordinates, monitors, records evidence and reports.
 
 ## Repository layout
+- `server.py` — MCP server and workflow tools.
+- `intelligent_system.config.json` — operating policy.
+- `requirements.txt` — Python dependency.
+- `../Engineer Team/*/INSTRUCTIONS.md` — 25 domain instruction sets.
+- `../Engineer Team/ENGINEERING WORKFLOW.md` — mandatory shared self-testing, handoff, direct QA correction and monitoring policy.
 
-- \`server.py\` — MCP stdio server and workflow tools.
-- \`intelligent_system.config.json\` — machine-readable operating policy.
-- \`requirements.txt\` — Python dependency.
-- \`../Engineer Team/*/INSTRUCTIONS.md\` — domain ownership instructions.
+## Required operating model
+1. Read root `AGENTS.md` without modifying protected sections or the Final Task Table, then read `ENGINEERING WORKFLOW.md` and relevant Engineer instructions.
+2. Select only relevant Engineers; activate in dependency order. Every activated Engineer performs and records its own basic self-test before handoff.
+3. QA Automation Engineer performs basic automated checks, then QA Testing Engineer performs basic manual/runtime checks. Advanced QA expansion is deferred.
+4. QA may directly assign ordinary defects to the responsible Engineer with `assign_engineer_correction`. This is the fast path; it does not wait for a separate central approval. Every assignment is centrally recorded and monitored.
+5. The Engineer fixes, self-tests and reports via `report_engineer_work`; QA re-tests. Escalate cross-domain, unclear ownership and high-risk issues to Intelligent System.
+6. Final PASS requires execution evidence, every activated Engineer self-test PASS, both QA stages PASS, and no unresolved corrections.
 
 ## Local installation
+The canonical repository is `fake488383-ops/Instructions`. The Intelligent System folder must be synced into:
+`C:\Users\Um_Er\Documents\Projects\Agentic_AI\Intelligent System\`
 
-The GitHub repository \`fake488383-ops/Instructions\` stores the canonical instructions. The local project that Kilo Code works in is:
-
-\`C:\Users\Um_Er\Documents\Projects\Agentic_AI\`
-
-The Intelligent System folder from this repository must be present in that local project at:
-
-\`C:\Users\Um_Er\Documents\Projects\Agentic_AI\Intelligent System\`
-
-Do not point Kilo Code at a GitHub URL as a stdio command. MCP stdio starts a local process on the user's machine.
-
-From PowerShell, in the local project:
-
-\`\`\`powershell
+From PowerShell in the local project:
+```powershell
 python -m pip install -r "Intelligent System/Core Configuration/requirements.txt"
-\`\`\`
+```
 
-## Kilo Code host configuration
+## Kilo Code configuration
+Global config: `C:\Users\Um_Er\.config\kilo\kilo.jsonc`
 
-Kilo Code global MCP configuration file:
-
-\`C:\Users\Um_Er\.config\kilo\kilo.jsonc\`
-
-Merge this server entry into the existing \`mcp.servers\` object. Preserve all other settings and existing servers:
-
-\`\`\`jsonc
+Merge this entry into the existing `mcp.servers` object; preserve every other setting/server:
+```jsonc
 {
   "mcp": {
     "servers": {
       "intelligent-system": {
         "type": "stdio",
         "command": "python",
-        "args": [
-          "C:/Users/Um_Er/Documents/Projects/Agentic_AI/Intelligent System/Core Configuration/server.py"
-        ],
-        "env": {
-          "AGENTIX_FRAMEWORK_ROOT": "C:/Users/Um_Er/Documents/Projects/Agentic_AI"
-        },
+        "args": ["C:/Users/Um_Er/Documents/Projects/Agentic_AI/Intelligent System/Core Configuration/server.py"],
+        "env": {"AGENTIX_FRAMEWORK_ROOT": "C:/Users/Um_Er/Documents/Projects/Agentic_AI"},
         "enabled": true
       }
     }
   }
 }
-\`\`\`
-
-If \`mcp.servers\` already exists, add only the \`intelligent-system\` entry inside it; do not replace the complete configuration file. Restart/reload Kilo Code's MCP connections after saving.
+```
+Restart/reload Kilo Code MCP connections after saving.
 
 ## MCP tools
-
-- \`system_status\` — server and local directory status.
-- \`get_system_capabilities\` — available workflow and host boundaries.
-- \`run_self_check\` — bounded server-side checks; not a substitute for host verification.
-- \`list_engineers\` — discover Engineer instruction folders.
-- \`get_engineer_instructions\` — retrieve a domain's instructions.
-- \`start_task\` — register a user task and return the coordination sequence.
-- \`record_execution\` — record actual connected-agent execution evidence.
-- \`record_automation_qa\` — record QA Automation results.
-- \`record_manual_qa\` — record QA Testing results.
-- \`get_workflow_status\` — inspect task state.
-- \`generate_final_report\` — produce an evidence-based final status.
-
-## Required workflow
-
-1. Connected agent reads root \`AGENTS.md\` and relevant Engineer instructions.
-2. Agent calls \`system_status\`, \`get_system_capabilities\`, and \`run_self_check\`.
-3. Agent registers the request with \`start_task\`.
-4. Agent plans and performs implementation using its own host capabilities; records real execution evidence.
-5. QA Automation Engineer performs appropriate automated verification and records its results.
-6. QA Testing Engineer performs appropriate hands-on/runtime verification and records its results.
-7. Agent calls \`generate_final_report\`. PASS is allowed only when execution and both QA stages have recorded PASS evidence.
+- `system_status`, `get_system_capabilities`, `run_self_check`
+- `list_engineers`, `get_engineer_instructions`, `start_task`
+- `record_execution`, `report_engineer_work`
+- `assign_engineer_correction` — direct QA-to-owner correction fast path, centrally recorded
+- `record_automation_qa`, `record_manual_qa`
+- `get_workflow_status`, `generate_final_report`
 
 ## Verification boundary
-
-A server-side self-check cannot prove that Kilo Code has connected, that the host can access the local project, that terminal/UI permissions work, or that the application builds and runs. The connected agent must perform a live MCP tool discovery/invocation, host capability checks, and project-specific readiness tests. Report BLOCKED or NOT VERIFIED when evidence is absent.
+Server self-check verifies server-side files only. It cannot prove local Kilo handshake, host permissions, project build or UI behavior. Verify these on the user's machine and report only observed evidence.
 
 ## State and privacy
-
-Workflow state is stored locally in \`.intelligent_system_state.json\` beside this configuration by default. It is not automatically uploaded. Do not store credentials, API keys, passwords, or unnecessary personal data in task records.
+Workflow state is local in `.intelligent_system_state.json` beside this config by default. Do not store credentials or unnecessary personal data.

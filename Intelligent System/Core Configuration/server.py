@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 import platform
-import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,8 +15,8 @@ TEAM_DIR = ROOT / "Engineer Team"
 CONFIG_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = CONFIG_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", CONFIG_DIR / ".intelligent_system_state.json"))
-VERSION = "1.0.0"
-
+VERSION = "1.1.0"
+WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 mcp = FastMCP("Intelligent System")
 
 def now() -> str:
@@ -26,9 +25,7 @@ def now() -> str:
 def load_json(path: Path, default: Any) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return default
-    except (json.JSONDecodeError, OSError):
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
         return default
 
 def save_json(path: Path, data: Any) -> None:
@@ -44,9 +41,7 @@ def write_state(data: dict[str, Any]) -> None:
     save_json(STATE_PATH, data)
 
 def engineer_dirs() -> list[Path]:
-    if not TEAM_DIR.is_dir():
-        return []
-    return sorted(p for p in TEAM_DIR.iterdir() if p.is_dir())
+    return sorted(p for p in TEAM_DIR.iterdir() if p.is_dir()) if TEAM_DIR.is_dir() else []
 
 def safe_engineer_path(name: str) -> Path:
     candidate = (TEAM_DIR / name).resolve()
@@ -56,99 +51,9 @@ def safe_engineer_path(name: str) -> Path:
 
 def add_event(data: dict[str, Any], event_type: str, details: dict[str, Any]) -> None:
     data.setdefault("events", []).append({"timestamp": now(), "type": event_type, "details": details})
-    data["events"] = data["events"][-500:]
+    data["events"] = data["events"][-1000:]
 
-@mcp.tool()
-def system_status() -> dict[str, Any]:
-    """Return MCP server health, project paths, task state, and detected Engineer folders."""
-    current = state()
-    return {
-        "status": "READY" if TEAM_DIR.is_dir() and CONFIG_PATH.is_file() else "DEGRADED",
-        "server": "Intelligent System",
-        "version": VERSION,
-        "transport": "stdio (host-configured)",
-        "project_root": str(ROOT),
-        "engineer_team_directory_exists": TEAM_DIR.is_dir(),
-        "engineer_folder_count": len(engineer_dirs()),
-        "active_task": current.get("active_task"),
-        "timestamp": now(),
-    }
-
-@mcp.tool()
-def get_system_capabilities() -> dict[str, Any]:
-    """Describe the available workflow tools and the connected host's responsibility."""
-    return {
-        "mcp_server": "Intelligent System",
-        "agent_neutral": True,
-        "supported_hosts": "Any MCP-compatible AI agent that supports local stdio servers",
-        "workflow_tools": [
-            "system_status", "get_system_capabilities", "run_self_check",
-            "list_engineers", "get_engineer_instructions", "start_task",
-            "record_execution", "record_automation_qa", "record_manual_qa",
-            "get_workflow_status", "generate_final_report"
-        ],
-        "execution_boundary": "The connected AI Agent performs project edits and terminal/UI actions using its own granted host capabilities. This server coordinates workflow and stores evidence; it does not pretend to execute host actions.",
-        "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
-    }
-
-@mcp.tool()
-def run_self_check() -> dict[str, Any]:
-    """Run bounded server-side readiness checks; this is not a full host or application readiness gate."""
-    checks = {
-        "python_version": platform.python_version(),
-        "team_directory_exists": TEAM_DIR.is_dir(),
-        "configuration_exists": CONFIG_PATH.is_file(),
-        "state_directory_writable": os.access(STATE_PATH.parent, os.W_OK) if STATE_PATH.parent.exists() else os.access(STATE_PATH.parent.parent, os.W_OK),
-        "engineer_folder_count": len(engineer_dirs()),
-        "qa_automation_instructions": (TEAM_DIR / "QA Automation Engineer" / "INSTRUCTIONS.md").is_file(),
-        "qa_testing_instructions": (TEAM_DIR / "QA Testing Engineer" / "INSTRUCTIONS.md").is_file(),
-    }
-    passed = checks["team_directory_exists"] and checks["configuration_exists"] and checks["qa_automation_instructions"] and checks["qa_testing_instructions"]
-    return {"status": "PASS" if passed else "FAIL", "checks": checks, "scope_note": "Host-side MCP handshake, terminal permissions, tool installation, project build, and UI testing must be verified by the connected AI Agent."}
-
-@mcp.tool()
-def list_engineers() -> list[dict[str, Any]]:
-    """List Engineer domain folders and whether each has an instruction file."""
-    result = []
-    for folder in engineer_dirs():
-        instruction = folder / "INSTRUCTIONS.md"
-        result.append({"name": folder.name, "instruction_file": str(instruction.relative_to(ROOT)) if instruction.is_file() else None, "instructions_available": instruction.is_file()})
-    return result
-
-@mcp.tool()
-def get_engineer_instructions(engineer_name: str) -> dict[str, str]:
-    """Read the INSTRUCTIONS.md file for one Engineer folder."""
-    folder = safe_engineer_path(engineer_name)
-    path = folder / "INSTRUCTIONS.md"
-    if not path.is_file():
-        raise ValueError("This Engineer has no INSTRUCTIONS.md file.")
-    return {"engineer": engineer_name, "path": str(path.relative_to(ROOT)), "content": path.read_text(encoding="utf-8")}
-
-@mcp.tool()
-def start_task(user_request: str, constraints: str = "") -> dict[str, Any]:
-    """Register a user task and return the coordination context for the connected AI Agent."""
-    if not user_request.strip():
-        raise ValueError("user_request must not be empty.")
-    data = state()
-    task_id = "IS-" + uuid.uuid4().hex[:12].upper()
-    task = {
-        "task_id": task_id, "request": user_request.strip(), "constraints": constraints.strip(),
-        "status": "IN_PROGRESS", "phase": "PLANNING", "created_at": now(),
-        "execution": [], "qa_automation": [], "qa_manual": [], "final_status": "PENDING"
-    }
-    data.setdefault("tasks", []).append(task)
-    data["active_task"] = task_id
-    add_event(data, "TASK_STARTED", {"task_id": task_id})
-    write_state(data)
-    return {
-        "task_id": task_id,
-        "phase": "PLANNING",
-        "instruction": "Inspect AGENTS.md and relevant Engineer instructions. Plan the requested outcome, execute through your host capabilities, then coordinate QA Automation Engineer followed by QA Testing Engineer. Record only real evidence.",
-        "registered_engineers": [p.name for p in engineer_dirs()],
-        "qa_sequence": ["QA Automation Engineer", "QA Testing Engineer"],
-    }
-
-def active_task(data: dict[str, Any], task_id: str | None) -> dict[str, Any]:
+def get_task(data: dict[str, Any], task_id: str = "") -> dict[str, Any]:
     target = task_id or data.get("active_task")
     for task in reversed(data.get("tasks", [])):
         if task.get("task_id") == target:
@@ -156,80 +61,198 @@ def active_task(data: dict[str, Any], task_id: str | None) -> dict[str, Any]:
     raise ValueError("Task not found. Start a task first or provide a valid task_id.")
 
 @mcp.tool()
+def system_status() -> dict[str, Any]:
+    current = state()
+    return {
+        "status": "READY" if TEAM_DIR.is_dir() and CONFIG_PATH.is_file() and WORKFLOW_FILE.is_file() else "DEGRADED",
+        "server": "Intelligent System", "version": VERSION, "transport": "stdio (host-configured)",
+        "project_root": str(ROOT), "engineer_team_directory_exists": TEAM_DIR.is_dir(),
+        "engineer_folder_count": len(engineer_dirs()), "workflow_policy_exists": WORKFLOW_FILE.is_file(),
+        "active_task": current.get("active_task"), "timestamp": now()
+    }
+
+@mcp.tool()
+def get_system_capabilities() -> dict[str, Any]:
+    return {
+        "mcp_server": "Intelligent System", "agent_neutral": True,
+        "supported_hosts": "Any MCP-compatible AI agent supporting local stdio servers",
+        "workflow_tools": ["system_status", "get_system_capabilities", "run_self_check", "list_engineers",
+            "get_engineer_instructions", "start_task", "record_execution", "report_engineer_work",
+            "assign_engineer_correction", "record_automation_qa", "record_manual_qa",
+            "get_workflow_status", "generate_final_report"],
+        "execution_boundary": "The connected AI Agent executes project edits and terminal/UI actions using granted host capabilities. Intelligent System coordinates, monitors and records evidence.",
+        "engineer_model": "Relevant specialists work in dependency order; every activated Engineer performs and records domain-appropriate basic self-testing before handoff.",
+        "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
+        "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
+        "qa_feedback": "QA may directly assign a correction to the responsible Engineer; all events are recorded and monitored centrally."
+    }
+
+@mcp.tool()
+def run_self_check() -> dict[str, Any]:
+    checks = {
+        "python_version": platform.python_version(),
+        "team_directory_exists": TEAM_DIR.is_dir(),
+        "configuration_exists": CONFIG_PATH.is_file(),
+        "workflow_policy_exists": WORKFLOW_FILE.is_file(),
+        "state_directory_writable": os.access(STATE_PATH.parent, os.W_OK) if STATE_PATH.parent.exists() else os.access(STATE_PATH.parent.parent, os.W_OK),
+        "engineer_folder_count": len(engineer_dirs()),
+        "all_engineer_instruction_files_present": bool(engineer_dirs()) and all((p / "INSTRUCTIONS.md").is_file() for p in engineer_dirs()),
+        "qa_automation_instructions": (TEAM_DIR / "QA Automation Engineer" / "INSTRUCTIONS.md").is_file(),
+        "qa_testing_instructions": (TEAM_DIR / "QA Testing Engineer" / "INSTRUCTIONS.md").is_file()
+    }
+    passed = all(checks[k] for k in ["team_directory_exists", "configuration_exists", "workflow_policy_exists",
+        "all_engineer_instruction_files_present", "qa_automation_instructions", "qa_testing_instructions"])
+    return {"status": "PASS" if passed else "FAIL", "checks": checks,
+        "scope_note": "This checks server-side files only. The connected AI Agent must separately verify live MCP access, host permissions, project build and real UI/runtime behavior."}
+
+@mcp.tool()
+def list_engineers() -> list[dict[str, Any]]:
+    return [{"name": p.name, "instruction_file": str((p / "INSTRUCTIONS.md").relative_to(ROOT)) if (p / "INSTRUCTIONS.md").is_file() else None,
+        "instructions_available": (p / "INSTRUCTIONS.md").is_file()} for p in engineer_dirs()]
+
+@mcp.tool()
+def get_engineer_instructions(engineer_name: str) -> dict[str, str]:
+    folder = safe_engineer_path(engineer_name)
+    path = folder / "INSTRUCTIONS.md"
+    if not path.is_file():
+        raise ValueError("This Engineer has no INSTRUCTIONS.md file.")
+    content = path.read_text(encoding="utf-8")
+    common = WORKFLOW_FILE.read_text(encoding="utf-8") if WORKFLOW_FILE.is_file() else ""
+    return {"engineer": engineer_name, "path": str(path.relative_to(ROOT)), "content": content,
+        "shared_operating_workflow": common}
+
+@mcp.tool()
+def start_task(user_request: str, constraints: str = "") -> dict[str, Any]:
+    if not user_request.strip():
+        raise ValueError("user_request must not be empty.")
+    data = state()
+    task_id = "IS-" + uuid.uuid4().hex[:12].upper()
+    task = {"task_id": task_id, "request": user_request.strip(), "constraints": constraints.strip(),
+        "status": "IN_PROGRESS", "phase": "PLANNING", "created_at": now(),
+        "execution": [], "engineer_work": [], "corrections": [], "qa_automation": [], "qa_manual": [],
+        "final_status": "PENDING"}
+    data.setdefault("tasks", []).append(task)
+    data["active_task"] = task_id
+    add_event(data, "TASK_STARTED", {"task_id": task_id})
+    write_state(data)
+    return {"task_id": task_id, "phase": "PLANNING",
+        "instruction": "Read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and relevant Engineer instructions. Select only relevant specialists, order them by dependencies, and activate them sequentially or in safe parallel only when independent. Every Engineer must basic-self-test and report evidence before handoff. Then run basic QA Automation followed by basic QA Testing. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
+        "registered_engineers": [p.name for p in engineer_dirs()],
+        "activation_policy": "Relevant Engineers only; no requirement to activate all 25 for every task.",
+        "qa_sequence": ["QA Automation Engineer", "QA Testing Engineer"]}
+
+@mcp.tool()
 def record_execution(summary: str, status: str, evidence: str = "", task_id: str = "") -> dict[str, Any]:
-    """Record actual AI Agent execution evidence; status must be PASS, FAIL, or BLOCKED."""
     status = status.upper()
     if status not in {"PASS", "FAIL", "BLOCKED"}:
         raise ValueError("status must be PASS, FAIL, or BLOCKED.")
-    data = state()
-    task = active_task(data, task_id or None)
+    data = state(); task = get_task(data, task_id)
     item = {"timestamp": now(), "summary": summary, "status": status, "evidence": evidence}
-    task.setdefault("execution", []).append(item)
-    task["phase"] = "EXECUTION"
+    task.setdefault("execution", []).append(item); task["phase"] = "EXECUTION"
     add_event(data, "EXECUTION_RECORDED", {"task_id": task["task_id"], "status": status})
     write_state(data)
     return {"task_id": task["task_id"], "recorded": True, "execution": item}
 
 @mcp.tool()
-def record_automation_qa(summary: str, status: str, evidence: str = "", task_id: str = "") -> dict[str, Any]:
-    """Record QA Automation Engineer results after tests actually run."""
+def report_engineer_work(engineer_name: str, summary: str, status: str,
+    self_test_status: str, self_test_evidence: str = "", handoff_to: str = "",
+    correction_id: str = "", task_id: str = "") -> dict[str, Any]:
+    """Record an Engineer's work, mandatory basic self-test, handoff and optional correction completion."""
+    safe_engineer_path(engineer_name)
+    status = status.upper(); self_test_status = self_test_status.upper()
+    if status not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
+    if self_test_status not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
+        raise ValueError("self_test_status must be PASS, FAIL, BLOCKED, or NOT_RUN.")
+    if status == "PASS" and self_test_status != "PASS":
+        raise ValueError("An Engineer cannot report completed PASS without a passing basic self-test.")
+    data = state(); task = get_task(data, task_id)
+    item = {"timestamp": now(), "engineer": engineer_name, "summary": summary, "status": status,
+        "self_test_status": self_test_status, "self_test_evidence": self_test_evidence,
+        "handoff_to": handoff_to or None, "correction_id": correction_id or None}
+    task.setdefault("engineer_work", []).append(item)
+    if correction_id:
+        for correction in task.setdefault("corrections", []):
+            if correction.get("correction_id") == correction_id and correction.get("target_engineer") == engineer_name:
+                correction["status"] = "RESUBMITTED_FOR_QA" if status == "PASS" and self_test_status == "PASS" else "IN_PROGRESS"
+                correction["updated_at"] = now()
+    task["phase"] = "ENGINEER_HANDOFF"
+    add_event(data, "ENGINEER_WORK_RECORDED", {"task_id": task["task_id"], "engineer": engineer_name,
+        "status": status, "self_test_status": self_test_status, "handoff_to": handoff_to or None})
+    write_state(data)
+    return {"task_id": task["task_id"], "recorded": True, "engineer_work": item}
+
+@mcp.tool()
+def assign_engineer_correction(reporter_role: str, target_engineer: str, issue: str,
+    evidence: str = "", severity: str = "MEDIUM", task_id: str = "") -> dict[str, Any]:
+    """Allow QA to directly route a defect to its responsible Engineer while centrally recording it."""
+    safe_engineer_path(target_engineer)
+    if reporter_role not in {"QA Automation Engineer", "QA Testing Engineer", "Intelligent System"}:
+        raise ValueError("Only QA roles or Intelligent System may create a correction assignment.")
+    severity = severity.upper()
+    if severity not in {"LOW", "MEDIUM", "HIGH", "CRITICAL"}:
+        raise ValueError("severity must be LOW, MEDIUM, HIGH, or CRITICAL.")
+    if not issue.strip():
+        raise ValueError("issue must not be empty.")
+    data = state(); task = get_task(data, task_id)
+    item = {"correction_id": "FIX-" + uuid.uuid4().hex[:10].upper(), "created_at": now(),
+        "reporter": reporter_role, "target_engineer": target_engineer, "issue": issue.strip(),
+        "evidence": evidence, "severity": severity, "status": "ASSIGNED"}
+    task.setdefault("corrections", []).append(item)
+    add_event(data, "DIRECT_QA_CORRECTION_ASSIGNED", {"task_id": task["task_id"], **item})
+    write_state(data)
+    return {"task_id": task["task_id"], **item,
+        "next_action": "Reactivate the target Engineer now. The Engineer must fix the issue, perform basic self-testing, call report_engineer_work with this correction_id, and return the fix for QA re-testing. Intelligent System has recorded and is monitoring this assignment."}
+
+def record_qa(kind: str, summary: str, status: str, evidence: str, task_id: str) -> dict[str, Any]:
     status = status.upper()
     if status not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
         raise ValueError("status must be PASS, FAIL, BLOCKED, or NOT_RUN.")
-    data = state()
-    task = active_task(data, task_id or None)
-    item = {"timestamp": now(), "engineer": "QA Automation Engineer", "summary": summary, "status": status, "evidence": evidence}
-    task.setdefault("qa_automation", []).append(item)
-    task["phase"] = "QA_AUTOMATION"
-    add_event(data, "QA_AUTOMATION_RECORDED", {"task_id": task["task_id"], "status": status})
+    data = state(); task = get_task(data, task_id)
+    key = "qa_automation" if kind == "automation" else "qa_manual"
+    role = "QA Automation Engineer" if kind == "automation" else "QA Testing Engineer"
+    item = {"timestamp": now(), "engineer": role, "summary": summary, "status": status, "evidence": evidence}
+    task.setdefault(key, []).append(item); task["phase"] = "QA_AUTOMATION" if kind == "automation" else "QA_TESTING"
+    add_event(data, "QA_RESULT_RECORDED", {"task_id": task["task_id"], "engineer": role, "status": status})
     write_state(data)
     return {"task_id": task["task_id"], "recorded": True, "result": item}
+
+@mcp.tool()
+def record_automation_qa(summary: str, status: str, evidence: str = "", task_id: str = "") -> dict[str, Any]:
+    """Record basic automated checks actually run; advanced QA framework expansion is deferred."""
+    return record_qa("automation", summary, status, evidence, task_id)
 
 @mcp.tool()
 def record_manual_qa(summary: str, status: str, evidence: str = "", task_id: str = "") -> dict[str, Any]:
-    """Record QA Testing Engineer hands-on application verification results."""
-    status = status.upper()
-    if status not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
-        raise ValueError("status must be PASS, FAIL, BLOCKED, or NOT_RUN.")
-    data = state()
-    task = active_task(data, task_id or None)
-    item = {"timestamp": now(), "engineer": "QA Testing Engineer", "summary": summary, "status": status, "evidence": evidence}
-    task.setdefault("qa_manual", []).append(item)
-    task["phase"] = "QA_TESTING"
-    add_event(data, "QA_MANUAL_RECORDED", {"task_id": task["task_id"], "status": status})
-    write_state(data)
-    return {"task_id": task["task_id"], "recorded": True, "result": item}
+    """Record basic manual/runtime checks actually performed; advanced QA expansion is deferred."""
+    return record_qa("manual", summary, status, evidence, task_id)
 
 @mcp.tool()
 def get_workflow_status(task_id: str = "") -> dict[str, Any]:
-    """Return the current task state and recorded execution/QA evidence."""
-    data = state()
-    task = active_task(data, task_id or None)
-    return task
+    return get_task(state(), task_id)
 
 @mcp.tool()
 def generate_final_report(task_id: str = "") -> dict[str, Any]:
-    """Generate an evidence-based report; PASS requires execution and both QA stages to pass."""
-    data = state()
-    task = active_task(data, task_id or None)
-    execution = task.get("execution", [])
-    automation = task.get("qa_automation", [])
-    manual = task.get("qa_manual", [])
-    all_pass = bool(execution and automation and manual) and all(x["status"] == "PASS" for x in execution + automation + manual)
-    statuses = [x["status"] for x in execution + automation + manual]
+    data = state(); task = get_task(data, task_id)
+    execution = task.get("execution", []); engineer_work = task.get("engineer_work", [])
+    automation = task.get("qa_automation", []); manual = task.get("qa_manual", [])
+    corrections = task.get("corrections", [])
+    engineer_checks_pass = bool(engineer_work) and all(x["status"] == "PASS" and x["self_test_status"] == "PASS" for x in engineer_work)
+    qa_pass = bool(automation and manual) and all(x["status"] == "PASS" for x in automation + manual)
+    execution_pass = bool(execution) and all(x["status"] == "PASS" for x in execution)
+    open_fixes = [x for x in corrections if x["status"] not in {"RESUBMITTED_FOR_QA", "CLOSED"}]
+    all_pass = execution_pass and engineer_checks_pass and qa_pass and not open_fixes
+    statuses = [x["status"] for x in execution + engineer_work + automation + manual]
     final_status = "PASS" if all_pass else ("FAIL" if "FAIL" in statuses else "BLOCKED")
     task["final_status"] = final_status
     task["status"] = "COMPLETED" if final_status == "PASS" else "NEEDS_ATTENTION"
-    task["phase"] = "FINAL_REPORT"
-    task["completed_at"] = now()
+    task["phase"] = "FINAL_REPORT"; task["completed_at"] = now()
     add_event(data, "FINAL_REPORT_GENERATED", {"task_id": task["task_id"], "final_status": final_status})
     write_state(data)
-    return {
-        "task_id": task["task_id"], "final_status": final_status,
-        "request": task["request"], "execution": execution,
-        "qa_automation": automation, "qa_testing": manual,
-        "rule": "PASS is possible only when at least one execution record and both QA stages have evidence-backed PASS results."
-    }
+    return {"task_id": task["task_id"], "final_status": final_status, "request": task["request"],
+        "execution": execution, "engineer_work": engineer_work, "qa_automation": automation,
+        "qa_testing": manual, "corrections": corrections,
+        "rule": "PASS requires execution PASS, every recorded Engineer self-test PASS, both QA stages PASS, and no unresolved correction assignments."}
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")

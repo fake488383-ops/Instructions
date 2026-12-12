@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "system_name": "Intelligent System",
   "mcp": {
     "transport": "stdio",
@@ -13,29 +13,47 @@
     "engineer_team": "Engineer Team"
   },
   "workflow": {
+    "model": "central_monitor_with_dependency_aware_engineer_handoffs",
     "phases": [
       "INTAKE",
       "PLANNING",
-      "EXECUTION",
-      "QA_AUTOMATION",
-      "QA_TESTING",
+      "ENGINEER_EXECUTION",
+      "ENGINEER_SELF_TEST",
+      "QA_AUTOMATION_BASIC",
+      "QA_TESTING_BASIC",
+      "CORRECTION_LOOP",
       "FINAL_REPORT"
     ],
+    "engineer_policy": "Only relevant Engineers are activated; every activated Engineer must basic-self-test and report evidence before handoff.",
     "qa_order": [
       "QA Automation Engineer",
       "QA Testing Engineer"
     ],
+    "qa_maturity": "basic_now_advanced_later",
+    "qa_correction_routing": "direct_to_responsible_engineer_with_central_monitoring",
+    "critical_issue_escalation": [
+      "security",
+      "privacy",
+      "data_loss",
+      "destructive",
+      "production",
+      "financial",
+      "physical_safety",
+      "irreversible"
+    ],
     "pass_requires": [
       "execution_pass_with_evidence",
+      "all_activated_engineer_self_tests_pass",
       "qa_automation_pass_with_evidence",
-      "qa_testing_pass_with_evidence"
+      "qa_testing_pass_with_evidence",
+      "no_unresolved_corrections"
     ],
     "never_claim_unverified_success": true
   },
   "agent_policy": {
     "agent_neutral": true,
     "connected_agent_executes_host_actions": true,
-    "server_coordinates_and_records_evidence": true,
+    "server_coordinates_monitors_and_records": true,
     "preserve_existing_project_instructions": true,
     "routine_decisions_autonomous": true,
     "no_arbitrary_tool_count_limit": true
