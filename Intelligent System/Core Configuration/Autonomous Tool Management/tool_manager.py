@@ -83,14 +83,14 @@ def log_event(tools: Path, action: str, details: dict[str, Any]) -> None:
     log_dir = tools / "Logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     with (log_dir / "lifecycle.jsonl").open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps({"timestamp": utc_now(), "action": action, **details}, ensure_ascii=False) + "\\n")
+        stream.write(json.dumps({"timestamp": utc_now(), "action": action, **details}, ensure_ascii=False) + "\n")
 
 
 def installed_version(manager: str, env_dir: Path, package: str) -> str:
     if manager == "pip":
         result = subprocess.run([str(env_python(env_dir)), "-m", "pip", "show", package],
                                 check=True, capture_output=True, text=True, timeout=120)
-        match = re.search(r"^Version:\\s*(.+)$", result.stdout, re.MULTILINE)
+        match = re.search(r"^Version:\s*(.+)$", result.stdout, re.MULTILINE)
         return match.group(1).strip() if match else "verified-version-unknown"
     npm = shutil.which("npm")
     if not npm:
