@@ -80,6 +80,7 @@ python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_ma
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" verify --tool-id eslint
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" update --tool-id eslint
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" touch --tool-id eslint
-python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" prune
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" maintain
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" prune --dry-run
 ```
-Cleanup is dry-run by default; append `--apply` only after the policy checks identify safe inactive candidates. Tool management isolation is not a complete OS sandbox. Keep the host AI Agent non-elevated.
+The `maintain` command updates and verifies non-active tools and performs safe automatic cleanup. `prune` applies safe cleanup by default; use `--dry-run` to preview. Tool management isolation is not a complete OS sandbox. Keep the host AI Agent non-elevated.
