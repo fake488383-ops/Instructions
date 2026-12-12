@@ -144,7 +144,7 @@ def system_status() -> dict[str, Any]:
 def get_system_capabilities() -> dict[str, Any]:
     return {
         "mcp_server": "Intelligent System", "agent_neutral": True,
-        "supported_hosts": "Any MCP-compatible AI agent/client supporting local stdio servers, including Antigravity, OpenCode, Kilo Code and GitHub Copilot when MCP support is enabled",
+        "supported_hosts": "Any AI agent/client implementing MCP with local stdio server, tool discovery and tool invocation support",
         "workflow_tools": list(MCP_TOOL_NAMES),
         "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",

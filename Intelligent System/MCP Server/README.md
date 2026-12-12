@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This folder contains the complete MCP server component for Intelligent System. It owns the MCP stdio entry point, MCP tool registration, server-side coordination, configuration, dependencies and local workflow state. The server is agent-neutral: it is designed for any AI agent/client that supports the MCP protocol and can connect to a local stdio MCP server. Examples include Antigravity, OpenCode, Kilo Code and GitHub Copilot when MCP support is enabled in the installed version. No single AI agent is required or privileged.
+This folder contains the complete MCP server component for Intelligent System. It owns the MCP stdio entry point, MCP tool registration, server-side coordination, configuration, dependencies and local workflow state. The server is agent-neutral: it is designed for any AI agent/client that supports the MCP protocol and can connect to a local stdio MCP server. No single AI agent is required or privileged.
 
 The connected AI Agent executes permitted project and host actions. The MCP Server exposes tools, coordinates requests, records evidence and maintains workflow state. The Autonomous Intelligent Engine is the system's intelligence and recovery coordinator; it is a separate component and does not become part of the MCP server implementation.
 
@@ -31,7 +31,7 @@ The separate `Autonomous Intelligent Engine/` component owns system-level monito
 
 ### Connected AI Agent
 
-The connected MCP-compatible AI agent/client (for example Antigravity, OpenCode, Kilo Code or GitHub Copilot with MCP enabled) performs actual local filesystem, terminal, process, browser and UI actions using its granted capabilities. The engine coordinates and verifies; the agent executes permitted host actions.
+The connected MCP-compatible AI agent/client performs actual local filesystem, terminal, process, browser and UI actions using its granted capabilities. The engine coordinates and verifies; the agent executes permitted host actions.
 
 ## Local installation
 
@@ -69,9 +69,9 @@ Example stdio server entry using a JSONC-style client configuration (illustrativ
 }
 ```
 
-After saving, reload/restart that AI agent's MCP connection and confirm it discovers the Intelligent System tool list. The server implementation does not depend on Kilo Code-specific APIs.
+After saving, reload/restart that AI agent's MCP connection and confirm it discovers the Intelligent System tool list. The server implementation does not depend on any vendor-specific AI-agent APIs.
 
-See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection contract and client setup notes.
+See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection contract and client setup requirements.
 
 ## MCP tool contract
 

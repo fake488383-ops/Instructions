@@ -46,8 +46,11 @@ jobs:
           mcp = config["mcp"]
           assert mcp["agent_neutral"] is True
           assert mcp["host_compatibility"].startswith("Any MCP-compatible")
-          assert set(mcp["example_clients"]) == {"Antigravity", "OpenCode", "Kilo Code", "GitHub Copilot"}
+          assert "example_clients" not in mcp
           assert "first_host" not in mcp
+          compatibility_docs = (base / "MCP Server" / "UNIVERSAL_MCP_AGENT_COMPATIBILITY.md").read_text(encoding="utf-8")
+          assert "There is no fixed allowlist" in compatibility_docs
+          assert "vendor-neutral and agent-neutral" in compatibility_docs
           server = (base / "MCP Server" / "server.py").read_text(encoding="utf-8")
           assert "get_engineer_tool_inventory" not in server
           assert "TOOL_MANAGER" not in server

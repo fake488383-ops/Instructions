@@ -1,20 +1,18 @@
 # Universal MCP Agent Compatibility
 
-## Policy
+## Universal compatibility policy
 
-The Intelligent System MCP Server is agent-neutral. It is not built for, owned by, or restricted to Kilo Code or any single AI coding agent. Any AI agent/client that supports the Model Context Protocol (MCP), local stdio server connections, tool discovery and tool invocation can connect using its own MCP client configuration.
+The Intelligent System MCP Server is vendor-neutral and agent-neutral. It is not built for, owned by, or restricted to any particular AI agent, coding assistant, model provider or client.
 
-Examples the project intends to support include:
+Any AI agent/client can connect when it implements the Model Context Protocol (MCP) and supports:
+- MCP client connections.
+- Local stdio MCP server transport.
+- MCP tool discovery.
+- MCP tool invocation.
 
-- Antigravity
-- OpenCode
-- Kilo Code
-- GitHub Copilot
-- Other MCP-compatible AI agents and clients
+There is no fixed allowlist of supported AI-agent names. Compatibility is determined by MCP protocol and transport capabilities, not by a product name.
 
-The examples are not an exclusive allowlist. Actual connection availability depends on the installed client version and whether its MCP client capability is enabled.
-
-## Stable server contract
+## Shared server contract
 
 All compatible clients connect to the same server entry point:
 
@@ -26,21 +24,21 @@ The server exposes one common tool contract defined in `intelligent_system.confi
 
 ## Client setup responsibilities
 
-1. Confirm the chosen AI agent supports MCP clients and local stdio servers.
-2. Add the Intelligent System server command to that agent's MCP configuration using the syntax and configuration location documented by that agent.
+1. Confirm that the selected AI agent/client implements MCP client functionality and supports local stdio servers.
+2. Add the Intelligent System server command to that client's MCP configuration using its documented configuration format and location.
 3. Point the command to the local Python interpreter and the shared `MCP Server/server.py` path.
 4. Set `AGENTIX_FRAMEWORK_ROOT` to the local Agentic AI project root.
 5. Reload the client's MCP connection.
 6. Verify that the client discovers and can invoke the complete expected Intelligent System tool list.
 7. Report missing tools, launch errors, permission restrictions or unsupported transport as a client-side compatibility blocker; do not silently substitute a different server or claim success.
 
-A Kilo Code configuration example in the main README is only one client example. It does not make Kilo Code a required host. Antigravity, OpenCode, GitHub Copilot and other clients use their own configuration formats and may expose different host-side execution capabilities.
+Every client uses its own configuration format and may expose different host-side execution capabilities. These differences do not change the shared MCP server implementation or its tool contract.
 
 ## Execution boundary
 
 The MCP server provides the same coordination tools regardless of client. The connected AI agent executes local file, terminal, process, browser and UI actions only to the extent that the client exposes those capabilities and the user has granted permission. MCP connectivity alone does not guarantee every host action is available.
 
-The Autonomous Intelligent Engine remains the central monitoring, diagnosis, repair-coordination, recovery and verification component. It must not depend on Kilo Code-specific APIs or assumptions.
+The Autonomous Intelligent Engine remains the central monitoring, diagnosis, repair-coordination, recovery and verification component. It must not depend on vendor-specific APIs, product names or assumptions about one AI agent.
 
 ## Recovery boundary
 
