@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4",
+  "schema_version": "1.5",
   "system_name": "Intelligent System",
   "mcp": {
     "transport": "stdio",
@@ -36,7 +36,11 @@
     "qa_engineer_count": 2
   },
   "workflow": {
-    "model": "autonomous_intelligent_engine_with_evidence_gated_recovery",
+    "owner": "Autonomous Intelligent Engine",
+    "server_role": "mcp_transport_input_validation_registry_and_evidence_event_journal_only",
+    "decision_authority": "Autonomous Intelligent Engine only",
+    "phases_are_descriptive_not_server_executed": true,
+    "model": "single_autonomous_intelligent_engine_with_mcp_evidence_adapter",
     "phases": [
       "INTAKE",
       "AUTONOMOUS_AUDIT",
@@ -82,7 +86,9 @@
   "agent_policy": {
     "agent_neutral": true,
     "connected_agent_executes_host_actions": true,
-    "server_coordinates_monitors_and_records": true,
+    "server_coordinates_monitors_and_records": false,
+    "server_transports_validates_and_records_evidence": true,
+    "workflow_decision_authority": "Autonomous Intelligent Engine only",
     "preserve_existing_project_instructions": true,
     "routine_decisions_autonomous": true,
     "no_arbitrary_tool_count_limit": true,
@@ -92,6 +98,7 @@
     "readiness_audit_before_development": true,
     "readiness_audit_read_only": true,
     "autonomous_diagnosis_repair_recovery": true,
+    "mcp_server_makes_workflow_decisions": false,
     "autonomous_engine_executes_host_actions": false
   },
   "state": {
