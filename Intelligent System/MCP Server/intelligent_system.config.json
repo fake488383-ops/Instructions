@@ -36,9 +36,9 @@
     "qa_engineer_count": 2
   },
   "workflow": {
-    "owner": "Autonomous Intelligent Engine",
+    "owner": "Intelligence Engine",
     "server_role": "mcp_transport_input_validation_registry_and_evidence_event_journal_only",
-    "decision_authority": "Autonomous Intelligent Engine only",
+    "decision_authority": "Intelligence Engine only",
     "phases_are_descriptive_not_server_executed": true,
     "model": "single_autonomous_intelligent_engine_with_mcp_evidence_adapter",
     "phases": [
@@ -88,7 +88,7 @@
     "connected_agent_executes_host_actions": true,
     "server_coordinates_monitors_and_records": false,
     "server_transports_validates_and_records_evidence": true,
-    "workflow_decision_authority": "Autonomous Intelligent Engine only",
+    "workflow_decision_authority": "Intelligence Engine only",
     "preserve_existing_project_instructions": true,
     "routine_decisions_autonomous": true,
     "no_arbitrary_tool_count_limit": true,
