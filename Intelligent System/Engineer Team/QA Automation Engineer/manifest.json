@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "engineer": "QA Automation Engineer",
+  "identity": "autonomous_qa_automation_engineer",
+  "ownership": "self-managed-by-owning-engineer",
+  "hard_tool_limit": 1000,
+  "tool_count_policy": "maximum_1000_distinct_managed_tool_entries_not_a_target",
+  "idle_retention_days": 30,
+  "lifecycle": {
+    "discover_and_select": "autonomous_based_on_project_stack_task_risk_and_test_strategy",
+    "install": "automatic_when_required_within_granted_permissions",
+    "verify_after_install": [
+      "version",
+      "invocation",
+      "safe_smoke_test"
+    ],
+    "update": "autonomous_compatible_stable_or_security_updates_with_post_update_tests_and_rollback",
+    "uninstall": "automatic_for_obsolete_redundant_unsafe_or_unneeded_tools_after_dependency_and_shared_use_checks",
+    "idle_cleanup": "at_task_start_end_and_scheduled_maintenance",
+    "cap_enforcement": "retire_oldest_safely_eligible_obsolete_or_30_day_idle_tools_before_install",
+    "preserve_required_baseline": true,
+    "retain_audit_history": true,
+    "avoid_duplicates": true
+  },
+  "installation_scope": "QA Automation Engineer/Tools or isolated project-local environments within capabilities and permissions already granted to the connected AI Agent",
+  "autonomy": {
+    "decide_test_types_features_depth_frequency_and_tool_selection": true,
+    "no_routine_user_approval_for_in_scope_tool_lifecycle": true,
+    "follow_agents_md_triggers_qa_tool_readiness": true,
+    "use_all_capabilities_actually_exposed_and_granted": true,
+    "may_self_grant_or_bypass_host_permissions": false,
+    "authorized_project_scope": true,
+    "execute_without_repeated_user_approval_when_already_granted": true,
+    "permission_source": "host_connected_agent_and_existing_user_grants",
+    "self_grant_or_privilege_escalation": false
+  },
+  "preferred_tool_families": [
+    "unit and component testing",
+    "integration and contract testing",
+    "API automation",
+    "UI and end-to-end automation",
+    "regression and compatibility automation",
+    "performance load and stress testing",
+    "security-oriented automated testing",
+    "coverage orchestration and test reporting"
+  ],
+  "tool_record_schema": {
+    "required_fields": [
+      "name",
+      "version",
+      "purpose",
+      "install_location",
+      "status",
+      "installed_at",
+      "last_used_at",
+      "required_by",
+      "last_verified_at"
+    ],
+    "statuses": [
+      "ready",
+      "needs_update",
+      "unhealthy",
+      "retired",
+      "blocked"
+    ]
+  },
+  "tools": [],
+  "notes": "The Engineer autonomously owns QA decisions and lifecycle within project-scoped capabilities and permissions already granted to the connected AI Agent. Routine in-scope operations do not require repeated user approval. This manifest records policy; it does not grant operating-system, account, sandbox, repository or host privileges. The 1,000-entry hard cap is not a target. Keep required baseline tools available and automatically remove only safely eligible tools with no verified use for 30 consecutive days.",
+  "execution_capabilities": {
+    "use_all_exposed_and_already_granted_project_scoped_capabilities": true,
+    "routine_qa_operations_require_reapproval": false,
+    "examples": [
+      "inspect_project_files",
+      "create_and_modify_qa_test_files",
+      "run_permitted_terminal_commands",
+      "build_and_launch_test_targets",
+      "install_update_and_uninstall_project_local_qa_tools",
+      "run_automated_tests_and_collect_logs",
+      "use_available_approved_ui_and_browser_automation",
+      "generate_test_reports_and_evidence"
+    ],
+    "actual_availability": "must_be_verified_from_connected_agent_host_environment",
+    "denied_or_unavailable_operation": "report_exact_blocker_and_use_safe_permitted_alternative"
+  }
+}
