@@ -15,7 +15,7 @@ This is the single autonomous problem-solving engine inside Intelligent System. 
 - Declare READY only when all required checks have current PASS evidence and all task QA gates are satisfied.
 
 ## Operating cycle
-1. Audit: inspect root AGENTS.md read-only, Core Configuration, MCP process and live host tool discovery, 25 Engineer registrations/instructions/tool manifests, dependencies, permissions and applicable project/runtime/UI checks.
+1. Audit: inspect root AGENTS.md read-only, MCP Server process and live host tool discovery, 25 Engineer registrations/instructions/tool manifests, dependencies, permissions and applicable project/runtime/UI checks.
 2. Analyze: compare expected state with observed state and classify each failure.
 3. Diagnose: identify the root cause, not merely the symptom.
 4. Plan: select the smallest safe and reversible fix, the owner, dependencies and a verification test.
@@ -36,3 +36,8 @@ The MCP server is the coordinator and evidence ledger. The connected AI Agent (f
 
 ## MCP integration
 The `autonomous_engine_step` MCP tool maintains the cycle. Start with `operation="begin"`; then use `diagnosis`, `repair`, and `verification` as needed. Every step returns the next required action and persists the cycle in the local task state.
+
+
+## MCP Server failure and independent recovery
+
+The engine coordinates monitoring and recovery, but it cannot use a crashed MCP Server as the only channel to restart that same server. MCP process supervision and restart must be provided by an independent host-side watchdog, service manager, or the connected host agent with a separate recovery path. The engine requests and verifies that recovery through the available host capability; it must not claim autonomous restart when no independent supervisor or host capability is available. After restart, rediscover the live MCP tools and re-run the relevant readiness checks before declaring the connection healthy.

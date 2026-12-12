@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile MCP server
-        run: python -m py_compile "Intelligent System/Core Configuration/server.py"
+        run: python -m py_compile "Intelligent System/MCP Server/server.py"
       - name: Validate configuration and all 25 Engineer tool manifests
         run: |
           python - <<'PY'
@@ -40,12 +40,12 @@ jobs:
               assert manifest.get("ownership") == "self-managed-by-owning-engineer"
               assert "manager" not in manifest and "policy" not in manifest
               assert "max_managed_tools" not in manifest
-          config = json.loads((base / "Core Configuration" / "intelligent_system.config.json").read_text(encoding="utf-8"))
+          config = json.loads((base / "MCP Server" / "intelligent_system.config.json").read_text(encoding="utf-8"))
           assert "tool_management" not in config
           assert config["agent_policy"]["no_arbitrary_tool_count_limit"] is True
-          server = (base / "Core Configuration" / "server.py").read_text(encoding="utf-8")
+          server = (base / "MCP Server" / "server.py").read_text(encoding="utf-8")
           assert "get_engineer_tool_inventory" not in server
           assert "TOOL_MANAGER" not in server
-          assert not (base / "Core Configuration" / "Autonomous Tool Management").exists()
+          assert not (base / "MCP Server" / "Autonomous Tool Management").exists()
           print("Validated all 25 Engineer-owned tool manifests and central-manager removal.")
           PY
