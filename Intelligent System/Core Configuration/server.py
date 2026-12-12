@@ -68,10 +68,10 @@ def get_task(data: dict[str, Any], task_id: str = "") -> dict[str, Any]:
 def system_status() -> dict[str, Any]:
     current = state()
     return {
-        "status": "READY" if TEAM_DIR.is_dir() and CONFIG_PATH.is_file() and WORKFLOW_FILE.is_file() else "DEGRADED",
+        "status": "READY" if TEAM_DIR.is_dir() and CONFIG_PATH.is_file() and WORKFLOW_FILE.is_file() and TOOL_MANAGER.is_file() and TOOL_POLICY.is_file() else "DEGRADED",
         "server": "Intelligent System", "version": VERSION, "transport": "stdio (host-configured)",
         "project_root": str(ROOT), "engineer_team_directory_exists": TEAM_DIR.is_dir(),
-        "engineer_folder_count": len(engineer_dirs()), "workflow_policy_exists": WORKFLOW_FILE.is_file(),
+        "engineer_folder_count": len(engineer_dirs()), "workflow_policy_exists": WORKFLOW_FILE.is_file(), "tool_management_enabled": TOOL_MANAGER.is_file() and TOOL_POLICY.is_file(),
         "active_task": current.get("active_task"), "timestamp": now()
     }
 
@@ -102,6 +102,11 @@ def run_self_check() -> dict[str, Any]:
         "tool_manager_exists": TOOL_MANAGER.is_file(),
         "tool_policy_exists": TOOL_POLICY.is_file(),
         "domain_engineer_tool_manifests_present": sum(1 for p in engineer_dirs() if p.name not in QA_ENGINEERS and (p / "Tools" / "manifest.json").is_file()) == 23,
+        "domain_engineer_manifests_valid": all(
+            (lambda m, p: isinstance(m, dict) and m.get("engineer") == p.name and m.get("max_managed_tools") == 1000)(
+                load_json(p / "Tools" / "manifest.json", None), p)
+            for p in engineer_dirs() if p.name not in QA_ENGINEERS
+        ),
         "state_directory_writable": os.access(STATE_PATH.parent, os.W_OK) if STATE_PATH.parent.exists() else os.access(STATE_PATH.parent.parent, os.W_OK),
         "engineer_folder_count": len(engineer_dirs()),
         "all_engineer_instruction_files_present": bool(engineer_dirs()) and all((p / "INSTRUCTIONS.md").is_file() for p in engineer_dirs()),
@@ -109,7 +114,7 @@ def run_self_check() -> dict[str, Any]:
         "qa_testing_instructions": (TEAM_DIR / "QA Testing Engineer" / "INSTRUCTIONS.md").is_file()
     }
     passed = all(checks[k] for k in ["team_directory_exists", "configuration_exists", "workflow_policy_exists",
-        "tool_manager_exists", "tool_policy_exists", "domain_engineer_tool_manifests_present",
+        "tool_manager_exists", "tool_policy_exists", "domain_engineer_tool_manifests_present", "domain_engineer_manifests_valid",
         "all_engineer_instruction_files_present", "qa_automation_instructions", "qa_testing_instructions"])
     return {"status": "PASS" if passed else "FAIL", "checks": checks,
         "scope_note": "This checks server-side files only. The connected AI Agent must separately verify live MCP access, host permissions, project build and real UI/runtime behavior."}
