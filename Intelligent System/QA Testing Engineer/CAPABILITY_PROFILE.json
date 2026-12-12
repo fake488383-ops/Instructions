@@ -43,7 +43,7 @@
     "tool_lifecycle_engine": "tool_lifecycle_engine.py"
   },
   "limits": {
-    "max_managed_distinct_tools": 500,
+
     "ceiling_not_target": true,
     "inventory_independent_from_qa_automation": true,
     "avoid_reinstalling_suitable_existing_tools": true
