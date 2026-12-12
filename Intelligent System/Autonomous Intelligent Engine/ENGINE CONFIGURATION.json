@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.1.0",
+  "engine": "Autonomous Intelligent Engine",
+  "python_minimum": "3.11",
+  "state_backend": "sqlite",
+  "state_path": "../Runtime/engine_state.sqlite3",
+  "max_recovery_attempts": 2,
+  "engineers": {
+    "domain": 23,
+    "qa": 2,
+    "total": 25,
+    "require_all_assessments": true
+  },
+  "qa_order": [
+    "QA Automation Engineer",
+    "QA Testing Engineer"
+  ],
+  "execution": {
+    "agent_adapter_required": true,
+    "host_actions_by_connected_agent": true,
+    "engine_executes_host_commands": false,
+    "initial_follow_agents_mode": "READINESS_ONLY",
+    "product_development_during_initial_readiness": false
+  },
+  "artifact_ownership": {
+    "intelligent_system_root": "Intelligent System/",
+    "system_owned_artifacts_must_remain_inside": true,
+    "engineer_owned_artifacts_must_remain_inside_owner_folder": true,
+    "engineer_folder_pattern": "Intelligent System/Engineer Team/<Engineer Name>/",
+    "root_entry_point": "AGENTS.md",
+    "root_entry_point_protected": true,
+    "project_product_files_use_existing_project_destinations": true,
+    "cross_engineer_writes_forbidden": true,
+    "project_root_generated_artifacts_forbidden": true
+  },
+  "readiness_capabilities": {
+    "always_required": [
+      "mcp_tool_invocation",
+      "agent_health",
+      "project_read",
+      "project_write",
+      "terminal_process_execution"
+    ],
+    "conditional": [
+      "native_build_and_exe_launch",
+      "network_access_for_required_dependencies",
+      "gui_application_interaction"
+    ],
+    "verify_with_real_probe": true,
+    "missing_capability_result": "BLOCKED",
+    "permissions_may_not_be_self_granted_or_bypassed": true
+  },
+  "governance": {
+    "protected_paths": [
+      "AGENTS.md"
+    ],
+    "high_impact_actions_require_approval": true
+  },
+  "self_improvement": {
+    "auto_apply": false,
+    "require_tests": true,
+    "require_rollback": true,
+    "require_approval": true
+  }
+}
