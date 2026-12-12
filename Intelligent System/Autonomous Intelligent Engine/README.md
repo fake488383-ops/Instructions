@@ -4,7 +4,7 @@
 
 The `Autonomous Intelligent Engine` is the one and only central intelligence and coordination component inside Intelligent System. Its job is to understand tasks, reason, plan, coordinate the 25 Engineers and connected AI Agent, monitor progress, diagnose failures, coordinate recovery, verify evidence and produce the final report.
 
-It does not implement project code or execute host commands itself. The connected AI Agent performs actual implementation and permitted filesystem, terminal, process, browser and UI actions. The MCP Server is the communication bridge and evidence interface.
+It does not implement project code or execute host commands itself. The connected AI Agent performs actual implementation and permitted filesystem, terminal, process, browser and UI actions. The MCP Server is only the communication/API adapter and evidence journal; it has no independent workflow authority.
 
 ## Simple task workflow
 
@@ -45,7 +45,7 @@ The Engine uses actual tool results, state records, heartbeats/health checks sup
 
 ## Execution and recovery boundary
 
-The Engine coordinates; the connected AI Agent executes permitted host actions. The MCP Server communicates requests/results and records evidence. MCP by itself does not grant filesystem, terminal, process or UI control.
+The Engine owns all task/workflow decisions and coordination; the connected AI Agent executes permitted host actions. The MCP Server only transports requests/results, validates API inputs and stores evidence/events. It does not independently plan, activate Engineers, monitor/diagnose, choose recovery actions, enforce workflow progression or decide final status. MCP by itself does not grant filesystem, terminal, process or UI control.
 
 If the MCP Server is crashed, it cannot restart itself through its own unavailable channel. If the AI Agent is fully disconnected, the Engine cannot command it through that lost connection. Recovery requires an independent host-side watchdog, service manager or separate recovery path. The Engine coordinates where possible and verifies reconnection before resuming. Never claim recovery succeeded without fresh evidence.
 
@@ -65,4 +65,4 @@ The architecture is intentionally incremental: inspect and reuse existing implem
 
 The final report must include user requirements and acceptance results, all 25 Engineer assessment outcomes, relevant Domain Engineer completion/self-check evidence, AI Agent execution evidence, recovery attempts, QA Automation result, QA Testing result, final connection/workflow health and unresolved blockers.
 
-The `autonomous_engine_step` MCP tool supports the evidence-driven audit, diagnosis, recovery coordination and re-verification cycle. The Engine remains one logical component with organized internal capabilities.
+The `autonomous_engine_step` MCP tool is a compatibility API for recording Engine-directed audit, diagnosis, repair and verification events; its operation labels do not make the MCP Server an Engine. The Engine remains the only decision-making component. The MCP-side task snapshot is an evidence journal, not a competing workflow authority.
