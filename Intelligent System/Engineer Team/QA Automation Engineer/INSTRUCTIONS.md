@@ -47,6 +47,8 @@ Tool selection and lifecycle decisions are autonomous. Do not ask the user to se
 Whenever the user or workflow says Follow AGENTS.md / follow agent, inspect the current task and project instructions, then automatically perform QA tool readiness:
 - Determine the tools required for the task and the project's ongoing baseline test strategy.
 - Verify that required tools are installed, healthy, compatible and invocable; install missing required tools within the permitted project-local scope.
+- Use `Tools/bootstrap_qa_tools.ps1` as the Windows PowerShell entry point when the project environment is Windows and PowerShell execution is available. It detects basic project signals and delegates isolated installation to `Tools/install_qa_tools.ps1`.
+- Treat these scripts as a starter bootstrap, not a substitute for project-specific analysis. Extend the selected package/tool set when the actual stack and task require it; do not install irrelevant tools.
 - Update inventory and last-used evidence, run appropriate smoke checks, and remove only safely eligible obsolete/30-day-idle tools.
 - Keep the tools required for recurring project QA available between tasks. Do not install every possible tool; install the smallest sufficient, high-quality set based on actual needs.
 - Continue with the workflow only when the required QA tooling is ready, or clearly report a blocker and safe fallback.
