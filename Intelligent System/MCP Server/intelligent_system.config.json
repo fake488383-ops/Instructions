@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5",
+  "schema_version": "1.6",
   "system_name": "Intelligent System",
   "mcp": {
     "transport": "stdio",
@@ -99,10 +99,26 @@
     "readiness_audit_read_only": true,
     "autonomous_diagnosis_repair_recovery": true,
     "mcp_server_makes_workflow_decisions": false,
-    "autonomous_engine_executes_host_actions": false
+    "autonomous_engine_executes_host_actions": false,
+    "initial_follow_agents_mode": "READINESS_ONLY",
+    "product_development_during_initial_readiness": false,
+    "require_real_host_capability_probes": true,
+    "never_self_grant_or_bypass_host_permissions": true
   },
   "state": {
     "file": ".intelligent_system_state.json",
     "local_only_by_default": true
+  },
+  "artifact_ownership": {
+    "intelligent_system_root": "Intelligent System/",
+    "system_owned_runtime_configuration_audit_and_agent_work_artifacts_must_remain_inside": true,
+    "engineer_owned_artifacts_must_remain_inside_their_own_folder": true,
+    "engineer_folder_pattern": "Intelligent System/Engineer Team/<Engineer Name>/",
+    "shared_system_state_location": "Intelligent System/MCP Server/",
+    "root_entry_point": "AGENTS.md",
+    "root_entry_point_protected": true,
+    "product_source_files_use_existing_project_destinations": true,
+    "cross_engineer_file_and_tool_ownership_forbidden": true,
+    "generated_project_root_artifacts_forbidden": true
   }
 }
