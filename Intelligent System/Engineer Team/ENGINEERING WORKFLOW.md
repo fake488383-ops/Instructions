@@ -59,7 +59,7 @@ This section applies to the 23 non-QA domain Engineers. QA Automation Engineer a
 - Every tool must have its own isolated environment under that Engineer's `Tools/Environments/`. Never modify another Engineer's tools.
 - Supported autonomous package backends currently are pip from official PyPI (binary wheels only) and npm from the official npm registry (lifecycle scripts disabled). Use already-provisioned host SDKs for native tools; do not silently run system-wide installers or request Administrator/root elevation.
 - Verify package installation and version before use. Record tool use, version, source, and lifecycle evidence in the manifest/inventory.
-- Check updates at safe task boundaries. Verify updates and restore the previous working version if an update fails. Do not update tools during a critical active operation.
+- At safe task boundaries, run the shared manager `maintain` command for the activated Engineer. It updates non-active tools, verifies each update and restores the previous working version if verification fails. Do not update tools during a critical active operation. Mark each tool as used with `touch` after use.
 - Cleanup defaults to dry-run. Only remove tools after checking active use, dependencies, recent use and replacement availability. Never remove anything outside your own Tools directory.
 - Tool installation isolation is not a full OS sandbox. The connected AI Agent should run as a non-administrator account; use OS/container sandboxing for untrusted code.
 - Routine tool lifecycle actions are autonomous. Escalate only privileged/system-wide actions, production impact, material cost, destructive uncertainty or security/privacy risks.
