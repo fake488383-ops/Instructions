@@ -15,7 +15,7 @@ TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = MCP_SERVER_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", MCP_SERVER_DIR / ".intelligent_system_state.json"))
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 EXPECTED_DOMAIN_ENGINEERS = [
     "AI-ML Engineer",
@@ -148,8 +148,8 @@ def get_system_capabilities() -> dict[str, Any]:
         "workflow_tools": list(MCP_TOOL_NAMES),
         "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",
-        "execution_boundary": "The Autonomous Intelligent Engine analyzes, diagnoses, plans, coordinates recovery and gates re-verification. The connected AI Agent executes permitted project edits and host actions; the server records evidence and cannot bypass host permissions.",
-        "engineer_model": "All 25 Engineers perform one quick domain assessment for every task; only relevant Engineers implement. The 23 Domain Engineers self-verify, followed by QA Automation and QA Testing.",
+        "execution_boundary": "One Autonomous Intelligent Engine prepares tasks, activates and monitors all 25 Engineers, supervises AI Agent/MCP connectivity and evidence, coordinates safe recovery, verifies requirements and declares the final result. It does not implement project code or execute host commands. The connected AI Agent or an independent authorized host recovery service performs actual actions within granted permissions.",
+        "engineer_model": "All 25 Engineers must be activated for one quick ordered domain assessment. The 23 Domain Engineers complete relevant implementation and basic self-verification; irrelevant domains record NO CHANGE REQUIRED. Then QA Automation Engineer tests, followed by QA Testing Engineer. One Autonomous Intelligent Engine monitors activation, execution, connection health, requirements, evidence and recovery throughout.",
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
         "engineer_tool_ownership": "Every Engineer independently selects, installs, configures, verifies, updates, and maintains its own tools in its own Tools directory. No central tool manager or fixed tool-count limit.",
@@ -231,7 +231,7 @@ def autonomous_engine_step(operation: str, details: str = "", status: str = "",
         }
         cycles.append(cycle)
         task["phase"] = "AUTONOMOUS_AUDIT"
-        next_action = "Run the complete non-destructive readiness audit: root AGENTS.md (read-only), Core Configuration, MCP process and live tool discovery, all 25 Engineer folders/instructions/Tools manifests, permissions, dependencies, project checks and applicable runtime/UI checks. Do not claim host checks from server-side evidence."
+        next_action = "Prepare the task and acceptance criteria, then activate all 25 Engineers for one quick ordered assessment. Monitor every activation/response, the connected AI Agent, MCP tool discovery/invocation, execution progress, requirements and evidence throughout. Coordinate safe retries, reactivation, reconnection or corrections when failures occur. After all 23 Domain Engineer work and basic self-checks, run QA Automation then QA Testing, verify all evidence, and generate the final report. The Engine coordinates and monitors; the connected AI Agent or an independent authorized host recovery service performs actual file/process/terminal actions. Never claim a disconnected host was recovered without fresh evidence."
     else:
         if cycle is None:
             raise ValueError("No active autonomous cycle. Call operation='begin' first.")
@@ -291,7 +291,7 @@ def autonomous_engine_step(operation: str, details: str = "", status: str = "",
     return {
         "task_id": task["task_id"], "cycle": cycle,
         "next_action": next_action,
-        "execution_boundary": "The Intelligent System engine diagnoses, plans, gates and records. The connected AI Agent executes permitted host/file/terminal/UI actions; this MCP server cannot independently control the connected AI agent's host or bypass its permissions.",
+        "execution_boundary": "The single Autonomous Intelligent Engine plans, monitors, diagnoses, coordinates recovery and verifies evidence; it does not implement project code or execute host commands. The connected AI Agent performs permitted implementation and host actions. If the Agent or MCP Server is disconnected, an independent host-side watchdog, service manager or separate recovery channel is required to restore communication; verify recovery before continuing.",
         "safety": "No arbitrary privileged/system-wide actions, credential access, destructive changes, production actions or irreversible operations without the required authorization. Never mark a check PASS without fresh evidence."
     }
 
