@@ -72,6 +72,8 @@ Example stdio server entry using a JSONC-style client configuration (illustrativ
 
 After saving, reload/restart that AI agent's MCP connection and confirm it discovers the Intelligent System tool list. The server implementation does not depend on any vendor-specific AI-agent APIs.
 
+The stdio server process is normally started and supervised by the connected MCP host when it opens the configured server connection. A separate always-on background process or independent auto-start service is not required for the normal stdio workflow; verify host-managed startup by reconnecting and invoking the live tools.
+
 See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection contract and client setup requirements.
 
 ## MCP tool contract
