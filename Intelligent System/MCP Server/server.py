@@ -15,7 +15,7 @@ TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = MCP_SERVER_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", MCP_SERVER_DIR / ".intelligent_system_state.json"))
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 EXPECTED_DOMAIN_ENGINEERS = [
     "AI-ML Engineer",
@@ -148,12 +148,12 @@ def get_system_capabilities() -> dict[str, Any]:
         "workflow_tools": list(MCP_TOOL_NAMES),
         "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",
-        "execution_boundary": "One Autonomous Intelligent Engine prepares tasks, activates and monitors all 25 Engineers, supervises AI Agent/MCP connectivity and evidence, coordinates safe recovery, verifies requirements and declares the final result. It does not implement project code or execute host commands. The connected AI Agent or an independent authorized host recovery service performs actual actions within granted permissions.",
+        "execution_boundary": "The Autonomous Intelligent Engine is the sole workflow authority: it analyzes, plans, activates and coordinates all 25 Engineers, monitors Agent/MCP health, diagnoses failures, chooses recovery, interprets evidence, enforces QA gates and declares the final result. This MCP Server is only the communication/API and evidence-journal layer; it does not make workflow decisions or execute host commands. The connected AI Agent or an independent authorized host recovery service performs actual actions within granted permissions.",
         "engineer_model": "All 25 Engineers must be activated for one quick ordered domain assessment. The 23 Domain Engineers complete relevant implementation and basic self-verification; irrelevant domains record NO CHANGE REQUIRED. Then QA Automation Engineer tests, followed by QA Testing Engineer. One Autonomous Intelligent Engine monitors activation, execution, connection health, requirements, evidence and recovery throughout.",
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
         "engineer_tool_ownership": "Every Engineer independently selects, installs, configures, verifies, updates, and maintains its own tools in its own Tools directory. No central tool manager or fixed tool-count limit.",
-        "qa_feedback": "QA may directly assign a correction to the responsible Engineer; all events are recorded and monitored centrally."
+        "qa_feedback": "QA correction assignments are submitted through this API and recorded. The Autonomous Intelligent Engine owns prioritization, monitoring and next-step decisions."
     }
 
 @mcp.tool()
@@ -210,9 +210,10 @@ def verify_readiness() -> dict[str, Any]:
 def autonomous_engine_step(operation: str, details: str = "", status: str = "",
     evidence: str = "", root_cause: str = "", repair_plan: str = "",
     task_id: str = "") -> dict[str, Any]:
-    """Coordinate an evidence-driven autonomous diagnose/repair/recovery/re-verify cycle.
+    """Record an Engine-directed diagnose/repair/recovery/re-verification cycle.
 
-    The connected AI Agent performs host actions; this server records and gates each cycle.
+    The Engine chooses operations and interprets evidence. This MCP adapter validates
+    the submitted record and persists it; the connected AI Agent performs host actions.
     """
     allowed = {"begin", "diagnosis", "repair", "verification", "blocker"}
     operation = operation.strip().lower()
@@ -388,7 +389,7 @@ def report_engineer_work(engineer_name: str, summary: str, status: str,
 @mcp.tool()
 def assign_engineer_correction(reporter_role: str, target_engineer: str, issue: str,
     evidence: str = "", severity: str = "MEDIUM", task_id: str = "") -> dict[str, Any]:
-    """Allow QA to directly route a defect to its responsible Engineer while centrally recording it."""
+    """Record a QA correction assignment; the Engine owns prioritization and workflow decisions."""
     safe_engineer_path(target_engineer)
     if reporter_role not in {"QA Automation Engineer", "QA Testing Engineer", "Intelligent System"}:
         raise ValueError("Only QA roles or Intelligent System may create a correction assignment.")
@@ -422,12 +423,12 @@ def record_qa(kind: str, summary: str, status: str, evidence: str, task_id: str)
 
 @mcp.tool()
 def record_automation_qa(summary: str, status: str, evidence: str = "", task_id: str = "") -> dict[str, Any]:
-    """Record basic automated checks actually run; advanced QA framework expansion is deferred."""
+    """Persist evidence for automated QA actually performed under Engine direction."""
     return record_qa("automation", summary, status, evidence, task_id)
 
 @mcp.tool()
 def record_manual_qa(summary: str, status: str, evidence: str = "", task_id: str = "") -> dict[str, Any]:
-    """Record basic manual/runtime checks actually performed; advanced QA expansion is deferred."""
+    """Persist evidence for manual/runtime QA actually performed under Engine direction."""
     return record_qa("manual", summary, status, evidence, task_id)
 
 @mcp.tool()
