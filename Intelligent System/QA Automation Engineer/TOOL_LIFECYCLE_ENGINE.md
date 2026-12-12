@@ -1,7 +1,7 @@
 # Tool Lifecycle & Self-Improvement Engine
 
 ## Purpose
-Continuously classify, measure and safely manage QA Automation tools. The goal is a small, reliable permanent core plus task-scoped adaptive tools—not a large inventory. The 500-tool limit remains a hard ceiling, never a target.
+Continuously classify, measure and safely manage QA Automation tools. The goal is a small, reliable permanent core plus task-scoped adaptive tools—not a large inventory. There is no fixed numerical tool-count ceiling; actual need, compatibility, security, resources, ownership and dependency safety govern inventory size.
 
 ## Lifecycle classes
 1. **CORE** — frequently used, foundational tools explicitly approved by observed usage and compatibility. Keep installed; mark pinned/core and protect from automatic eviction.
@@ -24,7 +24,7 @@ Record for each QA-managed tool: ecosystem/package identity, exact version, sour
 - Install only the minimum required tool from an official/trusted source into a project-local or isolated environment where possible.
 - Do not silently change application dependencies, lockfiles, global packages or system configuration.
 - Record install/update intent, exact command/source, result, version and verification evidence. Installation alone is not a test PASS.
-- Respect the 500 managed-tool ceiling. If full, evaluate safe cleanup candidates before installation; if none are safe, report BLOCKED instead of forcing removal.
+- Before installation, reuse a suitable existing tool. Remove only obsolete or unused QA Automation-owned tools after verifying ownership, active tasks and dependency safety; if cleanup safety is uncertain, do not uninstall and report the blocker.
 
 ## Automatic cleanup gates
 A package is eligible for cleanup only when ALL are true:
