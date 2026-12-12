@@ -303,8 +303,8 @@ def maintain_tools(engineer: str) -> None:
     results = []
     for item in list(manifest["tools"]):
         tool_id = item["tool_id"]
-        if tool_id in active_ids:
-            results.append({"tool_id": tool_id, "status": "SKIPPED_ACTIVE"})
+        if tool_id in active_ids or item.get("pinned") or item.get("required"):
+            results.append({"tool_id": tool_id, "status": "SKIPPED_ACTIVE_OR_PROTECTED"})
             continue
         try:
             update_tool(engineer, tool_id)
