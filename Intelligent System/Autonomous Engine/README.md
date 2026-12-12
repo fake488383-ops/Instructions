@@ -1,63 +1,71 @@
 # Autonomous Engine
 
-**One engine. Two inseparable capabilities: autonomous execution and continuous self-optimization.**
-
-This folder replaces the former separate `Autonomy Engine` and `Self-Optimization Engine`. There must be only one engine responsible for these capabilities.
+**One unified engine owns autonomous engineering execution, self-optimization and evidence-based learning.** Its Python modules are internal capabilities, not separate top-level engines or additional agents.
 
 ## Mission
 
-The engine must not wait for the user to enumerate routine engineering decisions, files, checks, tools, defects or improvements. It interprets the requested outcome through the assigned project's architecture, conventions, dependencies, history and runtime context, then autonomously chooses the appropriate investigation, implementation, capability and verification scope. It expands inspection when impact, uncertainty, shared dependencies, failures or health signals justify it; it avoids indiscriminate full-project audits and unrelated work when they do not.
+The engine interprets the requested outcome through the assigned project's architecture, conventions, dependencies, history and verified runtime context. It independently chooses the appropriate investigation, implementation coordination, capabilities and verification scope. It expands work when impact, uncertainty, shared dependencies, failures or health signals justify it, and avoids indiscriminate audits, unrelated refactoring and overengineering.
 
 ## Responsibilities
 
-- Understand the task, inspect relevant project context and plan execution.
-- Proactively discover unlisted defects, missing tests, configuration errors, structural problems, performance bottlenecks, reliability risks, security weaknesses and workflow inefficiencies.
-- Analyze changed-file impact, runtime health, verified history and project audit findings.
-- Independently determine file/folder destinations, naming, implementation conventions, UI/code consistency and project organization from the repository's established patterns and purpose.\n- Discover the capabilities required by each QA role; reuse verified tools and install only genuinely required missing tools in the owning isolated Tools directory.\n- Prioritize by impact, confidence, urgency and risk.
-- Have the connected AI Agent implement safe in-scope improvements; never stop at recommendations.
-- Coordinate focused tests, regression, QA Automation Engineer and QA Testing Engineer.
-- Diagnose failures, choose a distinct safe repair strategy, and repeat verification.
-- Measure before/after performance and reliability, record evidence, and reuse only independently verified lessons.
+- Understand the task, inspect relevant project context and coordinate an evidence-based plan.
+- Discover and prioritize credible defects, missing tests, configuration problems, structural weaknesses, performance bottlenecks, reliability risks, security concerns and workflow inefficiencies.
+- Determine appropriate file placement, naming, implementation conventions and project organization from actual repository patterns.
+- Discover required skills, tools and host capabilities; reuse verified capabilities and arrange only genuinely needed missing capabilities within authorized scope.
+- Have the connected AI Agent perform actual project edits, commands, builds, launches and repairs; the engine itself does not pretend to be the local executor.
+- Coordinate focused automated checks followed by real-application/manual QA where applicable.
+- Diagnose failures, select a distinct safe repair strategy, and continue verification until evidence-backed PASS or a genuine blocker.
+- Measure before/after results where meaningful and retain only independently verified learning.
 
-## Mandatory autonomous operating loop
+## Mandatory operating loop
 
-1. Inspect the assigned project and Intelligent System at every task start. Do not wait for a checklist from the user.
-2. Retrieve relevant verified lessons and inspect framework/MCP/QA health.
-3. Run the read-only project audit and impact analysis; discover additional checks based on detected technologies and project structure.
-4. Rank all credible findings and improvement opportunities by impact, confidence and risk.
-5. Implement all high-value safe in-scope improvements through the connected AI Agent. Create backups/rollback plans for risky changes.
-6. Run focused tests, static analysis, build checks and risk-based regression selected from the actual project.
-7. Run QA Automation Engineer first, then QA Testing Engineer for actual application/runtime behavior.
-8. Re-audit, compare before/after measurements and record exact evidence.
-9. For failures, diagnose root cause, use a new safe strategy, repair and repeat affected checks. Continue until verified PASS or a genuine external/approval blocker. Never hide failures or turn unknown into PASS.
+1. Inspect the task, relevant project context, current framework/MCP/QA health and applicable verified lessons.
+2. Perform contextual read-only inspection and impact analysis. Expand to a wider audit only when risk, uncertainty, shared impact or health evidence justifies it.
+3. Rank confirmed findings and improvement opportunities by impact, confidence, urgency and risk; distinguish facts from heuristics.
+4. Coordinate safe, in-scope implementation through the connected AI Agent. Use backups or rollback plans for risky edits.
+5. Select focused tests, static/build checks and risk-based regression based on the actual project and change.
+6. Run QA Automation Engineer first, then QA Testing Engineer for real application/runtime behavior when applicable.
+7. Reassess failures, repair using a distinct evidence-based strategy, and rerun affected checks. Never convert unknown or unexecuted checks into PASS.
+8. Compare before/after evidence, record outcomes and retain only verified lessons.
 
-## Capabilities in this single engine
+## Canonical supporting policies
 
-- `autonomous_engine.py`: unified inspection, prioritization and execution plan.
-- `self_optimization_engine.py`: read-only weakness discovery and audit.
-- `self_healing_engine.py`: recovery/retry policy.
-- `project_impact_analyzer.py`: changed-file impact and test selection.
-- `health_monitor.py`: read-only framework and runtime health checks.
-- `self_improvement_engine.py`: evidence-based learning recommendations.
-- `evidence_verifier.py`: evidence manifest and artifact integrity checks.
+- [AUTONOMOUS_SELF_HEALING_ENGINE.md](../Core%20Configuration/AUTONOMOUS_SELF_HEALING_ENGINE.md) — authoritative recovery cycle, retry behavior, evidence and approval boundaries.
+- [UNIVERSAL_MCP_AGENT_COMPATIBILITY.md](../Core%20Configuration/UNIVERSAL_MCP_AGENT_COMPATIBILITY.md) — host capabilities and MCP readiness contract.
+- [Core Configuration/README.md](../Core%20Configuration/README.md) — central governance, project architecture, workflow stages and reporting.
+- [QA Automation Engineer policy](../QA%20Automation%20Engineer/AUTOMATION_AUTONOMY_POLICY.md) — automated verification.
+- [QA Testing Engineer policy](../QA%20Testing%20Engineer/QA_AUTONOMY_POLICY.md) — real application/manual verification.
 
-These are internal modules of ONE engine, not independent top-level engines.
+Do not copy those policies into this file. This README owns the unified engine's mission, coordination loop and module map only.
 
-## Permissions
+## Internal modules
 
-### Standing permission — assigned project scope
+- autonomous_engine.py — contextual inspection, prioritization and execution plan.
+- self_optimization_engine.py — read-only weakness discovery and audit.
+- self_healing_engine.py — recovery support; detailed policy remains in the canonical self-healing document.
+- project_impact_analyzer.py — changed-file impact and test selection support.
+- health_monitor.py — read-only framework/runtime health checks.
+- self_improvement_engine.py — evidence-based improvement analysis.
+- adaptive_learning_engine.py — task experience, VERIFIED lesson retrieval and validation.
+- evidence_verifier.py — evidence manifest and artifact integrity checks.
 
-Without asking repeatedly, the connected AI Agent may read and analyze all files inside the assigned project; inspect configuration, dependencies, Git history, builds, tests, logs and available runtime metrics; run project-local builds/tests/linters/profilers/trusted security scanners; create, update, refactor or remove project-owned source/tests/docs/project-local configuration when safe; install/update/remove task-relevant dependencies in project-local or isolated environments; create backups and rollback plans; and repeat safe diagnose/implement/test/repair cycles.
+## Permissions and execution boundary
 
-### Approval remains required
+The connected AI Agent may perform routine, reversible actions inside the assigned project and authorized isolated environments, using only capabilities actually exposed by its host. Elevated/admin actions, system-wide or user-profile changes, security-control changes, secrets, paid services, production data, irreversible/destructive actions, user-data/history deletion and out-of-project changes remain approval-gated.
 
-Administrator/elevated access; system-wide or user-profile changes; firewall/antivirus/security-control changes; credentials/tokens/secrets access; paid services/licenses; production data changes; irreversible/destructive operations; deleting user data or project history; changing governance/approval/security policy; and modifying anything outside the assigned project.
+The engine coordinates policy and workflow; the connected MCP AI Agent performs actual file edits, shell commands, builds, tests, application launches and desktop interaction. MCP connectivity does not automatically grant those host capabilities. Never claim an action, runtime result, QA result or performance gain without actual evidence.
 
-**All project permissions are broad and standing, but they are not unrestricted computer/account permissions.** Never silently escalate, weaken security, exfiltrate secrets, delete uncertain dependencies or user data, or claim an unperformed action. Unknown scope or material risk means stop that action and request approval.
+## Tool and capability management
 
-## Execution ownership and limitation
+There is **no fixed numerical tool-count ceiling**. Tool selection and retention are governed by actual task need, compatibility, trust, licensing/cost, security, resource impact, ownership, dependencies and maintenance burden. Reuse verified tools; install only missing tools that materially improve the task; keep tools in their owning isolated QA environment; and remove only obsolete QA-owned tools after confirming no active task or dependency needs them. Never remove shared, project-runtime, user-owned or uncertain resources.
 
-The engine coordinates and supplies policy/tools; the connected MCP AI Agent performs actual file edits, commands, builds and runtime actions. A repository instruction cannot force an incompatible host to execute tools or bypass its own permission model. If the host cannot perform an action, report the exact blocker. Never claim autonomous execution, QA or improvement without actual evidence.
+## Evidence-based learning
+
+- adaptive_learning_engine.py records task experiences and retrieves relevant VERIFIED lessons.
+- New lessons remain pending until independent verification evidence supports them.
+- Revalidate every retrieved lesson against the current project, versions, dependencies and failure context before reuse.
+- This is evidence-gated experience retrieval, not model training or blind action replay.
+- Do not store secrets, credentials, personal data or unrestricted source dumps.
 
 ## Local checks
 
@@ -66,12 +74,4 @@ python "Intelligent System/Autonomous Engine/autonomous_engine.py" --project-roo
 python -m unittest discover -s "Intelligent System/Autonomous Engine/tests" -v
 ```
 
-Repository presence is not runtime verification. Tests, Windows execution, live MCP behavior and real performance gains remain NOT VERIFIED until run in the target environment.
-
-
-## Autonomous Engineering Intelligence (unified behavior)\n\nSelf-thinking, contextual reasoning, autonomous decision-making, planning, execution, self-monitoring, self-correction, self-healing, adaptive learning and self-improvement are coordinated behaviors of this one engine. The connected agent must act like a context-aware senior engineer: infer routine decisions from the actual project rather than asking the user to define every folder, file name, tool, test or launch choice. It must preserve sound conventions, improve weak ones only when justified, avoid overengineering, and learn from mistakes only after root-cause analysis and independent evidence-backed verification. These principles guide judgment; they are not a rigid checklist or permission to bypass safety and approval boundaries.\n\n## Adaptive learning (integrated capability)
-
-- `adaptive_learning_engine.py` records task experiences, retrieves relevant VERIFIED lessons, and validates new lessons.
-- `experience_history.jsonl` is created locally on first use; it is not committed as runtime history.
-- New lessons remain PENDING until independent QA evidence confirms PASS. Only VERIFIED lessons are reused by default.
-- This is evidence-gated experience retrieval, not model training; it never blindly replays actions or changes governance automatically.
+Repository presence is not runtime verification. Windows execution, live MCP behavior, actual QA, and measured performance gains remain NOT_VERIFIED until run in the target environment with evidence.
