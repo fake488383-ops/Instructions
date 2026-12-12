@@ -1,18 +1,19 @@
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
   "system_name": "Intelligent System",
   "mcp": {
     "transport": "stdio",
     "entrypoint": "Core Configuration/server.py",
     "host_compatibility": "Any MCP-compatible AI agent supporting local stdio servers",
     "first_host": "Kilo Code",
-    "expected_tool_count": 14,
+    "expected_tool_count": 15,
     "tool_count_scope": "Intelligent System MCP server only; tools from other connected MCP servers are counted separately.",
     "expected_tools": [
       "system_status",
       "get_system_capabilities",
       "run_self_check",
       "verify_readiness",
+      "autonomous_engine_step",
       "list_engineers",
       "get_engineer_instructions",
       "start_task",
@@ -34,10 +35,16 @@
     "qa_engineer_count": 2
   },
   "workflow": {
-    "model": "central_monitor_with_dependency_aware_engineer_handoffs",
+    "model": "autonomous_intelligent_engine_with_evidence_gated_recovery",
     "phases": [
       "INTAKE",
-      "PLANNING",
+      "AUTONOMOUS_AUDIT",
+      "ANALYSIS",
+      "DIAGNOSIS",
+      "REPAIR_PLANNING",
+      "REPAIR",
+      "RECOVERY",
+      "REVERIFICATION",
       "ENGINEER_EXECUTION",
       "ENGINEER_SELF_TEST",
       "QA_AUTOMATION_BASIC",
@@ -82,7 +89,9 @@
     "per_engineer_tool_ownership": true,
     "central_tool_manager": false,
     "readiness_audit_before_development": true,
-    "readiness_audit_read_only": true
+    "readiness_audit_read_only": true,
+    "autonomous_diagnosis_repair_recovery": true,
+    "autonomous_engine_executes_host_actions": false
   },
   "state": {
     "file": ".intelligent_system_state.json",
