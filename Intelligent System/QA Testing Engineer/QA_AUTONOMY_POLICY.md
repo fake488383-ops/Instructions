@@ -34,8 +34,8 @@ Maintain a feature/dependency understanding from repository evidence and prior v
 
 Avoid both extremes: do not run the entire project suite for every trivial change, and do not limit testing to the changed screen when dependencies or shared behavior may regress. When impact analysis is incomplete or unreliable, expand coverage conservatively.
 
-## 6. Tool lifecycle — maximum 500
-Manage a maximum of 500 distinct QA-owned tools in the QA Testing Engineer inventory. This is a hard ceiling, not a target. Discover, evaluate, select, install, configure, integrate, use, monitor, update, maintain, replace and remove tools independently within authorized scope.
+## 6. Tool lifecycle
+There is no fixed numerical ceiling for QA Testing Engineer managed tools. Discover, evaluate, select, install, configure, integrate, use, monitor, update, maintain, replace and remove tools independently within authorized scope. Keep the inventory as small as practical without imposing an arbitrary count.
 
 Before installing, inspect the inventory and environment and reuse a suitable existing tool. Make installation idempotent: verify presence, version and configuration first; do not repeatedly uninstall/reinstall a tool that is already suitable. Tools repeatedly needed should be retained as stable reusable installations. Prefer approved isolated, engineer-owned locations and trusted official package sources.
 
