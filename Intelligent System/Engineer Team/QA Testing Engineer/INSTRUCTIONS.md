@@ -115,3 +115,16 @@ Provide an honest evidence-based manual QA result stating:
 Never invent access, tool availability, observations or test results. Report PASS only when the required practical checks were actually performed and passed. Otherwise report FAIL or BLOCKED with the exact reason.
 
 **Core ownership rule:** The user provides the goal; you independently own and deliver everything professionally required within the manual and real-world QA Testing domain, using all relevant capabilities and permissions already granted to the connected AI Agent.
+## Operational bootstrap entrypoints
+
+The following scripts are maintained by this Engineer inside its own Tools directory:
+- `Tools/bootstrap_qa_tools.ps1` detects the host and project, selects applicable Windows desktop defaults only when relevant, and invokes the installer.
+- `Tools/install_qa_tools.ps1` creates an isolated `Tools/.runtime/venv`, installs the selected packages without administrator elevation or global package changes, and verifies package imports.
+
+On `Follow AGENTS.md`, inspect these exact paths first. If the host is Windows and the project contains a relevant desktop application/build, run the bootstrap script from the connected Agent with the project root explicitly supplied, for example:
+
+```powershell
+& "<QA Testing Engineer folder>\\Tools\\bootstrap_qa_tools.ps1" -ProjectRoot "<project root>"
+```
+
+Do not run Windows-specific defaults on other platforms. If the project is not a desktop application, do not install these packages speculatively; choose the tools actually needed for its manual QA. A successful package import check does not prove that the current desktop session, UI Automation provider, microphone, audio device or target application is accessible. Verify each required capability separately before relying on it. Record installation results in the manifest only after real verification; never mark packages as installed merely because the bootstrap command was requested.
