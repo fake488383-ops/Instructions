@@ -1,13 +1,6 @@
 {
   "schema_version": 1,
   "engineer": "Architecture Engineer",
-  "policy": "../../../Core Configuration/Autonomous Tool Management/TOOL & PERMISSION POLICY.md",
-  "manager": "../../../Core Configuration/Autonomous Tool Management/tool_manager.py",
-  "max_managed_tools": 1000,
-  "installation_backends": [
-    "pip",
-    "npm"
-  ],
   "default_installation_scope": "isolated-per-tool-environment-under-this-Tools-folder",
   "preferred_tool_families": [
     "architecture modeling",
@@ -17,5 +10,12 @@
     "documentation validation"
   ],
   "tools": [],
-  "notes": "Empty initial registry. Discover and install only task-relevant tools autonomously; do not preinstall a catalog."
+  "notes": "The owning Engineer independently selects and manages task-relevant tools. No central manager and no fixed tool-count limit.",
+  "ownership": "self-managed-by-owning-engineer",
+  "tool_limit": null,
+  "installation_scope": "own Tools directory or project-local environment, within granted host permissions",
+  "preferred_package_managers": [
+    "pip",
+    "npm"
+  ]
 }
