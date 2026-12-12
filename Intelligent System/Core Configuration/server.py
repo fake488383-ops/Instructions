@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 import json
 import os
 import platform
@@ -270,11 +272,12 @@ def record_release_launch(executable_path: str, process_id: int, window_verified
         if not qa_pass:
             raise ValueError("Release launch cannot be marked PASS until both QA stages have PASS evidence.")
         if os.name == "nt":
-            check = subprocess.run(["tasklist", "/FI", f"PID eq {process_id}", "/FO", "CSV", "/NH"],
+            check = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {target.name}", "/FO", "CSV", "/NH"],
                 capture_output=True, text=True, timeout=15, check=False)
-            image_name = target.name.lower()
-            if check.returncode != 0 or image_name not in check.stdout.lower() or str(process_id) not in check.stdout:
-                raise ValueError("The supplied PID is not currently running the recorded Release executable.")
+            rows = list(csv.reader(io.StringIO(check.stdout))) if check.stdout else []
+            matching = [row for row in rows if len(row) >= 2 and row[0].lower() == target.name.lower()]
+            if check.returncode != 0 or len(matching) != 1 or matching[0][1] != str(process_id):
+                raise ValueError("Release verification failed: the recorded executable must have exactly one running instance and its PID must match.")
     item = {"timestamp": now(), "status": status, "executable_path": executable_path,
         "process_id": process_id, "window_verified": bool(window_verified),
         "single_instance_confirmed": bool(single_instance_confirmed), "evidence": evidence}
@@ -345,7 +348,7 @@ def generate_final_report(task_id: str = "") -> dict[str, Any]:
     release = task.get("release_launch") or {}
     release_pass = release.get("status") == "PASS" and release.get("window_verified") is True and release.get("single_instance_confirmed") is True
     all_pass = execution_pass and engineer_checks_pass and qa_pass and not open_fixes and release_pass
-    statuses = [x["status"] for x in execution + engineer_work + automation + manual]
+    statuses = [x["status"] for x in execution + engineer_work + automation + manual]\n    if release.get("status") in {"FAIL", "BLOCKED"}:\n        statuses.append(release["status"])
     final_status = "PASS" if all_pass else ("FAIL" if "FAIL" in statuses else "BLOCKED")
     task["final_status"] = final_status
     task["status"] = "COMPLETED" if final_status == "PASS" else "NEEDS_ATTENTION"
