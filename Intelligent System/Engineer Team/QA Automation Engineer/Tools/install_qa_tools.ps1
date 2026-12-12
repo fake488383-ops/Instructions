@@ -12,9 +12,10 @@ $ToolsRoot = $PSScriptRoot
 $RuntimeRoot = Join-Path $ToolsRoot ".runtime"
 $VenvPath = Join-Path $RuntimeRoot "venv"
 $Python = Get-Command python -ErrorAction SilentlyContinue
-
+$PythonArgs = @()
 if (-not $Python) {
     $Python = Get-Command py -ErrorAction SilentlyContinue
+    if ($Python) { $PythonArgs = @("-3") }
 }
 if (-not $Python) {
     throw "Python 3 is required but was not found. Install Python or expose it to the connected Agent, then retry."
@@ -22,7 +23,7 @@ if (-not $Python) {
 
 New-Item -ItemType Directory -Force -Path $RuntimeRoot | Out-Null
 if (-not (Test-Path (Join-Path $VenvPath "Scripts/python.exe"))) {
-    & $Python.Source -3 -m venv $VenvPath
+    & $Python.Source @PythonArgs -m venv $VenvPath
     if ($LASTEXITCODE -ne 0) { throw "Failed to create the project-local QA virtual environment." }
 }
 $VenvPython = Join-Path $VenvPath "Scripts/python.exe"
