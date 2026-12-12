@@ -61,3 +61,23 @@ Server self-check verifies server-side files only. It cannot prove local Kilo ha
 
 ## State and privacy
 Workflow state is local in `.intelligent_system_state.json` beside this config by default. Do not store credentials or unnecessary personal data.
+
+## Autonomous Engineer Tool Management
+The 23 non-QA Engineers each have an independent `Tools/` directory and `manifest.json`. Their tools are selected and managed on demand; no large catalog is preinstalled.
+
+The shared lifecycle engine is:
+`Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py`
+
+Policy:
+`Intelligent System/Core Configuration/Autonomous Tool Management/TOOL & PERMISSION POLICY.md`
+
+Each Engineer may autonomously install, verify, update and remove tools within its own isolated Tools environment. Maximum 1,000 registered logical tools per Engineer (ceiling, not target). Current safe installation backends are isolated pip environments using official PyPI binary wheels and isolated npm prefixes using the official npm registry with lifecycle scripts disabled. No system-wide installer, Administrator/root elevation, or cross-Engineer tool access is granted.
+
+Example:
+```powershell
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" list
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" ensure --tool-id eslint --manager npm --package eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" verify --tool-id eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" prune
+```
+Cleanup is dry-run by default; append `--apply` only after the policy checks identify safe inactive candidates. Tool management isolation is not a complete OS sandbox. Keep the host AI Agent non-elevated.
