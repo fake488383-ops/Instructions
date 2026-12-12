@@ -6,14 +6,14 @@ This folder replaces the former separate `Autonomy Engine` and `Self-Optimizatio
 
 ## Mission
 
-The engine must not wait for the user to enumerate checks, files, defects or improvements. At the start of every task, and whenever QA/health signals indicate degradation, it proactively inspects the assigned project and Intelligent System, discovers relevant issues, plans work, and directs the already-connected MCP AI Agent to implement safe improvements.
+The engine must not wait for the user to enumerate routine engineering decisions, files, checks, tools, defects or improvements. It interprets the requested outcome through the assigned project's architecture, conventions, dependencies, history and runtime context, then autonomously chooses the appropriate investigation, implementation, capability and verification scope. It expands inspection when impact, uncertainty, shared dependencies, failures or health signals justify it; it avoids indiscriminate full-project audits and unrelated work when they do not.
 
 ## Responsibilities
 
 - Understand the task, inspect relevant project context and plan execution.
 - Proactively discover unlisted defects, missing tests, configuration errors, structural problems, performance bottlenecks, reliability risks, security weaknesses and workflow inefficiencies.
 - Analyze changed-file impact, runtime health, verified history and project audit findings.
-- Prioritize by impact, confidence, urgency and risk.
+- Independently determine file/folder destinations, naming, implementation conventions, UI/code consistency and project organization from the repository's established patterns and purpose.\n- Discover the capabilities required by each QA role; reuse verified tools and install only genuinely required missing tools in the owning isolated Tools directory.\n- Prioritize by impact, confidence, urgency and risk.
 - Have the connected AI Agent implement safe in-scope improvements; never stop at recommendations.
 - Coordinate focused tests, regression, QA Automation Engineer and QA Testing Engineer.
 - Diagnose failures, choose a distinct safe repair strategy, and repeat verification.
@@ -69,7 +69,7 @@ python -m unittest discover -s "Intelligent System/Autonomous Engine/tests" -v
 Repository presence is not runtime verification. Tests, Windows execution, live MCP behavior and real performance gains remain NOT VERIFIED until run in the target environment.
 
 
-## Adaptive learning (integrated capability)
+## Autonomous Engineering Intelligence (unified behavior)\n\nSelf-thinking, contextual reasoning, autonomous decision-making, planning, execution, self-monitoring, self-correction, self-healing, adaptive learning and self-improvement are coordinated behaviors of this one engine. The connected agent must act like a context-aware senior engineer: infer routine decisions from the actual project rather than asking the user to define every folder, file name, tool, test or launch choice. It must preserve sound conventions, improve weak ones only when justified, avoid overengineering, and learn from mistakes only after root-cause analysis and independent evidence-backed verification. These principles guide judgment; they are not a rigid checklist or permission to bypass safety and approval boundaries.\n\n## Adaptive learning (integrated capability)
 
 - `adaptive_learning_engine.py` records task experiences, retrieves relevant VERIFIED lessons, and validates new lessons.
 - `experience_history.jsonl` is created locally on first use; it is not committed as runtime history.
