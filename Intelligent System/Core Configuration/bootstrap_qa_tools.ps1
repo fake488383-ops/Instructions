@@ -10,6 +10,11 @@ $ManifestPath = Join-Path $SystemRoot "Core Configuration/qa_tools_manifest.json
 $InstallerPath = Join-Path $SystemRoot "Core Configuration/install_qa_tools.ps1"
 $Manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
 if (!$Tool -or $Tool.Count -eq 0) { throw "Explicitly select only the required QA tools with -Tool. Blanket installation is disabled." }
+$KnownTools = @()
+if ($Engineer -in @("Automation","All")) { $KnownTools += @($Manifest.automation | ForEach-Object { $_.tool }) }
+if ($Engineer -in @("Manual","All")) { $KnownTools += @($Manifest.manual | ForEach-Object { $_.tool }) }
+$InvalidTools = @($Tool | Where-Object { $_ -notin $KnownTools })
+if ($InvalidTools.Count -gt 0) { throw "Selected tool does not belong to the selected engineer scope: $($InvalidTools -join ", ")" }
 $Missing = @()
 
 function Test-PythonPackages($Owner, $Tool, $Packages, $Browser) {
