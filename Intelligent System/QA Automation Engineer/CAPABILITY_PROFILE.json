@@ -14,7 +14,7 @@
     "governance_engine_ownership": false
   },
   "limits": {
-    "max_managed_distinct_tools": 500,
+
     "ceiling_not_target": true,
     "default_max_attempts_per_test_per_cycle": 3
   },
