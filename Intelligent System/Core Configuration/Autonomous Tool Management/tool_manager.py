@@ -15,7 +15,7 @@ from typing import Any
 
 VERSION = "1.0.0"
 MAX_TOOLS_PER_ENGINEER = 1000
-PACKAGE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@/-]{0,199}$")
+PACKAGE_PATTERN = re.compile(r"^(?:@[A-Za-z0-9][A-Za-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
 ROOT = Path(__file__).resolve().parents[3]
 TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 
