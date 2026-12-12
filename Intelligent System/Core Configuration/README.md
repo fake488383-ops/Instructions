@@ -1,5 +1,41 @@
 # Intelligent System
 
+## 0. Central Project Governance (authoritative)
+
+Yeh README aur is ke referenced Intelligent System resources tamam detailed project/engineering instructions ka single source of truth hain. Root `AGENTS.md` sirf yahan route karta hai; detailed rules root file mein maintain nahi honge. Agar kisi aur document mein duplicate ya conflicting rule mile to is README aur is ke explicitly referenced machine-readable policy/resources ko follow karo, conflict identify karo aur authoritative resource ko update karne ka safe tareeqa choose karo.
+
+### Project architecture and engineering standards
+
+- Qt 6 application framework use karo; Qt WebEngine frontend render kare. Frontend structure HTML, styling CSS aur browser behavior JavaScript mein rakho; TypeScript sirf jab established frontend build support kare.
+- Core application backend, native/system operations aur performance-critical processing C++ mein rakho. Python AI/agent intelligence aur framework automation ke liye hai, application backend ke liye nahi.
+- Layers modular hon aur explicit interfaces se communicate karein; zaroorat par Qt WebChannel use karo. QML, Qt Quick aur Qt Widgets ko frontend ke taur par use na karo.
+- Existing project architecture aur conventions preserve karo. File banane se pehle purpose aur correct destination determine karo; suitable existing folder reuse karo. Naming clear, consistent aur responsibility-based ho.
+- Project root clean rakho. Unnecessary root files/folders, duplicate structures, unrelated refactoring, extra dependencies aur overengineering avoid karo.
+- User communication natural, simple Roman Urdu mein ho. Technical terms, code, commands, filenames aur proper nouns apni original form mein rakho; user ki explicit request ke baghair Urdu/Hindi scripts use na karo.
+
+### Autonomous authority and decision ownership
+
+User desired outcome aur relevant constraints deta hai. Intelligent System aur connected AI Agent routine engineering decisions independently own karte hain: project/context discovery, architecture, file placement/naming, implementation approach, inspection depth, tool/skill/capability discovery, test scope, execution sequence, recovery aur verified learning. User ko har routine step specify karne ya repeat permission dene ki zaroorat nahi.
+
+Task scope, risk, uncertainty, dependencies aur evidence ke mutabiq investigation/test depth select karo. Har task par indiscriminate full-project scan force na karo; magar shared impact, security, reliability ya uncertainty justify kare to scope expand karo. Safe, reversible, assigned-project actions standing permission ke andar execute karo. Host/OS/platform boundaries, administrator/system-wide changes, security controls, credentials, paid services, production data, irreversible/destructive actions aur project se bahar changes ke approval rules ko bypass na karo.
+
+Skills, tools, extensions, packages aur MCP integrations ke liye relevant marketplace/catalog/source discover karo; compatibility, trust, license/cost, security, project impact aur host support assess karo; existing verified capability reuse karo; sirf genuinely required missing capability install/configure karo; actual invocation/version/handshake se verify karo; verified hone ke baad hi register karo. Is process ko relevant Intelligent System capability/tool-management policies ke mutabiq execute karo. Kisi host marketplace ya API ka access available na ho to exact limitation report karo, availability assume na karo.
+
+### Task final report standard
+
+Har completed task ka report sirf actual evidence par based ho:
+
+- **BEFORE / AFTER:** Existing state aur actual change ka concise description.
+- **ENGINEER SUMMARY:** Sirf actual involved roles aur unki contribution. Registered QA roles ke ilawa extra engineers invent na karo; connected AI Agent implementation executor hai.
+- **TESTING SUMMARY:** Actual tool, testing type, feature, measured performance/latency, count aur PASS/FAIL. Sirf waqai execute huay tests.
+- **EXECUTION SUMMARY:** Har actual application/EXE launch ki alag row; launch mode aur exact app/EXE name, measured startup time, CPU, RAM, GPU, CPU cycles, Disk I/O aur status. Jo metric measure nahi hua usay invent na karo.
+- **PROBLEM & SOLUTION:** Actual problems aur unke actual fixes side-by-side; koi problem nahi to `None`, pending fix ho to `Pending`.
+- **SUGGESTION SUMMARY:** Exactly 7 relevant improvement suggestions, har ek ka title aur short benefit. `Apply for Improvement` option sirf user approval par suggestions apply kare.
+
+Kisi test, installation, execution, performance gain, learning ya verification ko actual evidence ke baghair PASS/complete report na karo.
+
+---
+
 Yeh folder AI Agent ke task workflow ko control aur verify karta hai. Root `AGENTS.md` iska single entry point hai.
 
 ## 1A. Autonomous Engineering Intelligence
@@ -30,7 +66,7 @@ Har development request par isi order ko follow karo:
 3. **AI Agent Execution:** AI Agent approved plan ke mutabiq code changes aur project commands execute kare. Actual changed files, commands aur results ka evidence record kare.
 4. **QA Automation Engineer:** Automated checks pehle chalaye. Yeh engineer har task ke liye khud test strategy, relevant testing types, feature-wise coverage, tools, test cases, execution frequency aur repetition decide kare. BDD/Gherkin, unit, integration, regression, static, security, performance aur doosre test types sirf jab task/risk ke liye relevant hon tab select kare. Missing test infrastructure ko PASS na samjho.
 5. **QA Testing Engineer:** Automation PASS ke baad application ko manually launch karke real UI, navigation, user flow aur requested feature verify kare. Jahan applicable ho Debug/Release launch ko alag verify kare.
-6. **Final Report:** Dono QA stages evidence-backed PASS honay ke baad hi task complete declare karo aur root `AGENTS.md` ka existing Task Final Report format use karo.
+6. **Final Report:** Dono QA stages evidence-backed PASS honay ke baad hi task complete declare karo aur is README ke Section 0 mein defined Task Final Report standard use karo.
 
 Agar Automation QA fail, blocked ya unverified ho to Manual QA ko PASS ke liye bypass mat karo. Task AI Agent ko correction ke liye wapas do. Correction ke baad execution evidence aur dono relevant QA stages dobara record karo. Agar Manual QA fail ho to correction ke baad Automation QA aur Manual QA dono dobara chalao.
 
