@@ -348,7 +348,9 @@ def generate_final_report(task_id: str = "") -> dict[str, Any]:
     release = task.get("release_launch") or {}
     release_pass = release.get("status") == "PASS" and release.get("window_verified") is True and release.get("single_instance_confirmed") is True
     all_pass = execution_pass and engineer_checks_pass and qa_pass and not open_fixes and release_pass
-    statuses = [x["status"] for x in execution + engineer_work + automation + manual]\n    if release.get("status") in {"FAIL", "BLOCKED"}:\n        statuses.append(release["status"])
+    statuses = [x["status"] for x in execution + engineer_work + automation + manual]
+    if release.get("status") in {"FAIL", "BLOCKED"}:
+        statuses.append(release["status"])
     final_status = "PASS" if all_pass else ("FAIL" if "FAIL" in statuses else "BLOCKED")
     task["final_status"] = final_status
     task["status"] = "COMPLETED" if final_status == "PASS" else "NEEDS_ATTENTION"
