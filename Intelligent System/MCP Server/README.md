@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This folder contains the complete MCP server component for Intelligent System. It owns the MCP stdio entry point, MCP tool registration, server-side coordination, configuration, dependencies and local workflow state. The server is agent-neutral: it is designed for any AI agent/client that supports the MCP protocol and can connect to a local stdio MCP server. No single AI agent is required or privileged.
+This folder contains the MCP communication adapter for Intelligent System. It owns the MCP stdio entry point, tool registration, protocol-level input validation, configuration, dependencies and the local evidence/event journal. It is agent-neutral: any AI agent/client that supports MCP local stdio, tool discovery and invocation can connect. No single AI agent is required or privileged.
 
-The connected AI Agent executes permitted project and host actions. The MCP Server exposes tools, coordinates requests, records evidence and maintains workflow state. The Autonomous Intelligent Engine is the system's intelligence and recovery coordinator; it is a separate component and does not become part of the MCP server implementation.
+The Autonomous Intelligent Engine is the sole owner of task intelligence and workflow authority. It analyzes, decides, plans, activates and coordinates Engineers, monitors execution, diagnoses failures, chooses recovery actions, verifies evidence and determines the final result. The connected AI Agent performs permitted project and host actions. The MCP Server only transports tool requests/results, validates protocol inputs, exposes read interfaces and records submitted evidence/events; it does not make workflow decisions.
 
 ## Folder contents
 
@@ -20,14 +20,15 @@ The connected AI Agent executes permitted project and host actions. The MCP Serv
 
 - Starts the Intelligent System MCP service using stdio.
 - Registers and exposes the Intelligent System MCP tools.
-- Accepts tool calls from the connected AI Agent.
-- Coordinates Engineer workflow, task state, evidence, QA results and final reporting.
-- Provides server-side readiness checks and the interface used by the Autonomous Intelligent Engine.
-- Does not claim to execute arbitrary host actions itself or bypass the connected agent's permissions.
+- Accepts and validates MCP tool calls from the connected AI Agent.
+- Exposes the canonical 25-Engineer registry, instructions and read-only readiness facts.
+- Records Engine-submitted decisions, Engineer/QA results, execution evidence and event history without independently choosing the next workflow action.
+- Returns stored records to the Engine for interpretation; it does not own planning, activation policy, monitoring strategy, diagnosis, recovery decisions, QA sequencing decisions or the final PASS/FAIL/BLOCKED judgment.
+- Does not execute host actions or grant permissions to the connected AI Agent.
 
 ### Autonomous Intelligent Engine
 
-The separate `Autonomous Intelligent Engine/` component owns system-level monitoring strategy, analysis, diagnosis, repair planning, recovery coordination and evidence-based re-verification. It uses the MCP Server while the server is available. Recovery of a crashed MCP Server requires an independent host-side watchdog, service manager or separate host-agent recovery path; a failed server cannot restart itself through its own unavailable MCP channel.
+The `Autonomous Intelligent Engine/` is the sole owner of system-level analysis, planning, Engineer activation and coordination, monitoring strategy, diagnosis, repair planning, recovery decisions, evidence interpretation, QA gate enforcement and final reporting. It uses the MCP Server only as its communication and evidence interface. Recovery of a crashed MCP Server requires an independent host-side watchdog, service manager or separate host-agent recovery path; a failed server cannot restart itself through its own unavailable MCP channel.
 
 ### Connected AI Agent
 
@@ -101,7 +102,7 @@ The count refers only to this Intelligent System MCP server. Tools exposed by ot
 
 ## State and privacy
 
-Workflow state is stored locally in `.intelligent_system_state.json` beside this server by default. Do not store credentials or unnecessary personal data. Keep generated state and temporary files out of version control.
+The MCP-side `.intelligent_system_state.json` is a local event/evidence journal and compatibility snapshot, not an independent workflow brain. The Engine remains the sole authority for interpreting task state and deciding what happens next. Keep credentials and unnecessary personal data out of the journal; keep generated state and temporary files out of version control. A future Engine runtime migration must preserve one authoritative task-state owner rather than creating a second competing state store.
 
 ## Engineer-owned tools
 
