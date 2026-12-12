@@ -28,7 +28,11 @@
     "no_routine_user_approval_for_in_scope_tool_lifecycle": true,
     "follow_agents_md_triggers_qa_tool_readiness": true,
     "use_all_capabilities_actually_exposed_and_granted": true,
-    "may_self_grant_or_bypass_host_permissions": false
+    "may_self_grant_or_bypass_host_permissions": false,
+    "authorized_project_scope": true,
+    "execute_without_repeated_user_approval_when_already_granted": true,
+    "permission_source": "host_connected_agent_and_existing_user_grants",
+    "self_grant_or_privilege_escalation": false
   },
   "preferred_tool_families": [
     "unit and component testing",
@@ -61,5 +65,21 @@
     ]
   },
   "tools": [],
-  "notes": "The owning Engineer independently manages its QA tools. The 1,000-entry hard cap is not a target. Keep required project baseline tools available; automatically remove only safely eligible tools that are no longer needed and have had no verified use for 30 consecutive days. Host permissions cannot be self-granted or bypassed."
+  "notes": "The Engineer autonomously owns QA decisions and lifecycle within project-scoped capabilities and permissions already granted to the connected AI Agent. Routine in-scope operations do not require repeated user approval. This manifest records policy; it does not grant operating-system, account, sandbox, repository or host privileges. The 1,000-entry hard cap is not a target. Keep required baseline tools available and automatically remove only safely eligible tools with no verified use for 30 consecutive days.",
+  "execution_capabilities": {
+    "use_all_exposed_and_already_granted_project_scoped_capabilities": true,
+    "routine_qa_operations_require_reapproval": false,
+    "examples": [
+      "inspect_project_files",
+      "create_and_modify_qa_test_files",
+      "run_permitted_terminal_commands",
+      "build_and_launch_test_targets",
+      "install_update_and_uninstall_project_local_qa_tools",
+      "run_automated_tests_and_collect_logs",
+      "use_available_approved_ui_and_browser_automation",
+      "generate_test_reports_and_evidence"
+    ],
+    "actual_availability": "must_be_verified_from_connected_agent_host_environment",
+    "denied_or_unavailable_operation": "report_exact_blocker_and_use_safe_permitted_alternative"
+  }
 }
