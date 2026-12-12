@@ -457,9 +457,11 @@
       "enabled": true,
       "engine": "Autonomous Intelligent Engine/autonomous_intelligent_engine.py",
       "policy": "Autonomous Intelligent Engine/README.md",
-      "mode": "proactive_autonomous_execution_and_continuous_self_optimization",
+      "mode": "context_aware_autonomous_engineering_intelligence_and_continuous_self_improvement",
       "responsibilities": [
-        "autonomously_analyze_every_task_and_the_assigned_project_without_waiting_for_checklists",
+        "infer correct file and folder destinations, naming, architecture and consistency from repository context and established conventions",
+        "autonomously select appropriate inspection depth, implementation approach, QA coverage, launch modes and required tools according to task impact, uncertainty and risk",
+        "understand_each_task_and_assigned_project_context_and_autonomously_select_proportionate_inspection_without_waiting_for_checklists",
         "discover_unlisted_defects_risks_bottlenecks_missing_tests_and_improvement_opportunities",
         "plan_prioritize_and_execute_safe_in_scope_project_and_framework_improvements_via_connected_ai_agent",
         "coordinate_self_healing_project_impact_analysis_health_monitoring_and_optimization",
@@ -467,9 +469,9 @@
         "measure_before_after_results_record_evidence_and_learn_only_from_verified_outcomes"
       ],
       "operating_loop": [
-        "inspect_project_and_framework_at_task_start",
+        "inspect_context_relevant_to_task_and_expand_project_or_framework_audit_when_impact_uncertainty_or_risk_justifies_it",
         "retrieve_verified_learning_and_check_system_health",
-        "audit_project_and_detect_unlisted_issues",
+        "select_contextual_project_audits_and_detect_credible_unlisted_issues_based_on_task_impact_and_risk",
         "rank_opportunities_by_impact_confidence_and_risk",
         "implement_safe_in_scope_improvements_via_connected_ai_agent",
         "run_focused_tests_and_relevant_regression",
@@ -644,9 +646,9 @@
   },
   "capability_policy": {
     "mode": "FULL_AUTONOMOUS",
-    "scope": "ALL_ASSIGNED_PROJECT_TASK_CAPABILITIES",
+    "scope": "ALL_ASSIGNED_PROJECT_TASK_CAPABILITIES_WITH_CONTEXTUAL_JUDGMENT",
     "description": "Within the assigned project and role boundaries, assume authorization for any capability reasonably required to complete the task. Do not require capabilities to be pre-enumerated or individually marked true.",
-    "discovery": "Discover required capabilities, tools, integrations and host support dynamically from the task and environment.",
+    "discovery": "Discover required capabilities, QA tools, integrations and host support dynamically from task intent, repository technologies, test objectives, verified installations and environment. Select only genuinely required capabilities; reuse suitable verified tools and avoid blanket installation.",
     "missing_capability": "When a required capability is missing, identify the exact gap, discover and configure a safe project-scoped solution, and verify actual availability before use.",
     "registry": "Persist newly discovered capabilities only after successful verification; record capability, implementation/tool, version, scope, verification evidence and limitations. Reuse verified entries in future tasks and revalidate when the environment changes.",
     "failure": "If setup or host access fails, record BLOCKED or NOT_VERIFIED with the reason and seek a safe supported alternative; never claim the capability is available without evidence.",
