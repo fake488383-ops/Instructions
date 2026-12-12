@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "status": "IMPLEMENTED_INITIAL_RUNTIME_WIRING_AUTOMATED_TESTS_PASS_LIVE_HOST_CHECKS_PENDING",
+  "role": "supervision_and_policy",
+  "not_a_coding_agent": true,
+  "not_product_qa": true,
+  "require_evidence_for_pass": true,
+  "unknown_or_unavailable_evidence": "NOT VERIFIED",
+  "require_approval_for_paid_privileged_destructive_or_production_actions": true,
+  "must_not_weaken_safety_controls": true,
+  "host_monitoring": {
+    "mode": "EXPLICIT_EVENT_DRIVEN",
+    "requires_explicit_host_events": true,
+    "background_ide_visibility_assumed": false,
+    "unavailable_host_evidence_status": "NOT VERIFIED"
+  },
+  "planned_components": [],
+  "implemented_components": [
+    "supervision.py",
+    "compliance_checker.py",
+    "health_monitor.py"
+  ],
+  "runtime_tools": [
+    "governance_review_task",
+    "record_agent_activity",
+    "get_agent_activity"
+  ],
+  "verification": {
+    "test_files_authored": true,
+    "tests_executed": true,
+    "live_mcp_handshake": "NOT VERIFIED",
+    "host_event_delivery": "NOT VERIFIED",
+    "ide_terminal_problems_debug_console": "NOT VERIFIED",
+    "test_execution_status": "PASS",
+    "github_actions_run_id": 48378317437,
+    "github_actions_run_number": 65,
+    "in_process_mcp_workflow": "PASS"
+  }
+}

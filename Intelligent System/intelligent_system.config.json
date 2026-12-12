@@ -1,0 +1,554 @@
+{
+  "schema_version": "1.0",
+  "system_name": "Intelligent System",
+  "purpose": "Vendor-neutral MCP gateway between a connected AI agent and the Engineer Team.",
+  "mcp": {
+    "server_name": "intelligent-system",
+    "transport": "stdio",
+    "entry_point": "server.py",
+    "python": "3.10+",
+    "startup_command": "python server.py"
+  },
+  "team": {
+    "config_file": "Engineer Team/TEAM_CONFIG.json",
+    "autonomy_standard": "Engineer Team/AUTONOMY_STANDARD.md",
+    "source_of_truth": "Engineer Team/*/ENGINEER.md",
+    "expected_engineer_count": 18
+  },
+  "routing": {
+    "mode": "keyword-assisted with explicit role override",
+    "max_automatic_engineers": 4,
+    "no_match_fallback_role_id": "architecture",
+    "note": "AI agent must review assignment relevance and may request a corrected dispatch before implementation."
+  },
+  "task_lifecycle": {
+    "statuses": [
+      "DISPATCHED",
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT VERIFIED",
+      "PARTIAL"
+    ],
+    "task_storage": "in_memory_for_existing_task_reports; SQLite_for_capability_memory_and_plans",
+    "restart_behavior": "Existing dispatch/report task records clear on restart; saved memory, orchestration plans, tool inventory, incidents and checkpoints persist in local SQLite."
+  },
+  "safety": {
+    "execute_project_commands": false,
+    "modify_project_files": false,
+    "spawn_independent_llm_agents": false,
+    "connected_agent_executes_assignments": true,
+    "respect_engineer_domain_boundaries": true,
+    "require_approval_for_paid_privileged_destructive_or_production_actions": true,
+    "never_claim_unrun_checks_passed": true
+  },
+  "routing_keywords": {
+    "ui_ux": [
+      "ux",
+      "ui design",
+      "wireframe",
+      "prototype",
+      "user journey",
+      "design system",
+      "accessibility design"
+    ],
+    "architecture": [
+      "architecture",
+      "folder structure",
+      "file structure",
+      "module boundary",
+      "dependency",
+      "technical design"
+    ],
+    "frontend": [
+      "frontend",
+      "front-end",
+      "html",
+      "css",
+      "javascript",
+      "typescript",
+      "react",
+      "vue",
+      "screen",
+      "browser ui"
+    ],
+    "backend": [
+      "backend",
+      "back-end",
+      "server",
+      "business logic",
+      "service",
+      "background job"
+    ],
+    "database": [
+      "database",
+      "sql",
+      "schema",
+      "migration",
+      "query",
+      "index",
+      "postgres",
+      "mysql",
+      "sqlite"
+    ],
+    "api_integration": [
+      "api integration",
+      "third-party api",
+      "sdk",
+      "oauth",
+      "webhook",
+      "external api",
+      "rest api",
+      "graphql"
+    ],
+    "ai_ml": [
+      "ai model",
+      "machine learning",
+      "llm",
+      "inference",
+      "embedding",
+      "rag",
+      "training",
+      "fine-tuning"
+    ],
+    "network": [
+      "network",
+      "wifi",
+      "wi-fi",
+      "ethernet",
+      "dns",
+      "dhcp",
+      "routing",
+      "firewall",
+      "connectivity",
+      "lan",
+      "wan",
+      "mdns"
+    ],
+    "security": [
+      "security",
+      "vulnerability",
+      "threat model",
+      "authentication",
+      "authorization",
+      "encryption",
+      "access control"
+    ],
+    "privacy": [
+      "privacy",
+      "personal data",
+      "consent",
+      "data retention",
+      "data deletion",
+      "privacy policy"
+    ],
+    "performance": [
+      "performance",
+      "latency",
+      "throughput",
+      "profiling",
+      "memory usage",
+      "cpu usage",
+      "benchmark",
+      "optimization"
+    ],
+    "reliability": [
+      "reliability",
+      "resilience",
+      "recovery",
+      "failover",
+      "availability",
+      "fault tolerance"
+    ],
+    "observability": [
+      "logging",
+      "logs",
+      "metrics",
+      "tracing",
+      "telemetry",
+      "dashboard",
+      "alert"
+    ],
+    "devops": [
+      "ci/cd",
+      "pipeline",
+      "build automation",
+      "github actions",
+      "continuous integration",
+      "continuous delivery"
+    ],
+    "cloud": [
+      "cloud",
+      "aws",
+      "azure",
+      "gcp",
+      "hosting",
+      "infrastructure as code",
+      "terraform"
+    ],
+    "release": [
+      "release",
+      "packaging",
+      "installer",
+      "artifact",
+      "versioning",
+      "distribution",
+      "signing"
+    ],
+    "qa_automation": [
+      "automated test",
+      "test automation",
+      "pytest",
+      "playwright",
+      "regression suite",
+      "test framework",
+      "ci tests"
+    ],
+    "qa_testing": [
+      "manual test",
+      "launch app",
+      "test executable",
+      "debug build",
+      "release build",
+      "manual qa",
+      "user workflow test"
+    ]
+  },
+  "self_healing": {
+    "enabled": true,
+    "mode": "event_driven_bounded_recovery",
+    "health_checks": "Run on system status, self-check, and before core Engineer operations.",
+    "diagnosis": "Identify local configuration, routing, Engineer instruction, and folder-path failures.",
+    "automatic_recovery": [
+      "Reload authoritative JSON configuration into memory after structural validation.",
+      "Preserve last-known-good in-memory configuration if reload fails, while marking readiness DEGRADED.",
+      "Before each core Engineer operation, perform one bounded configuration reload and health validation; block the operation if validation remains unhealthy.",
+      "Revalidate Engineer instruction files and routing references after recovery."
+    ],
+    "forbidden_actions": [
+      "Do not edit project source files or authoritative configuration automatically.",
+      "Do not restart VS Code or the AI Agent host.",
+      "Do not change permissions, install packages, access credentials, or perform destructive actions."
+    ],
+    "host_reconnection": {
+      "responsibility": "MCP host / connected AI agent",
+      "server_can_reconnect_host": false,
+      "required_host_verification": [
+        "MCP server process status",
+        "live MCP handshake",
+        "discovery of every advertised tool",
+        "successful call to each advertised tool"
+      ],
+      "failure_status": "BLOCKED or NOT VERIFIED; never report READY based only on local server checks"
+    },
+    "recovery_limits": {
+      "continuous_background_monitor": false,
+      "reason": "The stdio MCP server lifecycle is controlled by its host; server-side code cannot guarantee recovery after its own process or host has stopped.",
+      "manual_or_host_action_required_for": [
+        "stopped MCP process",
+        "disconnected AI Agent",
+        "host configuration errors",
+        "missing or corrupted source files"
+      ]
+    }
+  },
+  "readiness_gate": {
+    "enabled": true,
+    "trigger_phrases": [
+      "follow agents.md",
+      "follow AGENTS.md",
+      "follow agile roadmap"
+    ],
+    "entry_point": "../AGENTS.md",
+    "detailed_procedure": "README.md#one-command-development-readiness-gate",
+    "decision_policy": "PASS_ONLY",
+    "block_development_until_all_mandatory_checks_pass": true,
+    "required_gate_groups": [
+      "G0_ENTRY_AND_PROJECT_IDENTITY",
+      "G1_MCP_HOST_CONNECTION",
+      "G2_INTELLIGENT_SYSTEM_HEALTH",
+      "G3_ENGINEER_TEAM_18_OF_18",
+      "G4_ENGINEER_ACTIVATION_AND_TASK_LIFECYCLE",
+      "G5_PROJECT_ENVIRONMENT",
+      "G6_BUILD_AND_AUTOMATED_TESTING",
+      "G7_QA_MANUAL_AND_RELEASE_READINESS",
+      "G8_IDE_TERMINAL_PROBLEMS_DEBUG_CONSOLE_ZERO_DIAGNOSTICS",
+      "G9_EVIDENCE_INTEGRITY",
+      "G10_FINAL_DECISION"
+    ],
+    "mandatory_result_states": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT VERIFIED",
+      "N/A"
+    ],
+    "na_requires_applicability_reason": true,
+    "required_evidence_fields": [
+      "check_id",
+      "expected_condition",
+      "action_or_command",
+      "timestamp",
+      "actual_result",
+      "evidence",
+      "duration",
+      "status"
+    ],
+    "success_report_allowed_only_when": "Every mandatory applicable check is PASS and every N/A has a documented applicability reason.",
+    "failure_behavior": "Do not generate a DEVELOPMENT READY report; return DEVELOPMENT NOT READY with blockers, evidence and next actions.",
+    "host_side_checks_must_be_executed_by_connected_ai_agent": true,
+    "server_side_ready_does_not_prove_host_connection": true,
+    "never_infer_pass_or_fabricate_metrics": true,
+    "no_automatic_privileged_or_destructive_recovery": true,
+    "ide_diagnostics": {
+      "enabled": true,
+      "strict_zero_diagnostics": true,
+      "required_surfaces": [
+        "VS_CODE_TERMINAL",
+        "VS_CODE_PROBLEMS",
+        "VS_CODE_DEBUG_CONSOLE"
+      ],
+      "pass_condition": "Zero unresolved errors and zero warnings on every applicable required surface, with fresh captured evidence and successful relevant command/debug exit status.",
+      "terminal": {
+        "capture": [
+          "command",
+          "stdout",
+          "stderr",
+          "exit_code"
+        ],
+        "fail_on": [
+          "nonzero_exit",
+          "error_diagnostic",
+          "warning_diagnostic"
+        ]
+      },
+      "problems": {
+        "require_actual_ide_collection": true,
+        "also_run_configured_cli_analyzers": true,
+        "record": [
+          "severity",
+          "file",
+          "line",
+          "source",
+          "message"
+        ],
+        "empty_panel_must_be_verified_directly": true
+      },
+      "debug_console": {
+        "require_real_debug_session_when_applicable": true,
+        "capture": [
+          "debug_configuration",
+          "console_output",
+          "session_exit_status"
+        ],
+        "fail_on": [
+          "runtime_exception",
+          "unhandled_error",
+          "failed_assertion",
+          "crash",
+          "warning_diagnostic",
+          "error_diagnostic"
+        ],
+        "unreadable_surface_status": "NOT VERIFIED"
+      },
+      "fix_loop": {
+        "route_to_domain_engineer": true,
+        "rerun_exact_failed_check": true,
+        "rerun_affected_suite": true,
+        "never_suppress_diagnostics": true,
+        "stop_and_report_if_unresolved": true
+      },
+      "host_integration_required": true,
+      "unavailable_surface_status": "NOT VERIFIED",
+      "no_future_error_free_guarantee": true
+    }
+  },
+  "capabilities": {
+    "persistent_memory": {
+      "enabled": true,
+      "storage": "SQLite",
+      "path": ".state/intelligent_system.sqlite3",
+      "stores_secrets": false
+    },
+    "task_orchestration": {
+      "enabled": true,
+      "dependency_graph_validation": true,
+      "cycle_detection": true,
+      "persistent_plans": true
+    },
+    "error_detection_recovery": {
+      "enabled": true,
+      "mode": "diagnose_and_recommend_bounded_actions",
+      "automatic_project_repairs": false
+    },
+    "project_understanding": {
+      "enabled": true,
+      "mode": "read_only_structure_and_manifest_inspection"
+    },
+    "tool_capability_manager": {
+      "enabled": true,
+      "mode": "inventory_and_reuse_assessment",
+      "automatic_install_or_removal": false
+    },
+    "version_control_rollback": {
+      "enabled": true,
+      "checkpoint_requires_clean_working_tree": true,
+      "rollback_mode": "prepare_command_only",
+      "server_executes_rollback": false
+    },
+    "independent_quality_verification": {
+      "enabled": true,
+      "mode": "artifact_and_report_consistency",
+      "executes_tests": false,
+      "does_not_replace_manual_qa": true
+    }
+  },
+  "autonomous_intelligence_architecture": {
+    "target": "modular_event_driven_autonomous_development_intelligence",
+    "implementation_status": "INITIAL_MODULAR_SERVICES_WIRED_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+    "module_policy": "Core/ is the target location. Do not create empty or duplicate modules. Extract existing capabilities incrementally, wire each module into server.py/orchestrator, and require tests plus runtime evidence before marking implemented.",
+    "modules": [
+      {
+        "file": "project_analyzer.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Project structure, manifests, dependencies and stack discovery",
+        "existing_coverage": "capabilities.py: inspect_project (read-only initial coverage)"
+      },
+      {
+        "file": "architecture_intelligence.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Architecture, module boundaries, naming and file/folder placement"
+      },
+      {
+        "file": "task_planner.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Subtask planning, dependency graph validation and acceptance criteria",
+        "existing_coverage": "capabilities.py: orchestrate_task (initial coverage)"
+      },
+      {
+        "file": "autonomous_orchestrator.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Coordinate connected agent, Engineers, handoffs and task lifecycle",
+        "existing_coverage": "server.py: dispatch_task and report_task_result (initial lifecycle coverage)"
+      },
+      {
+        "file": "agent_monitor.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Consume supported agent-host events and track execution state",
+        "constraint": "Requires real host-side event/API integration; no inferred background visibility.",
+        "host_constraint": "Receives only explicit events submitted by the connected host; no background IDE visibility."
+      },
+      {
+        "file": "diagnostic_engine.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Correlate diagnostics and failures to identify root causes",
+        "existing_coverage": "capabilities.py: analyze_failure (initial classification coverage)"
+      },
+      {
+        "file": "self_healing_engine.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Coordinate bounded fix, retest and escalation cycles",
+        "constraint": "Execution is performed by the connected agent and remains permission-gated."
+      },
+      {
+        "file": "performance_optimizer.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Find bottlenecks and compare measured before/after benchmarks"
+      },
+      {
+        "file": "memory_engine.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Persist and retrieve non-secret decisions, lessons and verified solutions",
+        "existing_coverage": "capabilities.py: memory_save and memory_recall"
+      },
+      {
+        "file": "tool_manager.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Tool inventory, reuse assessment and approved lifecycle management",
+        "existing_coverage": "capabilities.py: manage_tool_inventory"
+      },
+      {
+        "file": "verification_engine.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Independent test, artifact, diagnostic and evidence verification",
+        "existing_coverage": "capabilities.py: verify_evidence_bundle (metadata/artifact consistency only)"
+      },
+      {
+        "file": "self_improvement_engine.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Propose benchmark-backed, controlled system improvements",
+        "constraint": "Cannot modify or weaken safety, approval or verification controls."
+      },
+      {
+        "file": "recovery_manager.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Checkpoints, safe recovery plans and approval-gated rollback",
+        "existing_coverage": "capabilities.py: create_git_checkpoint and prepare_rollback"
+      },
+      {
+        "file": "safety_policy_engine.py",
+        "status": "CODE_AND_AUTOMATED_TESTS_PASS_LIVE_HOST_VERIFICATION_PENDING",
+        "responsibility": "Permissions, risk checks and approval boundaries",
+        "existing_coverage": "intelligent_system.config.json safety policy (initial declarative coverage)"
+      }
+    ],
+    "integration_requirements": [
+      "Every implemented module must be imported and wired into the MCP server or orchestrator.",
+      "Do not duplicate capabilities already implemented in capabilities.py; migrate them incrementally while preserving behavior.",
+      "Require module tests, full regression tests and live MCP runtime verification before changing a module status to IMPLEMENTED.",
+      "Agent/IDE monitoring requires actual host-side event and diagnostics integration.",
+      "Autonomous remediation must be bounded, reversible where possible and approval-gated for risky actions.",
+      "Self-improvement must never disable safety, approval or independent verification controls.",
+      "Run Tests/Unit and Tests/Integration in the target Python 3.10+ environment; do not infer PASS from test-file presence.",
+      "Verify server startup, MCP handshake, discovery and successful calls to the new activity and governance tools from the actual connected host.",
+      "Verify host event delivery and IDE diagnostics using real supported host APIs; unavailable surfaces remain NOT VERIFIED."
+    ]
+  },
+  "folder_architecture": {
+    "status": "INITIAL_RUNTIME_MODULES_AND_GOVERNANCE_WIRED_TEST_EXECUTION_PENDING",
+    "folders": {
+      "Core/": "14 initial Python service modules added and imported by server.py; advanced capabilities and runtime verification remain pending.",
+      "Agent Adapters/": "Agent-host compatibility documentation and sanitized configuration templates.",
+      "Connection Bridge/": "MCP communication contract and configuration; current transport remains stdio via root server.py.",
+      "Engineer Team/": "Existing authoritative 18 Engineer role definitions.",
+      "Governance Engine/": "supervision, compliance and event-health modules added and loaded by server.py; tests and live host verification pending.",
+      "Tests/": "Unit and integration test files added; not yet executed in target environment."
+    },
+    "constraints": [
+      "Do not create a second MCP server or duplicate Engineer Team.",
+      "Do not move or break server.py or capabilities.py during the scaffold phase.",
+      "Do not create empty or duplicate Core modules; migrate existing capabilities incrementally with regression tests.",
+      "Governance Engine components are not active until implemented, wired and tested.",
+      "Test folder presence is not proof that tests exist or pass."
+    ]
+  },
+  "runtime_integration": {
+    "core_module_imports": "WIRED_IN_SERVER",
+    "governance_tools": [
+      "governance_review_task"
+    ],
+    "agent_activity_tools": [
+      "record_agent_activity",
+      "get_agent_activity"
+    ],
+    "host_activity_mode": "EXPLICIT_EVENTS_ONLY",
+    "live_mcp_handshake": "NOT VERIFIED",
+    "test_execution": "PASS",
+    "ide_terminal_problems_debug_console": "NOT VERIFIED",
+    "test_run_id": 48378317437,
+    "test_run_url": "https://github.com/fake488383-ops/Instructions/actions/runs/48378317437",
+    "test_scope": [
+      "Core unit tests",
+      "Core and Governance integration tests",
+      "Static MCP contract tests",
+      "In-process MCP server dispatch/activity/result/governance flow",
+      "Security boundary tests"
+    ],
+    "host_event_delivery": "NOT VERIFIED",
+    "test_run_number": 65,
+    "mcp_in_process_workflow": "PASS",
+    "live_stdio_handshake": "NOT VERIFIED",
+    "external_agent_host_tool_discovery": "NOT VERIFIED",
+    "external_host_event_delivery": "NOT VERIFIED"
+  }
+}
