@@ -17,7 +17,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 3A Intelligent System Entry Point
 
-For Intelligent System tasks, first read `Intelligent System/Autonomous Intelligent Engine/README.md` and follow its instructions and linked policies/configuration before proceeding.
+For Intelligent System tasks, first read `Intelligent System/Intelligence Engine/README.md` and follow its instructions and linked policies/configuration before proceeding.
 
 ## 5 Task Final Report
 
