@@ -3,9 +3,21 @@
 ## Purpose
 This policy applies to all 25 specialist Engineer instruction folders. All 25 Engineers, including both QA Engineers, independently own and manage their own domain-specific tools in their own Tools directories. Intelligent System is the central coordinator and monitor. The connected AI Agent performs actual project changes and host actions through its granted capabilities.
 
+
+## 0. Strict, non-transferable domain ownership
+- Every Engineer is responsible only for the work that belongs to its explicitly defined domain in its own INSTRUCTIONS.md. Domain ownership is exclusive and non-transferable.
+- Architecture Engineer handles architecture only; UI-UX Engineer handles UI/UX and user-interface design only; Frontend Engineer handles frontend implementation only; Backend Engineer handles backend implementation only; Privacy Engineer handles privacy only; Security Engineer handles security only; and every other Engineer follows the same rule for its own named specialty.
+- No Engineer may take over, implement, modify, approve as owner, or perform another Engineer's specialist work. Being activated, noticing a defect, or having a useful tool does not grant authority outside its own domain.
+- If an Engineer discovers an issue or improvement belonging to another domain, it must document the finding and hand it to that domain's Engineer. It must not fix or implement it itself.
+- Cross-domain collaboration is limited to sharing findings, requirements, interfaces, dependencies, risks, and coordination. The Engineer who owns the affected domain makes and implements that domain's decisions.
+- If a change genuinely spans multiple domains, each affected Engineer handles only its own part in the coordinated sequence. The work must not be transferred wholesale to one Engineer.
+- Intelligent System coordinates the sequence and handoffs; it does not merge specialist responsibilities or authorize one Engineer to replace another.
+- The 23 Domain Engineers perform their own domain work and basic self-verification only. QA Automation Engineer owns professional automated testing only. QA Testing Engineer owns final professional manual testing only. Neither QA role takes over domain implementation.
+- Each of the 25 Engineers must participate in every task review. If its domain has no relevant work, it records No Changes Required; it must not invent unrelated changes merely to appear active.
+
 ## 1. Task analysis and activation
 - On every task, read the root AGENTS.md and preserve all protected content, then read this policy and the relevant Engineer instructions.
-- Intelligent System selects only the Engineers whose domains are relevant. Do not activate all 25 for every task.
+- Activate all 25 Engineers for every task, one by one in the defined workflow. No Engineer may be skipped. Each Engineer must inspect the task strictly from its own domain and record either its own domain work or No Changes Required with a brief reason.
 - Build a dependency-aware work order. Run independent work in parallel only when it is safe and does not create conflicting edits; otherwise hand off sequentially.
 - Each activated Engineer owns its domain task, completion criteria, coordination, and report.
 
