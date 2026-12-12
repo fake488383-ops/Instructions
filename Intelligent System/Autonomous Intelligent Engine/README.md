@@ -5,6 +5,14 @@ The `Autonomous Intelligent Engine` is the single workflow authority inside Inte
 
 The Engine does not edit project files, run host commands or control applications itself. A connected host integration must supply the `AgentAdapter` defined in `Coordination/coordinator.py`; that adapter delegates actual implementation and permitted host actions to the connected AI Agent. No adapter or disconnected Agent means BLOCKED, never simulated success. The MCP Server remains a transport and evidence interface, not a second decision-making Engine.
 
+## AI Agent entry, discovery and task routing
+
+The root `AGENTS.md` is a short discovery pointer only. When the user requests the Intelligent System workflow or says `Follow AGENTS.md` / `follow agent`, the connected AI Agent must discover `Intelligent System/`, read this README, then follow `ENGINE POLICY.md`, `ENGINE CONFIGURATION.json` and the MCP Server documentation/configuration. Connect through the configured MCP host and verify the live tools; if any required file, connection or capability is unavailable, report the actual blocker. Never assume or simulate readiness.
+
+For a first-time setup or an unverified readiness state, run the readiness-only gate described below before product development. This gate verifies the framework, live MCP/Agent connection, all 25 Engineer folders and their readiness, applicable QA tools, project structure, and relevant Debug/Release build and launch paths. It may repair framework-owned setup and bootstrap required QA tools only within their owners' locations and existing permissions; it must not implement product features or modify product source code during this initial gate.
+
+After readiness passes, the task flow is: user request → Engine analysis and planning → connected AI Agent execution under the ordered 25-Engineer workflow → QA Automation Engineer → QA Testing Engineer → evidence-based verification and final report. The Engine is the sole workflow decision authority; the MCP Server is the transport, input-validation and evidence interface. The connected AI Agent performs host actions.
+
 ## Strict artifact and folder ownership
 
 - The complete Intelligent System framework, its source code, configuration, runtime state, audit records, logs, recovery data, integration adapters, documentation and AI-Agent working artifacts that belong to this framework must remain inside `Intelligent System/`.
