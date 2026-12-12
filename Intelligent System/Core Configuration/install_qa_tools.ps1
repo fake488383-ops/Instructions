@@ -1,8 +1,9 @@
 [CmdletBinding()]
-param([ValidateSet("Automation","Manual","All")][string]$Engineer="All")
+param([ValidateSet("Automation","Manual","All")][string]$Engineer="All",[string[]]$Tool=@())
 $ErrorActionPreference="Stop"
 $SystemRoot=Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Manifest=Get-Content (Join-Path $SystemRoot "Core Configuration/qa_tools_manifest.json") -Raw | ConvertFrom-Json
+if (!$Tool -or $Tool.Count -eq 0) { throw "Explicitly select only the required QA tools with -Tool. Blanket installation is disabled." }
 $Results=@()
 function Install-PythonTool($Owner,$Tool,$Packages,$Browser) {
   $folder=Join-Path $SystemRoot (Join-Path $Owner (Join-Path "Tools" $Tool))
@@ -45,8 +46,8 @@ function Install-NpmTool($Owner,$Tool,$Packages) {
   if(!$versionMatch.Success){throw "Pyright semantic version could not be verified"}
   return [pscustomobject]@{owner=$Owner;tool=$Tool;install_path=$folder;packages=$Packages;verified=$true;versions=("pyright=="+$versionMatch.Groups[1].Value)}
 }
-if ($Engineer -in @("Automation","All")) {
-  foreach($t in $Manifest.automation) {
+if ($Engineer -in @("Automation","All") -and @($Tool | Where-Object { $_ -in @($Manifest.automation | ForEach-Object { $_.tool }) }).Count -gt 0) {
+  foreach($t in $Manifest.automation | Where-Object { $_.tool -in $Tool }) {
     if($t.kind -eq "python") { $Results+=Install-PythonTool "QA Automation Engineer" $t.tool $t.packages $false }
     elseif($t.kind -eq "playwright") { $Results+=Install-PythonTool "QA Automation Engineer" $t.tool $t.packages $true }
     elseif($t.kind -eq "npm") { $Results+=Install-NpmTool "QA Automation Engineer" $t.tool $t.packages }
@@ -54,8 +55,8 @@ if ($Engineer -in @("Automation","All")) {
   $qt=[pscustomobject]@{tool="CTest + Qt Test";status="DETECT_ONLY";ctest=(Get-Command ctest -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue);cmake=(Get-Command cmake -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue);note="Reuse project Qt/CMake installation; not installed by this script."}
   $Results+=$qt
 }
-if ($Engineer -in @("Manual","All")) {
-  foreach($t in $Manifest.manual) { $Results+=Install-PythonTool "QA Testing Engineer" $t.tool $t.packages $false }
+if ($Engineer -in @("Manual","All") -and @($Tool | Where-Object { $_ -in @($Manifest.manual | ForEach-Object { $_.tool }) }).Count -gt 0) {
+  foreach($t in $Manifest.manual | Where-Object { $_.tool -in $Tool }) { $Results+=Install-PythonTool "QA Testing Engineer" $t.tool $t.packages $false }
 }
 # Register only packages whose isolated installation and version check succeeded.
 $autoResults=@($Results | Where-Object { $_.owner -eq "QA Automation Engineer" -and $_.verified -eq $true -and $_.tool })
@@ -99,6 +100,6 @@ if ($autoResults.Count -gt 0) {
   $inventory | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $inventoryPath
 }
 $statusPath=Join-Path $SystemRoot "tool_installation_status.json"
-$report=[pscustomobject]@{updated_at=(Get-Date).ToUniversalTime().ToString("o");engineer=$Engineer;results=$Results}
+$report=[pscustomobject]@{updated_at=(Get-Date).ToUniversalTime().ToString("o");engineer=$Engineer;selected_tools=$Tool;results=$Results}
 $report | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $statusPath
 $report | ConvertTo-Json -Depth 8
