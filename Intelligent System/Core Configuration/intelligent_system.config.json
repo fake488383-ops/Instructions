@@ -98,9 +98,10 @@
       }
     },
     "cleanup": {
-      "default_mode": "dry_run",
+      "default_mode": "automatic_safe_cleanup",
       "default_inactive_days": 90,
-      "never_remove_active_or_required_tools": true
+      "never_remove_active_or_required_tools": true,
+      "preview_flag": "--dry-run"
     },
     "privileged_system_installation": false,
     "administrator_or_root_elevation": false,
