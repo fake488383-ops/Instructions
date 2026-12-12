@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import subprocess
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,9 +16,11 @@ TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 CONFIG_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = CONFIG_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", CONFIG_DIR / ".intelligent_system_state.json"))
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 QA_ENGINEERS = {"QA Automation Engineer", "QA Testing Engineer"}
+COMPLETION_DIR = ROOT / "Intelligent System" / "Completion & Notifications"
+COMPLETION_POLICY = COMPLETION_DIR / "README.md"
 mcp = FastMCP("Intelligent System")
 
 def now() -> str:
@@ -68,7 +71,8 @@ def system_status() -> dict[str, Any]:
         "status": "READY" if TEAM_DIR.is_dir() and CONFIG_PATH.is_file() and WORKFLOW_FILE.is_file()  else "DEGRADED",
         "server": "Intelligent System", "version": VERSION, "transport": "stdio (host-configured)",
         "project_root": str(ROOT), "engineer_team_directory_exists": TEAM_DIR.is_dir(),
-        "engineer_folder_count": len(engineer_dirs()), "workflow_policy_exists": WORKFLOW_FILE.is_file(), "engineer_owned_tools": True,
+        "engineer_folder_count": len(engineer_dirs()), "workflow_policy_exists": WORKFLOW_FILE.is_file(),
+        "completion_notification_policy_exists": COMPLETION_POLICY.is_file(), "engineer_owned_tools": True,
         "active_task": current.get("active_task"), "timestamp": now()
     }
 
@@ -80,13 +84,14 @@ def get_system_capabilities() -> dict[str, Any]:
         "workflow_tools": ["system_status", "get_system_capabilities", "run_self_check", "list_engineers",
             "get_engineer_instructions", "start_task", "record_execution", "report_engineer_work",
             "assign_engineer_correction", "record_automation_qa", "record_manual_qa",
-            "get_workflow_status", "generate_final_report"],
+            "get_workflow_status", "record_release_launch", "generate_final_report", "announce_completion"],
         "execution_boundary": "The connected AI Agent executes project edits and terminal/UI actions using granted host capabilities. Intelligent System coordinates, monitors and records evidence.",
         "engineer_model": "Relevant specialists work in dependency order; every activated Engineer performs and records domain-appropriate basic self-testing before handoff.",
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
         "engineer_tool_ownership": "Every Engineer independently selects, installs, configures, verifies, updates, and maintains its own tools in its own Tools directory. No central tool manager or fixed tool-count limit.",
-        "qa_feedback": "QA may directly assign a correction to the responsible Engineer; all events are recorded and monitored centrally."
+        "qa_feedback": "QA may directly assign a correction to the responsible Engineer; all events are recorded and monitored centrally.",
+        "completion_notifications": "Release launch is evidence-gated; local Windows System.Speech creates a WAV and attempts playback only after final PASS."
     }
 
 @mcp.tool()
@@ -109,7 +114,7 @@ def run_self_check() -> dict[str, Any]:
         "qa_automation_instructions": (TEAM_DIR / "QA Automation Engineer" / "INSTRUCTIONS.md").is_file(),
         "qa_testing_instructions": (TEAM_DIR / "QA Testing Engineer" / "INSTRUCTIONS.md").is_file()
     }
-    passed = all(checks[k] for k in ["team_directory_exists", "configuration_exists", "workflow_policy_exists",
+    passed = all(checks[k] for k in ["team_directory_exists", "configuration_exists", "workflow_policy_exists", "completion_notification_policy_exists",
         "all_25_engineer_tool_manifests_present", "all_engineer_manifests_valid",
         "all_engineer_instruction_files_present", "qa_automation_instructions", "qa_testing_instructions"])
     return {"status": "PASS" if passed else "FAIL", "checks": checks,
@@ -147,13 +152,13 @@ def start_task(user_request: str, constraints: str = "") -> dict[str, Any]:
     task = {"task_id": task_id, "request": user_request.strip(), "constraints": constraints.strip(),
         "status": "IN_PROGRESS", "phase": "PLANNING", "created_at": now(),
         "execution": [], "engineer_work": [], "corrections": [], "qa_automation": [], "qa_manual": [],
-        "final_status": "PENDING"}
+        "release_launch": None, "completion_notification": None, "final_status": "PENDING"}
     data.setdefault("tasks", []).append(task)
     data["active_task"] = task_id
     add_event(data, "TASK_STARTED", {"task_id": task_id})
     write_state(data)
     return {"task_id": task_id, "phase": "PLANNING",
-        "instruction": "Read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and relevant Engineer instructions. Select only relevant specialists, order them by dependencies, and activate them sequentially or in safe parallel only when independent. For every activated Engineer, inspect its own Tools/manifest.json and inventory, independently decide which task-relevant tools are needed, and discover/install/configure/verify/update/replace/remove them within its own Tools directory or project-local environment. There is no central tool manager, no fixed tool-count limit, and no routine user approval for safe actions within granted permissions. Never modify another Engineer’s tools or perform privileged/system-wide installation without authorization. Every Engineer must basic-self-test and report evidence before handoff. Then run basic QA Automation followed by basic QA Testing. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
+        "instruction": "Read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and relevant Engineer instructions. Select only relevant specialists, order them by dependencies, and activate them sequentially or in safe parallel only when independent. For every activated Engineer, inspect its own Tools/manifest.json and inventory, independently decide which task-relevant tools are needed, and discover/install/configure/verify/update/replace/remove them within its own Tools directory or project-local environment. There is no central tool manager, no fixed tool-count limit, and no routine user approval for safe actions within granted permissions. Never modify another Engineer’s tools or perform privileged/system-wide installation without authorization. Every Engineer must basic-self-test and report evidence before handoff. Then run QA Automation followed by QA Testing. After both PASS, build the configured Release artifact, launch exactly one instance, verify the process and visible application window, then call record_release_launch with the actual executable path, PID and evidence. Generate the final report. Only if it returns PASS, call announce_completion. This creates a local Windows TTS WAV and attempts playback; if speakers are muted/off, the WAV and task notification remain saved but audible sound cannot be guaranteed. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
         "registered_engineers": [p.name for p in engineer_dirs()],
         "activation_policy": "Relevant Engineers only; no requirement to activate all 25 for every task.",
         "qa_sequence": ["QA Automation Engineer", "QA Testing Engineer"]}
@@ -244,6 +249,85 @@ def record_manual_qa(summary: str, status: str, evidence: str = "", task_id: str
     """Record basic manual/runtime checks actually performed; advanced QA expansion is deferred."""
     return record_qa("manual", summary, status, evidence, task_id)
 
+
+@mcp.tool()
+def record_release_launch(executable_path: str, process_id: int, window_verified: bool,
+    single_instance_confirmed: bool, evidence: str = "", status: str = "PASS",
+    task_id: str = "") -> dict[str, Any]:
+    """Record the connected agent's verified single-instance Release Mode launch."""
+    status = status.upper()
+    if status not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
+    data = state(); task = get_task(data, task_id)
+    automation = task.get("qa_automation", []); manual = task.get("qa_manual", [])
+    qa_pass = bool(automation and manual) and all(x.get("status") == "PASS" for x in automation + manual)
+    if status == "PASS":
+        target = Path(executable_path).expanduser()
+        if not target.is_absolute() or not target.is_file():
+            raise ValueError("PASS requires an existing absolute Release executable path.")
+        if process_id <= 0 or not window_verified or not single_instance_confirmed:
+            raise ValueError("PASS requires a positive process_id, verified visible window, and confirmed single instance.")
+        if not qa_pass:
+            raise ValueError("Release launch cannot be marked PASS until both QA stages have PASS evidence.")
+        if os.name == "nt":
+            check = subprocess.run(["tasklist", "/FI", f"PID eq {process_id}", "/FO", "CSV", "/NH"],
+                capture_output=True, text=True, timeout=15, check=False)
+            image_name = target.name.lower()
+            if check.returncode != 0 or image_name not in check.stdout.lower() or str(process_id) not in check.stdout:
+                raise ValueError("The supplied PID is not currently running the recorded Release executable.")
+    item = {"timestamp": now(), "status": status, "executable_path": executable_path,
+        "process_id": process_id, "window_verified": bool(window_verified),
+        "single_instance_confirmed": bool(single_instance_confirmed), "evidence": evidence}
+    task["release_launch"] = item; task["phase"] = "RELEASE_VERIFICATION"
+    add_event(data, "RELEASE_LAUNCH_RECORDED", {"task_id": task["task_id"], **item})
+    write_state(data)
+    return {"task_id": task["task_id"], "release_launch": item,
+        "next_step": "Generate final report. Call announce_completion only if final_status is PASS."}
+
+@mcp.tool()
+def announce_completion(task_id: str = "") -> dict[str, Any]:
+    """Create a local Windows TTS WAV and attempt playback after every completion gate passes."""
+    data = state(); task = get_task(data, task_id)
+    if task.get("final_status") != "PASS" or not task.get("release_launch") or task["release_launch"].get("status") != "PASS":
+        raise ValueError("Success voice notification is blocked: final report and verified Release launch must both be PASS.")
+    existing = task.get("completion_notification")
+    if existing:
+        return {"task_id": task["task_id"], "notification": existing, "already_notified": True}
+    speech = ("Task successfully completed. Development complete ho gayi hai. "
+        "Testing pass ho gayi hai aur Release Mode successfully launch ho gaya hai.")
+    result = {"timestamp": now(), "status": "VOICE_UNAVAILABLE", "speech_text": speech,
+        "audio_file": None, "playback": "NOT_ATTEMPTED"}
+    if os.name == "nt":
+        output_dir = COMPLETION_DIR / "voice-notifications"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        wav_path = output_dir / f"{task['task_id']}.wav"
+        script = (
+            "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; "
+            "$s=New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+            "$s.SetOutputToWaveFile($env:IS_TTS_WAV); $t=[Console]::In.ReadToEnd(); "
+            "$s.Speak($t); $s.SetOutputToNull(); $s.Dispose(); "
+            "try { $p=New-Object System.Media.SoundPlayer($env:IS_TTS_WAV); "
+            "$p.PlaySync(); $p.Dispose(); 'PLAYBACK_ATTEMPTED' } "
+            "catch { 'WAV_SAVED_PLAYBACK_UNAVAILABLE' }"
+        )
+        env = os.environ.copy(); env["IS_TTS_WAV"] = str(wav_path)
+        try:
+            run = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                input=speech, capture_output=True, text=True, timeout=90, env=env, check=False)
+            if wav_path.is_file() and wav_path.stat().st_size > 44:
+                playback = run.stdout.strip().splitlines()[-1] if run.stdout.strip() else "PLAYBACK_STATUS_UNKNOWN"
+                result.update({"status": "VOICE_FILE_CREATED", "audio_file": str(wav_path),
+                    "playback": playback, "detail": "Audio playback was attempted; muted, disconnected or disabled speakers can prevent audible output."})
+            else:
+                result.update({"status": "VOICE_GENERATION_FAILED", "detail": run.stderr.strip() or run.stdout.strip()})
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            result.update({"status": "VOICE_GENERATION_FAILED", "detail": str(exc)})
+    task["completion_notification"] = result
+    add_event(data, "COMPLETION_NOTIFICATION_CREATED", {"task_id": task["task_id"], **result})
+    write_state(data)
+    return {"task_id": task["task_id"], "notification": result,
+        "note": "The WAV is retained even when speakers are muted or switched off. Audible playback cannot be guaranteed when the audio output is unavailable."}
+
 @mcp.tool()
 def get_workflow_status(task_id: str = "") -> dict[str, Any]:
     return get_task(state(), task_id)
@@ -258,7 +342,9 @@ def generate_final_report(task_id: str = "") -> dict[str, Any]:
     qa_pass = bool(automation and manual) and all(x["status"] == "PASS" for x in automation + manual)
     execution_pass = bool(execution) and all(x["status"] == "PASS" for x in execution)
     open_fixes = [x for x in corrections if x["status"] not in {"RESUBMITTED_FOR_QA", "CLOSED"}]
-    all_pass = execution_pass and engineer_checks_pass and qa_pass and not open_fixes
+    release = task.get("release_launch") or {}
+    release_pass = release.get("status") == "PASS" and release.get("window_verified") is True and release.get("single_instance_confirmed") is True
+    all_pass = execution_pass and engineer_checks_pass and qa_pass and not open_fixes and release_pass
     statuses = [x["status"] for x in execution + engineer_work + automation + manual]
     final_status = "PASS" if all_pass else ("FAIL" if "FAIL" in statuses else "BLOCKED")
     task["final_status"] = final_status
@@ -268,8 +354,9 @@ def generate_final_report(task_id: str = "") -> dict[str, Any]:
     write_state(data)
     return {"task_id": task["task_id"], "final_status": final_status, "request": task["request"],
         "execution": execution, "engineer_work": engineer_work, "qa_automation": automation,
-        "qa_testing": manual, "corrections": corrections,
-        "rule": "PASS requires execution PASS, every recorded Engineer self-test PASS, both QA stages PASS, and no unresolved correction assignments."}
+        "qa_testing": manual, "corrections": corrections, "release_launch": release,
+        "completion_notification": task.get("completion_notification"),
+        "rule": "PASS requires execution PASS, every recorded Engineer self-test PASS, both QA stages PASS, no unresolved correction assignments, and a verified single-instance Release Mode launch."}
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
