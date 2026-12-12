@@ -1,8 +1,7 @@
 from __future__ import annotations
-from pathlib import Path
 from uuid import uuid4
 from Core.state import StateStore,now
-from Coordination.coordinator import Coordinator
+from Coordination.coordinator import Coordinator,ENGINEER_ORDER,DOMAIN_ENGINEERS,QA_ENGINEERS
 from Monitoring.monitor import Monitor
 from Recovery.recovery import Recovery
 from Verification.verifier import Verifier
@@ -23,8 +22,8 @@ class AutonomousIntelligentEngine:
                 except Exception as exc: error=exc
             else: error=RuntimeError("Agent adapter unhealthy or disconnected")
             rec=self.recovery.attempt(error,attempt+1); t.setdefault("recoveries",[]).append(rec); self._save(t,"RECOVERY_ATTEMPT",{"operation":name,**rec})
-            if rec["status"]!="PASS" or attempt>=self.recovery.max_attempts: raise RuntimeError(f"{name} blocked: {rec.get('reason',rec.get('recovery_error',str(error)))}") from error
-        raise RuntimeError(name+" failed")
+            if rec["status"]!="PASS": raise RuntimeError(f"{name} blocked: {rec.get('reason',rec.get('recovery_error',str(error)))}") from error
+        raise RuntimeError(f"{name} failed after bounded recovery")
     def run_task(self,request,constraints=""):
         if not request.strip(): raise ValueError("Task request cannot be empty.")
         if not self.monitor.health()["healthy"]: raise RuntimeError("Agent disconnected; no work was simulated.")
@@ -32,13 +31,20 @@ class AutonomousIntelligentEngine:
         self.store.save(t)
         try:
             t["phase"]="ALL_25_ASSESSMENTS"; self._save(t,"PLAN_CREATED",{"all_25_required":True})
-            t["assessments"]=self._invoke(t,"assess_all_25",lambda:self.coordinator.assess_all(t))
-            self._save(t,"ALL_25_ASSESSED",{"count":len(t["assessments"])})
+            for name in ENGINEER_ORDER:
+                result=self._invoke(t,"assessment:"+name,lambda n=name:self.coordinator.assess_one(n,t))
+                t["assessments"].append(result); self._save(t,"ENGINEER_ASSESSED",result)
             if any(x["status"]=="BLOCKED" for x in t["assessments"]): raise RuntimeError("An Engineer assessment is blocked.")
-            t["phase"]="DOMAIN_IMPLEMENTATION"; t["domain_results"]=self._invoke(t,"domain_work",lambda:self.coordinator.execute_domains(t,t["assessments"]))
-            self._save(t,"DOMAIN_WORK_COMPLETE",{"count":len(t["domain_results"])})
-            t["phase"]="QA_AUTOMATION"; t["qa_automation"]=self._invoke(t,"qa_automation",lambda:self.agent.qa_automation(t))
-            t["phase"]="QA_TESTING"; t["qa_testing"]=self._invoke(t,"qa_testing",lambda:self.agent.qa_testing(t))
+            t["phase"]="DOMAIN_IMPLEMENTATION"
+            for assessment in t["assessments"]:
+                name=assessment["engineer"]
+                if name in QA_ENGINEERS or assessment["status"]=="NO CHANGE REQUIRED": continue
+                if assessment["status"]=="BLOCKED":
+                    t["domain_results"].append({"owner":name,"status":"BLOCKED","self_test_status":"NOT_RUN"}); continue
+                result=self._invoke(t,"domain:"+name,lambda n=name:self.coordinator.execute_one(n,t))
+                t["domain_results"].append(result); self._save(t,"DOMAIN_ENGINEER_RESULT",result)
+            t["phase"]="QA_AUTOMATION"; t["qa_automation"]=self._invoke(t,"qa_automation",lambda:self.agent.qa_automation(t)); self._save(t,"QA_AUTOMATION_RESULT",t["qa_automation"])
+            t["phase"]="QA_TESTING"; t["qa_testing"]=self._invoke(t,"qa_testing",lambda:self.agent.qa_testing(t)); self._save(t,"QA_TESTING_RESULT",t["qa_testing"])
             t["phase"]="FINAL_VERIFICATION"; v=self.verifier.verify(t); t["verification"]=v
             status="PASS" if v["passed"] else ("BLOCKED" if v["missing_assessments"] or v["missing_domain_work"] else "FAIL")
             t["status"]=status; t["phase"]="COMPLETED" if status=="PASS" else "NEEDS_ATTENTION"

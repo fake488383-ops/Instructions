@@ -11,17 +11,19 @@ class AgentAdapter(Protocol):
     def recover(self,failure:dict)->dict[str,Any]: ...
 class Coordinator:
     def __init__(self,agent): self.agent=agent
-    def assess_all(self,task):
-        out=[]
-        for name in ENGINEER_ORDER:
-            r=self.agent.assess(name,task); s=str(r.get("status","")).upper()
-            if s not in {"RELEVANT","WORK_REQUIRED","NO CHANGE REQUIRED","BLOCKED"}: raise ValueError(f"Invalid assessment from {name}: {s}")
-            out.append({"engineer":name,**r,"status":s})
-        return out
+    def assess_one(self,name,task):
+        r=self.agent.assess(name,task); s=str(r.get("status","")).upper()
+        if s not in {"RELEVANT","WORK_REQUIRED","NO CHANGE REQUIRED","BLOCKED"}: raise ValueError(f"Invalid assessment from {name}: {s}")
+        return {"engineer":name,**r,"status":s}
+    def assess_all(self,task): return [self.assess_one(n,task) for n in ENGINEER_ORDER]
+    def execute_one(self,name,task):
+        r=self.agent.execute_domain(name,task)
+        if not isinstance(r,dict): raise TypeError(f"{name} execution must return an object")
+        return {"owner":name,**r}
     def execute_domains(self,task,assessments):
         out=[]
         for a in assessments:
             if a["engineer"] in QA_ENGINEERS or a["status"]=="NO CHANGE REQUIRED": continue
             if a["status"]=="BLOCKED": out.append({"owner":a["engineer"],"status":"BLOCKED","self_test_status":"NOT_RUN"}); continue
-            out.append({"owner":a["engineer"],**self.agent.execute_domain(a["engineer"],task)})
+            out.append(self.execute_one(a["engineer"],task))
         return out
