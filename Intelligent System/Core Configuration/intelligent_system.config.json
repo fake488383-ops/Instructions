@@ -56,7 +56,9 @@
     "server_coordinates_monitors_and_records": true,
     "preserve_existing_project_instructions": true,
     "routine_decisions_autonomous": true,
-    "no_arbitrary_tool_count_limit": true
+    "no_arbitrary_tool_count_limit": false,
+    "per_engineer_max_managed_tools": 1000,
+    "tool_installation_on_demand": true
   },
   "state": {
     "file": ".intelligent_system_state.json",
