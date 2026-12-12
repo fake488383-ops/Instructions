@@ -15,6 +15,15 @@ This policy applies to all 25 specialist Engineer instruction folders. All 25 En
 - Intelligent System keeps the task moving, resolves ownership/dependency conflicts and tracks concise progress without verbose per-Engineer reports.
 - The 23 Domain Engineers own domain implementation and basic self-verification. QA Automation Engineer owns professional automated testing. QA Testing Engineer owns final professional manual testing. QA roles do not take over domain implementation.
 
+## 0A. Central Engine monitoring and recovery
+- One `Autonomous Intelligent Engine` owns task preparation, activation tracking, continuous monitoring, diagnosis, recovery coordination, requirement verification and final reporting. Do not create additional Engines or shift implementation execution into this Engine.
+- Activate all 25 Engineers for one quick, ordered assessment. Track an explicit response/status for each Engineer; all 23 Domain Engineers must complete their assessment before the two QA stages. A domain with no applicable work records `NO CHANGE REQUIRED`.
+- During implementation, monitor the connected AI Agent and MCP tool availability, Engineer activation/responses, assigned work, basic self-verification, dependencies, user requirement coverage and evidence. Do not rely only on self-reported claims; check available tool results, logs, health signals and actual test/build evidence.
+- If an Engineer does not activate/respond, or a task/tool/connection fails, diagnose the cause and coordinate a safe retry, reactivation, reconnection or correction. After recovery, verify the affected component and resume from the last verified state.
+- The Engine decides and coordinates recovery; the connected AI Agent performs project/file/terminal/process actions. If the Agent or MCP Server is unavailable, recovery requires an independent host-side watchdog, service manager or separate recovery channel. Never claim the Engine can command a fully disconnected Agent or restart a crashed MCP Server through that same unavailable connection.
+- Keep the workflow simple: task preparation → all 25 assessments → relevant 23 Domain Engineer implementation and basic self-checks → QA Automation → QA Testing → final evidence check and report. Repeat only the failed check/correction path; do not restart the whole workflow without cause.
+- The Engine may improve its own planning/monitoring/verification procedures, and each Engineer may improve its own domain practices and tools. Improvements require validation and rollback capability; permission boundaries and required QA gates cannot be weakened.
+
 ## 1. Task analysis and activation
 - Read root AGENTS.md without changing protected content, then load this workflow and the 25 Engineer role instructions.
 - Include all 25 Engineers in one quick, one-pass domain assessment for every task. Do not skip an Engineer's assessment, but do not force all 25 to implement when their domain has no meaningful contribution.
