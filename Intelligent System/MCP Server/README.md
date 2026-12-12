@@ -47,7 +47,7 @@ python -m pip install -r "Intelligent System/MCP Server/requirements.txt"
 
 ## Connect any MCP-compatible AI agent
 
-Global config: `C:\Users\Um_Er\.config\kilo\kilo.jsonc`
+There is no single global configuration path. Each MCP-compatible AI agent has its own configuration file and schema; use the MCP setup instructions for the selected client.
 
 Example stdio server entry using a JSONC-style client configuration (illustrative only; adapt the syntax, key names and placement to the chosen client's documented MCP configuration; preserve its existing settings):
 
