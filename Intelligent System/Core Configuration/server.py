@@ -52,6 +52,7 @@ MCP_TOOL_NAMES = [
     "get_system_capabilities",
     "run_self_check",
     "verify_readiness",
+    "autonomous_engine_step",
     "list_engineers",
     "get_engineer_instructions",
     "start_task",
@@ -147,7 +148,7 @@ def get_system_capabilities() -> dict[str, Any]:
         "workflow_tools": list(MCP_TOOL_NAMES),
         "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",
-        "execution_boundary": "The connected AI Agent executes project edits and terminal/UI actions using granted host capabilities. Intelligent System coordinates, monitors and records evidence.",
+        "execution_boundary": "The Autonomous Intelligent Engine analyzes, diagnoses, plans, coordinates recovery and gates re-verification. The connected AI Agent executes permitted project edits and host actions; the server records evidence and cannot bypass host permissions.",
         "engineer_model": "All 25 Engineers perform one quick domain assessment for every task; only relevant Engineers implement. The 23 Domain Engineers self-verify, followed by QA Automation and QA Testing.",
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
@@ -205,6 +206,96 @@ def verify_readiness() -> dict[str, Any]:
         },
         "next_step": "Proceed to development only when server_self_check is PASS and the connected AI Agent confirms exact MCP tool discovery and host permissions."
     }
+@mcp.tool()
+def autonomous_engine_step(operation: str, details: str = "", status: str = "",
+    evidence: str = "", root_cause: str = "", repair_plan: str = "",
+    task_id: str = "") -> dict[str, Any]:
+    """Coordinate an evidence-driven autonomous diagnose/repair/recovery/re-verify cycle.
+
+    The connected AI Agent performs host actions; this server records and gates each cycle.
+    """
+    allowed = {"begin", "diagnosis", "repair", "verification", "blocker"}
+    operation = operation.strip().lower()
+    if operation not in allowed:
+        raise ValueError(f"operation must be one of: {', '.join(sorted(allowed))}")
+    data = state()
+    task = get_task(data, task_id)
+    cycles = task.setdefault("autonomous_engine", [])
+    cycle = cycles[-1] if cycles and cycles[-1].get("status") != "READY" else None
+
+    if operation == "begin":
+        cycle = {
+            "cycle_id": "AUTO-" + uuid.uuid4().hex[:10].upper(),
+            "status": "AUDITING", "attempt": 0, "created_at": now(),
+            "findings": [], "repairs": [], "verifications": [], "blockers": []
+        }
+        cycles.append(cycle)
+        task["phase"] = "AUTONOMOUS_AUDIT"
+        next_action = "Run the complete non-destructive readiness audit: root AGENTS.md (read-only), Core Configuration, MCP process and live tool discovery, all 25 Engineer folders/instructions/Tools manifests, permissions, dependencies, project checks and applicable runtime/UI checks. Do not claim host checks from server-side evidence."
+    else:
+        if cycle is None:
+            raise ValueError("No active autonomous cycle. Call operation='begin' first.")
+        if operation == "diagnosis":
+            if not root_cause.strip() or not repair_plan.strip():
+                raise ValueError("diagnosis requires a specific root_cause and repair_plan.")
+            finding = {"timestamp": now(), "root_cause": root_cause.strip(),
+                "repair_plan": repair_plan.strip(), "details": details, "status": "DIAGNOSED"}
+            cycle["findings"].append(finding)
+            cycle["status"] = "REPAIR_PENDING"
+            next_action = "Execute the repair_plan using granted host capabilities. Prefer the smallest reversible change, preserve user data and protected instructions, and record exact evidence with operation='repair'."
+        elif operation == "repair":
+            normalized = status.upper()
+            if normalized not in {"PASS", "FAIL", "BLOCKED"}:
+                raise ValueError("repair status must be PASS, FAIL, or BLOCKED.")
+            cycle["attempt"] += 1
+            item = {"timestamp": now(), "status": normalized, "details": details,
+                "evidence": evidence, "repair_plan": repair_plan or None}
+            cycle["repairs"].append(item)
+            if normalized == "PASS":
+                cycle["status"] = "REVERIFY_PENDING"
+                next_action = "Re-run the exact failed check plus relevant regression checks. Do not treat a successful repair command as proof that the issue is fixed; call operation='verification' with actual test evidence."
+            elif normalized == "FAIL":
+                cycle["status"] = "DIAGNOSIS_PENDING"
+                next_action = "Repair did not work. Analyze the new evidence, identify why the attempted fix failed, choose a materially different or safer strategy, and call operation='diagnosis' with the updated root cause and plan. Do not repeat an unchanged failed action."
+            else:
+                cycle["status"] = "BLOCKED"
+                cycle["blockers"].append({"timestamp": now(), "details": details, "evidence": evidence})
+                next_action = "A required permission, external service, unavailable host capability or consequential approval is blocking progress. Do not bypass safeguards. Report the exact blocker and the minimum user action needed; resume the cycle after it is resolved."
+        elif operation == "verification":
+            normalized = status.upper()
+            if normalized not in {"PASS", "FAIL", "BLOCKED"}:
+                raise ValueError("verification status must be PASS, FAIL, or BLOCKED.")
+            item = {"timestamp": now(), "status": normalized, "details": details, "evidence": evidence}
+            cycle["verifications"].append(item)
+            if normalized == "PASS":
+                cycle["status"] = "READY"
+                cycle["completed_at"] = now()
+                next_action = "This autonomous cycle's declared checks passed. Confirm all required readiness domains and task-level QA gates also have current evidence before reporting overall READY."
+            elif normalized == "FAIL":
+                cycle["status"] = "DIAGNOSIS_PENDING"
+                next_action = "Verification failed. Diagnose the actual remaining/root cause, create a corrected repair plan, and continue the cycle. Do not report READY."
+            else:
+                cycle["status"] = "BLOCKED"
+                cycle["blockers"].append({"timestamp": now(), "details": details, "evidence": evidence})
+                next_action = "Verification is blocked by an external prerequisite. Report the exact blocker and resume after it is resolved."
+        else:
+            cycle["status"] = "BLOCKED"
+            cycle["blockers"].append({"timestamp": now(), "details": details, "evidence": evidence})
+            next_action = "Record the blocker, do not bypass security or permissions, and resume after the prerequisite is resolved."
+
+    add_event(data, "AUTONOMOUS_ENGINE_STEP", {
+        "task_id": task["task_id"], "cycle_id": cycle["cycle_id"],
+        "operation": operation, "cycle_status": cycle["status"]
+    })
+    write_state(data)
+    return {
+        "task_id": task["task_id"], "cycle": cycle,
+        "next_action": next_action,
+        "execution_boundary": "The Intelligent System engine diagnoses, plans, gates and records. The connected AI Agent executes permitted host/file/terminal/UI actions; this MCP server cannot independently control Kilo Code's host or bypass its permissions.",
+        "safety": "No arbitrary privileged/system-wide actions, credential access, destructive changes, production actions or irreversible operations without the required authorization. Never mark a check PASS without fresh evidence."
+    }
+
+
 @mcp.tool()
 def list_engineers() -> list[dict[str, Any]]:
     return [{
