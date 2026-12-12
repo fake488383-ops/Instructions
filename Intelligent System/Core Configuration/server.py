@@ -122,7 +122,7 @@ def list_engineers() -> list[dict[str, Any]]:
         "tool_management_enabled": p.name not in QA_ENGINEERS and (p / "Tools" / "manifest.json").is_file()} for p in engineer_dirs()]
 
 @mcp.tool()
-def get_engineer_instructions(engineer_name: str) -> dict[str, str]:
+def get_engineer_instructions(engineer_name: str) -> dict[str, Any]:
     folder = safe_engineer_path(engineer_name)
     path = folder / "INSTRUCTIONS.md"
     if not path.is_file():
@@ -148,9 +148,16 @@ def get_engineer_tool_inventory(engineer_name: str) -> dict[str, Any]:
     if manifest is None:
         raise ValueError("This Engineer has no tool manifest.")
     inventory = load_json(tools_dir / "inventory.json", {"schema_version": 1, "engineer": engineer_name, "tools": []})
+    log_path = tools_dir / "Logs" / "lifecycle.jsonl"
+    lifecycle_events = []
+    if log_path.is_file():
+        try:
+            lifecycle_events = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()[-200:] if line.strip()]
+        except (OSError, json.JSONDecodeError):
+            lifecycle_events = [{"status": "LOG_READ_ERROR"}]
     return {"engineer": engineer_name, "maximum_tools": 1000,
         "registered_count": len(manifest.get("tools", [])), "manifest": manifest,
-        "inventory": inventory, "manager": str(TOOL_MANAGER), "policy": str(TOOL_POLICY)}
+        "inventory": inventory, "lifecycle_events": lifecycle_events, "manager": str(TOOL_MANAGER), "policy": str(TOOL_POLICY)}
 
 @mcp.tool()
 def start_task(user_request: str, constraints: str = "") -> dict[str, Any]:
