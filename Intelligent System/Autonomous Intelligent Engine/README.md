@@ -1,61 +1,68 @@
 # Autonomous Intelligent Engine
 
 ## Purpose
-This is the one and only central intelligence, planning, supervision, monitoring and verification component inside Intelligent System. It does not implement project code or execute project commands itself. The connected AI Agent performs actual implementation and host actions; the 25 Engineers provide domain decisions, instructions, implementation ownership and QA.
+
+The `Autonomous Intelligent Engine` is the one and only central intelligence and coordination component inside Intelligent System. Its job is to understand tasks, reason, plan, coordinate the 25 Engineers and connected AI Agent, monitor progress, diagnose failures, coordinate recovery, verify evidence and produce the final report.
+
+It does not implement project code or execute host commands itself. The connected AI Agent performs actual implementation and permitted filesystem, terminal, process, browser and UI actions. The MCP Server is the communication bridge and evidence interface.
 
 ## Simple task workflow
-1. Receive the user's task and understand its requirements and constraints.
-2. Prepare the task, acceptance criteria and a concise execution plan.
-3. Activate all 25 registered Engineers for one quick, ordered domain assessment. Do not skip an Engineer. The 23 Domain Engineers identify relevant work; irrelevant domains record `NO CHANGE REQUIRED`.
-4. Coordinate the 23 Domain Engineers' relevant implementation through the connected AI Agent. Each activated Domain Engineer completes its own domain work and proportionate basic self-verification.
-5. After all relevant Domain Engineer work is complete, coordinate QA Automation Engineer.
-6. After QA Automation passes, coordinate QA Testing Engineer for hands-on manual/runtime/UI verification.
-7. Check all completion records, requirement coverage, execution evidence, Engineer self-checks, both QA results, connection health and unresolved blockers. Generate the final report and declare PASS only when every required gate has current passing evidence.
 
-## Continuous monitoring during the task
-The Engine supervises the workflow from task preparation through final reporting. It monitors:
-- Whether the MCP Server is reachable and the connected AI Agent has discovered and can invoke the expected Intelligent System tools.
-- Whether all 25 Engineers were activated for assessment, responded, and reported their domain decision.
-- Whether each relevant Engineer actually completed its assigned work and basic self-verification.
-- Whether the AI Agent is executing the assigned work and reporting concrete evidence rather than unsupported completion claims.
-- Whether requirements, dependencies, progress, QA sequence and correction assignments are being handled correctly.
-- Whether the AI Agent, MCP connection, Engineer workflow or required host capability becomes unavailable or disconnected.
+1. Understand the user's request, constraints and expected result.
+2. Prepare requirements, acceptance criteria and a concise execution plan.
+3. Activate all 25 registered Engineers in the canonical order for one quick domain assessment. Do not skip any Engineer. The 23 Domain Engineers identify relevant work; irrelevant domains record `NO CHANGE REQUIRED`.
+4. Coordinate relevant implementation through the connected AI Agent. Each Domain Engineer owns only its domain and performs proportionate basic self-verification.
+5. After Domain Engineer work is complete, coordinate QA Automation Engineer.
+6. After QA Automation completes, coordinate QA Testing Engineer for hands-on manual/runtime/UI verification.
+7. Verify requirement coverage, all 25 assessment outcomes, implementation evidence, self-checks, both QA results, connection health and unresolved blockers. Generate the final report.
 
-The Engine uses tool responses, task-state records, heartbeats/health checks supplied by the host, process/service status where available, logs and fresh execution/test evidence. It must distinguish an observed healthy connection from a merely configured connection.
+Declare PASS only when all required work and both QA stages have fresh passing evidence and no required correction remains unresolved. Otherwise declare FAIL or BLOCKED accurately.
 
-## Autonomous problem handling and recovery
-When an Engineer fails to activate/respond, a tool call fails, a connection drops, or execution stops:
-1. Detect and record the failure and its evidence.
-2. Diagnose the likely root cause.
-3. Choose the smallest safe recovery action available within granted permissions.
-4. Coordinate a retry, reconnection, reactivation or correction through the connected AI Agent or an independent host recovery mechanism.
-5. Re-check the affected connection/workflow and continue from the last verified state.
-6. If the first recovery fails, use new evidence and a materially different strategy; do not repeat an unchanged failed action.
-7. Continue monitoring until the task is healthy and complete, or report the exact external/permission blocker.
+## Engine capabilities
 
-The Engine owns recovery decisions and coordination. It does not itself execute project code, shell commands, file edits or host process operations. Those actions are performed by the connected AI Agent or an authorized independent host service.
+The Engine has one coordinated capability architecture:
+
+- **Task understanding and reasoning:** understand intent, constraints, risks, dependencies and possible approaches.
+- **Planning and requirement tracking:** create an ordered plan, acceptance criteria and traceable requirements.
+- **Engineer coordination:** activate and track all 25 Engineers; coordinate the 23 domain owners and enforce QA order.
+- **AI Agent and MCP supervision:** monitor live availability, tool discovery/invocation and communication health.
+- **Execution monitoring:** follow progress, dependencies, timeouts, events and actual execution evidence.
+- **Diagnosis and recovery coordination:** identify failures, select safe recovery actions, coordinate retries/reconnection/corrections and verify recovery.
+- **Knowledge and learning:** preserve validated lessons and reusable failure patterns.
+- **Controlled self-improvement:** improve Engine-owned procedures through tests, versioning and rollback.
+- **Security and governance:** enforce granted permissions, protected resources and audit records.
+- **Verification and reporting:** map requirements to evidence, verify QA gates and report PASS / FAIL / BLOCKED truthfully.
+
+These are modules of one Engine, not separate Engines.
+
+## Continuous monitoring and recovery
+
+The Engine monitors the task from preparation through final reporting. It tracks Engineer activation/responses, AI Agent and MCP availability, assigned work, requirement coverage, dependencies, self-verification, QA sequence, failures and evidence freshness.
+
+When an Engineer does not respond, a tool call fails, a connection drops or execution stops, the Engine records the failure, diagnoses it, coordinates the smallest safe permitted recovery and verifies the affected component. It resumes from the last verified state and retries only the failed path. If a recovery attempt fails, it must use new evidence and a materially different strategy rather than repeating the same failed action.
+
+The Engine uses actual tool results, state records, heartbeats/health checks supplied by the host, logs and fresh test/build evidence. A configured connection is not proof of a live connection, and a self-reported completion is not sufficient proof of execution.
 
 ## Execution and recovery boundary
-The MCP Server is the communication interface and evidence ledger. The connected AI Agent performs actual local filesystem, process, terminal, browser and UI actions only through capabilities and permissions its host provides.
 
-A crashed MCP Server cannot restart itself through its own unavailable MCP channel. Its restart requires an independent host-side watchdog, service manager or a separate host-agent recovery path. Likewise, if the connected AI Agent is fully disconnected, the Engine cannot send it commands until an independent reconnection/recovery path restores communication. The Engine must detect this limitation, request/coordinate available recovery, and verify reconnection before continuing. Never claim recovery succeeded without fresh evidence.
+The Engine coordinates; the connected AI Agent executes permitted host actions. The MCP Server communicates requests/results and records evidence. MCP by itself does not grant filesystem, terminal, process or UI control.
+
+If the MCP Server is crashed, it cannot restart itself through its own unavailable channel. If the AI Agent is fully disconnected, the Engine cannot command it through that lost connection. Recovery requires an independent host-side watchdog, service manager or separate recovery path. The Engine coordinates where possible and verifies reconnection before resuming. Never claim recovery succeeded without fresh evidence.
 
 ## Self-improvement
-The Engine may evaluate and improve its own task planning, monitoring, coordination, diagnosis and verification procedures. Each change must be evidence-based, tested and reversible, with the previous working version retained for rollback. It must not weaken its own permission boundaries, disable monitoring, remove required QA gates or modify protected root `AGENTS.md` content.
 
-Each Engineer separately owns its own domain knowledge, instructions and `Tools/` lifecycle. Engineers may improve their own domain practices over time, validate changes and report evidence. The Engine monitors outcomes; it does not take over Engineer tool ownership.
+The Engine may improve its own planning, monitoring, coordination, diagnosis and verification procedures. Each improvement must be evidence-based, tested, versioned and reversible. It must not weaken permission boundaries, disable monitoring, bypass the 25-Engineer assessment, remove either QA gate or modify protected root `AGENTS.md`.
 
-## Final reporting and PASS gate
-The final report must show:
-- User requirements and acceptance results.
-- All 25 Engineer assessment outcomes, including explicit `NO CHANGE REQUIRED` where appropriate.
-- Completion and basic self-verification evidence for every relevant Domain Engineer.
-- AI Agent execution evidence and any recovery attempts.
-- QA Automation result followed by QA Testing result.
-- Connection/workflow health at final verification.
-- Unresolved issues or blockers.
+Each Engineer separately owns its domain knowledge, instructions and `Tools/` lifecycle. The Engine monitors outcomes; it does not become a central tool manager.
 
-Declare PASS only when all required work and both QA stages pass, all required evidence is current, all required connections are healthy, and no correction remains unresolved. Otherwise declare FAIL or BLOCKED accurately.
+## Architecture and implementation
 
-## MCP integration
-The `autonomous_engine_step` MCP tool maintains the evidence-driven audit, diagnosis, repair coordination and re-verification cycle. The Engine remains one logical component; its capabilities are organized within this single Engine rather than split into additional Engines.
+See [ENGINE ARCHITECTURE.md](ENGINE%20ARCHITECTURE.md) for the capability map, recommended modular file structure, state principles, safeguards and staged implementation order.
+
+The architecture is intentionally incremental: inspect and reuse existing implementations before adding modules. Do not create empty placeholders, duplicate managers or multiple sources of truth. Keep runtime state, logs, reports and backups separate from source code.
+
+## Final reporting
+
+The final report must include user requirements and acceptance results, all 25 Engineer assessment outcomes, relevant Domain Engineer completion/self-check evidence, AI Agent execution evidence, recovery attempts, QA Automation result, QA Testing result, final connection/workflow health and unresolved blockers.
+
+The `autonomous_engine_step` MCP tool supports the evidence-driven audit, diagnosis, recovery coordination and re-verification cycle. The Engine remains one logical component with organized internal capabilities.
