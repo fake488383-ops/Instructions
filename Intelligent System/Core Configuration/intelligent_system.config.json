@@ -65,8 +65,6 @@
   "qa_tool_management": {
     "owner": "QA Automation Engineer",
     "inventory_type": "managed_distinct_tool_packages",
-    "max_installed_tools": 500,
-    "limit_is_ceiling_not_target": true,
     "auto_select_tools_per_feature": true,
     "auto_select_testing_types_per_feature": true,
     "auto_select_test_case_count_and_execution_frequency": true,
@@ -96,7 +94,6 @@
     "cleanup": {
       "enabled": true,
       "trigger": [
-        "inventory_capacity_required",
         "tool_obsolete_or_unused"
       ],
       "strategy": "remove_least_recently_used_safe_managed_tools_first",
@@ -248,7 +245,6 @@
   "qa_roles": {
     "QA Automation Engineer": {
       "tool_inventory_owner": true,
-      "max_managed_tools": 500,
       "resources": {
         "role_definition": "QA Automation Engineer/ENGINEER.md",
         "capability_profile": "QA Automation Engineer/CAPABILITY_PROFILE.json",
