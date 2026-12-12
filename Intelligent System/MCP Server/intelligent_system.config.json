@@ -4,7 +4,7 @@
   "mcp": {
     "transport": "stdio",
     "entrypoint": "MCP Server/server.py",
-    "host_compatibility": "Any AI agent/client that implements the MCP protocol and supports local stdio server connections, tool discovery and tool invocation",
+    "host_compatibility": "Any MCP-compatible AI agent/client that supports local stdio server connections, tool discovery and tool invocation",
     "expected_tool_count": 15,
     "tool_count_scope": "Intelligent System MCP server only; tools from other connected MCP servers are counted separately.",
     "expected_tools": [
