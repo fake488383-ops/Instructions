@@ -47,7 +47,7 @@ function Install-NpmTool($Owner,$Tool,$Packages) {
   return [pscustomobject]@{owner=$Owner;tool=$Tool;install_path=$folder;packages=$Packages;verified=$true;versions=("pyright=="+$versionMatch.Groups[1].Value)}
 }
 if ($Engineer -in @("Automation","All") -and @($Tool | Where-Object { $_ -in @($Manifest.automation | ForEach-Object { $_.tool }) }).Count -gt 0) {
-  foreach($t in $Manifest.automation | Where-Object { $_.tool -in $Tool }) {
+  foreach($t in @($Manifest.automation | Where-Object { $_.tool -in $Tool })) {
     if($t.kind -eq "python") { $Results+=Install-PythonTool "QA Automation Engineer" $t.tool $t.packages $false }
     elseif($t.kind -eq "playwright") { $Results+=Install-PythonTool "QA Automation Engineer" $t.tool $t.packages $true }
     elseif($t.kind -eq "npm") { $Results+=Install-NpmTool "QA Automation Engineer" $t.tool $t.packages }
@@ -56,7 +56,7 @@ if ($Engineer -in @("Automation","All") -and @($Tool | Where-Object { $_ -in @($
   $Results+=$qt
 }
 if ($Engineer -in @("Manual","All") -and @($Tool | Where-Object { $_ -in @($Manifest.manual | ForEach-Object { $_.tool }) }).Count -gt 0) {
-  foreach($t in $Manifest.manual | Where-Object { $_.tool -in $Tool }) { $Results+=Install-PythonTool "QA Testing Engineer" $t.tool $t.packages $false }
+  foreach($t in @($Manifest.manual | Where-Object { $_.tool -in $Tool })) { $Results+=Install-PythonTool "QA Testing Engineer" $t.tool $t.packages $false }
 }
 # Register only packages whose isolated installation and version check succeeded.
 $autoResults=@($Results | Where-Object { $_.owner -eq "QA Automation Engineer" -and $_.verified -eq $true -and $_.tool })
