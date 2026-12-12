@@ -78,6 +78,8 @@ Example:
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" list
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" ensure --tool-id eslint --manager npm --package eslint
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" verify --tool-id eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" update --tool-id eslint
+python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" touch --tool-id eslint
 python "Intelligent System/Core Configuration/Autonomous Tool Management/tool_manager.py" --engineer "Frontend Engineer" prune
 ```
 Cleanup is dry-run by default; append `--apply` only after the policy checks identify safe inactive candidates. Tool management isolation is not a complete OS sandbox. Keep the host AI Agent non-elevated.
