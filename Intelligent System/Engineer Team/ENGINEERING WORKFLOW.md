@@ -4,22 +4,23 @@
 This policy applies to all 25 specialist Engineer instruction folders. All 25 Engineers, including both QA Engineers, independently own and manage their own domain-specific tools in their own Tools directories. Intelligent System is the central coordinator and monitor. The connected AI Agent performs actual project changes and host actions through its granted capabilities.
 
 
-## 0. Strict, non-transferable domain ownership
-- Every Engineer is responsible only for the work that belongs to its explicitly defined domain in its own INSTRUCTIONS.md. Domain ownership is exclusive and non-transferable.
-- Architecture Engineer handles architecture only; UI-UX Engineer handles UI/UX and user-interface design only; Frontend Engineer handles frontend implementation only; Backend Engineer handles backend implementation only; Privacy Engineer handles privacy only; Security Engineer handles security only; and every other Engineer follows the same rule for its own named specialty.
-- No Engineer may take over, implement, modify, approve as owner, or perform another Engineer's specialist work. Being activated, noticing a defect, or having a useful tool does not grant authority outside its own domain.
-- If an Engineer discovers an issue or improvement belonging to another domain, it must document the finding and hand it to that domain's Engineer. It must not fix or implement it itself.
-- Cross-domain collaboration is limited to sharing findings, requirements, interfaces, dependencies, risks, and coordination. The Engineer who owns the affected domain makes and implements that domain's decisions.
-- If a change genuinely spans multiple domains, each affected Engineer handles only its own part in the coordinated sequence. The work must not be transferred wholesale to one Engineer.
-- Intelligent System coordinates the sequence and handoffs; it does not merge specialist responsibilities or authorize one Engineer to replace another.
-- The 23 Domain Engineers perform their own domain work and basic self-verification only. QA Automation Engineer owns professional automated testing only. QA Testing Engineer owns final professional manual testing only. Neither QA role takes over domain implementation.
-- Each of the 25 Engineers must participate in every task review. If its domain has no relevant work, it records No Changes Required; it must not invent unrelated changes merely to appear active.
+## 0. Domain ownership with fast collaboration
+- Every Engineer is responsible for the work in its own INSTRUCTIONS.md-defined specialty. Ownership is exclusive: each Engineer makes and implements changes only in its own domain.
+- Architecture owns architecture; UI-UX owns UI/UX; Frontend owns frontend; Backend owns backend; Privacy owns privacy; Security owns security; every other Engineer follows the same rule for its named specialty.
+- All 25 Engineers are included in one quick task review so relevant expertise is not missed. This is a lightweight domain scan, not 25 separate implementation phases or 25 lengthy reports.
+- Each Engineer quickly decides whether the task has meaningful work, risks or improvements in its domain. Relevant Engineers proceed with their work; Engineers with no relevant contribution do not perform unnecessary work or invent changes.
+- Engineers may coordinate directly by sharing concise requirements, findings, interfaces, dependencies and risks. Coordination helps the domain owner do its work; it must not become a meeting, approval chain or duplicate handoff process.
+- An Engineer that notices work outside its domain sends the finding to the responsible Engineer, but does not implement or take ownership of that work.
+- For cross-domain changes, each affected Engineer implements only its own part and coordinates interfaces with other owners. Independent work may proceed in parallel when safe; sequence only real dependencies or conflicting edits.
+- Intelligent System keeps the task moving, resolves ownership/dependency conflicts and tracks concise progress without verbose per-Engineer reports.
+- The 23 Domain Engineers own domain implementation and basic self-verification. QA Automation Engineer owns professional automated testing. QA Testing Engineer owns final professional manual testing. QA roles do not take over domain implementation.
 
 ## 1. Task analysis and activation
-- On every task, read the root AGENTS.md and preserve all protected content, then read this policy and the relevant Engineer instructions.
-- Activate all 25 Engineers for every task, one by one in the defined workflow. No Engineer may be skipped. Each Engineer must inspect the task strictly from its own domain and record either its own domain work or No Changes Required with a brief reason.
-- Build a dependency-aware work order. Run independent work in parallel only when it is safe and does not create conflicting edits; otherwise hand off sequentially.
-- Each activated Engineer owns its domain task, completion criteria, coordination, and report.
+- Read root AGENTS.md without changing protected content, then load this workflow and the 25 Engineer role instructions.
+- Include all 25 Engineers in one quick, one-pass domain assessment for every task. Do not skip an Engineer's assessment, but do not force all 25 to implement when their domain has no meaningful contribution.
+- Each Engineer identifies only improvements, risks or work within its own specialty. Keep assessment concise and move directly into relevant work; no formal report is required from an Engineer with no relevant contribution.
+- Responsible Engineers coordinate directly on dependencies and interfaces. Start independent domain work in parallel when safe; sequence only work with real dependencies or conflicting edits.
+- Avoid repeated analysis, unnecessary activation cycles, lengthy status narratives, approval queues and duplicate handoffs. Intelligent System tracks concise progress and blockers while development continues.
 
 ## 2. Domain Engineer basic self-verification
 Every activated Domain Engineer must perform proportionate, domain-specific basic self-verification before handing work to the next Engineer.
@@ -37,10 +38,11 @@ Every activated Domain Engineer must perform proportionate, domain-specific basi
 - If no executable check is applicable, perform a documented review/check and state its limits. Never invent test execution or claim PASS without evidence.
 - Record summary, PASS/FAIL/BLOCKED, self-test evidence and intended handoff using report_engineer_work.
 
-## 3. Handoff and ownership
-- Handoff only after the Engineer's own basic self-verification is PASS, or explicitly hand off as BLOCKED with the reason and evidence.
-- The next Engineer reviews relevant prior outputs and does not silently overwrite another domain's work.
-- Intelligent System tracks activation order, status, dependencies, handoffs, evidence, and blockers throughout the task.
+## 3. Direct coordination and ownership
+- Engineers coordinate directly when another domain needs an interface, requirement, dependency or concise finding. Do not create a formal handoff for routine collaboration.
+- The domain owner implements and verifies its own changes. Where work is independent, Engineers continue in parallel; where work depends on another change, coordinate the minimum necessary sequence.
+- Pass work onward when the owning Engineer's part is ready and its basic self-verification is complete. If blocked, communicate the specific blocker directly.
+- Intelligent System tracks concise progress, dependencies and blockers; it must not slow development with repeated status requests or approval steps.
 
 ## 4. Direct QA-to-Engineer correction (fast path)
 - QA Automation Engineer and QA Testing Engineer may directly assign a defect to the responsible Engineer using assign_engineer_correction. Do not route routine defects through a separate Intelligent System approval step.
@@ -80,9 +82,10 @@ QA is not another round of Domain Engineer basic checks. QA owns independent qua
 - Every QA result, defect, correction, re-test and handoff must be recorded for Intelligent System monitoring.
 - Final PASS requires actual execution evidence, PASS self-verification from all activated Domain Engineers, PASS from QA Automation Engineer, PASS from QA Testing Engineer, and no unresolved correction assignment. Otherwise report FAIL or BLOCKED accurately.
 
-## 7. Reporting and safety
-Use task IDs and correction IDs. Record evidence, affected paths/components, test commands or manual steps, expected/observed results, severity, and current status.
-Never claim unperformed work or tests. Preserve existing behavior, user data, repository instructions and protected files. Ask for authorization only for genuinely consequential actions outside granted scope.
+## 7. Lightweight reporting and safety
+- Keep coordination and progress updates concise. Record meaningful changes, test outcomes, defects and blockers; do not generate a separate lengthy report for every Engineer or for domains with no relevant work.
+- Maintain enough evidence to support QA and the final task result: affected components, relevant checks, observed outcomes and unresolved blockers.
+- Never claim unperformed work or tests. Preserve existing behavior, user data, repository instructions and protected files. Ask for authorization only for genuinely consequential actions outside granted scope.
 
 ## 8. Independent Engineer-owned tool lifecycle
 This policy applies to all 25 Engineers, including QA Automation Engineer and QA Testing Engineer.
