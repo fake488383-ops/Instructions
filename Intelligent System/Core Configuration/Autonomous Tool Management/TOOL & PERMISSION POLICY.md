@@ -58,15 +58,15 @@ For each task:
 3. Install only missing tools from the configured official package registry using the supported isolated backend.
 4. Verify installation, executable availability and version before relying on the tool.
 5. Mark tools as used when they are used; keep inventory current.
-6. Check for compatible updates at task boundaries or scheduled maintenance, not during a critical active operation.
+6. Run `tool_manager.py --engineer "Engineer Name" maintain` at safe task boundaries. It updates non-active managed tools, verifies each update, rolls back failed updates, and removes only tools that meet the 90-day inactivity cleanup rule.
 7. Update with a rollback/recovery plan; verify after update and restore the previous working version if verification fails.
 8. Retire obsolete tools only after checking active tasks, recent use, dependencies and replacement availability.
-9. Record install/update/remove/verify outcomes and report material changes to Intelligent System.
+9. Call `touch --tool-id TOOL_ID` after using a tool so cleanup has accurate usage data. Record install/update/remove/verify outcomes and report material changes to Intelligent System.
 
 ## 7. Safe cleanup
-- Cleanup defaults to dry-run; deletion requires the explicit manager `--apply` flag.
+- The `prune` command automatically removes only tools that pass all safe-cleanup checks; use `prune --dry-run` to preview without deletion. The `maintain` command performs safe updates and then automatic cleanup.
 - Default inactivity threshold is 90 days and can be changed by policy.
-- Never remove a tool marked active by the current task, required by another registered tool, currently executing, or needed for a declared project workflow.
+- Never remove a tool marked active by the current task, currently executing, or needed for a declared project workflow. Each managed tool has its own isolated environment, so one tool removal does not uninstall another tool’s dependencies.
 - Never remove shared host runtimes, SDKs, credentials, user files or anything outside the Engineer's own Tools directory.
 - Keep logs and inventory evidence for lifecycle operations. A failed cleanup must not corrupt the remaining environment.
 
