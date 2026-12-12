@@ -144,6 +144,62 @@ def verify_tool(engineer: str, tool_id: str) -> None:
         raise SystemExit(result.returncode)
 
 
+
+def update_tool(engineer: str, tool_id: str) -> None:
+    tools, manifest, inventory = load_engineer(engineer)
+    tool_id = safe_id(tool_id)
+    entry = next((x for x in manifest["tools"] if x["tool_id"] == tool_id), None)
+    if not entry:
+        raise ValueError("Tool is not registered.")
+    env_dir = (tools / entry["environment"]).resolve()
+    if tools.resolve() not in env_dir.parents:
+        raise ValueError("Unsafe tool environment path.")
+    backup = env_dir.with_name(env_dir.name + ".rollback")
+    if backup.exists():
+        shutil.rmtree(backup)
+    if env_dir.exists():
+        shutil.copytree(env_dir, backup)
+    try:
+        package_spec = entry["package"]
+        version = entry.get("version", "latest")
+        if version and version != "latest":
+            package_spec += (("==" + version) if entry["manager"] == "pip" else ("@" + version))
+        if entry["manager"] == "pip":
+            run([str(env_python(env_dir)), "-m", "pip", "install", "--upgrade", "--only-binary=:all:",
+                 "--index-url", "https://pypi.org/simple", package_spec])
+            check = [str(env_python(env_dir)), "-m", "pip", "show", entry["package"]]
+        elif entry["manager"] == "npm":
+            npm = shutil.which("npm")
+            if not npm:
+                raise RuntimeError("npm is unavailable.")
+            if version == "latest":
+                package_spec = entry["package"] + "@latest"
+            run([npm, "install", "--prefix", str(env_dir), "--registry", "https://registry.npmjs.org/",
+                 "--ignore-scripts", "--no-audit", "--no-fund", package_spec])
+            check = [npm, "list", "--prefix", str(env_dir), "--depth=0", entry["package"]]
+        else:
+            raise ValueError("Unsupported package manager.")
+        subprocess.run(check, check=True, timeout=120)
+        entry["updated_at"] = utc_now()
+        entry["last_verified_at"] = utc_now()
+        entry["last_used_at"] = utc_now()
+        entry["status"] = "VERIFIED"
+        for item in inventory["tools"]:
+            if item["tool_id"] == tool_id:
+                item.update(entry)
+        save_engineer(tools, manifest, inventory)
+        if backup.exists():
+            shutil.rmtree(backup)
+        print(json.dumps({"status": "UPDATED_AND_VERIFIED", "engineer": engineer, "tool": entry}, indent=2))
+    except Exception:
+        if env_dir.exists():
+            shutil.rmtree(env_dir)
+        if backup.exists():
+            backup.rename(env_dir)
+        entry["status"] = "ROLLED_BACK_AFTER_UPDATE_FAILURE"
+        save_engineer(tools, manifest, inventory)
+        raise
+
 def remove_tool(engineer: str, tool_id: str) -> None:
     tools, manifest, inventory = load_engineer(engineer)
     tool_id = safe_id(tool_id)
@@ -207,6 +263,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="action", required=True)
     p = sub.add_parser("ensure"); p.add_argument("--tool-id", required=True); p.add_argument("--manager", choices=["pip", "npm"], required=True); p.add_argument("--package", required=True); p.add_argument("--version", default="")
     p = sub.add_parser("verify"); p.add_argument("--tool-id", required=True)
+    p = sub.add_parser("update"); p.add_argument("--tool-id", required=True)
     p = sub.add_parser("remove"); p.add_argument("--tool-id", required=True)
     p = sub.add_parser("touch"); p.add_argument("--tool-id", required=True)
     sub.add_parser("list")
@@ -214,6 +271,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.action == "ensure": ensure_tool(args.engineer, args.tool_id, args.manager, args.package, args.version)
     elif args.action == "verify": verify_tool(args.engineer, args.tool_id)
+    elif args.action == "update": update_tool(args.engineer, args.tool_id)
     elif args.action == "remove": remove_tool(args.engineer, args.tool_id)
     elif args.action == "touch": touch_tool(args.engineer, args.tool_id)
     elif args.action == "list": list_tools(args.engineer)
