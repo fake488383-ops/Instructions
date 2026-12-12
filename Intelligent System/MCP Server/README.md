@@ -49,7 +49,7 @@ python -m pip install -r "Intelligent System/MCP Server/requirements.txt"
 
 Global config: `C:\Users\Um_Er\.config\kilo\kilo.jsonc`
 
-Generic stdio MCP server definition (adapt the syntax and placement to the chosen client's documented MCP configuration; preserve its existing settings):
+Example stdio server entry using a JSONC-style client configuration (illustrative only; adapt the syntax, key names and placement to the chosen client's documented MCP configuration; preserve its existing settings):
 
 ```jsonc
 {
