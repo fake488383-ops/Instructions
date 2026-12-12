@@ -5,7 +5,6 @@
     "transport": "stdio",
     "entrypoint": "MCP Server/server.py",
     "host_compatibility": "Any MCP-compatible AI agent supporting local stdio servers",
-    "first_host": "Kilo Code",
     "expected_tool_count": 15,
     "tool_count_scope": "Intelligent System MCP server only; tools from other connected MCP servers are counted separately.",
     "expected_tools": [
@@ -24,7 +23,15 @@
       "record_manual_qa",
       "get_workflow_status",
       "generate_final_report"
-    ]
+    ],
+    "agent_neutral": true,
+    "example_clients": [
+      "Antigravity",
+      "OpenCode",
+      "Kilo Code",
+      "GitHub Copilot"
+    ],
+    "client_requirement": "The client must support MCP stdio servers, tool discovery and tool invocation; client-specific configuration syntax is documented by that client."
   },
   "project": {
     "root_env": "AGENTIX_FRAMEWORK_ROOT",

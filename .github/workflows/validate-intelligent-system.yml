@@ -43,6 +43,11 @@ jobs:
           config = json.loads((base / "MCP Server" / "intelligent_system.config.json").read_text(encoding="utf-8"))
           assert "tool_management" not in config
           assert config["agent_policy"]["no_arbitrary_tool_count_limit"] is True
+          mcp = config["mcp"]
+          assert mcp["agent_neutral"] is True
+          assert mcp["host_compatibility"].startswith("Any MCP-compatible")
+          assert set(mcp["example_clients"]) == {"Antigravity", "OpenCode", "Kilo Code", "GitHub Copilot"}
+          assert "first_host" not in mcp
           server = (base / "MCP Server" / "server.py").read_text(encoding="utf-8")
           assert "get_engineer_tool_inventory" not in server
           assert "TOOL_MANAGER" not in server

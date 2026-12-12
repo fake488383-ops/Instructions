@@ -25,7 +25,7 @@ This is the single autonomous problem-solving engine inside Intelligent System. 
 8. Repeat until READY or a genuine external/safety blocker requires user intervention.
 
 ## Execution boundary
-The MCP server is the coordinator and evidence ledger. The connected AI Agent (for example Kilo Code) performs actual local filesystem, process, terminal, browser and UI actions using its granted capabilities. The engine must not claim it can inspect host MCP discovery or control host processes unless the connected agent supplies evidence. It must never bypass host permissions.
+The MCP server is the coordinator and evidence ledger. The connected MCP-compatible AI Agent/client (for example Antigravity, OpenCode, Kilo Code or GitHub Copilot with MCP enabled) performs actual local filesystem, process, terminal, browser and UI actions using its granted capabilities. The engine must not claim it can inspect host MCP discovery or control host processes unless the connected agent supplies evidence. It must never bypass host permissions.
 
 ## Safety and termination
 - Routine, reversible actions within granted permissions may proceed autonomously.

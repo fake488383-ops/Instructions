@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This folder contains the complete MCP server component for Intelligent System. It owns the MCP stdio entry point, MCP tool registration, server-side coordination, configuration, dependencies and local workflow state. Kilo Code is the first supported host, while the server remains compatible with other MCP-compatible AI agents that support local stdio servers.
+This folder contains the complete MCP server component for Intelligent System. It owns the MCP stdio entry point, MCP tool registration, server-side coordination, configuration, dependencies and local workflow state. The server is agent-neutral: it is designed for any AI agent/client that supports the MCP protocol and can connect to a local stdio MCP server. Examples include Antigravity, OpenCode, Kilo Code and GitHub Copilot when MCP support is enabled in the installed version. No single AI agent is required or privileged.
 
 The connected AI Agent executes permitted project and host actions. The MCP Server exposes tools, coordinates requests, records evidence and maintains workflow state. The Autonomous Intelligent Engine is the system's intelligence and recovery coordinator; it is a separate component and does not become part of the MCP server implementation.
 
@@ -31,7 +31,7 @@ The separate `Autonomous Intelligent Engine/` component owns system-level monito
 
 ### Connected AI Agent
 
-Kilo Code (or another configured MCP host) performs actual local filesystem, terminal, process, browser and UI actions using its granted capabilities. The engine coordinates and verifies; the agent executes permitted host actions.
+The connected MCP-compatible AI agent/client (for example Antigravity, OpenCode, Kilo Code or GitHub Copilot with MCP enabled) performs actual local filesystem, terminal, process, browser and UI actions using its granted capabilities. The engine coordinates and verifies; the agent executes permitted host actions.
 
 ## Local installation
 
@@ -45,11 +45,11 @@ From PowerShell at the local project root:
 python -m pip install -r "Intelligent System/MCP Server/requirements.txt"
 ```
 
-## Kilo Code MCP configuration
+## Connect any MCP-compatible AI agent
 
 Global config: `C:\Users\Um_Er\.config\kilo\kilo.jsonc`
 
-Merge this entry into the existing `mcp.servers` object. Preserve all other settings and servers:
+Generic stdio MCP server definition (adapt the syntax and placement to the chosen client's documented MCP configuration; preserve its existing settings):
 
 ```jsonc
 {
@@ -69,7 +69,9 @@ Merge this entry into the existing `mcp.servers` object. Preserve all other sett
 }
 ```
 
-After saving, restart or reload the Kilo Code MCP connection.
+After saving, reload/restart that AI agent's MCP connection and confirm it discovers the Intelligent System tool list. The server implementation does not depend on Kilo Code-specific APIs.
+
+See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection contract and client setup notes.
 
 ## MCP tool contract
 
@@ -95,7 +97,7 @@ The count refers only to this Intelligent System MCP server. Tools exposed by ot
 
 ## Readiness and verification boundary
 
-`verify_readiness` and `run_self_check` verify server-side configuration, the exact 25 Engineer folders, instructions, Tools directories/manifests and shared workflow. They do not prove that Kilo Code has discovered the tools, that the local project builds, or that an application UI/runtime works. The connected AI Agent must perform and report those host-side checks with fresh evidence.
+`verify_readiness` and `run_self_check` verify server-side configuration, the exact 25 Engineer folders, instructions, Tools directories/manifests and shared workflow. They do not prove that the selected AI agent has discovered the tools, that the local project builds, or that an application UI/runtime works. The connected AI Agent must perform and report those host-side checks with fresh evidence.
 
 ## State and privacy
 

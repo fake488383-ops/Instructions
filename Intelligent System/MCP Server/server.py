@@ -144,7 +144,7 @@ def system_status() -> dict[str, Any]:
 def get_system_capabilities() -> dict[str, Any]:
     return {
         "mcp_server": "Intelligent System", "agent_neutral": True,
-        "supported_hosts": "Any MCP-compatible AI agent supporting local stdio servers",
+        "supported_hosts": "Any MCP-compatible AI agent/client supporting local stdio servers, including Antigravity, OpenCode, Kilo Code and GitHub Copilot when MCP support is enabled",
         "workflow_tools": list(MCP_TOOL_NAMES),
         "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",
@@ -189,7 +189,7 @@ def run_self_check() -> dict[str, Any]:
         "tools_directories_missing": [name for name, ok in tools_directories.items() if not ok],
         "tool_manifests_missing": [name for name, ok in manifest_files.items() if not ok],
         "mcp_tool_contract": {"count": len(MCP_TOOL_NAMES), "names": list(MCP_TOOL_NAMES)},
-        "scope_note": "This verifies server-side files and the canonical registry. A successful call proves this MCP server is reachable. The connected AI Agent must compare the host-discovered tools/list with mcp_tool_contract; the server cannot inspect Kilo Code's aggregate tools from other MCP servers, host permissions, project builds, or real UI behavior."
+        "scope_note": "This verifies server-side files and the canonical registry. A successful call proves this MCP server is reachable. The connected AI Agent must compare the host-discovered tools/list with mcp_tool_contract; the server cannot inspect the host client's aggregate tools from other MCP servers, host permissions, project builds, or real UI behavior."
     }
 
 @mcp.tool()
@@ -291,7 +291,7 @@ def autonomous_engine_step(operation: str, details: str = "", status: str = "",
     return {
         "task_id": task["task_id"], "cycle": cycle,
         "next_action": next_action,
-        "execution_boundary": "The Intelligent System engine diagnoses, plans, gates and records. The connected AI Agent executes permitted host/file/terminal/UI actions; this MCP server cannot independently control Kilo Code's host or bypass its permissions.",
+        "execution_boundary": "The Intelligent System engine diagnoses, plans, gates and records. The connected AI Agent executes permitted host/file/terminal/UI actions; this MCP server cannot independently control the connected AI agent's host or bypass its permissions.",
         "safety": "No arbitrary privileged/system-wide actions, credential access, destructive changes, production actions or irreversible operations without the required authorization. Never mark a check PASS without fresh evidence."
     }
 
