@@ -15,9 +15,55 @@ TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 CONFIG_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = CONFIG_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", CONFIG_DIR / ".intelligent_system_state.json"))
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
-QA_ENGINEERS = {"QA Automation Engineer", "QA Testing Engineer"}
+EXPECTED_DOMAIN_ENGINEERS = [
+    "AI-ML Engineer",
+    "Architecture Engineer",
+    "Backend Engineer",
+    "Blockchain Engineer",
+    "Cross-Platform Engineer",
+    "Database Engineer",
+    "DevOps Engineer",
+    "Digital Twin Engineer",
+    "Frontend Engineer",
+    "Geospatial Systems Engineer",
+    "Governance Engineer",
+    "Knowledge Engineer",
+    "Networking Engineer",
+    "Observability Engineer",
+    "Performance Engineer",
+    "Privacy Engineer",
+    "Quantum Computing Engineer",
+    "Release Engineer",
+    "Reliability Engineer",
+    "Robotics Engineer",
+    "Security Engineer",
+    "Sustaining Engineer",
+    "UI-UX Engineer",
+]
+EXPECTED_QA_ENGINEERS = [
+    "QA Automation Engineer",
+    "QA Testing Engineer",
+]
+EXPECTED_ENGINEERS = EXPECTED_DOMAIN_ENGINEERS + EXPECTED_QA_ENGINEERS
+MCP_TOOL_NAMES = [
+    "system_status",
+    "get_system_capabilities",
+    "run_self_check",
+    "verify_readiness",
+    "list_engineers",
+    "get_engineer_instructions",
+    "start_task",
+    "record_execution",
+    "report_engineer_work",
+    "assign_engineer_correction",
+    "record_automation_qa",
+    "record_manual_qa",
+    "get_workflow_status",
+    "generate_final_report",
+]
+QA_ENGINEERS = set(EXPECTED_QA_ENGINEERS)
 mcp = FastMCP("Intelligent System")
 
 def now() -> str:
@@ -42,12 +88,27 @@ def write_state(data: dict[str, Any]) -> None:
     save_json(STATE_PATH, data)
 
 def engineer_dirs() -> list[Path]:
-    return sorted(p for p in TEAM_DIR.iterdir() if p.is_dir()) if TEAM_DIR.is_dir() else []
+    """Return only the canonical 25 Engineer folders, in registry order."""
+    return [TEAM_DIR / name for name in EXPECTED_ENGINEERS if (TEAM_DIR / name).is_dir()]
+
+def registry_snapshot() -> dict[str, Any]:
+    actual = {p.name for p in TEAM_DIR.iterdir() if p.is_dir()} if TEAM_DIR.is_dir() else set()
+    expected = set(EXPECTED_ENGINEERS)
+    return {
+        "expected_count": len(EXPECTED_ENGINEERS), "actual_count": len(actual),
+        "registered_count": sum((TEAM_DIR / name).is_dir() for name in EXPECTED_ENGINEERS),
+        "missing": sorted(expected - actual), "unexpected": sorted(actual - expected),
+        "exact_match": actual == expected and len(EXPECTED_ENGINEERS) == 25,
+        "domain_engineer_count": len(EXPECTED_DOMAIN_ENGINEERS), "qa_engineer_count": len(EXPECTED_QA_ENGINEERS),
+        "domain_engineers": list(EXPECTED_DOMAIN_ENGINEERS), "qa_engineers": list(EXPECTED_QA_ENGINEERS)
+    }
 
 def safe_engineer_path(name: str) -> Path:
+    if name not in EXPECTED_ENGINEERS:
+        raise ValueError("Unknown Engineer: name is not in the canonical 25-Engineer registry.")
     candidate = (TEAM_DIR / name).resolve()
     if candidate.parent != TEAM_DIR.resolve() or not candidate.is_dir():
-        raise ValueError("Unknown Engineer folder.")
+        raise ValueError("Registered Engineer folder is missing.")
     return candidate
 
 def add_event(data: dict[str, Any], event_type: str, details: dict[str, Any]) -> None:
@@ -64,11 +125,17 @@ def get_task(data: dict[str, Any], task_id: str = "") -> dict[str, Any]:
 @mcp.tool()
 def system_status() -> dict[str, Any]:
     current = state()
+    registry = registry_snapshot()
+    ready = TEAM_DIR.is_dir() and CONFIG_PATH.is_file() and WORKFLOW_FILE.is_file() and registry["exact_match"]
     return {
-        "status": "READY" if TEAM_DIR.is_dir() and CONFIG_PATH.is_file() and WORKFLOW_FILE.is_file()  else "DEGRADED",
+        "status": "READY" if ready else "DEGRADED",
         "server": "Intelligent System", "version": VERSION, "transport": "stdio (host-configured)",
         "project_root": str(ROOT), "engineer_team_directory_exists": TEAM_DIR.is_dir(),
-        "engineer_folder_count": len(engineer_dirs()), "workflow_policy_exists": WORKFLOW_FILE.is_file(), "engineer_owned_tools": True,
+        "engineer_folder_count": registry["actual_count"], "expected_engineer_count": 25,
+        "registered_engineer_count": registry["registered_count"], "missing_engineers": registry["missing"],
+        "unexpected_engineers": registry["unexpected"], "mcp_tool_count": len(MCP_TOOL_NAMES),
+        "mcp_tool_count_scope": "Intelligent System server only; excludes tools from other connected MCP servers",
+        "workflow_policy_exists": WORKFLOW_FILE.is_file(), "engineer_owned_tools": True,
         "active_task": current.get("active_task"), "timestamp": now()
     }
 
@@ -77,12 +144,11 @@ def get_system_capabilities() -> dict[str, Any]:
     return {
         "mcp_server": "Intelligent System", "agent_neutral": True,
         "supported_hosts": "Any MCP-compatible AI agent supporting local stdio servers",
-        "workflow_tools": ["system_status", "get_system_capabilities", "run_self_check", "list_engineers",
-            "get_engineer_instructions", "start_task", "record_execution", "report_engineer_work",
-            "assign_engineer_correction", "record_automation_qa", "record_manual_qa",
-            "get_workflow_status", "generate_final_report"],
+        "workflow_tools": list(MCP_TOOL_NAMES),
+        "mcp_tool_count": len(MCP_TOOL_NAMES),
+        "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",
         "execution_boundary": "The connected AI Agent executes project edits and terminal/UI actions using granted host capabilities. Intelligent System coordinates, monitors and records evidence.",
-        "engineer_model": "Relevant specialists work in dependency order; every activated Engineer performs and records domain-appropriate basic self-testing before handoff.",
+        "engineer_model": "All 25 Engineers perform one quick domain assessment for every task; only relevant Engineers implement. The 23 Domain Engineers self-verify, followed by QA Automation and QA Testing.",
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
         "engineer_tool_ownership": "Every Engineer independently selects, installs, configures, verifies, updates, and maintains its own tools in its own Tools directory. No central tool manager or fixed tool-count limit.",
@@ -91,36 +157,64 @@ def get_system_capabilities() -> dict[str, Any]:
 
 @mcp.tool()
 def run_self_check() -> dict[str, Any]:
-    engineer_folders = engineer_dirs()
+    registry = registry_snapshot()
+    instruction_files = {name: (TEAM_DIR / name / "INSTRUCTIONS.md").is_file() for name in EXPECTED_ENGINEERS}
+    tools_directories = {name: (TEAM_DIR / name / "Tools").is_dir() for name in EXPECTED_ENGINEERS}
+    manifest_files = {name: (TEAM_DIR / name / "Tools" / "manifest.json").is_file() for name in EXPECTED_ENGINEERS}
+    manifest_validity: dict[str, bool] = {}
+    for name in EXPECTED_ENGINEERS:
+        manifest = load_json(TEAM_DIR / name / "Tools" / "manifest.json", None)
+        manifest_validity[name] = isinstance(manifest, dict) and manifest.get("engineer") == name and isinstance(manifest.get("tools"), list)
+    config_data = load_json(CONFIG_PATH, None)
     checks = {
-        "python_version": platform.python_version(),
         "team_directory_exists": TEAM_DIR.is_dir(),
         "configuration_exists": CONFIG_PATH.is_file(),
+        "configuration_json_valid": isinstance(config_data, dict),
         "workflow_policy_exists": WORKFLOW_FILE.is_file(),
-        "all_25_engineer_tool_manifests_present": len(engineer_folders) == 25 and all((p / "Tools" / "manifest.json").is_file() for p in engineer_folders),
-        "all_engineer_manifests_valid": all(
-            (lambda m, p: isinstance(m, dict) and m.get("engineer") == p.name and isinstance(m.get("tools"), list))(
-                load_json(p / "Tools" / "manifest.json", None), p)
-            for p in engineer_folders
-        ),
+        "exactly_25_expected_engineer_folders": registry["exact_match"],
+        "all_23_domain_engineers_registered": registry["domain_engineer_count"] == 23 and all((TEAM_DIR / n).is_dir() for n in EXPECTED_DOMAIN_ENGINEERS),
+        "both_qa_engineers_registered": registry["qa_engineer_count"] == 2 and all((TEAM_DIR / n).is_dir() for n in EXPECTED_QA_ENGINEERS),
+        "all_25_instruction_files_present": all(instruction_files.values()),
+        "all_25_tools_directories_present": all(tools_directories.values()),
+        "all_25_tool_manifests_present": all(manifest_files.values()),
+        "all_25_tool_manifests_valid": all(manifest_validity.values()),
         "state_directory_writable": os.access(STATE_PATH.parent, os.W_OK) if STATE_PATH.parent.exists() else os.access(STATE_PATH.parent.parent, os.W_OK),
-        "engineer_folder_count": len(engineer_folders),
-        "all_engineer_instruction_files_present": bool(engineer_folders) and all((p / "INSTRUCTIONS.md").is_file() for p in engineer_folders),
-        "qa_automation_instructions": (TEAM_DIR / "QA Automation Engineer" / "INSTRUCTIONS.md").is_file(),
-        "qa_testing_instructions": (TEAM_DIR / "QA Testing Engineer" / "INSTRUCTIONS.md").is_file()
     }
-    passed = all(checks[k] for k in ["team_directory_exists", "configuration_exists", "workflow_policy_exists",
-        "all_25_engineer_tool_manifests_present", "all_engineer_manifests_valid",
-        "all_engineer_instruction_files_present", "qa_automation_instructions", "qa_testing_instructions"])
-    return {"status": "PASS" if passed else "FAIL", "checks": checks,
-        "scope_note": "This checks server-side files only. The connected AI Agent must separately verify live MCP access, host permissions, project build and real UI/runtime behavior."}
+    passed = all(checks.values())
+    return {
+        "status": "PASS" if passed else "FAIL", "checks": checks, "engineer_registry": registry,
+        "manifest_invalid_or_missing": [name for name in EXPECTED_ENGINEERS if not manifest_validity[name]],
+        "instruction_files_missing": [name for name, ok in instruction_files.items() if not ok],
+        "tools_directories_missing": [name for name, ok in tools_directories.items() if not ok],
+        "tool_manifests_missing": [name for name, ok in manifest_files.items() if not ok],
+        "mcp_tool_contract": {"count": len(MCP_TOOL_NAMES), "names": list(MCP_TOOL_NAMES)},
+        "scope_note": "This verifies server-side files and the canonical registry. A successful call proves this MCP server is reachable. The connected AI Agent must compare the host-discovered tools/list with mcp_tool_contract; the server cannot inspect Kilo Code's aggregate tools from other MCP servers, host permissions, project builds, or real UI behavior."
+    }
 
 @mcp.tool()
+def verify_readiness() -> dict[str, Any]:
+    """Run the complete non-destructive Intelligent System readiness audit; never edits project files."""
+    checks = run_self_check()
+    return {
+        "readiness": "READY_FOR_DEVELOPMENT" if checks["status"] == "PASS" else "NOT_READY",
+        "audit_mode": "READ_ONLY_NO_CODING", "server_self_check": checks,
+        "mcp_connection": {
+            "live_tool_invocation_confirmed": True, "expected_tool_count": len(MCP_TOOL_NAMES),
+            "expected_tool_names": list(MCP_TOOL_NAMES), "host_tool_discovery_must_be_compared": True,
+            "note": "The connected AI Agent must compare its actual MCP tools/list with this exact list and report any missing or extra Intelligent System tools. Other MCP servers' tools are not included in this count."
+        },
+        "next_step": "Proceed to development only when server_self_check is PASS and the connected AI Agent confirms exact MCP tool discovery and host permissions."
+    }
+@mcp.tool()
 def list_engineers() -> list[dict[str, Any]]:
-    return [{"name": p.name, "instruction_file": str((p / "INSTRUCTIONS.md").relative_to(ROOT)) if (p / "INSTRUCTIONS.md").is_file() else None,
-        "instructions_available": (p / "INSTRUCTIONS.md").is_file(),
-        "tools_directory_available": (p / "Tools").is_dir(),
-        "tool_manifest_available": (p / "Tools" / "manifest.json").is_file()} for p in engineer_dirs()]
+    return [{
+        "name": name, "category": "QA" if name in QA_ENGINEERS else "Domain",
+        "registered": (TEAM_DIR / name).is_dir(),
+        "instruction_file": str((TEAM_DIR / name / "INSTRUCTIONS.md").relative_to(ROOT)) if (TEAM_DIR / name / "INSTRUCTIONS.md").is_file() else None,
+        "instructions_available": (TEAM_DIR / name / "INSTRUCTIONS.md").is_file(),
+        "tools_directory_available": (TEAM_DIR / name / "Tools").is_dir(),
+        "tool_manifest_available": (TEAM_DIR / name / "Tools" / "manifest.json").is_file()
+    } for name in EXPECTED_ENGINEERS]
 
 @mcp.tool()
 def get_engineer_instructions(engineer_name: str) -> dict[str, Any]:
@@ -154,8 +248,9 @@ def start_task(user_request: str, constraints: str = "") -> dict[str, Any]:
     write_state(data)
     return {"task_id": task_id, "phase": "PLANNING",
         "instruction": "Read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and relevant Engineer instructions. Select only relevant specialists, order them by dependencies, and activate them sequentially or in safe parallel only when independent. For every activated Engineer, inspect its own Tools/manifest.json and inventory, independently decide which task-relevant tools are needed, and discover/install/configure/verify/update/replace/remove them within its own Tools directory or project-local environment. There is no central tool manager, no fixed tool-count limit, and no routine user approval for safe actions within granted permissions. Never modify another Engineer’s tools or perform privileged/system-wide installation without authorization. Every Engineer must basic-self-test and report evidence before handoff. Then run basic QA Automation followed by basic QA Testing. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
-        "registered_engineers": [p.name for p in engineer_dirs()],
-        "activation_policy": "Relevant Engineers only; no requirement to activate all 25 for every task.",
+        "registered_engineers": list(EXPECTED_ENGINEERS),
+        "assessment_policy": "All 25 Engineers perform one quick, one-pass domain assessment for every task; no Engineer is skipped.",
+        "activation_policy": "Only relevant Engineers implement; others record no implementation need without creating artificial work.",
         "qa_sequence": ["QA Automation Engineer", "QA Testing Engineer"]}
 
 @mcp.tool()
