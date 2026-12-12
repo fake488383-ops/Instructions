@@ -4,14 +4,15 @@
 This agent-neutral MCP server coordinates the Intelligent System engineering workflow. Kilo Code is the first host, but any compatible MCP stdio agent can connect. The connected AI Agent executes project changes and host actions; Intelligent System plans, coordinates, monitors, records evidence and reports.
 
 ## Repository layout
-- `server.py` — MCP server, canonical 25-Engineer registry, readiness audit and workflow tools.
+- `server.py` — MCP server, canonical 25-Engineer registry, readiness audit, autonomous recovery-cycle tool and workflow tools.
+- `../Autonomous Intelligent Engine/README.md` — autonomous analyze/diagnose/plan/repair/recover/re-verify operating contract.
 - `intelligent_system.config.json` — operating policy.
 - `requirements.txt` — Python dependency.
 - `../Engineer Team/*/INSTRUCTIONS.md` — 25 domain instruction sets.
 - `../Engineer Team/ENGINEERING WORKFLOW.md` — mandatory shared self-testing, handoff, direct QA correction and monitoring policy.
 
 ## Required operating model
-1. Before development, run `verify_readiness` in read-only mode. It checks the canonical 25-Engineer registry, configuration, instructions, tool folders/manifests and server-side readiness; it does not edit project files.
+1. Before development, run `verify_readiness` in read-only mode, then start `autonomous_engine_step(operation='begin')` for the full host-assisted audit/repair cycle. It checks the canonical 25-Engineer registry, configuration, instructions, tool folders/manifests and server-side readiness; it does not edit project files.
 2. Read root `AGENTS.md` without modifying protected sections or the Final Task Table, then read `ENGINEERING WORKFLOW.md` and all 25 Engineer instructions.
 3. All 25 Engineers perform one quick, one-pass domain assessment for every task. Only relevant Engineers implement; relevant Domain Engineers work in dependency order or safe parallel and self-verify before handoff.
 4. QA Automation Engineer performs automated testing, then QA Testing Engineer performs hands-on manual/runtime testing.
@@ -49,6 +50,10 @@ Merge this entry into the existing `mcp.servers` object; preserve every other se
 ```
 Restart/reload Kilo Code MCP connections after saving.
 
+## Autonomous Intelligent Engine
+
+The single `Autonomous Intelligent Engine/` component owns analyze, diagnose, repair planning, recovery, retry strategy and evidence-gated re-verification. It is not an Adaptive Intelligence Engine. Use `autonomous_engine_step` to persist each cycle transition. After a failed repair, diagnose from new evidence and choose a materially different strategy; never loop the same failed action. Continue while safe progress is possible. Stop only at evidence-backed READY or a genuine external/safety blocker requiring user action. The MCP server coordinates and records; Kilo Code/connected AI Agent performs actual host actions within granted permissions.
+
 ## MCP tools
 - `system_status`, `get_system_capabilities`, `run_self_check`, `verify_readiness`
 - `list_engineers`, `get_engineer_instructions`, `start_task`
@@ -57,7 +62,7 @@ Restart/reload Kilo Code MCP connections after saving.
 - `record_automation_qa`, `record_manual_qa`
 - `get_workflow_status`, `generate_final_report`
 
-This Intelligent System MCP server exposes **14 tools**. A Kilo Code screen showing **27 discovered tools** may include tools from other connected MCP servers; it is not the Engineer count and must not be treated as this server's tool count. `verify_readiness` returns the exact 14-name contract for the connected AI Agent to compare against its live MCP tool discovery.
+This Intelligent System MCP server exposes **15 tools**. A Kilo Code screen showing **27 discovered tools** may include tools from other connected MCP servers; it is not the Engineer count and must not be treated as this server's tool count. `verify_readiness` returns the exact 14-name contract for the connected AI Agent to compare against its live MCP tool discovery.
 
 ## Verification boundary
 `verify_readiness` is read-only and verifies exactly 25 registered Engineer folders (23 Domain + 2 QA), each instruction file, each Tools directory and each valid manifest, configuration and shared workflow. Calling it confirms this MCP server is reachable. The connected AI Agent must compare the actual host-discovered Intelligent System tool names against the expected 14; the server cannot inspect Kilo Code's aggregate tools from other MCP servers, host permissions, project build or UI behavior. Report those host-side checks separately and never claim they passed without evidence.
