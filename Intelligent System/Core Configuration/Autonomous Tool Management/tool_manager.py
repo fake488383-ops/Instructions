@@ -164,6 +164,11 @@ def verify_tool(engineer: str, tool_id: str) -> None:
     status = "VERIFIED" if result.returncode == 0 else "FAILED"
     entry["last_verified_at"] = utc_now()
     entry["status"] = status
+    if result.returncode == 0:
+        entry["version"] = installed_version(entry["manager"], env_dir, entry["package"])
+    for item in inventory["tools"]:
+        if item["tool_id"] == tool_id:
+            item.update(entry)
     save_engineer(tools, manifest, inventory)
     log_event(tools, "VERIFY", {"tool_id": tool_id, "status": status})
     print(json.dumps({"status": status, "tool_id": tool_id, "stdout": result.stdout[-4000:], "stderr": result.stderr[-4000:]}, indent=2))
@@ -276,7 +281,7 @@ def prune_tools(engineer: str, inactive_days: int, apply: bool) -> None:
     active = set(os.environ.get("INTELLIGENT_SYSTEM_ACTIVE_TOOL_IDS", "").split(","))
     candidates = []
     for item in manifest["tools"]:
-        if item["tool_id"] in active:
+        if item["tool_id"] in active or item.get("pinned") or item.get("required"):
             continue
         stamp = item.get("last_used_at") or item.get("installed_at")
         try:
