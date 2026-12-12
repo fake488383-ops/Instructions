@@ -50,7 +50,7 @@ function Test-NpmPackages($Owner, $Tool, $Packages) {
   }
 }
 if ($Engineer -in @("Automation","All")) {
-  foreach ($tool in $Manifest.automation | Where-Object { $_.tool -in $Tool }) {
+  foreach ($tool in @($Manifest.automation | Where-Object { $_.tool -in $Tool })) {
     if ($tool.kind -in @("python","playwright")) {
       Test-PythonPackages "QA Automation Engineer" $tool.tool $tool.packages ($tool.kind -eq "playwright")
     } elseif ($tool.kind -eq "npm") {
@@ -59,7 +59,7 @@ if ($Engineer -in @("Automation","All")) {
   }
 }
 if ($Engineer -in @("Manual","All")) {
-  foreach ($tool in $Manifest.manual | Where-Object { $_.tool -in $Tool }) {
+  foreach ($tool in @($Manifest.manual | Where-Object { $_.tool -in $Tool })) {
     Test-PythonPackages "QA Testing Engineer" $tool.tool $tool.packages $false
   }
 }
