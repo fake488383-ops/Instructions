@@ -4,7 +4,7 @@
 
 This folder contains the MCP communication adapter for Intelligent System. It owns the MCP stdio entry point, tool registration, protocol-level input validation, configuration, dependencies and the local evidence/event journal. It is agent-neutral: any AI agent/client that supports MCP local stdio, tool discovery and invocation can connect. No single AI agent is required or privileged.
 
-The Autonomous Intelligent Engine is the sole owner of task intelligence and workflow authority. It analyzes, decides, plans, activates and coordinates Engineers, monitors execution, diagnoses failures, chooses recovery actions, verifies evidence and determines the final result. The connected AI Agent performs permitted project and host actions. The MCP Server only transports tool requests/results, validates protocol inputs, exposes read interfaces and records submitted evidence/events; it does not make workflow decisions.
+The Intelligence Engine is the sole owner of task intelligence and workflow authority. It analyzes, decides, plans, activates and coordinates Engineers, monitors execution, diagnoses failures, chooses recovery actions, verifies evidence and determines the final result. The connected AI Agent performs permitted project and host actions. The MCP Server only transports tool requests/results, validates protocol inputs, exposes read interfaces and records submitted evidence/events; it does not make workflow decisions.
 
 ## Folder contents
 
@@ -26,9 +26,9 @@ The Autonomous Intelligent Engine is the sole owner of task intelligence and wor
 - Returns stored records to the Engine for interpretation; it does not own planning, activation policy, monitoring strategy, diagnosis, recovery decisions, QA sequencing decisions or the final PASS/FAIL/BLOCKED judgment.
 - Does not execute host actions or grant permissions to the connected AI Agent.
 
-### Autonomous Intelligent Engine
+### Intelligence Engine
 
-The `Autonomous Intelligent Engine/` is the sole owner of system-level analysis, planning, Engineer activation and coordination, monitoring strategy, diagnosis, repair planning, recovery decisions, evidence interpretation, QA gate enforcement and final reporting. It uses the MCP Server only as its communication and evidence interface. Recovery of a crashed MCP Server requires an independent host-side watchdog, service manager or separate host-agent recovery path; a failed server cannot restart itself through its own unavailable MCP channel.
+The `Intelligence Engine/` is the sole owner of system-level analysis, planning, Engineer activation and coordination, monitoring strategy, diagnosis, repair planning, recovery decisions, evidence interpretation, QA gate enforcement and final reporting. It uses the MCP Server only as its communication and evidence interface. Recovery of a crashed MCP Server requires an independent host-side watchdog, service manager or separate host-agent recovery path; a failed server cannot restart itself through its own unavailable MCP channel.
 
 ### Connected AI Agent
 
@@ -76,7 +76,7 @@ See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection cont
 
 ## MCP tool contract
 
-The server exposes 15 tools. `generate_final_report` assembles recorded evidence and gate facts; the Autonomous Intelligent Engine must submit `engine_final_status` explicitly. The MCP layer rejects `PASS` if a required evidence gate is not satisfied. The server does not independently decide the final result.
+The server exposes 15 tools. `generate_final_report` assembles recorded evidence and gate facts; the Intelligence Engine must submit `engine_final_status` explicitly. The MCP layer rejects `PASS` if a required evidence gate is not satisfied. The server does not independently decide the final result.
 
 
 
