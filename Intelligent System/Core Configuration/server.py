@@ -15,7 +15,7 @@ TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 CONFIG_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = CONFIG_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", CONFIG_DIR / ".intelligent_system_state.json"))
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 EXPECTED_DOMAIN_ENGINEERS = [
     "AI-ML Engineer",
@@ -338,7 +338,7 @@ def start_task(user_request: str, constraints: str = "") -> dict[str, Any]:
     add_event(data, "TASK_STARTED", {"task_id": task_id})
     write_state(data)
     return {"task_id": task_id, "phase": "PLANNING",
-        "instruction": "Read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and all 25 Engineer instructions. Include all 25 Engineers in one quick, one-pass domain assessment for every task; only relevant Engineers implement, with dependencies ordered and safe independent work in parallel. For every activated Engineer, inspect its own Tools/manifest.json and inventory, independently decide which task-relevant tools are needed, and discover/install/configure/verify/update/replace/remove them within its own Tools directory or project-local environment. There is no central tool manager, no fixed tool-count limit, and no routine user approval for safe actions within granted permissions. Never modify another Engineer’s tools or perform privileged/system-wide installation without authorization. Every Engineer must basic-self-test and report evidence before handoff. Then run basic QA Automation followed by basic QA Testing. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
+        "instruction": "Start the Autonomous Intelligent Engine using autonomous_engine_step with operation begin. Audit readiness, diagnose failures from evidence, plan and execute safe repairs through granted host capabilities, and repeat diagnosis, repair, recovery and re-verification until all required checks pass or a genuine external/safety blocker is recorded. Never repeat an unchanged failed repair or claim READY without fresh evidence. Then read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and all 25 Engineer instructions. Include all 25 Engineers in one quick, one-pass domain assessment for every task; only relevant Engineers implement, with dependencies ordered and safe independent work in parallel. For every activated Engineer, inspect its own Tools/manifest.json and inventory, independently decide which task-relevant tools are needed, and discover/install/configure/verify/update/replace/remove them within its own Tools directory or project-local environment. There is no central tool manager, no fixed tool-count limit, and no routine user approval for safe actions within granted permissions. Never modify another Engineer’s tools or perform privileged/system-wide installation without authorization. Every Engineer must basic-self-test and report evidence before handoff. Then run basic QA Automation followed by basic QA Testing. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
         "registered_engineers": list(EXPECTED_ENGINEERS),
         "assessment_policy": "All 25 Engineers perform one quick, one-pass domain assessment for every task; no Engineer is skipped.",
         "activation_policy": "Only relevant Engineers implement; others record no implementation need without creating artificial work.",
