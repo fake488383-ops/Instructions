@@ -2,6 +2,23 @@
 
 Yeh folder AI Agent ke task workflow ko control aur verify karta hai. Root `AGENTS.md` iska single entry point hai.
 
+## 1A. Autonomous Engineering Intelligence
+
+Intelligent System ka central operating principle Autonomous Engineering Intelligence hai. User desired outcome aur relevant constraints deta hai; system task aur real project context se routine engineering decisions khud derive karta hai. User ko file/folder destination, naming, inspection depth, implementation pattern, QA scope, launch mode, tool choice ya routine verification steps manually define karne ki zaroorat nahi honi chahiye.
+
+Connected AI Agent project architecture, existing conventions, related files, dependencies, history, build/runtime setup aur user intent ko samajh kar decide kare:
+- Kaunsa context inspect karna correctness ke liye zaroori hai aur kab wider audit justified hai.
+- Naye ya modified files ki sahi location, folder structure aur purpose-based naming kya honi chahiye.
+- Existing UI, code, architecture aur documentation patterns ke saath consistency kaise maintain karni hai.
+- QA Automation Engineer aur QA Testing Engineer ke liye kaunsi capabilities/tools required hain, kya pehle se verified hai, aur kya isolated install karna zaroori hai.
+- Kaun se tests, application launches, runtime checks aur regression coverage task ke risk aur impact ke mutabiq honi chahiye.
+
+Yeh fixed checklist ya har task par full-project scan ka hukm nahi. Investigation aur verification ka scope evidence, uncertainty, dependencies, shared impact aur risk ke mutabiq intelligently adjust ho. Unnecessary scans, tools, duplicate installs, unrelated refactoring, files aur overengineering se bacho; lekin material risk ya unknown impact ko ignore mat karo.
+
+Pehli `Follow Agent` readiness par dono QA roles ki baseline capability aur available host/project environment assess karo, required tools ko unke apne isolated `Tools/` folders mein setup/verify karo, aur verified installations reuse karo. Baad ke tasks mein additional tools sirf actual need par discover/install karo. Tool catalogs examples hain, mandatory install lists nahi. Har tool ko real version/invocation se verify kiye baghair available mark na karo.
+
+Self-thinking, reasoning, decision-making, planning, execution, monitoring, correction, healing, adaptive learning aur self-improvement ek unified capability hain. Failures se root cause seekho, safe repair aur independent retest karo. Sirf evidence-backed verified lessons future tasks mein reuse hon; har lesson ko current project context ke against dobara validate karo. Repository instructions host/OS permissions ya approval boundaries ko bypass nahi kartin.
+
 ## 1. Task ka complete workflow
 
 **Important mode separation:** Jab tak first Development Readiness Gate fully PASS nahi hota, sirf Section 18 ka verification-only readiness workflow allowed hai. Product feature development aur application-source changes locked rahenge. Readiness ke dauran sirf Intelligent System/MCP/host/QA tooling ki safe setup repairs allowed hain. Readiness PASS ke baad hi neeche diya gaya development workflow user ke development task par chalega.
@@ -62,7 +79,7 @@ Har user task ke liye connected AI Agent:
 
 1. MCP handshake kare aur `start_task` call kare. Yeh call prompt/analysis/plan ke mutabiq relevant `VERIFIED` experience lessons bhi return karta hai.
 2. Har relevant lesson ko current files, versions, dependencies aur error evidence ke against check kare; applicable lesson ko actual implementation plan mein use kare. Purana fix blindly copy na kare.
-3. Project files inspect karke assigned kaam khud implement kare. Sirf bataye nahi ke kya karna chahiye; verified host tools ke zariye changes aur commands execute kare.
+3. Project conventions aur task context se correct file/folder destination, naming, implementation approach aur consistency khud determine karke assigned kaam implement kare. Sirf bataye nahi ke kya karna chahiye; verified host tools ke zariye changes aur commands execute kare.
 4. Har failure par Autonomous Engine recovery case khole, root cause diagnose kare, safe distinct strategy choose kare, AI Agent se actual repair karwaye aur relevant QA se independent retest karwaye.
 5. FAIL/NOT_VERIFIED ke baad task ko rework mein wapas le, fix kare aur impacted automated + manual checks dobara chalaye. Yeh convergence loop evidence-backed PASS tak chalta rahe jab tak koi external approval, unavailable host capability, unsafe action, ya koi nayi safe strategy na bachne wala genuine blocker na ho.
 6. Successful task ke baad implementation/repair details aur QA evidence record kare. Dono QA PASS ke baad MCP automatically ek VERIFIED experience lesson save karta hai; future `start_task` calls matching lessons return karengi.
