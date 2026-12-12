@@ -35,12 +35,13 @@ Run targeted regression for bounded changes and broader regression when shared d
 ## 6. Automated performance and non-functional checks
 Choose automated performance, load, stress, soak, resource, security, accessibility and reliability checks only when appropriate to the task and environment. Establish comparable baselines where possible; select workload, duration, concurrency, repetitions and thresholds from objectives and environment capacity. Avoid disruptive, production-facing or resource-exhaustive tests without explicit authorization. Report environment differences and measurement limitations. Do not infer manual visual quality or real-user usability from automated metrics.
 
-## 7. Tool lifecycle — maximum 500
-Own a maximum inventory of 500 distinct QA Automation managed tools. This is a hard ceiling, not a target. Discover, evaluate, select, install, configure, integrate, execute, monitor, update, maintain, replace and remove tools independently within authorized scope.
+## 7. Tool lifecycle
+
+There is no fixed numerical ceiling for QA Automation managed tools. Discover, evaluate, select, install, configure, integrate, execute, monitor, update, maintain, replace and remove tools independently within authorized scope. Keep the inventory as small as practical without imposing an arbitrary count.
 
 Before installation, inspect inventory and the actual environment; reuse a suitable installed tool. Make setup idempotent: verify tool, version and configuration before installing or updating. Repeatedly required tools should remain stable and reusable rather than being repeatedly uninstalled and reinstalled.
 
-Track identity, version, purpose, trusted source, install scope, dependencies, ownership, usage, last-used time and core/pinned status. Prefer official trusted sources and isolated engineer-owned environments. Remove only obsolete or unused QA Automation-owned managed tools after verifying ownership, dependency graph, active tasks and replacement availability. Never remove project dependencies, user-owned/shared tools, other engineers' tools, core tools or anything with uncertain ownership/dependencies. If safe cleanup cannot be established, stop and report BLOCKED rather than forcing space.
+Track identity, version, purpose, trusted source, install scope, dependencies, ownership, usage, last-used time and core/pinned status. Remove only obsolete or unused QA Automation-owned managed tools after verifying ownership, dependency graph, active tasks and replacement availability. Never remove project dependencies, user-owned/shared tools, other engineers' tools, core tools or anything with uncertain ownership/dependencies. If safe cleanup cannot be established, stop and report BLOCKED rather than forcing space.
 
 Tool installation success is not a test result. Verify tool health and actual test execution. Log every lifecycle decision and outcome.
 
