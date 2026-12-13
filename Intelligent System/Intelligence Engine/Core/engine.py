@@ -263,6 +263,15 @@ class AutonomousIntelligentEngine:
                         {"round": round_number + 1, "owner": owner, "issue": issue, "reason": "Correction evidence is missing."}
                     )
                     return
+                if owner in DOMAIN_ENGINEERS and (
+                    str(correction.get("self_test_status", "")).upper() != "PASS"
+                    or not isinstance(correction.get("self_test_evidence"), str)
+                    or not correction["self_test_evidence"].strip()
+                ):
+                    task.setdefault("unresolved_corrections", []).append(
+                        {"round": round_number + 1, "owner": owner, "issue": issue, "reason": "Domain correction requires fresh passing self-test evidence."}
+                    )
+                    return
             self._save(task, "CORRECTION_ROUND_COMPLETED", {"round": round_number + 1, "issue_count": len(issues)})
 
     def run_task(self, request, constraints=""):
