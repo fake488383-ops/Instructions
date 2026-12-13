@@ -11,6 +11,9 @@ class FakeAgent:
     def health(self):
         return {"healthy": True}
 
+    def mcp_health(self):
+        return {"healthy": True, "tool_invocation": "PASS"}
+
     def assess(self, name, task):
         return {"status": "RELEVANT" if name == "Backend Engineer" else "NO CHANGE REQUIRED"}
 
