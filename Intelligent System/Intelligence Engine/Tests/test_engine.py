@@ -15,7 +15,10 @@ class FakeAgent:
         return {"healthy": True, "tool_invocation": "PASS"}
 
     def assess(self, name, task):
-        return {"status": "RELEVANT" if name == "Backend Engineer" else "NO CHANGE REQUIRED"}
+        return {
+            "status": "RELEVANT" if name == "Backend Engineer" else "NO CHANGE REQUIRED",
+            "evidence": f"Live assessment response from {name}.",
+        }
 
     def execute_domain(self, name, task):
         return {
