@@ -24,7 +24,7 @@ Use bounded parallel domain work, direct Engineer-to-Engineer collaboration and 
 
 ### 3. Direct collaboration and Engine supervision
 
-- Engineers should communicate directly with relevant peer Engineers about APIs, interfaces, architecture contracts, shared components and cross-domain dependencies.
+- Kilo Code enables direct peer-to-peer context exchange between relevant Engineer sessions for APIs, interfaces, architecture contracts, shared components and cross-domain dependencies. The Engine records material decisions without acting as a message relay.
 - Routine domain decisions do not need prior Intelligence Engine approval.
 - The Intelligence Engine is not a message relay and must not require Engineers to route every question through it.
 - Engineers provide concise progress events, key decisions, dependency status, completion evidence and blockers to the Engine.
@@ -67,7 +67,7 @@ Domain Engineers do not own central testing-tool installation or full QA. They d
 - Intelligence Engine reviews the QA Automation result, QA Testing report, Domain Engineer completion/self-check evidence and unresolved blockers.
 - Intelligence Engine declares the evidence-based final status and generates the final task report. It must not invent or infer successful tests.
 - PASS requires all 23 domain assessments, completion evidence for all relevant work packages, required automated and manual QA passing, and no unresolved critical/high-severity blocker.
-- Use FAIL for failed required behavior/checks and BLOCKED for missing permissions, tools, environment, connectivity or evidence. Use CONDITIONAL PASS only if explicitly allowed by project policy and clearly disclose remaining limitations.
+- Use FAIL for failed required behavior/checks. Use BLOCKED only when a genuinely required capability, environment, connection, permission or evidence is unavailable and no permitted recovery path exists; do not label a task BLOCKED merely because a routine approval prompt was not requested. Continue autonomously inside the granted scope and report any real external permission boundary accurately. Use CONDITIONAL PASS only if explicitly allowed by project policy and clearly disclose remaining limitations.
 
 ## Monitoring, recovery and safety
 
@@ -90,6 +90,6 @@ Use least privilege. A policy cannot grant or elevate host permissions. Never by
 
 On first-run or unverified `Follow AGENTS.md`, run the readiness-only gate before product development. Verify live MCP invocation, connected Agent health, required host capabilities, framework configuration, exact 25-Engineer registry and live readiness evidence, both applicable QA tool environments, project structure and relevant build/launch paths. Do not implement product features during this gate.
 
-For each failed readiness check, diagnose the cause, request the smallest safe repair through an authorized connected or independent host channel, and rerun the failed probe plus relevant regression checks. Readiness cycles must be bounded and resumable. Missing permission, connection, capability or fresh evidence remains NOT_READY/BLOCKED.
+For each failed readiness check, diagnose the cause, request the smallest safe repair through an authorized connected or independent host channel, and rerun the failed probe plus relevant regression checks. Readiness cycles must be bounded and resumable. A missing permission must never be treated as granted. The Engine should first use any already-authorized recovery path and continue all work that remains within scope; only the affected operation is marked blocked if no permitted path exists. Do not stop unrelated work unnecessarily.
 
 Never claim a tool is installed because it appears in a manifest, claim an Engineer worked without live evidence, claim parallel execution without actual concurrent host sessions, or declare PASS without the required QA evidence. The Engine's final decision must be traceable to fresh execution results.
