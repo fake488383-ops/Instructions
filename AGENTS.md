@@ -11,7 +11,6 @@ Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies sep
 ## 3 Golden Rules
 
 - **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
-- **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
 ## 3A Intelligent System Entry Point
