@@ -6,7 +6,7 @@ Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies sep
 
 ## 2 First Priority
 
-- **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
+- **Language:** Always communicate with the user in clear, natural English. Keep technical terms, code, commands, file names, and proper nouns unchanged. Do not use other languages unless explicitly requested.
 
 ## 3 Golden Rules
 
@@ -19,13 +19,13 @@ For Intelligent System tasks, first read `Intelligent System/Intelligence Engine
 
 ## 5 Task Final Report
 
-- **BEFORE:** Existing feature, structure ya condition ka title aur change se pehle ki short state description.
-- **AFTER:** Add, update ya integrate kiye gaye feature ka title aur change ke baad ki short result description.
-- **ENGINEER SUMMARY:** Har relevant engineer ka role/title aur uske complete kiye gaye kaam ki short contribution; sirf actual involved engineers show hon.
-- **TESTING SUMMARY:** Connected AI Agent aur Intelligent System se real-time values: Tool Name, Testing Type, Child Feature, short performance value (jaise `1.5 ms`), Count aur `PASS`/`FAIL`. Sirf actual tests report karo.
-- **EXECUTION SUMMARY:** Har actual EXE/build launch ke liye alag row show karo. `Execution Type` mein launch mode/configuration (Debug, Release ya doosri build) ke saath EXE/app ka exact title/name likho; `MATRIX` mein usi launch ki measured startup time, CPU%, RAM (MB), GPU%, CPU cycles aur Disk I/O short units mein; `STATUS` mein us launch ka `PASS`/`FAIL`. Sirf actual launches aur measured values report karo.
-- **PROBLEM & SOLUTION:** Kaam ke dauran aane wali har actual problem ko `Problem` column mein aur uska kiya gaya hal `Solution` column mein saamne saamne likho. Dono entries short, clear aur factual hon; problem na aaye to `None`, aur hal pending ho to `Pending` likho. Sirf real problems aur unke actual solutions report karo.
-- **SUGGESTION SUMMARY:** Har report mein project ke liye exactly 7 relevant improvement suggestions do. Har suggestion mein `Feature Title` aur faida batati short description ho. Sirf ek template box rakho; 8th option `Apply for Improvement` ho, jo user ki approval par saaton suggestions apply kare.
+- **BEFORE:** Provide the title of the existing feature, structure, or condition and a brief description of its state before the change.
+- **AFTER:** Provide the title of the feature that was added, updated, or integrated and a brief description of the result after the change.
+- **ENGINEER SUMMARY:** List each relevant Engineer's role/title and a brief description of their completed contribution. Show only Engineers actually involved.
+- **TESTING SUMMARY:** Report real-time values from the connected AI Agent and Intelligent System: Tool Name, Testing Type, Child Feature, a brief performance value (e.g., `1.5 ms`), Count, and `PASS`/`FAIL`. Report only tests that were actually performed.
+- **EXECUTION SUMMARY:** Show a separate row for every actual EXE/build launch. In `Execution Type`, specify the launch mode/configuration (Debug, Release, or another build) and the exact EXE/app title or name. In `MATRIX`, report that launch's measured startup time, CPU%, RAM (MB), GPU%, CPU cycles, and Disk I/O using concise units. In `STATUS`, report `PASS` or `FAIL` for that launch. Report only actual launches and measured values.
+- **PROBLEM & SOLUTION:** List each actual problem encountered during the work in the `Problem` column, alongside its corresponding resolution in the `Solution` column. Keep both entries brief, clear, and factual. Write `None` if no problem occurred, and `Pending` if a resolution is still pending. Report only real problems and their actual resolutions.
+- **SUGGESTION SUMMARY:** Include exactly 7 relevant improvement suggestions for the project in every report. Each suggestion must contain a `Feature Title` and a brief description of its benefit. Use only one template box. The 8th option must be `Apply for Improvement`, which applies all 7 suggestions only after the user's approval.
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
