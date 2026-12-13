@@ -31,6 +31,33 @@ class FakeAgent:
     def recover(self, failure):
         return {"recovered": True}
 
+    def readiness_audit(self):
+        checks = {
+            name: {"status": "PASS", "evidence": f"verified {name}"}
+            for name in (
+                "mcp_server_connection", "mcp_tool_discovery", "mcp_tool_invocation",
+                "agent_health", "engineer_registry", "qa_automation_tools",
+                "qa_testing_tools", "project_structure", "project_read",
+                "project_write", "terminal_process_execution",
+            )
+        }
+        checks["engineer_activation"] = {
+            "status": "PASS",
+            "evidence": "All 25 Engineers returned live activation responses.",
+            "engineers": [
+                {"name": name, "status": "PASS", "evidence": f"response from {name}"}
+                for name in ENGINEER_ORDER
+            ],
+        }
+        return {
+            "checks": checks,
+            "gui_application_applicable": False,
+            "build_launch_applicable": False,
+        }
+
+    def repair_readiness(self, issue):
+        return {"status": "PASS", "evidence": "Readiness repair completed."}
+
 
 class EngineTests(unittest.TestCase):
     def test_registry(self):
@@ -45,6 +72,7 @@ class EngineTests(unittest.TestCase):
             engine = AutonomousIntelligentEngine(
                 FakeAgent(), Path(directory) / "state.db"
             )
+            self.assertEqual(engine.run_readiness()["status"], "READY")
             task = engine.run_task("Test task")
             self.assertEqual(task["status"], "PASS")
             self.assertEqual(len(task["assessments"]), 25)
@@ -59,6 +87,7 @@ class EngineTests(unittest.TestCase):
             engine = AutonomousIntelligentEngine(
                 Bad(), Path(directory) / "state.db"
             )
+            engine.run_readiness()
             self.assertEqual(engine.run_task("Test")["status"], "FAIL")
 
     def test_offline_blocks(self):
@@ -162,6 +191,7 @@ class EngineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             agent = CorrectingAgent()
             engine = AutonomousIntelligentEngine(agent, Path(directory) / "state.db")
+            self.assertEqual(engine.run_readiness()["status"], "READY")
             task = engine.run_task("Test correction lifecycle")
             self.assertEqual(task["status"], "PASS")
             self.assertEqual(agent.automation_runs, 2)
@@ -169,7 +199,10 @@ class EngineTests(unittest.TestCase):
 
     def test_readiness_without_adapter_is_blocked(self):
         with tempfile.TemporaryDirectory() as directory:
-            engine = AutonomousIntelligentEngine(FakeAgent(), Path(directory) / "state.db")
+            class NoAuditAgent(FakeAgent):
+                readiness_audit = None
+
+            engine = AutonomousIntelligentEngine(NoAuditAgent(), Path(directory) / "state.db")
             result = engine.run_readiness()
             self.assertEqual(result["status"], "BLOCKED")
 
