@@ -78,7 +78,7 @@ See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the Kilo Code connection contract
 
 ## MCP tool contract
 
-The server exposes 16 tools. `generate_final_report` assembles recorded evidence and gate facts; the Intelligence Engine must submit `engine_final_status` explicitly. The MCP layer rejects `PASS` if a required evidence gate is not satisfied. The server does not independently decide the final result.
+The server exposes 18 tools. `generate_final_report` assembles recorded evidence and gate facts; the Intelligence Engine must submit `engine_final_status` explicitly. The MCP layer rejects `PASS` if a required evidence gate is not satisfied. The server does not independently decide the final result.
 
 
 
@@ -99,7 +99,7 @@ The server exposes 16 tools. `generate_final_report` assembles recorded evidence
 - `generate_final_report`
 - `record_readiness_audit`
 
-The count refers only to this Intelligent System MCP server. Tools exposed by other connected MCP servers are separate. The connected host must compare its live discovery against the exact 16-name contract in `intelligent_system.config.json`.
+The count refers only to this Intelligent System MCP server. Tools exposed by other connected MCP servers are separate. The connected host must compare its live discovery against the exact 18-name contract in `intelligent_system.config.json`.
 
 ## Readiness and verification boundary
 
