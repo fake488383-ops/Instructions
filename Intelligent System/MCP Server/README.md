@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This folder contains the MCP communication adapter for Intelligent System. It owns the MCP stdio entry point, tool registration, protocol-level input validation, configuration, dependencies and the local evidence/event journal. It is agent-neutral: any AI agent/client that supports MCP local stdio, tool discovery and invocation can connect. No single AI agent is required or privileged.
+This folder contains the MCP communication adapter for Intelligent System. It owns the MCP stdio entry point, tool registration, protocol-level input validation, configuration, dependencies and the local evidence/event journal. The configured host for this project is Kilo Code. Kilo Code connects as the MCP client and performs host actions; the Engine and server do not add a second agent or adapter layer.
 
 The Intelligence Engine is the sole owner of task intelligence and workflow authority. It analyzes, decides, plans, activates and coordinates Engineers, monitors execution, diagnoses failures, chooses recovery actions, verifies evidence and determines the final result. The connected AI Agent performs permitted project and host actions. The MCP Server only transports tool requests/results, validates protocol inputs, exposes read interfaces and records submitted evidence/events; it does not make workflow decisions.
 
@@ -46,9 +46,9 @@ From PowerShell at the local project root:
 python -m pip install -r "Intelligent System/MCP Server/requirements.txt"
 ```
 
-## Connect any MCP-compatible AI agent
+## Connect Kilo Code directly
 
-There is no single global configuration path. Each MCP-compatible AI agent has its own configuration file and schema; use the MCP setup instructions for the selected client.
+Use the Kilo Code MCP configuration file already established for this project. Keep the stdio server entry in Kilo Code's configuration and reload its MCP connection after changes.
 
 Example stdio server entry using a JSONC-style client configuration (illustrative only; adapt the syntax, key names and placement to the chosen client's documented MCP configuration; preserve its existing settings):
 
@@ -70,11 +70,11 @@ Example stdio server entry using a JSONC-style client configuration (illustrativ
 }
 ```
 
-After saving, reload/restart that AI agent's MCP connection and confirm it discovers the Intelligent System tool list. The server implementation does not depend on any vendor-specific AI-agent APIs.
+After saving, reload/restart that AI agent's MCP connection and confirm it discovers the Intelligent System tool list. Kilo Code is the project's direct MCP client. The server exposes the workflow API; Kilo Code invokes it and executes the returned work packages.
 
 The stdio server process is normally started and supervised by the connected MCP host when it opens the configured server connection. A separate always-on background process or independent auto-start service is not required for the normal stdio workflow; verify host-managed startup by reconnecting and invoking the live tools.
 
-See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection contract and client setup requirements.
+See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the Kilo Code connection contract and client setup requirements.
 
 ## MCP tool contract
 
