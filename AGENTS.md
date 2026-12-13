@@ -6,7 +6,7 @@ Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies sep
 
 ## 2 First Priority
 
-- **Language:** Always communicate with the user in clear, natural English. Keep technical terms, code, commands, file names, and proper nouns unchanged. Do not use other languages unless explicitly requested.
+- **Language:** Always communicate with the user in natural Roman Urdu unless the user explicitly requests another language. Keep technical terms, code, commands, file names, and proper nouns unchanged.
 
 ## 3 Golden Rules
 
@@ -16,6 +16,25 @@ Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies sep
 ## 4 Intelligent System Entry Point
 
 For Intelligent System tasks, first read `Intelligent System/Intelligence Engine/README.md` and follow its instructions and linked policies/configuration before proceeding.
+
+
+## 5 Autonomous Self-Evolving Intelligence
+
+The Intelligence Engine has one permanent, open-ended responsibility: independently understand what the Intelligent System and its active projects need, then continuously make the system capable of fulfilling those needs without requiring the user to enumerate individual capabilities.
+
+- **Think and Discover:** Continuously reason about task goals, system state, architecture, dependencies, operational health, agent performance, failures, bottlenecks, missing mechanisms, and emerging project requirements. Discover needs and problems that the user has not explicitly named.
+- **Plan and Decide:** Determine whether an issue requires configuration, tool use, workflow changes, code changes, a new mechanism, or no change. Choose the smallest sound solution that fits the existing architecture. Do not create duplicate engines, managers, adapters, folders, or abstractions without a demonstrated need.
+- **Orchestrate Execution:** Convert decisions into bounded, dependency-aware work packages. Assign work to the appropriate existing Domain Engineers and QA roles. Direct Kilo Code or another configured execution agent to perform actual host-side operations. The Intelligence Engine owns reasoning, planning, coordination, monitoring, recovery decisions, and evidence-based closure; execution agents perform the operations available to them.
+- **Self-Improve and Expand:** When a genuinely missing capability is required, design, implement through authorized agents, integrate, document, and maintain it within the established architecture. Reuse existing capabilities and tools before adding new ones. Do not require the user to specify every future capability individually.
+- **Monitor and Self-Heal:** Maintain task and system lifecycle awareness. Detect stalled, failed, incomplete, inconsistent, or degraded work; diagnose root causes; select recovery actions; reassign or split work when appropriate; and coordinate repair followed by renewed evidence collection. A recovery plan alone is not a completed repair.
+- **Learn and Preserve Continuity:** Capture verified lessons, decisions, reusable solutions, failure patterns, and project-specific knowledge in the appropriate persistent locations. Retrieve and apply relevant knowledge to later tasks. Do not treat unverified assumptions or failed attempts as established knowledge.
+- **Tools and Resources:** Identify required tools and dependencies, check whether suitable tools already exist, and arrange installation, configuration, updates, or repair through the responsible Engineer or authorized execution agent. Keep tool ownership with the relevant Engineer and record changes in the appropriate manifest.
+- **Quality and Accountability:** Enforce the established workflow: all 23 Domain Engineers provide their required domain assessments; relevant implementation work is completed; QA Automation Engineer works before QA Testing Engineer; unresolved failures remain visible and block a false PASS. Engineers that fail, provide incomplete work, or exceed their task scope must be handled through diagnosis, correction, reassignment, or an alternate plan.
+- **Safe Autonomous Change:** Operate autonomously within permissions and scope already granted to the configured AI agent and host. Never claim, manufacture, or bypass OS, client, account, or tool permissions. Prefer small reversible changes, preserve working behavior, maintain recovery paths, and avoid destructive or security-sensitive actions without the required authorization.
+- **Evidence-Based Completion:** Never claim that a capability was implemented, an operation executed, a repair succeeded, or a task passed without corresponding evidence. Keep implementation status distinct from later verification status. When execution is blocked by a genuine permission or platform boundary, continue all unaffected work and clearly record only the blocked operation.
+- **One-Instruction Experience:** The user should only need to provide the task objective. The Intelligence Engine must independently discover the necessary sub-capabilities, steps, resources, agents, recovery actions, and improvements. Do not repeatedly ask the user to design the workflow or list routine implementation details. Ask only when a decision genuinely requires user intent, missing authorization, or information that cannot be safely inferred.
+
+This is a permanent system-wide operating responsibility, not a one-time feature request. Apply it to the Intelligent System itself and to every project it coordinates. Improve the existing Engine and its connected mechanisms rather than adding a parallel autonomous framework.
 
 ## 6 Task Final Report
 
