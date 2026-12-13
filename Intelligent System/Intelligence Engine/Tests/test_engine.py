@@ -73,6 +73,106 @@ class EngineTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 engine.run_task("Test")
 
+    def test_readiness_requires_live_audit_and_all_25_engineers(self):
+        class ReadinessAgent(FakeAgent):
+            def readiness_audit(self):
+                checks = {
+                    name: {"status": "PASS", "evidence": f"verified {name}"}
+                    for name in (
+                        "mcp_server_connection", "mcp_tool_discovery",
+                        "mcp_tool_invocation", "agent_health", "engineer_registry",
+                        "qa_automation_tools", "qa_testing_tools", "project_structure",
+                        "project_read", "project_write", "terminal_process_execution",
+                    )
+                }
+                checks["engineer_activation"] = {
+                    "status": "PASS",
+                    "evidence": "All registered Engineers responded to live activation probes.",
+                    "engineers": [
+                        {"name": name, "status": "PASS", "evidence": f"live response from {name}"}
+                        for name in ENGINEER_ORDER
+                    ],
+                }
+                return {"checks": checks, "gui_application_applicable": False, "build_launch_applicable": False}
+
+        with tempfile.TemporaryDirectory() as directory:
+            engine = AutonomousIntelligentEngine(ReadinessAgent(), Path(directory) / "state.db")
+            result = engine.run_readiness()
+            self.assertEqual(result["status"], "READY")
+            self.assertFalse(result["product_development_started"])
+
+    def test_readiness_repair_rechecks_until_pass(self):
+        class RepairingAgent(FakeAgent):
+            def __init__(self):
+                self.audits = 0
+
+            def readiness_audit(self):
+                self.audits += 1
+                checks = {
+                    name: {"status": "PASS", "evidence": f"verified {name}"}
+                    for name in (
+                        "mcp_server_connection", "mcp_tool_discovery",
+                        "mcp_tool_invocation", "agent_health", "engineer_registry",
+                        "qa_automation_tools", "qa_testing_tools", "project_structure",
+                        "project_read", "project_write", "terminal_process_execution",
+                    )
+                }
+                checks["engineer_activation"] = {
+                    "status": "PASS", "evidence": "activation verified",
+                    "engineers": [
+                        {"name": name, "status": "PASS", "evidence": "live response"}
+                        for name in ENGINEER_ORDER
+                    ],
+                }
+                if self.audits == 1:
+                    checks["mcp_tool_discovery"] = {"status": "FAIL", "evidence": ""}
+                return {"checks": checks, "gui_application_applicable": False, "build_launch_applicable": False}
+
+            def repair_readiness(self, issue):
+                return {"status": "PASS", "evidence": "Host Agent repaired MCP discovery configuration."}
+
+        with tempfile.TemporaryDirectory() as directory:
+            agent = RepairingAgent()
+            engine = AutonomousIntelligentEngine(agent, Path(directory) / "state.db")
+            result = engine.run_readiness()
+            self.assertEqual(result["status"], "READY")
+            self.assertEqual(agent.audits, 2)
+
+    def test_qa_failure_is_corrected_and_retested(self):
+        class CorrectingAgent(FakeAgent):
+            def __init__(self):
+                self.automation_runs = 0
+
+            def qa_automation(self, task):
+                self.automation_runs += 1
+                if self.automation_runs == 1:
+                    return {
+                        "status": "FAIL",
+                        "evidence": "Regression test failed.",
+                        "failed_checks": [{"owner": "Backend Engineer", "check": "backend regression", "evidence": "test failure"}],
+                    }
+                return {"status": "PASS", "evidence": "Regression suite passed after correction."}
+
+            def assign_correction(self, issue, task):
+                return {
+                    "status": "PASS", "evidence": "Backend regression corrected and unit-tested.",
+                    "self_test_status": "PASS", "self_test_evidence": "Backend correction unit test passed.",
+                }
+
+        with tempfile.TemporaryDirectory() as directory:
+            agent = CorrectingAgent()
+            engine = AutonomousIntelligentEngine(agent, Path(directory) / "state.db")
+            task = engine.run_task("Test correction lifecycle")
+            self.assertEqual(task["status"], "PASS")
+            self.assertEqual(agent.automation_runs, 2)
+            self.assertEqual(len(task["corrections"]), 1)
+
+    def test_readiness_without_adapter_is_blocked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = AutonomousIntelligentEngine(FakeAgent(), Path(directory) / "state.db")
+            result = engine.run_readiness()
+            self.assertEqual(result["status"], "BLOCKED")
+
     def test_database_file_can_be_removed_after_use(self):
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "state.db"
