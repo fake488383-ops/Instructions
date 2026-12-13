@@ -194,6 +194,15 @@ class AutonomousIntelligentEngine:
                 task.setdefault("corrections", []).append(
                     {"round": round_number + 1, "owner": owner, "issue": issue, "result": correction}
                 )
+                if owner in DOMAIN_ENGINEERS and isinstance(correction, dict):
+                    existing = next(
+                        (item for item in task["domain_results"] if item.get("owner") == owner),
+                        None,
+                    )
+                    if existing is not None and str(correction.get("status", "")).upper() == "PASS":
+                        existing.update(correction)
+                        existing["owner"] = owner
+                        self._save(task, "DOMAIN_CORRECTION_APPLIED", {"owner": owner, "round": round_number + 1})
                 if not isinstance(correction, dict) or str(correction.get("status", "")).upper() != "PASS":
                     task.setdefault("unresolved_corrections", []).append(
                         {"round": round_number + 1, "owner": owner, "issue": issue, "reason": "Correction did not return PASS with evidence.", "result": correction}
