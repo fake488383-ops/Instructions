@@ -1,19 +1,45 @@
+"""Recovery planner only. Kilo Code performs the returned host action through MCP."""
+from __future__ import annotations
+
 from Core.state import now
+
+
 class Recovery:
-    def __init__(self,agent,max_attempts=2): self.agent=agent; self.max_attempts=max(0,min(int(max_attempts),5))
-    def attempt(self,error,number):
-        x={"attempt":number,"time":now(),"failure":f"{type(error).__name__}: {error}","status":"BLOCKED"}
-        if number>self.max_attempts: x["reason"]="Recovery limit reached"; return x
-        try:
-            r=self.agent.recover({"failure":x["failure"],"attempt":number}); x["adapter_result"]=r
-            agent_health = self.agent.health()
-            mcp_probe = getattr(self.agent, "mcp_health", None)
-            mcp_health = mcp_probe() if callable(mcp_probe) else {}
-            healthy = (
-                isinstance(agent_health, dict) and agent_health.get("healthy") is True
-                and isinstance(mcp_health, dict) and mcp_health.get("healthy") is True
-            )
-            x["status"]="PASS" if isinstance(r,dict) and r.get("recovered") is True and healthy else "BLOCKED"
-            if x["status"]!="PASS": x["reason"]="Fresh Agent and MCP health checks did not both confirm recovery"
-        except Exception as e: x.update(status="FAIL",recovery_error=f"{type(e).__name__}: {e}")
-        return x
+    def __init__(self, max_attempts: int = 2):
+        self.max_attempts = max(0, min(int(max_attempts), 5))
+
+    def plan(self, failure: dict, attempt: int) -> dict:
+        if not isinstance(failure, dict):
+            raise TypeError("failure must be an object")
+        if attempt < 1 or attempt > self.max_attempts:
+            return {
+                "status": "RETRY_LIMIT_REACHED",
+                "attempt": attempt,
+                "created_at": now(),
+                "host_execution_required": False,
+            }
+        return {
+            "status": "REPAIR_PLAN_READY",
+            "attempt": attempt,
+            "created_at": now(),
+            "failure": failure,
+            "host_executor": "Kilo Code through MCP",
+            "host_execution_required": True,
+            "policy": "Use only explicitly pre-authorized host capabilities; continue unaffected work and never self-grant permissions.",
+        }
+
+    def verify(self, repair_result: dict, fresh_health: dict) -> dict:
+        passed = (
+            isinstance(repair_result, dict)
+            and str(repair_result.get("status", "")).upper() in {"PASS", "REPAIRED"}
+            and isinstance(repair_result.get("evidence"), str)
+            and bool(repair_result["evidence"].strip())
+            and isinstance(fresh_health, dict)
+            and fresh_health.get("healthy") is True
+        )
+        return {
+            "status": "PASS" if passed else "NOT_VERIFIED",
+            "repair_result": repair_result,
+            "fresh_health": fresh_health,
+            "verified_at": now(),
+        }
