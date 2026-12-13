@@ -19,9 +19,11 @@ For Intelligent System tasks, first read `Intelligent System/Intelligence Engine
 
 ## 5 Task Final Report
 
-- **BEFORE:** Show only the title of the feature that existed before the task; write `Missing` if no existing feature is present.
-- **AFTER:** Show only the title of the feature being added or integrated.
-- **ENGINEER SUMMARY:** Use the exact full Engineer titles registered in `Intelligent System/Engineer Team/`. Include only Engineers who actually performed work, and give each a brief, specific summary of what they worked on.
+- **FINAL REPORT:** Automatically generate the complete Task Final Report as soon as the agent finishes the task.
+- **DYNAMIC, REAL DATA:** Every report value must be generated dynamically from actual task execution and live evidence. Never use fixed, static, placeholder, demo, assumed, or invented values. Show only real features, actual participating Engineers, performed tests, measured results, encountered problems, and genuine suggestions.
+- **BEFORE:** Show every actual pre-existing feature title, each on its own vertical line; write `Missing` only when no relevant existing feature is present.
+- **AFTER:** Show every feature actually added or integrated, each on its own vertical line.
+- **ENGINEER SUMMARY:** Use the exact full Engineer titles registered in `Intelligent System/Engineer Team/`. Include only Engineers who actually performed work, with each Engineer title and brief contribution stacked vertically within their item. Arrange items in rows of up to 4 columns; place the 5th and subsequent Engineers in following rows.
 - **TESTING SUMMARY:** Dynamically report only real-time test results. In `Testing Tool`, show only the actual testing tools used; in `Testing Types`, show only the testing types performed; and in `Testing Feature`, show only the names of the actual Child Features tested. Also report measured performance, test count, and `PASS`/`FAIL`. Keep these three columns strictly separate and include only values supported by live execution evidence.
 - **EXECUTION SUMMARY:** Show a separate row for every actual EXE/build launch, with its launch mode/configuration and exact EXE/app name. In `MATRIX`, show only the actual numeric elapsed launch time, using an appropriate time unit such as milliseconds (`ms`), seconds (`s`), or minutes (`min`) (for example, `850 ms`, `1.4 s`, or `2 min`). Report the measured duration as a number with its unit; do not use vague or qualitative performance descriptions. In `STATUS`, report `PASS` or `FAIL`. Include only real launches and live measurements.
 - **PROBLEM & SOLUTION:** List each actual problem encountered during the work in the `Problem` column, alongside its corresponding resolution in the `Solution` column. Keep both entries brief, clear, and factual. Write `None` if no problem occurred, and `Pending` if a resolution is still pending. Report only real problems and their actual resolutions.
