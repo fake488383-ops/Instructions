@@ -5,7 +5,7 @@
     "transport": "stdio",
     "entrypoint": "MCP Server/server.py",
     "host_compatibility": "Any MCP-compatible AI agent/client that supports local stdio server connections, tool discovery and tool invocation",
-    "expected_tool_count": 16,
+    "expected_tool_count": 18,
     "tool_count_scope": "Intelligent System MCP server only; tools from other connected MCP servers are counted separately.",
     "expected_tools": [
       "system_status",
@@ -23,7 +23,9 @@
       "record_manual_qa",
       "get_workflow_status",
       "generate_final_report",
-      "record_readiness_audit"
+      "record_readiness_audit",
+      "plan_work_packages",
+      "get_ready_work_batch"
     ],
     "agent_neutral": false,
     "client_requirement": "Kilo Code connects directly to this local stdio MCP server, invokes Intelligence Engine workflow tools, executes returned work packages through its supported host/agent capabilities, and submits fresh evidence.",
@@ -129,6 +131,13 @@
       "peer_collaboration_owner": "Kilo Code parallel agent/task sessions",
       "require_live_concurrency_evidence": true,
       "fallback": "bounded sequential batches when host concurrency is unavailable"
+    },
+    "execution_api": {
+      "plan_tool": "plan_work_packages",
+      "batch_tool": "get_ready_work_batch",
+      "host_executor": "Kilo Code",
+      "server_executes_host_actions": false,
+      "coordinator_role": "PURE_PLANNER_ONLY"
     }
   },
   "agent_policy": {
