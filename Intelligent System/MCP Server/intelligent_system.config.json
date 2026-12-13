@@ -118,7 +118,17 @@
     "max_readiness_cycles": 3,
     "max_qa_correction_rounds": 3,
     "recovery_owner": "Intelligence Engine",
-    "recovery_component_path": "Intelligence Engine/Recovery/MCP Connection Supervisor/"
+    "recovery_component_path": "Intelligence Engine/Recovery/MCP Connection Supervisor/",
+    "execution_model": "DIRECT_KILO_CODE_MCP_CLIENT_EXECUTION",
+    "coordinator_role": "PURE_PLANNER_ONLY",
+    "parallel_execution": {
+      "planner_creates_bounded_dependency_aware_batches": true,
+      "host_executor": "Kilo Code through its connected MCP/client capabilities",
+      "serialize_shared_resources": true,
+      "peer_collaboration_owner": "Kilo Code parallel agent/task sessions",
+      "require_live_concurrency_evidence": true,
+      "fallback": "bounded sequential batches when host concurrency is unavailable"
+    }
   },
   "agent_policy": {
     "agent_neutral": true,
@@ -144,7 +154,16 @@
     "single_intelligence_engine": true,
     "internal_mcp_connection_supervisor": true,
     "separate_recovery_engine": false,
-    "separate_agent_adapter_layer": false
+    "separate_agent_adapter_layer": false,
+    "agent_adapter_protocol": false,
+    "direct_kilo_code_mcp_connection": true,
+    "engine_plans_work_packages": true,
+    "kilo_code_executes_host_actions": true,
+    "no_repeated_approval_within_explicitly_granted_scope": true,
+    "use_broadest_explicitly_pre_authorized_host_scope": true,
+    "self_grant_or_bypass_host_permissions": false,
+    "missing_permission_handling": "Attempt permitted recovery and continue unaffected work. Do not assume missing grants. Mark only the affected operation blocked when no authorized path exists.",
+    "host_security_controls_remain_authoritative": true
   },
   "state": {
     "file": ".intelligent_system_state.json",
