@@ -56,13 +56,26 @@ class Monitor:
     def readiness(self):
         """Call a real host audit and reject missing, stale-shaped or simulated checks."""
         health = self.health()
-        if not health["healthy"]:
+        health_detail = health.get("detail", {})
+        agent_detail = health_detail.get("agent", {}) if isinstance(health_detail, dict) else {}
+        mcp_detail = health_detail.get("mcp", {}) if isinstance(health_detail, dict) else {}
+        agent_healthy = isinstance(agent_detail, dict) and agent_detail.get("healthy") is True
+        mcp_healthy = isinstance(mcp_detail, dict) and mcp_detail.get("healthy") is True
+        if not agent_healthy:
             return {
                 "status": "BLOCKED",
                 "checked_at": now(),
                 "checks": {},
                 "failed_checks": ["agent_health"],
-                "reason": "Connected AI Agent health probe did not pass.",
+                "reason": "Connected AI Agent is unavailable; readiness repair requires the Agent or another independent host recovery channel.",
+            }
+        if not mcp_healthy:
+            return {
+                "status": "FAIL",
+                "checked_at": now(),
+                "checks": {},
+                "failed_checks": ["mcp_server_connection"],
+                "reason": "MCP health probe failed while the Agent remains available; use the independent host repair channel, then re-probe.",
             }
         audit_method = getattr(self.agent, "readiness_audit", None)
         if not callable(audit_method):
