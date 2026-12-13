@@ -40,7 +40,10 @@ class Coordinator:
         status = str(result.get("status", "")).upper()
         if status not in {"RELEVANT", "WORK_REQUIRED", "NO CHANGE REQUIRED", "BLOCKED"}:
             raise ValueError(f"Invalid assessment from {name}: {status}")
-        return {"engineer": name, **result, "status": status}
+        evidence = result.get("evidence") or result.get("activation_evidence")
+        if not isinstance(evidence, str) or not evidence.strip():
+            raise ValueError(f"{name} did not provide live activation/assessment evidence.")
+        return {"engineer": name, **result, "status": status, "evidence": evidence}
 
     def assess_all(self, task):
         return [self.assess_one(name, task) for name in ENGINEER_ORDER]
