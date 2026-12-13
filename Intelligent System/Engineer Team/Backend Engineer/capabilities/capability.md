@@ -1,22 +1,15 @@
 # Backend Engineer — Capability Definition
 
 ## Domain
-backend services and application logic.
+service design, APIs, business logic, validation, authentication integration and error handling.
 
 ## Required capability areas
 - service design
-- API implementation
+- APIs
 - business logic
 - validation
-- authentication integration
-- error handling
-- service interoperability
+- authentication integration and error handling
 
-## Capability lifecycle
-For each task, identify which capabilities are relevant; assess whether they already exist; identify gaps; select or develop the smallest suitable capability; integrate it within approved boundaries; and verify its real behavior.
+For each task, identify relevant capabilities, assess what already exists, discover gaps, select or develop the smallest suitable capability, integrate it within approved boundaries, and verify its real behavior.
 
-## Capability maturity
-Track each capability as: **Not Available**, **Planned**, **In Development**, **Implemented**, **Verified**, or **Needs Maintenance**. Do not label a capability operational until its implementation has been executed and verified.
-
-## Extension rule
-Propose additional domain capabilities when evidence or task analysis justifies them. Avoid unnecessary complexity, duplicate functionality, and speculative components.
+Track maturity as **Not Available**, **Planned**, **In Development**, **Implemented**, **Verified**, or **Needs Maintenance**. Documentation alone does not make a capability operational. Propose extensions only when evidence or task analysis justifies them.

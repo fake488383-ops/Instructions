@@ -1,22 +1,16 @@
 # AI-ML Engineer — Capability Definition
 
 ## Domain
-AI and machine-learning systems.
+AI/ML models, training, fine-tuning, inference, RAG, evaluation and agent intelligence.
 
 ## Required capability areas
-- model selection
-- training and fine-tuning
+- AI/ML models
+- training
+- fine-tuning
 - inference
-- evaluation
 - RAG
-- agent intelligence
-- model integration
+- evaluation and agent intelligence
 
-## Capability lifecycle
-For each task, identify which capabilities are relevant; assess whether they already exist; identify gaps; select or develop the smallest suitable capability; integrate it within approved boundaries; and verify its real behavior.
+For each task, identify relevant capabilities, assess what already exists, discover gaps, select or develop the smallest suitable capability, integrate it within approved boundaries, and verify its real behavior.
 
-## Capability maturity
-Track each capability as: **Not Available**, **Planned**, **In Development**, **Implemented**, **Verified**, or **Needs Maintenance**. Do not label a capability operational until its implementation has been executed and verified.
-
-## Extension rule
-Propose additional domain capabilities when evidence or task analysis justifies them. Avoid unnecessary complexity, duplicate functionality, and speculative components.
+Track maturity as **Not Available**, **Planned**, **In Development**, **Implemented**, **Verified**, or **Needs Maintenance**. Documentation alone does not make a capability operational. Propose extensions only when evidence or task analysis justifies them.

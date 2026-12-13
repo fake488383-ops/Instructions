@@ -1,21 +1,10 @@
 # Architecture Engineer — Execution System
 
-## Purpose
-This directory contains the actual executable implementations used by the system architecture and technical structure domain. Documentation alone is not an execution capability.
+This directory holds actual executable implementations for the architecture discovery, component boundaries, dependency mapping, interface contracts, modularity and scalability domain. Documentation alone is not an execution capability.
 
 ## Expected implementation types
 - architecture inventory
-- dependency analyzers
-- interface validators
-- architecture decision records
+- dependency analyzer
+- interface/conformance validators
 
-## Execution contract
-Every executable component must have a clear purpose, inputs, outputs, prerequisites, supported environment, error handling, logging, permission requirements, and a reproducible invocation method.
-
-## Implementation rules
-- Implement only capabilities justified by real project needs.
-- Keep source code, configuration, and generated artifacts organized; do not put generated outputs in the repository root.
-- Use safe defaults, validate inputs, handle failures explicitly, and avoid destructive behavior without approval.
-- Make execution repeatable and observable.
-- Add appropriate tests and document how to run them.
-- Do not mark a planned or placeholder component as implemented or operational.
+Every executable component must document purpose, inputs, outputs, prerequisites, supported environment, error handling, logging, permissions and reproducible invocation. Implement only justified capabilities. Validate inputs, use safe defaults, avoid unapproved destructive actions, keep generated artifacts out of the repository root, and add appropriate tests. Never label placeholders as operational.

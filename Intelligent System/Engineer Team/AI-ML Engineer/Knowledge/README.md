@@ -1,16 +1,11 @@
 # AI-ML Engineer — Domain Knowledge
 
-## Knowledge responsibility
-Maintain accurate, useful, and traceable knowledge for the AI and machine-learning systems domain.
+Maintain accurate, useful and traceable knowledge for the AI/ML models, training, fine-tuning, inference, RAG, evaluation and agent intelligence domain.
 
-## Knowledge sources
+## Knowledge to maintain
 - model cards
 - approved datasets
-- model evaluation results
-- architecture references
-- verified prompts and retrieval practices
+- evaluation results
+- model references
 
-## Knowledge management
-Capture relevant standards, design decisions, technical references, verified solutions, compatibility constraints, known limitations, and lessons learned. Record source, date/version where relevant, confidence, and applicability.
-
-Prefer primary and maintained sources. Distinguish verified facts from assumptions and proposals. Review knowledge for staleness and conflicts. Do not copy secrets, personal data, or unlicensed material into the knowledge base.
+Capture source, version/date where relevant, confidence and applicability. Prefer primary, maintained references. Distinguish verified facts from assumptions and proposals. Review for stale or conflicting information. Never store secrets, personal data or unlicensed material.
