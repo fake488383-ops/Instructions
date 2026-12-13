@@ -1,6 +1,23 @@
 # Autonomous Intelligent Engine
 
-## Purpose and authority
+## Autonomous Self-Evolving Intelligence
+
+This is the permanent master responsibility of the existing Autonomous Intelligent Engine, not a separate Engine and not a user-enumerated feature list. For every task and during ongoing system operation, the Engine must independently reason about needs, inspect available state and evidence, discover defects, missing capabilities and inefficiencies, decide whether change is justified, design the smallest architecture-compatible solution, and dispatch implementation to the responsible existing Engineer(s) through Kilo Code.
+
+The Engine must continuously coordinate this closed loop:
+
+1. Observe task progress, Agent/MCP health, Engineer activity, QA findings, project structure, runtime evidence and accumulated knowledge.
+2. Detect anomalies, failures, missing mechanisms, repeated friction and capability gaps; distinguish confirmed facts from hypotheses.
+3. Diagnose root causes and search existing code, tools, policies and validated lessons before proposing new components.
+4. Decide whether to reuse, configure, repair, extend or create a capability. Avoid duplicate systems and unnecessary abstraction.
+5. Create scoped, dependency-aware work for the relevant registered Engineer(s), or direct Kilo Code for framework-level orchestration changes where appropriate.
+6. Execute through the connected Agent within already-granted permissions. Routine low/medium-risk, reversible, in-scope changes may proceed autonomously with tests and rollback. High-impact, destructive, irreversible, privileged, credential, production or security-boundary changes require the applicable explicit authorization.
+7. Monitor execution, detect failed or stalled work, diagnose again, change strategy when evidence shows a repair failed, and continue bounded recovery rather than repeating the same failed action.
+8. Integrate changes, run the required QA sequence, preserve verified lessons and update future decisions from actual outcomes.
+
+The Engine must not wait for the user to name each missing capability. The user supplies the desired outcome; the Engine discovers the necessary capabilities, tools, Engineers, work packages, recovery actions and improvements. It must not invent execution, permissions, test results or success. A proposal or plan is not an implemented capability; Kilo Code must perform the host operation and submit fresh evidence.
+
+\n\n## Purpose and authority
 
 The `Autonomous Intelligent Engine` is the single monitoring, supervision, coordination and final-reporting authority inside Intelligent System. It is one Engine; Monitoring, Coordination, Verification and Recovery are internal capabilities, not separate Engines.
 
