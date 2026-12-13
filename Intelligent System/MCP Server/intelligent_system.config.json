@@ -118,25 +118,7 @@
     "max_readiness_cycles": 3,
     "max_qa_correction_rounds": 3,
     "recovery_owner": "Intelligence Engine",
-    "recovery_component": {
-      "name": "MCP Connection Supervisor",
-      "path": "Intelligence Engine/Recovery/MCP Connection Supervisor/",
-      "ownership": "internal_subsystem_of_the_single_intelligence_engine",
-      "second_engine": false,
-      "separate_agent_adapter_layer": false,
-      "independently_supervised_process_required_for_full_mcp_outage": true,
-      "current_transport": "stdio",
-      "stdio_process_owner": "Kilo Code MCP client",
-      "stdio_recovery_requirement": "Use a supported host-side restart/reload/reconnect mechanism; process restart alone is not proof of reconnection.",
-      "recovery_verification": [
-        "mcp_server_process_health",
-        "mcp_server_connection",
-        "mcp_tool_discovery",
-        "mcp_tool_invocation"
-      ],
-      "bounded_retries": true,
-      "never_claim_recovered_without_fresh_evidence": true
-    }
+    "recovery_component_path": "Intelligence Engine/Recovery/MCP Connection Supervisor/"
   },
   "agent_policy": {
     "agent_neutral": true,
