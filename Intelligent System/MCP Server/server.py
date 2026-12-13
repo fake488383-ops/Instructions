@@ -21,7 +21,7 @@ from Coordination.coordinator import Coordinator
 
 CONFIG_PATH = MCP_SERVER_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", MCP_SERVER_DIR / ".intelligent_system_state.json"))
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 EXPECTED_DOMAIN_ENGINEERS = [
     "AI-ML Engineer",
@@ -184,6 +184,11 @@ def run_self_check() -> dict[str, Any]:
         "team_directory_exists": TEAM_DIR.is_dir(),
         "configuration_exists": CONFIG_PATH.is_file(),
         "configuration_json_valid": isinstance(config_data, dict),
+        "mcp_tool_contract_matches_configuration": (
+            isinstance(config_data, dict)
+            and config_data.get("mcp", {}).get("expected_tools") == MCP_TOOL_NAMES
+            and config_data.get("mcp", {}).get("expected_tool_count") == len(MCP_TOOL_NAMES)
+        ),
         "workflow_policy_exists": WORKFLOW_FILE.is_file(),
         "exactly_25_expected_engineer_folders": registry["exact_match"],
         "all_23_domain_engineers_registered": registry["domain_engineer_count"] == 23 and all((TEAM_DIR / n).is_dir() for n in EXPECTED_DOMAIN_ENGINEERS),
