@@ -1,0 +1,46 @@
+name: Validate Intelligent System
+
+on:
+  push:
+    paths:
+      - "Intelligent System/**"
+      - ".github/workflows/validate-intelligent-system.yml"
+  pull_request:
+    paths:
+      - "Intelligent System/**"
+      - ".github/workflows/validate-intelligent-system.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install MCP server dependencies
+        run: python -m pip install -r "Intelligent System/MCP Server/requirements.txt"
+
+      - name: Compile Engine and MCP modules
+        run: python -m compileall -q "Intelligent System/Intelligence Engine" "Intelligent System/MCP Server"
+
+      - name: Test Intelligence Engine lifecycle
+        working-directory: Intelligent System/Intelligence Engine
+        run: python -m unittest discover -s Tests -v
+
+      - name: Validate MCP tool contract and all Engineer manifests
+        working-directory: Intelligent System/MCP Server
+        run: |
+          python -c "import json, server; config=json.load(open('intelligent_system.config.json', encoding='utf-8')); expected=config['mcp']['expected_tools']; assert len(expected)==config['mcp']['expected_tool_count']==len(server.MCP_TOOL_NAMES); assert expected==server.MCP_TOOL_NAMES; root=server.ROOT; names=server.EXPECTED_ENGINEERS; assert len(names)==25; missing=[n for n in names if not (server.TEAM_DIR/n/'INSTRUCTIONS.md').is_file() or not (server.TEAM_DIR/n/'Tools'/'manifest.json').is_file()]; assert not missing, f'Missing Engineer files: {missing}'; invalid=[n for n in names if json.load(open(server.TEAM_DIR/n/'Tools'/'manifest.json', encoding='utf-8')).get('engineer')!=n]; assert not invalid, f'Invalid manifests: {invalid}'; print('MCP contract and 25 Engineer manifests: PASS')"
