@@ -47,3 +47,12 @@ Every task assesses all 25 Engineers in canonical order. All 23 Domain Engineers
 Failures are diagnosed and retried only on the failed path. Recovery is bounded and accepted only after a fresh healthy connection check. A disconnected Agent or MCP server requires an independent host recovery mechanism; the Engine never pretends it can control a lost channel.
 
 Never modify protected root `AGENTS.md`, bypass granted permissions, perform privileged/destructive/irreversible/production actions without approval, or store secrets in state. Self-improvement proposals require evidence, tests, versioning, rollback and explicit approval. Never weaken Engineer coverage, security or QA gates.
+
+
+## Continuous readiness and repair lifecycle
+
+On every first-run or unverified `Follow AGENTS.md`, the Engine must run the readiness-only gate before product development. Probe the live MCP server, compare actual host-discovered tools with the expected tool contract, invoke required MCP tools, verify Agent health and host capabilities, inspect the exact 25-Engineer registry, obtain a real activation response and evidence from every Engineer, bootstrap and verify each applicable QA tool environment, and inspect project structure plus applicable GUI and Debug/Release launch paths.
+
+For each failed check, diagnose the root cause, use the connected Agent or independent authorized host recovery channel for the smallest safe repair, and rerun the failed probe plus relevant regression checks. Continue readiness cycles until every mandatory check passes. Cycles must be bounded per invocation and resumable from saved evidence; never hang indefinitely, bypass permissions, fabricate a PASS, or start product development after a failed/blocked audit. A disconnected MCP server cannot be restarted through itself; an independent host watchdog/service manager is required.
+
+During task execution, monitor the Agent and MCP health before each delegated operation. All 25 Engineers must return live assessment evidence. QA Automation runs before QA Testing. When either QA stage fails, route each evidenced issue to its registered owner, require a verified correction result, then rerun QA Automation and QA Testing in order. Missing ownership, evidence, permissions or a healthy connection keeps the task NOT_READY/BLOCKED/FAIL. A bounded correction limit prevents an endless hung session; unresolved work remains resumable and can never be declared PASS.
