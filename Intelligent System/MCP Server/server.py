@@ -63,6 +63,7 @@ MCP_TOOL_NAMES = [
     "record_manual_qa",
     "get_workflow_status",
     "generate_final_report",
+    "record_readiness_audit",
 ]
 QA_ENGINEERS = set(EXPECTED_QA_ENGINEERS)
 mcp = FastMCP("Intelligent System")
@@ -137,7 +138,10 @@ def system_status() -> dict[str, Any]:
         "unexpected_engineers": registry["unexpected"], "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; excludes tools from other connected MCP servers",
         "workflow_policy_exists": WORKFLOW_FILE.is_file(), "engineer_owned_tools": True,
-        "active_task": current.get("active_task"), "timestamp": now()
+        "active_task": current.get("active_task"),
+        "overall_readiness": (current.get("readiness_audit") or {}).get("status", "NOT_VERIFIED"),
+        "readiness_recorded_at": (current.get("readiness_audit") or {}).get("recorded_at"),
+        "timestamp": now()
     }
 
 @mcp.tool()
@@ -204,8 +208,77 @@ def verify_readiness() -> dict[str, Any]:
             "expected_tool_names": list(MCP_TOOL_NAMES), "host_tool_discovery_must_be_compared": True,
             "note": "The connected AI Agent must compare its actual MCP tools/list with this exact list and report any missing or extra Intelligent System tools. Other MCP servers' tools are not included in this count."
         },
-        "next_step": "Do not declare overall READY from this read-only server check. Start autonomous_engine_step(operation=begin), complete host-side MCP discovery and all applicable project/runtime checks, repair failures, and record a final evidence-backed verification PASS before development."
+        "next_step": "Do not declare overall READY from this read-only server check. The connected Agent must perform host-side probes, then call record_readiness_audit with the complete evidence-backed audit. Any failed check must be diagnosed, repaired and rechecked before product development."
     }
+
+@mcp.tool()
+def record_readiness_audit(audit_json: str) -> dict[str, Any]:
+    """Persist a live host readiness audit; READY requires evidence for every mandatory gate and all 25 Engineers."""
+    audit = json.loads(audit_json)
+    if not isinstance(audit, dict) or not isinstance(audit.get("checks"), dict):
+        raise ValueError("audit_json must contain a checks object.")
+
+    required = [
+        "mcp_server_connection", "mcp_tool_discovery", "mcp_tool_invocation",
+        "agent_health", "engineer_registry", "engineer_activation",
+        "qa_automation_tools", "qa_testing_tools", "project_structure",
+        "project_read", "project_write", "terminal_process_execution",
+    ]
+    if audit.get("gui_application_applicable") is True:
+        required.append("gui_application_interaction")
+    if audit.get("build_launch_applicable") is True:
+        required.append("debug_release_build_launch")
+
+    checks = audit["checks"]
+    failed = []
+    for name in required:
+        item = checks.get(name)
+        if not isinstance(item, dict) or str(item.get("status", "")).upper() != "PASS":
+            failed.append(name)
+            continue
+        if not isinstance(item.get("evidence"), str) or not item["evidence"].strip():
+            failed.append(name + ":evidence")
+
+    activation = checks.get("engineer_activation", {})
+    engineer_rows = activation.get("engineers", []) if isinstance(activation, dict) else []
+    observed = {
+        row.get("name"): row
+        for row in engineer_rows
+        if isinstance(row, dict) and isinstance(row.get("name"), str)
+    }
+    if set(observed) != set(EXPECTED_ENGINEERS):
+        failed.append("engineer_activation:all_25_required")
+    else:
+        for name in EXPECTED_ENGINEERS:
+            row = observed[name]
+            if str(row.get("status", "")).upper() not in {"PASS", "ACTIVE"}:
+                failed.append("engineer_activation:" + name)
+            if not isinstance(row.get("evidence"), str) or not row["evidence"].strip():
+                failed.append("engineer_evidence:" + name)
+
+    result_status = "PASS" if not failed else "NOT_READY"
+    data = state()
+    record = {
+        "status": result_status,
+        "failed_checks": sorted(set(failed)),
+        "audit": audit,
+        "recorded_at": now(),
+    }
+    data["readiness_audit"] = record
+    add_event(data, "READINESS_AUDIT_RECORDED", {
+        "status": result_status,
+        "failed_checks": record["failed_checks"],
+    })
+    write_state(data)
+    return {
+        "readiness": "READY" if result_status == "PASS" else "NOT_READY",
+        "status": result_status,
+        "failed_checks": record["failed_checks"],
+        "recorded_at": record["recorded_at"],
+        "rule": "The MCP Server stores the audit only. The Intelligence Engine/connected Agent must perform actual probes and repairs. A recorded PASS is valid only when every required check and all 25 Engineer responses include fresh evidence.",
+    }
+
+
 @mcp.tool()
 def autonomous_engine_step(operation: str, details: str = "", status: str = "",
     evidence: str = "", root_cause: str = "", repair_plan: str = "",
