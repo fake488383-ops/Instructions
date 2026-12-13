@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "component_name": "MCP Connection Supervisor",
+  "component_type": "internal_recovery_subsystem",
+  "owner": "Intelligence Engine",
+  "engine_count": 1,
+  "is_separate_engine": false,
+  "is_separate_agent_adapter_layer": false,
+  "entrypoint_status": "DESIGN_PENDING_IMPLEMENTATION",
+  "runtime_independence": {
+    "required": true,
+    "deployment_owner": "host_operating_system",
+    "windows_options": [
+      "Task Scheduler",
+      "Windows Service"
+    ],
+    "must_not_depend_on_mcp_channel_for_outage_detection": true
+  },
+  "mcp_target": {
+    "server_entrypoint": "Intelligent System/MCP Server/server.py",
+    "current_transport": "stdio",
+    "stdio_process_owner": "Kilo Code MCP client",
+    "stdio_restart_rule": "Do not assume the Supervisor can restart a client-owned stdio process or restore a broken pipe. Use only a supported Kilo Code host-side reload/reconnect capability.",
+    "http_transport_evaluation": "Optional future evaluation only after verifying Kilo Code support, localhost-only binding, authentication and reconnect behavior."
+  },
+  "monitoring": {
+    "checks": [
+      "server_process_health",
+      "mcp_connection",
+      "tool_discovery",
+      "harmless_tool_invocation"
+    ],
+    "health_check_interval_seconds": 15,
+    "startup_grace_period_seconds": 20
+  },
+  "recovery": {
+    "max_attempts_per_incident": 3,
+    "initial_backoff_seconds": 2,
+    "max_backoff_seconds": 30,
+    "cooldown_seconds": 60,
+    "require_root_cause_evidence": true,
+    "require_fresh_post_recovery_verification": true,
+    "never_claim_pass_on_process_start_alone": true
+  },
+  "permissions": {
+    "manage_only_configured_mcp_process": true,
+    "no_privilege_escalation": true,
+    "no_unrelated_process_termination": true,
+    "no_automatic_editor_restart": true,
+    "no_automatic_security_or_firewall_changes": true,
+    "secrets_in_logs_forbidden": true
+  },
+  "state": {
+    "location": "Intelligent System/Intelligence Engine/Recovery/Runtime/",
+    "persist_incident_history": true,
+    "resume_after_supervisor_restart": true
+  },
+  "status_values": [
+    "HEALTHY",
+    "DEGRADED",
+    "RECOVERING",
+    "RECONNECTED",
+    "BLOCKED",
+    "FAILED"
+  ],
+  "workflow_gate": "Intelligence Engine must pause delegated work until MCP connection, tool discovery and harmless invocation all pass with fresh evidence."
+}
