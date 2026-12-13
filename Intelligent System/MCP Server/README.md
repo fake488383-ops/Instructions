@@ -97,7 +97,7 @@ The server exposes 18 tools. `generate_final_report` assembles recorded evidence
 - `record_manual_qa`
 - `get_workflow_status`
 - `generate_final_report`
-- `record_readiness_audit`
+- `record_readiness_audit`\n- `plan_work_packages`\n- `get_ready_work_batch`
 
 The count refers only to this Intelligent System MCP server. Tools exposed by other connected MCP servers are separate. The connected host must compare its live discovery against the exact 18-name contract in `intelligent_system.config.json`.
 
@@ -116,8 +116,8 @@ All 25 Engineers, including both QA Engineers, own their own `Tools/` directory 
 
 ## Evidence-backed readiness audit
 
-The connected Agent must perform real host probes and submit their complete results through `record_readiness_audit`. A PASS requires live evidence for MCP server connection, exact MCP tool discovery, successful MCP tool invocation, Agent health, the exact Engineer registry, activation responses from all 25 Engineers, both QA tool environments, project structure/read/write and terminal/process execution. GUI interaction and Debug/Release build/launch checks are additionally required when applicable.
+The connected Agent must perform real host probes and submit their complete results through `record_readiness_audit`. A PASS requires live evidence for MCP server connection, exact MCP tool discovery, successful MCP tool invocation, Agent health, the exact Engineer registry, readiness responses from all 25 registered Engineers (23 Domain Engineers plus both QA roles), both QA tool environments, project structure/read/write and terminal/process execution. GUI interaction and Debug/Release build/launch checks are additionally required when applicable.
 
 The MCP Server stores the submitted audit; it cannot independently inspect the host Agent's private runtime or perform the probes itself. A configuration entry, tool manifest, folder, installer script or successful CI run is not proof of local readiness. The server's `system_status.status` describes only the server-side baseline; use `overall_readiness` for the most recently recorded host audit. Until a fresh evidence-backed audit passes, overall readiness remains `NOT_VERIFIED` or `NOT_READY`.
 
-The Engine's readiness-only lifecycle repairs safe in-scope failures through the connected Agent or an independent authorized host recovery channel, then repeats the failed probes. It does not begin product development until readiness passes. If the Agent is unavailable, or the MCP process is down and no independent recovery channel is available, record BLOCKED rather than claiming automatic recovery.
+The Engine diagnoses readiness failures and returns safe repair/work instructions through MCP. Kilo Code performs those actions inside the user's explicitly pre-authorized scope without repeated routine prompts, then repeats failed probes. A policy cannot grant host permissions or bypass OS/client controls. If one permission is genuinely missing, attempt any already-authorized recovery path and continue unaffected checks; mark only the affected operation blocked if no permitted path exists. If the MCP connection is down, use Kilo Code's supported reconnect/reload controls and verify a fresh tool invocation before resuming.
