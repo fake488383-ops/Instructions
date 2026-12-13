@@ -19,8 +19,8 @@ For Intelligent System tasks, first read `Intelligent System/Intelligence Engine
 
 ## 5 Task Final Report
 
-- **BEFORE:** Provide the title of the existing feature, structure, or condition and a brief description of its state before the change.
-- **AFTER:** Provide the title of the feature that was added, updated, or integrated and a brief description of the result after the change.
+- **BEFORE:** Show only the existing feature's title; write `Missing` if the feature does not exist.
+- **AFTER:** Show only the title of the feature being added or integrated.
 - **ENGINEER SUMMARY:** List each relevant Engineer's role/title and a brief description of their completed contribution. Show only Engineers actually involved.
 - **TESTING SUMMARY:** Report real-time values from the connected AI Agent and Intelligent System: Tool Name, Testing Type, Child Feature, a brief performance value (e.g., `1.5 ms`), Count, and `PASS`/`FAIL`. Report only tests that were actually performed.
 - **EXECUTION SUMMARY:** Show a separate row for every actual EXE/build launch. In `Execution Type`, specify the launch mode/configuration (Debug, Release, or another build) and the exact EXE/app title or name. In `MATRIX`, report that launch's measured startup time, CPU%, RAM (MB), GPU%, CPU cycles, and Disk I/O using concise units. In `STATUS`, report `PASS` or `FAIL` for that launch. Report only actual launches and measured values.
@@ -154,7 +154,7 @@ For Intelligent System tasks, first read `Intelligent System/Intelligence Engine
     <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
   </thead>
   <tbody>
-    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Existing Feature</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Update Feature</td></tr>
+    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Existing Feature Title / Missing</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Added Feature Title</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">ENGINEER SUMMARY</th></tr>
     <tr><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">TESTING SUMMARY</th></tr>
