@@ -77,3 +77,14 @@ The adapter must not fabricate evidence. It must preserve Engineer ownership, pe
 ## Current readiness boundary
 
 The Engine core and module interfaces are implemented, but a real host-specific `AgentAdapter` has not yet been connected or exercised against the local Agent/MCP runtime. Therefore this commit is an executable Engine core baseline, **not a claim that the complete local Intelligent System is production-ready**. End-to-end host integration, live connection recovery, real application/UI QA and local runtime verification remain required before declaring overall READY.
+
+
+## QA tool bootstrap is an evidence gate
+
+`QA Automation Engineer/Tools/manifest.json` and `QA Testing Engineer/Tools/manifest.json` are the only canonical manifests for their respective owners. Each QA Engineer owns its own `Tools/` directory, bootstrap/installer lifecycle and isolated `.runtime/` environment; neither QA Engineer may manage the other's tools.
+
+On the first `Follow AGENTS.md` readiness run, the connected host Agent must invoke both QA bootstrap entrypoints in order, subject to each Engineer's platform/applicability checks. A successful installer must perform real package installation, verify actual versions and imports/invocations using the isolated interpreter, and persist the verified records (`status: ready`, version, install location and verification timestamp) in that owner's `Tools/manifest.json`. The readiness gate must independently re-check those recorded tools against the live host; stale manifest records are not proof.
+
+An empty `tools` array means **no tools have been recorded as installed**. A present folder, README, manifest, installer script, CI pass, package name, or planned tool list is not installation evidence. If a required applicable tool is absent, its verification fails, bootstrap is skipped, or the connected Agent cannot execute it, report `NOT_READY` / `BLOCKED` with the exact missing tools and reason. Never convert an unverified or failed QA bootstrap into `READY`. A platform-specific tool set may be marked not applicable only when the host is actually detected and that decision is recorded with evidence; the other QA Engineer's successful bootstrap cannot substitute for it.
+
+The two installers use only their owner's isolated `Tools/.runtime/venv` and do not perform administrator or global installation. Their manifests record observed installation state, not permission grants. GitHub CI validates repository structure and code; it does not install QA tools on the user's computer or prove local host readiness.
