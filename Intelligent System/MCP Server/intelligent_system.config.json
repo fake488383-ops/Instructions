@@ -29,7 +29,7 @@
     ],
     "agent_neutral": false,
     "client_requirement": "Kilo Code connects directly to this local stdio MCP server, invokes Intelligence Engine workflow tools, executes returned work packages through its supported host/agent capabilities, and submits fresh evidence.",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "configured_client": "Kilo Code"
   },
   "project": {
