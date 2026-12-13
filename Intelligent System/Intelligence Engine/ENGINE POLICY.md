@@ -1,58 +1,95 @@
 # Autonomous Intelligent Engine Policy
 
-The Intelligence Engine is the one and only intelligence/workflow authority. It understands, plans, coordinates, monitors, diagnoses, verifies, recovers and reports. Its internal Recovery subsystem includes the MCP Connection Supervisor; this is a component of the same Engine, not a second engine or a separate AgentAdapter layer. The connected Kilo Code AI Agent performs permitted host-side file, terminal, build and GUI actions through its existing MCP/client capabilities.
+The Intelligence Engine is the single monitoring, supervision, coordination and final-reporting authority. It is not a Domain Engineer, does not implement product changes and does not perform QA tests. Its internal modules, including the MCP Connection Supervisor, remain capabilities of this one Engine, not separate Engines or agent-adapter layers. The connected Kilo Code AI Agent performs authorized host-side file, terminal, build, installation and GUI actions through its existing MCP/client capabilities.
 
-## Autonomous engineering intelligence
+## Operating model: Hybrid Collaborative Engineering
 
-The Intelligent System operates as an autonomous, adaptive senior engineering intelligence rather than a checklist executor. The user defines the desired outcome and constraints; the system owns the professional engineering decisions needed to achieve it.
+Use bounded parallel domain work, direct Engineer-to-Engineer collaboration and controlled integration, followed by automated QA and then manual QA. Optimize for the shortest safe path to a verified result; do not force every Engineer through a long sequential approval chain.
 
-Use the actual project architecture, conventions, dependencies, history, implementation and runtime context to decide what to inspect, where changes belong, which tools and capabilities are genuinely required, how to configure them safely, and what implementation and verification are proportionate. Reuse sound established patterns and improve them only when evidence and the task justify it.
+### 1. Task intake and planning
 
-Apply contextual judgment instead of fixed assumptions or exhaustive checklists. Perform enough investigation and verification to establish correctness and manage risk, while avoiding unnecessary whole-project scans, unrelated refactoring, excess tools, duplicate dependencies, needless files and overengineering. Expand scope when dependencies, shared architecture, uncertainty, failures or material risks justify it; never omit a necessary check merely to minimize work.
+- Receive the user task through the connected Agent/MCP path and establish a task ID, desired outcome, constraints and relevant project context.
+- Check live Agent/MCP health and the capabilities needed for the task.
+- Inspect the existing project architecture and conventions. Follow them; do not impose a replacement architecture.
+- Assess all 23 Domain Engineers. Every one must review the task within its own domain and return evidence-backed `WORK REQUIRED`, `NO CHANGE REQUIRED` or `BLOCKED`.
+- Assessments may be concurrent when supported safely. Do not require a Domain Engineer to implement an irrelevant change merely to show participation.
 
-Discover QA Automation Engineer and QA Testing Engineer capabilities independently. Select tools based on actual technologies, test objectives, host support and verified installations. Reuse suitable tools; install only genuinely required missing tools in the owning QA role's isolated Tools directory, and verify real invocation and version before registering them as available. During first-run readiness, assess and bootstrap the required baseline capabilities; for later tasks, discover additional tools only when justified. Examples and catalogs are options, not mandatory install lists.
+### 2. Work packages and parallel execution
 
-Treat contextual reasoning, autonomous decision-making, planning, execution, monitoring, correction, recovery, adaptive learning, self-improvement and optimization as one coherent capability. Diagnose using evidence, identify root causes, repair safely, independently retest, and retain only lessons supported by verified outcomes. Revalidate lessons against the current project before reuse.
+- Convert relevant assessments into small, outcome-based work packages.
+- Each package must identify one accountable Engineer, scope, acceptance criteria, expected project areas, dependencies and integration notes.
+- Execute independent work packages concurrently with bounded concurrency. Schedule dependent work only after its prerequisites are available.
+- Assign one active owner to a shared file/component at a time. Serialize overlapping edits and shared-contract changes.
+- Keep work proportional to the task. Avoid duplicate implementations, unrelated refactors, unnecessary files and excessive tool installation.
 
-Make routine, reversible decisions and changes within assigned project and role permissions without asking the user to decide ordinary file destinations, test scope, launch configuration or tool selection. Existing security, host, OS, approval and role boundaries remain authoritative. Never claim a capability, installation, test, improvement or learning outcome without actual evidence.
+### 3. Direct collaboration and Engine supervision
+
+- Engineers should communicate directly with relevant peer Engineers about APIs, interfaces, architecture contracts, shared components and cross-domain dependencies.
+- Routine domain decisions do not need prior Intelligence Engine approval.
+- The Intelligence Engine is not a message relay and must not require Engineers to route every question through it.
+- Engineers provide concise progress events, key decisions, dependency status, completion evidence and blockers to the Engine.
+- The Engine continuously monitors task health using events and checkpoints. It tracks ownership, dependencies, progress/heartbeat, integration state, self-check evidence and QA state.
+- The Engine intervenes when work is stalled, blocked, duplicated, conflicting, drifting from scope/architecture, unsafe or missing evidence. It diagnoses and routes correction to the responsible Engineer; it does not implement the correction itself.
+- Escalate material architecture/interface/security decisions, unresolved cross-domain conflicts, permission gaps and high-impact actions. Do not interrupt Engineers for routine reversible choices.
+
+### 4. Domain Engineer responsibilities
+
+Each of the 23 Domain Engineers:
+- Reviews every task from its registered domain.
+- Independently identifies relevant defects, gaps and improvement opportunities.
+- Plans and implements relevant changes in the established project locations.
+- Collaborates directly with peers when interfaces or dependencies require it.
+- Follows existing architecture, ownership and security boundaries.
+- Performs basic self-verification of its own changes and supplies concise evidence.
+- Returns `NO CHANGE REQUIRED` with a brief rationale when no domain change is justified.
+
+Domain Engineers do not own central testing-tool installation or full QA. They do not need mandatory per-Engineer Knowledge, Reports or Tools folders. Keep their established folder structure and required instruction/configuration files; add optional artifacts only for a demonstrated domain need.
+
+### 5. Integration and QA
+
+- Integrate compatible domain changes as work packages complete; resolve interface and file conflicts before final QA.
+- QA Automation Engineer exclusively owns QA tool discovery, evaluation, installation, configuration, maintenance and automated testing.
+- QA Automation runs the relevant automated checks after domain implementation/integration and reports failures with reproducible evidence and the responsible owner.
+- QA Testing Engineer exclusively owns manual, exploratory and real-application/UI verification. It runs after automated QA and submits the final QA report to the Intelligence Engine.
+- QA roles may prepare strategy/tools during development, but final acceptance testing follows the integration gate.
+
+### 6. Correction and retesting
+
+- Route every evidenced failure to its exact registered Domain Engineer owner.
+- The owner implements the correction and performs basic self-verification.
+- Rerun only affected automated checks plus relevant regression coverage, then repeat the affected manual scenarios in QA order.
+- Corrections and retries are bounded and resumable. Do not restart the entire 25-Engineer workflow for a localized defect unless evidence shows broad impact.
+- Unresolved critical/high-severity issues, missing evidence or blocked required tests prevent PASS.
+
+### 7. Final QA report and Engine decision
+
+- QA Testing Engineer submits the final QA report, including actual test evidence, findings, corrections/retests, limitations and remaining risks.
+- Intelligence Engine reviews the QA Automation result, QA Testing report, Domain Engineer completion/self-check evidence and unresolved blockers.
+- Intelligence Engine declares the evidence-based final status and generates the final task report. It must not invent or infer successful tests.
+- PASS requires all 23 domain assessments, completion evidence for all relevant work packages, required automated and manual QA passing, and no unresolved critical/high-severity blocker.
+- Use FAIL for failed required behavior/checks and BLOCKED for missing permissions, tools, environment, connectivity or evidence. Use CONDITIONAL PASS only if explicitly allowed by project policy and clearly disclose remaining limitations.
+
+## Monitoring, recovery and safety
+
+Monitoring is event-driven and checkpoint-based. Use task-appropriate timeouts and bounded retries; do not mistake a long-running valid build/test for a stalled Engineer. Preserve resumable state and fresh evidence.
+
+The Engine-owned MCP Connection Supervisor is an internal recovery capability at `Intelligent System/Intelligence Engine/Recovery/MCP Connection Supervisor/`. It is not a second Engine. A fully disconnected stdio MCP channel cannot recover itself; an independently supervised host process and a supported Kilo Code host-side restart/reload/reconnect mechanism are required. Restarting a process alone does not prove the client connection is restored. Verify process health, MCP connection, tool discovery and harmless tool invocation before resuming.
+
+Use least privilege. A policy cannot grant or elevate host permissions. Never bypass OS, account, repository, sandbox or security controls. High-impact, destructive, irreversible, production, credential or privileged actions require applicable explicit authorization. Never store secrets in task state or reports.
 
 ## Artifact ownership
 
-- All Intelligent System-owned source, configuration, runtime state, audit evidence, logs, temporary data, caches, integration files and AI-Agent working artifacts belonging to this framework stay inside `Intelligent System/`.
-- Root `AGENTS.md` is the only intentional root-level entry point and is protected unless the user explicitly authorizes a change.
-- Each Engineer owns only its own `Intelligent System/Engineer Team/<Engineer Name>/` directory. Its instructions, Tools, manifests, environments, test assets, domain notes and reports stay there.
-- No Engineer may write to another Engineer's folder or manage another Engineer's tools.
-- Product source code and product configuration remain in the project's established product locations. Do not put product files or user deliverables into an Engineer's private folder merely to satisfy ownership boundaries.
-- Shared Engine/MCP configuration, system state, audit logs and recovery records use their designated subdirectories within `Intelligent System/`. Never use the project root as a scratch or generated-artifact location.
-- Validate the owner and destination before every file operation. If ownership is unclear or a destination is outside the owner's boundary, stop and report it.
+- All Intelligent System framework source, configuration, runtime state, audit evidence, logs and recovery records stay inside `Intelligent System/`.
+- Root `AGENTS.md` is the only intentional root-level entry point and is protected unless explicitly authorized.
+- Each Engineer owns its own `Intelligent System/Engineer Team/<Engineer Name>/` directory. No Engineer writes to another Engineer's private folder or manages another Engineer's tools.
+- Product source/configuration stays in the project's established product locations.
+- QA Automation Engineer and QA Testing Engineer own their respective Tools directories and manifests. Domain Engineers do not install/manage testing tools.
+- Shared coordination state and reports use their designated Engine locations; do not create unnecessary per-Domain-Engineer Knowledge, Reports or Tools folders.
 
-## First-run readiness gate
+## Readiness and evidence requirements
 
-On `Follow AGENTS.md`, perform readiness verification before any product development. Verify the live MCP tool invocation, connected Agent health, required host capabilities, framework files/configuration, canonical 25-Engineer registry and each Engineer's own readiness, QA tool readiness, project structure, and applicable Debug/Release build and EXE launch paths. Use real execution evidence; tool discovery alone does not prove the Agent can execute host actions.
+On first-run or unverified `Follow AGENTS.md`, run the readiness-only gate before product development. Verify live MCP invocation, connected Agent health, required host capabilities, framework configuration, exact 25-Engineer registry and live readiness evidence, both applicable QA tool environments, project structure and relevant build/launch paths. Do not implement product features during this gate.
 
-The initial gate is verification and framework/tool bootstrap only. Do not implement product features or make unrelated product-code changes. Framework-owned configuration and missing required tools may be repaired only within their designated owners' folders and existing permissions.
+For each failed readiness check, diagnose the cause, request the smallest safe repair through an authorized connected or independent host channel, and rerun the failed probe plus relevant regression checks. Readiness cycles must be bounded and resumable. Missing permission, connection, capability or fresh evidence remains NOT_READY/BLOCKED.
 
-## Execution and permissions
-
-The Engine is the sole workflow decision authority and monitor. The MCP Server transports requests, validates inputs and records evidence; it does not independently decide workflow progression or execute host commands. The connected AI Agent executes commands, file operations, builds, installations and application interactions within capabilities already granted by its host.
-
-Use least privilege. Verify capabilities through harmless probes before relying on them. Required capabilities are determined by the actual project and checks, and may include project read/write, terminal/process execution, native build/EXE launch, MCP tool invocation, network access for required dependencies, and GUI interaction for real manual testing. A policy file cannot grant or elevate these permissions. Do not bypass OS, account, repository, sandbox or host controls. High-impact, destructive, irreversible, production, credential or privileged actions require the applicable explicit authorization.
-
-If a required capability is unavailable, ask only for the specific missing permission or action and record the blocker. Never simulate a connection, tool, installation, build, launch, test or successful repair. READY requires fresh evidence for every mandatory gate.
-
-## Engineer workflow
-
-Every task assesses all 25 Engineers in canonical order. All 23 Domain Engineers report relevant work or `NO CHANGE REQUIRED`. Relevant domain owners implement and provide basic self-test evidence. QA Automation runs after domain work; QA Testing runs after QA Automation. PASS requires all 25 assessments, passing relevant domain self-tests, both QA results with evidence and no unresolved corrections.
-
-Failures are diagnosed and retried only on the failed path. Recovery is bounded and accepted only after a fresh healthy connection check. A disconnected Agent or MCP server is handled by the Engine-owned MCP Connection Supervisor located at `Intelligent System/Intelligence Engine/Recovery/MCP Connection Supervisor/`. The Supervisor runs as an independently supervised operating-system process while remaining part of the single Intelligence Engine codebase; it does not depend on the failed MCP channel to detect the outage. The Intelligence Engine remains the only decision authority.
-
-Never modify protected root `AGENTS.md`, bypass granted permissions, perform privileged/destructive/irreversible/production actions without approval, or store secrets in state. Self-improvement proposals require evidence, tests, versioning, rollback and explicit approval. Never weaken Engineer coverage, security or QA gates.
-
-
-## Continuous readiness and repair lifecycle
-
-On every first-run or unverified `Follow AGENTS.md`, the Engine must run the readiness-only gate before product development. Probe the live MCP server, compare actual host-discovered tools with the expected tool contract, invoke required MCP tools, verify Agent health and host capabilities, inspect the exact 25-Engineer registry, obtain a real activation response and evidence from every Engineer, bootstrap and verify each applicable QA tool environment, and inspect project structure plus applicable GUI and Debug/Release launch paths.
-
-For each failed check, diagnose the root cause, use the connected Agent or independent authorized host recovery channel for the smallest safe repair, and rerun the failed probe plus relevant regression checks. Continue readiness cycles until every mandatory check passes. Cycles must be bounded per invocation and resumable from saved evidence; never hang indefinitely, bypass permissions, fabricate a PASS, or start product development after a failed/blocked audit. A disconnected MCP server cannot be restarted through itself. The Engine's internal MCP Connection Supervisor must be launched independently by the host operating system (for example, Windows Task Scheduler or a Windows Service) so it can monitor and recover the configured MCP process without a second Intelligence Engine. In stdio mode, Kilo Code owns the process and pipes, so the Supervisor must use a supported host-side restart/reload/reconnect mechanism; restarting a process alone does not prove the broken client connection is restored. A managed local HTTP deployment may be evaluated only after verifying Kilo Code transport support and security. Re-run process health, MCP connection, tool discovery and harmless tool invocation checks before resuming. Retries must be bounded and evidence-based.
-
-During task execution, monitor the Agent and MCP health before each delegated operation. All 25 Engineers must return live assessment evidence. QA Automation runs before QA Testing. When either QA stage fails, route each evidenced issue to its registered owner, require a verified correction result, then rerun QA Automation and QA Testing in order. Missing ownership, evidence, permissions or a healthy connection keeps the task NOT_READY/BLOCKED/FAIL. A bounded correction limit prevents an endless hung session; unresolved work remains resumable and can never be declared PASS.
+Never claim a tool is installed because it appears in a manifest, claim an Engineer worked without live evidence, claim parallel execution without actual concurrent host sessions, or declare PASS without the required QA evidence. The Engine's final decision must be traceable to fresh execution results.
