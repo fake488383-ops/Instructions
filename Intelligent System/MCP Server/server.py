@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,11 @@ from mcp.server.fastmcp import FastMCP
 ROOT = Path(os.environ.get("AGENTIX_FRAMEWORK_ROOT", Path(__file__).resolve().parents[2])).resolve()
 TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
+ENGINE_DIR = ROOT / "Intelligent System" / "Intelligence Engine"
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+from Coordination.coordinator import Coordinator
+
 CONFIG_PATH = MCP_SERVER_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", MCP_SERVER_DIR / ".intelligent_system_state.json"))
 VERSION = "1.6.0"
@@ -64,6 +70,8 @@ MCP_TOOL_NAMES = [
     "get_workflow_status",
     "generate_final_report",
     "record_readiness_audit",
+    "plan_work_packages",
+    "get_ready_work_batch",
 ]
 QA_ENGINEERS = set(EXPECTED_QA_ENGINEERS)
 mcp = FastMCP("Intelligent System")
@@ -584,6 +592,70 @@ def generate_final_report(task_id: str = "", engine_final_status: str = "") -> d
         "corrections": corrections,
         "autonomous_engine": autonomous_cycles,
         "rule": "The Intelligence Engine owns the final PASS/FAIL/BLOCKED decision. The MCP layer only reports evidence gate facts and stores the Engine's explicit decision. PASS is rejected unless every evidence gate is satisfied.",
+    }
+
+
+@mcp.tool()
+def plan_work_packages(assessments_json: str, max_parallel: int = 4, task_id: str = "") -> dict[str, Any]:
+    """Validate all 23 Domain Engineer assessments and create an adapter-free work plan.
+
+    This tool plans only. Kilo Code executes the returned packages through its
+    own host/agent capabilities and reports fresh evidence through MCP.
+    """
+    assessments = json.loads(assessments_json)
+    planner = Coordinator(max_parallel=max_parallel)
+    validated = planner.validate_assessments(assessments)
+    packages = planner.build_work_packages(validated)
+    plan = {
+        "plan_id": "PLAN-" + uuid.uuid4().hex[:10].upper(),
+        "created_at": now(),
+        "assessment_count": len(validated),
+        "work_package_count": len(packages),
+        "max_parallel": max_parallel,
+        "work_packages": packages,
+        "execution_owner": "Kilo Code through the connected MCP client",
+        "execution_mode": "BOUNDED_PARALLEL_WHEN_HOST_SUPPORTS_IT",
+    }
+    if task_id:
+        data = state()
+        task = get_task(data, task_id)
+        task["work_plan"] = plan
+        add_event(data, "WORK_PACKAGE_PLAN_CREATED", {
+            "task_id": task["task_id"], "plan_id": plan["plan_id"],
+            "work_package_count": len(packages), "max_parallel": max_parallel,
+        })
+        write_state(data)
+    return {
+        "status": "PLAN_READY",
+        **plan,
+        "next_step": "Kilo Code must dispatch independent ready packages using its supported parallel-agent/task capabilities. Call get_ready_work_batch after each completion checkpoint. Do not claim concurrent execution without overlapping live execution evidence.",
+    }
+
+
+@mcp.tool()
+def get_ready_work_batch(
+    packages_json: str,
+    completed_package_ids_json: str = "[]",
+    running_package_ids_json: str = "[]",
+    max_parallel: int = 4,
+) -> dict[str, Any]:
+    """Return the next dependency-safe batch for Kilo Code to execute."""
+    packages = json.loads(packages_json)
+    completed = json.loads(completed_package_ids_json)
+    running = json.loads(running_package_ids_json)
+    if not isinstance(packages, list) or not isinstance(completed, list) or not isinstance(running, list):
+        raise ValueError("Packages, completed IDs and running IDs must be JSON arrays.")
+    batch = Coordinator(max_parallel=max_parallel).next_execution_batch(
+        packages, completed=completed, running=running
+    )
+    return {
+        "status": "BATCH_READY" if batch else "NO_CURRENTLY_READY_PACKAGE",
+        "dispatch_owner": "Kilo Code",
+        "dispatch_mode": "PARALLEL" if len(batch) > 1 else ("SINGLE" if batch else "NONE"),
+        "max_parallel": max_parallel,
+        "ready_packages": batch,
+        "execution_started": False,
+        "note": "The MCP server plans only. Kilo Code starts host execution and must submit actual completion evidence.",
     }
 
 if __name__ == "__main__":
