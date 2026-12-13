@@ -2,12 +2,7 @@
 
 ## 1 Overview
 
-- **Framework & Rendering:** Use Qt 6 with Qt WebEngine for frontend rendering only.
-- **Frontend:** Keep HTML (structure), CSS (styling), JavaScript (browser behavior), and supported TypeScript separate. Other frontend technologies are allowed.
-- **Backend:** Use C++ for the core application, native/system operations, and performance-critical work. Never use Python as the application backend.
-- **AI Layer:** Use Python for AI/agent intelligence and framework automation.
-- **Architecture:** Keep layers modular with explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when needed.
-- **Fixed Stack & Restrictions:** Keep Qt 6, the C++ backend, and Python AI layer unchanged. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
+Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies separate: HTML (structure), CSS (styling), JavaScript (browser behavior), and TypeScript where supported. Other frontend technologies are allowed. Use C++ for the application backend, native/system operations, and performance-critical work. Use Python only for AI/agent intelligence and framework automation, never as the backend. Keep layers modular with explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when needed. Keep Qt 6, C++, and Python in their defined roles. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
 
 ## 2 First Priority
 
