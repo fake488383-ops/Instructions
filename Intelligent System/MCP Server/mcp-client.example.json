@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "intelligent-system": {
+      "command": "python",
+      "args": [
+        "C:\\\\ABSOLUTE\\\\PATH\\\\TO\\\\Instructions\\\\Intelligent System\\\\MCP Server\\\\server.py"
+      ],
+      "env": {
+        "INTELLIGENT_SYSTEM_ROOT": "C:\\\\ABSOLUTE\\\\PATH\\\\TO\\\\Instructions\\\\Intelligent System"
+      },
+      "disabled": false
+    }
+  }
+}
