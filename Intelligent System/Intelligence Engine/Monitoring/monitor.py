@@ -27,12 +27,24 @@ class Monitor:
 
     def health(self):
         try:
-            result = self.agent.health()
-            healthy = isinstance(result, dict) and result.get("healthy") is True
+            agent_result = self.agent.health()
+            agent_healthy = isinstance(agent_result, dict) and agent_result.get("healthy") is True
+            mcp_probe = getattr(self.agent, "mcp_health", None)
+            if not callable(mcp_probe):
+                return {
+                    "healthy": False,
+                    "checked_at": now(),
+                    "detail": {
+                        "agent": agent_result,
+                        "mcp": "mcp_health() adapter probe is required",
+                    },
+                }
+            mcp_result = mcp_probe()
+            mcp_healthy = isinstance(mcp_result, dict) and mcp_result.get("healthy") is True
             return {
-                "healthy": healthy,
+                "healthy": agent_healthy and mcp_healthy,
                 "checked_at": now(),
-                "detail": result if isinstance(result, dict) else "health() must return an object",
+                "detail": {"agent": agent_result, "mcp": mcp_result},
             }
         except Exception as exc:
             return {
