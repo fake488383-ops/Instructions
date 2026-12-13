@@ -15,7 +15,7 @@ TEAM_DIR = ROOT / "Intelligent System" / "Engineer Team"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = MCP_SERVER_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", MCP_SERVER_DIR / ".intelligent_system_state.json"))
-VERSION = "1.5.2"
+VERSION = "1.6.0"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 EXPECTED_DOMAIN_ENGINEERS = [
     "AI-ML Engineer",
@@ -131,6 +131,7 @@ def system_status() -> dict[str, Any]:
     ready = TEAM_DIR.is_dir() and CONFIG_PATH.is_file() and WORKFLOW_FILE.is_file() and registry["exact_match"]
     return {
         "status": "READY" if ready else "DEGRADED",
+        "status_scope": "SERVER_BASELINE_ONLY; overall_readiness is reported separately and requires a fresh evidence-backed host audit.",
         "server": "Intelligent System", "version": VERSION, "transport": "stdio (host-configured)",
         "project_root": str(ROOT), "engineer_team_directory_exists": TEAM_DIR.is_dir(),
         "engineer_folder_count": registry["actual_count"], "expected_engineer_count": 25,
