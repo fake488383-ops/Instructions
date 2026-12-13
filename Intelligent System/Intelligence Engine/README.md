@@ -6,7 +6,7 @@ The `Autonomous Intelligent Engine` is the single monitoring, supervision, coord
 
 The Engine analyzes the requested outcome, creates a lightweight work plan, maps domain ownership and dependencies, monitors progress, detects blockers/conflicts, routes corrections to the responsible Engineer, verifies evidence and generates the final task report. It does not implement product code, perform domain engineering or conduct QA tests itself.
 
-The connected Kilo Code AI Agent performs authorized host-side file, terminal, build, installation and GUI actions through its available MCP/client capabilities. The MCP Server transports requests, validates inputs and records evidence; it is not a second decision-making Engine. A missing/disconnected Agent or unavailable capability means BLOCKED, never simulated success.
+The connected Kilo Code AI Agent is the direct host executor and connects to this Engine through the MCP Server. There is no AgentAdapter, host-adapter protocol or second integration layer. The Engine creates plans, dependency-aware work packages and bounded dispatch batches; Kilo Code performs the actual host actions and reports fresh evidence through MCP tools. The MCP Server exposes the Engine workflow API, validates calls and stores evidence; it does not independently make workflow decisions.
 
 ## AI Agent entry and readiness
 
@@ -69,7 +69,7 @@ Routine, reversible domain decisions stay with Engineers. Escalate material arch
 
 ## Agent integration contract
 
-The host integration in `Coordination/coordinator.py` must provide live, evidence-bearing operations for:
+The direct Kilo Code ↔ MCP operating contract must provide live, evidence-bearing operations for:
 
 - Agent health and MCP health, including a real harmless tool invocation.
 - Readiness audit and safe readiness repair.
@@ -79,12 +79,12 @@ The host integration in `Coordination/coordinator.py` must provide live, evidenc
 - Automated QA and manual QA.
 - Recovery through an authorized independent host channel.
 
-To realize hybrid execution, the host integration must support bounded concurrent dispatch for independent work packages, dependency-aware scheduling, direct peer collaboration/context exchange, and serialized access to shared files/components. If the current host cannot safely execute concurrent Engineer sessions, use small bounded batches rather than pretending work ran in parallel. The integration must preserve Engineer ownership and return fresh evidence for every operation.
+The Coordinator is a pure planner; it does not call host APIs. It validates all 23 assessments, builds small work packages and returns bounded ready batches. Kilo Code dispatches independent packages using its own supported parallel-agent/task capabilities, coordinates peer context, serializes shared-file access and reports evidence. If Kilo Code cannot run concurrent sessions in the current configuration, it executes bounded sequential batches and reports the actual mode. Never claim parallelism without overlapping live executions and evidence.
 
 ## Implemented modules and current limitations
 
 - `Core/`: Engine runtime, task lifecycle and transactional SQLite state.
-- `Coordination/`: canonical Engineer registry and Agent adapter contract.
+- `Coordination/`: canonical Engineer registry and adapter-free work-package planner.
 - `Monitoring/`: connection health and task progress snapshots.
 - `Recovery/`: bounded recovery attempts with fresh health verification.
 - `Knowledge/`: validated lessons stored separately from task state.
@@ -94,7 +94,7 @@ To realize hybrid execution, the host integration must support bounded concurren
 - `Tests/`: Engine lifecycle and safety-gate tests.
 - `Runtime/`: local-only state; generated runtime data must not be committed.
 
-The documented hybrid workflow is the target operating policy. Documentation updates alone do not prove that the host adapter or runtime scheduler supports parallel Engineer sessions, peer messaging or dependency-aware dispatch. Verify those capabilities in the actual Kilo Code/MCP integration before claiming operational parallelism.
+The planner now creates dependency-aware, resource-serialized batches without an AgentAdapter. Actual concurrent Engineer execution, peer collaboration and runtime evidence depend on Kilo Code's live host capabilities and still require end-to-end integration verification. The MCP Server cannot launch Kilo Code sessions from its server-side process; Kilo Code must invoke the Engine's MCP workflow and dispatch the returned work.
 
 Run local core checks from this directory with Python 3.11 or newer:
 
