@@ -162,7 +162,7 @@ def get_system_capabilities() -> dict[str, Any]:
         "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",
         "execution_boundary": "The Intelligence Engine is the sole workflow authority: it analyzes, plans, assesses all 23 Domain Engineers, creates dependency-aware work packages and bounded dispatch batches, monitors Kilo Code/MCP health, diagnoses failures, interprets evidence, enforces QA gates and declares the final result. Kilo Code is the direct MCP-connected host executor; it dispatches work packages through its own supported agent/task capabilities and reports results through MCP. There is no AgentAdapter or reverse host callback. The MCP Server exposes the workflow API and evidence journal but does not execute host commands or grant permissions.",
-        "engineer_model": "All 25 Engineers must be activated for one quick ordered domain assessment. The 23 Domain Engineers complete relevant implementation and basic self-verification; irrelevant domains record NO CHANGE REQUIRED. Then QA Automation Engineer tests, followed by QA Testing Engineer. One Intelligence Engine monitors activation, execution, connection health, requirements, evidence and recovery throughout.",
+        "engineer_model": "All 23 Domain Engineers must provide one quick evidence-backed domain assessment. Only relevant Domain Engineers implement and self-verify. QA Automation Engineer performs automated QA after integration, followed by QA Testing Engineer for manual/runtime QA. One Intelligence Engine monitors activation, execution, connection health, requirements, evidence and recovery throughout.",
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
         "engineer_tool_ownership": "Every Engineer independently selects, installs, configures, verifies, updates, and maintains its own tools in its own Tools directory. No central tool manager or fixed tool-count limit.",
@@ -343,7 +343,7 @@ def autonomous_engine_step(operation: str, details: str = "", status: str = "",
             else:
                 cycle["status"] = "BLOCKED"
                 cycle["blockers"].append({"timestamp": now(), "details": details, "evidence": evidence})
-                next_action = "A required permission, external service, unavailable host capability or consequential approval is blocking progress. Do not bypass safeguards. Report the exact blocker and the minimum user action needed; resume the cycle after it is resolved."
+                next_action = "A required permission or capability is genuinely unavailable. First attempt recovery through any already-authorized Kilo Code/client path, continue unaffected work, and identify the smallest missing grant only for the affected operation. Never bypass safeguards or claim the missing grant exists."
         elif operation == "verification":
             normalized = status.upper()
             if normalized not in {"PASS", "FAIL", "BLOCKED"}:
@@ -360,11 +360,11 @@ def autonomous_engine_step(operation: str, details: str = "", status: str = "",
             else:
                 cycle["status"] = "BLOCKED"
                 cycle["blockers"].append({"timestamp": now(), "details": details, "evidence": evidence})
-                next_action = "Verification is blocked by an external prerequisite. Report the exact blocker and resume after it is resolved."
+                next_action = "Verification depends on an unavailable external prerequisite. Continue all unaffected checks, try permitted recovery, and report only the affected check as blocked with the exact missing prerequisite."
         else:
             cycle["status"] = "BLOCKED"
             cycle["blockers"].append({"timestamp": now(), "details": details, "evidence": evidence})
-            next_action = "Record the blocker, do not bypass security or permissions, and resume after the prerequisite is resolved."
+            next_action = "Record the exact affected operation, attempt only permitted recovery, continue unrelated work, and do not bypass security or permissions."
 
     add_event(data, "AUTONOMOUS_ENGINE_STEP", {
         "task_id": task["task_id"], "cycle_id": cycle["cycle_id"],
@@ -421,7 +421,7 @@ def start_task(user_request: str, constraints: str = "") -> dict[str, Any]:
     add_event(data, "TASK_STARTED", {"task_id": task_id})
     write_state(data)
     return {"task_id": task_id, "phase": "PLANNING",
-        "instruction": "Start the Intelligence Engine using autonomous_engine_step with operation begin. Audit readiness, diagnose failures from evidence, plan and execute safe repairs through granted host capabilities, and repeat diagnosis, repair, recovery and re-verification until all required checks pass or a genuine external/safety blocker is recorded. Never repeat an unchanged failed repair or claim READY without fresh evidence. Then read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and all 25 Engineer instructions. Include all 25 Engineers in one quick, one-pass domain assessment for every task; only relevant Engineers implement, with dependencies ordered and safe independent work in parallel. For every activated Engineer, inspect its own Tools/manifest.json and inventory, independently decide which task-relevant tools are needed, and discover/install/configure/verify/update/replace/remove them within its own Tools directory or project-local environment. There is no central tool manager, no fixed tool-count limit, and no routine user approval for safe actions within granted permissions. Never modify another Engineer’s tools or perform privileged/system-wide installation without authorization. Every Engineer must basic-self-test and report evidence before handoff. Then run basic QA Automation followed by basic QA Testing. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
+        "instruction": "Start the Intelligence Engine using autonomous_engine_step with operation begin. Audit readiness, diagnose failures from evidence, plan and execute safe repairs through granted host capabilities, and repeat diagnosis, repair, recovery and re-verification until all required checks pass or a genuine external/safety blocker is recorded. Never repeat an unchanged failed repair or claim READY without fresh evidence. Then read root AGENTS.md without changing protected content, read the shared ENGINEERING WORKFLOW.md and all 25 Engineer instructions. Obtain one quick, evidence-backed assessment from each of the 23 Domain Engineers for every task; do not include QA roles in this domain assessment pass. Only relevant Domain Engineers implement, with dependencies ordered and safe independent work in parallel. After integration, run QA Automation Engineer and then QA Testing Engineer. For every activated Engineer, inspect its own Tools/manifest.json and inventory, independently decide which task-relevant tools are needed, and discover/install/configure/verify/update/replace/remove them within its own Tools directory or project-local environment. There is no central tool manager, no fixed tool-count limit, and no routine user approval for safe actions within granted permissions. Never modify another Engineer’s tools or perform privileged/system-wide installation without authorization. Every Engineer must basic-self-test and report evidence before handoff. Then run basic QA Automation followed by basic QA Testing. QA may directly assign fixes to responsible Engineers; report every action to Intelligent System.",
         "registered_engineers": list(EXPECTED_ENGINEERS),
         "assessment_policy": "All 25 Engineers perform one quick, one-pass domain assessment for every task; no Engineer is skipped.",
         "activation_policy": "Only relevant Engineers implement; others record no implementation need without creating artificial work.",
