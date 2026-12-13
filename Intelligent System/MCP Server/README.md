@@ -97,7 +97,9 @@ The server exposes 18 tools. `generate_final_report` assembles recorded evidence
 - `record_manual_qa`
 - `get_workflow_status`
 - `generate_final_report`
-- `record_readiness_audit`\n- `plan_work_packages`\n- `get_ready_work_batch`
+- `record_readiness_audit`
+- `plan_work_packages`
+- `get_ready_work_batch`
 
 The count refers only to this Intelligent System MCP server. Tools exposed by other connected MCP servers are separate. The connected host must compare its live discovery against the exact 18-name contract in `intelligent_system.config.json`.
 
