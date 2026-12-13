@@ -66,6 +66,10 @@ The self-check initializes the local SQLite state store only. The unit tests use
 The host integration must provide these methods:
 
 - `health()`: return a fresh `{"healthy": true}` only while the Agent can accept work.
+- `mcp_health()`: independently probe the live Intelligent System MCP connection and a real tool invocation; return healthy only when both succeed. This probe is required before every delegated Engine operation, not only at startup.
+- `readiness_audit()`: run all required live host checks and return per-check evidence plus a live activation record for all 25 Engineers.
+- `repair_readiness(issue)`: safely repair an in-scope readiness failure through an available authorized host channel.
+- `assign_correction(issue, task)`: route a QA failure to the exact registered owner and return correction plus self-test evidence.
 - `assess(name, task)`: obtain the Engineer's domain assessment. Return `RELEVANT`, `WORK_REQUIRED`, `NO CHANGE REQUIRED` or `BLOCKED`.
 - `execute_domain(name, task)`: delegate that Engineer's scoped implementation and return status plus basic self-test evidence.
 - `qa_automation(task)`: run the independent automated QA stage and return status/evidence.
