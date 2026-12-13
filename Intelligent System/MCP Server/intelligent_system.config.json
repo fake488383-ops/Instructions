@@ -42,7 +42,7 @@
     "server_role": "mcp_transport_input_validation_registry_and_evidence_event_journal_only",
     "decision_authority": "Intelligence Engine only",
     "phases_are_descriptive_not_server_executed": true,
-    "model": "single_autonomous_intelligent_engine_with_mcp_evidence_adapter",
+    "model": "single_intelligence_engine_with_internal_mcp_connection_supervisor",
     "phases": [
       "INTAKE",
       "AUTONOMOUS_AUDIT",
@@ -116,7 +116,27 @@
     ],
     "never_claim_unverified_success": true,
     "max_readiness_cycles": 3,
-    "max_qa_correction_rounds": 3
+    "max_qa_correction_rounds": 3,
+    "recovery_owner": "Intelligence Engine",
+    "recovery_component": {
+      "name": "MCP Connection Supervisor",
+      "path": "Intelligence Engine/Recovery/MCP Connection Supervisor/",
+      "ownership": "internal_subsystem_of_the_single_intelligence_engine",
+      "second_engine": false,
+      "separate_agent_adapter_layer": false,
+      "independently_supervised_process_required_for_full_mcp_outage": true,
+      "current_transport": "stdio",
+      "stdio_process_owner": "Kilo Code MCP client",
+      "stdio_recovery_requirement": "Use a supported host-side restart/reload/reconnect mechanism; process restart alone is not proof of reconnection.",
+      "recovery_verification": [
+        "mcp_server_process_health",
+        "mcp_server_connection",
+        "mcp_tool_discovery",
+        "mcp_tool_invocation"
+      ],
+      "bounded_retries": true,
+      "never_claim_recovered_without_fresh_evidence": true
+    }
   },
   "agent_policy": {
     "agent_neutral": true,
@@ -138,7 +158,11 @@
     "initial_follow_agents_mode": "READINESS_ONLY",
     "product_development_during_initial_readiness": false,
     "require_real_host_capability_probes": true,
-    "never_self_grant_or_bypass_host_permissions": true
+    "never_self_grant_or_bypass_host_permissions": true,
+    "single_intelligence_engine": true,
+    "internal_mcp_connection_supervisor": true,
+    "separate_recovery_engine": false,
+    "separate_agent_adapter_layer": false
   },
   "state": {
     "file": ".intelligent_system_state.json",
