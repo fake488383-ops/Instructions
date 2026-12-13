@@ -13,11 +13,11 @@ Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies sep
 - **Existing Architecture:** Follow the architecture already established in the project.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 3A Intelligent System Entry Point
+## 4 Intelligent System Entry Point
 
 For Intelligent System tasks, first read `Intelligent System/Intelligence Engine/README.md` and follow its instructions and linked policies/configuration before proceeding.
 
-## 5 Task Final Report
+## 6 Task Final Report
 
 - **FINAL REPORT:** Automatically generate the complete Task Final Report as soon as the agent finishes the task.
 - **DYNAMIC, REAL DATA:** Every report value must be generated dynamically from actual task execution and live evidence. Never use fixed, static, placeholder, demo, assumed, or invented values. Show only real features, actual participating Engineers, performed tests, measured results, encountered problems, and genuine suggestions.
