@@ -11,6 +11,8 @@ from typing import Any
 
 from Core.state import StateStore, now
 from Coordination.coordinator import Coordinator, DOMAIN_ENGINEERS, QA_ENGINEERS
+from Knowledge.knowledge import Knowledge
+from Improvement.improvement import Improvements
 
 
 class AutonomousIntelligentEngine:
@@ -19,6 +21,8 @@ class AutonomousIntelligentEngine:
     def __init__(self, state_path, max_parallel: int = 4):
         self.store = StateStore(state_path)
         self.coordinator = Coordinator(max_parallel=max_parallel)
+        self.knowledge = Knowledge(self.store)
+        self.improvements = Improvements()
 
     def _save(self, task: dict[str, Any], event: str, details: dict[str, Any] | None = None):
         task.setdefault("events", []).append({
@@ -174,6 +178,91 @@ class AutonomousIntelligentEngine:
         task["final_status"] = status
         self._save(task, "FINAL_STATUS_EVALUATED", {"status": status})
         return task
+
+
+    def discover_improvement(
+        self, task_id: str, problem: str, evidence: str,
+        proposed_change: str, test_plan: str, rollback_plan: str,
+        risk: str = "LOW",
+    ) -> dict[str, Any]:
+        """Create an autonomous, evidence-backed improvement for agent execution.
+
+        The Engine decides and plans. Kilo Code executes the approved-in-scope
+        host changes. High-impact operations remain behind explicit authorization.
+        """
+        task = self.store.get(task_id)
+        if task is None:
+            raise ValueError("Task not found.")
+        risk_level = str(risk).strip().upper()
+        if risk_level not in {"LOW", "MEDIUM", "HIGH", "CRITICAL"}:
+            raise ValueError("risk must be LOW, MEDIUM, HIGH, or CRITICAL.")
+        proposal = self.improvements.propose({
+            "problem": problem, "evidence": evidence,
+            "proposed_change": proposed_change, "test_plan": test_plan,
+            "rollback_plan": rollback_plan,
+        })
+        autonomous = risk_level in {"LOW", "MEDIUM"}
+        proposal.update({
+            "risk": risk_level,
+            "execution_policy": "AUTONOMOUS_WITHIN_GRANTED_SCOPE" if autonomous else "EXPLICIT_AUTHORIZATION_REQUIRED",
+            "status": "READY_FOR_AGENT_EXECUTION" if autonomous else "AWAITING_REQUIRED_AUTHORIZATION",
+            "execution_owner": "Kilo Code",
+        })
+        task.setdefault("improvements", []).append(proposal)
+        self._save(task, "SELF_IMPROVEMENT_DISCOVERED", {
+            "improvement_id": proposal["id"], "risk": risk_level,
+            "execution_policy": proposal["execution_policy"],
+        })
+        proposal["next_action"] = (
+            "Kilo Code: implement this smallest reversible change within existing permissions; preserve current behavior; run the stated tests; rollback if checks fail; then submit actual outcome evidence to record_improvement_outcome."
+            if autonomous else
+            "Do not execute this high-impact change until its required explicit authorization is available. Continue unrelated authorized work."
+        )
+        return proposal
+
+    def record_improvement_outcome(
+        self, task_id: str, improvement_id: str, status: str,
+        execution_evidence: str, test_evidence: str,
+        lesson: str = "",
+    ) -> dict[str, Any]:
+        """Close an improvement only from fresh execution and test evidence."""
+        task = self.store.get(task_id)
+        if task is None:
+            raise ValueError("Task not found.")
+        proposal = next(
+            (item for item in task.get("improvements", []) if item.get("id") == improvement_id),
+            None,
+        )
+        if proposal is None:
+            raise ValueError("Improvement proposal not found.")
+        normalized = str(status).strip().upper()
+        if normalized not in {"PASS", "FAIL", "BLOCKED", "ROLLED_BACK"}:
+            raise ValueError("status must be PASS, FAIL, BLOCKED, or ROLLED_BACK.")
+        if not execution_evidence.strip() or not test_evidence.strip():
+            raise ValueError("Fresh execution and test evidence are required.")
+        proposal["outcome"] = {
+            "status": normalized, "execution_evidence": execution_evidence.strip(),
+            "test_evidence": test_evidence.strip(), "recorded_at": now(),
+        }
+        proposal["status"] = {
+            "PASS": "APPLIED_AND_TESTED",
+            "FAIL": "FAILED_REQUIRES_REDIAGNOSIS",
+            "BLOCKED": "BLOCKED_BY_EXTERNAL_REQUIREMENT",
+            "ROLLED_BACK": "ROLLED_BACK_AFTER_FAILURE",
+        }[normalized]
+        if normalized == "PASS" and lesson.strip():
+            proposal["validated_lesson"] = self.knowledge.record(
+                lesson, execution_evidence, test_evidence
+            )
+        self._save(task, "SELF_IMPROVEMENT_OUTCOME_RECORDED", {
+            "improvement_id": improvement_id, "status": normalized,
+            "lesson_saved": bool(normalized == "PASS" and lesson.strip()),
+        })
+        return proposal
+
+    def relevant_lessons(self, limit: int = 100) -> list[dict[str, Any]]:
+        """Return validated prior lessons for reuse in future Engine decisions."""
+        return self.store.lessons(limit=limit)
 
     def get_task(self, task_id: str) -> dict[str, Any] | None:
         return self.store.get(task_id)
