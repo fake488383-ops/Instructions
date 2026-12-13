@@ -1,11 +1,11 @@
 {
-  "schema_version": "1.7",
+  "schema_version": "1.8",
   "system_name": "Intelligent System",
   "mcp": {
     "transport": "stdio",
     "entrypoint": "MCP Server/server.py",
     "host_compatibility": "Any MCP-compatible AI agent/client that supports local stdio server connections, tool discovery and tool invocation",
-    "expected_tool_count": 18,
+    "expected_tool_count": 19,
     "tool_count_scope": "Intelligent System MCP server only; tools from other connected MCP servers are counted separately.",
     "expected_tools": [
       "system_status",
@@ -25,11 +25,12 @@
       "generate_final_report",
       "record_readiness_audit",
       "plan_work_packages",
-      "get_ready_work_batch"
+      "get_ready_work_batch",
+      "self_evolve"
     ],
     "agent_neutral": false,
     "client_requirement": "Kilo Code connects directly to this local stdio MCP server, invokes Intelligence Engine workflow tools, executes returned work packages through its supported host/agent capabilities, and submits fresh evidence.",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "configured_client": "Kilo Code"
   },
   "project": {
@@ -45,7 +46,7 @@
     "server_role": "mcp_transport_input_validation_registry_and_evidence_event_journal_only",
     "decision_authority": "Intelligence Engine only",
     "phases_are_descriptive_not_server_executed": true,
-    "model": "single_intelligence_engine_with_internal_mcp_connection_supervisor",
+    "model": "single_intelligence_engine_with_internal_mcp_connection_supervisor_and_self_evolving_intelligence",
     "phases": [
       "INTAKE",
       "AUTONOMOUS_AUDIT",
@@ -148,6 +149,9 @@
     "workflow_decision_authority": "Intelligence Engine only",
     "preserve_existing_project_instructions": true,
     "routine_decisions_autonomous": true,
+    "autonomous_self_evolving_intelligence": true,
+    "self_discovery_and_improvement": true,
+    "validated_learning_and_reuse": true,
     "no_arbitrary_tool_count_limit": true,
     "tool_installation_on_demand": true,
     "per_engineer_tool_ownership": true,
