@@ -19,7 +19,7 @@
     "agent_adapter_required": true,
     "host_actions_by_connected_agent": true,
     "engine_executes_host_commands": false,
-    "initial_follow_agents_mode": "READINESS_ONLY",
+    "initial_follow_agents_mode": "READINESS_ONLY_BLOCKS_PRODUCT_DEVELOPMENT_UNTIL_PASS",
     "product_development_during_initial_readiness": false
   },
   "artifact_ownership": {
@@ -39,16 +39,26 @@
       "agent_health",
       "project_read",
       "project_write",
-      "terminal_process_execution"
+      "terminal_process_execution",
+      "mcp_tool_discovery",
+      "mcp_tool_invocation",
+      "engineer_activation",
+      "qa_automation_tool_verification",
+      "qa_testing_tool_verification"
     ],
     "conditional": [
       "native_build_and_exe_launch",
       "network_access_for_required_dependencies",
-      "gui_application_interaction"
+      "gui_application_interaction",
+      "gui_application_interaction",
+      "debug_release_build_launch"
     ],
     "verify_with_real_probe": true,
     "missing_capability_result": "BLOCKED",
-    "permissions_may_not_be_self_granted_or_bypassed": true
+    "permissions_may_not_be_self_granted_or_bypassed": true,
+    "verify_all_25_engineers_with_live_evidence": true,
+    "repair_then_reaudit": true,
+    "bounded_and_resumable": true
   },
   "governance": {
     "protected_paths": [
@@ -61,5 +71,7 @@
     "require_tests": true,
     "require_rollback": true,
     "require_approval": true
-  }
+  },
+  "max_readiness_cycles": 3,
+  "max_qa_correction_rounds": 3
 }
