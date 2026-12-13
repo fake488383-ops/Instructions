@@ -68,17 +68,41 @@ class AutonomousIntelligentEngine:
                 ) from error
         raise RuntimeError(f"{name} failed after bounded recovery")
 
+    def _save_readiness(self, record, event, details=None):
+        record.setdefault("events", []).append(
+            {"time": now(), "event": event, "details": details or {}}
+        )
+        record["updated_at"] = now()
+        self.store.save(record)
+
     def run_readiness(self, max_cycles=None):
         """Run readiness-only audit/repair/re-audit; never starts product development."""
         cycles_limit = self.max_readiness_cycles if max_cycles is None else max(1, min(int(max_cycles), 20))
         history = []
+        record = {
+            "task_id": "READY-" + uuid4().hex[:12].upper(),
+            "request": "Intelligent System readiness-only audit",
+            "status": "IN_PROGRESS",
+            "phase": "READINESS_AUDIT",
+            "cycles": history,
+            "events": [],
+            "created_at": now(),
+            "updated_at": now(),
+        }
+        self._save_readiness(record, "READINESS_STARTED", {"max_cycles": cycles_limit})
         for number in range(1, cycles_limit + 1):
             audit = self.monitor.readiness()
             history.append({"cycle": number, "audit": audit})
+            self._save_readiness(record, "READINESS_AUDIT_COMPLETED", {"cycle": number, "status": audit["status"], "failed_checks": audit.get("failed_checks", [])})
             if audit["status"] == "PASS":
                 self._readiness_passed = True
+                record["status"] = "READY"
+                record["phase"] = "COMPLETED"
+                record["completed_at"] = now()
+                self._save_readiness(record, "READINESS_PASSED", {"cycle": number})
                 return {
                     "status": "READY",
+                    "readiness_task_id": record["task_id"],
                     "readiness": "PASS",
                     "cycles": history,
                     "product_development_started": False,
@@ -86,8 +110,13 @@ class AutonomousIntelligentEngine:
                 }
             if audit["status"] == "BLOCKED":
                 self._readiness_passed = False
+                record["status"] = "BLOCKED"
+                record["phase"] = "BLOCKED"
+                record["blocker"] = audit
+                self._save_readiness(record, "READINESS_BLOCKED", {"cycle": number})
                 return {
                     "status": "BLOCKED",
+                    "readiness_task_id": record["task_id"],
                     "readiness": "NOT_READY",
                     "cycles": history,
                     "product_development_started": False,
@@ -97,8 +126,13 @@ class AutonomousIntelligentEngine:
             repair_method = getattr(self.agent, "repair_readiness", None)
             if not callable(repair_method):
                 self._readiness_passed = False
+                record["status"] = "NOT_READY"
+                record["phase"] = "NEEDS_ATTENTION"
+                record["blocker"] = audit
+                self._save_readiness(record, "READINESS_REPAIR_UNAVAILABLE", {"cycle": number})
                 return {
                     "status": "NOT_READY",
+                    "readiness_task_id": record["task_id"],
                     "readiness": "FAIL",
                     "cycles": history,
                     "product_development_started": False,
@@ -120,9 +154,15 @@ class AutonomousIntelligentEngine:
                 history[-1].setdefault("repairs", []).append(
                     {"check": issue, "result": repair}
                 )
+                self._save_readiness(record, "READINESS_REPAIR_ATTEMPT", {"cycle": number, "check": issue, "result": repair})
                 if not isinstance(repair, dict) or str(repair.get("status", "")).upper() not in {"PASS", "REPAIRED", "NOT_APPLICABLE"}:
+                    record["status"] = "BLOCKED" if isinstance(repair, dict) and str(repair.get("status", "")).upper() == "BLOCKED" else "NOT_READY"
+                    record["phase"] = "BLOCKED" if record["status"] == "BLOCKED" else "NEEDS_ATTENTION"
+                    record["blocker"] = {"check": issue, "repair": repair}
+                    self._save_readiness(record, "READINESS_REPAIR_FAILED", {"cycle": number, "check": issue})
                     return {
-                        "status": "BLOCKED" if isinstance(repair, dict) and str(repair.get("status", "")).upper() == "BLOCKED" else "NOT_READY",
+                        "status": record["status"],
+                        "readiness_task_id": record["task_id"],
                         "readiness": "FAIL",
                         "cycles": history,
                         "product_development_started": False,
@@ -130,8 +170,13 @@ class AutonomousIntelligentEngine:
                     }
 
         self._readiness_passed = False
+        record["status"] = "NOT_READY"
+        record["phase"] = "NEEDS_ATTENTION"
+        record["completed_at"] = now()
+        self._save_readiness(record, "READINESS_CYCLE_LIMIT_REACHED", {"cycles": cycles_limit})
         return {
             "status": "NOT_READY",
+            "readiness_task_id": record["task_id"],
             "readiness": "FAIL",
             "cycles": history,
             "product_development_started": False,
