@@ -54,7 +54,7 @@ Routine, reversible domain decisions stay with Engineers. Escalate material arch
 - QA Testing Engineer runs manual/runtime QA after automated QA and submits the final QA report to the Intelligence Engine.
 - On failure, route the finding to the registered owner, require correction evidence, then rerun the affected automated checks and relevant manual scenarios.
 - PASS requires all 23 domain assessments, completion/self-check evidence for all relevant work packages, successful required automated QA, successful required manual QA, and no unresolved critical/high-severity blocker.
-- BLOCKED applies when required access, tools, environment, evidence or Agent/MCP connectivity is unavailable.
+- BLOCKED applies only to an affected operation when a genuinely required access grant, tool, environment, evidence or Agent/MCP connection is unavailable and no authorized recovery path remains. Continue unrelated work that remains within scope.
 - FAIL applies when required behavior or checks fail and remain unresolved.
 - Never invent test counts, tools, measurements, Engineer contributions, launch results or evidence.
 
