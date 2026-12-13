@@ -1,48 +1,50 @@
 # Implementation Gaps and Solutions
 
-This document records concrete gaps identified from the current Intelligence Engine source review. A documented target capability is not treated as implemented until runtime evidence proves it.
+This document distinguishes implemented local planning logic from host capabilities that must be verified through the live Kilo Code ↔ MCP connection.
 
-## Confirmed in the inspected coordinator
+## Confirmed source gaps addressed in this update
 
-1. **Assessment is sequential.** `Coordinator.assess_all()` loops through all 25 Engineers serially.  
-   **Solution:** Add bounded concurrent assessment, while preserving a result for each of the 23 Domain Engineers and keeping QA execution in its designated later phase.
+1. **Unwanted AgentAdapter contract.** The old Coordinator required an `AgentAdapter` Protocol for health, assessment, execution, QA and recovery calls.  
+   **Change:** Removed the adapter protocol and host-callback dependency. The Coordinator is now a pure Intelligence Engine planner. Kilo Code is the direct MCP-connected host executor.
 
-2. **Domain execution is sequential.** `Coordinator.execute_domains()` executes eligible Engineers one at a time.  
-   **Solution:** Add bounded parallel dispatch for independent work packages; serialize shared-file and shared-contract changes.
+2. **Sequential assessment/execution loop.** The old `assess_all()` and `execute_domains()` methods called the adapter serially.  
+   **Change:** Replaced that host-execution loop with evidence validation for all 23 Domain Engineer assessments, work-package construction and bounded ready-batch generation. Kilo Code performs actual dispatch.
 
-3. **No dependency-aware scheduler exists in the coordinator contract.** The current adapter has no dependency graph or scheduling operation.  
-   **Solution:** Introduce lightweight dependency metadata and schedule a package only after its prerequisites complete.
+3. **No dependency/resource scheduler.** The previous Coordinator had no dependency graph or shared-resource serialization.  
+   **Change:** The planner validates dependency IDs, releases only packages whose prerequisites are complete, limits batch size and avoids placing packages with overlapping declared resources in the same batch.
 
-4. **No peer-collaboration operation exists in AgentAdapter.** The current protocol has no peer context/message exchange contract.  
-   **Solution:** Add scoped Engineer-to-Engineer context exchange for interfaces and cross-domain dependencies, with concise decisions returned to the Engine.
+4. **QA roles mixed into the domain assessment pass.** The old `ENGINEER_ORDER` combined 23 Domain Engineers and two QA roles.  
+   **Change:** The planner requires exactly the 23 Domain Engineer assessments. QA remains a later sequential stage: QA Automation Engineer, then QA Testing Engineer.
 
-5. **Work-package lifecycle is not represented in Coordinator.** Execution currently passes the task directly to each Engineer.  
-   **Solution:** Create small packages with one accountable owner, scope, acceptance criteria, dependencies and integration notes.
+5. **Engine entry point required an AgentAdapter.** The previous CLI rejected normal use unless a host adapter was supplied.  
+   **Change:** The local entry point now initializes the Engine state and planner without an adapter and reports its actual scope.
 
-6. **Assessment status vocabulary is inconsistent.** The coordinator accepts `RELEVANT`, `WORK_REQUIRED`, `NO CHANGE REQUIRED` and `BLOCKED`, while the policy specifies `WORK REQUIRED`, `NO CHANGE REQUIRED` and `BLOCKED`.  
-   **Solution:** Define one canonical status schema, normalize legacy values at the adapter boundary and validate every result.
+## Remaining live integration work
 
-7. **QA roles are included in the assessment loop.** `ENGINEER_ORDER` combines all 23 Domain Engineers and both QA Engineers, although policy places final QA after domain integration.  
-   **Solution:** Keep the mandatory review pass for all 23 Domain Engineers; prepare QA strategy/tool readiness separately and run acceptance QA only after integration, Automation before Manual.
+6. **Kilo Code dispatch integration is host-owned.** An MCP server cannot launch or control its MCP client through the same server-side stdio channel.  
+   **Solution:** Kilo Code must invoke the Engine workflow tools, read the returned ready work packages, dispatch them through its supported agent/task capabilities, and submit fresh results through MCP. No reverse callback or adapter layer is assumed.
 
-## Runtime capabilities requiring implementation or live verification
+7. **Real parallel execution is not yet proven.** A planner batch is not proof that several Engineer sessions actually ran concurrently.  
+   **Solution:** Add end-to-end Kilo Code tests that capture overlapping start/end times, package IDs, owners and completion evidence. If the host cannot run concurrent sessions, use sequential batches and report that honestly.
 
-8. **Hybrid workflow is documented but not operationally proven.** The README explicitly says parallel scheduling, peer collaboration and dependency-aware dispatch are not yet verified in the host integration.  
-   **Solution:** Implement the required host adapter capabilities and prove them with concurrent-session, dependency-order and peer-exchange integration tests.
+8. **Peer collaboration is a host workflow.** The Engine can define package interfaces and record decisions, but the MCP server cannot force two Kilo sessions to message each other.  
+   **Solution:** Use Kilo Code's supported peer/subagent context-sharing mechanism. Record concise interface decisions and dependency updates through the existing MCP evidence flow.
 
-9. **MCP recovery is not proven end to end.** A stdio process restart alone cannot restore the client-owned pipes or prove Kilo Code reconnection.  
-   **Solution:** Use an independent authorized host supervisor and a Kilo Code-supported reload/reconnect path; verify connection, tool discovery and a harmless invocation before resuming.
+9. **MCP recovery depends on the client host.** A disconnected stdio process cannot restore its own client-owned pipes.  
+   **Solution:** Use Kilo Code's supported reconnect/reload behavior and verify process health, live tool discovery and a harmless invocation before resuming. Do not add a second Engine or adapter.
 
-10. **Readiness must distinguish server baseline from live host readiness.** A server-side self-check cannot prove that Kilo Code can execute host actions.  
-    **Solution:** Record separate MCP-server and host-Agent readiness evidence; never report overall READY without the required live host probes.
+10. **Autonomy must respect actual grants.** Policy text cannot grant Windows, Kilo Code, repository or sandbox permissions.  
+    **Solution:** Run without repeated prompts inside the user's explicitly pre-authorized Kilo Code scope. Never self-grant or bypass a real host security boundary. Attempt permitted recovery and continue unaffected work; block only the operation that truly cannot proceed.
 
-11. **Task recovery and final decisions need fresh evidence.** Persisted state or previous success must not be treated as proof that a resumed operation succeeded.  
-    **Solution:** Add resumable checkpoints, bounded retries and fresh post-recovery evidence for each resumed phase.
+11. **Fresh evidence remains mandatory.** Stored state, tool manifests and previous PASS results do not prove current host readiness or resumed execution.  
+    **Solution:** Require current Kilo Code/MCP invocation evidence, per-Engineer activation/assessment evidence, actual execution results and both QA reports before final PASS.
 
-## Implementation constraints
+## Architecture constraints
 
-- Preserve the existing Intelligence Engine, MCP Server, AgentAdapter and folder architecture; extend existing components rather than creating duplicate Engines or managers.
-- Keep all 23 Domain Engineer assessments mandatory. Only relevant Domain Engineers implement changes.
-- QA Automation Engineer owns automated QA and its tools; QA Testing Engineer owns manual/runtime QA and its tools.
-- Do not claim a capability is complete until its implementation and corresponding tests pass.
-- Run existing Engine unit tests and targeted integration tests after each implementation slice.
+- One Intelligence Engine; one MCP Server; direct Kilo Code MCP connection.
+- No `AgentAdapter`, host-adapter protocol, duplicate coordinator, separate recovery Engine or parallel workflow brain.
+- Preserve all 23 mandatory Domain Engineer assessments; only relevant Engineers implement.
+- QA Automation Engineer owns automated QA/tools; QA Testing Engineer owns manual/runtime QA/tools.
+- The Coordinator plans and schedules only. Kilo Code performs host actions and reports evidence.
+- Never claim parallel execution, host access, recovery or test success without live evidence.
+- Follow the existing project architecture and avoid unnecessary layers, folders and refactors.
