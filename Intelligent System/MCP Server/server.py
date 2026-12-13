@@ -18,10 +18,12 @@ ENGINE_DIR = ROOT / "Intelligent System" / "Intelligence Engine"
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 from Coordination.coordinator import Coordinator
+from Core.engine import AutonomousIntelligentEngine
 
 CONFIG_PATH = MCP_SERVER_DIR / "intelligent_system.config.json"
 STATE_PATH = Path(os.environ.get("INTELLIGENT_SYSTEM_STATE", MCP_SERVER_DIR / ".intelligent_system_state.json"))
-VERSION = "1.7.0"
+ENGINE_RUNTIME = AutonomousIntelligentEngine(ENGINE_DIR / "Runtime" / "autonomous_engine.db")
+VERSION = "1.8.0"
 WORKFLOW_FILE = TEAM_DIR / "ENGINEERING WORKFLOW.md"
 EXPECTED_DOMAIN_ENGINEERS = [
     "AI-ML Engineer",
@@ -72,6 +74,7 @@ MCP_TOOL_NAMES = [
     "record_readiness_audit",
     "plan_work_packages",
     "get_ready_work_batch",
+    "self_evolve",
 ]
 QA_ENGINEERS = set(EXPECTED_QA_ENGINEERS)
 mcp = FastMCP("Intelligent System")
@@ -166,7 +169,8 @@ def get_system_capabilities() -> dict[str, Any]:
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "qa_maturity": "Basic operational baseline for now; advanced QA framework/tooling is a later phase.",
         "engineer_tool_ownership": "Every Engineer independently selects, installs, configures, verifies, updates, and maintains its own tools in its own Tools directory. No central tool manager or fixed tool-count limit.",
-        "qa_feedback": "QA correction assignments are submitted through this API and recorded. The Intelligence Engine owns prioritization, monitoring and next-step decisions."
+        "qa_feedback": "QA correction assignments are submitted through this API and recorded. The Intelligence Engine owns prioritization, monitoring and next-step decisions.",
+        "self_evolving_intelligence": "The existing Autonomous Intelligent Engine discovers improvement needs, creates evidence-backed improvement work, dispatches authorized implementation to Kilo Code, records outcomes and preserves validated lessons. It is not a separate Engine."
     }
 
 @mcp.tool()
@@ -383,6 +387,60 @@ def autonomous_engine_step(operation: str, details: str = "", status: str = "",
         "safety": "No arbitrary privileged/system-wide actions, credential access, destructive changes, production actions or irreversible operations without the required authorization. Never mark a check PASS without fresh evidence."
     }
 
+
+
+@mcp.tool()
+def self_evolve(
+    operation: str,
+    request: str = "",
+    problem: str = "",
+    evidence: str = "",
+    proposed_change: str = "",
+    test_plan: str = "",
+    rollback_plan: str = "",
+    risk: str = "LOW",
+    engine_task_id: str = "",
+    improvement_id: str = "",
+    status: str = "",
+    execution_evidence: str = "",
+    test_evidence: str = "",
+    lesson: str = "",
+    limit: int = 100,
+) -> dict[str, Any]:
+    """Use the existing Intelligence Engine's persistent self-improvement and learning workflow.
+
+    Kilo Code executes returned work within its granted host permissions; this
+    tool never performs host-side edits itself.
+    """
+    action = operation.strip().lower()
+    if action == "discover":
+        if not engine_task_id:
+            if not request.strip():
+                raise ValueError("request is required when creating a self-improvement task.")
+            created = ENGINE_RUNTIME.create_task(request)
+            engine_task_id = created["task_id"]
+        return {
+            "task_id": engine_task_id,
+            "improvement": ENGINE_RUNTIME.discover_improvement(
+                engine_task_id, problem, evidence, proposed_change,
+                test_plan, rollback_plan, risk,
+            ),
+            "engine_authority": "Autonomous Intelligent Engine",
+            "execution_owner": "Kilo Code",
+        }
+    if action == "outcome":
+        if not engine_task_id or not improvement_id:
+            raise ValueError("engine_task_id and improvement_id are required for outcome.")
+        return ENGINE_RUNTIME.record_improvement_outcome(
+            engine_task_id, improvement_id, status,
+            execution_evidence, test_evidence, lesson,
+        )
+    if action == "lessons":
+        return {
+            "validated_lessons": ENGINE_RUNTIME.relevant_lessons(limit),
+            "count": len(ENGINE_RUNTIME.relevant_lessons(limit)),
+        }
+    raise ValueError("operation must be discover, outcome, or lessons.")
 
 @mcp.tool()
 def list_engineers() -> list[dict[str, Any]]:
