@@ -141,7 +141,7 @@
     }
   },
   "agent_policy": {
-    "agent_neutral": true,
+    "agent_neutral": false,
     "connected_agent_executes_host_actions": true,
     "server_coordinates_monitors_and_records": false,
     "server_transports_validates_and_records_evidence": true,
