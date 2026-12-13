@@ -1,0 +1,132 @@
+{
+  "schema_version": 2,
+  "engineer": "QA Testing Engineer",
+  "identity": "autonomous_manual_qa_testing_engineer",
+  "ownership": "self-managed-by-owning-engineer",
+  "tool_count_limit": null,
+  "idle_review_days": 30,
+  "installation_scope": "QA Testing Engineer/Tools/.runtime or isolated project-local environments within capabilities and permissions already granted to the connected AI Agent",
+  "bootstrap": {
+    "entrypoint": "bootstrap_qa_tools.ps1",
+    "installer": "install_qa_tools.ps1",
+    "follow_agents_md_action": "run_bootstrap_then_verify_tool_and_application_access_then_begin_manual_qa",
+    "project_detection": "inspect_host_os_application_stack_and_existing_build_outputs_before_selecting_defaults",
+    "no_admin_or_global_install": true
+  },
+  "lifecycle": {
+    "discover_and_select": "autonomous_based_on_host_platform_application_task_and_manual_qa_requirements",
+    "install": "automatic_for_missing_applicable_default_and_task_required_tools_within_existing_granted_permissions",
+    "verify_after_install": [
+      "version",
+      "invocation",
+      "module_import",
+      "safe_smoke_test",
+      "required_application_or_ui_access"
+    ],
+    "update": "autonomous_when_relevant_stable_security_or_compatibility_improvement_is_justified_with_post_update_verification_and_rollback",
+    "uninstall": "autonomous_for_obsolete_unsafe_incompatible_redundant_or_unneeded_tools_after_dependency_and_shared_use_checks",
+    "idle_cleanup": "review_at_task_start_end_and_maintenance; retire_after_30_days_only_if_not_required_and_no_active_dependency_or_shared_consumer",
+    "preserve_required_baseline": true,
+    "retain_audit_history": true,
+    "avoid_duplicates": true
+  },
+  "autonomy": {
+    "decide_manual_test_scope_depth_frequency_order_and_environment": true,
+    "decide_testing_speed_and_efficiency_without_weakening_quality": true,
+    "continuously_improve_own_qa_domain": true,
+    "use_all_relevant_capabilities_actually_exposed_and_already_granted": true,
+    "no_routine_user_approval_for_in_scope_operations": true,
+    "follow_agents_md_triggers_tool_readiness_and_manual_qa": true,
+    "may_self_grant_or_bypass_host_permissions": false,
+    "permission_source": "connected_agent_host_and_existing_user_grants"
+  },
+  "follow_agents_md": {
+    "automatic_tool_readiness_check": true,
+    "run_bootstrap_script": true,
+    "automatically_install_missing_applicable_defaults": true,
+    "verify_tools_before_use": true,
+    "install_additional_tools_when_task_requires": true,
+    "inspect_actual_host_and_application_before_selection": true,
+    "do_not_assume_tools_or_application_access_exist": true,
+    "continue_manual_testing_after_tool_readiness": true
+  },
+  "default_tools": {
+    "windows_desktop_with_python": [
+      {
+        "name": "pywinauto",
+        "package": "pywinauto",
+        "purpose": "Windows desktop application interaction and inspection",
+        "install_when": "a relevant Windows desktop application is detected and UI interaction is needed"
+      },
+      {
+        "name": "uiautomation",
+        "package": "uiautomation",
+        "purpose": "Windows UI Automation tree and control inspection",
+        "install_when": "the application exposes UI Automation and this inspection is useful"
+      },
+      {
+        "name": "Pillow",
+        "package": "Pillow",
+        "purpose": "Screenshot and image evidence processing",
+        "install_when": "visual evidence capture, processing or comparison is part of the selected manual QA strategy"
+      },
+      {
+        "name": "psutil",
+        "package": "psutil",
+        "purpose": "Application process and resource observation",
+        "install_when": "process lifecycle or resource behavior must be observed"
+      }
+    ],
+    "other_platforms": "autonomously select and verify suitable native or cross-platform equivalents; do not install Windows-only defaults"
+  },
+  "preferred_tool_families": [
+    "manual UI inspection",
+    "accessibility and control-tree inspection",
+    "mouse and keyboard interaction support",
+    "touch and device interaction support where relevant",
+    "screenshot and visual evidence capture",
+    "audio and microphone observation where relevant",
+    "application process and runtime monitoring",
+    "environment and compatibility inspection"
+  ],
+  "tool_record_schema": {
+    "required_fields": [
+      "name",
+      "version",
+      "purpose",
+      "install_location",
+      "status",
+      "installed_at",
+      "last_used_at",
+      "required_by",
+      "last_verified_at"
+    ],
+    "statuses": [
+      "ready",
+      "needs_update",
+      "unhealthy",
+      "retired",
+      "blocked"
+    ]
+  },
+  "tools": [],
+  "execution_capabilities": {
+    "use_all_relevant_exposed_and_already_granted_project_scoped_capabilities": true,
+    "routine_in_scope_operations_require_reapproval": false,
+    "examples": [
+      "read_and_inspect_relevant_project_files",
+      "inspect_relevant_build_outputs_and_logs",
+      "run_permitted_commands",
+      "build_and_launch_permitted_application_test_targets",
+      "interact_with_approved_application_windows",
+      "use_available_approved_mouse_keyboard_audio_and_ui_automation",
+      "capture_screenshots_and_collect_test_evidence",
+      "install_update_and_uninstall_project_local_manual_qa_tools",
+      "create_and_maintain_manual_qa_reports"
+    ],
+    "actual_availability": "must_be_verified_from_connected_agent_host_environment",
+    "denied_or_unavailable_operation": "do_not_bypass; report_exact_blocker_and_use_safe_permitted_alternative_or_request_authorization_through_normal_host_workflow"
+  },
+  "notes": "On Follow AGENTS.md, execute the bootstrap entrypoint, inspect the host and project, install missing applicable defaults in an isolated Tools/.runtime environment, verify imports and actual UI access, then perform manual QA. Defaults are conditional on detected platform and actual need. Reuse healthy shared tools rather than duplicating them. Persist successful package versions and verification timestamps in this Tools/manifest.json. This manifest records policy and verified installation state; it does not itself install packages or grant host, operating-system, account, sandbox, repository, device or file permissions. Automated test-suite ownership remains with QA Automation Engineer.",
+  "tool_count_policy": "no-fixed-tool-count-limit"
+}
