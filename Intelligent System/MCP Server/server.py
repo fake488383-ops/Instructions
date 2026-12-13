@@ -148,8 +148,8 @@ def system_status() -> dict[str, Any]:
 @mcp.tool()
 def get_system_capabilities() -> dict[str, Any]:
     return {
-        "mcp_server": "Intelligent System", "agent_neutral": True,
-        "supported_hosts": "Any AI agent/client implementing MCP with local stdio server, tool discovery and tool invocation support",
+        "mcp_server": "Intelligent System", "agent_neutral": False, "configured_mcp_client": "Kilo Code",
+        "supported_hosts": "Kilo Code connected through its local stdio MCP client",
         "workflow_tools": list(MCP_TOOL_NAMES),
         "mcp_tool_count": len(MCP_TOOL_NAMES),
         "mcp_tool_count_scope": "Intelligent System server only; tools from other MCP servers are separate.",
