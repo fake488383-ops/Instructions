@@ -19,7 +19,7 @@ For Intelligent System tasks, first read `Intelligent System/Intelligence Engine
 
 ## 5 Task Final Report
 
-- **BEFORE:** Show only the existing feature's title; write `Missing` if the feature does not exist.
+- **BEFORE:** Show only the title of the feature that existed before the task; write `Missing` if no existing feature is present.
 - **AFTER:** Show only the title of the feature being added or integrated.
 - **ENGINEER SUMMARY:** List each relevant Engineer's role/title and a brief description of their completed contribution. Show only Engineers actually involved.
 - **TESTING SUMMARY:** Report real-time values from the connected AI Agent and Intelligent System: Tool Name, Testing Type, Child Feature, a brief performance value (e.g., `1.5 ms`), Count, and `PASS`/`FAIL`. Report only tests that were actually performed.
