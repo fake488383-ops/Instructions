@@ -78,7 +78,7 @@ See `UNIVERSAL_MCP_AGENT_COMPATIBILITY.md` for the agent-neutral connection cont
 
 ## MCP tool contract
 
-The server exposes 15 tools. `generate_final_report` assembles recorded evidence and gate facts; the Intelligence Engine must submit `engine_final_status` explicitly. The MCP layer rejects `PASS` if a required evidence gate is not satisfied. The server does not independently decide the final result.
+The server exposes 16 tools. `generate_final_report` assembles recorded evidence and gate facts; the Intelligence Engine must submit `engine_final_status` explicitly. The MCP layer rejects `PASS` if a required evidence gate is not satisfied. The server does not independently decide the final result.
 
 
 
@@ -97,8 +97,9 @@ The server exposes 15 tools. `generate_final_report` assembles recorded evidence
 - `record_manual_qa`
 - `get_workflow_status`
 - `generate_final_report`
+- `record_readiness_audit`
 
-The count refers only to this Intelligent System MCP server. Tools exposed by other connected MCP servers are separate. The connected host must compare its live discovery against the exact 15-name contract in `intelligent_system.config.json`.
+The count refers only to this Intelligent System MCP server. Tools exposed by other connected MCP servers are separate. The connected host must compare its live discovery against the exact 16-name contract in `intelligent_system.config.json`.
 
 ## Readiness and verification boundary
 
@@ -111,3 +112,12 @@ The MCP-side `.intelligent_system_state.json` is a local event/evidence journal 
 ## Engineer-owned tools
 
 All 25 Engineers, including both QA Engineers, own their own `Tools/` directory and `manifest.json`. Each Engineer independently selects, installs, configures, verifies, updates, replaces, inventories and removes its tools within its permitted Tools directory or a project-local environment. There is no central Tool Manager and no fixed tool-count limit. The MCP Server records and coordinates workflow; it does not manage Engineers' tool lifecycles.
+
+
+## Evidence-backed readiness audit
+
+The connected Agent must perform real host probes and submit their complete results through `record_readiness_audit`. A PASS requires live evidence for MCP server connection, exact MCP tool discovery, successful MCP tool invocation, Agent health, the exact Engineer registry, activation responses from all 25 Engineers, both QA tool environments, project structure/read/write and terminal/process execution. GUI interaction and Debug/Release build/launch checks are additionally required when applicable.
+
+The MCP Server stores the submitted audit; it cannot independently inspect the host Agent's private runtime or perform the probes itself. A configuration entry, tool manifest, folder, installer script or successful CI run is not proof of local readiness. The server's `system_status.status` describes only the server-side baseline; use `overall_readiness` for the most recently recorded host audit. Until a fresh evidence-backed audit passes, overall readiness remains `NOT_VERIFIED` or `NOT_READY`.
+
+The Engine's readiness-only lifecycle repairs safe in-scope failures through the connected Agent or an independent authorized host recovery channel, then repeats the failed probes. It does not begin product development until readiness passes. If the Agent is unavailable, or the MCP process is down and no independent recovery channel is available, record BLOCKED rather than claiming automatic recovery.
