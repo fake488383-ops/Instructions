@@ -1,22 +1,45 @@
-from Coordination.coordinator import ENGINEER_ORDER,DOMAIN_ENGINEERS
+"""Evidence-only final verification for the direct MCP workflow."""
+from Coordination.coordinator import DOMAIN_ENGINEERS, QA_ENGINEERS
+
+
 class Verifier:
-    def verify(self,t):
-        a={x.get("engineer"):x for x in t.get("assessments",[])}; w={x.get("owner"):x for x in t.get("domain_results",[])}
-        all25 = (
-            len(t.get("assessments", [])) == 25
-            and set(a) == set(ENGINEER_ORDER)
+    def verify(self, task: dict) -> dict:
+        assessments = {row.get("engineer"): row for row in task.get("assessments", [])}
+        packages = task.get("work_packages", [])
+        qa = {row.get("engineer"): row for row in task.get("qa_results", [])}
+        all_assessed = (
+            len(task.get("assessments", [])) == len(DOMAIN_ENGINEERS)
+            and set(assessments) == set(DOMAIN_ENGINEERS)
             and all(
-                a[name].get("status") in {"RELEVANT", "WORK_REQUIRED", "NO CHANGE REQUIRED"}
-                and isinstance(a[name].get("evidence"), str)
-                and bool(a[name]["evidence"].strip())
-                for name in ENGINEER_ORDER
+                row.get("status") in {"WORK REQUIRED", "NO CHANGE REQUIRED", "BLOCKED"}
+                and isinstance(row.get("evidence"), str) and bool(row["evidence"].strip())
+                for row in assessments.values()
             )
         )
-        domains=[]
-        for n in DOMAIN_ENGINEERS:
-            if a.get(n,{}).get("status")=="NO CHANGE REQUIRED": domains.append(True)
-            else:
-                r=w.get(n,{}); domains.append(r.get("status")=="PASS" and r.get("self_test_status")=="PASS" and bool(r.get("self_test_evidence") or r.get("evidence")))
-        q1=t.get("qa_automation") or {}; q2=t.get("qa_testing") or {}
-        gates={"all_25_assessed":all25,"all_domain_work_and_self_tests_pass":len(domains)==23 and all(domains),"qa_automation_pass_with_evidence":q1.get("status")=="PASS" and bool(q1.get("evidence")),"qa_testing_pass_with_evidence":q2.get("status")=="PASS" and bool(q2.get("evidence")),"no_unresolved_corrections":not t.get("unresolved_corrections",[])}
-        return {"passed":all(gates.values()),"gates":gates,"missing_assessments":[n for n in ENGINEER_ORDER if n not in a or a[n].get("status") not in {"RELEVANT", "WORK_REQUIRED", "NO CHANGE REQUIRED"} or not isinstance(a[n].get("evidence"), str) or not a[n]["evidence"].strip()],"missing_domain_work":[n for n in DOMAIN_ENGINEERS if a.get(n,{}).get("status") in {"RELEVANT","WORK_REQUIRED"} and n not in w]}
+        domain_work_pass = all(
+            package.get("status") == "DONE"
+            and isinstance(package.get("result"), dict)
+            and str(package["result"].get("self_test_status", "")).upper() == "PASS"
+            and bool(package["result"].get("self_test_evidence"))
+            for package in packages
+        )
+        qa_pass = all(
+            name in qa and qa[name].get("status") == "PASS"
+            and isinstance(qa[name].get("evidence"), str) and bool(qa[name]["evidence"].strip())
+            for name in QA_ENGINEERS
+        )
+        gates = {
+            "all_23_domain_engineers_assessed": all_assessed,
+            "all_required_domain_work_and_self_tests_pass": domain_work_pass,
+            "qa_automation_then_manual_pass": qa_pass,
+            "no_blocked_assessment_or_package": not any(
+                row.get("status") == "BLOCKED" for row in assessments.values()
+            ) and not any(package.get("status") == "BLOCKED" for package in packages),
+        }
+        return {
+            "passed": all(gates.values()),
+            "gates": gates,
+            "missing_assessments": [name for name in DOMAIN_ENGINEERS if name not in assessments],
+            "incomplete_packages": [p.get("package_id") for p in packages if p.get("status") != "DONE"],
+            "missing_qa": [name for name in QA_ENGINEERS if name not in qa or qa[name].get("status") != "PASS"],
+        }
