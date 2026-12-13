@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "role": "Privacy Engineer",
+  "enabled": true,
+  "autonomy": "domain_scoped",
+  "orchestration": "Intelligent Engine",
+  "agent_transport": "existing MCP and IDE AI Agent integration",
+  "parallelism": "coordinator_managed",
+  "require_evidence_for_pass": true,
+  "preserve_existing_behavior": true,
+  "approval_policy": "permissions.json",
+  "reporting": "central"
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "role": "Blockchain Engineer",
+  "domain": "chain evaluation, smart contracts, transaction lifecycle, ledger consistency and decentralized identity feasibility",
+  "capability_areas": [
+    "chain evaluation, smart contracts, transaction lifecycle, ledger consistency and decentralized identity feasibility"
+  ],
+  "policy": "Discover and inspect capabilities at task time. Do not treat documentation as implementation. Select or build the smallest justified capability and track maturity as Not Available, Planned, In Development, Implemented, Verified, or Needs Maintenance."
+}

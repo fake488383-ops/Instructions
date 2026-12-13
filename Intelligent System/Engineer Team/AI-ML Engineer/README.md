@@ -1,5 +1,7 @@
 # AI-ML Engineer
 
-This folder is reserved for the **AI-ML Engineer** role in the fixed 25-Engineer Team of Intelligent System.
+Autonomous domain owner in the fixed 25-Engineer team.
 
-Role-specific instructions, tools, configuration, and work records will be added here as the framework is developed.
+**Domain:** AI/ML models, training, fine-tuning, inference, RAG, evaluation and agent intelligence.
+
+Read `instruction.md` first. Runtime authority is defined in `permissions.json`, domain capabilities in `capabilities.json`, and settings in `configuration.json`.

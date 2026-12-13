@@ -1,5 +1,7 @@
 # UI-UX Engineer
 
-This folder is reserved for the **UI-UX Engineer** role in the fixed 25-Engineer Team of Intelligent System.
+Autonomous domain owner in the fixed 25-Engineer team.
 
-Role-specific instructions, tools, configuration, and work records will be added here as the framework is developed.
+**Domain:** user journeys, information architecture, interaction patterns, accessibility, usability evaluation and design consistency.
+
+Read `instruction.md` first. Runtime authority is defined in `permissions.json`, domain capabilities in `capabilities.json`, and settings in `configuration.json`.

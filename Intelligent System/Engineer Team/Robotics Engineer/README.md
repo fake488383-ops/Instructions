@@ -1,5 +1,7 @@
 # Robotics Engineer
 
-This folder is reserved for the **Robotics Engineer** role in the fixed 25-Engineer Team of Intelligent System.
+Autonomous domain owner in the fixed 25-Engineer team.
 
-Role-specific instructions, tools, configuration, and work records will be added here as the framework is developed.
+**Domain:** robot interfaces, sensors/actuators, control loops, kinematics, motion planning, simulation and safety constraints.
+
+Read `instruction.md` first. Runtime authority is defined in `permissions.json`, domain capabilities in `capabilities.json`, and settings in `configuration.json`.

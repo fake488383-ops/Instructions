@@ -1,5 +1,7 @@
 # Performance Engineer
 
-This folder is reserved for the **Performance Engineer** role in the fixed 25-Engineer Team of Intelligent System.
+Autonomous domain owner in the fixed 25-Engineer team.
 
-Role-specific instructions, tools, configuration, and work records will be added here as the framework is developed.
+**Domain:** profiling, benchmarking, CPU/memory/storage/network analysis, concurrency and bottleneck discovery.
+
+Read `instruction.md` first. Runtime authority is defined in `permissions.json`, domain capabilities in `capabilities.json`, and settings in `configuration.json`.

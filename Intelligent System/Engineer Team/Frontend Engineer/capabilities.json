@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "role": "Frontend Engineer",
+  "domain": "component architecture, UI implementation, state management, API integration, accessibility and frontend performance",
+  "capability_areas": [
+    "component architecture, UI implementation, state management, API integration, accessibility and frontend performance"
+  ],
+  "policy": "Discover and inspect capabilities at task time. Do not treat documentation as implementation. Select or build the smallest justified capability and track maturity as Not Available, Planned, In Development, Implemented, Verified, or Needs Maintenance."
+}
