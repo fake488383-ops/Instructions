@@ -41,6 +41,7 @@ class AutonomousIntelligentEngine:
         self.improvements = Improvements()
         self.max_readiness_cycles = max(1, min(int(max_readiness_cycles), 20))
         self.max_correction_rounds = max(0, min(int(max_correction_rounds), 10))
+        self._readiness_passed = False
 
     def _save(self, task, event, details=None):
         task.setdefault("events", []).append(
@@ -75,6 +76,7 @@ class AutonomousIntelligentEngine:
             audit = self.monitor.readiness()
             history.append({"cycle": number, "audit": audit})
             if audit["status"] == "PASS":
+                self._readiness_passed = True
                 return {
                     "status": "READY",
                     "readiness": "PASS",
@@ -83,6 +85,7 @@ class AutonomousIntelligentEngine:
                     "next_action": "Readiness passed with fresh host evidence. The user task may now enter the normal 25-Engineer workflow.",
                 }
             if audit["status"] == "BLOCKED":
+                self._readiness_passed = False
                 return {
                     "status": "BLOCKED",
                     "readiness": "NOT_READY",
@@ -93,6 +96,7 @@ class AutonomousIntelligentEngine:
 
             repair_method = getattr(self.agent, "repair_readiness", None)
             if not callable(repair_method):
+                self._readiness_passed = False
                 return {
                     "status": "NOT_READY",
                     "readiness": "FAIL",
@@ -125,6 +129,7 @@ class AutonomousIntelligentEngine:
                         "next_action": "A readiness repair did not complete. Review the recorded blocker, then resume readiness; do not start product development.",
                     }
 
+        self._readiness_passed = False
         return {
             "status": "NOT_READY",
             "readiness": "FAIL",
@@ -218,6 +223,8 @@ class AutonomousIntelligentEngine:
     def run_task(self, request, constraints=""):
         if not isinstance(request, str) or not request.strip():
             raise ValueError("Task request cannot be empty.")
+        if not self._readiness_passed:
+            raise RuntimeError("The readiness-only gate must PASS before product development can start.")
         if not self.monitor.health()["healthy"]:
             raise RuntimeError("Agent disconnected; no work was simulated.")
 
