@@ -25,9 +25,10 @@
       "generate_final_report",
       "record_readiness_audit"
     ],
-    "agent_neutral": true,
-    "client_requirement": "The client must implement the MCP protocol and support local stdio server connections, tool discovery and tool invocation. Client-specific configuration syntax and host-side execution capabilities are determined by that client.",
-    "version": "1.6.0"
+    "agent_neutral": false,
+    "client_requirement": "Kilo Code connects directly to this local stdio MCP server, invokes Intelligence Engine workflow tools, executes returned work packages through its supported host/agent capabilities, and submits fresh evidence.",
+    "version": "1.6.0",
+    "configured_client": "Kilo Code"
   },
   "project": {
     "root_env": "AGENTIX_FRAMEWORK_ROOT",
