@@ -41,7 +41,6 @@
       "project_write",
       "terminal_process_execution",
       "mcp_tool_discovery",
-      "mcp_tool_invocation",
       "engineer_activation",
       "qa_automation_tool_verification",
       "qa_testing_tool_verification"
