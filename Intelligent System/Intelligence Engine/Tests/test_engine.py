@@ -4,228 +4,121 @@ from pathlib import Path
 
 from Core.engine import AutonomousIntelligentEngine
 from Core.state import StateStore
-from Coordination.coordinator import ENGINEER_ORDER, DOMAIN_ENGINEERS
+from Coordination.coordinator import DOMAIN_ENGINEERS, QA_ENGINEERS
+from Monitoring.monitor import Monitor
+from Recovery.recovery import Recovery
 
 
-class FakeAgent:
-    def health(self):
-        return {"healthy": True}
-
-    def mcp_health(self):
-        return {"healthy": True, "tool_invocation": "PASS"}
-
-    def assess(self, name, task):
-        return {
-            "status": "RELEVANT" if name == "Backend Engineer" else "NO CHANGE REQUIRED",
-            "evidence": f"Live assessment response from {name}.",
-        }
-
-    def execute_domain(self, name, task):
-        return {
-            "status": "PASS",
-            "self_test_status": "PASS",
-            "self_test_evidence": "unit evidence",
-            "evidence": "implementation evidence",
-        }
-
-    def qa_automation(self, task):
-        return {"status": "PASS", "evidence": "automated test evidence"}
-
-    def qa_testing(self, task):
-        return {"status": "PASS", "evidence": "manual runtime evidence"}
-
-    def recover(self, failure):
-        return {"recovered": True}
-
-    def readiness_audit(self):
-        checks = {
-            name: {"status": "PASS", "evidence": f"verified {name}"}
-            for name in (
-                "mcp_server_connection", "mcp_tool_discovery", "mcp_tool_invocation",
-                "agent_health", "engineer_registry", "qa_automation_tools",
-                "qa_testing_tools", "project_structure", "project_read",
-                "project_write", "terminal_process_execution",
-            )
-        }
-        checks["engineer_activation"] = {
-            "status": "PASS",
-            "evidence": "All 25 Engineers returned live activation responses.",
-            "engineers": [
-                {"name": name, "status": "PASS", "evidence": f"response from {name}"}
-                for name in ENGINEER_ORDER
-            ],
-        }
-        return {
-            "checks": checks,
-            "gui_application_applicable": False,
-            "build_launch_applicable": False,
-        }
-
-    def repair_readiness(self, issue):
-        return {"status": "PASS", "evidence": "Readiness repair completed."}
+def domain_assessments(work_required=False):
+    rows = []
+    for name in DOMAIN_ENGINEERS:
+        required = work_required and name == "Backend Engineer"
+        rows.append({
+            "engineer": name,
+            "status": "WORK REQUIRED" if required else "NO CHANGE REQUIRED",
+            "rationale": "Implement the scoped backend change." if required else "No domain change is needed.",
+            "evidence": f"Live assessment evidence from {name}.",
+            **({
+                "package_id": "backend-package",
+                "scope": "Implement the requested backend behavior.",
+                "acceptance_criteria": ["Backend behavior passes its unit checks."],
+                "resources": ["Backend/src/service.py"],
+            } if required else {}),
+        })
+    return rows
 
 
-class EngineTests(unittest.TestCase):
-    def test_registry(self):
-        self.assertEqual((len(ENGINEER_ORDER), len(DOMAIN_ENGINEERS)), (25, 23))
-        self.assertEqual(
-            ENGINEER_ORDER[-2:],
-            ["QA Automation Engineer", "QA Testing Engineer"],
-        )
-
-    def test_complete_workflow(self):
+class EngineRuntimeTests(unittest.TestCase):
+    def test_direct_mcp_workflow_completes_without_adapter(self):
         with tempfile.TemporaryDirectory() as directory:
-            engine = AutonomousIntelligentEngine(
-                FakeAgent(), Path(directory) / "state.db"
-            )
-            self.assertEqual(engine.run_readiness()["status"], "READY")
-            task = engine.run_task("Test task")
-            self.assertEqual(task["status"], "PASS")
-            self.assertEqual(len(task["assessments"]), 25)
+            engine = AutonomousIntelligentEngine(Path(directory) / "engine.db", max_parallel=3)
+            task = engine.create_task("Implement backend behavior")
+            task = engine.record_assessments(task["task_id"], domain_assessments(work_required=True))
+            batch = engine.next_batch(task["task_id"])
+            self.assertEqual(batch["dispatch_mode"], "SINGLE")
+            self.assertEqual(batch["ready_packages"][0]["package_id"], "backend-package")
+            engine.record_execution(task["task_id"], "backend-package", {
+                "status": "PASS",
+                "evidence": "Backend implementation completed by Kilo Code.",
+                "self_test_status": "PASS",
+                "self_test_evidence": "Backend unit tests passed.",
+            })
+            engine.record_qa(task["task_id"], QA_ENGINEERS[0], {
+                "status": "PASS", "evidence": "Automated QA passed."
+            })
+            engine.record_qa(task["task_id"], QA_ENGINEERS[1], {
+                "status": "PASS", "evidence": "Manual QA passed."
+            })
+            final = engine.finalize(task["task_id"])
+            self.assertEqual(final["status"], "PASS")
             self.assertIsNotNone(engine.get_task(task["task_id"]))
 
-    def test_qa_evidence_gate(self):
-        class Bad(FakeAgent):
-            def qa_testing(self, task):
-                return {"status": "PASS", "evidence": ""}
-
+    def test_requires_all_23_domain_assessments(self):
         with tempfile.TemporaryDirectory() as directory:
-            engine = AutonomousIntelligentEngine(
-                Bad(), Path(directory) / "state.db"
+            engine = AutonomousIntelligentEngine(Path(directory) / "engine.db")
+            task = engine.create_task("Test")
+            with self.assertRaisesRegex(ValueError, "Missing mandatory"):
+                engine.record_assessments(task["task_id"], domain_assessments()[:-1])
+
+    def test_qa_cannot_start_before_domain_integration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = AutonomousIntelligentEngine(Path(directory) / "engine.db")
+            task = engine.create_task("Test")
+            engine.record_assessments(task["task_id"], domain_assessments(work_required=True))
+            with self.assertRaisesRegex(ValueError, "all domain work packages"):
+                engine.record_qa(task["task_id"], QA_ENGINEERS[0], {
+                    "status": "PASS", "evidence": "Should not be accepted."
+                })
+
+    def test_qa_order_is_enforced(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = AutonomousIntelligentEngine(Path(directory) / "engine.db")
+            task = engine.create_task("Test")
+            engine.record_assessments(task["task_id"], domain_assessments())
+            with self.assertRaisesRegex(ValueError, "only after QA Automation"):
+                engine.record_qa(task["task_id"], QA_ENGINEERS[1], {
+                    "status": "PASS", "evidence": "Manual QA evidence."
+                })
+
+    def test_genuine_blocked_assessment_does_not_invent_access(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = AutonomousIntelligentEngine(Path(directory) / "engine.db")
+            task = engine.create_task("Test")
+            rows = domain_assessments()
+            rows[0]["status"] = "BLOCKED"
+            rows[0]["rationale"] = "A required host permission is not present."
+            engine.record_assessments(task["task_id"], rows)
+            self.assertEqual(engine.finalize(task["task_id"])["status"], "BLOCKED")
+
+    def test_monitor_validates_fresh_host_evidence_without_probing_host(self):
+        checks = {
+            name: {"status": "PASS", "evidence": f"Evidence for {name}"}
+            for name in (
+                "mcp_server_connection", "mcp_tool_discovery", "mcp_tool_invocation",
+                "agent_health", "engineer_registry", "engineer_activation",
+                "qa_automation_tools", "qa_testing_tools", "project_structure",
+                "project_read", "project_write", "terminal_process_execution",
             )
-            engine.run_readiness()
-            self.assertEqual(engine.run_task("Test")["status"], "FAIL")
+        }
+        checks["engineer_activation"]["engineers"] = [
+            {"name": name, "status": "PASS", "evidence": f"Activation evidence for {name}"}
+            for name in DOMAIN_ENGINEERS + QA_ENGINEERS
+        ]
+        result = Monitor().readiness({"checks": checks})
+        self.assertEqual(result["status"], "PASS")
 
-    def test_offline_blocks(self):
-        class Offline(FakeAgent):
-            def health(self):
-                return {"healthy": False}
-
-        with tempfile.TemporaryDirectory() as directory:
-            engine = AutonomousIntelligentEngine(
-                Offline(), Path(directory) / "state.db"
-            )
-            with self.assertRaises(RuntimeError):
-                engine.run_task("Test")
-
-    def test_readiness_requires_live_audit_and_all_25_engineers(self):
-        class ReadinessAgent(FakeAgent):
-            def readiness_audit(self):
-                checks = {
-                    name: {"status": "PASS", "evidence": f"verified {name}"}
-                    for name in (
-                        "mcp_server_connection", "mcp_tool_discovery",
-                        "mcp_tool_invocation", "agent_health", "engineer_registry",
-                        "qa_automation_tools", "qa_testing_tools", "project_structure",
-                        "project_read", "project_write", "terminal_process_execution",
-                    )
-                }
-                checks["engineer_activation"] = {
-                    "status": "PASS",
-                    "evidence": "All registered Engineers responded to live activation probes.",
-                    "engineers": [
-                        {"name": name, "status": "PASS", "evidence": f"live response from {name}"}
-                        for name in ENGINEER_ORDER
-                    ],
-                }
-                return {"checks": checks, "gui_application_applicable": False, "build_launch_applicable": False}
-
-        with tempfile.TemporaryDirectory() as directory:
-            engine = AutonomousIntelligentEngine(ReadinessAgent(), Path(directory) / "state.db")
-            result = engine.run_readiness()
-            self.assertEqual(result["status"], "READY")
-            self.assertFalse(result["product_development_started"])
-
-    def test_readiness_repair_rechecks_until_pass(self):
-        class RepairingAgent(FakeAgent):
-            def __init__(self):
-                self.audits = 0
-
-            def readiness_audit(self):
-                self.audits += 1
-                checks = {
-                    name: {"status": "PASS", "evidence": f"verified {name}"}
-                    for name in (
-                        "mcp_server_connection", "mcp_tool_discovery",
-                        "mcp_tool_invocation", "agent_health", "engineer_registry",
-                        "qa_automation_tools", "qa_testing_tools", "project_structure",
-                        "project_read", "project_write", "terminal_process_execution",
-                    )
-                }
-                checks["engineer_activation"] = {
-                    "status": "PASS", "evidence": "activation verified",
-                    "engineers": [
-                        {"name": name, "status": "PASS", "evidence": "live response"}
-                        for name in ENGINEER_ORDER
-                    ],
-                }
-                if self.audits == 1:
-                    checks["mcp_tool_discovery"] = {"status": "FAIL", "evidence": ""}
-                return {"checks": checks, "gui_application_applicable": False, "build_launch_applicable": False}
-
-            def repair_readiness(self, issue):
-                return {"status": "PASS", "evidence": "Host Agent repaired MCP discovery configuration."}
-
-        with tempfile.TemporaryDirectory() as directory:
-            agent = RepairingAgent()
-            engine = AutonomousIntelligentEngine(agent, Path(directory) / "state.db")
-            result = engine.run_readiness()
-            self.assertEqual(result["status"], "READY")
-            self.assertEqual(agent.audits, 2)
-
-    def test_qa_failure_is_corrected_and_retested(self):
-        class CorrectingAgent(FakeAgent):
-            def __init__(self):
-                self.automation_runs = 0
-
-            def qa_automation(self, task):
-                self.automation_runs += 1
-                if self.automation_runs == 1:
-                    return {
-                        "status": "FAIL",
-                        "evidence": "Regression test failed.",
-                        "failed_checks": [{"owner": "Backend Engineer", "check": "backend regression", "evidence": "test failure"}],
-                    }
-                return {"status": "PASS", "evidence": "Regression suite passed after correction."}
-
-            def assign_correction(self, issue, task):
-                return {
-                    "status": "PASS", "evidence": "Backend regression corrected and unit-tested.",
-                    "self_test_status": "PASS", "self_test_evidence": "Backend correction unit test passed.",
-                }
-
-        with tempfile.TemporaryDirectory() as directory:
-            agent = CorrectingAgent()
-            engine = AutonomousIntelligentEngine(agent, Path(directory) / "state.db")
-            self.assertEqual(engine.run_readiness()["status"], "READY")
-            task = engine.run_task("Test correction lifecycle")
-            self.assertEqual(task["status"], "PASS")
-            self.assertEqual(agent.automation_runs, 2)
-            self.assertEqual(len(task["corrections"]), 1)
-
-    def test_readiness_without_adapter_is_blocked(self):
-        with tempfile.TemporaryDirectory() as directory:
-            class NoAuditAgent(FakeAgent):
-                readiness_audit = None
-
-            engine = AutonomousIntelligentEngine(NoAuditAgent(), Path(directory) / "state.db")
-            result = engine.run_readiness()
-            self.assertEqual(result["status"], "BLOCKED")
-
-    def test_database_file_can_be_removed_after_use(self):
-        with tempfile.TemporaryDirectory() as directory:
-            database_path = Path(directory) / "state.db"
-            store = StateStore(database_path)
-            store.save(
-                {
-                    "task_id": "cleanup-check",
-                    "updated_at": "2026-01-01T00:00:00+00:00",
-                    "status": "PASS",
-                }
-            )
-            self.assertEqual(store.get("cleanup-check")["status"], "PASS")
-            database_path.unlink()
-            self.assertFalse(database_path.exists())
+    def test_recovery_only_plans_and_requires_fresh_verification(self):
+        recovery = Recovery(max_attempts=2)
+        plan = recovery.plan({"failure": "MCP tool discovery failed"}, 1)
+        self.assertEqual(plan["status"], "REPAIR_PLAN_READY")
+        self.assertTrue(plan["host_execution_required"])
+        self.assertEqual(
+            recovery.verify(
+                {"status": "PASS", "evidence": "Kilo Code repaired MCP configuration."},
+                {"healthy": True},
+            )["status"],
+            "PASS",
+        )
 
 
 if __name__ == "__main__":
