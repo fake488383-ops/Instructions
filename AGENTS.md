@@ -10,6 +10,7 @@ Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies sep
 
 ## 3 Golden Rules
 
+- **Existing Architecture:** Follow the architecture already established in the project.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
 ## 3A Intelligent System Entry Point
