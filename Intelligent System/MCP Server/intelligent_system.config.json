@@ -5,7 +5,7 @@
     "transport": "stdio",
     "entrypoint": "MCP Server/server.py",
     "host_compatibility": "Any MCP-compatible AI agent/client that supports local stdio server connections, tool discovery and tool invocation",
-    "expected_tool_count": 15,
+    "expected_tool_count": 16,
     "tool_count_scope": "Intelligent System MCP server only; tools from other connected MCP servers are counted separately.",
     "expected_tools": [
       "system_status",
@@ -22,7 +22,8 @@
       "record_automation_qa",
       "record_manual_qa",
       "get_workflow_status",
-      "generate_final_report"
+      "generate_final_report",
+      "record_readiness_audit"
     ],
     "agent_neutral": true,
     "client_requirement": "The client must implement the MCP protocol and support local stdio server connections, tool discovery and tool invocation. Client-specific configuration syntax and host-side execution capabilities are determined by that client."
@@ -62,6 +63,37 @@
       "QA Automation Engineer",
       "QA Testing Engineer"
     ],
+    "readiness_gate": {
+      "must_pass_before_product_development": true,
+      "required_checks": [
+        "mcp_server_connection",
+        "mcp_tool_discovery",
+        "mcp_tool_invocation",
+        "agent_health",
+        "engineer_registry",
+        "engineer_activation",
+        "qa_automation_tools",
+        "qa_testing_tools",
+        "project_structure",
+        "project_read",
+        "project_write",
+        "terminal_process_execution"
+      ],
+      "conditional_checks": [
+        "gui_application_interaction",
+        "debug_release_build_launch"
+      ],
+      "all_25_engineers_require_live_response_and_evidence": true,
+      "repair_then_reaudit": true,
+      "bounded_cycles_and_resumable_blockers": true,
+      "never_mark_ready_from_configuration_or_manifest_presence_alone": true
+    },
+    "correction_loop": {
+      "route_failed_checks_to_registered_owner": true,
+      "require_correction_evidence": true,
+      "rerun_automation_then_manual_qa": true,
+      "bounded_rounds_and_resumable_failures": true
+    },
     "qa_maturity": "basic_now_advanced_later",
     "qa_correction_routing": "direct_to_responsible_engineer_with_central_monitoring",
     "critical_issue_escalation": [
