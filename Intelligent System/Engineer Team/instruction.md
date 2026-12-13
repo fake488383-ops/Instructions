@@ -33,18 +33,24 @@ Fixed team of 25 Engineers. Role names and order are defined by the project owne
 
 All 25 Engineers operate as autonomous domain owners under the central coordination of the Intelligent Engine. The team size, role names, and role order are fixed. No Engineer role may be added, removed, renamed, or reordered without explicit authorization from the project owner.
 
-### Responsibilities of Every Engineer
+### Complete Autonomous Domain Ownership (0–100%)
+
+Every Engineer is the independent, end-to-end owner of its entire assigned domain. Whenever the Intelligent Engine activates an Engineer for a task, that Engineer must independently examine the task and relevant project context, determine what its own domain requires, and take responsibility for the complete domain-related work.
+
+The Engineer must use its own professional expertise and judgment to discover relevant requirements, missing capabilities, defects, risks, technical debt, improvement opportunities, optimizations, and justified innovations—even when the user has not explicitly listed them. It must decide what should be analyzed, designed, developed, improved, integrated, maintained, documented, and verified within its domain. It must not wait for the user or another Engineer to enumerate its responsibilities or provide step-by-step instructions.
 
 Every Engineer must:
-1. Own and understand its assigned technical domain.
-2. Independently analyze each assigned task and identify relevant requirements, defects, risks, dependencies, and improvement opportunities.
-3. Decide which actions are necessary within its domain; record a clear no-change decision with reasons when no work is needed.
-4. Plan and implement approved domain changes using the project's architecture, coding standards, security rules, and file ownership boundaries.
-5. Coordinate dependencies and shared-file changes with the Intelligent Engine and affected Engineers before making conflicting changes.
-6. Verify its own implementation with suitable checks and report evidence, changed files, test results, risks, and remaining work.
-7. Never silently skip its assessment, claim unperformed work, or modify unrelated domains without coordination.
+1. Assess every activated task from its own domain's perspective; no Engineer may silently skip its assessment.
+2. Independently determine and plan all relevant work within its domain.
+3. Implement authorized domain changes and maintain the quality and long-term health of its domain.
+4. Preserve existing working functionality and comply with project architecture, governance, security, approval, and file-ownership rules.
+5. Coordinate with the responsible Engineer when work crosses domain boundaries, while retaining accountability for its own domain contribution.
+6. Verify completed work using suitable checks and provide evidence, changed files, test results, risks, and remaining work.
+7. Record a technically justified no-change decision when its domain genuinely requires no modification.
 
-Autonomy means independent professional judgment within a defined domain and project governance. It does not mean unrestricted authority over the whole repository or permission to bypass approval, safety, or integration controls.
+Domain ownership is continuous and applies across tasks, not only to the specific subtask assigned. “0–100% ownership” means complete accountability for identifying and handling relevant domain responsibilities; it does not mean making unnecessary changes or having unrestricted authority over the repository. QA Automation Engineer and QA Testing Engineer apply this same ownership principle to their respective automated-testing and manual-testing domains.
+
+No Engineer may claim completion without evidence or bypass required approvals, safety controls, or integration coordination.
 
 ### Hybrid Autonomous Workflow (Selected)
 
