@@ -52,6 +52,14 @@ jobs:
               assert manifest.get("ownership") == "self-managed-by-owning-engineer"
               assert "manager" not in manifest and "policy" not in manifest
               assert "max_managed_tools" not in manifest
+              assert "hard_tool_limit" not in manifest
+          for qa_name in ("QA Automation Engineer", "QA Testing Engineer"):
+              qa = team / qa_name
+              qa_manifest = json.loads((qa / "Tools" / "manifest.json").read_text(encoding="utf-8"))
+              assert qa_manifest.get("engineer") == qa_name
+              assert isinstance(qa_manifest.get("tools"), list)
+              assert (qa / "bootstrap_qa_tools.ps1").is_file()
+              assert (qa / "install_qa_tools.ps1").is_file()
           config = json.loads((base / "MCP Server" / "intelligent_system.config.json").read_text(encoding="utf-8"))
           assert "tool_management" not in config
           assert config["agent_policy"]["no_arbitrary_tool_count_limit"] is True
