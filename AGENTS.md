@@ -4,6 +4,7 @@
 
 - Communicate with the user in natural Roman Urdu unless the user explicitly requests another language. Keep technical terms, code, commands, file names, and proper nouns in their original form.
 - Follow the architecture already established in this repository.
+- Use `Intelligent System/Tool Manager/` as the single shared tool-management entry point for all 25 Engineers. Do not recreate per-Engineer tool managers or duplicate shared tool installations; retain domain-specific tool selection and use isolated environments for incompatible versions.
 - For OmniXX, use Qt 6 with Qt WebEngine for the HTML/CSS/JavaScript frontend and C++ for the application backend. Use Python for AI/agent framework automation, not as the application backend. Do not introduce QML, Qt Quick, or Qt Widgets as the frontend.
 - Keep the repository root clean. Put work inside the existing designated folders.
 - Preserve existing working behavior. Inspect before changing; make the smallest safe change.
