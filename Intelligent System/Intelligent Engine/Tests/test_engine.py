@@ -3,9 +3,9 @@ import unittest
 
 engine_module = importlib.import_module("Intelligent System.Intelligent Engine.engine")
 models_module = importlib.import_module("Intelligent System.Intelligent Engine.models")
-coordination_module = importlib.import_module("Intelligent System.Intelligent Engine.coordination")
-verification_module = importlib.import_module("Intelligent System.Intelligent Engine.verification")
-qa_module = importlib.import_module("Intelligent System.Intelligent Engine.qa.lifecycle")
+coordination_module = importlib.import_module("Intelligent System.Intelligent Engine.Coordination")
+verification_module = importlib.import_module("Intelligent System.Intelligent Engine.Verification")
+qa_module = importlib.import_module("Intelligent System.Intelligent Engine.QualityAssurance.lifecycle")
 
 IntelligentEngine = engine_module.IntelligentEngine
 ENGINEER_ROLES = models_module.ENGINEER_ROLES
