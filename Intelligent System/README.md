@@ -2,6 +2,17 @@
 
 Yeh folder Intelligent System framework ki tamam implementation, configuration, documentation, testing, tools, monitoring, recovery aur reports ka exclusive home hai.
 
+## Agent instructions and roadmap
+
+Tamam agent-wide instructions, system overview, Engineering Discipline table, task roadmap, Golden Rules, governance, permissions, readiness workflow, QA gate aur final-report contract yahan maintain hote hain:
+
+- `Agent System/README.md` — authoritative discovery hub aur required reading order.
+- `Agent System/AGENT_ROADMAP.md` — system overview, component table, fixed 25-Engineer table, lifecycle aur workflow.
+- `Agent System/GOLDEN_RULES.md` — permanent agent behavior aur end-to-end ownership.
+- `Agent System/GOVERNANCE.md` — standing authorization, safety boundaries, readiness, development QA, architecture conventions aur report contract.
+
+Repository root ka `AGENTS.md` sirf entry point hai. Agent ko sab se pehle `Agent System/README.md` discover aur read karna hai.
+
 ## Strict project file placement
 
 - Intelligent System se related har file aur directory `Intelligent System/` ke andar hi banegi. Is mein source code, configuration, test scripts, test data, test results, reports, logs, screenshots, recordings, temporary files, caches aur generated artifacts shamil hain.
@@ -16,7 +27,7 @@ Yeh folder Intelligent System framework ki tamam implementation, configuration, 
 
 ## Ownership
 
-- `AGENTS.md` sirf entry point hai jo AI Agent ko Intelligent System discover aur connect karne mein madad deta hai. Intelligent System ki actual logic aur operational policies yahan `Intelligent System/` ke andar maintain hongi.
+- `AGENTS.md` repository entry point hai; substantive agent/system policies `Agent System/` ke andar hain.
 - Shared framework components apne relevant Intelligent System component folders mein rahenge.
 - Engineer-specific implementation aur artifacts apne respective Engineer folders mein rahenge.
 - Shared tools sirf `Tool Manager/Tools/` mein rahenge.
