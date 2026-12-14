@@ -1,5 +1,11 @@
 # Governance, Permissions, Readiness and QA Policy
 
+## Intelligent System activation and single-coordinator rule
+
+The AI Agent must discover the system through `Intelligent System/Agent System/README.md` and follow its required reading order. Treat commands such as `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, and `follow agile roadmap` as requests to enter the defined Intelligent System workflow.
+
+There is exactly one system-level coordinator: `Intelligent Engine`. Self-evaluation, system assessment, planning, monitoring, recovery, learning, and improvement are capabilities of this same Engine, not separate competing Engines. The connected IDE AI Agent performs actual reasoning/host operations through the configured MCP Server/AgentGateway. Do not infer that a documented capability is live; verify it through the actual host and runtime evidence.
+
 ## Owner's standing project authorization
 
 The Project Owner grants all 25 Engineers and the Intelligent Engine/IDE Agent standing authorization to decide and perform actions reasonably necessary for authorized tasks inside the approved project/workspace, without repeated per-action approval.
