@@ -29,7 +29,7 @@ The first user command is **Follow AGENTS.md**. The IDE Agent must:
 - A green MCP indicator alone is not the complete readiness proof; the agent must successfully call the verification tool.
 - Local unit-test success does not prove live gateway execution, Engineer activation, or desktop UI behavior.
 - Evidence fields must describe real operations and outputs. Never fabricate PASS results.
-- The IDE Agent performs diagnosis and safe repairs. Protected actions, credential access, destructive changes, production changes, and operations outside the approved workspace require user approval.
+- The Owner's standing authorization covers ordinary actions inside the approved project/workspace; do not repeatedly ask for routine per-action approval. Use safeguards for project changes: inspect ownership and dependencies, preserve rollback for risky work where practical, and verify results. This authorization does not bypass OS/host permissions, authentication, sandboxing, security controls or safety boundaries. External-account, system-wide, production-impacting and sensitive credential operations remain outside default project scope.
 - Retry actionable failures until they pass. If a blocker requires unavailable credentials, external access, user approval, or a host capability, report it as BLOCKED rather than looping forever or claiming readiness.
 - Readiness records are held in memory for the current MCP server process and reset when that process restarts. Run the audit again after a restart.
 
