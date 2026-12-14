@@ -3,7 +3,7 @@ import unittest
 
 
 audit_module = importlib.import_module(
-    "Intelligent System.Intelligent Engine.readiness.audit"
+    "Intelligent System.Intelligent Engine.Readiness.audit"
 )
 
 
