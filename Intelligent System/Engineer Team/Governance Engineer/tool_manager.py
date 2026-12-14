@@ -1,5 +1,25 @@
-"""Select existing tools; installation requests always require policy and approval checks."""
-def select_tools(task,available_tools):
- words=set(str(task.get("prompt","")).lower().split())
- return [t for t in available_tools if t.get("available") and any(w in t.get("description","").lower() for w in words if len(w)>3)]
-def request_install(tool,reason): return {"tool":tool,"reason":reason,"requires_compatibility_review":True,"requires_security_review":True,"requires_approval":True}
+"""Discover tools and request installations through the connected IDE-agent adapter."""
+def discover_tools(adapter, task, role, domain):
+    discover = getattr(adapter, "discover_tools", None)
+    if not callable(discover):
+        return []
+    result = discover({"task": task, "engineer": role, "domain": domain})
+    if result is None:
+        return []
+    if not isinstance(result, list):
+        raise TypeError("discover_tools must return a list")
+    return result
+
+def install_tool(adapter, tool, scope, policy, approval_provider=None, task=None):
+    if scope not in {"project", "user", "system", "global"}:
+        raise ValueError("invalid installation scope")
+    if scope in {"system", "global"}:
+        try:
+            from .execution import authorize_action
+        except ImportError:
+            from execution import authorize_action
+        authorize_action("system_wide_or_global_tool_installation", policy, approval_provider, task)
+    installer = getattr(adapter, "install_tool", None)
+    if not callable(installer):
+        raise RuntimeError("Agent adapter does not expose tool installation")
+    return installer({"tool": tool, "scope": scope, "reason": "Required by domain task"})

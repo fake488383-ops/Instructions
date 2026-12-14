@@ -1,41 +1,35 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "role": "DevOps Engineer",
   "domain": "CI/CD, reproducible builds, environment provisioning, deployment automation, artifacts and infrastructure",
+  "autonomy": "FULL_DOMAIN_AUTONOMY",
+  "scope": "assigned_domain_and_authorized_project_workspace",
   "allow": [
-    "project_read",
-    "domain_analysis",
-    "domain_design",
-    "domain_decisions",
-    "authorized_file_create",
-    "authorized_file_modify",
-    "dependency_inspection",
-    "tool_discovery",
-    "permitted_tool_execution",
-    "self_verification",
-    "report_submission",
-    "cross_domain_coordination"
+    "*"
   ],
   "approval_required": [
-    "file_delete",
-    "bulk_move_or_rename",
-    "breaking_interface_change",
-    "material_architecture_or_data_migration",
-    "dependency_installation_or_upgrade",
-    "permission_or_policy_change",
-    "secret_or_credential_access",
-    "external_side_effect",
-    "production_deployment_or_release",
-    "irreversible_or_destructive_operation",
-    "changes_outside_domain"
+    "destructive_or_irreversible_operation",
+    "bulk_delete_or_repository_wide_restructure",
+    "production_deployment_or_production_data_change",
+    "system_wide_or_global_tool_installation",
+    "credential_or_secret_access",
+    "security_or_privacy_policy_change",
+    "permission_or_access_boundary_change",
+    "external_account_or_external_service_side_effect",
+    "write_outside_authorized_workspace",
+    "cross_domain_write_without_owner_coordination"
   ],
   "deny": [
-    "credential_disclosure",
-    "security_or_privacy_bypass",
+    "credential_exfiltration_or_disclosure",
     "unauthorized_access",
-    "unapproved_destructive_action",
-    "false_test_or_success_claim",
-    "unapproved_production_change"
+    "security_or_privacy_control_bypass",
+    "unapproved_destructive_or_production_operation",
+    "false_test_or_completion_claim",
+    "tampering_with_audit_or_evidence"
   ],
-  "enforcement_note": "This file is policy data only. Intelligent Engine and execution adapter must enforce every action; file presence alone grants no operating-system or repository permission."
+  "enforcement": {
+    "required": true,
+    "owner": "Intelligent Engine execution boundary",
+    "note": "Policy data is not an OS permission grant. The connected IDE AI Agent and runtime adapter must enforce scope, deny rules, and approvals for every action."
+  }
 }

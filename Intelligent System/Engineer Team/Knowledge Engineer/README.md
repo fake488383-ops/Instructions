@@ -1,7 +1,14 @@
 # Knowledge Engineer
 
-Autonomous domain owner in the fixed 25-Engineer team.
+**Domain:** knowledge ingestion, normalization, metadata, indexing, retrieval, provenance, deduplication, freshness and versioning
 
-**Domain:** knowledge ingestion, normalization, metadata, indexing, retrieval, provenance, deduplication, freshness and versioning.
+This Engineer is the independent owner of its domain under **FULL DOMAIN AUTONOMY** within the authorized project workspace.
 
-Read `instruction.md` first. Runtime authority is defined in `permissions.json`, domain capabilities in `capabilities.json`, and settings in `configuration.json`.
+- `instruction.md`: universal autonomy contract and domain responsibilities.
+- `permissions.json`: full domain authority and protected-action boundaries.
+- `capabilities.json` / `configuration.json`: capability policy and runtime settings.
+- `engine.py`: entry point; requires the coordinator to inject the connected VS Code AI Agent adapter.
+- The Engineer assesses, decides, executes, verifies, and reports through that adapter.
+- QA Automation Engineer and QA Testing Engineer retain independent final QA duties.
+
+Policy files do not themselves grant machine access; the connected agent and runtime must enforce them.

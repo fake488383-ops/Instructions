@@ -1,12 +1,36 @@
-"""Entry point; the connected Intelligent Engine supplies an approved IDE-agent adapter."""
+"""Domain Engineer entry point; coordinator injects the connected IDE-agent adapter."""
 import json
 from pathlib import Path
-from execution import execute
-from reporter import report
-ROOT=Path(__file__).resolve().parent
-def load(name): return json.loads((ROOT/name).read_text(encoding="utf-8"))
+try:
+    from .decision_engine import build_assessment_request
+    from .execution import execute
+    from .reporter import build_report
+    from .tool_manager import discover_tools
+except ImportError:
+    from decision_engine import build_assessment_request
+    from execution import execute
+    from reporter import build_report
+    from tool_manager import discover_tools
+ROOT = Path(__file__).resolve().parent
+
+def _load(filename):
+    return json.loads((ROOT / filename).read_text(encoding="utf-8"))
+
 def run_task(task, agent_adapter, approval_provider=None):
- p,c,s=load("permissions.json"),load("capabilities.json"),load("configuration.json")
- if not s.get("enabled"): raise RuntimeError("Engineer disabled")
- if not task.get("task_id") or not task.get("prompt"): raise ValueError("task_id and prompt required")
- return report(task,execute(task,p,c,agent_adapter,approval_provider),p)
+    permissions, capabilities, config = (_load("permissions.json"), _load("capabilities.json"), _load("configuration.json"))
+    if not config.get("enabled", False):
+        raise RuntimeError("Engineer is disabled")
+    if not isinstance(task, dict) or not task.get("task_id") or not task.get("prompt"):
+        raise ValueError("task must include task_id and prompt")
+    if agent_adapter is None or not callable(getattr(agent_adapter, "execute", None)):
+        raise RuntimeError("Connected IDE AI Agent adapter unavailable; no work executed")
+    request = build_assessment_request(task, permissions["role"], permissions["domain"])
+    available = discover_tools(agent_adapter, task, permissions["role"], permissions["domain"])
+    payload = {
+        "task": task, "engineer": permissions["role"], "domain": permissions["domain"],
+        "autonomy": permissions["autonomy"], "assessment_request": request,
+        "capabilities": capabilities, "permissions": permissions,
+        "available_tools": available,
+        "instruction": (ROOT / "instruction.md").read_text(encoding="utf-8")
+    }
+    return build_report(task, execute(payload, permissions, agent_adapter, approval_provider), permissions)
