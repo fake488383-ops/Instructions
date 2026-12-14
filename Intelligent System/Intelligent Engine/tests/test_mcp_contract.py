@@ -1,4 +1,6 @@
 import ast
+import importlib.util
+import sys
 import unittest
 from pathlib import Path
 
@@ -24,6 +26,17 @@ class MCPContractTests(unittest.TestCase):
             "get_readiness_report",
         }
         self.assertTrue(expected.issubset(functions))
+
+    def test_mcp_server_module_imports_with_declared_dependency(self):
+        spec = importlib.util.spec_from_file_location("intelligent_system_mcp_server", MCP_SERVER)
+        self.assertIsNotNone(spec)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        self.assertEqual(module.SERVER_NAME, "Intelligent System")
+        self.assertTrue(callable(module.verify_agent_connection))
+        self.assertTrue(callable(module.run_readiness_audit))
+        self.assertTrue(hasattr(module, "mcp"))
 
 
 if __name__ == "__main__":
