@@ -1,6 +1,29 @@
 # Intelligent Engine
 
-Autonomous coordinator for Intelligent System. The Engine contains task intake, canonical 25-Engineer assessment, dependency planning, agent dispatch, evidence validation, final QA, event monitoring, governance, recovery, knowledge, and controlled improvement.
+The **Intelligent Engine is the one and only system-level Engine**. It coordinates task intake, self-evaluation, system-wide evaluation, planning, the canonical 25-Engineer workflow, execution, evidence validation, QA, monitoring, recovery, knowledge, and controlled improvement.
+
+These are internal capabilities/modules of the same Engine. Do not create a separate Autonomous Evolution Engine, Monitoring Engine, Evaluation Engine, or competing coordinator. Add or reorganize internal modules only when the existing architecture needs them.
+
+## Self-evaluation and autonomous improvement
+
+When the connected AgentGateway exposes `evaluate_system(workspace, scope=...)`, every normal Engine task begins with a structured inspection of the entire Intelligent System, explicitly including the Intelligent Engine itself. The Engine validates the inspection report, records evidence, and includes discovered findings in the work context so all 25 Engineers can assess their own domains and implement relevant improvements through the normal workflow.
+
+Use `IntelligentEngine.evaluate_and_improve(workspace, gateway)` to initiate a dedicated full-system maintenance cycle. It uses this same Engine, the same 25 Engineers in canonical order, and the same two final QA stages.
+
+The AgentGateway/IDE Agent performs actual repository and host operations. The Engine validates reports and orchestrates work; it is not itself an LLM or an unrestricted filesystem process. If the gateway lacks `evaluate_system`, the Engine records self-evaluation as unavailable rather than claiming it happened. A live adapter must implement this method for automatic workspace evaluation to operate.
+
+## Core responsibilities
+
+- **Self-check:** inspect the Engine itself as part of every full-system evaluation.
+- **System-check:** inspect architecture, files, modules, Engineers, permissions, tools, workflows, tests, and operational gaps.
+- **Decision-making:** route evidence-backed findings to the responsible Engineers; each Engineer decides whether action or justified `NO_CHANGE` is appropriate.
+- **Self-improvement:** coordinate implementation through the existing 25-Engineer workflow, not through a second Engine.
+- **Self-healing:** coordinate repair and retesting through the owning Engineer and QA workflow; never report recovery without evidence.
+- **Continuous improvement:** run evaluation automatically at task intake when the gateway supports it, and on demand through `evaluate_and_improve`. A background schedule requires an actual host scheduler; it is not implied by this package.
+
+## Canonical workflow
+
+All 25 Engineers assess in the fixed canonical order. The coordinator creates a dependency-aware plan, executes work through the AgentGateway, validates execution evidence, then runs QA Automation Engineer followed by QA Testing Engineer. No Engineer may be skipped or reordered. Both QA stages must pass with evidence for the task to pass.
 
 ## Mandatory file and artifact placement
 
@@ -26,7 +49,7 @@ All 25 Engineers use Intelligent System/Tool Manager/ as their shared entry poin
 
 Core/pinned tools are protected permanently. Every non-permanent tool becomes a cleanup candidate after 30 inactive days. A tool is automatically promoted to permanent only after 5 successful recorded uses across at least 2 distinct Engineers or projects; installation count alone is not enough. Cleanup is dry-run by default and must check active dependencies, scope, authorization, and rollback before removal. Binaries and virtual environments stay in managed runtime/project environments, not Git.
 
-The manager audits adapter capabilities and proposes improvements but never silently modifies or deploys its own code. The Engine coordinates relevant Engineers, the IDE Agent implements changes, and QA Automation plus QA Testing verify before adoption. Missing live adapter capabilities are NOT_AVAILABLE, never PASS.
+Tool Manager improvements are coordinated by this single Engine through the responsible Engineers and QA; no component silently deploys unverified self-modifications.
 
 ## QA ownership and evidence
 
@@ -38,11 +61,12 @@ The manager audits adapter capabilities and proposes improvements but never sile
 
 ## Execution boundary
 
-The Engine is not an LLM. A connected IDE AI Agent supplies reasoning and host tool execution through an AgentGateway. The Engine validates the gateway contract and execution evidence. Host adapters enforce real workspace and approval boundaries.
+The Engine coordinates; the connected IDE AI Agent supplies reasoning and host tool execution through an AgentGateway. Host adapters enforce real workspace, credential, security, and approval boundaries. Documentation or a gateway method contract does not prove that a live adapter implements it.
 
 ## Runtime
 
 Python 3.10+, standard library only.
+
 Run unit tests from repository root:
 `python -m unittest discover -s "Intelligent System/Intelligent Engine/tests" -v`
 
