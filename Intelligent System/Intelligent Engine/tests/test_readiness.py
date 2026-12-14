@@ -10,7 +10,7 @@ audit_module = importlib.import_module(
 class ReadinessAuditTests(unittest.TestCase):
     def test_audit_does_not_claim_external_connections(self):
         result = audit_module.run_readiness_audit(run_tests=False)
-        self.assertFalse(result["development_ready"])
+        self.assertEqual(result["status"], "PASS", result["failed_checks"])\n        self.assertFalse(result["development_ready"])
         self.assertEqual(
             result["external_verification"]["ide_agent_to_mcp_connection"],
             "NOT_VERIFIED_BY_LOCAL_AUDIT",
