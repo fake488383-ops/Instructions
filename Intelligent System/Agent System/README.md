@@ -2,6 +2,17 @@
 
 This directory contains the authoritative operating instructions for agents working in this repository. Root `AGENTS.md` is intentionally only an entry point. The substantive roadmap, Golden Rules and governance policies live here.
 
+## Single entry point and discovery contract
+
+The repository-root `AGENTS.md` is a minimal discovery pointer, not the operating manual. Whenever an AI Agent receives a task governed by Intelligent System, it must:
+
+1. Discover `Intelligent System/Agent System/README.md` from the repository root.
+2. Read this document and follow the required reading order below before making task decisions.
+3. Use the single Intelligent System MCP Server and the existing Intelligent Engine; do not create a second coordinator or bypass the system workflow.
+4. If the Intelligent System directory, this document, or the required MCP connection is unavailable, report the precise `BLOCKED` or `NOT VERIFIED` state. Never claim discovery, connection, readiness, or execution without evidence.
+
+The detailed operating principle, task lifecycle, permissions, readiness gate, QA requirements, recovery, evidence rules, and report contract belong in the documents inside `Intelligent System/Agent System/` and the relevant component READMEs. Keep root `AGENTS.md` limited to discovery/routing and its separately retained repository-level conventions; do not copy these procedures back into it.
+
 ## Required reading order
 
 1. [Agent Operating Roadmap](AGENT_ROADMAP.md) — overview, component map, fixed 25-role table, task lifecycle and reporting flow.
