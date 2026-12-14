@@ -1,6 +1,6 @@
 # Intelligent Engine
 
-Agent-wide operating instructions and roadmap are maintained in `../Agent System/README.md`. Read its roadmap, Golden Rules and governance policy before operating the Engine. This README documents Engine-specific runtime behavior and implementation boundaries.
+System-wide operating instructions and roadmap are maintained in `../README.md`. Read that guide and the relevant component instructions before operating the Engine. This README documents Engine-specific runtime behavior and implementation boundaries.
 
 The **Intelligent Engine is the one and only system-level Engine**. It coordinates task intake, self-evaluation, system-wide evaluation, planning, the canonical 25-Engineer workflow, execution, evidence validation, QA, monitoring, recovery, knowledge, and controlled improvement.
 
@@ -31,7 +31,7 @@ All 25 Engineers assess in the fixed canonical order. The coordinator creates a 
 
 All Intelligent System files and generated artifacts must stay under `Intelligent System/`. Never create testing or runtime files in the repository root.
 
-- Shared framework-level tests, test data, reports, logs, screenshots, recordings, and temporary artifacts belong under `Intelligent System/Testing/`.
+- Shared framework-level tests, test data, reports, logs, screenshots, recordings, and temporary artifacts belong under `Intelligent System/Engineer Team/<Engineer Name>/`.
 - Engineer-owned scripts, tests, configurations, reports, and evidence belong inside that Engineer's own directory under `Intelligent System/Engineer Team/<Engineer Name>/`.
 - Tool Manager-managed tool files belong directly inside its shared flat `Intelligent System/Tool Manager/Tools/` directory; do not create subdirectories there.
 - Every file-writing operation must use an explicitly validated destination inside the correct owner directory. Never rely on `Path.cwd()`, an implicit relative path, or the process working directory as an output destination.
@@ -57,7 +57,7 @@ Tool Manager improvements are coordinated by this single Engine through the resp
 
 - QA Automation Engineer independently runs relevant real automated checks and records exact commands, exit codes, counts, tool versions, failures, and artifact locations.
 - QA Testing Engineer independently discovers and launches the actual changed application artifact, exercises relevant real UI/user workflows, and records artifact identity, launch/process status, observed behavior, defects, and evidence.
-- QA-owned scripts, test configurations, and Engineer-specific evidence remain in the respective QA Engineer's folder. Shared QA infrastructure and cross-Engineer test artifacts remain under `Intelligent System/Testing/`.
+- QA-owned scripts, test configurations, and Engineer-specific evidence remain in the respective QA Engineer's folder. QA Automation Engineer and QA Testing Engineer manage their QA assets in their respective Engineer folders.
 - A successful process start alone is not proof of functional/UI success. If desktop access or an expected artifact is unavailable, report BLOCKED and the precise reason. Use NOT_APPLICABLE only with evidence that the task has no relevant runnable application.
 - The coordinator must not mark QA complete while either required QA stage is FAIL or BLOCKED. Failures return to the owning Engineer for repair and retest.
 
