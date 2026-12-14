@@ -20,8 +20,8 @@ After reading this file, discover the `Intelligent System/` directory in the pro
 
 ## 5 Task Final Report
 
-- **BEFORE:** `Existing Feature` ke neeche project mein pehle se maujood feature ka real-time title show karo.
-- **AFTER:** `Update Feature` ke neeche task mein naye, updated ya integrated feature ka real-time title show karo.
+- **BEFORE:** `Existing Feature` ke neeche pehle se project mein maujood feature ka sirf naam likho; agar feature maujood nahi hai to `Missing` likho.
+- **AFTER:** `Update Feature` ke neeche prompt ke zariye project mein add aur integrate kiye gaye feature ka sirf naam likho.
 - **ENGINEER SUMMARY:** `Engineer Title` mein sirf `Intelligent System/Engineer Team/` ke un Engineers ka exact title show karo jinhon ne task par waqai kaam kiya; `Short Contribution` mein unka real-time, mukhtasar kaam likho.
 - **TESTING SUMMARY:** Sirf actual test results: Tool, Type, Feature, measured Matrix, Count aur `PASS`/`FAIL`.
 - **EXECUTION SUMMARY:** Har actual build/EXE launch ki alag row: exact launch mode aur app/EXE title, measured startup/CPU/RAM/GPU/Cycles/Disk I/O, aur `PASS`/`FAIL`.
