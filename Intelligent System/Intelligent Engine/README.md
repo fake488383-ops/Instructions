@@ -16,6 +16,10 @@ The first-run audit is exposed through the Intelligent System MCP Server:
 
 The local audit does not claim that the live IDE Agent, AgentGateway, Engineer activation, desktop UI, or external integrations passed. Those require actual host-side evidence.
 
+## Central Tool Management
+
+All 25 Engineers request tool discovery and access through `Intelligent System/Tool Manager/`. The central manager maintains a shared metadata registry, deduplicates discovered tool records, tracks requesting Engineer roles, and routes installation requests through the connected IDE Agent adapter. Tool binaries and virtual environments belong in their appropriate runtime/project environments; they must not be committed into the repository. Use isolated environments when tool versions or dependencies conflict. Engineer-local duplicate tool-manager implementations are not used.
+
 ## Execution boundary
 
 The Engine is not an LLM. A connected IDE AI Agent supplies reasoning and host tool execution through an AgentGateway. The Engine validates the gateway contract and execution evidence. Host adapters must enforce real workspace and approval boundaries.

@@ -79,6 +79,19 @@ def run_readiness_audit(
         roles = ()
         checks.append(_check("canonical_engineer_sequence", False, f"{type(exc).__name__}: {exc}"))
 
+    tool_manager_root = root / "Tool Manager"
+    central_tool_files = ("__init__.py", "tool_manager.py", "registry.json", "README.md")
+    missing_tool_files = [name for name in central_tool_files if not (tool_manager_root / name).is_file()]
+    local_tool_managers = sorted((root / "Engineer Team").glob("*/tool_manager.py"))
+    checks.append(_check(
+        "central_tool_manager",
+        not missing_tool_files and not local_tool_managers,
+        "Central Tool Manager exists and Engineer-local duplicate managers are absent."
+        if not missing_tool_files and not local_tool_managers
+        else "Missing central files: " + ", ".join(missing_tool_files)
+        + "; Engineer-local managers: " + ", ".join(str(p.relative_to(root)) for p in local_tool_managers),
+    ))
+
     team_root = root / "Engineer Team"
     missing_profiles = [role for role in roles if not (team_root / role / "README.md").is_file()]
     checks.append(_check(
