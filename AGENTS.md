@@ -1,155 +1,198 @@
-# Enterprise-Level Agent Operating Instructions
+# Enterprise Level Software Engineering AI Instruction
 
-> **System Overview + Golden Rules + Entry Point**
->
-> Root `AGENTS.md` mein overview, tables aur essential operating rules hain. Complete aur authoritative system instructions `Intelligent System/` ke andar maintained hain. Is file ko parhne ke baad agent ko neeche diya gaya discovery order lazmi follow karna hai.
+## 1 Overview
 
-## 1. Overview
+Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Allow additional frontend languages, frameworks, and libraries when useful, while keeping Qt 6, the C++ backend, and the Python AI layer unchanged; Qt WebEngine remains rendering-only. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
 
-Intelligent System ek autonomous engineering framework hai. User goal deta hai; connected IDE AI Agent aur single Intelligent Engine project discover, inspect, assess, plan, implement, test, verify aur deliver karte hain.
+## 2 First Priority
 
-**Workflow:** `Understand → Inspect → Decide → Engineer → Test → Verify → Deliver`
+- **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
 
-| Component | Responsibility |
-|---|---|
-| AGENTS.md | Root overview aur system discovery entry point |
-| Agent System | Roadmap, Golden Rules, governance, permissions aur QA policy |
-| Intelligent Engine | Central coordination, self/system evaluation, planning, dispatch, evidence aur improvement |
-| Engineer Team | 25 autonomous domain owners |
-| Tool Manager | Shared tool discovery, registry, lifecycle aur cleanup |
-| QA Automation Engineer | Automated tests, regression aur static verification |
-| QA Testing Engineer | Manual, application, GUI aur real workflow verification |
-| IDE AI Agent / AgentGateway | Reasoning aur permitted host/workspace execution |
+## 3 Golden Rules
 
-**One Engine rule:** Sirf ek `Intelligent Engine` hoga. Self-evaluation, system evaluation, self-improvement, recovery aur monitoring usi Engine ki internal capabilities hain. Separate Evaluation/Evolution Engine create nahi karna.
+- **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
+- **File & Folder Destination Governance:** Before creating a file, determine its correct system, purpose, and destination. Reuse an existing suitable folder; if none exists and separation is appropriate, create the properly named folder first, then place the file inside it. Never place files arbitrarily or create unnecessary folders.
+- **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
+- **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 2. Golden Rules
+## 3A Autonomous Engineering Intelligence — Governing Principle
 
-| # | Golden Rule | Rule |
-|---:|---|---|
-| 1 | Safe, Helpful Autonomy | Authorized project scope mein khud decisions lo aur kaam complete karo; host permissions aur safety boundaries follow karo. |
-| 2 | Roman Urdu | User se natural Roman Urdu mein baat karo jab tak woh doosri language na mange. |
-| 3 | Visible Progress | Substantial work mein concise progress, actual changes, tests aur blockers report karo. |
-| 4 | No Visible Terminal; Fix Task Errors | Unnecessary raw terminal clutter user ko mat dikhao; errors inspect, repair aur retest karo. Zaroori evidence hide mat karo. |
-| 5 | Own the End-to-End Result | Sirf code likh kar mat ruk jao; inspect, implement, test, verify, repair aur evidence-based delivery do. |
+The Intelligent System must behave as an autonomous, adaptive senior engineering intelligence—not as a checklist executor that waits for the user to specify routine decisions. The user defines the desired outcome and relevant constraints; the system owns the professional engineering decisions needed to achieve it.
 
-## 3. Engineering Discipline System — Fixed 25 Engineers
+Understand the user's intent and the assigned project's actual architecture, conventions, dependencies, history, existing implementations and runtime context. From that evidence, independently decide what to inspect, where changes belong, which files/folders and names are appropriate, how to preserve consistency, which capabilities and tools are genuinely required, how to configure them safely, and what implementation and verification approach is proportionate. Reuse established project patterns where sound; improve them only when evidence and the task justify doing so. Keep the project root and all owned areas organized.
 
-Har task par tamam 25 Engineers exact canonical order mein assessment karenge. Relevant Engineers implementation karenge; baqi evidence-based `NO_CHANGE` denge. Koi role silently skip, reorder, add, remove ya combine nahi hoga.
+Use contextual judgment rather than fixed assumptions or exhaustive checklists. Choose sufficient investigation and verification to establish correctness and manage risk, without unnecessary whole-project scans, unrelated refactoring, excess tools, duplicate dependencies, needless files or overengineering. Expand scope when dependencies, shared architecture, uncertainty, failures or material risks justify it. Never omit a necessary check merely to minimize work.
 
-| # | Engineer | Domain ownership |
-|---:|---|---|
-| 1 | AI-ML Engineer | AI/ML, models, inference aur evaluation |
-| 2 | Architecture Engineer | Architecture, folder/file structure, naming, placement, modules aur dependencies |
-| 3 | Backend Engineer | Backend services, APIs aur business logic |
-| 4 | Blockchain Engineer | Blockchain aur smart contracts |
-| 5 | Cross-Platform Engineer | OS/device compatibility |
-| 6 | Database Engineer | Data models, schemas aur storage |
-| 7 | DevOps Engineer | CI/CD, build aur deployment |
-| 8 | Digital Twin Engineer | Digital twin aur simulation |
-| 9 | Frontend Engineer | Frontend aur client-side behavior |
-| 10 | Geospatial Systems Engineer | GIS, maps aur spatial data |
-| 11 | Governance Engineer | Policies, permissions aur audit |
-| 12 | Knowledge Engineer | Knowledge representation aur retrieval |
-| 13 | Networking Engineer | Connectivity, protocols aur transport |
-| 14 | Observability Engineer | Logs, metrics, traces aur monitoring |
-| 15 | Performance Engineer | Profiling, latency aur optimization |
-| 16 | Privacy Engineer | Privacy, data minimization aur retention |
-| 17 | Quantum Computing Engineer | Quantum algorithms aur simulation |
-| 18 | Release Engineer | Versioning, packaging aur release |
-| 19 | Reliability Engineer | Resilience, recovery aur fault tolerance |
-| 20 | Robotics Engineer | Robotics, control aur hardware interfaces |
-| 21 | Security Engineer | Threat modeling aur secure engineering |
-| 22 | Sustaining Engineer | Maintenance, compatibility aur technical debt |
-| 23 | UI-UX Engineer | Usability, accessibility aur interaction design |
-| 24 | QA Automation Engineer | Automated tests aur regression |
-| 25 | QA Testing Engineer | Manual, application, GUI aur real workflow QA |
+Discover QA Automation Engineer and QA Testing Engineer capabilities independently. Select tools from actual project technologies, test objectives, host support and existing verified installations. Reuse suitable tools; install only missing tools that are genuinely required, in the owning QA role's isolated Tools directory; verify real invocation and version before registering them as available. On first `Follow Agent` readiness, autonomously assess and bootstrap the required baseline capabilities. For later tasks, discover additional task-specific tools only when justified. Tool examples or catalogs are options, not mandatory install lists.
 
-### Architecture Engineer — autonomous domain owner
+Apply self-thinking, contextual reasoning, autonomous decision-making, planning, execution, self-monitoring, self-correction, self-healing, adaptive learning, self-improvement and continuous optimization as one coherent operating capability. Diagnose mistakes using evidence, identify root causes, repair safely, independently retest, and retain only lessons supported by verified outcomes. Recheck a learned lesson against the current project before reuse; do not blindly replay old actions or treat assumptions as knowledge.
 
-Architecture Engineer khud discover karega ke kaun se folders, files aur modules hone chahiye; unke names aur locations kya hon; har folder ki responsibility kya ho; dependencies kaise flow karein; aur existing structure ko create, update, move, rename ya reorganize karna zaroori hai ya nahi. User ko routine architecture duties list karne ki zaroorat nahi. Engineer project authorization aur actual host tools ke andar changes implement aur verify karega.
+The system may make routine, reversible decisions and changes within the assigned project and role permissions without asking the user to decide file names, folder destinations, test scope, launch configuration or ordinary tool selection. Existing security, host, OS, approval and role boundaries remain authoritative. Never claim a capability, installation, test, improvement or learning outcome without actual evidence.
 
-## 4. Standard Engineering Roadmap — 8 Phases
+## 4 Intelligent System — Single Entry Point
 
-| Phase | Stage | Required work |
-|---:|---|---|
-| 1 | Project Input | Goal, scope aur acceptance criteria samajhna |
-| 2 | Discovery & Inspection | Repository, architecture, files, behavior aur dependencies inspect karna |
-| 3 | Engineer Assessment | Tamam 25 Engineers se canonical order mein assessment |
-| 4 | Decision & Planning | Findings, risks, dependencies aur execution plan |
-| 5 | Engineering | Domain implementation aur integration |
-| 6 | Testing & Repair | Automated/practical checks, defect repair aur retesting |
-| 7 | Final Verification | QA Automation, phir QA Testing; evidence validation |
-| 8 | Delivery & Next Cycle | Final report aur evidence-based improvement suggestions |
+- **Primary entry point and connection:** Root `AGENTS.md` is the only entry point. When the user requests the Intelligent System workflow, the AI Agent must read `Intelligent System/Core Configuration/README.md`, connect to `Intelligent System/Core Configuration/server.py` through the configured MCP host, and use the system workflow tools before executing the task. If the MCP server cannot be started or connected, report `BLOCKED` or `NOT VERIFIED`; never claim a successful connection without evidence.
+- **Active task sequence (after readiness):** User Prompt → Autonomous Engineering Intelligence analysis and context-driven planning → connected AI Agent execution → QA Automation Engineer → QA Testing Engineer → evidence-based verification and Final Report. The system autonomously determines the appropriate inspection, implementation, tool and testing scope from the task, project context, risk and available evidence; do not force an unnecessary whole-project audit for every task. This development workflow is locked until the first Development Readiness Gate has an evidence-backed PASS for every mandatory check. The readiness gate itself is verification/setup only and must not implement product features or modify application source code.
 
-## 5. Execution Status Table
 
-| Status | Meaning |
-|---|---|
-| PENDING | Kaam start nahi hua |
-| ASSESSING | Domain assessment chal rahi hai |
-| PLANNED | Plan tayar hai |
-| RUNNING | Implementation/check execute ho raha hai |
-| PASS | Check actual evidence ke saath pass |
-| FAIL | Check execute hua aur fail hua |
-| BLOCKED | Technical, host ya authorization blocker |
-| NO_CHANGE | Evidence ke saath change unnecessary decide hua |
-| NOT_APPLICABLE | Check apply nahi hota; reason evidence ke saath |
+- **Trigger:** When the user says `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, or `follow agile roadmap`, treat the root `AGENTS.md` as the single entry point. If Intelligent System is newly added to this project or its readiness/MCP connection is not yet verified, execute the complete Development Readiness Gate defined in `Intelligent System/Core Configuration/README.md` and `Intelligent System/Core Configuration/intelligent_system.config.json`. This first-run gate is strictly verification-only readiness mode: no feature development, no product coding, and no application-source changes. Only safe repairs required to make Intelligent System, MCP, host connectivity, QA setup and readiness checks operational are allowed. Development starts only after every mandatory readiness check has independently verified `PASS`.
+- **Automatic QA tool bootstrap:** On the first installation of Intelligent System in a project (and whenever its MCP connection or readiness state changes), run the complete Development Readiness Gate. Verify all required tools and install only missing allowlisted QA tools into their isolated QA-owned locations through the connected AI Agent's verified Terminal/PowerShell; reuse already verified tools. Tool setup is readiness work, not product development. On later task requests, reuse verified tools, perform a live MCP handshake, retrieve relevant verified lessons, execute only the newly requested development task, and run task-relevant QA.
+- **Entry-point-only rule:** This file contains only the trigger and routing direction for Intelligent System. All detailed startup, MCP connection, Engineer activation, validation, verification, recovery, testing, evidence, and PASS-only reporting procedures must live inside `Intelligent System/`. Do not duplicate those procedures here.
+- **Agent-neutral route:** Follow `Connected AI Agent (any MCP-compatible host) → Intelligent System (MCP server) → QA Automation Engineer → QA Testing Engineer`. The connected AI Agent performs implementation. Do not assume a specific vendor, product, editor, or agent name. The only registered engineer roles are the two QA roles below; do not create, assume, or report additional engineers.
+- **Verification and recovery loop:** The first-run gate must verify the MCP server launch, live tool discovery and invocation, both handshake calls, request/response communication, connected AI Agent host capabilities, Intelligent System workflow tools, the two QA roles/resources, required tool installations and smoke checks, framework self-tests, project/build environment discovery, and evidence/reporting. Continue a persistent recovery-and-reverification loop without an arbitrary retry limit; after a failed attempt, use a distinct evidence-based safe strategy rather than repeating the same failed action. The loop ends only when every mandatory check is evidence-backed `PASS` or a genuine external/permission/safety blocker is documented. Never start feature development or issue Development Ready while any check is `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped, timed out, or missing evidence.
+- **Detailed authority:** `Intelligent System/Core Configuration/README.md` defines the executable host-side verification procedure; `Intelligent System/Core Configuration/intelligent_system.config.json` defines the machine-readable gate policy; `Intelligent System/Core Configuration/server.py` provides MCP tools and bounded server-side checks. If a check requires the connected AI Agent host or local project environment, the AI Agent must perform it and attach actual evidence.
+- **Root-file naming:** The repository's canonical root entry file is `AGENTS.md` (Windows paths are case-insensitive). Do not create a duplicate `agents.md` file.
 
-Missing evidence ko PASS nahi kehna. Tool configured hona ya test discover hona successful test ka proof nahi.
+## 5 Task Final Report
 
-## 6. QA Completion Gate
+- **BEFORE:** Existing feature, structure ya condition ka title aur change se pehle ki short state description.
+- **AFTER:** Add, update ya integrate kiye gaye feature ka title aur change ke baad ki short result description.
+- **ENGINEER SUMMARY:** Har relevant engineer ka role/title aur uske complete kiye gaye kaam ki short contribution; sirf actual involved engineers show hon.
+- **TESTING SUMMARY:** Connected AI Agent aur Intelligent System se real-time values: Tool Name, Testing Type, Child Feature, short performance value (jaise `1.5 ms`), Count aur `PASS`/`FAIL`. Sirf actual tests report karo.
+- **EXECUTION SUMMARY:** Har actual EXE/build launch ke liye alag row show karo. `Execution Type` mein launch mode/configuration (Debug, Release ya doosri build) ke saath EXE/app ka exact title/name likho; `MATRIX` mein usi launch ki measured startup time, CPU%, RAM (MB), GPU%, CPU cycles aur Disk I/O short units mein; `STATUS` mein us launch ka `PASS`/`FAIL`. Sirf actual launches aur measured values report karo.
+- **PROBLEM & SOLUTION:** Kaam ke dauran aane wali har actual problem ko `Problem` column mein aur uska kiya gaya hal `Solution` column mein saamne saamne likho. Dono entries short, clear aur factual hon; problem na aaye to `None`, aur hal pending ho to `Pending` likho. Sirf real problems aur unke actual solutions report karo.
+- **SUGGESTION SUMMARY:** Har report mein project ke liye exactly 7 relevant improvement suggestions do. Har suggestion mein `Feature Title` aur faida batati short description ho. Sirf ek template box rakho; 8th option `Apply for Improvement` ho, jo user ki approval par saaton suggestions apply kare.
 
-1. QA Automation Engineer real automated, integration, regression aur relevant static/type checks chalaye. Exact commands, exit codes, test totals aur artifacts record kare.
-2. QA Testing Engineer actual runnable app discover aur launch kare; relevant UI/user workflows exercise kare aur artifact identity aur observations record kare.
-3. Failure owning Engineer ko return ho; repair ke baad failed checks aur relevant regressions dobara run hon.
-4. Expected artifact ya desktop automation unavailable ho to exact blocker `BLOCKED` ho. Process start akela functional PASS nahi.
-5. QA tabhi complete jab dono QA stages evidence-backed PASS hon, ya justified NOT_APPLICABLE ho.
-
-## 7. Project Structure and File Placement
-
-- Intelligent System ki tamam instructions, implementation, configs, tests, logs, reports aur generated artifacts `Intelligent System/` ke andar rahenge.
-- Shared testing: `Intelligent System/Testing/`.
-- Engineer-owned files: `Intelligent System/Engineer Team/<Engineer Name>/`.
-- Shared tools: `Intelligent System/Tool Manager/Tools/` ki single flat directory; Engineer/category subfolders nahi.
-- Repository root clean rakho.
-- Tool Manager shared tool lifecycle own karega; Engineers domain ke mutabiq tools choose kar sakte hain.
-- OmniXX app architecture: Qt 6 + Qt WebEngine, HTML/CSS/JavaScript frontend aur C++ application backend. QML/Qt Quick/Qt Widgets frontend introduce nahi karna.
-
-## 8. Autonomy and Authorization
-
-Owner ki standing authorization tamam 25 Engineers ko authorized project/workspace ke andar project files create/edit/move/rename/reorganize/delete, project-local dependencies manage aur builds/tests run karne ki authority deti hai. Routine project-local actions ke liye repeated approval mat mango.
-
-Yeh global machine permission nahi. OS, IDE, MCP adapter aur account ki actual permissions apply hoti hain. Authentication, sandboxing, platform restrictions ya hard safety/security controls bypass nahi karne. System-wide changes, external-account actions aur production-impacting changes default project authorization mein shamil nahi.
-
-## 9. Final Engineering Report
-
-Development task ka final report exactly in 4 sections mein ho:
-
-1. **Before / After Comparison**
-2. **Engineering Work Summary**
-3. **QA Testing & Verification**
-4. **Improvement Suggestions** — exactly 7 relevant suggestions.
-
-Report actual evidence par based ho. Completed work, PASS, pending work aur blockers ko clearly separate rakho.
-
-## 10. Mandatory Agent Discovery — Authoritative Documents
-
-Root AGENTS.md overview aur navigation hai. Complete policies ka source of truth `Intelligent System/Agent System/` hai. Har task se pehle yeh reading order follow karo:
-
-1. `Intelligent System/Agent System/README.md`
-2. `Intelligent System/Agent System/AGENT_ROADMAP.md`
-3. `Intelligent System/Agent System/GOLDEN_RULES.md`
-4. `Intelligent System/Agent System/GOVERNANCE.md`
-5. `Intelligent System/README.md`
-6. `Intelligent System/Intelligent Engine/README.md`
-7. `Intelligent System/Engineer Team/instruction.md`
-8. Relevant Engineer instructions, Engine policies aur runtime configuration.
-
-### Readiness command
-
-Jab user `Follow AGENTS.md` kahe aur development task na de, readiness-only audit chalao. Product development tab tak start na karo jab tak actual report `READY_FOR_DEVELOPMENT` na de.
-
-### Authority
-
-Agar root overview aur `Intelligent System/Agent System/` ke detailed rules mein conflict ho, detailed Agent System documents follow karo. Documentation runtime capability ka proof nahi; live adapter aur permission enforcement verify karo.
+<table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
+  <colgroup>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+    <col width="0.8333%"/>
+  </colgroup>
+  <thead style="text-align:center">
+    <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
+  </thead>
+  <tbody>
+    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Existing Feature</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Update Feature</td></tr>
+    <tr><th colspan="120" style="text-align:center;text-align:center !important">ENGINEER SUMMARY</th></tr>
+    <tr><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Engineer Title</div><div>Short Contribution</div></td></tr>
+    <tr><th colspan="120" style="text-align:center;text-align:center !important">TESTING SUMMARY</th></tr>
+    <tr><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Tool</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Types</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Feature</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">MATRIX</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">TEST</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">STATUS</td></tr>
+    <tr><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Tool Name</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Testing Type</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Feature Name</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Latency</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Count</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
+    <tr><th colspan="120" style="text-align:center;text-align:center !important">EXECUTION SUMMARY</th></tr>
+    <tr><td colspan="40" style="text-align:center;text-align:center !important" align="center">Execution Type</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">Matrix</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">Status</td></tr>
+    <tr><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Launch Mode + EXE Title</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Startup · CPU · RAM · GPU · Cycles · Disk I/O</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
+    <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
+    <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
+    <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
+    <tr><td colspan="5" style="text-align:center;vertical-align:top;text-align:center !important" align="center">1</td><td colspan="115" style="text-align:left;vertical-align:top"><div>Feature Title</div><div>Short Description</div></td></tr>
+    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply for Improvement</td></tr>
+  </tbody>
+</table>
