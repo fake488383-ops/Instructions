@@ -1,18 +1,33 @@
 # Intelligent System MCP Server
 
-This is the single stdio MCP endpoint for compatible IDE AI agents, including Kilo Code.
+MCP Server IDE AI Agent aur Intelligent System ke darmiyan single stdio MCP connection provide karta hai. Is document mein sirf MCP setup, connection verification, exposed MCP tools aur readiness protocol define hain.
 
-## First-run readiness workflow
+System-wide policies `Intelligent System/README.md` mein, Engine orchestration `Intelligent Engine/README.md` mein, tools lifecycle `Tool Manager/README.md` mein aur Engineer duties unke respective folders mein authoritative hain.
 
-The first user command is **Follow AGENTS.md**. The IDE Agent must:
+## Connection purpose
 
-1. Call `verify_agent_connection` to prove a live MCP request/response round trip.
-2. Call `run_readiness_audit` to check the local Engine structure, configuration, Engineer profiles, CI workflow, imports, and Python tests.
-3. Review and activate all 25 Engineer roles in the canonical order. Record each real check with `record_engineer_readiness`; a failed role must be fixed and retested before the next role.
-4. Execute the required integration checks and record their actual evidence with `record_runtime_check`.
-5. Call `get_readiness_report`. Development is allowed only when it returns `READY_FOR_DEVELOPMENT`.
+- Compatible IDE AI Agent (including Kilo Code) ko Intelligent System MCP tools expose karna.
+- MCP request/response communication verify karna.
+- Engine readiness audit ke liye MCP interface provide karna.
+- Actual runtime status aur readiness evidence report karna.
 
-## Available MCP tools
+MCP Server khud product development execute karne wala agent nahi aur na hi Intelligent Engine ka replacement hai.
+
+## First-run readiness protocol
+
+User command `Follow AGENTS.md` ya uske recognized aliases par IDE Agent readiness-only mode mein kaam kare. Product feature development tab tak start na ho jab tak actual readiness report `READY_FOR_DEVELOPMENT` na de.
+
+1. `verify_agent_connection` call karke live MCP request/response round trip prove karo.
+2. `run_readiness_audit` call karke Engine structure, configuration, Engineer profiles, CI workflow, imports aur Python tests audit karo.
+3. Tamam 25 Engineer roles ko canonical order mein review karo. Har real result `record_engineer_readiness` se record karo.
+4. Required runtime/integration checks execute karke actual evidence `record_runtime_check` se record karo.
+5. `get_readiness_report` call karo.
+6. Actionable local failures ko repair aur retest karo. External credential, unavailable host capability ya genuine permission blocker par `BLOCKED` report karo; endless retries na karo.
+7. Development readiness sirf tab report karo jab actual result `READY_FOR_DEVELOPMENT` ho.
+
+Readiness session agar in-memory ho to MCP Server restart ke baad connection aur audit dobara run karna zaroori hai.
+
+## Exposed MCP tools
 
 - `system_status`
 - `get_system_capabilities`
@@ -24,23 +39,27 @@ The first user command is **Follow AGENTS.md**. The IDE Agent must:
 - `record_runtime_check`
 - `get_readiness_report`
 
-## Important boundaries
-
-- A green MCP indicator alone is not the complete readiness proof; the agent must successfully call the verification tool.
-- Local unit-test success does not prove live gateway execution, Engineer activation, or desktop UI behavior.
-- Evidence fields must describe real operations and outputs. Never fabricate PASS results.
-- The Owner's standing authorization covers ordinary actions inside the approved project/workspace; do not repeatedly ask for routine per-action approval. Use safeguards for project changes: inspect ownership and dependencies, preserve rollback for risky work where practical, and verify results. This authorization does not bypass OS/host permissions, authentication, sandboxing, security controls or safety boundaries. External-account, system-wide, production-impacting and sensitive credential operations remain outside default project scope.
-- Retry actionable failures until they pass. If a blocker requires unavailable credentials, external access, user approval, or a host capability, report it as BLOCKED rather than looping forever or claiming readiness.
-- Readiness records are held in memory for the current MCP server process and reset when that process restarts. Run the audit again after a restart.
+Actual tool availability ko connected MCP server se discover karo. Is list ka documentation live exposure ka proof nahi.
 
 ## Setup
 
-1. Use Python 3.10 or newer.
-2. Install dependencies with `python -m pip install -r "Intelligent System/MCP Server/requirements.txt"`.
-3. Configure the MCP client using `mcp-client.example.json`, replacing example paths with absolute local paths.
-4. Restart or reload the IDE MCP server.
-5. In Kilo Code, call `verify_agent_connection` and `get_system_capabilities`.
+1. Python 3.10 ya newer use karo.
+2. Dependencies install karo:
+
+   `python -m pip install -r "Intelligent System/MCP Server/requirements.txt"`
+
+3. `mcp-client.example.json` ko MCP client configuration ke taur par use karo; example paths ko local absolute paths se replace karo.
+4. IDE ko reload/restart karke MCP connection establish karo.
+5. `verify_agent_connection` aur `get_system_capabilities` call karke live connection verify karo.
+
+## Evidence and limitations
+
+- Green MCP indicator akela successful request/response proof nahi.
+- Local unit-test success live AgentGateway execution, Engineer activation ya desktop UI behavior prove nahi karta.
+- Evidence fields actual operations aur outputs ko describe karein; fabricated PASS mana hai.
+- MCP Server ke paas desktop UI testing ka substitute nahi. Actual host-side UI access QA Testing Engineer aur connected IDE Agent tools par depend karta hai.
+- Owner ki standing project authorization global OS/host permissions bypass nahi karti. Unavailable permissions ya adapters ko exact blocker ke saath report karo.
 
 ## Implementation boundary
 
-The Intelligent Engine implementation is present in `Intelligent System/Intelligent Engine/`. Its live task execution requires the IDE Agent to provide a real AgentGateway. The readiness tools collect evidence; they do not pretend to supply a missing host gateway or perform desktop UI tests themselves.
+Intelligent Engine implementation `Intelligent System/Intelligent Engine/` mein hai. MCP Server us Engine ke readiness/connection interfaces expose karta hai; actual task reasoning aur host execution connected IDE AI Agent ke real AgentGateway par depend karte hain.
