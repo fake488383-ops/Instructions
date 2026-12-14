@@ -1,4 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "policy": {
+    "temporary_days": 30,
+    "unused_days": 60,
+    "cleanup_default": "dry_run",
+    "protect_pinned": true,
+    "require_dependency_check": true,
+    "require_rollback_support": true
+  },
   "tools": {}
 }
