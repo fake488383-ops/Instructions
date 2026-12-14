@@ -1,5 +1,7 @@
 # Intelligent Engine
 
+Agent-wide operating instructions and roadmap are maintained in `../Agent System/README.md`. Read its roadmap, Golden Rules and governance policy before operating the Engine. This README documents Engine-specific runtime behavior and implementation boundaries.
+
 The **Intelligent Engine is the one and only system-level Engine**. It coordinates task intake, self-evaluation, system-wide evaluation, planning, the canonical 25-Engineer workflow, execution, evidence validation, QA, monitoring, recovery, knowledge, and controlled improvement.
 
 These are internal capabilities/modules of the same Engine. Do not create a separate Autonomous Evolution Engine, Monitoring Engine, Evaluation Engine, or competing coordinator. Add or reorganize internal modules only when the existing architecture needs them.
