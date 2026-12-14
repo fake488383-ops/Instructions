@@ -15,7 +15,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 - **Naming Standards:** Use clear, consistent, purpose-based names; every file and folder name must accurately reflect its actual responsibility, contents, and work.
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 3A Intelligent System Discovery
+## 4 Intelligent System Discovery
 
 Whenever a task requires the Intelligent System workflow, the connected AI Agent must discover and read `Intelligent System/Agent System/README.md` first, then follow its required reading order and instructions. All detailed engineering principles, workflows, governance, readiness, execution, QA, recovery, and reporting policies are maintained inside `Intelligent System/`; do not duplicate them in this root file. If the directory or discovery document cannot be found, report the exact blocker and do not assume the framework is available.
 
