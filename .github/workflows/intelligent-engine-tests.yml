@@ -1,0 +1,29 @@
+name: Intelligent Engine Tests
+
+on:
+  push:
+    paths:
+      - "Intelligent System/Intelligent Engine/**"
+      - ".github/workflows/intelligent-engine-tests.yml"
+  pull_request:
+    paths:
+      - "Intelligent System/Intelligent Engine/**"
+      - ".github/workflows/intelligent-engine-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engine-tests:
+    name: Python Engine Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Intelligent Engine unit tests
+        run: python -m unittest discover -s "Intelligent System/Intelligent Engine/tests" -v
