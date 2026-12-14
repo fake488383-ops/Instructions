@@ -144,7 +144,7 @@ class ToolManager:
 
     def audit(self):
         registry = self._read()
-        names = ("discover_tools", "install_tool", "list_installed_tools", "check_tool_updates", "update_tool", "uninstall_tool", "get_tool_storage")
+        names = ("discover_tools", "install_tool", "list_installed_tools", "check_tool_updates", "update_tool", "list_installed_tools", "check_tool_dependencies", "uninstall_tool", "get_tool_storage")
         capabilities = {name: callable(getattr(self.adapter, name, None)) for name in names}
         return {"status": "PASS", "registered_tools": len(registry["tools"]), "adapter_capabilities": capabilities,
                 "missing_adapter_capabilities": [name for name, ok in capabilities.items() if not ok],
