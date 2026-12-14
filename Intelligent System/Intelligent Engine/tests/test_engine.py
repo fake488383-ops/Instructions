@@ -1,12 +1,11 @@
 import importlib
 import unittest
 
-# The repository folder names contain spaces, so load the Engine package
-# through importlib rather than importing its files as top-level modules.
 engine_module = importlib.import_module("Intelligent System.Intelligent Engine.engine")
 models_module = importlib.import_module("Intelligent System.Intelligent Engine.models")
 coordination_module = importlib.import_module("Intelligent System.Intelligent Engine.coordination")
 verification_module = importlib.import_module("Intelligent System.Intelligent Engine.verification")
+qa_module = importlib.import_module("Intelligent System.Intelligent Engine.qa.lifecycle")
 
 IntelligentEngine = engine_module.IntelligentEngine
 ENGINEER_ROLES = models_module.ENGINEER_ROLES
@@ -17,6 +16,7 @@ WorkItem = models_module.WorkItem
 collect_assessments = coordination_module.collect_assessments
 execution_waves = coordination_module.execution_waves
 validate_execution_result = verification_module.validate_execution_result
+run_final_qa = qa_module.run_final_qa
 
 
 class Gateway:
@@ -27,22 +27,57 @@ class Gateway:
         return {"item_id": item.item_id, "status": "PASS", "evidence": ["test-fixture"]}
 
     def run_qa(self, role, task, execution):
-        return {"status": "PASS", "evidence": ["qa-fixture"]}
+        if role == "QA Automation Engineer":
+            return {
+                "status": "PASS",
+                "summary": "Automated checks passed.",
+                "checks_executed": [{"name": "unit", "command": "python -m unittest", "exit_code": 0, "status": "PASS"}],
+                "evidence": ["unit-test-output"],
+            }
+        return {
+            "status": "PASS",
+            "summary": "Application QA passed.",
+            "checks_executed": [{"name": "manual-smoke", "status": "PASS"}],
+            "evidence": ["manual-test-notes"],
+            "application_verification": {
+                "status": "PASS",
+                "artifact_path": "build/App.exe",
+                "launch_result": "PASS",
+                "workflows_exercised": ["application startup", "primary user workflow"],
+                "evidence": ["gui-test-log"],
+            },
+        }
+
+
+class MissingQAEvidenceGateway(Gateway):
+    def run_qa(self, role, task, execution):
+        return {"status": "PASS", "summary": "Claimed pass.", "evidence": ["unsupported"]}
+
+
+class NonApplicationGateway(Gateway):
+    def run_qa(self, role, task, execution):
+        if role == "QA Automation Engineer":
+            return super().run_qa(role, task, execution)
+        return {
+            "status": "PASS",
+            "summary": "No runnable application is part of this task.",
+            "checks_executed": [{"name": "workspace-discovery", "status": "PASS"}],
+            "evidence": ["workspace-file-inventory"],
+            "application_verification": {
+                "status": "NOT_APPLICABLE",
+                "reason": "Task changes only documentation and Python framework metadata.",
+                "discovery_evidence": ["No application project or runnable artifact exists in the inspected workspace."],
+            },
+        }
 
 
 class EngineTests(unittest.TestCase):
     def test_fixed_25(self):
         self.assertEqual(len(ENGINEER_ROLES), 25)
-        self.assertEqual(
-            ENGINEER_ROLES[-2:],
-            ("QA Automation Engineer", "QA Testing Engineer"),
-        )
+        self.assertEqual(ENGINEER_ROLES[-2:], ("QA Automation Engineer", "QA Testing Engineer"))
 
     def test_all_assessments(self):
-        self.assertEqual(
-            len(collect_assessments(Gateway(), TaskRequest("test", "."))),
-            25,
-        )
+        self.assertEqual(len(collect_assessments(Gateway(), TaskRequest("test", "."))), 25)
 
     def test_dependency_waves(self):
         waves = execution_waves([
@@ -62,10 +97,16 @@ class EngineTests(unittest.TestCase):
     def test_no_change_flow_and_qa_order(self):
         result = IntelligentEngine().run(TaskRequest("test", "."), Gateway())
         self.assertEqual(result.status, TaskStatus.PASS)
-        self.assertEqual(
-            [item["role"] for item in result.qa],
-            ["QA Automation Engineer", "QA Testing Engineer"],
-        )
+        self.assertEqual([item["role"] for item in result.qa], ["QA Automation Engineer", "QA Testing Engineer"])
+
+    def test_qa_pass_requires_role_specific_evidence(self):
+        with self.assertRaises(ValueError):
+            run_final_qa(MissingQAEvidenceGateway(), TaskRequest("test", "."), [])
+
+    def test_non_application_task_can_pass_with_discovery_evidence(self):
+        result = IntelligentEngine().run(TaskRequest("docs-only", "."), NonApplicationGateway())
+        self.assertEqual(result.status, TaskStatus.PASS)
+        self.assertEqual(result.qa[-1]["application_verification"]["status"], "NOT_APPLICABLE")
 
 
 if __name__ == "__main__":

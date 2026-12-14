@@ -93,16 +93,20 @@ class CentralToolManagerTests(unittest.TestCase):
         self.path.write_text(json.dumps(data))
         self.manager.cleanup()
         self.assertEqual(self.adapter.removals, [])
+
     def test_cleanup_requires_authorized_execution(self):
         self.manager.discover_tools({}, "Frontend Engineer", "frontend")
         data = json.loads(self.path.read_text())
         data["tools"]["playwright@1.2"].update({"scope": "project", "first_seen": (datetime.now(timezone.utc) - timedelta(days=31)).isoformat()})
         self.path.write_text(json.dumps(data))
-        with self.assertRaises(PermissionError):
-            self.manager.cleanup(execute=True)
+        blocked = self.manager.cleanup(execute=True)
+        self.assertEqual(blocked["status"], "PARTIAL")
+        self.assertEqual(len(blocked["blocked"]), 1)
+        self.assertEqual(self.adapter.removals, [])
         result = self.manager.cleanup(execute=True, policy={"allow": ["remove_unused_project_tool"], "approval_required": [], "deny": []})
         self.assertEqual(len(self.adapter.removals), 1)
         self.assertEqual(result["status"], "COMPLETED")
+
     def test_update_check_reports_unavailable(self):
         class MinimalAdapter:
             pass
