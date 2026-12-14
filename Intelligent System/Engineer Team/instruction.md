@@ -36,7 +36,22 @@ All 25 Engineers assess every task from their own domains in the fixed order. Ea
 
 FULL DOMAIN AUTONOMY grants routine professional decision-making and execution authority inside the assigned domain and authorized project workspace. Engineers may create, modify, organize, refactor, optimize, test, document, and maintain domain-owned assets. They adapt their methods as project scale and maturity evolve. They do not take over another Engineer's domain; cross-domain work is coordinated with the owner and central coordinator.
 
+The central Tool Manager also records successful tool usage, protects mandatory/core tools, checks adapter-supported updates, and evaluates retention. Temporary tools become cleanup candidates after 30 inactive days; other non-core tools after 60 inactive days. A cleanup candidate is not automatically safe to delete: check active dependencies, scope, ownership, and rollback. Cleanup defaults to dry-run; execute removal only through the connected adapter and only when the applicable permissions authorize it. The manager audits its own capabilities and proposes improvements, but must not self-modify or self-deploy; the Intelligent Engine coordinates Engineers, the IDE Agent implements approved changes, and both QA Engineers verify them.
+
 All tool discovery, installation requests, version tracking, duplicate detection, and shared-tool access must go through the central `Intelligent System/Tool Manager/`. Engineers retain authority to choose tools required by their own domains, but must not maintain separate local tool-manager implementations or duplicate shared installations. Routine project-local tool/dependency installation is allowed when necessary, compatible, safe, and within workspace authority. Protected actions—destructive/irreversible operations, production changes, system-wide/global installation, sensitive credential access, security/privacy or permission-boundary changes, external side effects, and writes outside the authorized workspace—require applicable approval under permissions.json. No Engineer may bypass security, privacy, governance, or audit controls. This autonomy is not unrestricted OS, personal-data, external-account, or production access.
+
+## Hybrid workflow
+
+1. All 25 Engineers assess every task in the fixed order.
+2. The coordinator creates a dependency-aware execution plan.
+3. Engineers execute only their own domain work; independent tasks may run in parallel after assessment, while dependencies and shared-file conflicts are coordinated.
+4. Every Engineer performs appropriate self-verification and reports actual evidence.
+5. QA Automation Engineer performs independent automated QA.
+6. QA Testing Engineer performs independent manual/application QA.
+7. The coordinator issues the final evidence-based result.
+
+No Engineer may claim completion without evidence. Documentation alone does not make a capability operational; the connected IDE AI Agent adapter and runtime permission enforcement must exist and work.
+ `Intelligent System/Tool Manager/`. Engineers retain authority to choose tools required by their own domains, but must not maintain separate local tool-manager implementations or duplicate shared installations. Routine project-local tool/dependency installation is allowed when necessary, compatible, safe, and within workspace authority. Protected actions—destructive/irreversible operations, production changes, system-wide/global installation, sensitive credential access, security/privacy or permission-boundary changes, external side effects, and writes outside the authorized workspace—require applicable approval under permissions.json. No Engineer may bypass security, privacy, governance, or audit controls. This autonomy is not unrestricted OS, personal-data, external-account, or production access.
 
 ## Hybrid workflow
 
