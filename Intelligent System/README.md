@@ -1,39 +1,49 @@
 # Intelligent System
 
-Yeh folder Intelligent System framework ki tamam implementation, configuration, documentation, testing, tools, monitoring, recovery aur reports ka exclusive home hai.
+Yeh framework ka central overview aur operating guide hai. Is ke andar sirf actual system components aur unki documentation rakhi jati hai.
 
-## Agent instructions and roadmap
+## System architecture
 
-Tamam agent-wide instructions, system overview, Engineering Discipline table, task roadmap, Golden Rules, governance, permissions, readiness workflow, QA gate aur final-report contract yahan maintain hote hain:
+| Component | Responsibility |
+|---|---|
+| Connected IDE AI Agent | User ke task par reasoning aur host-side execution interface |
+| MCP Server | IDE AI Agent aur Intelligent System ke darmiyan single MCP connection |
+| Intelligent Engine | Single central coordinator: assessment, planning, dispatch, evidence, recovery aur improvement |
+| Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
+| Tool Manager | Tamam Engineers ke liye shared tools discovery, installation, registry aur lifecycle |
 
-- `README.md` — authoritative discovery hub aur required reading order.
-- `Operating Roadmap section in this guide` — system overview, component table, fixed 25-Engineer table, lifecycle aur workflow.
-- `Golden Rules section in this guide` — permanent agent behavior aur end-to-end ownership.
-- `Governance section in this guide` — standing authorization, safety boundaries, readiness, development QA, architecture conventions aur report contract.
+**Intelligent Engine system ka single central brain aur coordinator hai.** Koi separate Intelligent System guide team/component, second Engine, Evolution Engine, Evaluation Engine ya competing coordinator nahi. Self-evaluation, monitoring, learning, recovery aur improvement isi ek Engine ki internal capabilities hain.
 
-Repository root ka `AGENTS.md` sirf entry point hai. Agent ko sab se pehle `README.md` discover aur read karna hai.
+Connected IDE AI Agent actual reasoning aur host operations karta hai; MCP Server connection provide karta hai; Intelligent Engine workflow coordinate karta hai. Documentation kisi live capability ka proof nahi. Runtime aur host-side evidence se verify karna zaroori hai.
 
-## Strict project file placement
+## Required component reading
 
-- Intelligent System se related har file aur directory `Intelligent System/` ke andar hi banegi. Is mein source code, configuration, test scripts, test data, test results, reports, logs, screenshots, recordings, temporary files, caches aur generated artifacts shamil hain.
-- Project root ko testing ya runtime output ke liye kabhi use na karo. Root mein test script, Python file, report, log, temporary file ya generated artifact create karna mana hai.
-- Har Engineer ki domain-specific files, scripts, configurations, tests, test data, results aur evidence usi Engineer ke apne folder ke andar rahenge: `Intelligent System/Engineer Team/<Engineer Name>/`.
-- QA Automation Engineer aur QA Testing Engineer apni respective testing responsibilities aur un se related tamam assets apne Engineer folders mein manage karenge. Alag shared the respective QA Engineer folder directory use nahi hogi.
-- Tool Manager ki tamam managed tool files uske shared flat folder `Intelligent System/Tool Manager/Tools/` mein rahengi. Is folder ke andar Engineer, role, domain ya category ke subfolders nahi banenge.
-- Kisi script ya test ko file likhne se pehle destination explicitly resolve aur validate karna hoga. Relative path ya current working directory par bharosa karke project root mein output create na karo.
-- Test runners ko explicit working directory aur output paths do. Temporary artifacts bhi relevant Engineer ke folder ke andar rakho aur kaam ke baad safe cleanup karo.
-- Agar kisi tool ya host adapter ko project root se run karna zaroori ho, tab bhi uske generated outputs ka destination `Intelligent System/` ke andar explicitly set hona chahiye.
-- Root-cleanliness check har test/QA cycle ka hissa hoga. Root mein ghair-manzur file mile to usay silently delete na karo; report karo aur owner ke through safe correction karo.
+Task se pehle yeh README read karo, phir relevant component instructions:
+
+1. `Engineer Team/instruction.md` — fixed 25 roles, canonical order, domain autonomy aur standing project authorization.
+2. `Intelligent Engine/README.md` — coordinator behavior, workflow, evidence aur runtime boundaries.
+3. `MCP Server/README.md` — MCP connection, readiness tools aur setup.
+4. `Tool Manager/README.md` — shared tools directory, lifecycle aur adapter contract.
+5. Relevant Engineer ke apne folder ki instructions aur implementation files.
+
+Repository root ka `AGENTS.md` entry point hai. Intelligent System workflow ke liye agent ko yeh `Intelligent System/README.md` read karna hai. Alag `Intelligent System guide/` folder ya discovery component required nahi.
+
+## Project file ownership
+
+- Intelligent System se related source, configuration, tests, test data, results, reports, logs, screenshots, recordings, temporary files aur generated artifacts `Intelligent System/` ke andar rahenge.
+- Har Engineer apni domain files, scripts, configurations, tests, test data, results aur evidence apne folder `Intelligent System/Engineer Team/<Engineer Name>/` mein rakhega.
+- QA Automation Engineer aur QA Testing Engineer apni testing responsibilities aur tamam QA artifacts apne respective Engineer folders mein manage karenge. Separate shared `Testing/` directory use nahi hogi.
+- Tool Manager ki managed tool files shared flat folder `Intelligent System/Tool Manager/Tools/` mein rahengi. Is folder ke andar Engineer, role, domain ya category subfolders nahi banenge.
+- File writes ke liye explicit destination aur test-runner output paths use karo. Implicit current working directory par depend na karo.
+- Temporary artifacts relevant owner directory mein rakho aur sirf known temporary files safely clean karo.
+- Repository root clean rakho. Unexpected root files ko silently delete na karo; owner aur dependencies verify karke safe correction karo.
 
 ## Ownership
 
-- `AGENTS.md` repository entry point hai; substantive agent/system policies this README ke andar hain.
+- Root `AGENTS.md` repository entry point hai; system-wide operating guide yeh README hai.
 - Shared framework components apne relevant Intelligent System component folders mein rahenge.
 - Engineer-specific implementation aur artifacts apne respective Engineer folders mein rahenge.
 - Shared tools sirf `Tool Manager/Tools/` mein rahenge.
-
-File placement ke is rule ko tamam 25 Engineers, QA workflows, Tool Manager, scripts aur connected AI Agent par consistently enforce karna lazmi hai.
-
 
 ---
 
@@ -56,7 +66,7 @@ The agent must not wait for the user to enumerate routine engineering steps. It 
 | Component | Primary responsibility | Expected outcome |
 |---|---|---|
 | Root `AGENTS.md` | Entry point and discovery instructions | Agent discovers the authoritative system instructions |
-| Agent System | Operating roadmap, Golden Rules, governance and policies | One consistent operating contract |
+| Intelligent System README | Operating roadmap, Golden Rules, governance and policies | One consistent operating contract |
 | Intelligent Engine | Task coordination, assessment, planning, dispatch, evidence, recovery coordination and improvement | One central coordinator; no second Engine |
 | Engineer Team | 25 specialist domain owners | Domain analysis, implementation and verification |
 | Tool Manager | Shared tool discovery, installation lifecycle, registry and cleanup | One shared tool ecosystem |
@@ -66,7 +76,7 @@ The agent must not wait for the user to enumerate routine engineering steps. It 
 
 ## Golden operating rules
 
-The complete rules are in [Golden Rules section in the system guide](Golden Rules section in the system guide). Their short form:
+The Golden Rules in this guide establish the following short-form principles:
 
 1. Safe, helpful autonomy within authorized scope.
 2. Communicate in Roman Urdu unless asked otherwise.
@@ -262,7 +272,7 @@ The runtime permission configuration and host adapter must enforce this policy. 
 
 When the user says `Follow AGENTS.md` without authorizing a development task, enter READINESS-ONLY MODE. Do not begin product feature development.
 
-1. Read the this system guide, Engine README, MCP Server README and Engineer Team instructions.
+1. Read this system guide, Engine README, MCP Server README and Engineer Team instructions.
 2. Prove the active IDE Agent can call the Intelligent System MCP Server using the actual connection-verification tool. A green status icon alone is insufficient.
 3. Run the actual readiness audit and resolve actionable local structure, import, configuration, Engineer-profile, CI and unit-test failures.
 4. Assess all 25 Engineer profiles in the exact canonical order. Record a real readiness result for every Engineer; do not skip, reorder, invent or silently combine roles.
