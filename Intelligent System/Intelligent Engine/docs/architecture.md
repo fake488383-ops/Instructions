@@ -1,5 +1,5 @@
 # Architecture
 
-The Engine owns task lifecycle, planning, Engineer coordination, governance, monitoring, recovery decisions, QA gates, and final reporting. Engineers own implementation in their domains. The connected IDE AI Agent provides reasoning and tools through AgentGateway. MCP Server is the communication interface, not a second brain.
+Root-level engine.py is the public entry point. core handles task intake and policy; observation captures event traces; coordination collects all 25 assessments and plans dependencies; execution dispatches through the IDE-agent gateway; verification checks evidence; qa runs the final two QA roles; monitoring tracks state; recovery classifies failures; governance defines protected actions; knowledge stores project-scoped reusable records; improvement creates reviewable proposals. tests, config, and docs complete the package.
 
-All 25 assessments are collected in fixed order. Work is dependency-aware and sequential by default. QA Automation Engineer runs before QA Testing Engineer. Host adapters must enforce workspace scope, approvals, tool permissions, and audit logging. Never store credentials in task or knowledge records.
+The Engine is the orchestrator, not an LLM. MCP Server is transport. Host adapters enforce actual workspace boundaries, approvals, and tool permissions.

@@ -1,1 +1,1 @@
-# Core engine uses Python standard library only.
+# Core uses Python standard library only.

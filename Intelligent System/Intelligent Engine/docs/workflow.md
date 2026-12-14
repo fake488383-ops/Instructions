@@ -1,3 +1,3 @@
-# Hybrid Autonomous Workflow
+# Workflow
 
-Every task receives all 25 Engineer assessments in canonical order. A reasoned NO_CHANGE is valid; omission is not. The Engine builds a dependency graph, preserves domain ownership, dispatches work sequentially by default, validates evidence, and runs QA Automation Engineer followed by QA Testing Engineer. Failed QA prevents PASS and requires correction and retesting. Parallel execution is only enabled after the host proves isolation and conflict safety.
+Every task receives all 25 Engineer assessments in fixed order. A reasoned NO_CHANGE is valid; omission is not. Domain ownership is preserved. The Engine plans dependencies, dispatches sequentially by default, observes and verifies results, monitors state, classifies failures, then runs QA Automation Engineer followed by QA Testing Engineer. Failed QA prevents PASS. Improvement ideas require review and are never silently self-applied.
