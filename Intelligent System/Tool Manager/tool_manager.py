@@ -50,7 +50,7 @@ class ToolManager:
 
     def _read(self):
         if not self.registry_path.exists():
-            return {"schema_version": 3, "policy": {"inactive_days": 30, "permanent_install_threshold": 3}, "tools": {}}
+            return {"schema_version": 3, "policy": {"inactive_days": 30, "permanent_install_threshold": 5}, "tools": {}}
         data = json.loads(self.registry_path.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or not isinstance(data.get("tools"), dict):
             raise ValueError("Central tool registry has an invalid structure")
@@ -58,7 +58,7 @@ class ToolManager:
         data["schema_version"] = 3
         policy = data.setdefault("policy", {})
         policy["inactive_days"] = 30
-        policy.setdefault("permanent_install_threshold", 3)
+        policy.setdefault("permanent_install_threshold", 5)
         policy.pop("temporary_days", None)
         policy.pop("unused_days", None)
         return data
@@ -113,9 +113,6 @@ class ToolManager:
                 registry = self._read()
                 entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "install_count": 0, "retention": "standard"})
                 entry["install_count"] = int(entry.get("install_count", 0)) + 1
-                threshold = int(registry.get("policy", {}).get("permanent_install_threshold", 3))
-                if entry["install_count"] >= threshold:
-                    entry.update({"retention": "permanent", "pinned": True, "pin_reason": "Repeated successful installations; automatically promoted"})
                 entry.update({"scope": scope, "status": "installed", "installed_at": entry.get("installed_at", _stamp()), "last_installed": _stamp(), "last_used": _stamp()})
                 engineer = (task or {}).get("engineer")
                 if engineer and engineer not in entry.setdefault("requested_by", []):
@@ -123,7 +120,7 @@ class ToolManager:
                 self._write(registry)
         return result
 
-    def record_usage(self, tool, role, task_id=None):
+    def record_usage(self, tool, role, task_id=None, project_id=None):
         if not _name(tool):
             raise ValueError("tool name is required")
         key = _key(tool)
@@ -137,7 +134,28 @@ class ToolManager:
                 entry["requested_by"].append(role)
             if task_id:
                 entry["last_task_id"] = task_id
-            if entry.get("retention") not in {"core", "permanent"}:
+            if role:
+                engineers = entry.setdefault("successful_usage_engineers", [])
+                if role not in engineers:
+                    engineers.append(role)
+            if project_id:
+                projects = entry.setdefault("successful_usage_projects", [])
+                if project_id not in projects:
+                    projects.append(project_id)
+            threshold = int(registry.get("policy", {}).get("permanent_install_threshold", 5))
+            distinct_contexts = max(
+                len(entry.get("successful_usage_engineers", [])),
+                len(entry.get("successful_usage_projects", []))
+            )
+            if (entry.get("retention") not in {"core", "permanent"}
+                    and int(entry.get("use_count", 0)) >= threshold
+                    and distinct_contexts >= 2):
+                entry.update({
+                    "retention": "permanent",
+                    "pinned": True,
+                    "pin_reason": "Automatically promoted after 5 successful uses across at least 2 Engineers or projects"
+                })
+            elif entry.get("retention") not in {"core", "permanent"}:
                 entry["retention"] = "standard"
             self._write(registry)
             return dict(entry)
@@ -208,7 +226,7 @@ class ToolManager:
                 candidates.append({"key": key, "name": entry.get("name"), "version": entry.get("version", ""),
                                    "scope": entry.get("scope", "unknown"), "inactive_days": age})
         return {"status": "DRY_RUN", "candidates": candidates, "protected": protected,
-                "policy": {"inactive_days": int(policy.get("inactive_days", 30)), "permanent_install_threshold": int(policy.get("permanent_install_threshold", 3))}}
+                "policy": {"inactive_days": int(policy.get("inactive_days", 30)), "permanent_install_threshold": int(policy.get("permanent_install_threshold", 5))}}
 
     def cleanup(self, execute=False, approval_provider=None, policy=None, now=None):
         plan = self.plan_cleanup(now)
