@@ -106,12 +106,17 @@ class ToolManager:
         if not callable(installer):
             raise RuntimeError("Agent adapter does not expose tool installation")
         result = installer({"tool": tool, "scope": scope, "manager": "central", "deduplicate": True})
-        if _name(tool):
+        successful = isinstance(result, dict) and result.get("status") in {"installed", "success", "already_installed"}
+        if _name(tool) and successful:
             key = _key(tool)
             with _LOCK:
                 registry = self._read()
                 entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "install_count": 0, "retention": "standard"})
-                entry.update({"scope": scope, "status": "installed", "installed_at": entry.get("installed_at", _stamp()), "last_used": _stamp()})
+                entry["install_count"] = int(entry.get("install_count", 0)) + 1
+                threshold = int(registry.get("policy", {}).get("permanent_install_threshold", 3))
+                if entry["install_count"] >= threshold:
+                    entry.update({"retention": "permanent", "pinned": True, "pin_reason": "Repeated successful installations; automatically promoted"})
+                entry.update({"scope": scope, "status": "installed", "installed_at": entry.get("installed_at", _stamp()), "last_installed": _stamp(), "last_used": _stamp()})
                 engineer = (task or {}).get("engineer")
                 if engineer and engineer not in entry.setdefault("requested_by", []):
                     entry["requested_by"].append(engineer)
