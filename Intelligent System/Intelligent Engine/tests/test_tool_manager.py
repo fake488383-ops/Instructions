@@ -20,9 +20,13 @@ class Adapter:
     def install_tool(self, request):
         self.installs.append(request)
         return {"status": "installed"}
+    def list_installed_tools(self):
+        return [{"name": "Playwright", "version": "1.2"}, {"name": "pytest", "version": "8"}]
+    def check_tool_dependencies(self, tool):
+        return {"safe_to_remove": True, "dependents": []}
     def uninstall_tool(self, request):
         self.removals.append(request)
-        return {"status": "removed"}
+        return {"status": "removed", "rollback_ready": True}
     def check_tool_updates(self, registry):
         return []
     def update_tool(self, request):
