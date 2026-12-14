@@ -53,12 +53,23 @@ class CentralToolManagerTests(unittest.TestCase):
         plan = self.manager.plan_cleanup(datetime.now(timezone.utc) + timedelta(days=500))
         self.assertEqual(plan["candidates"], [])
         self.assertEqual(plan["protected"][0]["reason"], "core_or_pinned")
-    def test_temporary_tool_eligible_after_30_days(self):
+    def test_all_non_permanent_tools_eligible_after_30_days(self):
         self.manager.discover_tools({}, "Frontend Engineer", "frontend")
         data = json.loads(self.path.read_text())
         data["tools"]["playwright@1.2"]["first_seen"] = (datetime.now(timezone.utc) - timedelta(days=31)).isoformat()
         self.path.write_text(json.dumps(data))
         self.assertEqual(len(self.manager.plan_cleanup()["candidates"]), 1)
+    def test_repeated_successful_installs_promote_tool_to_permanent(self):
+        tool = {"name": "Playwright", "version": "1.2"}
+        for _ in range(3):
+            self.manager.install_tool(tool, "project", {"allow": ["*"], "approval_required": [], "deny": []})
+        entry = json.loads(self.path.read_text())["tools"]["playwright@1.2"]
+        self.assertEqual(entry["install_count"], 3)
+        self.assertEqual(entry["retention"], "permanent")
+        self.assertTrue(entry["pinned"])
+        plan = self.manager.plan_cleanup(datetime.now(timezone.utc) + timedelta(days=500))
+        self.assertNotIn("playwright@1.2", [item["key"] for item in plan["candidates"]])
+
     def test_cleanup_defaults_to_dry_run(self):
         self.manager.discover_tools({}, "Frontend Engineer", "frontend")
         data = json.loads(self.path.read_text())
