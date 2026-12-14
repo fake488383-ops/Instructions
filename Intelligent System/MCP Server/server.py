@@ -1,27 +1,25 @@
 """Intelligent System MCP Server.
 
-Transport: stdio
-Purpose: expose the Intelligent System interface to compatible IDE AI agents.
-The current repository contains the interface and Engineer Team directory; the
-Intelligent Engine execution workflow is not implemented yet.
+The server exposes read-only project discovery plus evidence-recording tools
+for the first-run readiness audit. It does not silently start product development.
 """
-
 from __future__ import annotations
 
-import json
+import importlib
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
 SERVER_NAME = "Intelligent System"
-PROTOCOL_INTERFACE_VERSION = "0.1.0"
-
+PROTOCOL_INTERFACE_VERSION = "1.1.0"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
 SYSTEM_ROOT = Path(
     os.environ.get("INTELLIGENT_SYSTEM_ROOT", str(MCP_SERVER_DIR.parent))
 ).expanduser().resolve()
+REPOSITORY_ROOT = SYSTEM_ROOT.parent
 ENGINEERS_DIR = SYSTEM_ROOT / "Engineer Team"
 
 ENGINEER_NAMES = [
@@ -52,11 +50,29 @@ ENGINEER_NAMES = [
     "QA Testing Engineer",
 ]
 
+REQUIRED_RUNTIME_CHECKS = (
+    "engine_gateway_binding",
+    "assessment_sequence_25",
+    "execution_dispatch",
+    "execution_evidence_validation",
+    "qa_automation",
+    "qa_testing",
+    "monitoring_event_tracking",
+    "recovery_and_retry",
+    "governance_approval_gate",
+    "knowledge_and_improvement",
+)
+
 mcp = FastMCP(SERVER_NAME)
+READINESS_SESSION: dict[str, Any] = {
+    "agent_connection": None,
+    "local_audit": None,
+    "engineer_checks": {},
+    "runtime_checks": {},
+}
 
 
 def _safe_engineer_readme(engineer_name: str) -> Path:
-    """Resolve an Engineer README without allowing path traversal."""
     if engineer_name not in ENGINEER_NAMES:
         raise ValueError(f"Unknown Engineer role: {engineer_name}")
     candidate = (ENGINEERS_DIR / engineer_name / "README.md").resolve()
@@ -65,21 +81,36 @@ def _safe_engineer_readme(engineer_name: str) -> Path:
     return candidate
 
 
+def _run_local_audit(run_unit_tests: bool = True) -> dict[str, Any]:
+    root_string = str(REPOSITORY_ROOT)
+    if root_string not in sys.path:
+        sys.path.insert(0, root_string)
+    audit_module = importlib.import_module(
+        "Intelligent System.Intelligent Engine.readiness.audit"
+    )
+    result = audit_module.run_readiness_audit(
+        SYSTEM_ROOT,
+        run_tests=run_unit_tests,
+    )
+    READINESS_SESSION["local_audit"] = result
+    return result
+
+
 @mcp.tool()
 def system_status() -> dict[str, Any]:
-    """Return MCP transport and Intelligent Engine implementation status."""
+    """Return MCP server and Engine implementation status."""
     return {
         "server": SERVER_NAME,
         "interface_version": PROTOCOL_INTERFACE_VERSION,
         "transport": "stdio",
         "status": "READY",
-        "engine_status": "NOT_IMPLEMENTED",
+        "engine_status": "IMPLEMENTED_GATEWAY_REQUIRED",
+        "readiness_audit_available": True,
         "engineer_team_count": len(ENGINEER_NAMES),
         "engineer_team_directory_exists": ENGINEERS_DIR.is_dir(),
         "message": (
-            "The MCP interface is available. Task planning, orchestration, "
-            "execution, persistence, and recovery must be implemented in "
-            "Intelligent Engine before autonomous workflows can be reported READY."
+            "The Engine implementation exists. Live execution still requires "
+            "the IDE Agent to bind a real AgentGateway and pass the readiness checks."
         ),
     }
 
@@ -93,25 +124,27 @@ def get_system_capabilities() -> dict[str, Any]:
             "get_system_capabilities",
             "list_engineers",
             "get_engineer_instructions",
+            "verify_agent_connection",
+            "run_readiness_audit",
+            "record_engineer_readiness",
+            "record_runtime_check",
+            "get_readiness_report",
         ],
-        "not_yet_available": [
-            "autonomous_task_planning",
-            "engineer_task_orchestration",
-            "agent_execution_control",
-            "task_persistence_and_resume",
-            "automated_qa_and_manual_qa_workflow",
-            "recovery_and_rollback",
+        "not_yet_automated_inside_engine": [
+            "autonomous_code_repair_without_ide_agent",
+            "durable_readiness_session_across_server_restarts",
+            "host_specific_desktop_ui_testing",
         ],
         "connection_model": (
-            "Compatible IDE AI agents connect directly to this MCP Server "
-            "using stdio. No secondary adapter server is required."
+            "Compatible IDE AI agents connect directly to this MCP Server using stdio. "
+            "A successful verify_agent_connection tool call proves a live MCP round trip."
         ),
     }
 
 
 @mcp.tool()
 def list_engineers() -> dict[str, Any]:
-    """List the fixed 25-role Engineer Team in its canonical order."""
+    """List the fixed 25-role Engineer Team in canonical order."""
     existing = [
         name for name in ENGINEER_NAMES
         if (ENGINEERS_DIR / name / "README.md").is_file()
@@ -132,12 +165,134 @@ def get_engineer_instructions(engineer_name: str) -> str:
         readme = _safe_engineer_readme(engineer_name)
     except ValueError as exc:
         return str(exc)
-
     if not readme.is_file():
         return f"Instructions file not found for {engineer_name}."
     return readme.read_text(encoding="utf-8")
 
 
+@mcp.tool()
+def verify_agent_connection(client_name: str) -> dict[str, Any]:
+    """Record a live connection after the IDE agent successfully invokes this MCP tool."""
+    name = client_name.strip()
+    if not name:
+        raise ValueError("client_name must not be empty.")
+    result = {
+        "status": "PASS",
+        "client_name": name,
+        "server": SERVER_NAME,
+        "interface_version": PROTOCOL_INTERFACE_VERSION,
+        "proof": "This response was returned to a live MCP tool invocation.",
+    }
+    READINESS_SESSION["agent_connection"] = result
+    return result
+
+
+@mcp.tool()
+def run_readiness_audit(run_unit_tests: bool = True) -> dict[str, Any]:
+    """Run local repository, Engine structure, configuration, and unit-test checks."""
+    return _run_local_audit(run_unit_tests)
+
+
+@mcp.tool()
+def record_engineer_readiness(
+    engineer_name: str,
+    status: str,
+    evidence: str,
+) -> dict[str, Any]:
+    """Record one Engineer's live self-check, enforcing the canonical 25-role order."""
+    if READINESS_SESSION["agent_connection"] is None:
+        raise RuntimeError("Verify the IDE Agent MCP connection before recording Engineer checks.")
+    normalized_status = status.strip().upper()
+    if normalized_status not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
+    if not evidence.strip():
+        raise ValueError("Evidence is required; unsupported PASS claims are not accepted.")
+    completed = [
+        role for role in ENGINEER_NAMES
+        if READINESS_SESSION["engineer_checks"].get(role, {}).get("status") == "PASS"
+    ]
+    expected_index = len(completed)
+    if expected_index >= len(ENGINEER_NAMES):
+        raise RuntimeError("All 25 Engineer readiness checks are already recorded as PASS.")
+    expected_role = ENGINEER_NAMES[expected_index]
+    if engineer_name != expected_role:
+        raise ValueError(f"Engineer order violation. Expected: {expected_role}; received: {engineer_name}.")
+    record = {"role": engineer_name, "status": normalized_status, "evidence": evidence.strip()}
+    READINESS_SESSION["engineer_checks"][engineer_name] = record
+    return {
+        **record,
+        "next_expected_engineer": engineer_name if normalized_status == "FAIL"
+        else (ENGINEER_NAMES[expected_index + 1] if expected_index + 1 < len(ENGINEER_NAMES) else None),
+        "message": "Fix and retest this Engineer before proceeding." if normalized_status == "FAIL"
+        else "Engineer readiness evidence recorded.",
+    }
+
+
+@mcp.tool()
+def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[str, Any]:
+    """Record evidence for a required Engine integration/runtime check."""
+    if READINESS_SESSION["agent_connection"] is None:
+        raise RuntimeError("Verify the IDE Agent MCP connection before recording runtime checks.")
+    if check_name not in REQUIRED_RUNTIME_CHECKS:
+        raise ValueError("Unknown check. Allowed checks: " + ", ".join(REQUIRED_RUNTIME_CHECKS))
+    normalized_status = status.strip().upper()
+    if normalized_status not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
+    if not evidence.strip():
+        raise ValueError("Evidence is required; unsupported PASS claims are not accepted.")
+    record = {"name": check_name, "status": normalized_status, "evidence": evidence.strip()}
+    READINESS_SESSION["runtime_checks"][check_name] = record
+    return record
+
+
+@mcp.tool()
+def get_readiness_report() -> dict[str, Any]:
+    """Return the current first-run readiness evidence and development gate state."""
+    local_audit = READINESS_SESSION["local_audit"]
+    local_status = local_audit["status"] if local_audit else "NOT_RUN"
+    engineer_checks = READINESS_SESSION["engineer_checks"]
+    passed_engineers = [
+        role for role in ENGINEER_NAMES
+        if engineer_checks.get(role, {}).get("status") == "PASS"
+    ]
+    runtime_checks = READINESS_SESSION["runtime_checks"]
+    passed_runtime = [
+        name for name in REQUIRED_RUNTIME_CHECKS
+        if runtime_checks.get(name, {}).get("status") == "PASS"
+    ]
+    missing_engineers = [role for role in ENGINEER_NAMES if role not in passed_engineers]
+    missing_runtime = [name for name in REQUIRED_RUNTIME_CHECKS if name not in passed_runtime]
+    agent_status = "PASS" if READINESS_SESSION["agent_connection"] else "NOT_VERIFIED"
+    development_ready = (
+        local_status == "PASS"
+        and agent_status == "PASS"
+        and len(passed_engineers) == len(ENGINEER_NAMES)
+        and len(passed_runtime) == len(REQUIRED_RUNTIME_CHECKS)
+    )
+    return {
+        "status": "READY_FOR_DEVELOPMENT" if development_ready else "VERIFICATION_INCOMPLETE",
+        "development_ready": development_ready,
+        "local_audit_status": local_status,
+        "ide_agent_mcp_connection": agent_status,
+        "engineers": {
+            "required": len(ENGINEER_NAMES),
+            "passed": len(passed_engineers),
+            "missing_or_failed": missing_engineers,
+            "records": [engineer_checks[role] for role in ENGINEER_NAMES if role in engineer_checks],
+        },
+        "runtime_checks": {
+            "required": len(REQUIRED_RUNTIME_CHECKS),
+            "passed": len(passed_runtime),
+            "missing_or_failed": missing_runtime,
+            "records": [runtime_checks[name] for name in REQUIRED_RUNTIME_CHECKS if name in runtime_checks],
+        },
+        "local_audit": local_audit,
+        "note": (
+            "A readiness PASS requires actual evidence for every gate. This report does not "
+            "claim that unrecorded desktop, external service, or live gateway behavior passed."
+        ),
+    }
+
+
 if __name__ == "__main__":
-    # MCP stdio transport: stdout is reserved for protocol messages.
     mcp.run(transport="stdio")

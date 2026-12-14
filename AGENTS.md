@@ -1,174 +1,71 @@
-# Enterprise Level Software Engineering AI Instruction
+# Agent Operating Instructions
 
-## 1 Overview
+## 1. Communication and Project Engineering Rules
 
-Use Qt 6; Qt WebEngine renders the frontend only. Keep frontend technologies separate: HTML (structure), CSS (styling), JavaScript (browser behavior), and TypeScript where supported. Other frontend technologies are allowed. Use C++ for the application backend, native/system operations, and performance-critical work. Use Python only for AI/agent intelligence and framework automation, never as the backend. Keep layers modular with explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when needed. Keep Qt 6, C++, and Python in their defined roles. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
+- Communicate with the user in natural Roman Urdu unless the user explicitly requests another language. Keep technical terms, code, commands, file names, and proper nouns in their original form.
+- Follow the architecture already established in this repository.
+- For OmniXX, use Qt 6 with Qt WebEngine for the HTML/CSS/JavaScript frontend and C++ for the application backend. Use Python for AI/agent framework automation, not as the application backend. Do not introduce QML, Qt Quick, or Qt Widgets as the frontend.
+- Keep the repository root clean. Put work inside the existing designated folders.
+- Preserve existing working behavior. Inspect before changing; make the smallest safe change.
+- Never expose credentials, tokens, private keys, or secrets in source files, logs, reports, or commits.
+- Do not claim a test, Engineer, tool, integration, or runtime operation passed without actual evidence.
 
-## 2 First Priority
+## 2. Intelligent System Entry Point
 
-- **Language:** Always communicate with the user in clear, natural English. Keep technical terms, code, commands, file names, and proper nouns unchanged. Do not use other languages unless explicitly requested.
+For every Intelligent System task, read these files in this order:
+1. `Intelligent System/README.md`
+2. `Intelligent System/Intelligent Engine/README.md`
+3. `Intelligent System/Engineer Team/instruction.md`
+4. Relevant Engineer instructions and Engine policies/configuration.
 
-## 3 Golden Rules
+The correct folder name is **Intelligent Engine**, not **Intelligence Engine**.
 
-- **Existing Architecture:** Follow the architecture already established in the project.
-- **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
+## 3. First-Run Readiness Command
 
-## 4 Intelligent System Entry Point
+When the user says **Follow AGENTS.md** and no development task has been authorized, enter **READINESS-ONLY MODE**. Do not start product feature development.
 
-For Intelligent System tasks, first read `Intelligent System/Intelligence Engine/README.md` and follow its instructions and linked policies/configuration before proceeding.
+Run the complete first-run audit:
 
-## 6 Task Final Report
+1. Prove the active IDE Agent can call the Intelligent System MCP Server by invoking `verify_agent_connection`. A visible green icon alone is insufficient.
+2. Run `run_readiness_audit` and resolve local structure, import, configuration, Engineer-profile, CI, and unit-test failures.
+3. Read and assess all 25 Engineer profiles in the exact canonical order supplied by the Intelligent Engine. Do not skip, reorder, or silently combine roles. Each Engineer must return a real readiness assessment; record it with `record_engineer_readiness`. The QA Automation Engineer and QA Testing Engineer are the final two roles.
+4. Verify the live AgentGateway binding, assessment ordering, execution dispatch, execution evidence validation, both QA stages, monitoring/event tracking, recovery/retry behavior, governance approval gates, and knowledge/improvement workflow. Record each completed runtime check with `record_runtime_check`.
+5. Run relevant automated tests and integration checks. For host-specific behavior, use the actual connected IDE, workspace, and available tools; do not substitute a mocked test for a live integration claim.
+6. For every actionable failure, identify its cause, make the smallest safe repair, and rerun the failed check plus relevant regression tests. Continue until required checks pass or a genuine external/approval blocker prevents progress.
+7. Call `get_readiness_report` and verify every required gate. Only `READY_FOR_DEVELOPMENT` authorizes the agent to report development readiness.
 
-- **FINAL REPORT:** Automatically generate the complete Task Final Report as soon as the agent finishes the task.
-- **DYNAMIC, REAL DATA:** Every report value must be generated dynamically from actual task execution and live evidence. Never use fixed, static, placeholder, demo, assumed, or invented values. Show only real features, actual participating Engineers, performed tests, measured results, encountered problems, and genuine suggestions.
-- **BEFORE:** Show every actual pre-existing feature title, each on its own vertical line; write `Missing` only when no relevant existing feature is present.
-- **AFTER:** Show every feature actually added or integrated, each on its own vertical line.
-- **ENGINEER SUMMARY:** Use the exact full Engineer titles registered in `Intelligent System/Engineer Team/`. Include only Engineers who actually performed work, with each Engineer title and brief contribution stacked vertically within their item. Arrange items in rows of up to 4 columns; place the 5th and subsequent Engineers in following rows.
-- **TESTING SUMMARY:** Dynamically report only real-time test results. In `Testing Tool`, show only the actual testing tools used; in `Testing Types`, show only the testing types performed; and in `Testing Feature`, show only the names of the actual Child Features tested. Also report measured performance, test count, and `PASS`/`FAIL`. Keep these three columns strictly separate and include only values supported by live execution evidence.
-- **EXECUTION SUMMARY:** Show a separate row for every actual EXE/build launch, with its launch mode/configuration and exact EXE/app name. In `MATRIX`, show only the actual numeric elapsed launch time, using an appropriate time unit such as milliseconds (`ms`), seconds (`s`), or minutes (`min`) (for example, `850 ms`, `1.4 s`, or `2 min`). Report the measured duration as a number with its unit; do not use vague or qualitative performance descriptions. In `STATUS`, report `PASS` or `FAIL`. Include only real launches and live measurements.
-- **PROBLEM & SOLUTION:** Show each actual problem and its matching solution side by side in the same row. Place every subsequent problem on a new row below the previous one, with its corresponding solution alongside it. Keep entries brief and factual; write `None` if no problem occurred and `Pending` if a solution is unresolved. Report only real problems and actual resolutions.
-- **SUGGESTION SUMMARY:** Include exactly 7 relevant improvement suggestions. For each, show the suggestion's actual title as `Feature Title` and its brief `Short Description`. Use one template box. The 8th option must be `Apply for Improvement`, applying all 7 only after the user's approval.
+### Readiness safety
 
-<table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
-  <colgroup>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-  </colgroup>
-  <thead style="text-align:center">
-    <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
-  </thead>
-  <tbody>
-    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Existing Feature Title / Missing</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Added Feature Title</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">ENGINEER SUMMARY</th></tr>
-    <tr><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Full Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Full Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Full Engineer Title</div><div>Short Contribution</div></td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center"><div>Full Engineer Title</div><div>Short Contribution</div></td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">TESTING SUMMARY</th></tr>
-    <tr><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Tool</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Types</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Feature</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">MATRIX</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">TEST</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">STATUS</td></tr>
-    <tr><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Actual Tool Name</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Actual Testing Type</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Child Feature Name</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Measured Performance</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Test Count</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">EXECUTION SUMMARY</th></tr>
-    <tr><td colspan="40" style="text-align:center;text-align:center !important" align="center">Execution Type</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">Matrix</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">Status</td></tr>
-    <tr><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Launch Mode + EXE Title</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Measured Performance</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
-    <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="5" style="text-align:center;vertical-align:top;text-align:center !important" align="center">1</td><td colspan="115" style="text-align:left;vertical-align:top"><div>Feature Title</div><div>Short Description</div></td></tr>
-    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply for Improvement</td></tr>
-  </tbody>
-</table>
+- Do not start the user's product-development task during this audit.
+- Do not create fake Engineers, fake tool responses, mock PASS evidence for live integrations, or mark an untested component as activated.
+- Never bypass authentication, permission, governance, or approval boundaries.
+- Ask before destructive or irreversible changes, production changes, system-wide installs, credential access, external side effects, security/privacy boundary changes, or changes outside the approved workspace.
+- Record checks as `BLOCKED` when a required capability is unavailable or approval is needed. Retry safe, actionable failures, but do not run an unbounded process that hangs forever.
+- The MCP readiness session is in-memory. If the MCP server restarts, reconnect and rerun the audit.
+
+## 4. Development Mode
+
+Only after the readiness report returns `READY_FOR_DEVELOPMENT` may the agent begin the user's requested development task. Then follow all applicable Engineer instructions, architecture rules, testing requirements, and approval boundaries.
+
+## 5. Evidence-Based Final Report
+
+Generate the final report from actual execution evidence. Never convert missing evidence into PASS.
+
+For readiness audits, report:
+- local audit and unit-test results;
+- IDE Agent-to-MCP connection result;
+- all 25 Engineer readiness results in canonical order;
+- every required runtime/integration check;
+- actual failures, fixes, retest results, and BLOCKED/NOT_VERIFIED items;
+- final development gate status.
+
+For development tasks, include these sections:
+- **BEFORE:** each relevant pre-existing feature, one per line; use `Missing` only when absent.
+- **AFTER:** each feature actually added or integrated, one per line.
+- **ENGINEER SUMMARY:** exact registered Engineer titles and actual contributions; include only Engineers that performed work.
+- **TESTING SUMMARY:** actual tools, testing types, tested features, measured results, test count, and PASS/FAIL; keep these categories separate.
+- **EXECUTION SUMMARY:** each actual app/build launch, exact mode and executable name, measured elapsed time, and PASS/FAIL.
+- **PROBLEM & SOLUTION:** each real problem paired with its actual resolution; use `Pending` when unresolved.
+- **SUGGESTION SUMMARY:** exactly 7 relevant improvement suggestions, each with a title and short description. Applying suggestions requires the user's approval.
+
+All report values must be dynamic and supported by actual execution evidence. Do not use fixed, placeholder, assumed, or invented values.
