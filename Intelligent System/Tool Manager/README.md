@@ -14,10 +14,10 @@ One shared lifecycle service for all 25 Engineers. Engineers choose domain tools
 
 ## Strict file placement
 
-All Tool Manager code, configuration, manifests, registries, logs, test scripts, test data, reports, and generated artifacts must remain inside `Intelligent System/Tool Manager/`, except shared framework-level tests/artifacts which belong under `Intelligent System/Testing/`.
+All Tool Manager code, configuration, manifests, registries, logs, test scripts, test data, reports, and generated artifacts must remain inside `Intelligent System/Tool Manager/`, 
 
 - Managed tool files must remain directly inside the flat `Tools/` directory; do not create nested folders there.
-- Never create Tool Manager or testing files in the repository root.
+- Never create Tool Manager or test files in the repository root.
 - Use explicit, validated paths for every file write. Never let the current working directory or an implicit relative path choose an output location.
 - Temporary files and caches must use designated locations under `Intelligent System/`; do not place them in the repository root.
 - Do not silently delete unexpected files. Verify ownership and dependencies before cleanup.
