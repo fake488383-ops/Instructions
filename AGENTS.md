@@ -20,7 +20,7 @@ After reading this file, discover the `Intelligent System/` directory in the pro
 
 ## 5 Task Final Report
 
-- **BEFORE:** If the feature already exists, show its exact existing name. If it does not exist, show only `Missing`—do not add any explanation or other text.
+- **BEFORE:** Show the feature name if it exists; otherwise, show `Missing`.
 - **AFTER:** Show only the name of each feature newly added and integrated into the project.
 - **ENGINEER SUMMARY:** In `Engineer Title`, use the exact Engineer name/title listed in `Intelligent System/Engineer Team/` for each Engineer who actually worked on the task. Include no other or invented Engineer names. In `Short Contribution`, briefly describe that Engineer's actual contribution.
 - **TESTING SUMMARY:** Show the actual tool names used, testing types (e.g. Unit, Integration, End-to-End), tested child-feature names, measured performance (ms/seconds/minutes), test count, and `PASS`/`FAIL`.
