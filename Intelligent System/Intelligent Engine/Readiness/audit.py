@@ -20,21 +20,24 @@ REQUIRED_ENGINE_FILES = (
     "__init__.py",
     "engine.py",
     "models.py",
-    "core/intake.py",
-    "core/policy.py",
-    "coordination/workflow.py",
-    "execution/dispatcher.py",
-    "verification/evidence.py",
-    "qa/lifecycle.py",
-    "monitoring/status.py",
-    "recovery/strategy.py",
-    "governance/guard.py",
-    "knowledge/store.py",
-    "improvement/proposals.py",
-    "readiness/__init__.py",
-    "readiness/audit.py",
+    "Core/intake.py",
+    "Core/policy.py",
+    "Coordination/workflow.py",
+    "Execution/dispatcher.py",
+    "Verification/evidence.py",
+    "QualityAssurance/lifecycle.py",
+    "Monitoring/status.py",
+    "Recovery/strategy.py",
+    "Governance/guard.py",
+    "Knowledge/store.py",
+    "Improvement/proposals.py",
+    "Readiness/__init__.py",
+    "Readiness/audit.py",
 )
-REQUIRED_CONFIG_FILES = ("config/engine.json", "config/governance.json")
+REQUIRED_CONFIG_FILES = (
+    "Configuration/engine.json",
+    "Configuration/governance.json",
+)
 
 
 def _check(name: str, passed: bool, details: str) -> dict[str, str]:
@@ -139,7 +142,7 @@ def run_readiness_audit(
     ))
 
     if run_tests:
-        tests_dir = engine_root / "tests"
+        tests_dir = engine_root / "Tests"
         try:
             completed = subprocess.run(
                 [sys.executable, "-m", "unittest", "discover", "-s", str(tests_dir), "-v"],
