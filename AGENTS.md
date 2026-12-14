@@ -6,7 +6,7 @@ Use Qt 6 with Qt WebEngine for the frontend (HTML, CSS, JavaScript/TypeScript) a
 
 ## 2 First Priority
 
-- **Roman Urdu:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
+- **Language:** Always communicate with the user in natural, simple Roman Urdu. Keep technical terms, code, commands, file names, and proper nouns unchanged. Never use Urdu or Hindi/Devanagari script unless requested.
 
 ## 3 Golden Rules
 
@@ -20,13 +20,13 @@ After reading this file, discover the `Intelligent System/` directory in the pro
 
 ## 5 Task Final Report
 
-- **BEFORE:** `Existing Feature` ke neeche pehle se project mein maujood feature ka sirf naam likho; agar feature maujood nahi hai to `Missing` likho.
-- **AFTER:** `Update Feature` ke neeche prompt ke zariye project mein add aur integrate kiye gaye feature ka sirf naam likho.
-- **ENGINEER SUMMARY:** `Engineer Title` mein sirf `Intelligent System/Engineer Team/` ke un Engineers ka exact title show karo jinhon ne task par waqai kaam kiya; `Short Contribution` mein unka real-time, mukhtasar kaam likho.
-- **TESTING SUMMARY:** Sirf actual test results: Tool, Type, Feature, measured Matrix, Count aur `PASS`/`FAIL`.
-- **EXECUTION SUMMARY:** Har actual build/EXE launch ki alag row: exact launch mode aur app/EXE title, measured startup/CPU/RAM/GPU/Cycles/Disk I/O, aur `PASS`/`FAIL`.
-- **PROBLEM & SOLUTION:** Actual problems aur unke solutions saamne saamne likho; problem na ho to `None`, solution pending ho to `Pending`.
-- **SUGGESTION SUMMARY:** Exactly 7 relevant suggestions, har ek ka title aur short benefit. Ek hi template box ho; 8th option `Apply for Improvement` user approval ke baad saaton suggestions apply kare.
+- **BEFORE:** Under `Existing Feature`, write only the name of a feature that already exists in the project. If it does not exist, write only `Missing`.
+- **AFTER:** Under `Update Feature`, write only the name of the feature added and integrated into the project through the prompt.
+- **ENGINEER SUMMARY:** In `Engineer Title`, show the exact titles of only the Engineers from `Intelligent System/Engineer Team/` who actually worked on the task. In `Short Contribution`, briefly describe each Engineer's actual contribution.
+- **TESTING SUMMARY:** Report only actual test results: Tool, Type, Feature, measured Matrix, Count, and `PASS`/`FAIL`.
+- **EXECUTION SUMMARY:** Use a separate row for every actual build/EXE launch. Include the exact launch mode and app/EXE title, measured startup/CPU/RAM/GPU/Cycles/Disk I/O, and `PASS`/`FAIL`.
+- **PROBLEM & SOLUTION:** Show actual problems alongside their solutions. Write `None` if there are no problems, and `Pending` if a solution is still pending.
+- **SUGGESTION SUMMARY:** Provide exactly 7 relevant suggestions, each with a title and a short benefit. Use one template box only. The 8th option, `Apply for Improvement`, applies all seven suggestions after user approval.
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
