@@ -203,8 +203,8 @@ def record_engineer_readiness(
     if READINESS_SESSION["agent_connection"] is None:
         raise RuntimeError("Verify the IDE Agent MCP connection before recording Engineer checks.")
     normalized_status = status.strip().upper()
-    if normalized_status not in {"PASS", "FAIL"}:
-        raise ValueError("status must be PASS or FAIL.")
+    if normalized_status not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
     if not evidence.strip():
         raise ValueError("Evidence is required; unsupported PASS claims are not accepted.")
     completed = [
@@ -236,8 +236,8 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
     if check_name not in REQUIRED_RUNTIME_CHECKS:
         raise ValueError("Unknown check. Allowed checks: " + ", ".join(REQUIRED_RUNTIME_CHECKS))
     normalized_status = status.strip().upper()
-    if normalized_status not in {"PASS", "FAIL"}:
-        raise ValueError("status must be PASS or FAIL.")
+    if normalized_status not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
     if not evidence.strip():
         raise ValueError("Evidence is required; unsupported PASS claims are not accepted.")
     record = {"name": check_name, "status": normalized_status, "evidence": evidence.strip()}
