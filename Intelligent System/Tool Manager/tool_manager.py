@@ -121,6 +121,7 @@ class ToolManager:
         return result
 
     def record_usage(self, tool, role, task_id=None, project_id=None):
+        """Record a completed successful tool use; call only after success is confirmed."""
         if not _name(tool):
             raise ValueError("tool name is required")
         key = _key(tool)
