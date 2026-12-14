@@ -59,16 +59,32 @@ class CentralToolManagerTests(unittest.TestCase):
         data["tools"]["playwright@1.2"]["first_seen"] = (datetime.now(timezone.utc) - timedelta(days=31)).isoformat()
         self.path.write_text(json.dumps(data))
         self.assertEqual(len(self.manager.plan_cleanup()["candidates"]), 1)
-    def test_repeated_successful_installs_promote_tool_to_permanent(self):
+    def test_five_successful_uses_across_two_engineers_promote_to_permanent(self):
         tool = {"name": "Playwright", "version": "1.2"}
-        for _ in range(3):
-            self.manager.install_tool(tool, "project", {"allow": ["*"], "approval_required": [], "deny": []})
+        for role in ["Frontend Engineer", "QA Automation Engineer", "Frontend Engineer", "QA Automation Engineer", "Frontend Engineer"]:
+            self.manager.record_usage(tool, role)
         entry = json.loads(self.path.read_text())["tools"]["playwright@1.2"]
-        self.assertEqual(entry["install_count"], 3)
+        self.assertEqual(entry["use_count"], 5)
         self.assertEqual(entry["retention"], "permanent")
         self.assertTrue(entry["pinned"])
         plan = self.manager.plan_cleanup(datetime.now(timezone.utc) + timedelta(days=500))
         self.assertNotIn("playwright@1.2", [item["key"] for item in plan["candidates"]])
+
+    def test_five_uses_in_one_engineer_do_not_promote(self):
+        tool = {"name": "Playwright", "version": "1.2"}
+        for _ in range(5):
+            self.manager.record_usage(tool, "Frontend Engineer")
+        entry = json.loads(self.path.read_text())["tools"]["playwright@1.2"]
+        self.assertEqual(entry["retention"], "standard")
+        self.assertFalse(entry.get("pinned", False))
+
+    def test_repeated_installs_alone_do_not_promote(self):
+        tool = {"name": "Playwright", "version": "1.2"}
+        for _ in range(5):
+            self.manager.install_tool(tool, "project", {"allow": ["*"], "approval_required": [], "deny": []})
+        entry = json.loads(self.path.read_text())["tools"]["playwright@1.2"]
+        self.assertEqual(entry["install_count"], 5)
+        self.assertEqual(entry["retention"], "standard")
 
     def test_cleanup_defaults_to_dry_run(self):
         self.manager.discover_tools({}, "Frontend Engineer", "frontend")
