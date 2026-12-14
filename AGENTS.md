@@ -17,7 +17,7 @@ Use Qt 6 as the application framework and Qt WebEngine to render the frontend. K
 
 ## 4 Intelligent System Discovery
 
-Whenever a task requires the Intelligent System workflow, the connected AI Agent must discover and read `Intelligent System/Agent System/README.md` first, then follow its required reading order and instructions. All detailed engineering principles, workflows, governance, readiness, execution, QA, recovery, and reporting policies are maintained inside `Intelligent System/`; do not duplicate them in this root file. If the directory or discovery document cannot be found, report the exact blocker and do not assume the framework is available.
+Whenever a task requires the Intelligent System workflow, the connected AI Agent must discover and read `Intelligent System/README.md` first, then follow its required component reading order and instructions. Detailed engineering principles, the 25-Engineer roadmap, governance, readiness, execution, QA, recovery, and reporting policies are maintained in that guide and relevant component READMEs. If the guide or required component is unavailable, report the exact blocker and do not assume the framework is available.
 
 ## 5 Task Final Report
 
