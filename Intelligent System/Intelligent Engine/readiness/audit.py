@@ -31,6 +31,8 @@ REQUIRED_ENGINE_FILES = (
     "governance/guard.py",
     "knowledge/store.py",
     "improvement/proposals.py",
+    "readiness/__init__.py",
+    "readiness/audit.py",
 )
 REQUIRED_CONFIG_FILES = ("config/engine.json", "config/governance.json")
 
