@@ -12,7 +12,7 @@ Yeh framework ka central overview aur operating guide hai. Is ke andar sirf actu
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Tool Manager | Tamam Engineers ke liye shared tools discovery, installation, registry aur lifecycle |
 
-**Intelligent Engine system ka single central brain aur coordinator hai.** Koi separate Intelligent System guide team/component, second Engine, Evolution Engine, Evaluation Engine ya competing coordinator nahi. Self-evaluation, monitoring, learning, recovery aur improvement isi ek Engine ki internal capabilities hain.
+**Intelligent Engine system ka single central brain aur coordinator hai.** Koi separate Agent System folder/team, second Engine, Evolution Engine, Evaluation Engine ya competing coordinator nahi. Self-evaluation, monitoring, learning, recovery aur improvement isi ek Engine ki internal capabilities hain.
 
 Connected IDE AI Agent actual reasoning aur host operations karta hai; MCP Server connection provide karta hai; Intelligent Engine workflow coordinate karta hai. Documentation kisi live capability ka proof nahi. Runtime aur host-side evidence se verify karna zaroori hai.
 
@@ -26,7 +26,7 @@ Task se pehle yeh README read karo, phir relevant component instructions:
 4. `Tool Manager/README.md` — shared tools directory, lifecycle aur adapter contract.
 5. Relevant Engineer ke apne folder ki instructions aur implementation files.
 
-Repository root ka `AGENTS.md` entry point hai. Intelligent System workflow ke liye agent ko yeh `Intelligent System/README.md` read karna hai. Alag `Intelligent System guide/` folder ya discovery component required nahi.
+Repository root ka `AGENTS.md` entry point hai. Intelligent System workflow ke liye agent ko yeh `Intelligent System/README.md` read karna hai. Alag `Agent System/` folder ya discovery component required nahi.
 
 ## Project file ownership
 
@@ -47,9 +47,7 @@ Repository root ka `AGENTS.md` entry point hai. Intelligent System workflow ke l
 
 ---
 
-# Consolidated operating roadmap
-
-# Operating Roadmap
+## Operating Roadmap
 
 ## Overview
 
@@ -169,7 +167,7 @@ Do not infer PASS from a configured tool, a discovered test, a mocked adapter, a
 
 The Intelligent Engine is the single coordinator, not a second LLM or a separate Evolution/Evaluation Engine. Self-inspection, system inspection, decision-making, improvement coordination, recovery and continuous-improvement logic are internal capabilities of this one Engine. Actual reasoning and host actions depend on the connected IDE AI Agent/Gateway and its real tools.
 
-Use the four-section report structure from [Governance section in the system guide](Governance section in the system guide):
+Use the four-section report structure from [Governance section below](#governance-permissions-readiness-and-qa-policy):
 1. Before / After Comparison
 2. Engineering Work Summary
 3. QA Testing & Verification
@@ -184,9 +182,7 @@ For OmniXX application work, follow the current project architecture and [Govern
 
 ---
 
-# Golden Rules
-
-# Golden Rules
+## Golden Rules
 
 These rules apply to the IDE AI Agent, Intelligent Engine and all 25 Engineers. They are permanent operating principles; domain-specific implementation details live in the relevant system and Engineer documents.
 
@@ -248,9 +244,7 @@ Every Engineer is a professional autonomous owner of its title-defined domain. T
 
 ---
 
-# Governance, Permissions, Readiness and QA
-
-# Governance, Permissions, Readiness and QA Policy
+## Governance, Permissions, Readiness and QA Policy
 
 ## Intelligent System activation and single-coordinator rule
 
