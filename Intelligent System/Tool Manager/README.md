@@ -6,7 +6,7 @@ One shared lifecycle service for all 25 Engineers. Engineers choose domain tools
 
 - Discover and deduplicate tools by name and version.
 - Track successful installations, Engineer requests, successful usage, last-used time, scope, and dependencies.
-- Automatically promote a tool to permanent after 3 successful installation events (configurable by the Engine policy). Permanent/core tools are protected from automatic cleanup.
+- Automatically promote a tool to permanent after 5 successful uses across at least 2 distinct Engineers or projects (configurable by policy). Permanent/core tools are protected from automatic cleanup.
 - Check installed inventory and updates through adapter capabilities.
 - Generate cleanup plans and improvement proposals.
 - Keep binaries and virtual environments in managed runtime/project environments, never in Git.
@@ -15,7 +15,7 @@ One shared lifecycle service for all 25 Engineers. Engineers choose domain tools
 
 - Every non-permanent tool has the same inactivity limit: 30 days, regardless of whether it was temporary, standard, or shared.
 - If a non-permanent tool has no successful recorded use for 30 days, it becomes a cleanup candidate.
-- Repeated successful installations (3 by default) automatically promote a tool to permanent. The manager makes this decision from recorded installation history; no manual category choice is needed.
+- Five successful recorded uses plus reuse across at least 2 distinct Engineers or projects automatically promote a tool to permanent. Installation/reinstallation count alone never promotes a tool; missing context metadata means it stays non-permanent.
 - Core/permanent tools are never automatically removed.
 - Active dependents or missing activity timestamps protect a tool.
 
