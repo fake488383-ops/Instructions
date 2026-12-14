@@ -12,6 +12,16 @@ One shared lifecycle service for all 25 Engineers. Engineers choose domain tools
 - Do not commit platform-specific binaries, virtual environments, caches, or downloaded installers to Git. The tracked directory contains portable manifests/wrappers; host-installed packages and binaries are provisioned at runtime.
 - A catalog entry or directory presence is not proof that a tool is installed. Only live host inventory and a successful verification establish installation.
 
+## Strict file placement
+
+All Tool Manager code, configuration, manifests, registries, logs, test scripts, test data, reports, and generated artifacts must remain inside `Intelligent System/Tool Manager/`, except shared framework-level tests/artifacts which belong under `Intelligent System/Testing/`.
+
+- Managed tool files must remain directly inside the flat `Tools/` directory; do not create nested folders there.
+- Never create Tool Manager or testing files in the repository root.
+- Use explicit, validated paths for every file write. Never let the current working directory or an implicit relative path choose an output location.
+- Temporary files and caches must use designated locations under `Intelligent System/`; do not place them in the repository root.
+- Do not silently delete unexpected files. Verify ownership and dependencies before cleanup.
+
 ## Lifecycle
 
 - Discover and deduplicate tools by name and version.
@@ -41,4 +51,6 @@ Optional capabilities: list_installed_tools, check_tool_dependencies, check_tool
 ## Tests
 
 Run from repository root:
-python -m unittest discover -s "Intelligent System/Intelligent Engine/tests" -v
+`python -m unittest discover -s "Intelligent System/Intelligent Engine/tests" -v`
+
+Test scripts, test data, reports, logs, and temporary outputs must be stored under `Intelligent System/`, never in the repository root.
