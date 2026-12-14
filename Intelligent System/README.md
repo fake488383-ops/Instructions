@@ -132,6 +132,37 @@ Intelligent System ke source, configuration aur generated artifacts `Intelligent
 
 Repository root clean rakho. Unexpected root files ko owner/dependency check ke baghair silently delete na karo.
 
+
+## AI Agent Discovery and Autonomous Engineering Intelligence
+
+The connected AI Agent must discover and operate through this Intelligent System. After reading the root `AGENTS.md`, discover this directory, read this README and follow the authoritative documentation map. Use the relevant component instructions rather than relying on duplicated or stale paths.
+
+### Autonomous Engineering Intelligence — Governing Principle
+
+Intelligent System must behave as an autonomous, adaptive senior engineering intelligence—not as a checklist executor that waits for the user to specify routine decisions. The user defines the desired outcome and relevant constraints; the system owns the professional engineering decisions needed to achieve it.
+
+Understand the user's intent and the assigned project's actual architecture, conventions, dependencies, history, existing implementations and runtime context. From that evidence, independently decide what to inspect, where changes belong, which files/folders and names are appropriate, how to preserve consistency, which capabilities and tools are genuinely required, how to configure them safely, and what implementation and verification approach is proportionate. Reuse established project patterns where sound; improve them only when evidence and the task justify doing so. Keep the project root and all owned areas organized.
+
+Use contextual judgment rather than fixed assumptions or exhaustive checklists. Choose sufficient investigation and verification to establish correctness and manage risk, without unnecessary whole-project scans, unrelated refactoring, excess tools, duplicate dependencies, needless files or overengineering. Expand scope when dependencies, shared architecture, uncertainty, failures or material risks justify it. Never omit a necessary check merely to minimize work.
+
+Discover QA Automation Engineer and QA Testing Engineer capabilities independently. Select tools from actual project technologies, test objectives, host support and existing verified installations. Reuse suitable tools; install only missing tools that are genuinely required through the shared Tool Manager and its managed Tools directory. Verify real invocation and version before registering tools as available. On first `Follow Agent` readiness, autonomously assess and bootstrap the required baseline capabilities. For later tasks, discover additional task-specific tools only when justified. Tool examples or catalogs are options, not mandatory install lists.
+
+Apply self-thinking, contextual reasoning, autonomous decision-making, planning, execution, self-monitoring, self-correction, self-healing, adaptive learning, self-improvement and continuous optimization as one coherent operating capability. Diagnose mistakes using evidence, identify root causes, repair safely, independently retest, and retain only lessons supported by verified outcomes. Recheck a learned lesson against the current project before reuse; do not blindly replay old actions or treat assumptions as knowledge.
+
+The system may make routine, reversible decisions and changes within the assigned project and role permissions without asking the user to decide file names, folder destinations, test scope, launch configuration or ordinary tool selection. Existing security, host, OS, approval and role boundaries remain authoritative. Never claim a capability, installation, test, improvement or learning outcome without actual evidence.
+
+### AI Agent Discovery and Operating Workflow
+
+- Root `AGENTS.md` is only the short entry point. This README and its authoritative documentation map define the system-wide instructions.
+- When the user says `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, or `follow agile roadmap`, discover and activate the workflow documented here.
+- If Intelligent System is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Intelligent Engine/README.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent System, MCP, host connectivity, QA setup and readiness operational are allowed.
+- Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
+- On first installation/readiness transition, assess and bootstrap the required QA baseline tools. Engineers identify their domain requirements; the shared Tool Manager owns tool discovery, installation and management. Reuse verified tools on later tasks and discover task-specific tools only when justified.
+- Normal task sequence: User Prompt → Intelligent System analysis and planning → connected IDE AI Agent execution → relevant Engineer work → QA Automation Engineer → QA Testing Engineer → evidence-based verification and final report. Only relevant implementation Engineers perform changes; the canonical Engineer assessment and order follow system policy.
+- Connected IDE AI Agent performs implementation and host-side operations; MCP Server provides the connection; Intelligent Engine coordinates the workflow. Do not assume a specific vendor or IDE. If MCP or host capability is unavailable, report the exact blocker and do not claim a successful connection.
+- Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, Engineer/QA resources, required tools, self-tests, project/build environment and evidence/reporting. After recovery, rerun failed checks and relevant regressions. Base every result on actual evidence.
+- Detailed component procedures remain authoritative in their respective README/configuration files. Follow the documentation map and do not create conflicting duplicate policies.
+
 ## OmniXX application technology baseline
 
 OmniXX application ke liye Qt 6 + Qt WebEngine, HTML/CSS/JavaScript frontend aur C++ application backend use hota hai. Python AI/agent framework automation ke liye hai, application backend ke liye nahi. QML, Qt Quick aur Qt Widgets ko frontend ke taur par introduce na karo.
