@@ -17,11 +17,11 @@ Repository root ka `AGENTS.md` sirf entry point hai. Agent ko sab se pehle `Agen
 
 - Intelligent System se related har file aur directory `Intelligent System/` ke andar hi banegi. Is mein source code, configuration, test scripts, test data, test results, reports, logs, screenshots, recordings, temporary files, caches aur generated artifacts shamil hain.
 - Project root ko testing ya runtime output ke liye kabhi use na karo. Root mein test script, Python file, report, log, temporary file ya generated artifact create karna mana hai.
-- Har Engineer ki domain-specific files, scripts, configurations, tests aur evidence usi Engineer ke apne folder ke andar rahenge: `Intelligent System/Engineer Team/<Engineer Name>/`.
-- Shared framework-level testing infrastructure aur cross-Engineer test assets `Intelligent System/Testing/` mein rahenge. QA Automation aur QA Testing ke Engineer-owned assets unke apne Engineer folders mein rahenge.
+- Har Engineer ki domain-specific files, scripts, configurations, tests, test data, results aur evidence usi Engineer ke apne folder ke andar rahenge: `Intelligent System/Engineer Team/<Engineer Name>/`.
+- QA Automation Engineer aur QA Testing Engineer apni respective testing responsibilities aur un se related tamam assets apne Engineer folders mein manage karenge. Alag shared `Testing/` directory use nahi hogi.
 - Tool Manager ki tamam managed tool files uske shared flat folder `Intelligent System/Tool Manager/Tools/` mein rahengi. Is folder ke andar Engineer, role, domain ya category ke subfolders nahi banenge.
 - Kisi script ya test ko file likhne se pehle destination explicitly resolve aur validate karna hoga. Relative path ya current working directory par bharosa karke project root mein output create na karo.
-- Test runners ko explicit working directory aur output paths do. Temporary artifacts bhi `Intelligent System/` ke andar designated location mein rakho aur kaam ke baad safe cleanup karo.
+- Test runners ko explicit working directory aur output paths do. Temporary artifacts bhi relevant Engineer ke folder ke andar rakho aur kaam ke baad safe cleanup karo.
 - Agar kisi tool ya host adapter ko project root se run karna zaroori ho, tab bhi uske generated outputs ka destination `Intelligent System/` ke andar explicitly set hona chahiye.
 - Root-cleanliness check har test/QA cycle ka hissa hoga. Root mein ghair-manzur file mile to usay silently delete na karo; report karo aur owner ke through safe correction karo.
 
