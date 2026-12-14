@@ -1,0 +1,9 @@
+{
+ "schema_version":1,
+ "assessment_order":"canonical_25",
+ "execution_mode":"dependency_aware_sequential_default",
+ "parallel_execution":"disabled_until_host_proves_isolation",
+ "agent_gateway_required":true,
+ "fail_closed_without_gateway":true,
+ "self_modifying_code":false
+}
