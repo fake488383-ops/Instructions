@@ -86,6 +86,6 @@ Engine ke apne source, configuration, tests aur internal evidence `Intelligent S
 
 Repository root se Engine unit tests run karo:
 
-`python -m unittest discover -s "Intelligent System/Intelligent Engine/tests" -v`
+`python -m unittest discover -s "Intelligent System/Intelligent Engine/Tests" -v`
 
 Test output aur generated artifacts ko explicitly `Intelligent System/` ke andar direct karo. Test success sirf tested Engine behavior ka proof hai; live AgentGateway, MCP connection, Engineer activation ya desktop UI capability ka nahi.
