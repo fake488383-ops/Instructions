@@ -18,7 +18,7 @@ One shared lifecycle service for all 25 Engineers. Engineers choose domain tools
 - Temporary: task-specific tools; eligible for cleanup evaluation after 30 days inactive.
 - Other non-core tools: eligible for cleanup evaluation after 60 days inactive.
 
-Age alone never authorizes deletion. Active dependents, missing timestamps, unknown scopes, and pinned status protect a tool. Cleanup is dry-run by default. Actual removal requires an adapter with uninstall support, dependency recheck, rollback/backup behavior, and policy authorization. User/system-wide removal requires explicit approval.
+Age alone never authorizes deletion. Active dependents, missing timestamps, unknown scopes, and pinned status protect a tool. Cleanup is dry-run by default. Actual removal requires a live installed-tool inventory, an explicit dependency-safety result, an uninstall adapter, confirmed rollback readiness, and policy authorization. User/system-wide removal requires explicit approval.
 
 ## Updates and self-improvement
 
@@ -26,7 +26,7 @@ The manager can discover updates and request compatibility-aware updates through
 
 ## Adapter contract
 
-Optional capabilities: list_installed_tools, check_tool_updates, update_tool, uninstall_tool, and get_tool_storage. Existing discover_tools and install_tool remain supported. Capability presence is not proof of a successful live operation; unavailable features must be reported as NOT_AVAILABLE.
+Optional capabilities: list_installed_tools, check_tool_dependencies, check_tool_updates, update_tool, uninstall_tool, and get_tool_storage. Existing discover_tools and install_tool remain supported. Capability presence is not proof of a successful live operation; unavailable features must be reported as NOT_AVAILABLE.
 
 ## Tests
 
