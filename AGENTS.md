@@ -49,6 +49,7 @@ Run the complete first-run audit:
 5. Run relevant automated tests and integration checks. For host-specific behavior, use the actual connected IDE, workspace, and available tools; do not substitute a mocked test for a live integration claim.
 6. For every actionable failure, identify its cause, make the smallest safe repair, and rerun the failed check plus relevant regression tests. Continue until required checks pass or a genuine external/technical blocker prevents progress.
 7. Call get_readiness_report and verify every required gate. Only READY_FOR_DEVELOPMENT authorizes the agent to report development readiness.
+8. If the inspected target workspace already contains a clearly identified runnable application build, QA Testing Engineer may perform a non-destructive launch/smoke check and record it separately. Do not build or modify product features in READINESS-ONLY MODE. If no runnable application exists, record APPLICATION_NOT_PRESENT with discovery evidence; do not invent an EXE or report a launch PASS.
 
 ### Readiness safety
 
@@ -58,12 +59,24 @@ Run the complete first-run audit:
 - Record checks as BLOCKED when a required capability is technically unavailable or outside the authorization scope. Retry safe, actionable failures, but do not run an unbounded process that hangs forever.
 - The MCP readiness session is in-memory. If the MCP server restarts, reconnect and rerun the audit.
 
-## 5. Development Mode
+## 5. Development Mode and Mandatory QA Completion Gate
 
 Only after the readiness report returns READY_FOR_DEVELOPMENT may the agent begin the user's requested development task. Then follow all applicable Engineer instructions, architecture rules, testing requirements, and the Owner's standing authorization.
+
+For every development task, all 25 Engineers assess in canonical order; QA Automation Engineer and QA Testing Engineer remain the final two roles. QA is an execution gate, not a documentation-only sign-off:
+
+1. QA Automation Engineer runs last-stage automated verification relevant to the actual project: unit, integration, API, regression, static/type checks, and coverage where applicable. It records exact commands, exit codes, test totals, failures, and artifact/log locations. It must not report PASS from test discovery, configuration presence, mocked tests, or another Engineer's claims alone.
+2. QA Testing Engineer performs independent practical verification of the changed behavior. It discovers the actual application/build system and newest relevant runnable artifact. When the task creates or changes a runnable application, it must launch that artifact, verify process/startup health, and exercise relevant user workflows and UI using available host tools. It records the exact artifact path, build identity or timestamp, launch result, workflows exercised, observed defects, and evidence locations.
+3. If an application is expected but no runnable artifact exists, QA Testing Engineer must identify the build configuration, build or request the owning Engineer to produce a valid artifact within project scope, then retry launch. It must not silently skip launch.
+4. If GUI automation or desktop access is unavailable, record the exact capability as BLOCKED and the checks that could not be performed. A successful process start alone is not proof of UI/functional PASS.
+5. If the project/task is genuinely non-application work, record a reasoned NOT_APPLICABLE with discovery evidence. Do not force an unrelated EXE launch.
+6. Route failures to the responsible domain Engineer, allow repair, and rerun the failed checks plus relevant regression tests. Preserve failing evidence; never edit tests or suppress assertions merely to obtain PASS.
+7. The coordinator may declare task QA complete only when both QA reports contain verifiable evidence and are PASS, or a justified NOT_APPLICABLE where applicable. Any unresolved BLOCKED/FAIL means QA is incomplete and must be visible in the final status.
+
+Follow AGENTS.md readiness and development-task QA are distinct: a readiness audit does not itself authorize product changes. If the user supplies a development prompt after readiness, the full development QA gate above applies to that task.
 
 ## 6. Evidence-Based Final Report
 
 Generate the final report from actual execution evidence. Never convert missing evidence into PASS.
-For readiness audits, report local tests, live MCP connection, all 25 Engineer results, runtime checks, failures/fixes/retests, blocked items, and final gate.
-For development tasks, include BEFORE, AFTER, ENGINEER SUMMARY, TESTING SUMMARY, EXECUTION SUMMARY, PROBLEM & SOLUTION, and exactly 7 relevant suggestions. All values must be dynamic and evidence-based; applying future optional suggestions requires user authorization unless already covered by the current task and standing authorization.
+For readiness audits, report local tests, live MCP connection, all 25 Engineer results, runtime checks, failures/fixes/retests, blocked items, application discovery/launch status when applicable, and final gate.
+For development tasks, include BEFORE, AFTER, ENGINEER SUMMARY, TESTING SUMMARY, EXECUTION SUMMARY, PROBLEM & SOLUTION, and exactly 7 relevant suggestions. Include QA Automation's commands/results and QA Testing's artifact/launch/workflow evidence. All values must be dynamic and evidence-based; applying future optional suggestions requires user authorization unless already covered by the current task and standing authorization.
