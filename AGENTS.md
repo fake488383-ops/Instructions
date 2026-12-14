@@ -20,8 +20,8 @@ After reading this file, discover the `Intelligent System/` directory in the pro
 
 ## 5 Task Final Report
 
-- **BEFORE:** Under `Existing Feature`, write only the name of a feature that already exists in the project. If it does not exist, write only `Missing`.
-- **AFTER:** Under `Update Feature`, write only the name of the feature added and integrated into the project through the prompt.
+- **BEFORE:** Show the existing feature name if it is already present in the project; otherwise, show only `Missing`.
+- **AFTER:** Show only the name of each feature newly added and integrated into the project.
 - **ENGINEER SUMMARY:** In `Engineer Title`, show the exact titles of only the Engineers from `Intelligent System/Engineer Team/` who actually worked on the task. In `Short Contribution`, briefly describe each Engineer's actual contribution.
 - **TESTING SUMMARY:** Report only actual test results: Tool, Type, Feature, measured Matrix, Count, and `PASS`/`FAIL`.
 - **EXECUTION SUMMARY:** Use a separate row for every actual build/EXE launch. Include the exact launch mode and app/EXE title, measured startup/CPU/RAM/GPU/Cycles/Disk I/O, and `PASS`/`FAIL`.
