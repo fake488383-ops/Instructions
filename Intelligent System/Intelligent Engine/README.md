@@ -1,75 +1,91 @@
 # Intelligent Engine
 
-System-wide operating instructions and roadmap are maintained in `../README.md`. Read that guide and the relevant component instructions before operating the Engine. This README documents Engine-specific runtime behavior and implementation boundaries.
+Intelligent Engine Intelligent System ka **single central coordinator** hai. Is document mein sirf Engine ki apni responsibilities, internal behavior aur implementation boundaries define hain. System-wide rules `Intelligent System/README.md` mein, MCP operations `MCP Server/README.md` mein, tools lifecycle `Tool Manager/README.md` mein aur Engineer domain duties unke apne folders mein authoritative hain.
 
-The **Intelligent Engine is the one and only system-level Engine**. It coordinates task intake, self-evaluation, system-wide evaluation, planning, the canonical 25-Engineer workflow, execution, evidence validation, QA, monitoring, recovery, knowledge, and controlled improvement.
+## Mission and authority
 
-These are internal capabilities/modules of the same Engine. Do not create a separate Autonomous Evolution Engine, Monitoring Engine, Evaluation Engine, or competing coordinator. Add or reorganize internal modules only when the existing architecture needs them.
+Engine ka mission user ke requested outcome ko structured, coordinated aur evidence-based engineering workflow mein convert karna hai.
 
-## Self-evaluation and autonomous improvement
+Engine:
+- Task context aur relevant system findings receive karta hai.
+- Tamam 25 Engineers ke ordered assessments coordinate karta hai.
+- Evidence aur dependencies ke mutabiq decisions aur execution plan banata hai.
+- Domain work ko correct Engineers tak dispatch karta hai.
+- Shared-file conflicts, sequencing aur cross-domain dependencies coordinate karta hai.
+- Execution evidence validate karta hai.
+- System-level monitoring, recovery, knowledge aur improvement cycles coordinate karta hai.
+- Final result ko available evidence ke mutabiq determine karta hai.
 
-When the connected AgentGateway exposes `evaluate_system(workspace, scope=...)`, every normal Engine task begins with a structured inspection of the entire Intelligent System, explicitly including the Intelligent Engine itself. The Engine validates the inspection report, records evidence, and includes discovered findings in the work context so all 25 Engineers can assess their own domains and implement relevant improvements through the normal workflow.
+Engine khud ko doosre coordinator ya separate Engine se replace nahi karta. Koi Autonomous Evolution Engine, Evaluation Engine ya Monitoring Engine create nahi hoga. Yeh sab isi Engine ki internal capabilities hain.
 
-Use `IntelligentEngine.evaluate_and_improve(workspace, gateway)` to initiate a dedicated full-system maintenance cycle. It uses this same Engine, the same 25 Engineers in canonical order, and the same two final QA stages.
+## Internal capabilities
 
-The AgentGateway/IDE Agent performs actual repository and host operations. The Engine validates reports and orchestrates work; it is not itself an LLM or an unrestricted filesystem process. If the gateway lacks `evaluate_system`, the Engine records self-evaluation as unavailable rather than claiming it happened. A live adapter must implement this method for automatic workspace evaluation to operate.
+Yeh capabilities ek hi Engine ke andar operate karti hain:
 
-## Core responsibilities
+### 1. Task understanding and assessment
+User intent, acceptance criteria, constraints aur task scope ko structured context mein convert karo. Existing project state aur relevant system health inspect karne ke liye connected AgentGateway ki actual capabilities use karo. Inspection unavailable ho to limitation record karo; pretend na karo.
 
-- **Self-check:** inspect the Engine itself as part of every full-system evaluation.
-- **System-check:** inspect architecture, files, modules, Engineers, permissions, tools, workflows, tests, and operational gaps.
-- **Decision-making:** route evidence-backed findings to the responsible Engineers; each Engineer decides whether action or justified `NO_CHANGE` is appropriate.
-- **Self-improvement:** coordinate implementation through the existing 25-Engineer workflow, not through a second Engine.
-- **Self-healing:** coordinate repair and retesting through the owning Engineer and QA workflow; never report recovery without evidence.
-- **Continuous improvement:** run evaluation automatically at task intake when the gateway supports it, and on demand through `evaluate_and_improve`. A background schedule requires an actual host scheduler; it is not implied by this package.
+### 2. Planning and coordination
+- Har task par 25 Engineers ka canonical assessment order enforce karo.
+- Har Engineer ka result `PASS`, `FAIL`, `BLOCKED`, `NO_CHANGE` ya supported status ke saath record karo.
+- Domain ownership, dependencies, risk aur shared-file conflicts ko consider karke plan banao.
+- Independent work ko sirf tab parallelize karo jab dependency aur conflict analysis allow kare.
+- Engineers ke beech cross-domain handoff aur integration coordinate karo.
 
-## Canonical workflow
+### 3. Dispatch and execution supervision
+Engine actual host operations ka substitute nahi. Connected IDE AI Agent/AgentGateway ke zariye work dispatch aur supervise karta hai. Har execution result ke saath operation identity, owner, actual outcome aur evidence validate karo. Gateway method contract ko live capability ka proof na samjho.
 
-All 25 Engineers assess in the fixed canonical order. The coordinator creates a dependency-aware plan, executes work through the AgentGateway, validates execution evidence, then runs QA Automation Engineer followed by QA Testing Engineer. No Engineer may be skipped or reordered. Both QA stages must pass with evidence for the task to pass.
+### 4. Self-evaluation and system awareness
+Engine apne aap ko bhi system ka hissa samajh kar inspect karta hai. Jab gateway supported ho, task intake par relevant system evaluation initiate karo aur findings ko planning context mein include karo. Dedicated maintenance cycle `IntelligentEngine.evaluate_and_improve(workspace, gateway)` se initiate ho sakti hai. Is cycle mein bhi wahi Engine, wahi 25 Engineers aur wahi QA ownership use hogi.
 
-## Mandatory file and artifact placement
+### 5. Recovery and controlled improvement
+- Failure ka evidence collect karo aur root cause owning Engineer ko route karo.
+- Repair ke baad failed check aur relevant regression evidence dobara validate karo.
+- Verified lessons ko knowledge context mein retain karo aur current project par reuse se pehle revalidate karo.
+- Improvement ko existing Engineer workflow se coordinate karo.
+- Engine, Tool Manager ya kisi component ki unverified self-modification/deployment allow na karo.
 
-All Intelligent System files and generated artifacts must stay under `Intelligent System/`. Never create testing or runtime files in the repository root.
+### 6. Evidence and status integrity
+Engine configured tool, discovered test, mocked adapter, agent assertion ya empty error list se PASS infer nahi karega. Actual commands, exit codes, test counts, logs, artifacts, observations aur limitations validate karega. Missing host capability ko `BLOCKED` ya `NOT_AVAILABLE` report karega.
 
-- Shared framework-level tests, test data, reports, logs, screenshots, recordings, and temporary artifacts belong under `Intelligent System/Engineer Team/<Engineer Name>/`.
-- Engineer-owned scripts, tests, configurations, reports, and evidence belong inside that Engineer's own directory under `Intelligent System/Engineer Team/<Engineer Name>/`.
-- Tool Manager-managed tool files belong directly inside its shared flat `Intelligent System/Tool Manager/Tools/` directory; do not create subdirectories there.
-- Every file-writing operation must use an explicitly validated destination inside the correct owner directory. Never rely on `Path.cwd()`, an implicit relative path, or the process working directory as an output destination.
-- Test commands may be launched from the repository root when necessary, but every generated output path must still point inside `Intelligent System/`.
-- Configure temporary directories and test-runner output locations explicitly. Clean up only known temporary artifacts safely.
-- Include a root-cleanliness check in verification. Do not silently delete unexpected root files; report their paths and handle them through safe, owner-aware cleanup.
+## Canonical orchestration sequence
 
-## Readiness-first operation
+1. Task context aur relevant system state inspect karo.
+2. All 25 Engineer assessments canonical order mein collect karo.
+3. Assessment evidence aur dependencies review karo.
+4. Work plan aur ownership decide karo.
+5. Relevant Engineers ko connected AgentGateway ke through dispatch karo.
+6. Execution results aur evidence validate karo.
+7. Integration conflicts aur failed checks owning Engineers ko return karo.
+8. Repair/retest results verify karo.
+9. Final QA gate ko system policy ke mutabiq enforce karo.
+10. Evidence-backed final outcome aur report produce karo.
 
-When the user says Follow AGENTS.md, the IDE AI Agent enters readiness-only mode and must not begin product development until the report returns READY_FOR_DEVELOPMENT. The MCP audit verifies local files and tests; live IDE Agent, AgentGateway, Engineer activation, desktop UI, and external integrations require actual host-side evidence.
+QA Automation Engineer aur QA Testing Engineer ki detailed procedures unke apne Engineer folders mein authoritative hain. Engine unki independent verification ko coordinate aur enforce karta hai; unka kaam duplicate ya replace nahi karta.
 
-A readiness audit is not a substitute for application QA. If an existing runnable application is clearly part of the inspected workspace, QA Testing Engineer may perform a non-destructive launch/smoke check without changing product features. If no runnable application exists, record discovery evidence and APPLICATION_NOT_PRESENT; do not invent an artifact or claim launch success.
+## Interfaces and runtime boundaries
 
-## Central Autonomous Tool Lifecycle
+- **Input:** user task context, workspace/project context aur available system state.
+- **Coordination interface:** internal Engine services aur 25 Engineer profiles.
+- **Execution interface:** connected IDE AI Agent ka real AgentGateway.
+- **Tool interface:** shared Tool Manager service. Installation/retention/cleanup rules Tool Manager README own karta hai.
+- **MCP interface:** MCP Server connection aur readiness tools own karta hai.
+- **Output:** structured plan, dispatch/execution records, validated evidence, recovery outcomes aur final status.
 
-All 25 Engineers use Intelligent System/Tool Manager/ as their shared entry point. Engineers choose their domain tools; the manager handles shared discovery, deduplication, usage records, retention, update checks, and cleanup planning.
+Python runtime: 3.10+; standard library only, jab tak implementation requirements explicitly kuch aur justify na karein.
 
-Core/pinned tools are protected permanently. Every non-permanent tool becomes a cleanup candidate after 30 inactive days. A tool is automatically promoted to permanent only after 5 successful recorded uses across at least 2 distinct Engineers or projects; installation count alone is not enough. Cleanup is dry-run by default and must check active dependencies, scope, authorization, and rollback before removal. Binaries and virtual environments stay in managed runtime/project environments, not Git.
+## Readiness boundary
 
-Tool Manager improvements are coordinated by this single Engine through the responsible Engineers and QA; no component silently deploys unverified self-modifications.
+Engine readiness state ko consume aur interpret karta hai. MCP connection, MCP tool inventory, readiness audit steps aur `READY_FOR_DEVELOPMENT` gate ki exact procedure `MCP Server/README.md` mein defined hai. Engine readiness result ke baghair development-ready status claim nahi karega.
 
-## QA ownership and evidence
+## File and artifact ownership
 
-- QA Automation Engineer independently runs relevant real automated checks and records exact commands, exit codes, counts, tool versions, failures, and artifact locations.
-- QA Testing Engineer independently discovers and launches the actual changed application artifact, exercises relevant real UI/user workflows, and records artifact identity, launch/process status, observed behavior, defects, and evidence.
-- QA-owned scripts, test configurations, and Engineer-specific evidence remain in the respective QA Engineer's folder. QA Automation Engineer and QA Testing Engineer manage their QA assets in their respective Engineer folders.
-- A successful process start alone is not proof of functional/UI success. If desktop access or an expected artifact is unavailable, report BLOCKED and the precise reason. Use NOT_APPLICABLE only with evidence that the task has no relevant runnable application.
-- The coordinator must not mark QA complete while either required QA stage is FAIL or BLOCKED. Failures return to the owning Engineer for repair and retest.
+Engine ke apne source, configuration, tests aur internal evidence `Intelligent System/Intelligent Engine/` ke andar rahenge. Har Engineer ke domain artifacts uske apne Engineer folder mein rahenge. Shared tools Tool Manager ke flat `Tools/` folder mein rahenge. Doosre components ke artifacts Engine folder mein copy karke duplicate source of truth create na karo.
 
-## Execution boundary
+## Engine verification
 
-The Engine coordinates; the connected IDE AI Agent supplies reasoning and host tool execution through an AgentGateway. Host adapters enforce real workspace, credential, security, and approval boundaries. Documentation or a gateway method contract does not prove that a live adapter implements it.
+Repository root se Engine unit tests run karo:
 
-## Runtime
-
-Python 3.10+, standard library only.
-
-Run unit tests from repository root:
 `python -m unittest discover -s "Intelligent System/Intelligent Engine/tests" -v`
 
-Test output and generated artifacts must still be explicitly directed under `Intelligent System/`.
+Test output aur generated artifacts ko explicitly `Intelligent System/` ke andar direct karo. Test success sirf tested Engine behavior ka proof hai; live AgentGateway, MCP connection, Engineer activation ya desktop UI capability ka nahi.
