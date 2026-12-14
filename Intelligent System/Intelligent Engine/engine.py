@@ -1,13 +1,13 @@
 import json
 
 from .models import *
-from .core import GovernancePolicy, normalize_task
-from .coordination import collect_assessments, build_plan, execution_waves
-from .execution import dispatch
-from .verification import validate_execution_result
-from .qa import run_final_qa
-from .observation import record_event
-from .monitoring import update_status
+from .Core import GovernancePolicy, normalize_task
+from .Coordination import collect_assessments, build_plan, execution_waves
+from .Execution import dispatch
+from .Verification import validate_execution_result
+from .QualityAssurance import run_final_qa
+from .Observation import record_event
+from .Monitoring import update_status
 from .self_evaluation import inspect_system
 
 
@@ -66,9 +66,6 @@ class IntelligentEngine:
             return result
 
         try:
-            # The connected IDE agent performs workspace inspection; the Engine
-            # validates the report and routes findings through the normal 25-role
-            # workflow. No second Engine or hidden background process is created.
             if callable(getattr(gateway, "evaluate_system", None)):
                 evaluation = inspect_system(gateway, request.workspace)
                 findings = evaluation["findings"]
