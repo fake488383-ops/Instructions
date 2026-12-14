@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "layout": "flat",
+  "shared_by_all_engineers": true,
+  "subdirectories_allowed": false,
+  "tools": []
+}
