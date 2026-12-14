@@ -50,12 +50,17 @@ class ToolManager:
 
     def _read(self):
         if not self.registry_path.exists():
-            return {"schema_version": 2, "policy": {"temporary_days": 30, "unused_days": 60}, "tools": {}}
+            return {"schema_version": 3, "policy": {"inactive_days": 30, "permanent_install_threshold": 3}, "tools": {}}
         data = json.loads(self.registry_path.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or not isinstance(data.get("tools"), dict):
             raise ValueError("Central tool registry has an invalid structure")
-        data.setdefault("schema_version", 2)
-        data.setdefault("policy", {"temporary_days": 30, "unused_days": 60})
+        data.setdefault("schema_version", 3)
+        data["schema_version"] = 3
+        policy = data.setdefault("policy", {})
+        policy["inactive_days"] = 30
+        policy.setdefault("permanent_install_threshold", 3)
+        policy.pop("temporary_days", None)
+        policy.pop("unused_days", None)
         return data
 
     def _write(self, data):
@@ -83,8 +88,8 @@ class ToolManager:
             for key, item in unique.items():
                 entry = registry["tools"].setdefault(key, {
                     "name": _name(item), "version": _version(item), "requested_by": [],
-                    "active_dependents": [], "status": "discovered", "retention": "temporary",
-                    "first_seen": _stamp(), "use_count": 0
+                    "active_dependents": [], "status": "discovered", "retention": "standard",
+                    "first_seen": _stamp(), "use_count": 0, "install_count": 0
                 })
                 entry.setdefault("requested_by", [])
                 if role not in entry["requested_by"]:
@@ -105,7 +110,7 @@ class ToolManager:
             key = _key(tool)
             with _LOCK:
                 registry = self._read()
-                entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "retention": "temporary"})
+                entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "install_count": 0, "retention": "standard"})
                 entry.update({"scope": scope, "status": "installed", "installed_at": entry.get("installed_at", _stamp()), "last_used": _stamp()})
                 engineer = (task or {}).get("engineer")
                 if engineer and engineer not in entry.setdefault("requested_by", []):
@@ -119,7 +124,7 @@ class ToolManager:
         key = _key(tool)
         with _LOCK:
             registry = self._read()
-            entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "retention": "temporary", "first_seen": _stamp()})
+            entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "install_count": 0, "retention": "standard", "first_seen": _stamp()})
             entry["last_used"] = _stamp()
             entry["use_count"] = int(entry.get("use_count", 0)) + 1
             entry.setdefault("requested_by", [])
@@ -128,7 +133,7 @@ class ToolManager:
             if task_id:
                 entry["last_task_id"] = task_id
             if entry.get("retention") not in {"core", "permanent"}:
-                entry["retention"] = "frequent"
+                entry["retention"] = "standard"
             self._write(registry)
             return dict(entry)
 
@@ -193,13 +198,12 @@ class ToolManager:
                 protected.append({"key": key, "reason": "missing_activity_timestamp"})
                 continue
             age = max(0, (current - last).days)
-            retention = entry.get("retention", "temporary")
-            threshold = int(policy.get("temporary_days", 30)) if retention == "temporary" else int(policy.get("unused_days", 60))
+            threshold = int(policy.get("inactive_days", 30))
             if age >= threshold:
                 candidates.append({"key": key, "name": entry.get("name"), "version": entry.get("version", ""),
                                    "scope": entry.get("scope", "unknown"), "inactive_days": age})
         return {"status": "DRY_RUN", "candidates": candidates, "protected": protected,
-                "policy": {"temporary_days": int(policy.get("temporary_days", 30)), "unused_days": int(policy.get("unused_days", 60))}}
+                "policy": {"inactive_days": int(policy.get("inactive_days", 30)), "permanent_install_threshold": int(policy.get("permanent_install_threshold", 3))}}
 
     def cleanup(self, execute=False, approval_provider=None, policy=None, now=None):
         plan = self.plan_cleanup(now)
