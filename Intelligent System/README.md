@@ -177,7 +177,7 @@ Suggestions belong in the fourth section. Do not invent a separate Report Engine
 
 ## Product-specific architecture reference
 
-For OmniXX application work, follow the current project architecture and [Governance section in the system guide](Governance section in the system guide): Qt 6 + Qt WebEngine with HTML/CSS/JavaScript frontend and C++ application backend; Python is for AI/agent framework automation, not the application backend. Do not introduce QML, Qt Quick or Qt Widgets as the frontend.
+For OmniXX application work, follow the current project architecture and [Governance section below](#governance-permissions-readiness-and-qa-policy): Qt 6 + Qt WebEngine with HTML/CSS/JavaScript frontend and C++ application backend; Python is for AI/agent framework automation, not the application backend. Do not introduce QML, Qt Quick or Qt Widgets as the frontend.
 
 
 ---
