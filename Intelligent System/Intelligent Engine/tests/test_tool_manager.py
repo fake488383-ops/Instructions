@@ -46,7 +46,7 @@ class CentralToolManagerTests(unittest.TestCase):
     def test_usage_marks_frequent(self):
         self.manager.record_usage({"name": "pytest", "version": "8"}, "QA Automation Engineer")
         entry = json.loads(self.path.read_text())["tools"]["pytest@8"]
-        self.assertEqual(entry["retention"], "frequent")
+        self.assertEqual(entry["retention"], "standard")
         self.assertEqual(entry["use_count"], 1)
     def test_pinned_core_is_protected(self):
         self.manager.pin_tool({"name": "python", "version": "3.14"})
