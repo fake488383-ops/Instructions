@@ -5,20 +5,21 @@ One shared lifecycle service for all 25 Engineers. Engineers choose domain tools
 ## Lifecycle
 
 - Discover and deduplicate tools by name and version.
-- Track Engineer requests, successful usage, last-used time, scope, and retention class.
-- Pin mandatory/core tools so cleanup cannot remove them.
+- Track successful installations, Engineer requests, successful usage, last-used time, scope, and dependencies.
+- Automatically promote a tool to permanent after 3 successful installation events (configurable by the Engine policy). Permanent/core tools are protected from automatic cleanup.
 - Check installed inventory and updates through adapter capabilities.
 - Generate cleanup plans and improvement proposals.
 - Keep binaries and virtual environments in managed runtime/project environments, never in Git.
 
 ## Retention
 
-- Core/permanent: pinned mandatory tools; never automatically removed.
-- Frequent: tools with recorded successful use; re-evaluated after 60 days inactive.
-- Temporary: task-specific tools; eligible for cleanup evaluation after 30 days inactive.
-- Other non-core tools: eligible for cleanup evaluation after 60 days inactive.
+- Every non-permanent tool has the same inactivity limit: 30 days, regardless of whether it was temporary, standard, or shared.
+- If a non-permanent tool has no successful recorded use for 30 days, it becomes a cleanup candidate.
+- Repeated successful installations (3 by default) automatically promote a tool to permanent. The manager makes this decision from recorded installation history; no manual category choice is needed.
+- Core/permanent tools are never automatically removed.
+- Active dependents or missing activity timestamps protect a tool.
 
-Age alone never authorizes deletion. Active dependents, missing timestamps, unknown scopes, and pinned status protect a tool. Cleanup is dry-run by default. Actual removal requires a live installed-tool inventory, an explicit dependency-safety result, an uninstall adapter, confirmed rollback readiness, and policy authorization. User/system-wide removal requires explicit approval.
+Age alone never authorizes deletion. Cleanup is dry-run by default. Actual removal requires a live installed-tool inventory, an explicit dependency-safety result, an uninstall adapter, confirmed rollback readiness, and policy authorization. User/system-wide removal requires explicit approval. A tool still required by any Engineer must be represented as an active dependency and is protected.
 
 ## Updates and self-improvement
 
