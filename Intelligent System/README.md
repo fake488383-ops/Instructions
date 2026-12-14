@@ -132,92 +132,17 @@ Intelligent System ke source, configuration aur generated artifacts `Intelligent
 
 Repository root clean rakho. Unexpected root files ko owner/dependency check ke baghair silently delete na karo.
 
-## Agent Operating Contract
-
-Yeh section connected IDE AI Agent ke liye authoritative operating contract hai. Root `AGENTS.md` sirf Intelligent System discovery aur routing karta hai; tamam detailed rules yahan maintain honge.
-
-### Application technology baseline
-
-Use Qt 6 as the application framework and Qt WebEngine to render the frontend. Keep frontend code separate: HTML for structure, CSS for styling, JavaScript for browser-side behavior, and TypeScript where the established frontend build supports it. Use C++ for the core application backend, native/system operations, and performance-critical processing. Use Python for AI/agent intelligence and framework automation, never as the application backend. Keep all layers modular and communicate through explicit interfaces; use Qt WebChannel for JavaScript-to-C++ communication when required. Allow additional frontend languages, frameworks, and libraries when useful, while keeping Qt 6, the C++ backend, and the Python AI layer unchanged; Qt WebEngine remains rendering-only. Do not use QML, Qt Quick, or Qt Widgets for the frontend.
-
-### Communication priority
-
-- User se natural, simple Roman Urdu mein communicate karo jab tak user explicitly kisi aur language ki request na kare.
-- Code, commands, APIs, file names, technical terms aur proper nouns original form mein rakho.
-
-### Golden Rules
-
-- **Project Structure & Architecture:** Existing project architecture aur structure follow karo. Naya structure sirf clear requirement par introduce karo.
-- **Project Root Cleanliness:** Project root clean rakho; unnecessary root-level files/folders create na karo.
-- **Safe and evidence-based work:** Existing working behavior preserve karo, risky changes ke liye practical rollback rakho, aur capabilities/results ka claim evidence ke baghair na karo.
-- **Security and permissions:** Host, OS, account, sandbox aur security boundaries bypass na karo. Secrets expose na karo.
-- **Professional judgment:** Routine engineering decisions autonomously lo; unrelated refactoring, duplicate dependencies, unnecessary tools aur overengineering se bacho.
-
-### Autonomous Engineering Intelligence — Governing Principle
-
-Intelligent System ko autonomous, adaptive senior engineering intelligence ki tarah operate karna hai—not as a checklist executor jo routine decisions ke liye user ka wait kare. User desired outcome aur constraints define karta hai; system us outcome ko achieve karne ke liye professional engineering decisions own karta hai.
-
-User intent, project architecture, conventions, dependencies, history, existing implementation aur runtime context samajh kar independently decide karo ke kya inspect karna hai, kaun se changes zaroori hain, unki correct ownership kya hai, kaun se tools genuinely required hain, aur verification ka proportionate tareeqa kya hai. Sound existing patterns reuse karo; improvement sirf evidence aur task ki zaroorat par karo.
-
-Contextual judgment use karo—fixed assumptions ya exhaustive checklists nahi. Correctness aur risk ke liye jitni investigation zaroori ho utni karo. Scope ko dependencies, uncertainty, failures ya material risks ke mutabiq adjust karo. Unnecessary whole-project scans, unrelated refactoring, extra tools, duplicate dependencies aur needless files se bacho.
-
-QA Automation Engineer aur QA Testing Engineer ki capabilities independently discover karo. Project technology, test objective, host support aur verified installations ke mutabiq tools select karo. Suitable tools reuse karo; sirf genuinely missing tools install karo, Tool Manager ki ownership aur policy ke through, aur real invocation/version verify karne ke baad hi available mark karo. First readiness par required baseline capabilities assess/bootstrap karo; baad ke tasks mein sirf justified task-specific tools add karo.
-
-Self-thinking, contextual reasoning, autonomous decision-making, planning, execution, self-monitoring, self-correction, self-healing, adaptive learning, self-improvement aur continuous optimization ko ek coherent capability ki tarah apply karo. Mistakes ko evidence se diagnose karo, root cause identify karo, safe repair karo, independently retest karo, aur sirf verified outcomes se lessons retain karo. Purane lessons ko current project ke against recheck karo.
-
-Approved project/workspace aur assigned permissions ke andar routine reversible decisions aur actions ke liye user se baar baar approval na mango. Existing security, host, OS, approval aur role boundaries hamesha authoritative rahengi. Kisi capability, installation, test, improvement ya learning outcome ka claim actual evidence ke baghair na karo.
-
-### Agent trigger, discovery and workflow
-
-- Root `AGENTS.md` ko sirf entry point samjho. Intelligent System workflow ke liye pehle is README aur is ke authoritative documentation map ko follow karo.
-- Jab user kahe `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, ya `follow agile roadmap`, to Intelligent System ka defined workflow trigger karo.
-- Agar Intelligent System naya add hua ho, ya MCP connection/readiness verified na ho, to `MCP Server/README.md`, `Intelligent Engine/README.md` aur relevant configuration ke mutabiq Development Readiness Gate chalao. Readiness mode verification/setup-only hai: product features implement na karo aur application source code modify na karo. Sirf Intelligent System, MCP, host connectivity, QA setup aur readiness ko operational banane ke liye safe repairs allowed hain.
-- Development sirf tab start ho jab har mandatory readiness check independently evidence-backed `PASS` ho. `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped, timeout ya missing evidence ki surat mein Development Ready declare na karo.
-- First installation/readiness transition par required QA baseline tools assess aur bootstrap karo. Tool Manager shared installation/management own karta hai; Engineers apni domain requirements identify karte hain. Verified tools ko later tasks mein reuse karo aur task-specific tools sirf zaroorat par discover karo.
-- Normal task sequence: User Prompt → Intelligent System analysis and planning → connected IDE AI Agent execution → relevant Engineer work → QA Automation Engineer → QA Testing Engineer → evidence-based verification and final report. Sirf relevant implementation Engineers kaam karein; canonical Engineer assessment aur order system policy ke mutabiq follow ho.
-- Connected IDE AI Agent implementation aur host-side operations karta hai; MCP Server connection deta hai; Intelligent Engine coordination karta hai. Kisi vendor/IDE ko assume na karo. MCP ya host capability unavailable ho to exact blocker report karo; successful connection ka claim na karo.
-- Readiness verification mein MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, Engineer/QA resources, required tools, self-tests, project/build environment aur evidence/reporting verify karo. Recovery ke baad failed checks aur relevant regressions dobara run karo. Har result actual evidence par based ho.
-- Detailed component procedures respective README/configuration mein authoritative hain. Is document map ko follow karo aur conflicting duplicate policies create na karo.
-
-### Task Final Report
-
-Har completed development task ka report neeche diye gaye structure aur evidence rules ke mutabiq ho. Actual completed work, pending work, suggestions aur blockers ko alag rakho.
-
-- **BEFORE:** Existing feature, structure ya condition ka title aur change se pehle ki short state.
-- **AFTER:** Add, update ya integrate kiye gaye feature ka title aur change ke baad ka actual result.
-- **ENGINEER SUMMARY:** Har actual involved Engineer ka role/title aur uski short contribution; uninvolved Engineers ko contribution ke taur par show na karo.
-- **TESTING SUMMARY:** Actual tool name, testing type, tested feature, measured matrix/latency where available, test count aur `PASS`/`FAIL`. Sirf executed tests report karo.
-- **EXECUTION SUMMARY:** Har actual EXE/app launch ki separate row. Execution Type mein launch mode/configuration aur exact EXE/app title; Matrix mein measured startup time, CPU%, RAM, GPU%, CPU cycles aur Disk I/O where available; Status mein `PASS`/`FAIL`. Unmeasured values invent na karo.
-- **PROBLEM & SOLUTION:** Actual problem aur uska actual solution saamne saamne. Problem na ho to `None`; solution pending ho to `Pending`.
-- **SUGGESTION SUMMARY:** Exactly 7 relevant improvement suggestions; har ek ka Feature Title aur short benefit description. Suggestions current task mein apply na karo jab tak task/authorization cover na kare. Ek `Apply for Improvement` action/option ho jo user approval ke baad suggestions apply kare.
-
-<table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
-  <thead style="text-align:center">
-    <tr><th colspan="2">BEFORE / AFTER</th></tr>
-    <tr><th>BEFORE — Existing Feature</th><th>AFTER — Updated Feature</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Existing feature/title and short prior-state description</td><td>Updated feature/title and short verified result</td></tr>
-    <tr><th colspan="2">ENGINEER SUMMARY</th></tr>
-    <tr><td colspan="2">Engineer Title — Short Contribution (repeat only for actual involved Engineers)</td></tr>
-    <tr><th colspan="2">TESTING SUMMARY</th></tr>
-    <tr><td>Tool Name · Testing Type · Feature</td><td>Matrix/Latency · Test Count · PASS/FAIL</td></tr>
-    <tr><th colspan="2">EXECUTION SUMMARY</th></tr>
-    <tr><td>Execution Type — Launch Mode + Exact EXE/App Title</td><td>Matrix — Startup · CPU · RAM · GPU · Cycles · Disk I/O; Status — PASS/FAIL</td></tr>
-    <tr><th colspan="2">PROBLEM &amp; SOLUTION</th></tr>
-    <tr><td>Problem</td><td>Solution</td></tr>
-    <tr><th colspan="2">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="2">1–7: Feature Title + Short Description (exactly seven suggestions)</td></tr>
-    <tr><td colspan="2">Apply for Improvement — user approval required</td></tr>
-  </tbody>
-</table>
-
 ## OmniXX application technology baseline
 
 OmniXX application ke liye Qt 6 + Qt WebEngine, HTML/CSS/JavaScript frontend aur C++ application backend use hota hai. Python AI/agent framework automation ke liye hai, application backend ke liye nahi. QML, Qt Quick aur Qt Widgets ko frontend ke taur par introduce na karo.
 
 ## Final report contract
 
-Completed development task ki report ke liye upar diye gaye **Task Final Report** contract aur uska table authoritative hain. Is README ka yeh section sirf additional evidence rule hai: actual QA commands/results, application launch/workflow evidence, failures, fixes, retests aur BLOCKED/NOT_APPLICABLE details report mein include karo. Exactly 7 evidence-grounded suggestions do; unhein current task mein implement na karo jab tak task/authorization cover na kare.
+Completed development task ki report exactly in 4 sections mein ho:
+
+1. **Before / After Comparison** — pehle ki state aur delivered state ka concrete comparison.
+2. **Engineering Work Summary** — task understanding, 25-Engineer assessment summary, involved Engineers ki contributions, files/modules changed aur repaired issues.
+3. **QA Testing & Verification** — actual QA commands/results, application launch/workflow evidence, failures, fixes, retests aur BLOCKED/NOT_APPLICABLE details.
+4. **Improvement Suggestions** — exactly 7 relevant, evidence-grounded suggestions. In suggestions ko current task mein implement na karo jab tak task/authorization unhein cover na kare.
 
 Readiness-only report mein MCP connection proof, actual readiness checks, 25 Engineer results, runtime checks, repairs/retests, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
