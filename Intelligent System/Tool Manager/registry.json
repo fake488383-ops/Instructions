@@ -2,7 +2,7 @@
   "schema_version": 3,
   "policy": {
     "inactive_days": 30,
-    "permanent_install_threshold": 5,
+    "permanent_use_threshold": 5,
     "cleanup_default": "dry_run",
     "protect_pinned": true,
     "require_dependency_check": true,
