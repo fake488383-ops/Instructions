@@ -206,19 +206,35 @@ class ToolManager:
         if not execute:
             return plan
         remover = getattr(self.adapter, "uninstall_tool", None)
-        if not callable(remover):
-            raise RuntimeError("Agent adapter does not expose uninstall_tool")
+        inventory_fn = getattr(self.adapter, "list_installed_tools", None)
+        dependency_fn = getattr(self.adapter, "check_tool_dependencies", None)
+        if not callable(remover) or not callable(inventory_fn) or not callable(dependency_fn):
+            raise RuntimeError("Safe cleanup requires uninstall_tool, list_installed_tools, and check_tool_dependencies adapter capabilities")
+        inventory = inventory_fn()
+        if not isinstance(inventory, list):
+            raise TypeError("Agent adapter list_installed_tools must return a list")
+        installed_keys = {_key(tool) for tool in inventory if _name(tool)}
         removed, blocked = [], []
         for item in plan["candidates"]:
             scope = item["scope"]
             if scope not in {"project", "user", "system", "global"}:
                 blocked.append({"key": item["key"], "reason": "unknown_scope"})
                 continue
-            action = "remove_unused_project_tool" if scope == "project" else "remove_user_or_system_tool"
+            if item["key"] not in installed_keys:
+                blocked.append({"key": item["key"], "reason": "not_confirmed_in_live_inventory"})
+                continue
             try:
+                dependency_state = dependency_fn(item)
+                if not isinstance(dependency_state, dict) or dependency_state.get("safe_to_remove") is not True:
+                    blocked.append({"key": item["key"], "reason": "dependencies_not_proven_safe"})
+                    continue
+                action = "remove_unused_project_tool" if scope == "project" else "remove_user_or_system_tool"
                 _authorize_action(action, policy or {}, approval_provider, item)
                 result = remover({"tool": item, "scope": scope, "manager": "central",
                                   "verify_no_dependents": True, "backup_or_rollback": True})
+                if not isinstance(result, dict) or result.get("status") != "removed" or result.get("rollback_ready") is not True:
+                    blocked.append({"key": item["key"], "reason": "removal_or_rollback_not_confirmed"})
+                    continue
                 with _LOCK:
                     registry = self._read()
                     registry["tools"].pop(item["key"], None)
