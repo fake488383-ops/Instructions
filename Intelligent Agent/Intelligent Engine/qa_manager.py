@@ -106,6 +106,8 @@ def build_repair_plan(qa_results):
         findings = final_qa.get("findings", []) if isinstance(final_qa, dict) else []
         if result_status == "FAIL" and not findings:
             qa_failures_without_findings.append(qa_role)
+        elif result_status not in {"PASS", "NOT_APPLICABLE", "FAIL"}:
+            unresolved.append({"qa_role": qa_role, "reason": f"QA outcome is {result_status}; resolve the QA blocker before repair planning."})
         for index, finding in enumerate(findings):
             if not isinstance(finding, dict):
                 unresolved.append({"qa_role": qa_role, "finding": index, "reason": "Malformed finding"})
