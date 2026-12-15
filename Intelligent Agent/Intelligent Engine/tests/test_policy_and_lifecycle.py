@@ -236,13 +236,18 @@ class QARepairLoopPlanningTests(unittest.TestCase):
     def test_both_qa_roles_reactivate_only_after_engineer_fix_evidence(self):
         blocked = qa_manager.build_retest_plan([{
             "engineer": "Backend Engineer", "status": "FAIL", "evidence": "",
-        }])
+        }], required_engineers=["Backend Engineer"])
         self.assertEqual(blocked["status"], "REPAIR_STILL_REQUIRED")
         ready = qa_manager.build_retest_plan([{
             "engineer": "Backend Engineer", "status": "PASS", "evidence": "Backend regression passed",
-        }])
+        }], required_engineers=["Backend Engineer"])
         self.assertEqual(ready["status"], "READY_FOR_QA_RETEST")
         self.assertEqual(ready["qa_roles"], list(qa_manager.QA_ROLES))
+        missing = qa_manager.build_retest_plan(
+            [{"engineer": "Backend Engineer", "status": "PASS", "evidence": "Backend passed"}],
+            required_engineers=["Backend Engineer", "Frontend Engineer"],
+        )
+        self.assertEqual(missing["status"], "REPAIR_STILL_REQUIRED")
 
 
 if __name__ == "__main__":
