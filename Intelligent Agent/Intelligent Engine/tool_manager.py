@@ -118,11 +118,17 @@ def may_remove_tool(
     active_consumers: int,
     active_tasks: int,
     dependencies_present: bool,
+    project_references_present: bool,
+    rollback_required: bool,
+    task_requirements_present: bool,
 ) -> bool:
-    """Authorize consideration only after the 30-day and safety checks pass."""
+    """Approve removal consideration only after every consumer/dependency check passes."""
     return (
         days_unused >= UNUSED_TOOL_RETENTION_DAYS
         and active_consumers == 0
         and active_tasks == 0
         and not dependencies_present
+        and not project_references_present
+        and not rollback_required
+        and not task_requirements_present
     )
