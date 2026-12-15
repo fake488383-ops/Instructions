@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .models import *
@@ -129,7 +130,9 @@ class IntelligentEngine:
                     },
                 )
 
+            record_event(result, "ALL_25_ENGINEERS_ACTIVATION_STARTED", {"roles": 25})
             result.assessments = collect_assessments(gateway, request)
+            record_event(result, "ALL_25_ENGINEERS_ACTIVATED", {"assessed_roles": len(result.assessments)})
             result.plan = build_plan(result.assessments)
             waves = execution_waves(result.plan)
             update_status(result, TaskStatus.PLANNED)
@@ -140,33 +143,48 @@ class IntelligentEngine:
             )
             update_status(result, TaskStatus.EXECUTING)
 
-            for wave in waves:
-                for item in wave:
+            for wave_index, wave in enumerate(waves, 1):
+                record_event(result, "EXECUTION_WAVE_STARTED", {
+                    "wave": wave_index,
+                    "concurrent_work_items": len(wave),
+                })
+
+                def execute_item(item):
                     try:
                         output = retry_operation(
                             lambda: dispatch(gateway, item, request),
                             max_retries=self.policy.max_retries,
                             retry_delay=self.policy.retry_delay_seconds,
-                            on_retry=lambda info: record_event(
-                                result, "EXECUTION_RETRY", {"item_id": item.item_id, **info}
-                            ),
+                            on_retry=lambda info: None,
                         )
+                        return item, output, None
                     except Exception as failure:
                         recovery = recover_failure(gateway, item, request, failure)
                         if recovery["status"] != "RECOVERED":
-                            raise
-                        record_event(
-                            result, "FAILURE_RECOVERED",
-                            {"item_id": item.item_id, "evidence": recovery["evidence"]},
-                        )
+                            return item, None, failure
                         output = retry_operation(
                             lambda: dispatch(gateway, item, request),
                             max_retries=1,
                             retry_delay=self.policy.retry_delay_seconds,
-                            on_retry=lambda info: record_event(
-                                result, "RECOVERY_RETRY", {"item_id": item.item_id, **info}
-                            ),
+                            on_retry=lambda info: None,
                         )
+                        return item, output, recovery
+
+                with ThreadPoolExecutor(
+                    max_workers=max(1, len(wave)),
+                    thread_name_prefix=f"engineer-wave-{wave_index}",
+                ) as pool:
+                    wave_results = list(pool.map(execute_item, wave))
+
+                # Persist results and monitoring events on the coordinator thread.
+                for item, output, recovery in wave_results:
+                    if recovery is not None and output is None:
+                        raise recovery
+                    if recovery is not None:
+                        record_event(result, "FAILURE_RECOVERED", {
+                            "item_id": item.item_id,
+                            "evidence": recovery["evidence"],
+                        })
                     validate_execution_result(output, item.item_id)
                     result.execution.append(output)
                     record_event(
@@ -174,6 +192,10 @@ class IntelligentEngine:
                         "WORK_ITEM_COMPLETED",
                         {"item_id": item.item_id, "owner": item.owner},
                     )
+                record_event(result, "EXECUTION_WAVE_COMPLETED", {
+                    "wave": wave_index,
+                    "completed_work_items": len(wave_results),
+                })
 
             update_status(result, TaskStatus.QA)
             result.qa = run_final_qa(gateway, request, result.execution)

@@ -90,3 +90,18 @@ For each failure, preserve the original diagnostic evidence, identify the respon
 ## Operational truth
 
 A configured permission, listed tool, instruction, or Python module does not prove the corresponding host capability is live. Verify the actual adapter, permission enforcement, tool availability, and execution result. If a host action cannot be performed from the current environment, state the precise limitation. Never simulate a successful build, launch, GUI interaction, tool installation, or test.
+
+
+## Required 25-Engineer collaboration and final reporting workflow
+
+This section overrides any older wording that could imply sequential Engineer activation or implementation.
+
+1. Activate all 25 Engineers for every task. The Intelligent Engine requests a domain assessment from every role in canonical ENGINEER_ROLES order. Every Engineer receives the task context and returns an evidence-backed assessment, including a reasoned NO_CHANGE where its domain has no applicable work. No role is silently omitted.
+2. Plan collaboratively and execute in parallel where safe. The Engine consolidates all assessments, ownership boundaries, interfaces, risks, and dependencies into one shared plan. Independent work items run concurrently. Dependent work waits only for required inputs. Shared-file edits require a named owner and coordination/merge handoff.
+3. Domain ownership remains with each Engineer. Architecture Engineer owns architecture, file/folder structure, naming, component boundaries, and placement decisions. UI-UX Engineer owns user experience and visual design. Every other Engineer owns its specialist domain. Architecture decisions and shared interfaces are published early so dependent Engineers can proceed without waiting for unrelated work.
+4. Intelligent Engine monitors throughout execution: activation, assignments, dependencies, status, progress events, evidence, failures, retries, and blockers. It coordinates conflicts, enforces workspace/domain boundaries, and replans when evidence changes.
+5. QA is the final two-stage gate. Start final QA only after non-QA work is complete or explicitly classified with evidence. Run QA Automation Engineer first. Only after that stage returns an acceptable result, run QA Testing Engineer last for actual application/manual/UI verification. Failure or blockage prevents PASS.
+6. Final report handoff. The Intelligent Engine consolidates all 25 assessments, execution outcomes, monitoring events, evidence references, and both QA reports into a structured result. It returns that result to the connected IDE AI Agent and directs the Agent to generate and present the user-facing task report. The Agent reports actual outcomes, changed files, tests, evidence, blockers, and final status without inventing details.
+7. No unnecessary waiting and no false completion. All 25 assessments are initiated as one activation phase; independent work is concurrent; dependencies alone determine necessary waits. PASS requires all applicable work and both QA stages to pass with verifiable evidence. If the host cannot run concurrent calls, disclose that limitation rather than claim parallel execution.
+
+Required sequence: All 25 Engineers activated and assess -> shared plan and continuous coordination/monitoring -> parallel domain execution with dependency-aware synchronization -> QA Automation Engineer -> QA Testing Engineer -> Intelligent Engine consolidates final result -> IDE AI Agent generates and presents the task report.
