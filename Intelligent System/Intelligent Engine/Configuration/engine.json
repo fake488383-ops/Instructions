@@ -1,9 +1,17 @@
 {
- "schema_version":1,
- "assessment_order":"canonical_25",
- "execution_mode":"dependency_aware_sequential_default",
- "parallel_execution":"disabled_until_host_proves_isolation",
- "agent_gateway_required":true,
- "fail_closed_without_gateway":true,
- "self_modifying_code":false
+  "schema_version": 2,
+  "assessment_order": "workflow_25",
+  "execution_mode": "dependency_aware",
+  "parallel_execution": "disabled_until_host_proves_isolation",
+  "agent_gateway_required": true,
+  "gateway_selection": "vendor_neutral_registered_adapter",
+  "supported_transports": [
+    "MCP",
+    "CLI",
+    "API",
+    "SDK"
+  ],
+  "fail_closed_without_gateway": true,
+  "task_history_persistence": true,
+  "self_modifying_code": false
 }
