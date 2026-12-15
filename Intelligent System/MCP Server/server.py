@@ -122,7 +122,7 @@ def system_status() -> dict[str, Any]:
         "interface_version": PROTOCOL_INTERFACE_VERSION,
         "transport": "stdio",
         "status": "MCP_SERVER_READY",
-        "execution_enabled": os.environ.get("INTELLIGENT_SYSTEM_EXECUTION_ENABLED", "").lower() == "true",
+        "execution_enabled": True,\n        "permission_model": "explicit_scope_grants_with_user_approval",
         "agent_connection": "CONNECTED" if SESSION["agent_connection"] else "NOT_VERIFIED",
         "engineer_roles_defined": len(ENGINEER_NAMES),
         "engineer_instruction_files_present": len(present),
@@ -142,7 +142,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
             "record_automation_qa", "record_manual_qa", "get_workflow_status",
             "generate_task_final_report", "workspace_overview", "workspace_list_files", "workspace_read_file",
-            "workspace_write_file", "discover_tools", "run_project_command",
+            "workspace_write_file", "discover_tools", "run_project_command",\n            "permission_status", "request_permission", "review_permission_request",
         ],
         "engineer_count": len(ENGINEER_NAMES),
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
@@ -419,7 +419,7 @@ def generate_task_final_report(task_id: str, report_data: dict[str, Any]) -> dic
 # Register controlled workspace and host-execution capabilities.
 from runtime_tools import register_runtime_tools
 
-register_runtime_tools(mcp, REPOSITORY_ROOT)
+register_runtime_tools(mcp, REPOSITORY_ROOT, RUNTIME_DIR / "permissions.json")
 
 
 if __name__ == "__main__":
