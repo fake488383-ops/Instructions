@@ -1,0 +1,3 @@
+# Engineer-owned Tools
+
+This directory is owned by its Engineer. The Engineer must inspect the environment, discover and reuse suitable tools, select tools based on domain fit and compatibility, and manage necessary project-local dependencies autonomously. Verify tools after installation or updates and report tool names, versions, changes and outcomes. Avoid duplicate tools and unnecessary vendoring. System-wide installation, secrets access and external side effects remain subject to explicit policy approval. The connected IDE agent/runtime performs host operations and must enforce permissions; this directory does not grant OS permissions.
