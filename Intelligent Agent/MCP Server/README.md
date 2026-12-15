@@ -5,7 +5,7 @@ Yeh **single, universal Central MCP Server** hai. Kilo Code aur doosre MCP-compa
 ## Responsibilities
 
 - **MCP Server:** MCP communication, tool discovery, workspace access, narrowly profiled project checks aur permission request gateway.
-- **Intelligent Core:** system ka central coordinator; task analysis, planning, decisions, Engineer coordination aur tool-management ownership.
+- **Intelligent Engine:** system ka central coordinator; task analysis, planning, decisions, Engineer coordination aur tool-management ownership.
 - **Connected AI Agent:** MCP client; server ke exposed tools invoke karta hai.
 - **Engineer Team:** specialist domain work; QA owners `QA Automation Engineer` aur `QA Testing Engineer`.
 
@@ -15,7 +15,7 @@ MCP Server AI brain nahi hai aur task planning/Engineer coordination ka duplicat
 
 - MCP communication and tool discovery.
 - Workspace overview, listing, UTF-8 read/write; repository-root path containment.
-- Tool discovery aur controlled project operations MCP Server ke exposed tools se hotay hain; task decisions aur coordination Intelligent Core ki responsibility hain.
+- Tool discovery aur controlled project operations MCP Server ke exposed tools se hotay hain; task decisions aur coordination Intelligent Engine ki responsibility hain.
 - Narrow command profiles: version checks, read-only Git diagnostics, workspace-contained pytest/ruff/pyright checks.
 - Permission status and permission requests.
 - Existing task/evidence tools remain available in the server capability list.
