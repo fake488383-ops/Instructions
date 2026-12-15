@@ -256,7 +256,7 @@ def record_engineer_readiness(
     _save_readiness_session()
     return {
         **record,
-        "next_expected_engineer": engineer_name if normalized_status == "FAIL"
+        "next_expected_engineer": engineer_name if normalized_status in {"FAIL", "BLOCKED"}
         else (ENGINEER_NAMES[expected_index + 1] if expected_index + 1 < len(ENGINEER_NAMES) else None),
         "message": "Fix and retest this Engineer before proceeding." if normalized_status == "FAIL"
         else "Engineer readiness evidence recorded.",
