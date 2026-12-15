@@ -115,7 +115,7 @@ def run_due_cleanup(now: datetime | None = None, *, force: bool = False) -> dict
     state["last_result"] = asdict(result)
     CLEANUP_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     temporary = CLEANUP_STATE_PATH.with_suffix(".tmp")
-    temporary.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.replace(temporary, CLEANUP_STATE_PATH)
     return {
         "status": "PASS" if not result.errors else "PARTIAL",
