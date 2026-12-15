@@ -31,21 +31,29 @@ def record_tool_usage(
     install_path: str,
     version: str,
     *,
+    install_scope: str,
+    task_id: str,
+    verification_evidence: str,
     consumers: list[str] | None = None,
     dependencies: list[str] | None = None,
     now: datetime | None = None,
     metadata_path: Path = TOOL_USAGE_PATH,
 ) -> dict[str, Any]:
     """Persist verified tool-use metadata after a real host invocation."""
-    if not all(isinstance(value, str) and value.strip() for value in (tool_name, owner, install_path, version)):
-        raise ValueError("tool_name, owner, install_path, and verified version are required.")
+    if not all(isinstance(value, str) and value.strip() for value in (
+        tool_name, owner, install_path, version, install_scope, task_id, verification_evidence
+    )):
+        raise ValueError("Tool identity, owner, install path/scope, verified version, task ID, and evidence are required.")
     timestamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
     data = _read_usage(metadata_path)
     data[tool_name] = {
         "tool_name": tool_name,
         "owner": owner,
         "install_path": install_path,
+        "install_scope": install_scope,
         "version": version,
+        "task_id": task_id,
+        "verification_evidence": verification_evidence,
         "consumers": sorted(set(consumers or [])),
         "dependencies": sorted(set(dependencies or [])),
         "last_used_at": timestamp,
