@@ -49,6 +49,15 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return {"grants": sorted(AUTO_GRANTED), "requests": []}
 
     policy = load_policy()
+
+    def refresh_policy() -> None:
+        latest = load_policy()
+        policy.clear()
+        policy.update(latest)
+        for scope in AUTO_GRANTED:
+            if scope not in policy["grants"]:
+                policy["grants"].append(scope)
+
     for scope in AUTO_GRANTED:
         if scope not in policy["grants"]:
             policy["grants"].append(scope)
@@ -75,6 +84,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return rel
 
     def require(scope: str, details: str) -> dict[str, Any] | None:
+        refresh_policy()
         if scope in policy["grants"]:
             return None
         pending = next((item for item in policy["requests"] if item["scope"] == scope and item["status"] == "PENDING"), None)
@@ -92,6 +102,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
     @mcp.tool()
     def permission_status() -> dict[str, Any]:
         """Show granted scopes and pending user approvals."""
+        refresh_policy()
         return {"granted_scopes": sorted(policy["grants"]),
                 "available_scopes": sorted(SCOPES),
                 "pending_requests": [r for r in policy["requests"] if r["status"] == "PENDING"]}
