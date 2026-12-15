@@ -183,3 +183,20 @@ After reading this file, discover the `Intelligent System/` directory in the pro
     <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply All</td></tr>
   </tbody>
 </table>
+
+## Readiness-Only Mode — Mandatory Before Development
+
+When the user says Follow AGENTS.md without assigning a development task, run a READ-ONLY READINESS AUDIT. This is verification only, not development or repair.
+
+1. Read this file, Intelligent System/README.md and Intelligent System/MCP Server/README.md.
+2. Discover actual MCP tools and prove the live IDE Agent-to-MCP request/response connection.
+3. Run the repository/Engine structural audit and existing tests. Inspect architecture and current state without changing source, configuration, dependencies or project data.
+4. Assess all 25 Engineer profiles in canonical order. For each, verify profile loading and request a real evidence-backed readiness self-check through the connected AgentGateway. Folder/README presence alone is not activation.
+5. Verify Engine gateway binding, dispatch, evidence validation, monitoring, recovery, governance, knowledge/history and other required runtime integrations. Record actual evidence.
+6. QA Automation Engineer identifies required tools, inspects Tool Manager registry and live host inventory, and verifies versions/health where supported. Do not install, update, remove or configure tools in READINESS-ONLY mode. Missing/unverifiable tools are NOT_AVAILABLE/BLOCKED.
+7. QA Testing Engineer verifies whether safe Debug and Release launch plus real desktop/GUI observation are supported. Launch existing builds only if source/configuration and user data remain untouched; use a disposable test profile where available. Do not build, repair, change settings or modify project data. If safe isolation/UI automation is unavailable, report BLOCKED.
+8. Do not repair failures, edit files, install/update tools, run migrations, change permissions or perform cleanup. Capture exact failure and owner as a blocker.
+9. Retry only safe, non-mutating checks for evidenced transient failures. Never use an infinite loop. Stop on missing capability, unsafe state, permission failure or repeated failure.
+10. Generate the MCP readiness report. READY_FOR_DEVELOPMENT is allowed only when every required local, MCP, Engine, Engineer, Tool Manager, QA Automation and QA Testing check has evidence-backed PASS. Otherwise report NOT_READY and list missing/failed/blocked checks.
+
+READINESS-ONLY mode must never perform development or self-healing. After the report, wait for the user's separate development task. Normal authorized autonomy, tool installation, repair and bounded repair/retest may resume only after a development task is explicitly assigned.

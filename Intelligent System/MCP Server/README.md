@@ -67,3 +67,21 @@ Actual tool availability ko connected MCP server se discover karo. Is list ka do
 ## Implementation boundary
 
 Intelligent Engine implementation `Intelligent System/Intelligent Engine/` mein hai. MCP Server us Engine ke readiness/connection interfaces expose karta hai; actual task reasoning aur host execution connected IDE AI Agent ke real AgentGateway par depend karte hain.
+
+## READ-ONLY first-run readiness mode
+
+When the user says Follow AGENTS.md without assigning a development task, the IDE Agent must run verification only. No source/configuration edits, builds, repairs, tool installation/update/removal, migrations, cleanup or permission changes are allowed.
+
+1. Discover MCP tools and prove the live connection with verify_agent_connection.
+2. Run run_readiness_audit and inspect existing structure, configuration, Engineer profiles and tests without modifying project assets.
+3. Assess all 25 Engineers individually in canonical order. Require actual profile loading and connected AgentGateway self-check evidence; folder presence is not activation.
+4. Record actual evidence for all runtime integrations through record_runtime_check. Missing adapter capability must be BLOCKED/NOT_AVAILABLE, never PASS.
+5. QA Automation Engineer identifies required tools and inspects Tool Manager registry plus live installed inventory/version/health. In this mode it must not install/update/remove/configure tools.
+6. QA Testing Engineer verifies safe existing Debug and Release launch and real GUI observation. Do not build or repair. Use a disposable profile where possible; if safe isolation, app binaries or UI automation are unavailable, report BLOCKED.
+7. Retry only safe read-only transient checks with a finite limit. Never enter an infinite repair/retry loop.
+8. get_readiness_report may return READY_FOR_DEVELOPMENT only when local audit, live MCP, all 25 Engineer checks and every runtime check are evidence-backed PASS. Otherwise return NOT_READY.
+9. Stop after the final report and wait for the user's development task.
+
+Required runtime evidence must include Engine gateway binding, 25-role assessment sequence, execution dispatch, evidence validation, QA Automation, QA Testing, monitoring, recovery/retry, governance approval, knowledge/history, Tool Manager live inventory, Debug/Release launch, desktop GUI observation and read-only scope.
+
+Tool installation is intentionally deferred until the user gives a development task. This prevents a verification-only command from changing the machine or project.
