@@ -11,6 +11,7 @@ from .Observation import record_event
 from .Monitoring import update_status
 from .self_evaluation import inspect_system
 from .Recovery import recover_failure, retry_operation
+from .Recovery.strategy import recover_qa_failure
 from .Knowledge import KnowledgeStore
 
 
@@ -130,6 +131,14 @@ class IntelligentEngine:
                 )
 
             result.assessments = collect_assessments(gateway, request)
+            blocked_assessments = [
+                item.role for item in result.assessments
+                if item.outcome.upper() == "BLOCKED"
+            ]
+            if blocked_assessments:
+                raise RuntimeError(
+                    "Required Engineer assessments are BLOCKED: " + ", ".join(blocked_assessments)
+                )
             result.plan = build_plan(result.assessments)
             waves = execution_waves(result.plan)
             update_status(result, TaskStatus.PLANNED)
@@ -180,6 +189,16 @@ class IntelligentEngine:
             if len(result.qa) != 2 or any(
                 item.get("status", "").upper() != "PASS" for item in result.qa
             ):
+                recovery = recover_qa_failure(gateway, request, result.qa)
+                if recovery["status"] == "RECOVERED":
+                    record_event(
+                        result, "QA_FAILURE_RECOVERED",
+                        {"evidence": recovery["evidence"]},
+                    )
+                    result.qa = run_final_qa(gateway, request, result.execution)
+            if len(result.qa) != 2 or any(
+                item.get("status", "").upper() != "PASS" for item in result.qa
+            ):
                 statuses = {
                     str(item.get("status", "")).upper() for item in result.qa
                 }
@@ -203,7 +222,7 @@ class IntelligentEngine:
 
             update_status(result, TaskStatus.PASS)
             result.summary = (
-                "All 25 assessments, execution evidence, and both "
+                "All 25 non-blocked assessments, execution evidence, and both "
                 "evidence-validated QA stages passed."
             )
         except Exception as error:
