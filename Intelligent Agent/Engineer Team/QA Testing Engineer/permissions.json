@@ -11,7 +11,7 @@
     "destructive_or_irreversible_operation",
     "bulk_delete_or_repository_wide_restructure",
     "production_deployment_or_production_data_change",
-    "system_wide_or_global_tool_installation",
+    "system_wide_or_global_tool_installation_outside_owner_authorized_QA_baseline",
     "credential_or_secret_access",
     "security_or_privacy_policy_change",
     "permission_or_access_boundary_change",
@@ -31,5 +31,18 @@
     "required": true,
     "owner": "Intelligent Engine execution boundary",
     "note": "Policy data is not an OS permission grant. The connected IDE AI Agent and runtime adapter must enforce scope, deny rules, and approvals for every action."
+  },
+  "owner_authorized_baseline": {
+    "trigger": "initial Follow Agent readiness verification",
+    "scope": "install and verify only the named mandatory baseline tools documented in this Engineer's instruction.md and Tools/README.md",
+    "empty_project": true,
+    "approval_prompt_required": false,
+    "exclusions": [
+      "unrelated software",
+      "paid subscriptions or license purchases",
+      "credential or account use",
+      "unrelated system changes"
+    ],
+    "evidence_required": true
   }
 }
