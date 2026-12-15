@@ -18,7 +18,7 @@ MCP Server AI brain nahi hai aur task planning/Engineer coordination ka duplicat
 - Tool discovery aur controlled project operations MCP Server ke exposed tools se hotay hain; task decisions aur coordination Intelligent Engine ki responsibility hain.
 - Narrow command profiles: version checks, read-only Git diagnostics, workspace-contained pytest/ruff/pyright checks.
 - Permission status and permission requests.
-- Existing task/evidence tools remain available in the server capability list.
+- Raw task/readiness evidence endpoints store supplied records only. They do not select Engineers, sequence work, enforce QA gates, decide task completion, or generate Task Final Report files; those decisions belong to Intelligent Engine.
 
 ## Project-scoped standing authorization
 
