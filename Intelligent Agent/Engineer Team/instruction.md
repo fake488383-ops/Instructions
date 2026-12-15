@@ -134,7 +134,7 @@ Intelligent Engine is responsible for continuously maintaining Intelligent Agent
 - Cleanup must run periodically (at least daily) and at appropriate workflow boundaries, without waiting for the Owner to request it.
 - A still-open task or unresolved defect may retain only the minimum evidence needed to diagnose and verify it. Once closed, that evidence is also subject to the 30-day expiry.
 - QA Automation Engineer and QA Testing Engineer must maintain accurate usage metadata for tools they install/manage. Intelligent Engine reviews usage and identifies managed QA tools unused for 30 consecutive days.
-- Before uninstalling an unused tool, verify it is not part of the mandatory baseline, used by the other QA Engineer, referenced by the active project/task, or required by another managed tool. Uninstall only confirmed-unused QA-managed installations; never remove unrelated/global software.
+- Before uninstalling an unused tool, verify it is not a default requirement, used by the other QA Engineer, referenced by the active project/task, or required by another managed tool. Uninstall only confirmed-unused QA-managed installations; never remove unrelated/global software.
 - Do not delete project source code, user files, credentials, unrelated files, or data outside explicitly managed Intelligent Agent runtime and QA tool environments.
 - Cleanup must be safe, auditable, idempotent, and report deleted item counts, reclaimed space, retained active evidence, tool removals, and errors to Intelligent Engine.
 - If cleanup cannot safely determine ownership or usage, retain the item and report the blocker rather than risk deleting required data.
