@@ -20,6 +20,7 @@ After reading this file, discover the `Intelligent System/` directory in the pro
 
 ## 5 Task Final Report
 
+- **COMPLETION:** After completing each task, generate a `Task Final Report` table covering actual changes, Engineer contributions, testing and execution results, and problems with their resolutions. Include only verified information; never invent results or report unverified work as `PASS`.
 - **DYNAMIC TABLES:** All report tables expand horizontally in real time. Show each new feature/item in its own next column; add columns as needed. Do not use fixed feature columns, rows, or static values.
 - **BEFORE:** Show the feature name if it exists; otherwise, show `Missing`.
 - **AFTER:** Show only the name of each feature newly added and integrated into the project.
@@ -28,7 +29,6 @@ After reading this file, discover the `Intelligent System/` directory in the pro
 - **EXECUTION SUMMARY:** Show only actual build output EXE files that were successfully built and launched; do not list source files, project files, or unlaunched artifacts. Add one row per launched EXE with its exact Debug/Release mode and EXE name, real-time measured startup time, CPU, RAM, GPU, and Disk I/O, plus `PASS`/`FAIL`. Use `N/A` for any metric that cannot be measured; never estimate or invent values.
 - **PROBLEM & SOLUTION:** Update in real time while the Agent works. Add each actual problem briefly in the `Problem` column and its matching solution in the same row of the `Solution` column. List each new problem on the next row in occurrence order. Use `Pending` until resolved, then record the actual solution. Write `None` if no problems occur.
 - **SUGGESTION SUMMARY:** Generate exactly 7 project-relevant feature suggestions in the final report, based on the project's current state. Use one table column with 7 numbered rows; each row shows the feature title and a short description of its expected benefit. Show the 8th row as `Apply All`; apply all seven suggestions only after user approval.
-- **COMPLETION:** After completing each task, generate a `Task Final Report` table covering actual changes, Engineer contributions, testing and execution results, and problems with their resolutions. Include only verified information; never invent results or report unverified work as `PASS`.
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
