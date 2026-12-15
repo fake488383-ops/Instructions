@@ -1,4 +1,4 @@
-"""Domain Engineer entry point; tool access is provided by the central Tool Manager."""
+"""Domain Engineer entry point; delegates real workspace actions to the connected IDE AI Agent."""
 import json
 import sys
 from pathlib import Path
@@ -36,22 +36,33 @@ def run_task(task, agent_adapter, approval_provider=None):
         raise ValueError("task must include task_id and prompt")
     if agent_adapter is None or not callable(getattr(agent_adapter, "execute", None)):
         raise RuntimeError("Connected IDE AI Agent adapter unavailable; no work executed")
-    request = build_assessment_request(task, permissions["role"], permissions["domain"])
-    available = discover_tools(agent_adapter, task, permissions["role"], permissions["domain"])
+
+    role = permissions["role"]
+    assessment = build_assessment_request(task, role, permissions["domain"])
+    available = discover_tools(agent_adapter, task, role, permissions["domain"])
+    quality_contract = {
+        "stage": assessment["quality_stage"],
+        "qa_kind": assessment["qa_kind"],
+        "required": True,
+        "pass_requires": (
+            ["final_qa.outcome=PASS", "final_qa.checks", "final_qa.evidence"]
+            if assessment["quality_stage"] == "FINAL_QA"
+            else ["self_test.outcome=PASS", "self_test.checks", "self_test.evidence"]
+        ),
+        "no_false_pass": True,
+    }
     payload = {
         "task": task,
-        "engineer": permissions["role"],
+        "engineer": role,
         "domain": permissions["domain"],
         "autonomy": permissions["autonomy"],
-        "assessment_request": request,
+        "assessment_request": assessment,
+        "quality_contract": quality_contract,
         "capabilities": capabilities,
         "permissions": permissions,
         "available_tools": available,
         "tool_manager": "Intelligent System/Tool Manager",
         "instruction": (ROOT / "instruction.md").read_text(encoding="utf-8"),
     }
-    return build_report(
-        task,
-        execute(payload, permissions, agent_adapter, approval_provider),
-        permissions,
-    )
+    result = execute(payload, permissions, agent_adapter, approval_provider)
+    return build_report(task, result, permissions)
