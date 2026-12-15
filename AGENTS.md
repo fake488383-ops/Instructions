@@ -12,7 +12,7 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
 
 - **Project Structure & Architecture:** Follow the existing project architecture and folder structure. Place files and any necessary subfolders only in their designated locations; do not introduce a new structure without a clear requirement.
 
-- **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
+- **Project Root Cleanliness:** Keep the project root limited to the existing `AGENTS.md` and `Intelligent Agent/` entry points. Never create task reports, test files, scripts, logs, caches, temporary files, or other generated artifacts in the project root. All Intelligent Agent-owned files and test-related artifacts must remain inside `Intelligent Agent/` and its designated subfolders.
 
 ## 4 Intelligent Agent — Discovery Direction
 
@@ -20,7 +20,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 
 ## 5 Task Final Report
 
-- **COMPLETION:** After completing each task, generate a `Task Final Report` table covering actual changes, Engineer contributions, testing and execution results, and problems with their resolutions. Include only verified information; never invent results or report unverified work as `PASS`.
+- **COMPLETION:** After every task segment, pause, stop, or yield, render the `Task Final Report` Markdown table directly in the connected AI Agent's CLI/conversation output. This is display-only: do not create, save, or update any `.md`, `.txt`, `.json`, or other report file unless the user explicitly requests a file. Include actual changes, Engineer contributions, testing/execution results, and problem resolutions. Use verified evidence only; never invent `PASS`.
 - **DYNAMIC TABLES:** All report tables expand horizontally in real time. Show each new feature/item in its own next column; add columns as needed. Do not use fixed feature columns, rows, or static values.
 - **BEFORE:** Show the feature name if it exists; otherwise, show `Missing`.
 - **AFTER:** Show only the name of each feature newly added and integrated into the project.
