@@ -107,6 +107,24 @@ class ToolManager:
             raise RuntimeError("Agent adapter does not expose tool installation")
         result = installer({"tool": tool, "scope": scope, "manager": "central", "deduplicate": True})
         successful = isinstance(result, dict) and result.get("status") in {"installed", "success", "already_installed"}
+        if successful:
+            inventory_fn = getattr(self.adapter, "list_installed_tools", None)
+            if not callable(inventory_fn):
+                return {"status": "verification_required", "operation": result,
+                        "reason": "Host adapter cannot provide live installed-tool inventory; registry was not marked installed."}
+            inventory = inventory_fn()
+            if not isinstance(inventory, list):
+                raise TypeError("Agent adapter list_installed_tools must return a list")
+            expected_name = _name(tool).casefold()
+            expected_version = _version(tool)
+            verified = any(
+                _name(item).casefold() == expected_name
+                and (not expected_version or _version(item) == expected_version)
+                for item in inventory
+            )
+            if not verified:
+                return {"status": "verification_failed", "operation": result,
+                        "reason": "Requested tool/version was not found in live installed inventory."}
         if _name(tool) and successful:
             key = _key(tool)
             with _LOCK:
@@ -201,11 +219,31 @@ class ToolManager:
         if not callable(updater):
             raise RuntimeError("Agent adapter does not expose tool updates")
         result = updater({"tool": tool, "scope": scope, "manager": "central", "check_compatibility": True, "preserve_rollback": True})
+        successful = isinstance(result, dict) and result.get("status") in {"updated", "success", "already_current"}
+        if not successful:
+            return {"status": "update_failed", "operation": result}
+        inventory_fn = getattr(self.adapter, "list_installed_tools", None)
+        if not callable(inventory_fn):
+            return {"status": "verification_required", "operation": result,
+                    "reason": "Host adapter cannot verify the updated installed version."}
+        inventory = inventory_fn()
+        if not isinstance(inventory, list):
+            raise TypeError("Agent adapter list_installed_tools must return a list")
+        expected_name = _name(tool).casefold()
+        expected_version = _version(tool)
+        verified = any(
+            _name(item).casefold() == expected_name
+            and (not expected_version or _version(item) == expected_version)
+            for item in inventory
+        )
+        if not verified:
+            return {"status": "verification_failed", "operation": result,
+                    "reason": "Updated tool/version was not found in live installed inventory."}
         key = _key(tool)
         with _LOCK:
             registry = self._read()
             if key in registry["tools"]:
-                registry["tools"][key].update({"last_updated": _stamp(), "status": "updated"})
+                registry["tools"][key].update({"last_updated": _stamp(), "status": "updated", "verified_at": _stamp(), "verified_version": expected_version})
                 self._write(registry)
         return result
 
