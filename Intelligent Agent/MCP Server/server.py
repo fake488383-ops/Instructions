@@ -129,7 +129,7 @@ def system_status() -> dict[str, Any]:
         "transport": "stdio",
         "status": "MCP_SERVER_READY",
         "execution_enabled": True,
-        "permission_model": "explicit_scope_grants_with_user_approval",
+        "permission_model": "project_scoped_standing_grants_with_user_approval_for_restricted_scopes",
         "agent_connection": "CONNECTED" if SESSION["agent_connection"] else "NOT_VERIFIED",
         "engineer_roles_defined": len(ENGINEER_NAMES),
         "engineer_instruction_files_present": len(present),
@@ -157,7 +157,7 @@ def get_system_capabilities() -> dict[str, Any]:
         "execution_boundary": (
             "The MCP server is a universal tool and permission gateway. Compatible MCP clients connect directly; "
             "no per-agent adapter is required. The connected AI Agent provides reasoning. Missing permissions "
-            "create explicit approval requests; the server never silently grants them."
+            "use pre-authorized project scopes; other missing scopes create explicit user approval requests. The server never grants access beyond its declared policy."
         ),
         "coordination_owner": "Intelligent Engine",
         "reasoning_and_host_execution_owner": "Connected IDE AI Agent",
