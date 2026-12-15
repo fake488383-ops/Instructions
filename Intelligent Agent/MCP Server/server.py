@@ -231,7 +231,7 @@ def run_readiness_audit() -> dict[str, Any]:
 
 @mcp.tool()
 def record_engineer_readiness(engineer_name: str, status: str, evidence: str) -> dict[str, Any]:
-    """Record an evidence-backed readiness assessment in canonical Engineer order."""
+    """Store raw Engineer readiness evidence; Intelligent Engine validates order and readiness."""
     if SESSION["agent_connection"] is None:
         raise RuntimeError("Call verify_agent_connection before recording readiness.")
     if engineer_name not in ENGINEER_NAMES:
