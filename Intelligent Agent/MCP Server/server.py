@@ -305,7 +305,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
     if normalized in SESSION["tasks"]:
         raise ValueError("Task already exists; use get_workflow_status to inspect it.")
     item = {
-        "task_id": normalized, "user_prompt": user_prompt.strip(), "status": "IN_PROGRESS",
+        "task_id": normalized, "user_prompt": user_prompt.strip(),
         "created_at": _now(), "selected_engineers": selected, "activities": [],
         "engineer_assessments": [], "engineer_self_tests": {},
         "qa": {"automation": None, "manual": None},
@@ -378,7 +378,6 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
     selected = task.get("selected_engineers", ENGINEER_NAMES)
     return {
         "task_id": task_id,
-        "stored_status": task.get("status", "UNKNOWN"),
         "selected_engineers": selected,
         "engineers_assessed": len(task["engineer_assessments"]),
         "engineers_required": len(selected),
