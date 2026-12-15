@@ -107,6 +107,33 @@ class CentralToolManagerTests(unittest.TestCase):
         self.assertEqual(len(self.adapter.removals), 1)
         self.assertEqual(result["status"], "COMPLETED")
 
+    def test_install_without_live_inventory_is_not_marked_installed(self):
+        class InstallerWithoutInventory:
+            def install_tool(self, request):
+                return {"status": "installed"}
+        manager = ToolManager(InstallerWithoutInventory(), self.path)
+        result = manager.install_tool(
+            {"name": "ruff", "version": "1.0"},
+            "project",
+            {"allow": ["*"], "approval_required": [], "deny": []},
+        )
+        self.assertEqual(result["status"], "verification_required")
+        data = json.loads(self.path.read_text())
+        self.assertEqual(data["tools"], {})
+
+    def test_install_version_mismatch_is_not_marked_installed(self):
+        class MismatchedInventory(Adapter):
+            def list_installed_tools(self):
+                return [{"name": "ruff", "version": "0.9"}]
+        manager = ToolManager(MismatchedInventory(), self.path)
+        result = manager.install_tool(
+            {"name": "ruff", "version": "1.0"},
+            "project",
+            {"allow": ["*"], "approval_required": [], "deny": []},
+        )
+        self.assertEqual(result["status"], "verification_failed")
+        self.assertEqual(json.loads(self.path.read_text())["tools"], {})
+
     def test_update_check_reports_unavailable(self):
         class MinimalAdapter:
             pass
