@@ -93,7 +93,7 @@ def _save_readiness_session() -> None:
     SESSION_PATH.parent.mkdir(parents=True, exist_ok=True)
     temporary = SESSION_PATH.with_suffix(".tmp")
     temporary.write_text(
-        json.dumps(READINESS_SESSION, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
+        json.dumps(READINESS_SESSION, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     os.replace(temporary, SESSION_PATH)
