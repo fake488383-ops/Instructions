@@ -13,6 +13,7 @@ sys.path.insert(0, str(ENGINE_ROOT))
 import lifecycle_manager
 import qa_manager
 import report_manager
+import readiness_manager
 from tool_manager import may_remove_tool, record_tool_usage, unused_tool_candidates
 
 
