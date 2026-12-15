@@ -1,18 +1,14 @@
 """Centralized tool-management policy for Intelligent Agent.
 
-Tool Manager owns managed tool installation, updates, storage, registry, and removal.
-Engineers may discover needs, request tools, and use authorized shared installations.
-This module defines policy decisions; host operations still require a live adapter.
+Tool Manager is a passive folder/reference only; it performs no work.
+Engineers and Intelligent Engine perform all tool discovery, installation, verification, usage tracking, updates, and deletion through the connected host agent.
+This module contains Intelligent Engine-side policy helpers only; host operations require a live adapter.
 """
 from __future__ import annotations
 
 from typing import Any
 
 TOOL_MANAGER_ROOT = "Intelligent Agent/Tool Manager"
-TOOLS_ROOT = f"{TOOL_MANAGER_ROOT}/Tools"
-REGISTRY_ROOT = f"{TOOL_MANAGER_ROOT}/Registry"
-INSTALLATION_ROOT = f"{TOOL_MANAGER_ROOT}/Installation"
-CONFIGURATION_ROOT = f"{TOOL_MANAGER_ROOT}/Configuration"
 
 
 def assess_tool_need(
@@ -28,18 +24,15 @@ def assess_tool_need(
         "requesting_engineer": engineer,
         "tool_name": tool_name,
         "required_checks": required_checks,
-        "owner": "Tool Manager",
-        "managed_roots": {
-            "tools": TOOLS_ROOT,
-            "registry": REGISTRY_ROOT,
-            "installation": INSTALLATION_ROOT,
-            "configuration": CONFIGURATION_ROOT,
-        },
+        "owner": "Intelligent Engine / requesting Engineer",
+        "tool_manager_role": "passive shared folder and reference only",
+        "managed_root": TOOL_MANAGER_ROOT,
         "policy": [
             "Check existing host and centrally managed installations before installing",
             "Reuse compatible shared tools and avoid duplicate installations",
-            "Engineers may discover, request, and use authorized tools but may not install, update, move, or delete managed tools directly",
-            "Tool Manager alone performs managed tool installation, updates, storage, registration, migration, and removal",
+            "Engineers check Tool Manager first and may install missing domain tools when needed, subject to permissions and safeguards",
+            "Intelligent Engine may perform or coordinate discovery, installation, verification, usage review, updates, and deletion",
+            "Tool Manager is a passive folder; it never performs actions or runs as a service",
             "Validate domain relevance, compatibility, dependencies, security, license, permissions, and sharing scope",
             "Require Owner approval for paid subscriptions, license purchases, credentials, and high-risk or system-wide changes unless already explicitly authorized",
             "Track actual install scope/path, version, consumers, dependencies, last-used time, status, and verification evidence",
@@ -58,7 +51,7 @@ def may_remove_tool(
     mandatory_baseline: bool,
     dependencies_present: bool,
 ) -> bool:
-    """Only Tool Manager may remove tools, and only when no protected use remains."""
+    """Intelligent Engine may authorize removal only when no protected use remains."""
     return (
         active_consumers == 0
         and active_tasks == 0
