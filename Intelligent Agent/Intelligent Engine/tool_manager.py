@@ -1,14 +1,82 @@
-"""Centralized tool-management policy for Intelligent Agent.
+"""Intelligent Engine-side policy and usage metadata for managed tools.
 
-Tool Manager is a passive folder/reference only; it performs no work.
-Engineers and Intelligent Engine perform all tool discovery, installation, verification, usage tracking, updates, and deletion through the connected host agent.
-This module contains Intelligent Engine-side policy helpers only; host operations require a live adapter.
+Tool Manager is a passive shared folder/reference. This module does not install,
+update, or uninstall software; an Engineer or Intelligent Engine performs
+authorized host operations and records evidence here.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+import json
+from pathlib import Path
 from typing import Any
 
 TOOL_MANAGER_ROOT = "Intelligent Agent/Tool Manager"
+ENGINE_ROOT = Path(__file__).resolve().parent
+TOOL_USAGE_PATH = ENGINE_ROOT / "runtime" / "tool_usage.json"
+UNUSED_TOOL_RETENTION_DAYS = 30
+
+
+def _read_usage(path: Path = TOOL_USAGE_PATH) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def record_tool_usage(
+    tool_name: str,
+    owner: str,
+    install_path: str,
+    version: str,
+    *,
+    consumers: list[str] | None = None,
+    dependencies: list[str] | None = None,
+    now: datetime | None = None,
+    metadata_path: Path = TOOL_USAGE_PATH,
+) -> dict[str, Any]:
+    """Persist verified tool-use metadata after a real host invocation."""
+    if not all(isinstance(value, str) and value.strip() for value in (tool_name, owner, install_path, version)):
+        raise ValueError("tool_name, owner, install_path, and verified version are required.")
+    timestamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+    data = _read_usage(metadata_path)
+    data[tool_name] = {
+        "tool_name": tool_name,
+        "owner": owner,
+        "install_path": install_path,
+        "version": version,
+        "consumers": sorted(set(consumers or [])),
+        "dependencies": sorted(set(dependencies or [])),
+        "last_used_at": timestamp,
+        "verification": "RECORDED_AFTER_REAL_HOST_INVOCATION",
+    }
+    metadata_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = metadata_path.with_suffix(metadata_path.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.replace(metadata_path)
+    return data[tool_name]
+
+
+def unused_tool_candidates(
+    *,
+    now: datetime | None = None,
+    metadata_path: Path = TOOL_USAGE_PATH,
+) -> list[dict[str, Any]]:
+    """Return 30-day-unused candidates; never uninstall or delete anything."""
+    current = now or datetime.now(timezone.utc)
+    candidates = []
+    for name, item in _read_usage(metadata_path).items():
+        try:
+            last_used = datetime.fromisoformat(item["last_used_at"])
+            if last_used.tzinfo is None:
+                last_used = last_used.replace(tzinfo=timezone.utc)
+            days_unused = (current - last_used).total_seconds() / 86400
+        except (KeyError, TypeError, ValueError):
+            continue
+        if days_unused >= UNUSED_TOOL_RETENTION_DAYS:
+            candidates.append({**item, "days_unused": round(days_unused, 2), "candidate_for_review": True})
+    return candidates
 
 
 def assess_tool_need(
@@ -18,7 +86,7 @@ def assess_tool_need(
     engineer: str | None = None,
     tool_name: str | None = None,
 ) -> dict[str, Any]:
-    """Assess a tool request without claiming installation or host execution."""
+    """Assess a task-specific tool request without claiming host execution."""
     return {
         "project_type": project_type,
         "requesting_engineer": engineer,
@@ -28,15 +96,15 @@ def assess_tool_need(
         "tool_manager_role": "passive shared folder and reference only",
         "managed_root": TOOL_MANAGER_ROOT,
         "policy": [
-            "Check existing host and centrally managed installations before installing",
-            "Reuse compatible shared tools and avoid duplicate installations",
-            "Engineers check Tool Manager first and may install missing domain tools when needed, subject to permissions and safeguards",
-            "Intelligent Engine may perform or coordinate discovery, installation, verification, usage review, updates, and deletion",
+            "Check existing host and shared installations before installing",
+            "Reuse compatible tools and avoid duplicate installations",
+            "An Engineer may install a missing tool genuinely required for its domain task within permissions",
+            "Intelligent Engine may perform or coordinate discovery, installation, verification, usage review, updates, and removal",
             "Tool Manager is a passive folder; it never performs actions or runs as a service",
-            "Validate domain relevance, compatibility, dependencies, security, license, permissions, and sharing scope",
+            "Validate domain relevance, compatibility, dependencies, security, licensing, permissions, and sharing scope",
             "Require Owner approval for paid subscriptions, license purchases, credentials, and high-risk or system-wide changes unless already explicitly authorized",
-            "Track actual install scope/path, version, consumers, dependencies, last-used time, status, and verification evidence",
-            "Before removal, verify no active task, consumer, dependency, or mandatory QA baseline requires the tool",
+            "Record actual install scope/path, version, consumers, dependencies, last-used time, and verification evidence after real use",
+            "A 30-day-unused tool is only a removal candidate; check all consumers, active tasks, project references, dependencies, and task requirements first",
             "Do not claim a tool is installed or verified without live host evidence",
             "Never bypass host permissions or security controls",
         ],
@@ -46,15 +114,15 @@ def assess_tool_need(
 
 def may_remove_tool(
     *,
+    days_unused: float,
     active_consumers: int,
     active_tasks: int,
-    mandatory_baseline: bool,
     dependencies_present: bool,
 ) -> bool:
-    """Intelligent Engine may authorize removal only when no protected use remains."""
+    """Authorize consideration only after the 30-day and safety checks pass."""
     return (
-        active_consumers == 0
+        days_unused >= UNUSED_TOOL_RETENTION_DAYS
+        and active_consumers == 0
         and active_tasks == 0
-        and not mandatory_baseline
         and not dependencies_present
     )
