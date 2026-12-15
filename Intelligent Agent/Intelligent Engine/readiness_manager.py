@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,19 @@ REQUIRED_RUNTIME_CHECKS = (
 )
 
 
+
+def _recorded_at_or_after(item: Any, field: str, baseline: datetime) -> bool:
+    if not isinstance(item, dict):
+        return False
+    try:
+        recorded = datetime.fromisoformat(item[field])
+        if recorded.tzinfo is None:
+            recorded = recorded.replace(tzinfo=timezone.utc)
+        return recorded >= baseline
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
     """Evaluate raw MCP evidence; missing, NO_CHANGE, stale, or failed checks block Ready."""
     audit = session.get("local_audit")
@@ -37,12 +51,20 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
     runtime_checks = session.get("runtime_checks") or {}
     recorded_order = list(engineer_checks.keys())
     engineer_order_valid = recorded_order == ENGINEER_NAMES[:len(recorded_order)]
+    try:
+        handshake_at = datetime.fromisoformat(connection["verified_at"])
+        if handshake_at.tzinfo is None:
+            handshake_at = handshake_at.replace(tzinfo=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        handshake_at = None
 
     passed_engineers = [
         role for role in ENGINEER_NAMES
-        if isinstance(engineer_checks.get(role), dict)
+        if handshake_at is not None
+        and isinstance(engineer_checks.get(role), dict)
         and engineer_checks[role].get("status") == "PASS"
         and bool(str(engineer_checks[role].get("evidence", "")).strip())
+        and _recorded_at_or_after(engineer_checks[role], "recorded_at", handshake_at)
     ]
     missing_engineers = [role for role in ENGINEER_NAMES if role not in passed_engineers]
 
@@ -52,20 +74,25 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         item = runtime_checks.get(name)
         status = item.get("status") if isinstance(item, dict) else None
         evidence = str(item.get("evidence", "")).strip() if isinstance(item, dict) else ""
-        valid = status == "PASS" and bool(evidence)
-        if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE" and evidence:
+        valid = handshake_at is not None and status == "PASS" and bool(evidence) and _recorded_at_or_after(item, "recorded_at", handshake_at)
+        if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE" and evidence and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at):
             valid = True
         if valid:
             passed_runtime.append(name)
         else:
             missing_runtime.append(name)
 
-    audit_pass = isinstance(audit, dict) and audit.get("status") == "PASS"
+    audit_pass = (
+        handshake_at is not None
+        and isinstance(audit, dict)
+        and audit.get("status") == "PASS"
+        and _recorded_at_or_after(audit, "checked_at", handshake_at)
+    )
     connection_pass = (
         isinstance(connection, dict)
         and connection.get("status") == "PASS"
         and bool(str(connection.get("client_name", "")).strip())
-        and bool(str(connection.get("verified_at", "")).strip())
+        and handshake_at is not None
     )
     ready = audit_pass and connection_pass and engineer_order_valid and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime
 
@@ -88,7 +115,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             "missing_or_failed": missing_runtime,
             "records": [runtime_checks[n] for n in REQUIRED_RUNTIME_CHECKS if n in runtime_checks],
         },
-        "note": "Development Ready requires a current live MCP handshake, all 25 Engineer activation/communication PASS records, and every mandatory runtime check with evidence. QA tool installation is task-driven, not a readiness baseline.",
+        "note": "Development Ready requires a live MCP handshake followed by a fresh local audit, all 25 Engineer activation/communication PASS records in canonical order, and every mandatory runtime check with evidence. Records from before the latest handshake are stale and do not count. QA tool installation is task-driven, not a readiness baseline.",
     }
 
 
