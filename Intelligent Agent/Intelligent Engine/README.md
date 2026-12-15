@@ -25,14 +25,16 @@ The 25 Engineers solve development-task problems only within their own domains, 
 | architecture_manager.py | Inspects project layout and validates destination containment |
 | tool_manager.py | Provides Intelligent Engine-side tool policy helpers; the Tool Manager folder itself is passive |
 | qa_manager.py | Enforces Engineer self-test evidence before the two final-QA results |
-| report_manager.py | Builds a CLI Markdown Task Final Report string; never writes a report file |\n| readiness_manager.py | Evaluates raw MCP readiness evidence and owns the Development Ready decision |
+| report_manager.py | Builds a CLI Markdown Task Final Report string; never writes a report file |
+| readiness_manager.py | Evaluates raw MCP readiness evidence and owns the Development Ready decision |
 | config.py | Resolves Core, Engineer Team, MCP Server, and runtime paths |
 
 ## Current implementation status
 
 These modules establish boundaries and validation helpers; they do not, by themselves, prove a fully autonomous end-to-end runtime.
 
-- readiness_manager.py evaluates the MCP session's raw evidence; all 25 Engineer records must be PASS and all mandatory runtime checks must pass before Development Ready. NO_CHANGE does not count as initial activation proof.\n- workflow.py currently prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
+- readiness_manager.py evaluates the MCP session's raw evidence; all 25 Engineer records must be PASS and all mandatory runtime checks must pass before Development Ready. NO_CHANGE does not count as initial activation proof.
+- workflow.py currently prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
 - qa_manager.py validates evidence supplied for the selected domain Engineers' self-tests and the two final-QA results; it accepts NOT_APPLICABLE only with a reason and evidence. It does not launch the QA Engineers itself. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
