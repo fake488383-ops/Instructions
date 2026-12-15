@@ -14,6 +14,7 @@ import lifecycle_manager
 import qa_manager
 import report_manager
 import readiness_manager
+import workflow
 from tool_manager import may_remove_tool, record_tool_usage, unused_tool_candidates
 
 
@@ -161,6 +162,19 @@ class ReadinessGateTests(unittest.TestCase):
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
         self.assertIn("Robotics Engineer", result["engineers"]["missing_or_failed"])
+
+
+class WorkflowRoutingTests(unittest.TestCase):
+    def test_follow_agents_command_runs_readiness_only(self):
+        readiness = {"status": "VERIFICATION_INCOMPLETE", "development_ready": False}
+        with (
+            patch.object(workflow, "run_due_cleanup", return_value={"status": "NOT_DUE"}),
+            patch.object(workflow, "evaluate_readiness_from_file", return_value=readiness),
+        ):
+            result = workflow.prepare_workflow("Follow AGENTS.md")
+        self.assertEqual(result["mode"], "READINESS_ONLY")
+        self.assertFalse(result["development_ready"])
+        self.assertNotIn("plan", result)
 
 
 if __name__ == "__main__":
