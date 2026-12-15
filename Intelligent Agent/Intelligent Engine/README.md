@@ -38,7 +38,8 @@ These modules establish boundaries and validation helpers; they do not, by thems
 - qa_manager.py validates evidence supplied for Engineer self-tests and final QA; it does not launch the QA Engineers itself.
 - Mandatory initial Follow Agent QA tool bootstrap is directed by Engineer Team policy and executed by the connected IDE AI Agent through permitted host tools; the Engine must not claim the bootstrap occurred without per-tool installation and verification evidence.
 - report_manager.py formats supplied evidence; it does not independently verify host execution.
-- `Tool Manager/` is the sole managed tool storage and lifecycle owner. Engineers request and use authorized shared tools; they cannot directly install, update, move, or delete managed tools. `tool_manager.py` supplies the Engine-side policy contract; actual host operations require a live connected-agent adapter.
+- `Tool Manager/` is the shared tool source and sole managed-tool lifecycle owner for all 25 Engineers. Every Engineer may use relevant authorized tools from it for domain work and basic self-testing. Engineers cannot directly install, update, move, or delete managed tools. Read `Intelligent Agent/Tool Manager/README.md` as the authoritative tool reference. `tool_manager.py` supplies the Engine-side policy contract; actual host operations require a live connected-agent adapter.
+- QA Automation Engineer owns final end-to-end automated testing; QA Testing Engineer owns final end-to-end manual/application testing. These are the designated final QA gates, distinct from each Domain Engineer's basic self-tests.
 
 ## Mandatory Task Final Report
 
@@ -84,7 +85,7 @@ Intelligent Engine owns ongoing cleanup and resource-lifecycle coordination. The
 - Automatically remove Intelligent Agent runtime logs, temporary files, transient execution artifacts, and routine task/QA reports once they are older than 30 days.
 - Run cleanup periodically and at suitable workflow boundaries; do not wait for a manual request. Record cleanup summaries and failures without retaining expired payloads.
 - Review centrally managed tool usage continuously. A tool unused for 30 consecutive days is only a cleanup candidate. Tool Manager alone may remove it after checking active tasks, all Engineer consumers, project references, dependencies, and mandatory QA baseline requirements.
-- Keep tool usage metadata in `Tool Manager/Registry/` (tool identity, owner, last-used timestamp, install scope, dependencies, consumers, and verification evidence) sufficient to make safe decisions. Do not delete a shared tool while either QA Engineer or an active project task needs it.
+- Keep tool usage metadata in the approved Intelligent Agent runtime metadata mechanism (not in a Tool Manager subfolder) (tool identity, owner, last-used timestamp, install scope, dependencies, consumers, and verification evidence) sufficient to make safe decisions. Do not delete a shared tool while either QA Engineer or an active project task needs it.
 - Cleanup is strictly limited to Intelligent Agent-managed runtime data and Tool Manager-managed tool installations/environments. Only Tool Manager may remove managed tools. Never delete project source, user files, credentials, unrelated machine software, active-task evidence, or data outside authorized managed roots.
 - A 30-day retention limit does not mean deleting a still-open defect's only evidence: preserve the minimum required evidence while the task is active, then apply the 30-day expiry from task closure. Do not preserve routine data indefinitely.
 - Report cleanup counts, reclaimed storage, retained active items, tool removals, and blockers to the Intelligent Engine. Failed cleanup must be reported, not silently ignored.
