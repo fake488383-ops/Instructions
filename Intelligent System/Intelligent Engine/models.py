@@ -1,7 +1,7 @@
 from dataclasses import dataclass,field
 from enum import Enum
 from uuid import uuid4
-ENGINEER_ROLES=("AI-ML Engineer","Architecture Engineer","Backend Engineer","Blockchain Engineer","Cross-Platform Engineer","Database Engineer","DevOps Engineer","Digital Twin Engineer","Frontend Engineer","Geospatial Systems Engineer","Governance Engineer","Knowledge Engineer","Networking Engineer","Observability Engineer","Performance Engineer","Privacy Engineer","Quantum Computing Engineer","Release Engineer","Reliability Engineer","Robotics Engineer","Security Engineer","Sustaining Engineer","UI-UX Engineer","QA Automation Engineer","QA Testing Engineer")
+ENGINEER_ROLES=("Architecture Engineer","UI-UX Engineer","AI-ML Engineer","Backend Engineer","Blockchain Engineer","Cross-Platform Engineer","Database Engineer","DevOps Engineer","Digital Twin Engineer","Frontend Engineer","Geospatial Systems Engineer","Governance Engineer","Knowledge Engineer","Networking Engineer","Observability Engineer","Performance Engineer","Privacy Engineer","Quantum Computing Engineer","Release Engineer","Reliability Engineer","Robotics Engineer","Security Engineer","Sustaining Engineer","QA Automation Engineer","QA Testing Engineer")
 QA_ROLES=("QA Automation Engineer","QA Testing Engineer")
 class TaskStatus(str,Enum): PREPARED="PREPARED";ASSESSING="ASSESSING";PLANNED="PLANNED";EXECUTING="EXECUTING";QA="QA";PASS="PASS";FAIL="FAIL";BLOCKED="BLOCKED"
 @dataclass(frozen=True)
