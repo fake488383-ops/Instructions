@@ -35,6 +35,8 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
     connection = session.get("agent_connection")
     engineer_checks = session.get("engineer_checks") or {}
     runtime_checks = session.get("runtime_checks") or {}
+    recorded_order = list(engineer_checks.keys())
+    engineer_order_valid = recorded_order == ENGINEER_NAMES[:len(recorded_order)]
 
     passed_engineers = [
         role for role in ENGINEER_NAMES
@@ -65,7 +67,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         and bool(str(connection.get("client_name", "")).strip())
         and bool(str(connection.get("verified_at", "")).strip())
     )
-    ready = audit_pass and connection_pass and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime
+    ready = audit_pass and connection_pass and engineer_order_valid and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime
 
     return {
         "status": "READY_FOR_DEVELOPMENT" if ready else "VERIFICATION_INCOMPLETE",
@@ -75,6 +77,8 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         "engineers": {
             "required": len(ENGINEER_NAMES),
             "passed": len(passed_engineers),
+            "order_valid": engineer_order_valid,
+            "recorded_order": recorded_order,
             "missing_or_failed": missing_engineers,
             "records": [engineer_checks[r] for r in ENGINEER_NAMES if r in engineer_checks],
         },
