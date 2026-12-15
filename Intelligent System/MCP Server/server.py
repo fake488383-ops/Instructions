@@ -391,7 +391,8 @@ def generate_task_final_report(task_id: str, report_data: dict[str, Any]) -> dic
     for key in required:
         value = report_data[key]
         rendered = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)
-        rows.append(f"| {key.replace('_', ' ').title()} | {rendered.replace('|', '\\|').replace(chr(10), '<br>')} |")
+        escaped = rendered.replace("|", "\\\\|").replace("\\n", "<br>")
+        rows.append(f"| {key.replace('_', ' ').title()} | {escaped} |")
     markdown = "\n".join([
         f"# Task Final Report — {task_id}", "", f"Generated: {_now()}", "",
         "| Section | Verified details |", "|---|---|", *rows, "",
