@@ -23,8 +23,9 @@ REPOSITORY_ROOT = SYSTEM_ROOT.parent
 ENGINEERS_DIR = SYSTEM_ROOT / "Engineer Team"
 
 ENGINEER_NAMES = [
-    "AI-ML Engineer",
     "Architecture Engineer",
+    "UI-UX Engineer",
+    "AI-ML Engineer",
     "Backend Engineer",
     "Blockchain Engineer",
     "Cross-Platform Engineer",
@@ -45,9 +46,8 @@ ENGINEER_NAMES = [
     "Robotics Engineer",
     "Security Engineer",
     "Sustaining Engineer",
-    "UI-UX Engineer",
     "QA Automation Engineer",
-    "QA Testing Engineer",
+    "QA Testing Engineer"
 ]
 
 REQUIRED_RUNTIME_CHECKS = (
