@@ -118,3 +118,17 @@ For normal project work after bootstrap, each QA Engineer continues to inspect t
 9. The Intelligent Agent issues the final evidence-based result, clearly separating Engineer self-test results, final QA results, and the initial tool-bootstrap result.
 
 No Engineer may claim completion without evidence. Documentation alone does not make a capability operational; the connected IDE AI Agent execution adapter, tool access, and runtime permission enforcement must exist and work.
+## Automatic 30-day resource lifecycle
+
+Intelligent Engine is responsible for continuously maintaining Intelligent Agent storage and managed QA resources. The single retention period for routine operational data is **30 days**; 60-day and 90-day retention settings are prohibited.
+
+- Runtime logs, temporary files, transient test artifacts, and routine task/QA reports must be automatically cleaned after 30 days.
+- Cleanup must run periodically (at least daily) and at appropriate workflow boundaries, without waiting for the Owner to request it.
+- A still-open task or unresolved defect may retain only the minimum evidence needed to diagnose and verify it. Once closed, that evidence is also subject to the 30-day expiry.
+- QA Automation Engineer and QA Testing Engineer must maintain accurate usage metadata for tools they install/manage. Intelligent Engine reviews usage and identifies managed QA tools unused for 30 consecutive days.
+- Before uninstalling an unused tool, verify it is not part of the mandatory baseline, used by the other QA Engineer, referenced by the active project/task, or required by another managed tool. Uninstall only confirmed-unused QA-managed installations; never remove unrelated/global software.
+- Do not delete project source code, user files, credentials, unrelated files, or data outside explicitly managed Intelligent Agent runtime and QA tool environments.
+- Cleanup must be safe, auditable, idempotent, and report deleted item counts, reclaimed space, retained active evidence, tool removals, and errors to Intelligent Engine.
+- If cleanup cannot safely determine ownership or usage, retain the item and report the blocker rather than risk deleting required data.
+
+This lifecycle policy applies to the Intelligent Agent's own operational data and QA-managed tools; it does not authorize cleanup of the user's product-project files.
