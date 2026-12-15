@@ -1,4 +1,4 @@
-"""Entry point for the Intelligent Agent orchestration layer."""
+"""Command-line entry point for Intelligent Core workflow preparation."""
 from __future__ import annotations
 
 import argparse
