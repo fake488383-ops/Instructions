@@ -135,14 +135,14 @@ class QAGateAndReportTests(unittest.TestCase):
 class ReadinessGateTests(unittest.TestCase):
     def _complete_session(self):
         return {
-            "local_audit": {"status": "PASS"},
+            "local_audit": {"status": "PASS", "checked_at": "2026-12-16T10:01:00+00:00"},
             "agent_connection": {"status": "PASS", "client_name": "Kilo Code", "verified_at": "2026-12-16T10:00:00+00:00"},
             "engineer_checks": {
-                role: {"status": "PASS", "evidence": f"Live activation and response verified for {role}"}
+                role: {"status": "PASS", "evidence": f"Live activation and response verified for {role}", "recorded_at": "2026-12-16T10:02:00+00:00"}
                 for role in readiness_manager.ENGINEER_NAMES
             },
             "runtime_checks": {
-                name: {"status": "PASS", "evidence": f"Verified {name}"}
+                name: {"status": "PASS", "evidence": f"Verified {name}", "recorded_at": "2026-12-16T10:03:00+00:00"}
                 for name in readiness_manager.REQUIRED_RUNTIME_CHECKS
             },
         }
@@ -150,7 +150,7 @@ class ReadinessGateTests(unittest.TestCase):
     def test_ready_requires_all_25_and_all_runtime_checks(self):
         session = self._complete_session()
         session["runtime_checks"]["desktop_application_launch_and_gui_smoke_test"] = {
-            "status": "NOT_APPLICABLE", "evidence": "This project has no desktop application."
+            "status": "NOT_APPLICABLE", "evidence": "This project has no desktop application.", "recorded_at": "2026-12-16T10:03:00+00:00"
         }
         result = readiness_manager.evaluate_readiness(session)
         self.assertTrue(result["development_ready"])
@@ -169,6 +169,13 @@ class ReadinessGateTests(unittest.TestCase):
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
         self.assertFalse(result["engineers"]["order_valid"])
+
+    def test_old_engineer_evidence_before_latest_handshake_is_stale(self):
+        session = self._complete_session()
+        session["engineer_checks"]["Frontend Engineer"]["recorded_at"] = "2026-12-16T09:59:00+00:00"
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Frontend Engineer", result["engineers"]["missing_or_failed"])
 
 
 class WorkflowRoutingTests(unittest.TestCase):
