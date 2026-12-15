@@ -82,6 +82,8 @@ def _load_readiness_session() -> dict[str, Any]:
         for key, default in empty.items():
             if key not in data or not isinstance(data[key], type(default)):
                 data[key] = default
+        # A persisted PASS is not proof that this process still has a live MCP client.
+        data["agent_connection"] = None
         return data
     except (OSError, ValueError, TypeError):
         return empty
