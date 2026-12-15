@@ -26,7 +26,7 @@ After reading this file, discover the `Intelligent System/` directory in the pro
 - **TESTING SUMMARY:** Show the actual tool names used, testing types (e.g. Unit, Integration, End-to-End), tested child-feature names, measured performance (ms/seconds/minutes), test count, and `PASS`/`FAIL`.
 - **EXECUTION SUMMARY:** Show only actual build output EXE files that were successfully built and launched; do not list source files, project files, or unlaunched artifacts. Add one row per launched EXE with its exact Debug/Release mode and EXE name, real-time measured startup time, CPU, RAM, GPU, and Disk I/O, plus `PASS`/`FAIL`. Use `N/A` for any metric that cannot be measured; never estimate or invent values.
 - **PROBLEM & SOLUTION:** Update in real time while the Agent works. Add each actual problem briefly in the `Problem` column and its matching solution in the same row of the `Solution` column. List each new problem on the next row in occurrence order. Use `Pending` until resolved, then record the actual solution. Write `None` if no problems occur.
-- **SUGGESTION SUMMARY:** Provide exactly 7 relevant suggestions, each with a title and a short benefit. Use one template box only. The 8th option, `Apply for Improvement`, applies all seven suggestions after user approval.
+- **SUGGESTION SUMMARY:** Generate exactly 7 project-relevant feature suggestions in the final report, based on the project's current state. Use one table column with 7 numbered rows; each row shows the feature title and a short description of its expected benefit. Show the 8th row as `Apply All`; apply all seven suggestions only after user approval.
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
@@ -167,7 +167,7 @@ After reading this file, discover the `Intelligent System/` directory in the pro
     <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="5" style="text-align:center;vertical-align:top;text-align:center !important" align="center">1</td><td colspan="115" style="text-align:left;vertical-align:top"><div>Feature Title</div><div>Short Description</div></td></tr>
-    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply for Improvement</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">1. Feature Title — Short benefit description</td></tr>
+    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply All</td></tr>
   </tbody>
 </table>
