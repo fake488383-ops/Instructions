@@ -211,4 +211,4 @@ class IntelligentEngine:
             result.blockers.append(f"{type(error).__name__}: {error}")
             record_event(result, "TASK_BLOCKED", {"reason": str(error)})
 
-        return result
+        return self._persist_result(result)
