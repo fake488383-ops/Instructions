@@ -87,33 +87,32 @@ The authorization applies to project/workspace actions only to the extent the co
 
 The effective permission configuration and runtime authorization adapter must enforce this standing authorization. Documentation alone is not proof that permissions are technically active; verify and report both policy configuration and live enforcement.
 
-## Engineer-Owned Tool Selection and Lifecycle
+## Centralized Tool Manager — single tool owner
 
-Tool ownership is divided by role. The 23 non-QA Domain Engineers do not have Engineer-local Tools folders and do not own or manage dedicated QA toolchains. They perform only focused basic self-testing with the project's existing development/build/runtime checks. QA Automation Engineer owns the automated QA toolchain and its Tools folder; QA Testing Engineer owns the manual/application QA toolchain and its Tools folder.
+All 25 Engineers use one shared tool-management system at `Intelligent Agent/Tool Manager/`. No Engineer has its own `Tools/` directory. Domain Engineers independently discover what tools their work needs, request tools from Tool Manager, and use approved shared installations within their domain permissions.
 
-### Mandatory QA tool bootstrap on every initial Follow Agent verification
+### Ownership and permissions
 
-During the initial readiness/verification phase every time the Owner invokes Follow Agent, the Intelligent Agent must activate both QA Engineers and require each to inspect, install, and verify its baseline toolset before declaring readiness. This is mandatory even when the project/workspace is empty, contains no tests, has no runnable application, or has no immediate QA requirement.
+- **Tool Manager alone** installs, updates, stores, registers, migrates, and uninstalls managed tools.
+- Engineers may discover tools, explain the technical need, request access/installation, and use authorized shared tools. They must not directly install, update, move, copy, or delete managed tools.
+- Intelligent Engine coordinates requests and checks domain relevance, compatibility, security, licensing, dependencies, host constraints, access scope, active consumers, and evidence.
+- MCP Server remains only the connection gateway; it does not own tool orchestration or installation.
+- Paid subscriptions, license purchases, credential use, and high-risk/system-wide changes require Owner approval unless specifically authorized already.
+- Reuse compatible host/shared installations; avoid duplicates. If a desktop application requires host-level installation, Tool Manager still owns its registry, version evidence, configuration ownership, and removal decision.
+- Actual host operations must be performed through the connected IDE AI Agent/runtime adapter and must be verified. Policy files alone do not prove installation or permission enforcement.
 
-QA Automation Engineer baseline:
-- Python pytest.
-- Python Playwright and its Chromium browser runtime.
-- Node.js runtime and Newman CLI for Postman collection execution.
-- Allure reporting support: allure-pytest and Allure Commandline.
+### Central storage structure
 
-QA Testing Engineer baseline:
-- Postman desktop application.
-- Fiddler Everywhere for HTTP(S) traffic inspection.
-- OBS Studio for recording test evidence.
-- Chrome or Microsoft Edge with built-in Developer Tools; verify that DevTools opens. DevTools is part of the browser, not a separate package.
+- `Intelligent Agent/Tool Manager/Tools/`: shared managed tool locations, organized by domain/category where useful.
+- `Intelligent Agent/Tool Manager/Registry/`: canonical tool identity, version, consumers/domains, actual install scope/path, dependencies, permissions, last-used time, lifecycle status, and verification evidence.
+- `Intelligent Agent/Tool Manager/Installation/`: installation/update/removal workflow metadata and safe staging policy.
+- `Intelligent Agent/Tool Manager/Configuration/`: non-secret shared configuration templates and access mappings.
 
-Robot Framework and Appium are optional extensions, not part of the mandatory baseline; install them only when a later task justifies them.
+QA Automation and QA Testing keep their separate domain responsibilities and mandatory baseline tool requirements, but neither has an Engineer-local `Tools/` folder. Their shared toolchain guidance and managed installations are centralized under `Tool Manager/Tools/QA Automation/` and `Tool Manager/Tools/QA Testing/`. QA Automation baseline: pytest, Playwright with Chromium, Node.js/Newman, allure-pytest, and Allure Commandline. QA Testing baseline: Postman desktop, Fiddler Everywhere, OBS Studio, and Chrome or Edge with verified built-in DevTools. Robot Framework and Appium remain optional.
 
-The Owner explicitly authorizes both QA Engineers to install this named baseline QA toolset during initial Follow Agent verification without asking again, including when the project is empty or does not currently need testing. Prefer isolated QA-owned tool environments and supported installers. Do not add these tools to an empty or unrelated product project's dependency manifest, and do not commit installers, binaries, caches, recordings, virtual environments, or generated artifacts to Git. Do not duplicate compatible shared installations. This authorization does not cover unrelated software, paid subscriptions/license purchases, credentials, or unrelated system changes.
+### Centralized deletion and 30-day lifecycle
 
-Each QA Engineer must check existing installations, install only missing baseline items, verify each installation/version and a basic executable or launch check, and record evidence. If an installer, host permission, network, prerequisite, license, or GUI capability prevents completion, record the exact item and reason as BLOCKED; never silently skip it or report it as installed. A missing or unverified baseline item prevents a fully Ready result.
-
-For normal project work after bootstrap, each QA Engineer continues to inspect the environment, reuse compatible installed tools, avoid duplicates, and add further tools only when justified by the task. Shared compatible tools should be installed once and reused.
+Only Tool Manager may delete/uninstall managed tools. A tool unused for 30 consecutive days is only a cleanup candidate, not an automatic deletion. Before removal, Tool Manager must verify all Engineer consumers, active tasks, project references, dependencies, rollback needs, and mandatory QA baseline requirements. Never remove a shared or required tool. Keep actual installation payloads in approved local Tool Manager storage; do not commit installers, binaries, caches, virtual environments, recordings, secrets, or generated runtime payloads to Git. Keep only safe source guidance, configuration templates, and registry metadata in the repository.
 
 ## Coordinated workflow
 
