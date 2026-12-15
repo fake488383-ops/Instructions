@@ -1,30 +1,30 @@
 # Engineer Team — Fixed Team of 25
 
-The team has exactly 25 roles in this fixed order. No role may be added, removed, renamed, or reordered without explicit authorization.
+The team has exactly 25 roles in this fixed workflow order. Existing Engineer folder names and files are preserved; only the canonical execution sequence is defined here. No role may be added, removed, or renamed without explicit authorization.
 
-1. AI-ML Engineer/
-2. Architecture Engineer/
-3. Backend Engineer/
-4. Blockchain Engineer/
-5. Cross-Platform Engineer/
-6. Database Engineer/
-7. DevOps Engineer/
-8. Digital Twin Engineer/
-9. Frontend Engineer/
-10. Geospatial Systems Engineer/
-11. Governance Engineer/
-12. Knowledge Engineer/
-13. Networking Engineer/
-14. Observability Engineer/
-15. Performance Engineer/
-16. Privacy Engineer/
-17. Quantum Computing Engineer/
-18. Release Engineer/
-19. Reliability Engineer/
-20. Robotics Engineer/
-21. Security Engineer/
-22. Sustaining Engineer/
-23. UI-UX Engineer/
+1. Architecture Engineer/
+2. UI-UX Engineer/
+3. AI-ML Engineer/
+4. Backend Engineer/
+5. Blockchain Engineer/
+6. Cross-Platform Engineer/
+7. Database Engineer/
+8. DevOps Engineer/
+9. Digital Twin Engineer/
+10. Frontend Engineer/
+11. Geospatial Systems Engineer/
+12. Governance Engineer/
+13. Knowledge Engineer/
+14. Networking Engineer/
+15. Observability Engineer/
+16. Performance Engineer/
+17. Privacy Engineer/
+18. Quantum Computing Engineer/
+19. Release Engineer/
+20. Reliability Engineer/
+21. Robotics Engineer/
+22. Security Engineer/
+23. Sustaining Engineer/
 24. QA Automation Engineer/
 25. QA Testing Engineer/
 
