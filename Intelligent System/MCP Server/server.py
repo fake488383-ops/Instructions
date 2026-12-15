@@ -116,7 +116,7 @@ def _run_local_audit(run_unit_tests: bool = True) -> dict[str, Any]:
     if root_string not in sys.path:
         sys.path.insert(0, root_string)
     audit_module = importlib.import_module(
-        "Intelligent System.Intelligent Engine.readiness.audit"
+        "Intelligent System.Intelligent Engine.Readiness.audit"
     )
     result = audit_module.run_readiness_audit(
         SYSTEM_ROOT,
