@@ -51,7 +51,7 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
         "|---|---|",
     ]
     lines.extend(f"| {name} | {_cell(value)} |" for name, value in rows)
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 def build_final_report(task: dict[str, Any], execution: dict[str, Any],
                        qa: dict[str, Any], evidence: list[dict[str, Any]]) -> dict[str, Any]:
