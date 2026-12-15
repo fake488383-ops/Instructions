@@ -29,25 +29,15 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Tool-need assessment policy | `Intelligent Engine/tool_manager.py` |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
 
-## Root entry point and startup contract
+## Startup and execution ownership
 
-The repository root contains one explicit framework launcher: `agent.py`. It is a thin entry point that forwards a prompt to `Intelligent Agent/Intelligent Engine/agent.py`. It contains no orchestration logic, MCP protocol implementation, Engineer logic, or host-side execution.
+The operational `agent.py` belongs inside `Intelligent Agent/Intelligent Engine/`. There must not be a duplicate launcher or framework `agent.py` at the project root.
 
-Run the optional planning CLI from the project root:
+The project-root `AGENTS.md` directs the connected IDE AI Agent to discover this framework and read this README. The connected IDE AI Agent then connects through the MCP Server. The MCP Server provides connection and authorized workspace tools; the Intelligent Engine owns task planning, Engineer coordination, recovery, QA coordination, and final reporting.
 
-```powershell
-python agent.py "Describe the requested project task"
-```
+The Engine's internal `agent.py` is its CLI entry point. Its current implementation prepares a workflow plan; it must not be described as full autonomous execution until the execution handoff and end-to-end workflow are implemented and verified.
 
-This command creates a planning request only. It does not activate Engineers, execute project changes, run QA, or prove end-to-end readiness. Actual task execution is performed by the connected IDE AI Agent through the MCP Server, coordinated by the Intelligent Engine.
-
-For the connected IDE AI Agent, the startup sequence is:
-
-1. Read root `AGENTS.md`, then this README.
-2. Read the relevant Intelligent Engine and MCP Server documentation.
-3. Connect to the MCP Server and verify `system_status`, `get_system_capabilities`, and `verify_agent_connection`.
-4. Run `run_readiness_audit` and inspect `get_readiness_report`. The first run is verification/setup only; do not begin product development until readiness evidence is complete.
-5. For an authorized task, create a task record, perform the documented Engineer assessment/coordination workflow, record actual execution evidence, complete both final QA stages, and generate the final report.
+For the first connected run, perform readiness verification only. Do not begin product development until the MCP connection, Engine startup, Engineer activation, and required QA workflow have been verified with actual evidence.
 
 ## Required reading order
 
