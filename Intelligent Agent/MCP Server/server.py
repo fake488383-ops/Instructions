@@ -237,8 +237,8 @@ def record_engineer_readiness(engineer_name: str, status: str, evidence: str) ->
     if engineer_name not in ENGINEER_NAMES:
         raise ValueError("Unknown Engineer role.")
     normalized = status.strip().upper()
-    if normalized not in {"PASS", "FAIL", "BLOCKED", "NO_CHANGE"}:
-        raise ValueError("status must be PASS, FAIL, BLOCKED, or NO_CHANGE.")
+    if normalized not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("Readiness status must be PASS, FAIL, or BLOCKED; NO_CHANGE cannot prove Engineer activation.")
     if not evidence.strip():
         raise ValueError("Evidence is required.")
     recorded = SESSION["engineer_checks"]
@@ -277,8 +277,8 @@ def get_readiness_report() -> dict[str, Any]:
     audit = SESSION["local_audit"]
     engineers = SESSION["engineer_checks"]
     runtime = SESSION["runtime_checks"]
-    passed_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") in {"PASS", "NO_CHANGE"}]
-    missing_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") not in {"PASS", "NO_CHANGE"}]
+    passed_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") == "PASS"]
+    missing_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") != "PASS"]
     passed_runtime = [n for n in REQUIRED_RUNTIME_CHECKS if runtime.get(n, {}).get("status") in {"PASS", "NOT_APPLICABLE"}]
     missing_runtime = [n for n in REQUIRED_RUNTIME_CHECKS if n not in passed_runtime]
     ready = bool(audit and audit.get("status") == "PASS" and SESSION["agent_connection"] and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime)
