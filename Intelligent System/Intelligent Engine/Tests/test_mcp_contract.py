@@ -37,6 +37,16 @@ class MCPContractTests(unittest.TestCase):
         self.assertTrue(callable(module.verify_agent_connection))
         self.assertTrue(callable(module.run_readiness_audit))
         self.assertTrue(hasattr(module, "mcp"))
+        self.assertEqual(module.system_status()["engine_status"], "GATEWAY_NOT_BOUND")
+
+    def test_mcp_local_audit_uses_case_correct_readiness_module(self):
+        spec = importlib.util.spec_from_file_location("intelligent_system_mcp_audit_test", MCP_SERVER)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        result = module._run_local_audit(run_unit_tests=False)
+        self.assertEqual(result["status"], "PASS", result["failed_checks"])
+        self.assertFalse(result["development_ready"])
 
 
 if __name__ == "__main__":
