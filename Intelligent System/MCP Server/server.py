@@ -147,9 +147,9 @@ def get_system_capabilities() -> dict[str, Any]:
         "engineer_count": len(ENGINEER_NAMES),
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "execution_boundary": (
-            "The MCP server provides coordination, persistence, repository-confined file tools, tool discovery, "
-            "and opt-in allowlisted command execution. The connected AI Agent provides model reasoning and "
-            "chooses when to invoke these tools. The server does not claim to run 25 independent AI models."
+            "The MCP server is a universal tool and permission gateway. Compatible MCP clients connect directly; "
+            "no per-agent adapter is required. The connected AI Agent provides reasoning. Missing permissions "
+            "create explicit approval requests; the server never silently grants them."
         ),
         "removed_dependencies": ["Intelligent Engine", "Tool Manager"],
     }
