@@ -1,9 +1,10 @@
 """Intelligent Agent MCP Server.
 
-A standalone MCP communication and controlled-tool gateway used by Intelligent Engine
-through a connected IDE AI Agent. The connected IDE AI Agent supplies reasoning
-and performs authorized workspace execution; this server exposes Engineer
-instructions, task evidence, QA gates and reporting tools.
+This process is the MCP connection and controlled-capability gateway. It exposes
+workspace capabilities and stores raw readiness/task evidence supplied by the
+connected IDE AI Agent. Intelligent Engine owns all planning, Engineer routing,
+workflow sequencing, QA gates, recovery decisions and final completion decisions.
+The server never creates Task Final Report files.
 """
 from __future__ import annotations
 
@@ -29,7 +30,6 @@ REPOSITORY_ROOT = AGENT_ROOT.parent
 ENGINEERS_DIR = (AGENT_ROOT / "Engineer Team").resolve()
 RUNTIME_DIR = (MCP_SERVER_DIR / "runtime").resolve()
 SESSION_PATH = RUNTIME_DIR / "session.json"
-REPORTS_DIR = RUNTIME_DIR / "reports"
 
 ENGINEER_NAMES = [
     "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
@@ -296,8 +296,8 @@ def get_readiness_report() -> dict[str, Any]:
 
 
 @mcp.tool()
-def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
-    """Create a durable task record for the connected AI Agent's execution workflow."""
+def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) -> dict[str, Any]:
+    """Create a raw evidence container for an Engine-selected task and its relevant Engineers."""
     normalized = task_id.strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized):
         raise ValueError("Invalid task_id.")
@@ -305,46 +305,64 @@ def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
         raise RuntimeError("Call verify_agent_connection before starting a task.")
     if not user_prompt.strip():
         raise ValueError("user_prompt must not be empty.")
+    if not isinstance(selected_engineers, list) or not selected_engineers:
+        raise ValueError("selected_engineers must contain the relevant domain Engineers selected by Intelligent Engine.")
+    if len(selected_engineers) != len(set(selected_engineers)):
+        raise ValueError("selected_engineers must not contain duplicates.")
+    domain_engineers = ENGINEER_NAMES[:23]
+    unknown = [name for name in selected_engineers if name not in domain_engineers]
+    if unknown:
+        raise ValueError("Only the 23 domain Engineers may be selected for implementation: " + ", ".join(unknown))
+    selected = [name for name in domain_engineers if name in selected_engineers]
     if normalized in SESSION["tasks"]:
         raise ValueError("Task already exists; use get_workflow_status to inspect it.")
     item = {
         "task_id": normalized, "user_prompt": user_prompt.strip(), "status": "IN_PROGRESS",
-        "created_at": _now(), "activities": [], "engineer_assessments": [],
+        "created_at": _now(), "selected_engineers": selected, "activities": [],
+        "engineer_assessments": [], "engineer_self_tests": {},
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
     _save_session()
-    return {"status": "STARTED", "task_id": normalized, "required_engineer_assessments": len(ENGINEER_NAMES)}
+    return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
+            "required_engineer_assessments": len(selected),
+            "note": "Intelligent Engine owns task sequencing and QA gates; this MCP tool only stores evidence."}
 
 
 @mcp.tool()
 def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: str, summary: str, evidence: str) -> dict[str, Any]:
-    """Record an Engineer assessment or execution activity for a task."""
+    """Store raw task activity; Intelligent Engine decides sequencing and acceptance."""
     task = _task(task_id)
-    if stage not in {"assessment", "execution", "coordination"}:
-        raise ValueError("stage must be assessment, execution, or coordination.")
-    if engineer_name not in ENGINEER_NAMES and engineer_name != "AI Agent":
+    if stage not in {"assessment", "execution", "self_test", "coordination"}:
+        raise ValueError("stage must be assessment, execution, self_test, or coordination.")
+    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Engine"}:
         raise ValueError("Unknown Engineer role or actor.")
     normalized = status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
         raise ValueError("Invalid activity status.")
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
+    selected = task.get("selected_engineers", ENGINEER_NAMES)
+    if stage in {"assessment", "self_test"} and engineer_name not in selected:
+        raise ValueError(f"{engineer_name} is not selected for this task.")
     if stage == "assessment":
-        next_role = next((r for r in ENGINEER_NAMES if r not in task["engineer_assessments"]), None)
+        next_role = next((r for r in selected if r not in task["engineer_assessments"]), None)
         if engineer_name not in task["engineer_assessments"] and engineer_name != next_role:
             raise ValueError(f"Assessment order violation. Expected: {next_role}.")
         task["engineer_assessments"] = [r for r in task["engineer_assessments"] if r != engineer_name] + [engineer_name]
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
     task["activities"].append(record)
+    if stage == "self_test":
+        task.setdefault("engineer_self_tests", {})[engineer_name] = record
     _save_session()
-    return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]), "activity": record}
+    return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]),
+            "selected_engineers_required": len(selected), "activity": record,
+            "note": "Evidence storage only; Intelligent Engine owns workflow decisions."}
 
 
 def _record_qa(task_id: str, qa_type: str, status: str, evidence: str) -> dict[str, Any]:
+    """Store QA evidence without enforcing workflow policy in the MCP gateway."""
     task = _task(task_id)
-    if len(task["engineer_assessments"]) != len(ENGINEER_NAMES):
-        raise RuntimeError("Complete all 25 Engineer assessments before recording QA results.")
     normalized = status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"}:
         raise ValueError("QA status must be PASS, FAIL, BLOCKED, or NOT_APPLICABLE.")
@@ -353,7 +371,7 @@ def _record_qa(task_id: str, qa_type: str, status: str, evidence: str) -> dict[s
     item = {"role": "QA Automation Engineer" if qa_type == "automation" else "QA Testing Engineer", "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
     task["qa"][qa_type] = item
     _save_session()
-    return {"task_id": task_id, "qa": item}
+    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Engine owns QA gates and repair decisions."}
 
 
 @mcp.tool()
@@ -370,60 +388,20 @@ def record_manual_qa(task_id: str, status: str, evidence: str) -> dict[str, Any]
 
 @mcp.tool()
 def get_workflow_status(task_id: str) -> dict[str, Any]:
-    """Return task progress, all Engineer assessments, activity and QA evidence."""
+    """Return raw task evidence; Intelligent Engine interprets workflow state."""
     task = _task(task_id)
-    assessed = len(task["engineer_assessments"])
-    qa = task["qa"]
-    qa_complete = all(qa[k] is not None and qa[k]["status"] in {"PASS", "NOT_APPLICABLE"} for k in ("automation", "manual"))
-    if any(qa[k] is not None and qa[k]["status"] in {"FAIL", "BLOCKED"} for k in ("automation", "manual")):
-        status = "QA_FAILED_OR_BLOCKED"
-    elif assessed == len(ENGINEER_NAMES) and qa_complete:
-        status = "READY_FOR_FINAL_REPORT"
-    elif assessed < len(ENGINEER_NAMES):
-        status = "ENGINEER_ASSESSMENT_IN_PROGRESS"
-    else:
-        status = "QA_PENDING"
-    task["status"] = status
-    _save_session()
-    return {"task_id": task_id, "status": status, "engineers_assessed": assessed, "engineers_required": len(ENGINEER_NAMES),
-            "activities": task["activities"], "qa": qa}
-
-
-@mcp.tool()
-def generate_task_final_report(task_id: str, report_data: dict[str, Any]) -> dict[str, Any]:
-    """Render and persist the Task Final Report under MCP Server/runtime/reports."""
-    task = _task(task_id)
-    if not isinstance(report_data, dict):
-        raise TypeError("report_data must be an object.")
-    required = ("completion", "before_after", "engineer_summary", "testing_summary", "execution_summary", "problem_solution", "suggestions")
-    missing = [key for key in required if key not in report_data]
-    if missing:
-        raise ValueError("Missing report sections: " + ", ".join(missing))
-    rows = []
-    for key in required:
-        value = report_data[key]
-        rendered = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)
-        escaped = rendered.replace("|", "\\|").replace("\n", "<br>")
-        rows.append(f"| {key.replace('_', ' ').title()} | {escaped} |")
-    markdown = "\n".join([
-        f"# Task Final Report — {task_id}", "", f"Generated: {_now()}", "",
-        "| Section | Verified details |", "|---|---|", *rows, "",
-        "## Recorded workflow evidence", "",
-        f"- Engineer assessments: {len(task['engineer_assessments'])}/{len(ENGINEER_NAMES)}",
-        f"- Activity records: {len(task['activities'])}",
-        f"- QA Automation: {task['qa']['automation'] or 'Pending'}",
-        f"- QA Testing: {task['qa']['manual'] or 'Pending'}", "",
-        "Only supplied evidence is included. Missing or unverified outcomes must remain Pending/Blocked.",
-    ]) + "\n"
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    report_path = _safe_child(REPORTS_DIR, f"{task_id}.md")
-    report_path.write_text(markdown, encoding="utf-8")
-    task["report_path"] = str(report_path)
-    task["report_generated_at"] = _now()
-    qa_complete = all(task["qa"][key] is not None and task["qa"][key]["status"] in {"PASS", "NOT_APPLICABLE"} for key in ("automation", "manual"))
-    task["status"] = "COMPLETED" if len(task["engineer_assessments"]) == len(ENGINEER_NAMES) and qa_complete else "REPORT_GENERATED_INCOMPLETE"
-    _save_session()
-    return {"status": "GENERATED", "task_id": task_id, "report_path": str(report_path), "report": markdown}
+    selected = task.get("selected_engineers", ENGINEER_NAMES)
+    return {
+        "task_id": task_id,
+        "stored_status": task.get("status", "UNKNOWN"),
+        "selected_engineers": selected,
+        "engineers_assessed": len(task["engineer_assessments"]),
+        "engineers_required": len(selected),
+        "engineer_self_tests": task.get("engineer_self_tests", {}),
+        "activities": task["activities"],
+        "qa": task["qa"],
+        "note": "This endpoint returns stored evidence only; it does not decide readiness, QA completion, or task success.",
+    }
 
 
 # Register controlled workspace and host-execution capabilities.
