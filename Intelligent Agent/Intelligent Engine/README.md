@@ -1,10 +1,10 @@
-# Intelligent Core
+# Intelligent Engine
 
-Intelligent Core is the single central coordinator of Intelligent System. It owns workflow preparation, task coordination policy, architecture-aware decisions, QA gating, and evidence-based reporting. It does not replace the connected IDE AI Agent as the reasoning and host-execution actor, and it does not turn the MCP Server into a second brain.
+Intelligent Engine is the single central coordinator of Intelligent System. It owns workflow preparation, task coordination policy, architecture-aware decisions, QA gating, and evidence-based reporting. It does not replace the connected IDE AI Agent as the reasoning and host-execution actor, and it does not turn the MCP Server into a second brain.
 
 ## Component boundaries
 
-- **Intelligent Core:** Coordinates the task lifecycle, keeps system-level decisions consistent, applies QA gates, and evaluates supplied evidence.
+- **Intelligent Engine:** Coordinates the task lifecycle, keeps system-level decisions consistent, applies QA gates, and evaluates supplied evidence.
 - **Connected IDE AI Agent:** Performs contextual reasoning, code editing, commands, builds, tests, and other authorized host-side operations.
 - **MCP Server:** Provides the MCP communication gateway, exposed tools, permission checks, workspace operations, task evidence recording, and reporting endpoints.
 - **Engineer Team:** Provides domain ownership and specialist assessment. Final QA owners are QA Automation Engineer and QA Testing Engineer.
@@ -39,12 +39,12 @@ These modules establish boundaries and validation helpers; they do not, by thems
 
 Paths are derived from this directory through config.py:
 
-- AGENT_ROOT: this Intelligent Core directory.
+- AGENT_ROOT: this Intelligent Engine directory.
 - SYSTEM_ROOT: parent Intelligent Agent directory.
 - REPOSITORY_ROOT: repository root.
 - ENGINEER_TEAM_ROOT: Intelligent Agent/Engineer Team/.
 - MCP_SERVER_ROOT: Intelligent Agent/MCP Server/.
-- Runtime reports and tasks remain under Intelligent Core/runtime/.
+- Runtime reports and tasks remain under Intelligent Engine/runtime/.
 
 Do not hardcode the old Central Brain path or invent a separate Tool Manager directory. Keep the root AGENTS.md unchanged.
 
