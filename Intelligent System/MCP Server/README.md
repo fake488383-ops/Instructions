@@ -102,3 +102,11 @@ Add actual desktop launch and GUI smoke-test evidence whenever the project/task 
 The readiness gate must include a real live MCP request/response, bound AgentGateway health and execution round-trip, all 25 Engineer assessments in canonical order, Tool Manager install/inventory verification, recovery/reconnect/session checks, both QA stages, applicable desktop/UI smoke test, and root-cleanliness verification. After any repair, rerun the failed gate and its relevant regressions. READY_FOR_DEVELOPMENT is allowed only when every required applicable gate is PASS and no required gate is missing or BLOCKED.
 
 The final Task Final Report Table is mandatory after every readiness, repair or development task before a controlled stop. The IDE Agent must call generate_task_final_report with actual evidence; include all readiness checks, each Engineer outcome, system repairs, Tool Manager actions, test/GUI evidence, root changes and unresolved blockers.
+
+
+Required runtime-check identifiers additionally include:
+
+- project_root_cleanliness_and_path_containment — inspect before/after root changes and verify every generated Intelligent System artifact stays under its owning directory.
+- desktop_application_launch_and_gui_smoke_test — execute when a runnable desktop application is in scope; use NOT_APPLICABLE with evidence only when no applicable runnable application exists.
+
+Runtime-check status may be PASS, FAIL, BLOCKED or NOT_APPLICABLE. NOT_APPLICABLE requires a specific reason and is accepted only for genuinely inapplicable checks; it must never be used to bypass a failed or unavailable required capability.
