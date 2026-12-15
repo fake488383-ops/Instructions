@@ -9,6 +9,10 @@ Intelligent Engine is the single central coordinator of Intelligent Agent. It ow
 - **MCP Server:** Provides the MCP communication gateway, exposed tools, permission checks, workspace operations, task evidence recording, and reporting endpoints.
 - **Engineer Team:** Provides domain ownership and specialist assessment. Final QA owners are QA Automation Engineer and QA Testing Engineer.
 
+## Problem ownership
+
+The 25 Engineers solve development-task problems only within their own domains, including coding defects and corrections. They do not troubleshoot or repair Intelligent Agent infrastructure. Intelligent Engine handles system-level and host-side issues such as Engineer activation, dispatch, MCP/Engine communication, workflow and configuration, and coordinates authorized repairs through the connected IDE AI Agent.
+
 ## Module map
 
 | File or directory | Current responsibility |
