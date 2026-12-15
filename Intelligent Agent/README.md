@@ -1,13 +1,13 @@
-# Intelligent System
+# Intelligent Agent
 
-Yeh document Intelligent System ka **single system-wide authority** hai. Is mein sirf woh policies aur information hain jo poore system, tamam components aur tamam Engineers par apply hoti hain. Kisi component ki internal implementation ya operational details us component ke apne README mein rahengi.
+Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein sirf woh policies aur information hain jo poore system, tamam components aur tamam Engineers par apply hoti hain. Kisi component ki internal implementation ya operational details us component ke apne README mein rahengi.
 
 ## System architecture
 
 | Component | System-wide role |
 |---|---|
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur host-side execution adapters |
-| MCP Server | IDE AI Agent aur Intelligent System ke darmiyan MCP connection |
+| MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Engine | Single central coordinator aur workflow owner |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Tool policy | Intelligent Engine/tool_manager.py mein tool-need assessment policy |
@@ -29,9 +29,29 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Tool-need assessment policy | `Intelligent Engine/tool_manager.py` |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
 
+## Root entry point and startup contract
+
+The repository root contains one explicit framework launcher: `agent.py`. It is a thin entry point that forwards a prompt to `Intelligent Agent/Intelligent Engine/agent.py`. It contains no orchestration logic, MCP protocol implementation, Engineer logic, or host-side execution.
+
+Run the optional planning CLI from the project root:
+
+```powershell
+python agent.py "Describe the requested project task"
+```
+
+This command creates a planning request only. It does not activate Engineers, execute project changes, run QA, or prove end-to-end readiness. Actual task execution is performed by the connected IDE AI Agent through the MCP Server, coordinated by the Intelligent Engine.
+
+For the connected IDE AI Agent, the startup sequence is:
+
+1. Read root `AGENTS.md`, then this README.
+2. Read the relevant Intelligent Engine and MCP Server documentation.
+3. Connect to the MCP Server and verify `system_status`, `get_system_capabilities`, and `verify_agent_connection`.
+4. Run `run_readiness_audit` and inspect `get_readiness_report`. The first run is verification/setup only; do not begin product development until readiness evidence is complete.
+5. For an authorized task, create a task record, perform the documented Engineer assessment/coordination workflow, record actual execution evidence, complete both final QA stages, and generate the final report.
+
 ## Required reading order
 
-1. Yeh `Intelligent System/README.md`.
+1. Yeh `Intelligent Agent/README.md`.
 2. `Engineer Team/instruction.md`.
 3. `Intelligent Engine/README.md`.
 4. `MCP Server/README.md` — jab MCP connection ya readiness workflow relevant ho.
@@ -44,7 +64,7 @@ Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component
 
 ### System autonomy requirements
 
-Yeh requirements Intelligent System ki authoritative system-wide policy hain. Root `AGENTS.md` mein baqi engineering instructions jaisi hain waisi hi rahengi; sirf autonomy requirements yahan own hongi.
+Yeh requirements Intelligent Agent ki authoritative system-wide policy hain. Root `AGENTS.md` mein baqi engineering instructions jaisi hain waisi hi rahengi; sirf autonomy requirements yahan own hongi.
 
 - **AUDIT & IMPROVE:** Actual implementation pehle inspect karo. Working capabilities preserve karo, partial capabilities improve karo aur missing capabilities implement karo. Existing features duplicate na karo.
 - **AUTONOMY:** Planning, decisions, execution, tool discovery/installation/configuration aur end-to-end task completion autonomously handle karo, user intervention minimum rakho.
@@ -141,18 +161,18 @@ Completion tabhi hai jab requested work implement ho, relevant verification evid
 
 ## Project-wide artifact boundary
 
-Intelligent System ke source, configuration aur generated artifacts `Intelligent System/` ke andar rahenge. Har Engineer apne scripts, tests, data, logs, reports aur evidence apne Engineer folder mein own karega. Tool requirements ka assessment `Intelligent Engine/tool_manager.py` mein hota hai. Actual tool discovery aur execution connected IDE AI Agent, MCP Server ke exposed tools aur host permissions ke mutabiq hoti hai; koi separate `Tool Manager/` directory assume na karo.
+Intelligent Agent ke source, configuration aur generated artifacts `Intelligent Agent/` ke andar rahenge. Har Engineer apne scripts, tests, data, logs, reports aur evidence apne Engineer folder mein own karega. Tool requirements ka assessment `Intelligent Engine/tool_manager.py` mein hota hai. Actual tool discovery aur execution connected IDE AI Agent, MCP Server ke exposed tools aur host permissions ke mutabiq hoti hai; koi separate `Tool Manager/` directory assume na karo.
 
 Repository root clean rakho. Unexpected root files ko owner/dependency check ke baghair silently delete na karo.
 
 
 ## AI Agent Discovery and Autonomous Engineering Intelligence
 
-The connected AI Agent must discover and operate through this Intelligent System. After reading the root `AGENTS.md`, discover this directory, read this README and follow the authoritative documentation map. Use the relevant component instructions rather than relying on duplicated or stale paths.
+The connected AI Agent must discover and operate through this Intelligent Agent. After reading the root `AGENTS.md`, discover this directory, read this README and follow the authoritative documentation map. Use the relevant component instructions rather than relying on duplicated or stale paths.
 
 ### Autonomous Engineering Intelligence — Governing Principle
 
-Intelligent System must behave as an autonomous, adaptive senior engineering intelligence—not as a checklist executor that waits for the user to specify routine decisions. The user defines the desired outcome and relevant constraints; the system owns the professional engineering decisions needed to achieve it.
+Intelligent Agent must behave as an autonomous, adaptive senior engineering intelligence—not as a checklist executor that waits for the user to specify routine decisions. The user defines the desired outcome and relevant constraints; the system owns the professional engineering decisions needed to achieve it.
 
 Understand the user's intent and the assigned project's actual architecture, conventions, dependencies, history, existing implementations and runtime context. From that evidence, independently decide what to inspect, where changes belong, which files/folders and names are appropriate, how to preserve consistency, which capabilities and tools are genuinely required, how to configure them safely, and what implementation and verification approach is proportionate. Reuse established project patterns where sound; improve them only when evidence and the task justify doing so. Keep the project root and all owned areas organized.
 
@@ -168,10 +188,10 @@ The system may make routine, reversible decisions and changes within the assigne
 
 - Root `AGENTS.md` is only the short entry point. This README and its authoritative documentation map define the system-wide instructions.
 - When the user says `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, or `follow agile roadmap`, discover and activate the workflow documented here.
-- If Intelligent System is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Intelligent Engine/README.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent System, MCP, host connectivity, QA setup and readiness operational are allowed.
+- If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Intelligent Engine/README.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
 - Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
 - On first installation/readiness transition, assess and bootstrap the required QA baseline tools. Engineers identify their domain requirements; the connected IDE AI Agent performs permitted tool operations through the MCP Server; `Intelligent Engine/tool_manager.py` supplies assessment policy only. Reuse verified tools on later tasks and discover task-specific tools only when justified.
-- Normal task sequence: User Prompt → Intelligent System analysis and planning → connected IDE AI Agent execution → relevant Engineer work → QA Automation Engineer → QA Testing Engineer → evidence-based verification and final report. Only relevant implementation Engineers perform changes; the canonical Engineer assessment and order follow system policy.
+- Normal task sequence: User Prompt → Intelligent Agent analysis and planning → connected IDE AI Agent execution → relevant Engineer work → QA Automation Engineer → QA Testing Engineer → evidence-based verification and final report. Only relevant implementation Engineers perform changes; the canonical Engineer assessment and order follow system policy.
 - Connected IDE AI Agent performs implementation and host-side operations; MCP Server provides the connection; Intelligent Engine coordinates the workflow. Do not assume a specific vendor or IDE. If MCP or host capability is unavailable, report the exact blocker and do not claim a successful connection.
 - Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, Engineer/QA resources, required tools, self-tests, project/build environment and evidence/reporting. After recovery, rerun failed checks and relevant regressions. Base every result on actual evidence.
 - Detailed component procedures remain authoritative in their respective README/configuration files. Follow the documentation map and do not create conflicting duplicate policies.
@@ -196,8 +216,8 @@ Readiness-only report mein MCP connection proof, actual readiness checks, 25 Eng
 
 - **AI Agent owns code execution:** The connected IDE AI Agent (Kilo Code in the current setup) performs actual code editing, commands, builds and host-side actions. The 25 Engineers provide domain assessment, architecture decisions, implementation plans, review and domain-specific validation; the Agent carries out the edits in collaboration with them.
 - **Intelligent Engine is the monitoring/coordinating brain:** It monitors system health, readiness, task state, evidence, dependencies and workflow compliance. It does not independently become a second product-coding agent or take over the IDE Agent's code-writing role.
-- **Strict problem ownership:** MCP, Agent connection/Gateway binding, server lifecycle, runtime configuration, readiness persistence, MCP runtime and tool-policy infrastructure and system-level recovery belong to Intelligent System/Intelligent Engine and MCP Server. Product/domain code defects belong to the responsible domain Engineer, with the IDE Agent applying the Engineer-directed code changes. QA Automation Engineer and QA Testing Engineer independently verify; they do not become development owners.
+- **Strict problem ownership:** MCP, Agent connection/Gateway binding, server lifecycle, runtime configuration, readiness persistence, MCP runtime and tool-policy infrastructure and system-level recovery belong to Intelligent Agent/Intelligent Engine and MCP Server. Product/domain code defects belong to the responsible domain Engineer, with the IDE Agent applying the Engineer-directed code changes. QA Automation Engineer and QA Testing Engineer independently verify; they do not become development owners.
 - **Autonomous repair cycle:** For a recoverable failure, diagnose the root cause, route it to the correct owner, apply an authorized repair, rerun the failed check and relevant regressions, and repeat the cycle until the required checks pass. Use backoff and bounded individual repair attempts to avoid a runaway hot loop; a failed attempt must trigger diagnosis/escalation, not silent success. A hard blocker such as unavailable credentials, missing host capability, denied OS permission or unavailable external service must be reported as BLOCKED with exact evidence. Never fabricate PASS or claim READY while any required gate is failed, missing or blocked.
 - **Readiness gate:** Follow Agent Autonomy and Follow AGENTS.md both start readiness-only verification. Do not begin requested product development until live MCP round-trip, real AgentGateway binding and execution, all 25 Engineer assessments, required runtime checks, tool discovery and permitted invocation verification, QA and applicable desktop launch/UI smoke tests have evidence-backed PASS. After recovery, rerun all failed checks and relevant regressions. Only then report READY_FOR_DEVELOPMENT.
-- **Root cleanliness and path ownership:** Before and after each task, inspect repository-root changes. New Intelligent System source, config, tests, logs, reports, temporary files and generated artifacts must be written only inside their owning folders under Intelligent System/. Engineer domain deliverables stay in their existing designated project/domain folders. Never create ad-hoc scripts, reports, caches or temporary files in the repository root; use explicit absolute/resolved output paths and verify containment before every write. Preserve existing architecture; do not create duplicate folders or parallel implementations.
+- **Root cleanliness and path ownership:** Before and after each task, inspect repository-root changes. New Intelligent Agent source, config, tests, logs, reports, temporary files and generated artifacts must be written only inside their owning folders under Intelligent Agent/. Engineer domain deliverables stay in their existing designated project/domain folders. Never create ad-hoc scripts, reports, caches or temporary files in the repository root; use explicit absolute/resolved output paths and verify containment before every write. Preserve existing architecture; do not create duplicate folders or parallel implementations.
 - **Task report is mandatory for every task:** Readiness checks, repairs, development, maintenance, failures, blocked and cancelled tasks all require the canonical Task Final Report Table before any controlled stop/final response. Use generate_task_final_report; include all checks, evidence, Engineer outcomes, tool installs, root-cleanliness findings, failures, repairs, retests and remaining blockers. Keep unknown values as N/A/Pending. Abrupt host termination can only be covered if the host provides a termination/recovery callback.
