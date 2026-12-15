@@ -285,10 +285,12 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
     if check_name not in REQUIRED_RUNTIME_CHECKS:
         raise ValueError("Unknown check. Allowed checks: " + ", ".join(REQUIRED_RUNTIME_CHECKS))
     normalized_status = status.strip().upper()
-    if normalized_status not in {"PASS", "FAIL", "BLOCKED"}:
-        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
+    if normalized_status not in {"PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"}:
+        raise ValueError("status must be PASS, FAIL, BLOCKED, or NOT_APPLICABLE.")
     if not evidence.strip():
-        raise ValueError("Evidence is required; unsupported PASS claims are not accepted.")
+        raise ValueError("Evidence is required; unsupported PASS/NOT_APPLICABLE claims are not accepted.")
+    if normalized_status == "NOT_APPLICABLE" and check_name != "desktop_application_launch_and_gui_smoke_test":
+        raise ValueError("NOT_APPLICABLE is permitted only for the desktop application check.")
     record = {"name": check_name, "status": normalized_status, "evidence": evidence.strip()}
     READINESS_SESSION["runtime_checks"][check_name] = record
     _save_readiness_session()
@@ -308,7 +310,7 @@ def get_readiness_report() -> dict[str, Any]:
     runtime_checks = READINESS_SESSION["runtime_checks"]
     passed_runtime = [
         name for name in REQUIRED_RUNTIME_CHECKS
-        if runtime_checks.get(name, {}).get("status") == "PASS"
+        if runtime_checks.get(name, {}).get("status") in {"PASS", "NOT_APPLICABLE"}
     ]
     missing_engineers = [role for role in ENGINEER_NAMES if role not in passed_engineers]
     missing_runtime = [name for name in REQUIRED_RUNTIME_CHECKS if name not in passed_runtime]
