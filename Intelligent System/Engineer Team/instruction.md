@@ -105,3 +105,44 @@ This section overrides any older wording that could imply sequential Engineer ac
 7. No unnecessary waiting and no false completion. All 25 assessments are initiated as one activation phase; independent work is concurrent; dependencies alone determine necessary waits. PASS requires all applicable work and both QA stages to pass with verifiable evidence. If the host cannot run concurrent calls, disclose that limitation rather than claim parallel execution.
 
 Required sequence: All 25 Engineers activated and assess -> shared plan and continuous coordination/monitoring -> parallel domain execution with dependency-aware synchronization -> QA Automation Engineer -> QA Testing Engineer -> Intelligent Engine consolidates final result -> IDE AI Agent generates and presents the task report.
+
+
+## Professional Operating Model — Engineer-Owned Execution (Authoritative)
+
+This section defines the intended operating model and takes precedence over any older wording that makes the Intelligent Engine the implementation owner or routine code dispatcher.
+
+### A. Intelligent Engine: prepare, govern, observe, and report
+1. Receive the complete task through the connected IDE AI Agent/MCP integration.
+2. Deeply analyze the prompt and relevant workspace; identify requirements, existing-system constraints, acceptance criteria, risks, and dependencies.
+3. Produce the initial task brief and execution plan. Architecture Engineer owns architecture, project structure, naming, file/folder placement, and component boundaries; UI-UX Engineer owns experience and visual design; each other Engineer owns its specialist domain.
+4. Activate all 25 canonical Engineers in one assessment phase. Every Engineer independently assesses the task and returns ACTION or reasoned NO_CHANGE, with risks, dependencies, interfaces, and evidence.
+5. Publish the shared plan, ownership boundaries, interfaces, and coordination protocol.
+6. During implementation, act as the neutral control plane: observe progress, collect status/evidence, detect blockers, dependency violations, domain-boundary violations, and integration conflicts; notify the responsible Engineers and coordinate replanning when needed.
+7. Do not routinely write, implement, or take over domain code on behalf of Engineers. Do not reassign one Engineer's domain work to another. A recovery action remains owned by the responsible domain Engineer.
+8. Collect all Engineer reports and evidence, enforce completion gates, run the final QA sequence, and return one structured final result to the IDE AI Agent.
+
+### B. Engineers: autonomous domain-owned implementation
+1. All 25 Engineers activate and assess every task. A NO_CHANGE decision must include a reason; it is not a failure.
+2. Each applicable Engineer independently plans and implements its own domain work, selects suitable tools, performs domain self-checks, and owns its deliverables end to end.
+3. Engineers coordinate directly through the shared project coordination channel. They agree on interfaces, contracts, file ownership, integration points, and dependency handoffs.
+4. Independent work proceeds in parallel. Wait only for genuine input dependencies, shared-resource conflicts, or integration prerequisites.
+5. No Engineer takes over another Engineer's domain. Cross-domain requests are handled through an agreed interface or explicit handoff while the original domain owner retains responsibility for its implementation.
+6. Each Engineer records progress, changed files, decisions, tests, evidence, blockers, and completion status in the shared coordination record, then submits its final domain report to the Intelligent Engine.
+7. Engineers integrate their own deliverables with peer-owned components through agreed contracts and coordinated reviews; the Engine monitors integration but does not become the implementation owner.
+
+### C. Continuous monitoring and intervention boundaries
+The Intelligent Engine monitors the entire implementation lifecycle, not just the end. It may flag, pause, or coordinate work when there is a safety/security issue, conflicting file ownership, broken dependency, missing evidence, stalled task, or scope violation. It should first route the issue to the responsible Engineer. It must not silently perform that Engineer's work. Any host limitation or unavailable capability is reported honestly.
+
+### D. Final quality gate and reporting
+1. All non-QA Engineers complete their work, integrate deliverables, self-check, and submit evidence-backed reports.
+2. QA Automation Engineer independently runs applicable automated checks and reports machine-verifiable evidence.
+3. Only after QA Automation has an acceptable result, QA Testing Engineer runs last and performs real application launch and manual/UI workflow verification where applicable.
+4. A QA failure returns to the responsible domain Engineer for correction; the relevant checks are rerun. QA does not take over implementation.
+5. The Intelligent Engine validates evidence and consolidates all 25 assessments, domain reports, monitoring events, integration outcomes, blockers, and both QA reports.
+6. The Intelligent Engine returns the structured final result to Kilo Code/IDE AI Agent. The IDE Agent presents the truthful user-facing report.
+
+### Required lifecycle
+User prompt -> Kilo Code AI Agent -> MCP -> Intelligent Engine deep analysis and preparation -> all 25 Engineers assess -> shared plan and domain ownership -> autonomous peer coordination and parallel domain implementation -> continuous Intelligent Engine monitoring -> Engineer completion reports and integration evidence -> QA Automation Engineer -> QA Testing Engineer -> Intelligent Engine evidence-based final consolidation -> IDE AI Agent -> User.
+
+### Runtime implementation warning
+This is the authoritative target workflow. Documentation changes alone do not make it operational. The current Engine runtime must be aligned and tested so domain Engineers own implementation and peer coordination, while the Intelligent Engine observes and governs rather than routinely invoking domain implementation itself. Do not claim this ownership separation is live until the AgentGateway/MCP bridge, coordination channel, monitoring events, report handoff, and both QA stages pass end-to-end tests.
