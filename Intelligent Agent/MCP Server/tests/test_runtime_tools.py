@@ -23,15 +23,20 @@ class RuntimeToolsTests(unittest.TestCase):
         (self.root / "readme.txt").write_text("hello", encoding="utf-8")
         self.assertEqual(self.tools["workspace_read_file"]("readme.txt")["content"], "hello")
         self.assertIn("commands", self.tools["discover_tools"]())
-    def test_client_cannot_review_its_own_permission_request(self):
+    def test_project_workspace_writes_are_pre_authorized(self):
         self.assertNotIn("review_permission_request", self.tools)
-        result = self.tools["request_permission"]("workspace.write", "Need file write")
-        self.assertEqual(result["status"], "APPROVAL_REQUIRED"); self.approve(result)
+        self.assertIn("workspace.write", self.tools["permission_status"]()["granted_scopes"])
         self.assertEqual(self.tools["workspace_write_file"]("src/a.txt", "hello")["status"], "WRITTEN")
-    def test_command_requires_approval_then_runs(self):
+
+    def test_client_cannot_review_its_own_restricted_permission_request(self):
+        self.assertNotIn("review_permission_request", self.tools)
+        result = self.tools["request_permission"]("git.write", "Need Git write access")
+        self.assertEqual(result["status"], "APPROVAL_REQUIRED")
+        self.approve(result)
+    def test_narrow_project_checks_are_pre_authorized(self):
+        self.assertIn("command.execute", self.tools["permission_status"]()["granted_scopes"])
         result = self.tools["run_project_command"]("python", ["--version"])
-        self.assertEqual(result["status"], "APPROVAL_REQUIRED"); self.approve(result)
-        self.assertEqual(self.tools["run_project_command"]("python", ["--version"])["status"], "PASS")
+        self.assertEqual(result["status"], "PASS")
     def test_arbitrary_code_and_installs_rejected(self):
         cases = (("python", ["-c", "print(1)"]), ("node", ["-e", "process.exit(0)"]),
                  ("npm", ["install"]), ("git", ["push"]), ("git", ["reset", "--hard"]))
