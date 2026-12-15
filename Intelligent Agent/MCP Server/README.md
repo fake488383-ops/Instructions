@@ -1,4 +1,4 @@
-# Intelligent System MCP Server
+# Intelligent Agent MCP Server
 
 Yeh **single, universal Central MCP Server** hai. Kilo Code aur doosre MCP-compatible AI Agents standard MCP connection (stdio) se directly connect karte hain. Har Agent ya Engineer ke liye alag MCP Server ya Adapter required nahi.
 
