@@ -61,6 +61,10 @@ REQUIRED_RUNTIME_CHECKS = (
     "recovery_and_retry",
     "governance_approval_gate",
     "knowledge_and_improvement",
+    "tool_manager_inventory",
+    "debug_release_launch",
+    "desktop_gui_observation",
+    "read_only_scope",
 )
 
 mcp = FastMCP(SERVER_NAME)
@@ -270,7 +274,7 @@ def get_readiness_report() -> dict[str, Any]:
         and len(passed_runtime) == len(REQUIRED_RUNTIME_CHECKS)
     )
     return {
-        "status": "READY_FOR_DEVELOPMENT" if development_ready else "VERIFICATION_INCOMPLETE",
+        "status": "READY_FOR_DEVELOPMENT" if development_ready else "NOT_READY",
         "development_ready": development_ready,
         "local_audit_status": local_status,
         "ide_agent_mcp_connection": agent_status,

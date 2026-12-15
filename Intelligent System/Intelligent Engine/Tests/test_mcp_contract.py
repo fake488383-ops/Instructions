@@ -36,6 +36,10 @@ class MCPContractTests(unittest.TestCase):
         self.assertEqual(module.SERVER_NAME, "Intelligent System")
         self.assertTrue(callable(module.verify_agent_connection))
         self.assertTrue(callable(module.run_readiness_audit))
+        self.assertIn("tool_manager_inventory", module.REQUIRED_RUNTIME_CHECKS)
+        self.assertIn("debug_release_launch", module.REQUIRED_RUNTIME_CHECKS)
+        self.assertIn("desktop_gui_observation", module.REQUIRED_RUNTIME_CHECKS)
+        self.assertIn("read_only_scope", module.REQUIRED_RUNTIME_CHECKS)
         self.assertTrue(hasattr(module, "mcp"))
 
 
