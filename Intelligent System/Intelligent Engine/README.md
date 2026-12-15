@@ -102,3 +102,12 @@ Test output aur generated artifacts ko explicitly `Intelligent System/` ke andar
 - Tool Manager adapter audit reports `PARTIAL` when required host operations are not exposed. Real installation, update, inventory and cleanup still depend on a connected host adapter.
 
 These modules improve the framework but do not make every external Agent, desktop action, tool operation or recovery path universally available. Runtime evidence from each connected host remains required.
+
+
+## Mandatory Task Final Report lifecycle
+
+Every task terminal outcome must pass through the Intelligent System report generator before the connected Agent gives its final response or controlled stop. This includes successful completion, failure, blocked work, partial completion, cancellation and interruption. The IDE Agent supplies evidence; Intelligent System renders and persists the canonical Task Final Report Table through the MCP `generate_task_final_report` tool. The Agent must not author a substitute format.
+
+The report generator accepts only supplied task evidence and renders the required BEFORE/AFTER, ENGINEER SUMMARY, TESTING SUMMARY, EXECUTION SUMMARY, PROBLEM & SOLUTION, SUGGESTION SUMMARY and COMPLETION sections. Unknown measurements remain N/A; missing checks remain Pending/Not Verified. Exactly seven suggestions are required, with Apply All shown separately and applied only after Owner approval.
+
+Reports are stored under `Intelligent System/Intelligent Engine/Runtime/Reports/`; never in the repository root. A controlled stop must call the MCP report tool first. A forced host crash cannot be intercepted unless the host supplies a termination callback, so that limitation must remain explicit.
