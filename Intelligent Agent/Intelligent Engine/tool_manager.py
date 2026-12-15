@@ -53,7 +53,7 @@ def record_tool_usage(
     }
     metadata_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = metadata_path.with_suffix(metadata_path.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(metadata_path)
     return data[tool_name]
 
