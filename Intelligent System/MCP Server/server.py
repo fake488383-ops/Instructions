@@ -6,6 +6,7 @@ for the first-run readiness audit. It does not silently start product developmen
 from __future__ import annotations
 
 import importlib
+import json
 import os
 import sys
 from pathlib import Path
