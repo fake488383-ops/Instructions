@@ -73,17 +73,3 @@ Run from repository root:
 `python -m unittest discover -s "Intelligent System/Intelligent Engine/Tests" -v`
 
 Test scripts, test data, reports, logs, and temporary outputs must be stored under `Intelligent System/`, never in the repository root.
-
-
-## Baseline tool discovery
-
-The Tool Manager maintains a verified baseline, but must not install every possible tool indiscriminately. Before each task, the relevant Engineer identifies required capabilities; the Tool Manager checks the live inventory, reuses compatible tools, and installs only missing tools needed for the current domain/task. Record exact versions and verify installation before use.
-
-- **Repository/build baseline:** Git; the project's declared compiler/build system (for this repository's Qt/C++ work, CMake, a supported C++ compiler/build tool, Qt 6 toolchain and CTest where applicable).
-- **Python/framework baseline:** supported Python runtime, pip, pytest, ruff and pyright when Python code is present.
-- **Browser/UI automation:** Playwright and its required browser runtime when web/Qt WebEngine UI automation is required.
-- **Desktop/manual UI verification:** platform-compatible UI Automation tools such as pywinauto or uiautomation on Windows, plus screenshot/image inspection support such as Pillow when needed.
-- **Runtime diagnostics:** psutil for process/resource measurements where supported; use native platform tools when GPU or disk metrics require them.
-- **C++/Qt testing:** CTest and QtTest when the project exposes corresponding tests.
-
-This is a capability baseline, not a mandatory install-everything list. Each Engineer requests the tool through the central Tool Manager; the Tool Manager owns installation, updates, live inventory verification and shared storage. Keep managed portable tools/wrappers in the existing flat Intelligent System/Tool Manager/Tools/ directory. Do not create per-Engineer tool folders or put tools, caches, temporary installers or generated files in the repository root. Environment-managed packages that cannot technically live in Tools/ must use a dedicated environment inside the Tool Manager's existing designated directory and be recorded in its registry.
