@@ -38,7 +38,7 @@ class IntelligentEngine:
             record_event(result, "PERSISTENCE_FAILED", {"reason": str(error)})
             if result.status == TaskStatus.PASS:
                 update_status(result, TaskStatus.BLOCKED)
-        return self._persist_result(result)
+        return result
 
     @classmethod
     def from_config(cls, path=None):
