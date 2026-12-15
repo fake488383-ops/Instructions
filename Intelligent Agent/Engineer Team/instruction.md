@@ -56,8 +56,8 @@ This is implementation-level self-verification. It does not replace or impersona
 
 After relevant implementation Engineers finish their work and report self-test evidence:
 
-- **QA Automation Engineer** owns final independent automated QA. It independently selects and runs the appropriate automated test suites and regression checks, manages the required QA automation tools, investigates failures, coordinates defects with the responsible domain Engineer, and reruns affected tests after fixes.
-- **QA Testing Engineer** owns final independent manual/application QA. It independently launches and exercises the resulting application/UI where applicable, checks real user workflows and integration behavior, and verifies practical behavior such as startup, interaction, responsiveness, and relevant audio/voice workflows when present. It records reproducible evidence and coordinates defects for correction and retest.
+- **QA Automation Engineer** owns final independent automated QA. It independently selects and runs the appropriate automated test suites and regression checks, selects task-required QA tools, investigates failures, and reports every finding with evidence only to Intelligent Engine. Intelligent Engine assigns defects to the responsible Domain Engineer and reactivates QA for retesting after the fix.
+- **QA Testing Engineer** owns final independent manual/application QA. It independently launches and exercises the resulting application/UI where applicable, checks real user workflows and integration behavior, and verifies practical behavior such as startup, interaction, responsiveness, and relevant audio/voice workflows when present. It records reproducible evidence and reports findings only to Intelligent Engine. Intelligent Engine coordinates correction and retesting.
 
 QA Automation Engineer and QA Testing Engineer are the designated owners of final QA. Other Engineers must not transfer their own basic testing responsibility to QA, and must not claim that their own checks constitute final independent QA.
 
