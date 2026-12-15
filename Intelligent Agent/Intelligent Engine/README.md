@@ -71,7 +71,7 @@ All Intelligent Agent-owned source, configuration, test scripts, test cases, fix
 - MCP_SERVER_ROOT: Intelligent Agent/MCP Server/.
 - Internal runtime task metadata and operational records remain under Intelligent Engine/runtime/. Do not persist Task Final Report tables as files.
 
-Do not hardcode the old Central Brain path or invent a separate Tool Manager directory. Keep the root AGENTS.md unchanged.
+Do not hardcode the old Central Brain path. Tool Manager is the canonical shared tool directory described above. Keep the root AGENTS.md unchanged.
 
 ## Verification boundary
 
