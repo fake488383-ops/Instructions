@@ -42,9 +42,9 @@ These modules establish boundaries and validation helpers; they do not, by thems
 
 ## Mandatory Task Final Report
 
-Whenever the Intelligent Agent pauses, stops, or yields control after performing task work—including implementation, initial Follow Agent verification, QA, a blocked attempt, or an interrupted workflow—it must generate a **Task Final Report** containing a clearly formatted Markdown table. This is a permanent reporting requirement, not an optional summary.
+Whenever the Intelligent Agent pauses, stops, or yields control after performing task work—including implementation, initial Follow Agent verification, QA, a blocked attempt, or an interrupted workflow—it must render a **Task Final Report** as a clearly formatted Markdown table directly in the connected AI Agent's CLI/conversation output. This is a permanent display requirement, not an optional summary. **Do not create, save, or update a report file** (`TASK_FINAL_REPORT.md` or otherwise) unless the user explicitly requests a file.
 
-The report must be generated even when the task is incomplete, blocked, failed, or awaiting an external action. It must never imply success without evidence. Include, where applicable:
+The table must be displayed even when the task is incomplete, blocked, failed, or awaiting an external action. It must never imply success without evidence. Render it before yielding control; do not write it to disk by default. Include, where applicable:
 
 | Report field | Required information |
 |---|---|
@@ -62,14 +62,14 @@ Use the exact heading **Task Final Report**. Put the report table at the end of 
 
 ## Path and runtime rules
 
-Paths are derived from this directory through config.py:
+All Intelligent Agent-owned source, configuration, test scripts, test cases, fixtures, test data, QA evidence, logs, temporary files, and generated artifacts must remain under `Intelligent Agent/` in their designated subfolders. Product source code remains in its established product directories. Never create test-related or generated files in the repository root. A Task Final Report is CLI output only, not a persisted artifact unless explicitly requested.\n\nPaths are derived from this directory through config.py:
 
 - AGENT_ROOT: this Intelligent Engine directory.
 - SYSTEM_ROOT: parent Intelligent Agent directory.
 - REPOSITORY_ROOT: repository root.
 - ENGINEER_TEAM_ROOT: Intelligent Agent/Engineer Team/.
 - MCP_SERVER_ROOT: Intelligent Agent/MCP Server/.
-- Runtime reports and tasks remain under Intelligent Engine/runtime/.
+- Internal runtime task metadata and operational records remain under Intelligent Engine/runtime/. Do not persist Task Final Report tables as files.
 
 Do not hardcode the old Central Brain path or invent a separate Tool Manager directory. Keep the root AGENTS.md unchanged.
 
