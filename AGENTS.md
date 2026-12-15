@@ -14,9 +14,9 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
 
 - **Project Root Cleanliness:** Keep the entire project root clean. Do not create extra files or folders directly in the root. Keep all project work within the existing designated locations and create only root-level items explicitly required by the established project structure.
 
-## 4 Intelligent System — Discovery Direction
+## 4 Intelligent Agent — Discovery Direction
 
-After reading this file, discover the `Intelligent System/` directory in the project root, read `Intelligent System/README.md`, and follow its authoritative documentation map and workflow.
+After reading this file, discover the `Intelligent Agent/` directory in the project root and read `Intelligent Agent/README.md`. Follow its authoritative documentation map and workflow. The `Intelligent Engine/` is the central coordination engine, and the `MCP Server/` provides the connection and authorized tool access for the connected AI Agent. Use their respective documentation as directed by `Intelligent Agent/README.md`.
 
 ## 5 Task Final Report
 
