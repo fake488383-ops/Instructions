@@ -48,7 +48,7 @@ class ToolUsagePolicyTests(unittest.TestCase):
 
 class LifecycleDueCheckTests(unittest.TestCase):
     def test_due_cleanup_runs_once_per_24_hour_window(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(dir=TEST_ROOT) as directory:
             base = Path(directory)
             engine_root = base / "Intelligent Agent" / "Intelligent Engine"
             runtime = engine_root / "runtime"
