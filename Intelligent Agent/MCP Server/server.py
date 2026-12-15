@@ -135,7 +135,7 @@ def system_status() -> dict[str, Any]:
         "engineer_instruction_files_present": len(present),
         "engineer_instruction_files_missing": [name for name in ENGINEER_NAMES if name not in present],
         "active_tasks": sum(1 for task in SESSION["tasks"].values() if task.get("status") != "COMPLETED"),
-        "coordination_model": "MCP exposes coordination and controlled workspace tools; connected IDE AI Agent provides reasoning and invokes tools.",
+        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Engine owns all coordination and workflow decisions.",
     }
 
 
@@ -148,7 +148,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "verify_agent_connection", "run_readiness_audit", "record_engineer_readiness",
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
             "record_automation_qa", "record_manual_qa", "get_workflow_status",
-            "generate_task_final_report", "workspace_overview", "workspace_list_files", "workspace_read_file",
+            "workspace_overview", "workspace_list_files", "workspace_read_file",
             "workspace_write_file", "discover_tools", "run_project_command",
             "permission_status", "request_permission",
         ],
@@ -161,7 +161,7 @@ def get_system_capabilities() -> dict[str, Any]:
         ),
         "coordination_owner": "Intelligent Engine",
         "reasoning_and_host_execution_owner": "Connected IDE AI Agent",
-        "server_role": "MCP communication, tool discovery, permission-gated workspace access, and evidence recording.",
+        "server_role": "MCP connection, tool discovery, permission-gated workspace access, and passive raw evidence storage only; no workflow or readiness decisions.",
     }
 
 
