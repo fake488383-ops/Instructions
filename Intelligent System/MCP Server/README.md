@@ -1,61 +1,59 @@
 # Intelligent System MCP Server
 
-Yeh **single central MCP Server** Kilo Code ya kisi compatible AI Agent ke saath MCP stdio connection provide karta hai. Yeh 25-role Engineer Team ke liye shared coordination aur controlled workspace capability gateway hai. Har Engineer ke liye alag MCP Server ya alag execution adapter required nahi.
+Yeh **single, universal Central MCP Server** hai. Kilo Code aur doosre MCP-compatible AI Agents isay standard MCP connection (stdio) se directly connect kar sakte hain. Har AI Agent ya Engineer ke liye alag MCP Server ya custom Adapter banana required nahi.
 
-## Architecture and responsibility
+## Responsibilities
 
-- **MCP Server:** communication interface, Engineer instructions, task state, evidence, QA workflow, workspace tools aur controlled command execution expose karta hai.
-- **Intelligent Agent:** task coordination aur workflow ownership.
-- **Connected AI Agent (misal: Kilo Code):** model reasoning karta hai aur MCP tools/host capabilities invoke karta hai.
-- **25 Engineers:** domain-specific instructions aur responsibilities.
-- **Final QA:** sirf `QA Automation Engineer` aur `QA Testing Engineer`.
+- **MCP Server:** MCP communication, tool discovery, workspace access, controlled command execution, permission requests, approval records, task state, Engineer instructions aur QA evidence.
+- **Intelligent Agent:** system ka coordinator/brain; task samajhta, plan karta aur Engineers ko coordinate karta hai.
+- **Connected AI Agent:** apne AI model se reasoning karta hai aur MCP tools invoke karta hai.
+- **Engineer Team:** domain execution; final QA roles sirf QA Automation Engineer aur QA Testing Engineer.
 
-MCP Server khud 25 independent AI models run nahi karta. MCP protocol bhi apne aap host permissions grant nahi karta; actual access server process ke OS account aur configured safety policy ke andar hota hai.
+MCP Server khud AI brain nahi hai. MCP protocol apne aap host permissions grant nahi karta; access server process ke OS account aur server ki permission policy ke andar hota hai.
 
-## Capability groups
+## Built-in capabilities
 
-### Coordination and discovery
-- `system_status`, `get_system_capabilities`, `list_engineers`, `get_engineer_instructions`
-- `verify_agent_connection`
-- `start_task`, `record_agent_activity`, `get_workflow_status`
+- Coordination: `system_status`, `get_system_capabilities`, Engineer instructions, task lifecycle, activity/evidence aur QA reports.
+- Workspace: overview, file listing, UTF-8 read/write (repository root ke andar).
+- Tool discovery: installed CLI tools aur selected Python modules.
+- Execution: allowlisted project commands, repository-local working directory, `shell=False`, bounded timeout.
+- Permissions: `permission_status`, `request_permission`, `review_permission_request`.
+- Audit: permission requests, decisions aur grants `MCP Server/runtime/permissions.json` mein persist hote hain.
 
-### Readiness and QA
-- `run_readiness_audit`, `record_engineer_readiness`, `record_runtime_check`, `get_readiness_report`
-- `record_automation_qa`, `record_manual_qa`, `generate_task_final_report`
+## Permission workflow
 
-### Controlled workspace operations
-- `workspace_overview` — repository root ka top-level overview.
-- `workspace_list_files` — repository ke andar files/folders list.
-- `workspace_read_file` — UTF-8 file read, max 1 MB.
-- `workspace_write_file` — repository ke andar UTF-8 file create/update, max 1 MB.
-- `discover_tools` — host par allowlisted CLI tools aur selected Python modules discover.
-- `run_project_command` — allowlisted command repository ke andar run; default mein disabled.
+1. Basic read/discovery scopes least-privilege defaults ke taur par available hain.
+2. Write ya command execution jaisi missing permission par tool action execute nahi hota; server `APPROVAL_REQUIRED` aur request ID return karta hai.
+3. AI Agent user ko request/details dikhata hai.
+4. User ki explicit approval ke baad MCP client `review_permission_request(request_id, "APPROVE")` invoke karta hai. Denial ke liye `"DENY"`.
+5. Approved scope future calls ke liye grant hota hai; grants local permission file mein persist hote hain.
 
-## Security and permissions
+**Important:** MCP protocol har client mein universal popup/approval UI guarantee nahi karta. Is liye server approval request record karta hai; connected client/user ko approval action explicitly karna hota hai. Server khud se user ki taraf se approve nahi karta.
 
-1. File operations configured repository root ke andar confined hain; path traversal reject hota hai.
-2. `AGENTS.md` aur `Intelligent System/README.md` MCP write tool se protected hain.
-3. Command execution default mein **disabled** hai. Repository owner ko local environment mein `INTELLIGENT_SYSTEM_EXECUTION_ENABLED=true` set karna hoga.
-4. Command execution sirf built-in allowlist (`python`, `pytest`, `git`, `cmake`, `ctest`, `node`, `npm`, `npx`, `ruff`, `pyright`, `dotnet`, `msbuild`) se hoti hai; shell invocation nahi hota, working directory repository ke andar hoti hai aur timeout 120 seconds tak limited hai.
-5. Allowlist aur shell=False risk ko kam karte hain, lekin arbitrary project scripts phir bhi host account ki permissions se chal sakte hain. Is liye sirf trusted repository/workspace par execution enable karein. MCP Server OS sandbox ya privilege boundary ka replacement nahi.
-6. Package installation/system-wide changes built-in execution tools se allowed nahi. Dependency install ke liye project owner ki approval aur separately controlled setup process use karein.
-7. Runtime session/reports `MCP Server/runtime/` mein rehte hain; generated runtime data Git mein commit na karein.
+## Security boundaries
 
-## Setup
+- Workspace paths configured repository root ke andar confined hain.
+- `AGENTS.md` aur `Intelligent System/README.md` protected hain.
+- Git internals aur credential files read/write se blocked hain.
+- Command execution allowlist tak limited hai; unrestricted shell, arbitrary executable paths aur destructive Git operations allowed nahi.
+- Command execution host OS account ke permissions se chalti hai; yeh full OS sandbox nahi.
+- System-wide installs, secret access, production deployment, arbitrary browser automation aur admin privileges automatically grant nahi hote. In ke liye dedicated, narrowly scoped tools aur approval enforcement implement karna zaroori hai.
+- Trusted workspace aur least-privilege OS account use karein.
+
+## Setup and connection
 
 1. Python 3.10+ install karein.
 2. `python -m pip install -r "Intelligent System/MCP Server/requirements.txt"`
-3. MCP client config mein `mcp-client.example.json` ko local absolute paths ke saath configure karein.
-4. Kilo Code/IDE reload karein.
-5. `system_status`, `get_system_capabilities`, `verify_agent_connection`, `workspace_overview` aur `discover_tools` call karke verify karein.
-6. Pehle execution disabled rakhein. Review ke baad hi trusted local workspace par `INTELLIGENT_SYSTEM_EXECUTION_ENABLED=true` set karein.
+3. MCP client config mein server ka local absolute script path aur Python interpreter set karein; `mcp-client.example.json` example dekhein.
+4. Har compatible MCP Agent apni MCP client configuration se isi server ko connect kar sakta hai. Transport stdio hai; remote agents ke liye compatible hosted/remote transport deployment separately configure karna hoga.
+5. Client reload karke `system_status`, `get_system_capabilities`, `permission_status` aur `verify_agent_connection` test karein.
 
 ## Verification
 
-Run unit tests from this directory:
+Run tests from this directory:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-Local readiness audit folder structure verify karta hai; yeh live Kilo Code execution, OS-level sandboxing ya GUI behavior ka proof nahi. Actual end-to-end tests connected host par evidence ke saath run karne honge.
+Local readiness audit live AI reasoning, actual host permissions, remote transport ya GUI behavior ka proof nahi.
