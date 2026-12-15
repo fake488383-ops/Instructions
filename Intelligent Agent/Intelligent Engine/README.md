@@ -36,7 +36,7 @@ These modules establish boundaries and validation helpers; they do not, by thems
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
 - qa_manager.py validates evidence supplied for Engineer self-tests and final QA; it does not launch the QA Engineers itself.
-- Mandatory initial Follow Agent QA tool bootstrap is directed by Engineer Team policy and executed by the connected IDE AI Agent through permitted host tools; the Engine must not claim the bootstrap occurred without per-tool installation and verification evidence.
+- Initial Follow Agent readiness verification does not install a predefined QA toolset. QA tools are selected and installed only when the actual project/task requires them; the connected IDE AI Agent performs permitted host operations and supplies evidence.
 - report_manager.py formats supplied evidence; it does not independently verify host execution.
 - `Tool Manager/` is only a flat shared storage location and authoritative reference; it is not a service, agent, installer, registry, or autonomous manager. Every Engineer checks it first, uses compatible tools already present, and may install a missing required tool into the folder (or its supported host location) within its permissions. Intelligent Engine may also perform or coordinate discovery, installation, verification, usage tracking, updates, and deletion through the connected IDE AI Agent. `tool_manager.py` contains Engine-side policy helpers only. Actual host operations require live connected-agent execution and evidence.
 - QA Automation Engineer owns final end-to-end automated testing; QA Testing Engineer owns final end-to-end manual/application testing. These are the designated final QA gates, distinct from each Domain Engineer's basic self-tests.
@@ -59,7 +59,7 @@ The table must be displayed even when the task is incomplete, blocked, failed, o
 | Remaining work | What is still required, or NONE |
 | Next action | The next concrete action and its owner, or WAITING / NONE |
 
-Use the exact heading **Task Final Report**. Put the report table at the end of each work session before yielding control. For initial Follow Agent verification, include the live MCP/Engine/25-Engineer checks and each mandatory QA baseline tool result. A report is required even if verification cannot get past the first check. Do not replace the table with a prose-only response.
+Use the exact heading **Task Final Report**. Put the report table at the end of each work session before yielding control. For initial Follow Agent verification, include the live MCP/Engine/25-Engineer checks. Do not install or report a predefined QA tool baseline; identify task-specific tools only when relevant. A report is required even if verification cannot get past the first check. Do not replace the table with a prose-only response.
 
 ## Path and runtime rules
 
