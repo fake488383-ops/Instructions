@@ -175,9 +175,13 @@ class ToolManager:
         registry = self._read()
         names = ("discover_tools", "install_tool", "list_installed_tools", "check_tool_updates", "update_tool", "list_installed_tools", "check_tool_dependencies", "uninstall_tool", "get_tool_storage")
         capabilities = {name: callable(getattr(self.adapter, name, None)) for name in names}
-        return {"status": "PASS", "registered_tools": len(registry["tools"]), "adapter_capabilities": capabilities,
-                "missing_adapter_capabilities": [name for name, ok in capabilities.items() if not ok],
-                "note": "Capability presence is not proof of successful live execution."}
+        missing = [name for name, ok in capabilities.items() if not ok]
+        return {"status": "PASS" if not missing else "PARTIAL",
+                "registered_tools": len(registry["tools"]),
+                "adapter_capabilities": capabilities,
+                "missing_adapter_capabilities": missing,
+                "live_operations_verified": False,
+                "note": "Adapter capability discovery is not proof of successful live installation, update, inventory, or cleanup."}
 
     def check_updates(self):
         checker = getattr(self.adapter, "check_tool_updates", None)
