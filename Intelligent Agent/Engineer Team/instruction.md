@@ -61,7 +61,7 @@ After relevant implementation Engineers finish their work and report self-test e
 
 QA Automation Engineer and QA Testing Engineer are the designated owners of final QA. Other Engineers must not transfer their own basic testing responsibility to QA, and must not claim that their own checks constitute final independent QA.
 
-The final result is issued only after the applicable Engineer self-tests and both relevant final QA stages have reported their outcomes. If one QA stage is not applicable, the reason must be explicitly recorded. If QA finds a defect, the responsible domain Engineer fixes it, repeats its own relevant checks, and submits the change for QA retest.
+The final result is issued only after the selected Engineer self-tests and both relevant final QA stages have reported their outcomes. If one QA stage is not applicable, the reason and evidence must be explicitly recorded. QA Engineers report findings only to Intelligent Engine; Intelligent Engine analyzes each defect, assigns the fix to the responsible Domain Engineer, verifies the Engineer's self-check evidence, and reactivates the relevant QA Engineer(s) for retesting. QA Engineers must not directly assign development fixes to Domain Engineers.
 
 ## Mandatory Task Final Report after every pause or stop
 
