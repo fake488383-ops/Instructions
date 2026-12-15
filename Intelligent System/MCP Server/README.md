@@ -84,3 +84,10 @@ Actual tool availability ko connected MCP server se discover karo. Is list ka do
 ## Implementation boundary
 
 Intelligent Engine implementation `Intelligent System/Intelligent Engine/` mein hai. MCP Server us Engine ke readiness/connection interfaces expose karta hai; actual task reasoning aur host execution connected IDE AI Agent ke real AgentGateway par depend karte hain.
+
+
+## Task Final Report tool
+
+The MCP server exposes `generate_task_final_report` as the single canonical report-generation entry point. The connected IDE Agent must call it before every controlled task stop or final response, including PASS, FAIL, BLOCKED, PARTIAL, CANCELLED and interrupted outcomes. Supply actual task evidence for all report sections; do not fabricate missing measurements or test results. The tool renders the canonical Task Final Report Table and persists it under `Intelligent System/Intelligent Engine/Runtime/Reports/`. It never writes to the repository root.
+
+This is an invocation contract, not a guarantee against abrupt host termination. If the IDE Agent or host crashes before invoking the tool, automatic report generation requires a host-provided termination callback/recovery event; absent that capability, the report must be marked unavailable rather than falsely claimed.
