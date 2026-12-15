@@ -193,5 +193,57 @@ class WorkflowRoutingTests(unittest.TestCase):
         self.assertNotIn("plan", result)
 
 
+class QARepairLoopPlanningTests(unittest.TestCase):
+    def test_qa_findings_are_assigned_by_engine_and_both_qa_roles_retest(self):
+        results = {
+            "QA Automation Engineer": {
+                "status": "FAIL",
+                "final_qa": {"findings": [{
+                    "id": "AUTO-1", "responsible_engineer": "Backend Engineer",
+                    "summary": "API response validation failed", "evidence": "Automated test output",
+                }]},
+            },
+            "QA Testing Engineer": {
+                "status": "FAIL",
+                "final_qa": {"findings": [{
+                    "id": "MAN-1", "responsible_engineer": "Frontend Engineer",
+                    "summary": "Form error state is missing", "evidence": "Reproduction steps and screenshot",
+                }]},
+            },
+        }
+        plan = qa_manager.build_repair_plan(results)
+        self.assertEqual(plan["status"], "REPAIR_REQUIRED")
+        self.assertIn("Backend Engineer", plan["assignments"])
+        self.assertIn("Frontend Engineer", plan["assignments"])
+        self.assertEqual(plan["qa_retest_roles_after_repairs"], list(qa_manager.QA_ROLES))
+
+    def test_unowned_qa_finding_blocks_repair_assignment(self):
+        results = {
+            "QA Automation Engineer": {
+                "status": "FAIL",
+                "final_qa": {"findings": [{
+                    "id": "AUTO-2", "summary": "Unknown defect", "evidence": "Test output",
+                }]},
+            },
+            "QA Testing Engineer": {"status": "PASS", "final_qa": {
+                "kind": "MANUAL_FINAL_QA", "outcome": "PASS", "checks": ["smoke"], "evidence": ["manual result"],
+            }},
+        }
+        plan = qa_manager.build_repair_plan(results)
+        self.assertEqual(plan["status"], "BLOCKED")
+        self.assertEqual(plan["qa_retest_roles_after_repairs"], [])
+
+    def test_both_qa_roles_reactivate_only_after_engineer_fix_evidence(self):
+        blocked = qa_manager.build_retest_plan([{
+            "engineer": "Backend Engineer", "status": "FAIL", "evidence": "",
+        }])
+        self.assertEqual(blocked["status"], "REPAIR_STILL_REQUIRED")
+        ready = qa_manager.build_retest_plan([{
+            "engineer": "Backend Engineer", "status": "PASS", "evidence": "Backend regression passed",
+        }])
+        self.assertEqual(ready["status"], "READY_FOR_QA_RETEST")
+        self.assertEqual(ready["qa_roles"], list(qa_manager.QA_ROLES))
+
+
 if __name__ == "__main__":
     unittest.main()
