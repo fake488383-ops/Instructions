@@ -42,7 +42,9 @@ ENGINEER_NAMES = [
 ]
 
 REQUIRED_RUNTIME_CHECKS = (
+    "intelligent_engine_startup",
     "live_agent_task_round_trip",
+    "tool_discovery_and_invocation",
     "all_25_engineer_assessments",
     "qa_automation",
     "qa_testing",
