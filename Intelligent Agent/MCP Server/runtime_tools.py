@@ -20,7 +20,7 @@ MAX_WRITE_BYTES = 1_000_000
 MAX_OUTPUT_CHARS = 20_000
 DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "node", "npm", "ruff", "pyright"}
 BLOCKED_GIT_ARGS = {"reset", "clean", "push", "filter-branch", "update-ref", "rebase"}
-PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "Intelligent System/README.md"}
+PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "Intelligent Agent/README.md", "Intelligent System/README.md"}
 SENSITIVE_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519"}
 SCOPES = {
     "workspace.read", "workspace.write", "command.execute", "tools.discover",
