@@ -56,3 +56,14 @@ Do not hardcode the old Central Brain path or invent a separate Tool Manager dir
 ## Verification boundary
 
 A successful import, unit test, MCP tool response, or generated plan is evidence only for that specific check. Do not report live AI-agent connectivity, Engineer execution, final QA, or end-to-end completion unless the corresponding operation has actually run and produced evidence.
+## Automatic resource and lifecycle management
+
+Intelligent Engine owns ongoing cleanup and resource-lifecycle coordination. The retention limit is **30 calendar days only**; do not configure 60-day, 90-day, or indefinite retention for routine operational data.
+
+- Automatically remove Intelligent Agent runtime logs, temporary files, transient execution artifacts, and routine task/QA reports once they are older than 30 days.
+- Run cleanup periodically and at suitable workflow boundaries; do not wait for a manual request. Record cleanup summaries and failures without retaining expired payloads.
+- Review managed QA-tool usage continuously. A QA-managed tool unused for 30 consecutive days is an uninstall candidate, not an unconditional deletion: first check active tasks, project references, shared use by both QA Engineers, dependencies, and whether it is part of the mandatory baseline. Remove only when confirmed unused and safe.
+- Keep tool usage metadata (tool identity, owner, last-used timestamp, install scope, dependencies) sufficient to make safe decisions. Do not delete a shared tool while either QA Engineer or an active project task needs it.
+- Cleanup is strictly limited to Intelligent Agent-managed runtime data and QA-managed tool installations/environments. Never delete project source, user files, credentials, unrelated machine software, active-task evidence, or data outside authorized managed roots.
+- A 30-day retention limit does not mean deleting a still-open defect's only evidence: preserve the minimum required evidence while the task is active, then apply the 30-day expiry from task closure. Do not preserve routine data indefinitely.
+- Report cleanup counts, reclaimed storage, retained active items, tool removals, and blockers to the Intelligent Engine. Failed cleanup must be reported, not silently ignored.
