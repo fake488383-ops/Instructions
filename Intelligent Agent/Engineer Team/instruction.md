@@ -69,6 +69,10 @@ Whenever the Intelligent Agent finishes a work segment and pauses, stops, or yie
 
 The table must include the task/verification identity, overall status, work performed and responsible Engineer(s), actual checks and evidence, separate QA Automation and QA Testing outcomes (or NOT RUN / NOT APPLICABLE with a reason), blockers, remaining work, and the next concrete action/owner. Render it in the CLI before yielding control; do not write `TASK_FINAL_REPORT.md` or any report file by default. Use evidence-based statuses such as COMPLETED, PARTIALLY COMPLETED, BLOCKED, FAILED, or IN PROGRESS / PAUSED. The report heading must be exactly **Task Final Report**, and the table must be presented before yielding control. During initial Follow Agent verification, include live MCP/Engine/25-Engineer checks and every mandatory QA baseline tool's result. Do not claim PASS or completion without evidence.
 
+## Test and artifact location rule
+
+All Intelligent Agent-owned tests, test scripts, test cases, fixtures, test data, QA evidence, screenshots, recordings, logs, and generated test artifacts must be created only inside `Intelligent Agent/`, within the responsible Engineer's or designated runtime subfolder. Never create these files in the project root. Product source files remain in their existing designated product directories.
+
 ## Owner's Standing Authorization — Permanent Project Authorization
 
 The Project Owner grants all 25 Engineers standing authorization to make decisions and execute all actions reasonably necessary for authorized project tasks within the approved project/workspace. This is a one-time authorization, not an instruction to request approval repeatedly.
