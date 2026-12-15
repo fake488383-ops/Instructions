@@ -132,6 +132,12 @@ class QAGateAndReportTests(unittest.TestCase):
         self.assertEqual(report["status"], "COMPLETED")
         self.assertIn("# Task Final Report", report["markdown"])
         self.assertIn("| Section | Details |", report["markdown"])
+        self.assertFalse(report["suggestions"]["valid"])
+        complete_report = report_manager.build_final_report(
+            {"task_id": "IS-TEST-2", "prompt": "Test task", "suggestions": [f"Suggestion {i}" for i in range(7)]},
+            {"status": "PASS"}, qa, [],
+        )
+        self.assertTrue(complete_report["suggestions"]["valid"])
 
 
 class ReadinessGateTests(unittest.TestCase):
