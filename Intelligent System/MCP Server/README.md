@@ -4,9 +4,13 @@ MCP Server IDE AI Agent aur Intelligent System ke darmiyan single stdio MCP conn
 
 System-wide policies `Intelligent System/README.md` mein, Engine orchestration `Intelligent Engine/README.md` mein, tools lifecycle `Tool Manager/README.md` mein aur Engineer duties unke respective folders mein authoritative hain.
 
+## Multi-agent connection model
+
+Intelligent System kisi ek vendor ya IDE par locked nahi hai. Kilo Code, Claude Code, OpenCode, Google Antigravity aur doosre compatible agents connect ho sakte hain jab woh MCP client ya supported host adapter provide karein. MCP ke ilawa CLI, API aur SDK adapters bhi common `AgentGateway` contract implement kar sakte hain. `Execution/gateway.py` connected adapters register/select aur required methods validate karta hai. Sirf adapter register hone se live agent execution prove nahi hota; actual host connection aur task round-trip evidence lazmi hai.
+
 ## Connection purpose
 
-- Compatible IDE AI Agent (including Kilo Code) ko Intelligent System MCP tools expose karna.
+- Compatible IDE AI Agent ko Intelligent System MCP tools expose karna.
 - MCP request/response communication verify karna.
 - Engine readiness audit ke liye MCP interface provide karna.
 - Actual runtime status aur readiness evidence report karna.
