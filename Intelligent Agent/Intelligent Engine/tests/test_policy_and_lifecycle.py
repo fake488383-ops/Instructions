@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+ENGINE_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ENGINE_ROOT))
+
+import lifecycle_manager
+from tool_manager import may_remove_tool, record_tool_usage, unused_tool_candidates
+
+
+class ToolUsagePolicyTests(unittest.TestCase):
+    def test_records_real_use_and_flags_only_after_30_days(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metadata = Path(directory) / "tool_usage.json"
+            used_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            record_tool_usage(
+                "pytest", "QA Automation Engineer", "/host/python/Scripts/pytest.exe", "9.0",
+                consumers=["QA Automation Engineer"], now=used_at, metadata_path=metadata,
+            )
+            self.assertEqual(unused_tool_candidates(now=used_at + timedelta(days=29), metadata_path=metadata), [])
+            candidates = unused_tool_candidates(now=used_at + timedelta(days=30, minutes=1), metadata_path=metadata)
+            self.assertEqual(len(candidates), 1)
+            self.assertTrue(candidates[0]["candidate_for_review"])
+
+    def test_removal_requires_all_safety_checks(self):
+        self.assertTrue(may_remove_tool(days_unused=30, active_consumers=0, active_tasks=0, dependencies_present=False))
+        self.assertFalse(may_remove_tool(days_unused=29, active_consumers=0, active_tasks=0, dependencies_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=1, active_tasks=0, dependencies_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=1, dependencies_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=0, dependencies_present=True))
+
+
+class LifecycleDueCheckTests(unittest.TestCase):
+    def test_due_cleanup_runs_once_per_24_hour_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            engine_root = base / "Intelligent Agent" / "Intelligent Engine"
+            runtime = engine_root / "runtime"
+            reports = runtime / "reports"
+            tasks = runtime / "tasks"
+            temporary = runtime / "temp"
+            logs = runtime / "logs"
+            artifacts = runtime / "artifacts"
+            for folder in (reports, tasks, temporary, logs, artifacts):
+                folder.mkdir(parents=True, exist_ok=True)
+            expired = logs / "expired.log"
+            expired.write_text("old", encoding="utf-8")
+            now = datetime(2026, 3, 1, tzinfo=timezone.utc)
+            old_timestamp = (now - timedelta(days=31)).timestamp()
+            import os
+            os.utime(expired, (old_timestamp, old_timestamp))
+            state_path = runtime / "lifecycle" / "cleanup_state.json"
+            with (
+                patch.object(lifecycle_manager, "AGENT_ROOT", engine_root),
+                patch.object(lifecycle_manager, "RUNTIME_ROOT", runtime),
+                patch.object(lifecycle_manager, "REPORTS_ROOT", reports),
+                patch.object(lifecycle_manager, "TASKS_ROOT", tasks),
+                patch.object(lifecycle_manager, "TEMP_ROOT", temporary),
+                patch.object(lifecycle_manager, "LOGS_ROOT", logs),
+                patch.object(lifecycle_manager, "ARTIFACTS_ROOT", artifacts),
+                patch.object(lifecycle_manager, "CLEANUP_STATE_PATH", state_path),
+            ):
+                first = lifecycle_manager.run_due_cleanup(now)
+                second = lifecycle_manager.run_due_cleanup(now + timedelta(hours=1))
+            self.assertEqual(first["status"], "PASS")
+            self.assertFalse(expired.exists())
+            self.assertEqual(second["status"], "NOT_DUE")
+
+
+if __name__ == "__main__":
+    unittest.main()
