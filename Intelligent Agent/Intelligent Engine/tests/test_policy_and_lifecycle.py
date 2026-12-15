@@ -163,6 +163,13 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertFalse(result["development_ready"])
         self.assertIn("Robotics Engineer", result["engineers"]["missing_or_failed"])
 
+    def test_engineer_activation_must_follow_canonical_order(self):
+        session = self._complete_session()
+        session["engineer_checks"] = dict(reversed(list(session["engineer_checks"].items())))
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertFalse(result["engineers"]["order_valid"])
+
 
 class WorkflowRoutingTests(unittest.TestCase):
     def test_follow_agents_command_runs_readiness_only(self):
