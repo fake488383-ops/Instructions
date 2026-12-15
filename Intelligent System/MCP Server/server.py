@@ -122,12 +122,13 @@ def system_status() -> dict[str, Any]:
         "interface_version": PROTOCOL_INTERFACE_VERSION,
         "transport": "stdio",
         "status": "MCP_SERVER_READY",
+        "execution_enabled": os.environ.get("INTELLIGENT_SYSTEM_EXECUTION_ENABLED", "").lower() == "true",
         "agent_connection": "CONNECTED" if SESSION["agent_connection"] else "NOT_VERIFIED",
         "engineer_roles_defined": len(ENGINEER_NAMES),
         "engineer_instruction_files_present": len(present),
         "engineer_instruction_files_missing": [name for name in ENGINEER_NAMES if name not in present],
         "active_tasks": sum(1 for task in SESSION["tasks"].values() if task.get("status") != "COMPLETED"),
-        "coordination_model": "MCP exposes capabilities; connected IDE AI Agent performs reasoning and workspace execution.",
+        "coordination_model": "MCP exposes coordination and controlled workspace tools; connected IDE AI Agent provides reasoning and invokes tools.",
     }
 
 
