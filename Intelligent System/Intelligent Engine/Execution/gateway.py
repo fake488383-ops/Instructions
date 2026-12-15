@@ -7,18 +7,50 @@ control an agent when no real host adapter is bound.
 from __future__ import annotations
 
 from threading import RLock
+import time
 from typing import Any
 
 REQUIRED_METHODS = ("assess", "execute", "run_qa")
-OPTIONAL_METHODS = ("evaluate_system", "discover_tools", "install_tool", "recover", "rollback")
+OPTIONAL_METHODS = ("evaluate_system", "discover_tools", "install_tool", "recover", "rollback", "health_check", "reconnect")
 
 
 class GatewayRegistry:
     """Register and select connected AgentGateway adapters by client identity."""
 
-    def __init__(self):
+    def __init__(self, *, max_reconnect_attempts: int = 2, reconnect_delay_seconds: float = 0.25):
         self._gateways: dict[str, Any] = {}
         self._lock = RLock()
+        self.max_reconnect_attempts = max(0, int(max_reconnect_attempts))
+        self.reconnect_delay_seconds = max(0.0, float(reconnect_delay_seconds))
+
+    def _resolve_gateway(self, gateway: Any):
+        """Return a healthy gateway, attempting bounded adapter reconnect when supported."""
+        health_check = getattr(gateway, "health_check", None)
+        if not callable(health_check):
+            return gateway
+        try:
+            if health_check() is True:
+                return gateway
+        except Exception:
+            pass
+        reconnect = getattr(gateway, "reconnect", None)
+        if not callable(reconnect):
+            return None
+        for attempt in range(self.max_reconnect_attempts):
+            try:
+                outcome = reconnect()
+                reconnect_ok = outcome is True or (
+                    isinstance(outcome, dict)
+                    and str(outcome.get("status", "")).upper()
+                    in {"CONNECTED", "RECONNECTED", "READY", "PASS"}
+                )
+                if reconnect_ok and health_check() is True:
+                    return gateway
+            except Exception:
+                pass
+            if self.reconnect_delay_seconds and attempt + 1 < self.max_reconnect_attempts:
+                time.sleep(self.reconnect_delay_seconds * (2 ** attempt))
+        return None
 
     def register(self, client_id: str, gateway: Any, transport: str = "unknown") -> dict:
         key = str(client_id).strip().casefold()
@@ -44,9 +76,9 @@ class GatewayRegistry:
         with self._lock:
             if client_id is not None:
                 record = self._gateways.get(str(client_id).strip().casefold())
-                return record["gateway"] if record else None
+                return self._resolve_gateway(record["gateway"]) if record else None
             if len(self._gateways) == 1:
-                return next(iter(self._gateways.values()))["gateway"]
+                return self._resolve_gateway(next(iter(self._gateways.values()))["gateway"])
             return None
 
     def describe(self, client_id: str | None = None) -> dict:
@@ -55,10 +87,25 @@ class GatewayRegistry:
             if client_id is not None:
                 key = str(client_id).strip().casefold()
                 records = [item for item in records if item["client_id"].casefold() == key]
+            agents = []
+            for item in records:
+                gateway = item["gateway"]
+                health_check = getattr(gateway, "health_check", None)
+                if not callable(health_check):
+                    health = "UNVERIFIED"
+                else:
+                    try:
+                        health = "HEALTHY" if health_check() is True else "DEGRADED"
+                    except Exception:
+                        health = "DEGRADED"
+                agents.append({
+                    "client_id": item["client_id"],
+                    "transport": item["transport"],
+                    "health": health,
+                    "capabilities": dict(item["capabilities"]),
+                })
             return {"status": "CONNECTED" if records else "NOT_CONNECTED",
-                    "count": len(records),
-                    "agents": [{"client_id": item["client_id"], "transport": item["transport"],
-                                "capabilities": dict(item["capabilities"])} for item in records]}
+                    "count": len(records), "agents": agents}
 
 
 def validate_gateway(gateway: Any) -> dict:
