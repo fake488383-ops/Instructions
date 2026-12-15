@@ -110,7 +110,7 @@ def system_status() -> dict[str, Any]:
         "engineer_team_directory_exists": ENGINEERS_DIR.is_dir(),
         "message": (
             "The Engine implementation exists. Live execution still requires "
-            "the IDE Agent to bind a real AgentGateway and pass the readiness checks."
+            "a compatible AI Agent host to bind a real AgentGateway and pass the readiness checks."
         ),
     }
 
