@@ -1,4 +1,4 @@
-"""Top-level workflow orchestration for Intelligent Core."""
+"""Top-level workflow orchestration for Intelligent Engine."""
 from __future__ import annotations
 
 from typing import Any
@@ -10,7 +10,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
     plan = create_plan(prompt)
     return {
         "system": "Intelligent System",
-        "component": "Intelligent Core",
+        "component": "Intelligent Engine",
         "status": "PLAN_REQUEST_CREATED",
         "plan": plan,
         "next_step": (
