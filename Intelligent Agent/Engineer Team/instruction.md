@@ -79,7 +79,7 @@ The effective permission configuration and runtime authorization adapter must en
 
 ## Engineer-Owned Tool Selection and Lifecycle
 
-Each Engineer independently selects and manages the tools required for its own domain. Inspect the existing project and host environment first; reuse compatible installed tools, avoid duplicate installations, and install or update only tools that are genuinely needed, compatible, and permitted. Keep project-local dependencies within the owning project where practical, record tool names/versions and installation outcomes, and verify tools after changes. No separate central Tool Manager is required. Tool installation does not grant permission to bypass host, OS, security, or project-scope restrictions.
+Tool ownership is divided by role. The 23 non-QA Domain Engineers do not have Engineer-local `Tools/` folders and do not own or manage dedicated QA toolchains. They perform only focused basic self-testing with the project's existing development/build/runtime checks. QA Automation Engineer owns the automated QA toolchain and its `Tools/` folder; QA Testing Engineer owns the manual/application QA toolchain and its `Tools/` folder. Each QA Engineer inspects the environment, reuses compatible installed tools, avoids duplicate installations, and installs or updates only genuinely needed, compatible, permitted QA tools. Shared compatible tools should be installed once and reused rather than duplicated. Project-local dependencies remain in the relevant project environment where practical. Tool installation does not bypass host, OS, security, or project-scope restrictions.
 
 ## Coordinated workflow
 
