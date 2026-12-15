@@ -1,4 +1,4 @@
-"""Command-line entry point for Intelligent Core workflow preparation."""
+"""Command-line entry point for Intelligent Engine workflow preparation."""
 from __future__ import annotations
 
 import argparse
