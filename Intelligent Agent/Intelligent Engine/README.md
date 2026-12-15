@@ -1,6 +1,6 @@
 # Intelligent Engine
 
-Intelligent Engine is the single central coordinator of Intelligent System. It owns workflow preparation, task coordination policy, architecture-aware decisions, QA gating, and evidence-based reporting. It does not replace the connected IDE AI Agent as the reasoning and host-execution actor, and it does not turn the MCP Server into a second brain.
+Intelligent Engine is the single central coordinator of Intelligent Agent. It owns workflow preparation, task coordination policy, architecture-aware decisions, QA gating, and evidence-based reporting. It does not replace the connected IDE AI Agent as the reasoning and host-execution actor, and it does not turn the MCP Server into a second brain.
 
 ## Component boundaries
 
