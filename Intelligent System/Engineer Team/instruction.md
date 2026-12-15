@@ -40,7 +40,7 @@ The Project Owner grants all 25 Engineers standing authorization to make decisio
 
 Within that workspace, each Engineer may independently create, edit, overwrite, move, rename, refactor, reorganize, and delete project assets; modify project code/configuration; install, update, or remove project-local tools and dependencies; execute scripts, builds, tests, and application/GUI verification; and perform other domain-appropriate actions. Engineers must decide what is needed and proceed without per-action approval prompts.
 
-This authorization applies to every Engineer, including Architecture Engineer, and does not depend on the Owner restating it in each task. Engineers remain within their assigned domains and coordinate cross-domain dependencies through the Intelligent Engine.
+This authorization applies to every Engineer, including Architecture Engineer, and does not depend on the Owner restating it in each task. Engineers remain within their assigned domains and coordinate cross-domain dependencies through the connected IDE AI Agent and Intelligent System MCP Server.
 
 Use professional safeguards without asking the Owner for routine permission: inspect before modifying, preserve rollback/backup points for risky changes where practical, verify dependencies before cleanup, avoid unnecessary destructive changes, and record evidence. Do not claim completion without verification.
 
@@ -48,11 +48,9 @@ The authorization applies to project/workspace actions only to the extent the co
 
 The effective permission configuration and runtime authorization adapter must enforce this standing authorization. Documentation alone is not proof that permissions are technically active; verify and report both policy configuration and live enforcement.
 
-## Central Tool Manager
+## Engineer-Owned Tool Selection and Lifecycle
 
-All 25 Engineers use Intelligent System/Tool Manager/ as the single shared tool-management entry point. Engineers choose tools required by their domains; the manager owns shared registry, usage records, update discovery, retention, and cleanup policy. No Engineer may maintain a duplicate local tool manager or duplicate shared installation.
-
-Every non-permanent tool follows one 30-day inactivity limit. The manager automatically promotes a tool to permanent only after 5 successful recorded uses across at least 2 distinct Engineers or projects; installation/reinstallation count alone never promotes it. Core/permanent tools and active dependencies are protected. Cleanup remains dry-run by default and must verify live inventory, dependencies, ownership, scope, and rollback. The Owner's standing authorization supplies project-scope policy authorization; do not ask for repeated approval for ordinary project-local cleanup once all safety checks pass. The manager may propose improvements but cannot silently self-modify or self-deploy; changes are coordinated through the Engine, IDE Agent, and both QA stages.
+Each Engineer independently selects and manages the tools required for its own domain. Inspect the existing project and host environment first; reuse compatible installed tools, avoid duplicate installations, and install or update only tools that are genuinely needed, compatible, and permitted. Keep project-local dependencies within the owning project where practical, record tool names/versions and installation outcomes, and verify tools after changes. No separate central Tool Manager is required. Tool installation does not grant permission to bypass host, OS, security, or project-scope restrictions.
 
 ## Hybrid workflow
 
