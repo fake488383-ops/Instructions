@@ -18,6 +18,7 @@ PROTECTED_RELATIVE_PATHS = {
     "AGENTS.md",
     "Intelligent System/README.md",
 }
+SENSITIVE_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519"}
 
 
 def register_runtime_tools(mcp: Any, repository_root: Path) -> None:
@@ -32,6 +33,13 @@ def register_runtime_tools(mcp: Any, repository_root: Path) -> None:
 
     def relative_name(path: Path) -> str:
         return path.resolve().relative_to(root).as_posix()
+
+    def ensure_non_sensitive(path: Path) -> str:
+        rel = relative_name(path)
+        parts = Path(rel).parts
+        if ".git" in parts or any(part in SENSITIVE_NAMES or part.endswith((".pem", ".key")) for part in parts):
+            raise PermissionError("Git internals and sensitive credential files are not accessible through MCP workspace tools.")
+        return rel
 
     @mcp.tool()
     def workspace_overview() -> dict[str, Any]:
@@ -66,6 +74,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path) -> None:
         target = resolve_path(path)
         if not target.is_file():
             raise FileNotFoundError(path)
+        ensure_non_sensitive(target)
         if target.stat().st_size > MAX_READ_BYTES:
             raise ValueError("File exceeds the one-megabyte read limit.")
         try:
@@ -78,7 +87,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path) -> None:
     def workspace_write_file(path: str, content: str) -> dict[str, Any]:
         """Create or replace a UTF-8 text file inside the repository, excluding protected files."""
         target = resolve_path(path)
-        rel = relative_name(target)
+        rel = ensure_non_sensitive(target)
         if rel in PROTECTED_RELATIVE_PATHS:
             raise PermissionError(f"Protected file cannot be changed through MCP: {rel}")
         if len(content.encode("utf-8")) > MAX_WRITE_BYTES:
@@ -106,6 +115,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path) -> None:
     @mcp.tool()
     def run_project_command(command: str, args: list[str] | None = None, cwd: str = ".", timeout_seconds: int = 60) -> dict[str, Any]:
         """Run an allowlisted command in the repository; requires explicit local execution enablement."""
+        if Path(command).name != command or "/" in command or "\\\\" in command:
+            raise PermissionError("Pass a command name from PATH, not an executable path.")
         executable = Path(command).name.lower()
         if executable not in DEFAULT_COMMANDS:
             raise PermissionError(f"Command is not in the built-in allowlist: {executable}")
