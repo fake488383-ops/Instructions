@@ -40,6 +40,21 @@ REQUIRED_CONFIG_FILES = (
     "Configuration/governance.json",
 )
 
+REQUIRED_ENGINEER_FILES = (
+    "README.md",
+    "instruction.md",
+    "permissions.json",
+    "capabilities.json",
+    "configuration.json",
+    "engine.py",
+    "execution.py",
+    "decision_engine.py",
+    "verification.py",
+    "reporter.py",
+    "autonomy_runtime.py",
+    "tests/test_engine.py",
+)
+
 
 def _check(name: str, passed: bool, details: str) -> dict[str, str]:
     return {"name": name, "status": "PASS" if passed else "FAIL", "details": details}
@@ -103,6 +118,71 @@ def run_readiness_audit(
         bool(roles) and not missing_profiles,
         "All 25 Engineer instruction files exist."
         if roles and not missing_profiles else "Missing profiles: " + ", ".join(missing_profiles),
+    ))
+
+    # Validate every Engineer profile, not just the presence of its README.
+    profile_errors = []
+    for role in roles:
+        profile_root = team_root / role
+        missing_files = [
+            relative for relative in REQUIRED_ENGINEER_FILES
+            if not (profile_root / relative).is_file()
+        ]
+        if missing_files:
+            profile_errors.append(
+                f"{role}: missing " + ", ".join(missing_files)
+            )
+            continue
+
+        try:
+            permissions = json.loads(
+                (profile_root / "permissions.json").read_text(encoding="utf-8")
+            )
+            capabilities = json.loads(
+                (profile_root / "capabilities.json").read_text(encoding="utf-8")
+            )
+            configuration = json.loads(
+                (profile_root / "configuration.json").read_text(encoding="utf-8")
+            )
+            for label, data in (
+                ("permissions.json", permissions),
+                ("capabilities.json", capabilities),
+                ("configuration.json", configuration),
+            ):
+                if data.get("role") != role:
+                    profile_errors.append(
+                        f"{role}/{label}: role identity does not match its folder"
+                    )
+            for label, data in (
+                ("permissions.json", permissions),
+                ("capabilities.json", capabilities),
+            ):
+                if not isinstance(data.get("domain"), str) or not data["domain"].strip():
+                    profile_errors.append(f"{role}/{label}: domain is missing")
+            if configuration.get("enabled") is not True:
+                profile_errors.append(f"{role}/configuration.json: Engineer is not enabled")
+            if permissions.get("autonomy") != "FULL_DOMAIN_AUTONOMY":
+                profile_errors.append(f"{role}/permissions.json: expected full domain autonomy")
+            for key in ("allow", "approval_required", "deny"):
+                if not isinstance(permissions.get(key), list):
+                    profile_errors.append(f"{role}/permissions.json: {key} must be a list")
+            enforcement = permissions.get("enforcement", {})
+            if not isinstance(enforcement, dict) or enforcement.get("required") is not True:
+                profile_errors.append(f"{role}/permissions.json: runtime enforcement must be required")
+            for relative in ("README.md", "instruction.md"):
+                if not (profile_root / relative).read_text(encoding="utf-8").strip():
+                    profile_errors.append(f"{role}/{relative}: file is empty")
+        except Exception as exc:
+            profile_errors.append(
+                f"{role}: {type(exc).__name__}: {exc}"
+            )
+
+    checks.append(_check(
+        "engineer_profile_integrity",
+        not profile_errors,
+        "All 25 Engineer profiles contain the required runtime, test, instruction, "
+        "and valid role-matched configuration files."
+        if not profile_errors else "; ".join(profile_errors),
     ))
 
     config_errors = []

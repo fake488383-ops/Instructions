@@ -17,6 +17,15 @@ class ReadinessAuditTests(unittest.TestCase):
             "NOT_VERIFIED_BY_LOCAL_AUDIT",
         )
 
+    def test_audit_checks_all_engineer_runtime_profiles(self):
+        result = audit_module.run_readiness_audit(run_tests=False)
+        profile_check = next(
+            item for item in result["checks"]
+            if item["name"] == "engineer_profile_integrity"
+        )
+        self.assertEqual(profile_check["status"], "PASS", profile_check["details"])
+        self.assertIn("All 25 Engineer profiles", profile_check["details"])
+
     def test_audit_reports_local_checks(self):
         result = audit_module.run_readiness_audit(run_tests=False)
         names = {item["name"] for item in result["checks"]}
