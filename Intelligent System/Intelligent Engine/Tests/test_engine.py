@@ -71,6 +71,32 @@ class NonApplicationGateway(Gateway):
         }
 
 
+
+class BlockedGateway(Gateway):
+    def assess(self, role, task):
+        if role == "Backend Engineer":
+            return EngineerAssessment(role, "BLOCKED", "Required backend environment is unavailable.")
+        return super().assess(role, task)
+
+
+class RecoverableQAGateway(Gateway):
+    def __init__(self):
+        self.qa_attempts = 0
+        self.recovery_calls = 0
+
+    def run_qa(self, role, task, execution):
+        if role == "QA Automation Engineer":
+            self.qa_attempts += 1
+            if self.qa_attempts == 1:
+                return {"status": "FAIL", "summary": "First test run failed.", "evidence": ["failed-test-log"]}
+        return super().run_qa(role, task, execution)
+
+    def recover(self, context):
+        self.recovery_calls += 1
+        self.asserted_context = context
+        return {"status": "RECOVERED", "evidence": ["repair-commit", "retest-requested"]}
+
+
 class EngineTests(unittest.TestCase):
     def test_fixed_25(self):
         self.assertEqual(len(ENGINEER_ROLES), 25)
@@ -93,6 +119,20 @@ class EngineTests(unittest.TestCase):
     def test_no_gateway_blocked(self):
         result = IntelligentEngine().run(TaskRequest("test", "."), None)
         self.assertEqual(result.status, TaskStatus.BLOCKED)
+
+    def test_blocked_engineer_assessment_cannot_pass(self):
+        result = IntelligentEngine().run(TaskRequest("blocked", "."), BlockedGateway())
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+        self.assertTrue(any("Backend Engineer" in item for item in result.blockers))
+        self.assertEqual(result.qa, [])
+
+    def test_qa_failure_gets_one_evidence_backed_repair_and_retest(self):
+        gateway = RecoverableQAGateway()
+        result = IntelligentEngine().run(TaskRequest("repair-qa", "."), gateway)
+        self.assertEqual(result.status, TaskStatus.PASS)
+        self.assertEqual(gateway.recovery_calls, 1)
+        self.assertEqual(gateway.qa_attempts, 2)
+        self.assertTrue(any(event["type"] == "QA_FAILURE_RECOVERED" for event in result.events))
 
     def test_no_change_flow_and_qa_order(self):
         result = IntelligentEngine().run(TaskRequest("test", "."), Gateway())
