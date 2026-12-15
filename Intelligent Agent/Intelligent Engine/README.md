@@ -40,6 +40,26 @@ These modules establish boundaries and validation helpers; they do not, by thems
 - report_manager.py formats supplied evidence; it does not independently verify host execution.
 - tool_manager.py provides assessment policy; it is not a separate shared Tool Manager service or a managed tools directory.
 
+## Mandatory Task Final Report
+
+Whenever the Intelligent Agent pauses, stops, or yields control after performing task work—including implementation, initial Follow Agent verification, QA, a blocked attempt, or an interrupted workflow—it must generate a **Task Final Report** containing a clearly formatted Markdown table. This is a permanent reporting requirement, not an optional summary.
+
+The report must be generated even when the task is incomplete, blocked, failed, or awaiting an external action. It must never imply success without evidence. Include, where applicable:
+
+| Report field | Required information |
+|---|---|
+| Task | Task ID and concise task description |
+| Overall status | COMPLETED, PARTIALLY COMPLETED, BLOCKED, FAILED, or IN PROGRESS / PAUSED |
+| Work performed | Actual changes/actions and responsible Engineer(s) |
+| Verification | Checks/tests run and evidence-backed PASS/FAIL/BLOCKED results |
+| QA Automation | Result and evidence, or explicit NOT RUN / NOT APPLICABLE reason |
+| QA Testing | Result and evidence, or explicit NOT RUN / NOT APPLICABLE reason |
+| Blockers | Exact unresolved issue, missing capability, or dependency; write NONE if none |
+| Remaining work | What is still required, or NONE |
+| Next action | The next concrete action and its owner, or WAITING / NONE |
+
+Use the exact heading **Task Final Report**. Put the report table at the end of each work session before yielding control. For initial Follow Agent verification, include the live MCP/Engine/25-Engineer checks and each mandatory QA baseline tool result. A report is required even if verification cannot get past the first check. Do not replace the table with a prose-only response.
+
 ## Path and runtime rules
 
 Paths are derived from this directory through config.py:
@@ -56,6 +76,7 @@ Do not hardcode the old Central Brain path or invent a separate Tool Manager dir
 ## Verification boundary
 
 A successful import, unit test, MCP tool response, or generated plan is evidence only for that specific check. Do not report live AI-agent connectivity, Engineer execution, final QA, or end-to-end completion unless the corresponding operation has actually run and produced evidence.
+
 ## Automatic resource and lifecycle management
 
 Intelligent Engine owns ongoing cleanup and resource-lifecycle coordination. The retention limit is **30 calendar days only**; do not configure 60-day, 90-day, or indefinite retention for routine operational data.
