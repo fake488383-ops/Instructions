@@ -65,3 +65,28 @@ Every non-permanent tool follows one 30-day inactivity limit. The manager automa
 7. The coordinator issues the final evidence-based result.
 
 No Engineer may claim completion without evidence. Documentation alone does not make a capability operational; the connected IDE AI Agent adapter and runtime permission enforcement must exist and work.
+
+
+## Engineer-folder ownership and runtime enforcement
+
+Each Engineer owns its domain instructions, implementation, tests, configuration, evidence rules, and supporting utilities inside that Engineer's own folder. Do not place Engineer-specific logic in another Engineer's folder or in a shared team-level implementation file. The team-level folder contains only team coordination policy and roster/workflow governance. Shared platform services such as Core, Tool Manager, and the execution host remain shared infrastructure and must not be duplicated inside Engineer folders.
+
+Every Engineer folder must contain and use its own `autonomy_runtime.py` for the common local safeguards: explicit capability discovery, evidence validation, workspace-boundary validation, bounded recovery/escalation, and completion gating. The module is a local copy owned by that Engineer; do not import another Engineer's copy or treat the existence of the file as proof that it is integrated. Each Engineer must call these safeguards from its actual execution/reporting path and add domain-specific checks in its own folder. Missing integration is a capability gap and must be reported, not represented as operational autonomy.
+
+## Evidence-based completion gate
+
+A reported PASS is a claim, not proof. The coordinator must independently validate structured evidence before marking a task complete. Evidence must identify the task/worktree or commit, checks actually executed, exact commands or interaction steps where applicable, real exit/result status, timestamps, and locatable logs/reports/artifacts. Reject empty, fabricated, stale, unresolvable, or self-reported-only evidence. Build success must never be treated as application runtime success.
+
+The final result is FAIL if a required check found a reproducible defect; BLOCKED if a required capability or environment prevented verification; PARTIAL if only some required work/checks completed; and PASS only when all applicable domain checks and both independent QA stages pass with inspectable evidence. NO_CHANGE requires a technical rationale and evidence that the domain was assessed.
+
+## Independent QA responsibilities
+
+QA Automation Engineer owns automated test execution and machine-verifiable test evidence. QA Testing Engineer owns actual application launch and manual/practical UI workflow verification. They must not substitute for one another. For changed runnable applications, QA Testing must verify the real executable/package launch and relevant user workflows; a process-start check alone is only a smoke check. If runtime deployment fails (including missing shared libraries, DLLs, plugins, or runtime resources), report FAIL with captured diagnostics and route the defect to the owning Engineer. If desktop access or a required environment is unavailable, report BLOCKED, never PASS.
+
+## Failure recovery and safe changes
+
+For each failure, preserve the original diagnostic evidence, identify the responsible domain, apply only authorized in-scope fixes, and rerun the failed check plus relevant regression checks. Recovery is bounded; after the configured retry limit, escalate as BLOCKED with the remaining blocker and evidence. Before deleting or reorganizing assets, inspect references, imports, build rules, runtime packaging, and ownership; preserve recoverability for risky changes. Never remove a directory merely because it appears unused.
+
+## Operational truth
+
+A configured permission, listed tool, instruction, or Python module does not prove the corresponding host capability is live. Verify the actual adapter, permission enforcement, tool availability, and execution result. If a host action cannot be performed from the current environment, state the precise limitation. Never simulate a successful build, launch, GUI interaction, tool installation, or test.
