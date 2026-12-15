@@ -35,9 +35,9 @@ These modules establish boundaries and validation helpers; they do not, by thems
 - workflow.py currently prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
-- qa_manager.py validates evidence supplied for the selected domain Engineers' self-tests and the two final-QA results; it does not launch the QA Engineers itself. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
+- qa_manager.py validates evidence supplied for the selected domain Engineers' self-tests and the two final-QA results; it accepts NOT_APPLICABLE only with a reason and evidence. It does not launch the QA Engineers itself. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
 - Initial Follow Agent readiness verification does not install a predefined QA toolset. QA tools are selected and installed only when the actual project/task requires them; the connected IDE AI Agent performs permitted host operations and supplies evidence.
-- report_manager.py formats supplied evidence; it does not independently verify host execution.
+- report_manager.py builds and renders a Markdown Task Final Report string for the connected AI Agent to print in its CLI. It never writes a report file and does not independently verify host execution.
 - `Tool Manager/` is only a flat shared storage location and authoritative reference; it is not a service, agent, installer, registry, or autonomous manager. Every Engineer checks it first, uses compatible tools already present, and may install a missing required tool into the folder (or its supported host location) within its permissions. Intelligent Engine may also perform or coordinate discovery, installation, verification, usage tracking, updates, and deletion through the connected IDE AI Agent. `tool_manager.py` contains Engine-side policy helpers only. Actual host operations require live connected-agent execution and evidence.
 - QA Automation Engineer owns final end-to-end automated testing; QA Testing Engineer owns final end-to-end manual/application testing. These are the designated final QA gates, distinct from each Domain Engineer's basic self-tests.
 
@@ -63,7 +63,9 @@ Use the exact heading **Task Final Report**. Put the report table at the end of 
 
 ## Path and runtime rules
 
-All Intelligent Agent-owned source, configuration, test scripts, test cases, fixtures, test data, QA evidence, logs, temporary files, and generated artifacts must remain under `Intelligent Agent/` in their designated subfolders. Product source code remains in its established product directories. Never create test-related or generated files in the repository root. A Task Final Report is CLI output only, not a persisted artifact unless explicitly requested.\n\nPaths are derived from this directory through config.py:
+All Intelligent Agent-owned source, configuration, test scripts, test cases, fixtures, test data, QA evidence, logs, temporary files, and generated artifacts must remain under `Intelligent Agent/` in their designated subfolders. Product source code remains in its established product directories. Never create test-related or generated files in the repository root. A Task Final Report is CLI output only, not a persisted artifact unless explicitly requested.
+
+Paths are derived from this directory through config.py:
 
 - AGENT_ROOT: this Intelligent Engine directory.
 - SYSTEM_ROOT: parent Intelligent Agent directory.
