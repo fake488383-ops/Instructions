@@ -25,6 +25,8 @@ class ToolUsagePolicyTests(unittest.TestCase):
             used_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
             record_tool_usage(
                 "pytest", "QA Automation Engineer", "/host/python/Scripts/pytest.exe", "9.0",
+                install_scope="project-host", task_id="IS-QA-001",
+                verification_evidence="pytest --version and real test invocation passed",
                 consumers=["QA Automation Engineer"], now=used_at, metadata_path=metadata,
             )
             self.assertEqual(unused_tool_candidates(now=used_at + timedelta(days=29), metadata_path=metadata), [])
