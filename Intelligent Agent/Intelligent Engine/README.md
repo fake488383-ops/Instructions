@@ -4,7 +4,7 @@ Intelligent Engine is the single central coordinator of Intelligent Agent. It ow
 
 ## Component boundaries
 
-- **Intelligent Engine:** Coordinates the task lifecycle, keeps system-level decisions consistent, applies QA gates, and evaluates supplied evidence.
+- **Intelligent Engine:** Owns task lifecycle, readiness decisions, Engineer selection/coordination, QA gates, repair/retest decisions, and evidence-based completion.
 - **Connected IDE AI Agent:** Performs contextual reasoning, code editing, commands, builds, tests, and other authorized host-side operations.
 - **MCP Server:** Provides the MCP connection and authorized host-capability gateway. It may store raw readiness/task evidence, but it does not plan tasks, select/coordinate Engineers, enforce QA gates, decide completion, or generate report files.
 - **Engineer Team:** Provides domain ownership and specialist assessment. Final QA owners are QA Automation Engineer and QA Testing Engineer.
@@ -25,20 +25,20 @@ The 25 Engineers solve development-task problems only within their own domains, 
 | architecture_manager.py | Inspects project layout and validates destination containment |
 | tool_manager.py | Provides Intelligent Engine-side tool policy helpers; the Tool Manager folder itself is passive |
 | qa_manager.py | Enforces Engineer self-test evidence before the two final-QA results |
-| report_manager.py | Builds a final report from supplied execution, QA, and evidence records |
+| report_manager.py | Builds a CLI Markdown Task Final Report string; never writes a report file |\n| readiness_manager.py | Evaluates raw MCP readiness evidence and owns the Development Ready decision |
 | config.py | Resolves Core, Engineer Team, MCP Server, and runtime paths |
 
 ## Current implementation status
 
 These modules establish boundaries and validation helpers; they do not, by themselves, prove a fully autonomous end-to-end runtime.
 
-- workflow.py currently prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
+- readiness_manager.py evaluates the MCP session's raw evidence; all 25 Engineer records must be PASS and all mandatory runtime checks must pass before Development Ready. NO_CHANGE does not count as initial activation proof.\n- workflow.py currently prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
 - qa_manager.py validates evidence supplied for the selected domain Engineers' self-tests and the two final-QA results; it accepts NOT_APPLICABLE only with a reason and evidence. It does not launch the QA Engineers itself. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
 - Initial Follow Agent readiness verification does not install a predefined QA toolset. QA tools are selected and installed only when the actual project/task requires them; the connected IDE AI Agent performs permitted host operations and supplies evidence.
 - report_manager.py builds and renders a Markdown Task Final Report string for the connected AI Agent to print in its CLI. It never writes a report file and does not independently verify host execution.
-- `Tool Manager/` is only a flat shared storage location and authoritative reference; it is not a service, agent, installer, registry, or autonomous manager. Every Engineer checks it first, uses compatible tools already present, and may install a missing required tool into the folder (or its supported host location) within its permissions. Intelligent Engine may also perform or coordinate discovery, installation, verification, usage tracking, updates, and deletion through the connected IDE AI Agent. `tool_manager.py` contains Engine-side policy helpers only. Actual host operations require live connected-agent execution and evidence.
+- `Tool Manager/` is only a flat shared storage location and authoritative reference; it is not a service, agent, installer, registry, or autonomous manager. Every Engineer checks it first and may install a missing required tool within permissions. `tool_manager.py` records verified tool-use metadata and identifies 30-day-unused candidates; it does not install or uninstall tools. Actual host operations require live connected-agent execution and evidence.
 - QA Automation Engineer owns final end-to-end automated testing; QA Testing Engineer owns final end-to-end manual/application testing. These are the designated final QA gates, distinct from each Domain Engineer's basic self-tests.
 
 ## Mandatory Task Final Report
