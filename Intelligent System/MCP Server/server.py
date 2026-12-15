@@ -68,6 +68,8 @@ REQUIRED_RUNTIME_CHECKS = (
     "task_state_recovery_after_restart",
     "qa_failure_repair_and_retest",
     "host_permission_enforcement",
+    "project_root_cleanliness_and_path_containment",
+    "desktop_application_launch_and_gui_smoke_test",
 )
 
 mcp = FastMCP(SERVER_NAME)
@@ -173,6 +175,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "record_engineer_readiness",
             "record_runtime_check",
             "get_readiness_report",
+            "generate_task_final_report",
         ],
         "not_yet_automated_inside_engine": [
             "host_agent_gateway_binding_and_task_execution",
