@@ -1,39 +1,56 @@
 # Tool Manager
 
-Centralized shared tool storage and lifecycle owner for all 25 Engineers.
+Centralized flat storage and lifecycle owner for all managed tools used by the 25 Engineers.
 
-## Ownership
+## Required layout
 
-Tool Manager is the only component authorized to install, update, store, register, move, or uninstall managed tools. Engineers discover tools, explain their domain need, request them, and use authorized shared installations. Intelligent Engine coordinates requests and enforces policy; MCP Server remains only the connection gateway.
+There are no category, domain, registry, installation, configuration, adapter, verification, or cleanup subfolders inside Tool Manager.
 
-## Layout
+All folder-based portable tool payloads must be placed directly at this level. All standalone tool files and launchers must also be placed directly at this level. Do not create Engineer-specific or tool-category subfolders.
 
-- `Tools/<Domain or shared category>/`: centralized managed tool locations. QA baseline references are documented under `Tools/QA Automation/` and `Tools/QA Testing/`.
-- `Registry/`: canonical tool inventory, versions, install scope/path, supported domains, dependencies, permissions, last-used timestamp, verification evidence, and status.
-- `Installation/`: Tool Manager installation/update/uninstall workflow metadata and safe staging. Do not commit installers, binaries, caches, virtual environments, or generated runtime payloads.
-- `Configuration/`: managed tool configuration templates and non-secret settings.
+```text
+Tool Manager/
+├── README.md
+├── <Tool A>
+├── <Tool B>
+├── <Tool C>
+└── ...
+```
 
-## Rules
+The names above are placeholders, not actual installed tools. Do not create empty placeholder folders. Keep the Tool Manager root flat.
 
-1. Check host and Tool Manager installations for a compatible version before installing; reuse rather than duplicate.
-2. All Engineer tool requests route to Tool Manager. Engineers never independently install, update, move, or delete managed tools.
-3. Tool Manager validates domain relevance, compatibility, security, licensing, dependencies, host constraints, and whether the installation can be shared.
-4. Use shared installations and least-privilege access. A tool may be exposed to multiple Engineers only when their domain permissions allow it.
-5. Paid subscriptions, license purchases, credentials, and high-risk/system-wide changes require Owner approval unless already explicitly authorized.
-6. Some desktop apps require host-level installation. Tool Manager still owns their registry entry, version/verification evidence, configuration ownership, and uninstall decision; do not pretend such apps are portable folder installs.
-7. Every install/update/remove operation records actor/requesting Engineer, tool/version, action, timestamp, scope/path, result, and verification evidence.
-8. Deletion is centralized: only Tool Manager may remove a managed tool. Check active tasks, consumers, dependencies, mandatory QA baseline, and rollback requirements first. A 30-day unused tool is only a cleanup candidate, never an automatic deletion trigger by itself.
-9. Secrets, private user data, installers, binaries, caches, virtual environments, recordings, and generated runtime payloads must not be committed to Git. Keep actual runtime-managed payloads in designated local Tool Manager storage and keep only safe source/configuration/metadata in the repository.
-10. If the host cannot support a shared folder install, record the actual host installation path and manage it centrally. Never duplicate a tool just to make its folder appear under Tool Manager.
+Some desktop applications and system packages require installation in their supported host locations and cannot physically reside inside this directory. In those cases, install them in the required host location and manage their ownership, version, configuration, verification evidence, and uninstall decision centrally through Tool Manager. Never fake a portable copy or duplicate an existing installation just to make it appear here.
 
-## QA baseline
+## Ownership and workflow
 
-- QA Automation: pytest; Playwright + Chromium; Node.js + Newman; allure-pytest + Allure Commandline.
-- QA Testing: Postman desktop; Fiddler Everywhere; OBS Studio; Chrome or Edge with verified built-in DevTools.
-- Robot Framework and Appium remain optional.
+- Tool Manager is the only owner authorized to install, update, store, register, move, or uninstall managed tools.
+- Engineers identify a domain need, request the tool through Intelligent Engine, and use approved shared installations. They never independently install, update, move, or delete managed tools.
+- Intelligent Engine coordinates requests and enforces policy. MCP Server remains only the connection gateway; Tool Manager is not a separate Engine or service.
+- Check compatible existing host/shared installations before installing. Reuse them rather than creating duplicates.
+- Validate domain relevance, compatibility, security, licensing, dependencies, host constraints, permissions, and active consumers before changes.
+- Paid subscriptions, license purchases, credentials, and high-risk/system-wide changes require Owner approval unless already explicitly authorized.
+- Record tool name, version, actual install path, requesting Engineer, supported domains, action, timestamp, result, and verification evidence in the runtime's approved metadata mechanism. Do not create a Registry subfolder here.
+- Before removal, check active tasks, all consumers, dependencies, mandatory QA baseline, and rollback requirements. A tool unused for 30 days is only a cleanup candidate, never an automatic deletion trigger by itself.
+- Do not commit installers, binaries, caches, virtual environments, recordings, secrets, private data, or generated runtime payloads to Git. Keep actual runtime payloads in approved local storage; keep only safe source/configuration/documentation in the repository.
 
-Both QA Engineers retain their independent testing responsibilities. Their tool ownership is centralized here; their Engineer folders must not contain a `Tools/` directory.
+## Mandatory QA baseline
 
-## Current implementation boundary
+QA Automation Engineer:
+- Python pytest
+- Python Playwright + Chromium browser runtime
+- Node.js runtime + Newman CLI
+- allure-pytest + Allure Commandline
 
-This directory and policy establish centralized ownership and storage layout. A live installer/runtime adapter and actual host-side migration must be separately verified before claiming tools have physically moved or automated install/uninstall is operational.
+QA Testing Engineer:
+- Postman desktop
+- Fiddler Everywhere
+- OBS Studio
+- Chrome or Microsoft Edge with verified built-in DevTools
+
+Robot Framework and Appium are optional, not unconditional baseline requirements.
+
+Both QA Engineers request and use centrally managed tools. Their Engineer directories must not contain local `Tools/` folders. Check and reuse compatible existing host installations; verify versions and actual launch/import/browser checks before reporting success. The Owner's authorization for the named QA baseline does not authorize unrelated software, paid licenses, credentials, or unrelated system changes.
+
+## Implementation boundary
+
+This README defines the required flat layout and centralized ownership policy. It does not prove that tools are installed on the host. A live installer/runtime adapter, host-side installation, verification, and migration must be implemented and tested separately before claiming those operations are operational.
