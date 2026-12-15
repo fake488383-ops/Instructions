@@ -273,27 +273,16 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
 
 @mcp.tool()
 def get_readiness_report() -> dict[str, Any]:
-    """Return evidence-based readiness without treating missing execution as PASS."""
-    audit = SESSION["local_audit"]
-    engineers = SESSION["engineer_checks"]
-    runtime = SESSION["runtime_checks"]
-    passed_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") == "PASS"]
-    missing_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") != "PASS"]
-    passed_runtime = [n for n in REQUIRED_RUNTIME_CHECKS if runtime.get(n, {}).get("status") in {"PASS", "NOT_APPLICABLE"}]
-    missing_runtime = [n for n in REQUIRED_RUNTIME_CHECKS if n not in passed_runtime]
-    ready = bool(audit and audit.get("status") == "PASS" and SESSION["agent_connection"] and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime)
+    """Return raw readiness evidence; Intelligent Engine makes the readiness decision."""
     return {
-        "status": "READY_FOR_DEVELOPMENT" if ready else "VERIFICATION_INCOMPLETE",
-        "development_ready": ready,
-        "local_audit_status": audit.get("status", "NOT_RUN") if audit else "NOT_RUN",
-        "ide_agent_mcp_connection": "PASS" if SESSION["agent_connection"] else "NOT_VERIFIED",
-        "engineers": {"required": len(ENGINEER_NAMES), "passed": len(passed_engineers), "missing_or_failed": missing_engineers,
-                      "records": [engineers[r] for r in ENGINEER_NAMES if r in engineers]},
-        "runtime_checks": {"required": len(REQUIRED_RUNTIME_CHECKS), "passed": len(passed_runtime),
-                           "missing_or_failed": missing_runtime, "records": [runtime[n] for n in REQUIRED_RUNTIME_CHECKS if n in runtime]},
-        "note": "Only actual evidence counts. This report does not prove host permissions, execution, or GUI behavior unless recorded with evidence.",
+        "local_audit": SESSION["local_audit"],
+        "agent_connection": SESSION["agent_connection"],
+        "engineer_checks": [SESSION["engineer_checks"][r] for r in ENGINEER_NAMES if r in SESSION["engineer_checks"]],
+        "runtime_checks": [SESSION["runtime_checks"][n] for n in REQUIRED_RUNTIME_CHECKS if n in SESSION["runtime_checks"]],
+        "engineer_roles_required": len(ENGINEER_NAMES),
+        "runtime_checks_required": list(REQUIRED_RUNTIME_CHECKS),
+        "note": "Raw evidence only. Intelligent Engine evaluates the readiness gate; this MCP gateway does not declare Development Ready.",
     }
-
 
 @mcp.tool()
 def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) -> dict[str, Any]:
