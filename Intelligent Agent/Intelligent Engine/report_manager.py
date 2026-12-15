@@ -20,21 +20,28 @@ def _cell(value: Any) -> str:
 
 
 def render_final_report_markdown(report: dict[str, Any]) -> str:
-    """Render the report as Markdown for the connected AI Agent to print in its CLI."""
+    """Render completion first, followed by the four canonical report sections."""
     execution = report.get("execution", {})
     qa = report.get("qa", {})
     results = qa.get("results", {}) if isinstance(qa, dict) else {}
+    qa_details = {
+        "Execution and verification": execution,
+        "QA Automation Engineer": results.get("QA Automation Engineer", qa.get("automation", "NOT REPORTED")),
+        "QA Testing Engineer": results.get("QA Testing Engineer", qa.get("manual", "NOT REPORTED")),
+        "Blockers": report.get("blockers", "NONE"),
+        "Remaining work": report.get("remaining_work", "NONE"),
+        "Next action and owner": report.get("next_action", "NONE"),
+    }
     rows = [
-        ("Task", {"task_id": report.get("task_id"), "description": report.get("prompt")}),
-        ("Overall status", report.get("status")),
+        ("Completion Status", {
+            "task_id": report.get("task_id"),
+            "description": report.get("prompt"),
+            "overall_status": report.get("status"),
+            "generated_at": report.get("generated_at"),
+        }),
         ("Before / After Comparison", report.get("before_after", "Not supplied")),
         ("Engineering Work Summary", report.get("engineering_summary", report.get("evidence", []))),
-        ("Execution and Verification", execution),
-        ("QA Automation", results.get("QA Automation Engineer", qa.get("automation", "NOT REPORTED"))),
-        ("QA Testing", results.get("QA Testing Engineer", qa.get("manual", "NOT REPORTED"))),
-        ("Blockers", report.get("blockers", "NONE")),
-        ("Remaining Work", report.get("remaining_work", "NONE")),
-        ("Next Action", report.get("next_action", "NONE")),
+        ("QA Testing & Verification", qa_details),
         ("Improvement Suggestions", report.get("suggestions", "Not supplied")),
     ]
     lines = [
@@ -44,8 +51,7 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
         "|---|---|",
     ]
     lines.extend(f"| {name} | {_cell(value)} |" for name, value in rows)
-    return "\n".join(lines) + "\n"
-
+    return "\\n".join(lines) + "\\n"
 
 def build_final_report(task: dict[str, Any], execution: dict[str, Any],
                        qa: dict[str, Any], evidence: list[dict[str, Any]]) -> dict[str, Any]:
