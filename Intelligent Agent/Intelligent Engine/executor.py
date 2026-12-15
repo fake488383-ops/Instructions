@@ -1,4 +1,4 @@
-"""Execution boundary between Intelligent Core and the connected host AI agent."""
+"""Execution boundary between Intelligent Engine and the connected host AI agent."""
 from __future__ import annotations
 
 from typing import Any, Protocol
