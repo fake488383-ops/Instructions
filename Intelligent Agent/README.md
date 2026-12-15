@@ -143,7 +143,7 @@ Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur
 4. **Plan:** Intelligent Engine dependencies, ownership, risks aur execution sequence coordinate kare.
 5. **Execute:** Relevant Engineers apne domains mein kaam karein; independent work sirf dependency/conflict checks ke baad parallel ho sakta hai.
 6. **Verify:** Engineers apna work self-check karein; final QA apne respective Engineer instructions ke mutabiq ho.
-7. **Repair:** Failures owning Engineer ko return hon; repair ke baad relevant checks dobara run hon.
+7. **Repair:** QA findings pehle Intelligent Engine ko report hon; Engine responsible Domain Engineer ko fix assign kare, self-test evidence verify kare, phir relevant QA Engineers ko retest ke liye reactivate kare.
 8. **Deliver:** Evidence-based report, unresolved blockers aur next steps present hon.
 
 ### System completion rule
