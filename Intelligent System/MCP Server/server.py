@@ -416,3 +416,9 @@ def generate_task_final_report(task_id: str, report_data: dict[str, Any]) -> dic
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
+
+
+# Register controlled workspace and host-execution capabilities.
+from runtime_tools import register_runtime_tools
+
+register_runtime_tools(mcp, REPOSITORY_ROOT)
