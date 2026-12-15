@@ -59,7 +59,7 @@ Age alone never authorizes deletion. Cleanup is dry-run by default. Actual remov
 
 - Engineers may directly request a tool installation or update through the Tool Manager interface as part of their authorized task.
 - Tool Manager checks current version and compatibility, performs the update through the host adapter, preserves rollback where supported, and records the outcome.
-- After installation or update, Tool Manager must verify the live installed state and available health/compatibility checks before reporting success.
+- After installation or update, Tool Manager must verify the live installed state and requested version through the adapter's live inventory. If inventory is unavailable or the requested version is absent, return a verification failure and do not mark the registry entry as installed/updated.
 - If a required adapter capability is unavailable, return `NOT_AVAILABLE` or a clear blocked result; never infer success from configuration, registry entries, or folder presence.
 - Successful updates must be followed by relevant regression checks before continued use where compatibility risk exists.
 
@@ -70,6 +70,6 @@ Optional capabilities: `list_installed_tools`, `check_tool_dependencies`, `check
 ## Tests
 
 Run from repository root:
-`python -m unittest discover -s "Intelligent System/Intelligent Engine/tests" -v`
+`python -m unittest discover -s "Intelligent System/Intelligent Engine/Tests" -v`
 
 Test scripts, test data, reports, logs, and temporary outputs must be stored under `Intelligent System/`, never in the repository root.
