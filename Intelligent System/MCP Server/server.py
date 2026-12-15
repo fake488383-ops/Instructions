@@ -266,7 +266,7 @@ def get_readiness_report() -> dict[str, Any]:
     engineers = SESSION["engineer_checks"]
     runtime = SESSION["runtime_checks"]
     passed_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") in {"PASS", "NO_CHANGE"}]
-    missing_engineers = [r for r in ENGINEER_NAMES if r not in engineers]
+    missing_engineers = [r for r in ENGINEER_NAMES if engineers.get(r, {}).get("status") not in {"PASS", "NO_CHANGE"}]
     passed_runtime = [n for n in REQUIRED_RUNTIME_CHECKS if runtime.get(n, {}).get("status") in {"PASS", "NOT_APPLICABLE"}]
     missing_runtime = [n for n in REQUIRED_RUNTIME_CHECKS if n not in passed_runtime]
     ready = bool(audit and audit.get("status") == "PASS" and SESSION["agent_connection"] and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime)
@@ -275,7 +275,7 @@ def get_readiness_report() -> dict[str, Any]:
         "development_ready": ready,
         "local_audit_status": audit.get("status", "NOT_RUN") if audit else "NOT_RUN",
         "ide_agent_mcp_connection": "PASS" if SESSION["agent_connection"] else "NOT_VERIFIED",
-        "engineers": {"required": len(ENGINEER_NAMES), "passed": len(passed_engineers), "missing": missing_engineers,
+        "engineers": {"required": len(ENGINEER_NAMES), "passed": len(passed_engineers), "missing_or_failed": missing_engineers,
                       "records": [engineers[r] for r in ENGINEER_NAMES if r in engineers]},
         "runtime_checks": {"required": len(REQUIRED_RUNTIME_CHECKS), "passed": len(passed_runtime),
                            "missing_or_failed": missing_runtime, "records": [runtime[n] for n in REQUIRED_RUNTIME_CHECKS if n in runtime]},
