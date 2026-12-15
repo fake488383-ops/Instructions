@@ -5,7 +5,7 @@ Yeh **single, universal Central MCP Server** hai. Kilo Code aur doosre MCP-compa
 ## Responsibilities
 
 - **MCP Server:** MCP communication, tool discovery, workspace access, narrowly profiled project checks aur permission request gateway.
-- **Intelligent Agent:** system ka brain; task analysis, planning, decisions, Engineer coordination aur tool-management ownership.
+- **Intelligent Core:** system ka central coordinator; task analysis, planning, decisions, Engineer coordination aur tool-management ownership.
 - **Connected AI Agent:** MCP client; server ke exposed tools invoke karta hai.
 - **Engineer Team:** specialist domain work; QA owners `QA Automation Engineer` aur `QA Testing Engineer`.
 
@@ -15,7 +15,7 @@ MCP Server AI brain nahi hai aur task planning/Engineer coordination ka duplicat
 
 - MCP communication and tool discovery.
 - Workspace overview, listing, UTF-8 read/write; repository-root path containment.
-- Tool availability discovery (installation/management Intelligent Agent/Tool Manager ka kaam hai).
+- Tool discovery aur controlled project operations MCP Server ke exposed tools se hotay hain; task decisions aur coordination Intelligent Core ki responsibility hain.
 - Narrow command profiles: version checks, read-only Git diagnostics, workspace-contained pytest/ruff/pyright checks.
 - Permission status and permission requests.
 - Existing task/evidence tools remain available in the server capability list.
@@ -27,7 +27,7 @@ MCP Server AI brain nahi hai aur task planning/Engineer coordination ka duplicat
 3. User trusted local host terminal se yeh command chalata hai:
 
 ```powershell
-python "Intelligent System/MCP Server/permission_admin.py" --policy "Intelligent System/MCP Server/runtime/permissions.json" --request-id "perm-000001" --decision APPROVE
+python "Intelligent Agent/MCP Server/permission_admin.py" --policy "Intelligent Agent/MCP Server/runtime/permissions.json" --request-id "perm-000001" --decision APPROVE
 ```
 
 Denial ke liye `--decision DENY` use karein. Request ID `permission_status` se copy karein. Approval helper MCP tool ke taur par register nahi hota.
@@ -41,14 +41,14 @@ Generic arbitrary command execution allowlist nahi hai. `python -c`, `node -e`, 
 ## Protected workspace boundaries
 
 - Workspace paths configured repository root ke andar confined hain.
-- `AGENTS.md` aur `Intelligent System/README.md` MCP write tool se protected hain.
+- `AGENTS.md` aur `Intelligent Agent/README.md` MCP write tool se protected hain.
 - Git internals aur sensitive credential files read/list se hidden/blocked hain.
 - Yeh full OS sandbox nahi. Server ko least-privilege OS account ke under run karein.
 
 ## Setup and direct client connection
 
 1. Python 3.10+ install karein.
-2. `python -m pip install -r "Intelligent System/MCP Server/requirements.txt"`
+2. `python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"`
 3. MCP client config mein local Python interpreter aur server script ka absolute path set karein; `mcp-client.example.json` dekhein.
 4. Har compatible local MCP client isi server ko directly stdio se launch/connect kar sakta hai. Remote clients ke liye remote-compatible transport aur authentication separately deploy/test karna hoga.
 5. Client reload karke `system_status`, `get_system_capabilities`, `permission_status` aur `verify_agent_connection` invoke karein.
