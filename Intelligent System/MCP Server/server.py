@@ -164,8 +164,8 @@ def get_system_capabilities() -> dict[str, Any]:
             "get_readiness_report",
         ],
         "not_yet_automated_inside_engine": [
-            "autonomous_code_repair_without_ide_agent",
-            "durable_readiness_session_across_server_restarts",
+            "host_agent_gateway_binding_and_task_execution",
+            "automatic_mcp_process_supervision_and_restart",
             "host_specific_desktop_ui_testing",
         ],
         "connection_model": (
