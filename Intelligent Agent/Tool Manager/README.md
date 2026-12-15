@@ -21,10 +21,12 @@ The names above are placeholders, not actual installed tools. Do not create empt
 
 Some desktop applications and system packages require installation in their supported host locations and cannot physically reside inside this directory. In those cases, install them in the required host location and manage their ownership, version, configuration, verification evidence, and uninstall decision centrally through Tool Manager. Never fake a portable copy or duplicate an existing installation just to make it appear here.
 
-## Ownership and workflow
+## Access, ownership, and workflow
 
+- All 25 Engineers are authorized to use relevant tools available through this shared Tool Manager for their assigned domain work and basic self-testing, subject to compatibility, security, licensing, and permission controls.
+- Every Engineer must treat this README as the authoritative Tool Manager reference. There are no separate Engineer-local tool stores.
 - Tool Manager is the only owner authorized to install, update, store, register, move, or uninstall managed tools.
-- Engineers identify a domain need, request the tool through Intelligent Engine, and use approved shared installations. They never independently install, update, move, or delete managed tools.
+- Engineers identify a domain need, request access or a missing tool through Intelligent Engine/Tool Manager, and use approved shared installations. They never independently install, update, move, or delete managed tools.
 - Intelligent Engine coordinates requests and enforces policy. MCP Server remains only the connection gateway; Tool Manager is not a separate Engine or service.
 - Check compatible existing host/shared installations before installing. Reuse them rather than creating duplicates.
 - Validate domain relevance, compatibility, security, licensing, dependencies, host constraints, permissions, and active consumers before changes.
@@ -49,7 +51,7 @@ QA Testing Engineer:
 
 Robot Framework and Appium are optional, not unconditional baseline requirements.
 
-Both QA Engineers request and use centrally managed tools. Their Engineer directories must not contain local `Tools/` folders. Check and reuse compatible existing host installations; verify versions and actual launch/import/browser checks before reporting success. The Owner's authorization for the named QA baseline does not authorize unrelated software, paid licenses, credentials, or unrelated system changes.
+Both QA Engineers use the same shared Tool Manager as the other 23 Engineers; their separate responsibilities do not create separate tool stores. QA Automation Engineer owns final end-to-end automated testing. QA Testing Engineer owns final end-to-end manual/application testing. Both perform complete final QA within their respective testing modes after Domain Engineers complete basic self-tests. Their Engineer directories must not contain local `Tools/` folders. Check and reuse compatible existing host installations; verify versions and actual launch/import/browser checks before reporting success. The Owner's authorization for the named QA baseline does not authorize unrelated software, paid licenses, credentials, or unrelated system changes.
 
 ## Implementation boundary
 
