@@ -58,6 +58,15 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
         self.assertEqual(len(server.ENGINEER_NAMES), 25)
 
+    def test_readiness_tool_returns_evidence_without_declaring_ready(self):
+        report = server.get_readiness_report()
+        self.assertNotIn("development_ready", report)
+        self.assertEqual(report["engineer_roles_required"], 25)
+
+    def test_readiness_does_not_accept_no_change_as_activation(self):
+        with self.assertRaises(ValueError):
+            server.record_engineer_readiness("Architecture Engineer", "NO_CHANGE", "No activation performed")
+
 
 if __name__ == "__main__":
     unittest.main()
