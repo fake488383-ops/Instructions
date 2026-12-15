@@ -115,7 +115,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path) -> None:
     @mcp.tool()
     def run_project_command(command: str, args: list[str] | None = None, cwd: str = ".", timeout_seconds: int = 60) -> dict[str, Any]:
         """Run an allowlisted command in the repository; requires explicit local execution enablement."""
-        if Path(command).name != command or "/" in command or "\\\\" in command:
+        if Path(command).name != command or "/" in command or "\\" in command:
             raise PermissionError("Pass a command name from PATH, not an executable path.")
         executable = Path(command).name.lower()
         if executable not in DEFAULT_COMMANDS:
