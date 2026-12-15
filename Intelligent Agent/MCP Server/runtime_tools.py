@@ -20,14 +20,14 @@ MAX_WRITE_BYTES = 1_000_000
 MAX_OUTPUT_CHARS = 20_000
 DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "node", "npm", "ruff", "pyright"}
 BLOCKED_GIT_ARGS = {"reset", "clean", "push", "filter-branch", "update-ref", "rebase"}
-PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "Intelligent Agent/README.md", "Intelligent Agent/Intelligent Engine/README.md", "Intelligent Agent/MCP Server/README.md"}
+PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "agent.py", "Intelligent Agent/README.md", "Intelligent Agent/Intelligent Engine/README.md", "Intelligent Agent/MCP Server/README.md"}
 SENSITIVE_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519"}
 SCOPES = {
     "workspace.read", "workspace.write", "command.execute", "tools.discover",
     "dependencies.install", "git.write", "process.manage", "environment.read",
     "browser.automation", "logs.read", "qa.execute",
 }
-AUTO_GRANTED = {"workspace.read", "tools.discover", "logs.read"}
+AUTO_GRANTED = {"workspace.read", "workspace.write", "command.execute", "tools.discover", "logs.read", "qa.execute"}
 DESTRUCTIVE_SCOPES = {"dependencies.install", "git.write", "process.manage", "environment.read", "browser.automation"}
 
 
