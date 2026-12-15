@@ -11,6 +11,8 @@ ENGINE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE_ROOT))
 
 import lifecycle_manager
+import qa_manager
+import report_manager
 from tool_manager import may_remove_tool, record_tool_usage, unused_tool_candidates
 
 
@@ -71,6 +73,58 @@ class LifecycleDueCheckTests(unittest.TestCase):
             self.assertEqual(first["status"], "PASS")
             self.assertFalse(expired.exists())
             self.assertEqual(second["status"], "NOT_DUE")
+
+
+
+class QAGateAndReportTests(unittest.TestCase):
+    def test_only_selected_engineers_are_required_for_final_qa(self):
+        engineer = {
+            "engineer": "Frontend Engineer",
+            "status": "PASS",
+            "self_test": {"outcome": "PASS", "checks": ["component test"], "evidence": ["test output"]},
+        }
+        automation = {
+            "status": "PASS",
+            "final_qa": {"kind": "AUTOMATED_FINAL_QA", "outcome": "PASS", "checks": ["suite"], "evidence": ["pytest output"]},
+        }
+        manual = {
+            "status": "PASS",
+            "final_qa": {"kind": "MANUAL_FINAL_QA", "outcome": "PASS", "checks": ["UI flow"], "evidence": ["browser recording"]},
+        }
+        result = qa_manager.qa_gate([engineer], automation, manual)
+        self.assertEqual(result["status"], "PASS")
+        self.assertTrue(result["ready_for_final_qa"])
+
+    def test_not_applicable_requires_a_reason_and_evidence(self):
+        engineer = {
+            "engineer": "Backend Engineer",
+            "status": "NO_CHANGE",
+            "rationale": "Task contains no backend work.",
+        }
+        automation = {
+            "status": "NOT_APPLICABLE",
+            "final_qa": {
+                "kind": "AUTOMATED_FINAL_QA", "outcome": "NOT_APPLICABLE",
+                "reason": "No executable software changed.", "evidence": ["scope review"],
+            },
+        }
+        manual = {
+            "status": "PASS",
+            "final_qa": {"kind": "MANUAL_FINAL_QA", "outcome": "PASS", "checks": ["review"], "evidence": ["review notes"]},
+        }
+        self.assertEqual(qa_manager.qa_gate([engineer], automation, manual)["status"], "PASS")
+        automation["final_qa"].pop("reason")
+        self.assertEqual(qa_manager.qa_gate([engineer], automation, manual)["status"], "BLOCKED")
+
+    def test_final_report_is_markdown_output_not_a_file(self):
+        qa = {"status": "PASS", "results": {"QA Automation Engineer": {"status": "PASS"}, "QA Testing Engineer": {"status": "PASS"}}}
+        report = report_manager.build_final_report(
+            {"task_id": "IS-TEST", "prompt": "Test task"},
+            {"status": "PASS"}, qa, [{"evidence": "checks passed"}],
+        )
+        self.assertEqual(report["status"], "COMPLETED")
+        self.assertIn("# Task Final Report", report["markdown"])
+        self.assertIn("| Section | Details |", report["markdown"])
 
 
 if __name__ == "__main__":
