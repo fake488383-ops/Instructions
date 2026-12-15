@@ -1,4 +1,4 @@
-"""Intelligent System MCP Server.
+"""Intelligent Agent MCP Server.
 
 A standalone MCP communication and controlled-tool gateway used by Intelligent Engine
 through a connected IDE AI Agent. The connected IDE AI Agent supplies reasoning
@@ -16,12 +16,17 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-SERVER_NAME = "Intelligent System"
+SERVER_NAME = "Intelligent Agent"
 PROTOCOL_INTERFACE_VERSION = "2.0.0"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
-SYSTEM_ROOT = Path(os.environ.get("INTELLIGENT_SYSTEM_ROOT", str(MCP_SERVER_DIR.parent))).expanduser().resolve()
-REPOSITORY_ROOT = SYSTEM_ROOT.parent
-ENGINEERS_DIR = (SYSTEM_ROOT / "Engineer Team").resolve()
+AGENT_ROOT = Path(
+    os.environ.get(
+        "INTELLIGENT_AGENT_ROOT",
+        os.environ.get("INTELLIGENT_SYSTEM_ROOT", str(MCP_SERVER_DIR.parent)),
+    )
+).expanduser().resolve()
+REPOSITORY_ROOT = AGENT_ROOT.parent
+ENGINEERS_DIR = (AGENT_ROOT / "Engineer Team").resolve()
 RUNTIME_DIR = (MCP_SERVER_DIR / "runtime").resolve()
 SESSION_PATH = RUNTIME_DIR / "session.json"
 REPORTS_DIR = RUNTIME_DIR / "reports"
@@ -202,7 +207,7 @@ def verify_agent_connection(client_name: str) -> dict[str, Any]:
 def run_readiness_audit() -> dict[str, Any]:
     """Check the real standalone MCP and 25-Engineer profile structure."""
     checks = []
-    checks.append({"check": "system_root_exists", "status": "PASS" if SYSTEM_ROOT.is_dir() else "FAIL", "evidence": str(SYSTEM_ROOT)})
+    checks.append({"check": "intelligent_agent_root_exists", "status": "PASS" if AGENT_ROOT.is_dir() else "FAIL", "evidence": str(AGENT_ROOT)})
     checks.append({"check": "engineer_team_exists", "status": "PASS" if ENGINEERS_DIR.is_dir() else "FAIL", "evidence": str(ENGINEERS_DIR)})
     for role in ENGINEER_NAMES:
         path = _engineer_instruction_path(role)
