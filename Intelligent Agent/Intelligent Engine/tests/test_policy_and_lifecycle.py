@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ENGINE_ROOT = Path(__file__).resolve().parents[1]
+TEST_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE_ROOT))
 
 import lifecycle_manager
@@ -20,7 +21,7 @@ from tool_manager import may_remove_tool, record_tool_usage, unused_tool_candida
 
 class ToolUsagePolicyTests(unittest.TestCase):
     def test_records_real_use_and_flags_only_after_30_days(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(dir=TEST_ROOT) as directory:
             metadata = Path(directory) / "tool_usage.json"
             used_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
             record_tool_usage(
