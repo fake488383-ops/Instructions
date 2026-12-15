@@ -1,6 +1,6 @@
 # Tool Manager
 
-Centralized flat storage and lifecycle owner for all managed tools used by the 25 Engineers.
+Tool Manager is a **passive folder and authoritative reference/location only**. It is not an agent, service, manager process, installer, orchestrator, or autonomous worker. It does not make decisions or perform actions. The Engineers and Intelligent Engine perform all tool-related work.
 
 ## Required layout
 
@@ -25,14 +25,15 @@ Some desktop applications and system packages require installation in their supp
 
 - All 25 Engineers are authorized to use relevant tools available through this shared Tool Manager for their assigned domain work and basic self-testing, subject to compatibility, security, licensing, and permission controls.
 - Every Engineer must treat this README as the authoritative Tool Manager reference. There are no separate Engineer-local tool stores.
-- Tool Manager is the only owner authorized to install, update, store, register, move, or uninstall managed tools.
-- Engineers identify a domain need, request access or a missing tool through Intelligent Engine/Tool Manager, and use approved shared installations. They never independently install, update, move, or delete managed tools.
-- Intelligent Engine coordinates requests and enforces policy. MCP Server remains only the connection gateway; Tool Manager is not a separate Engine or service.
+- The Tool Manager directory is only the shared location/reference. It performs no work and has no independent authority or runtime behavior.
+- When an Engineer needs a tool, it checks this folder and approved host locations first. If a compatible tool is present, the Engineer uses it. If it is missing, the responsible Engineer may install/place it in this flat folder when it is a portable tool, or install it in its required supported host location when it is a desktop/system package, subject to project permissions and security/licensing rules.
+- Intelligent Engine may also perform or coordinate tool discovery, installation, verification, updates, cleanup, and removal through the connected IDE AI Agent and available host adapters. It owns system-level decisions and lifecycle oversight; it does not delegate work to a fictional Tool Manager service.
+- The Engineer or Intelligent Engine that performs an action is responsible for recording actual path, version, requester/owner, timestamp, usage, result, and verification evidence in the approved runtime metadata mechanism. Tool Manager itself does not register or track anything.
+- MCP Server remains only the connection gateway; it does not own tool orchestration or installation.
 - Check compatible existing host/shared installations before installing. Reuse them rather than creating duplicates.
 - Validate domain relevance, compatibility, security, licensing, dependencies, host constraints, permissions, and active consumers before changes.
 - Paid subscriptions, license purchases, credentials, and high-risk/system-wide changes require Owner approval unless already explicitly authorized.
-- Record tool name, version, actual install path, requesting Engineer, supported domains, action, timestamp, result, and verification evidence in the runtime's approved metadata mechanism. Do not create a Registry subfolder here.
-- Before removal, check active tasks, all consumers, dependencies, mandatory QA baseline, and rollback requirements. A tool unused for 30 days is only a cleanup candidate, never an automatic deletion trigger by itself.
+- Intelligent Engine checks tool usage and may delete/uninstall a managed tool after 30 consecutive days of non-use, but only after verifying active tasks, all Engineer consumers, dependencies, mandatory QA baseline, project references, and rollback requirements. The Engineer or Intelligent Engine performs the actual deletion through the connected host agent; the Tool Manager folder does not.
 - Do not commit installers, binaries, caches, virtual environments, recordings, secrets, private data, or generated runtime payloads to Git. Keep actual runtime payloads in approved local storage; keep only safe source/configuration/documentation in the repository.
 
 ## Mandatory QA baseline
@@ -55,4 +56,4 @@ Both QA Engineers use the same shared Tool Manager as the other 23 Engineers; th
 
 ## Implementation boundary
 
-This README defines the required flat layout and centralized ownership policy. It does not prove that tools are installed on the host. A live installer/runtime adapter, host-side installation, verification, and migration must be implemented and tested separately before claiming those operations are operational.
+This README defines the flat shared location and operating rules only. It does not implement or execute anything. Actual discovery, installation, updates, verification, usage tracking, and deletion must be performed by an Engineer or Intelligent Engine through the connected IDE AI Agent and available host adapters. Do not describe Tool Manager as an autonomous component or claim host operations without live evidence.
