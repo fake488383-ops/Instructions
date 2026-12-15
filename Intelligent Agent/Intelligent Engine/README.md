@@ -6,7 +6,7 @@ Intelligent Engine is the single central coordinator of Intelligent Agent. It ow
 
 - **Intelligent Engine:** Coordinates the task lifecycle, keeps system-level decisions consistent, applies QA gates, and evaluates supplied evidence.
 - **Connected IDE AI Agent:** Performs contextual reasoning, code editing, commands, builds, tests, and other authorized host-side operations.
-- **MCP Server:** Provides the MCP communication gateway, exposed tools, permission checks, workspace operations, task evidence recording, and reporting endpoints.
+- **MCP Server:** Provides the MCP connection and authorized host-capability gateway. It may store raw readiness/task evidence, but it does not plan tasks, select/coordinate Engineers, enforce QA gates, decide completion, or generate report files.
 - **Engineer Team:** Provides domain ownership and specialist assessment. Final QA owners are QA Automation Engineer and QA Testing Engineer.
 
 ## Problem ownership
@@ -32,10 +32,10 @@ The 25 Engineers solve development-task problems only within their own domains, 
 
 These modules establish boundaries and validation helpers; they do not, by themselves, prove a fully autonomous end-to-end runtime.
 
-- workflow.py currently prepares a planning request; it does not execute an Engineer workflow.
+- workflow.py currently prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
-- qa_manager.py validates evidence supplied for Engineer self-tests and final QA; it does not launch the QA Engineers itself.
+- qa_manager.py validates evidence supplied for the selected domain Engineers' self-tests and the two final-QA results; it does not launch the QA Engineers itself. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
 - Initial Follow Agent readiness verification does not install a predefined QA toolset. QA tools are selected and installed only when the actual project/task requires them; the connected IDE AI Agent performs permitted host operations and supplies evidence.
 - report_manager.py formats supplied evidence; it does not independently verify host execution.
 - `Tool Manager/` is only a flat shared storage location and authoritative reference; it is not a service, agent, installer, registry, or autonomous manager. Every Engineer checks it first, uses compatible tools already present, and may install a missing required tool into the folder (or its supported host location) within its permissions. Intelligent Engine may also perform or coordinate discovery, installation, verification, usage tracking, updates, and deletion through the connected IDE AI Agent. `tool_manager.py` contains Engine-side policy helpers only. Actual host operations require live connected-agent execution and evidence.
@@ -83,9 +83,9 @@ A successful import, unit test, MCP tool response, or generated plan is evidence
 Intelligent Engine owns ongoing cleanup and resource-lifecycle coordination. The retention limit is **30 calendar days only**; do not configure 60-day, 90-day, or indefinite retention for routine operational data.
 
 - Automatically remove Intelligent Agent runtime logs, temporary files, transient execution artifacts, and routine task/QA reports once they are older than 30 days.
-- Run cleanup periodically and at suitable workflow boundaries; do not wait for a manual request. Record cleanup summaries and failures without retaining expired payloads.
+- Run the due check at workflow boundaries and execute cleanup when at least 24 hours have elapsed since the last successful run. Record cleanup summaries and failures. A host-level scheduled task is not currently claimed.
 - Intelligent Engine reviews tool usage continuously. After 30 consecutive days without use, it may delete/uninstall the tool only after checking active tasks, all Engineer consumers, project references, dependencies, rollback needs, and actual task requirements. The Engineer or Intelligent Engine performs the actual host-side deletion; the Tool Manager folder performs no action.
-- Keep tool usage metadata in the approved Intelligent Agent runtime metadata mechanism (not in a Tool Manager subfolder) (tool identity, owner, last-used timestamp, install scope, dependencies, consumers, and verification evidence) sufficient to make safe decisions. Do not delete a shared tool while either QA Engineer or an active project task needs it.
+- `tool_manager.py` provides `record_tool_usage()` and `unused_tool_candidates()` for verified usage metadata under `Intelligent Engine/runtime/tool_usage.json`. The functions record only when called with evidence after a real host invocation; they do not independently observe all host tool usage. Do not delete a shared tool while any Engineer or active project task needs it.
 - Cleanup is strictly limited to Intelligent Agent-managed runtime data and approved managed tool installations/environments. Intelligent Engine authorizes and coordinates tool cleanup; an Engineer or Intelligent Engine executes it through the connected host agent. Never delete project source, user files, credentials, unrelated machine software, active-task evidence, or data outside authorized managed roots.
 - A 30-day retention limit does not mean deleting a still-open defect's only evidence: preserve the minimum required evidence while the task is active, then apply the 30-day expiry from task closure. Do not preserve routine data indefinitely.
 - Report cleanup counts, reclaimed storage, retained active items, tool removals, and blockers to the Intelligent Engine. Failed cleanup must be reported, not silently ignored.
