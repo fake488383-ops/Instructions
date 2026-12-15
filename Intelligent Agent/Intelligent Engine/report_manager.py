@@ -1,16 +1,62 @@
-"""Builds a truthful final task report from recorded evidence."""
+"""Build and render a truthful CLI Task Final Report from recorded evidence.
+
+This module returns report content only. It never creates or writes a report file.
+"""
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 from typing import Any
+
+
+def _cell(value: Any) -> str:
+    if value is None:
+        rendered = "NOT REPORTED"
+    elif isinstance(value, str):
+        rendered = value
+    else:
+        rendered = json.dumps(value, ensure_ascii=False, indent=2)
+    return rendered.replace("|", "\\|").replace("\n", "<br>")
+
+
+def render_final_report_markdown(report: dict[str, Any]) -> str:
+    """Render the report as Markdown for the connected AI Agent to print in its CLI."""
+    execution = report.get("execution", {})
+    qa = report.get("qa", {})
+    results = qa.get("results", {}) if isinstance(qa, dict) else {}
+    rows = [
+        ("Task", {"task_id": report.get("task_id"), "description": report.get("prompt")}),
+        ("Overall status", report.get("status")),
+        ("Before / After Comparison", report.get("before_after", "Not supplied")),
+        ("Engineering Work Summary", report.get("engineering_summary", report.get("evidence", []))),
+        ("Execution and Verification", execution),
+        ("QA Automation", results.get("QA Automation Engineer", qa.get("automation", "NOT REPORTED"))),
+        ("QA Testing", results.get("QA Testing Engineer", qa.get("manual", "NOT REPORTED"))),
+        ("Blockers", report.get("blockers", "NONE")),
+        ("Remaining Work", report.get("remaining_work", "NONE")),
+        ("Next Action", report.get("next_action", "NONE")),
+        ("Improvement Suggestions", report.get("suggestions", "Not supplied")),
+    ]
+    lines = [
+        "# Task Final Report",
+        "",
+        "| Section | Details |",
+        "|---|---|",
+    ]
+    lines.extend(f"| {name} | {_cell(value)} |" for name, value in rows)
+    return "\n".join(lines) + "\n"
 
 
 def build_final_report(task: dict[str, Any], execution: dict[str, Any],
                        qa: dict[str, Any], evidence: list[dict[str, Any]]) -> dict[str, Any]:
-    statuses = [str(execution.get("status", "NOT_REPORTED")).upper(),
-                str(qa.get("status", "NOT_REPORTED")).upper()]
-    complete = all(status == "PASS" for status in statuses)
-    return {
+    execution_status = str(execution.get("status", "NOT_REPORTED")).upper()
+    qa_status = str(qa.get("status", "NOT_REPORTED")).upper()
+    qa_reason = qa.get("reason")
+    qa_valid = qa_status == "PASS" or (
+        qa_status == "NOT_APPLICABLE" and isinstance(qa_reason, str) and bool(qa_reason.strip())
+    )
+    complete = execution_status == "PASS" and qa_valid
+    report = {
         "task_id": task.get("task_id"),
         "prompt": task.get("prompt"),
         "status": "COMPLETED" if complete else "NOT_COMPLETED",
@@ -18,5 +64,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "execution": execution,
         "qa": qa,
         "evidence": evidence,
-        "completion_rule": "Only evidence-backed PASS results qualify as completed.",
+        "completion_rule": "Execution must be evidence-backed PASS; each QA stage must be PASS or justified NOT_APPLICABLE.",
     }
+    report["markdown"] = render_final_report_markdown(report)
+    return report
