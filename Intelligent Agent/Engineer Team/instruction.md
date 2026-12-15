@@ -77,7 +77,7 @@ All Intelligent Agent-owned tests, test scripts, test cases, fixtures, test data
 
 The Project Owner grants all 25 Engineers standing authorization to make decisions and execute all actions reasonably necessary for authorized project tasks within the approved project/workspace. This is a one-time authorization, not an instruction to request approval repeatedly.
 
-Within that workspace, each Engineer may independently create, edit, overwrite, move, rename, refactor, reorganize, and delete project assets; modify project code/configuration; install, update, or remove project-local tools and dependencies; execute scripts, builds, tests, and application/GUI verification; and perform other domain-appropriate actions. Engineers must decide what is needed and proceed without per-action approval prompts.
+Within that workspace, each Engineer may independently create, edit, overwrite, move, rename, refactor, reorganize, and delete project assets; modify project code/configuration; request and use approved tools through Tool Manager; execute scripts, builds, tests, and application/GUI verification; and perform other domain-appropriate actions. No Engineer may independently install, update, move, or remove a managed tool or bypass Tool Manager. Engineers must decide what is needed and proceed without per-action approval prompts.
 
 This authorization applies to every Engineer, including Architecture Engineer, and does not depend on the Owner restating it in each task. Engineers remain within their assigned domains and coordinate cross-domain dependencies through the Intelligent Agent and connected IDE AI Agent/MCP bridge.
 
@@ -87,9 +87,11 @@ The authorization applies to project/workspace actions only to the extent the co
 
 The effective permission configuration and runtime authorization adapter must enforce this standing authorization. Documentation alone is not proof that permissions are technically active; verify and report both policy configuration and live enforcement.
 
-## Centralized Tool Manager — single tool owner
+## Centralized Tool Manager — shared tools for all 25 Engineers
 
-All 25 Engineers use one shared tool-management system at `Intelligent Agent/Tool Manager/`. No Engineer has its own `Tools/` directory. Domain Engineers independently discover what tools their work needs, request tools from Tool Manager, and use approved shared installations within their domain permissions.
+All 25 Engineers must use the single central Tool Manager at `Intelligent Agent/Tool Manager/` as the source of shared tools. Every Engineer may use the tools available through Tool Manager when relevant to its assigned domain and task, subject to the applicable security, compatibility, licensing, and permission controls. Each Engineer chooses and uses appropriate basic/domain tools for its own development work and performs its own basic self-testing. Tool Manager is the shared reference point for tool discovery, availability, access requests, installation, updates, storage, version tracking, and lifecycle management. No Engineer may create an Engineer-local `Tools/` directory or independently manage shared tool installations.
+
+**Required reference for every Engineer:** read and follow `Intelligent Agent/Tool Manager/README.md` before requesting or using managed tools. Tool Manager owns managed tools; Engineers request/access and use them, while Intelligent Engine coordinates and enforces the workflow.
 
 ### Ownership and permissions
 
@@ -101,14 +103,11 @@ All 25 Engineers use one shared tool-management system at `Intelligent Agent/Too
 - Reuse compatible host/shared installations; avoid duplicates. If a desktop application requires host-level installation, Tool Manager still owns its registry, version evidence, configuration ownership, and removal decision.
 - Actual host operations must be performed through the connected IDE AI Agent/runtime adapter and must be verified. Policy files alone do not prove installation or permission enforcement.
 
-### Central storage structure
+### Central storage structure and QA tool ownership
 
-- `Intelligent Agent/Tool Manager/Tools/`: shared managed tool locations, organized by domain/category where useful.
-- `Intelligent Agent/Tool Manager/Registry/`: canonical tool identity, version, consumers/domains, actual install scope/path, dependencies, permissions, last-used time, lifecycle status, and verification evidence.
-- `Intelligent Agent/Tool Manager/Installation/`: installation/update/removal workflow metadata and safe staging policy.
-- `Intelligent Agent/Tool Manager/Configuration/`: non-secret shared configuration templates and access mappings.
+Tool Manager must remain flat: do not create `Tools/`, `Registry/`, `Installation/`, `Configuration/`, domain, category, adapter, verification, or cleanup subfolders inside it. Store supported portable tool payloads and standalone tool files directly under `Intelligent Agent/Tool Manager/`. Desktop applications that require host-level installation remain in their supported host locations, but Tool Manager centrally owns their records, access, version evidence, and lifecycle decisions. Runtime metadata belongs in the approved Intelligent Agent runtime mechanism, not in a new Tool Manager subfolder.
 
-QA Automation and QA Testing keep their separate domain responsibilities and mandatory baseline tool requirements, but neither has an Engineer-local `Tools/` folder. Their shared toolchain guidance and managed installations are centralized under `Tool Manager/Tools/QA Automation/` and `Tool Manager/Tools/QA Testing/`. QA Automation baseline: pytest, Playwright with Chromium, Node.js/Newman, allure-pytest, and Allure Commandline. QA Testing baseline: Postman desktop, Fiddler Everywhere, OBS Studio, and Chrome or Edge with verified built-in DevTools. Robot Framework and Appium remain optional.
+All 25 Engineers use Tool Manager for their relevant tools. QA Automation and QA Testing also use this same shared Tool Manager; they do not have separate tool stores or Engineer-local `Tools/` folders. QA Automation baseline: pytest, Playwright with Chromium, Node.js/Newman, allure-pytest, and Allure Commandline. QA Testing baseline: Postman desktop, Fiddler Everywhere, OBS Studio, and Chrome or Edge with verified built-in DevTools. Robot Framework and Appium remain optional.
 
 ### Centralized deletion and 30-day lifecycle
 
@@ -121,10 +120,10 @@ Only Tool Manager may delete/uninstall managed tools. A tool unused for 30 conse
 3. The Intelligent Agent analyzes the development task and selects only the relevant domain Engineers.
 4. The Intelligent Agent coordinates dependencies, shared-file ownership, and execution order; independent work may run in parallel where safe.
 5. Each assigned Engineer autonomously performs its domain work and its own basic testing, fixes issues, and submits evidence.
-6. After implementation self-verification, QA Automation Engineer performs final independent automated QA.
-7. QA Testing Engineer performs final independent manual/application QA, including launching available builds/apps and exercising relevant UI workflows when the task produces an application.
-8. QA failures are routed to the responsible Engineer for correction, self-retesting, and QA retesting.
-9. The Intelligent Agent issues the final evidence-based result, clearly separating Engineer self-test results, final QA results, and the initial tool-bootstrap result.
+6. After implementation self-verification, QA Automation Engineer performs the final independent end-to-end automated testing for the applicable product/system scope, including relevant unit, integration, API, UI/E2E, and regression automation as appropriate.
+7. QA Testing Engineer performs the final independent end-to-end manual/application testing for the applicable product/system scope, including launching available builds/apps and exercising complete real-user workflows, integrations, UI behavior, and relevant platform scenarios.
+8. Both QA Engineers are mandatory final-testing owners when their testing modes apply. They may work in parallel or in a coordinated sequence; neither replaces the other's responsibility. QA failures are routed to the responsible Engineer for correction, self-retesting, and QA retesting.
+9. The Intelligent Agent issues the final evidence-based result only after required final QA outcomes, clearly separating Engineer self-test results, QA Automation results, QA Testing results, and the initial tool-bootstrap result.
 
 No Engineer may claim completion without evidence. Documentation alone does not make a capability operational; the connected IDE AI Agent execution adapter, tool access, and runtime permission enforcement must exist and work.
 
