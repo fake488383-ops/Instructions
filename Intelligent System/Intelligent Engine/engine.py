@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from .models import *
 from .Core import GovernancePolicy, normalize_task
@@ -9,13 +10,35 @@ from .QualityAssurance import run_final_qa
 from .Observation import record_event
 from .Monitoring import update_status
 from .self_evaluation import inspect_system
+from .Recovery import retry_operation
+from .Knowledge import KnowledgeStore
 
 
 class IntelligentEngine:
     """Single coordinator for evaluation, planning, execution, recovery and QA."""
 
-    def __init__(self, policy=None):
+    def __init__(self, policy=None, knowledge_store=None):
         self.policy = policy or GovernancePolicy()
+        runtime_history = Path(__file__).resolve().parent / "Runtime" / "task-history.json"
+        self.knowledge_store = knowledge_store or KnowledgeStore(runtime_history)
+
+    def _persist_result(self, result):
+        try:
+            self.knowledge_store.append({
+                "task_id": result.task_id,
+                "status": result.status.value,
+                "summary": result.summary,
+                "blockers": list(result.blockers),
+                "events": list(result.events),
+                "execution_count": len(result.execution),
+                "qa": list(result.qa),
+            })
+        except Exception as error:
+            result.blockers.append(f"Task history persistence failed: {type(error).__name__}: {error}")
+            record_event(result, "PERSISTENCE_FAILED", {"reason": str(error)})
+            if result.status == TaskStatus.PASS:
+                update_status(result, TaskStatus.BLOCKED)
+        return self._persist_result(result)
 
     @classmethod
     def from_config(cls, path=None):
@@ -60,10 +83,12 @@ class IntelligentEngine:
 
     def run(self, request, gateway):
         result = TaskResult(request.task_id, TaskStatus.ASSESSING)
+        if callable(getattr(gateway, "get", None)):
+            gateway = gateway.get()
         if gateway is None:
             result.status = TaskStatus.BLOCKED
             result.blockers.append("No connected AgentGateway.")
-            return result
+            return self._persist_result(result)
 
         try:
             if callable(getattr(gateway, "evaluate_system", None)):
@@ -117,7 +142,14 @@ class IntelligentEngine:
 
             for wave in waves:
                 for item in wave:
-                    output = dispatch(gateway, item, request)
+                    output = retry_operation(
+                        lambda: dispatch(gateway, item, request),
+                        max_retries=self.policy.max_retries,
+                        retry_delay=self.policy.retry_delay_seconds,
+                        on_retry=lambda info: record_event(
+                            result, "EXECUTION_RETRY", {"item_id": item.item_id, **info}
+                        ),
+                    )
                     validate_execution_result(output, item.item_id)
                     result.execution.append(output)
                     record_event(
@@ -141,7 +173,7 @@ class IntelligentEngine:
                 result.blockers.append(
                     "Final QA did not fully pass with required evidence."
                 )
-                return result
+                return self._persist_result(result)
 
             if not result.execution and any(
                 assessment.outcome.upper()
