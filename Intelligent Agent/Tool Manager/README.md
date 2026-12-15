@@ -36,23 +36,11 @@ Some desktop applications and system packages require installation in their supp
 - Intelligent Engine checks tool usage and may delete/uninstall a managed tool after 30 consecutive days of non-use, but only after verifying active tasks, all Engineer consumers, dependencies, mandatory QA baseline, project references, and rollback requirements. The Engineer or Intelligent Engine performs the actual deletion through the connected host agent; the Tool Manager folder does not.
 - Do not commit installers, binaries, caches, virtual environments, recordings, secrets, private data, or generated runtime payloads to Git. Keep actual runtime payloads in approved local storage; keep only safe source/configuration/documentation in the repository.
 
-## Mandatory QA baseline
+## QA tools are task-driven
 
-QA Automation Engineer:
-- Python pytest
-- Python Playwright + Chromium browser runtime
-- Node.js runtime + Newman CLI
-- allure-pytest + Allure Commandline
+There is **no mandatory or automatically installed basic-tool baseline**. Initial `Follow AGENTS.md` readiness verification must not install pytest, Playwright, Chromium, Node.js, Newman, Allure, Postman, Fiddler, OBS Studio, or any other QA tool merely because it appears on a predefined list. QA Engineers inspect the actual project and assigned task, determine which tools are genuinely needed, check Tool Manager and compatible host installations first, and install only missing tools required for applicable checks. Reuse existing installations and avoid duplicates. Optional tools such as Robot Framework and Appium are considered only when a real task requires them.
 
-QA Testing Engineer:
-- Postman desktop
-- Fiddler Everywhere
-- OBS Studio
-- Chrome or Microsoft Edge with verified built-in DevTools
-
-Robot Framework and Appium are optional, not unconditional baseline requirements.
-
-Both QA Engineers use the same shared Tool Manager as the other 23 Engineers; their separate responsibilities do not create separate tool stores. QA Automation Engineer owns final end-to-end automated testing. QA Testing Engineer owns final end-to-end manual/application testing. Both perform complete final QA within their respective testing modes after Domain Engineers complete basic self-tests. Their Engineer directories must not contain local `Tools/` folders. Check and reuse compatible existing host installations; verify versions and actual launch/import/browser checks before reporting success. The Owner's authorization for the named QA baseline does not authorize unrelated software, paid licenses, credentials, or unrelated system changes.
+Both QA Engineers use the same shared Tool Manager as the other 23 Engineers; their separate responsibilities do not create separate tool stores. QA Automation Engineer owns final end-to-end automated testing. QA Testing Engineer owns final end-to-end manual/application testing. Both perform complete final QA within their respective testing modes after Domain Engineers complete basic self-tests. Their Engineer directories must not contain local `Tools/` folders. Verify actual tool versions and execution/launch checks before reporting success.
 
 ## Implementation boundary
 
