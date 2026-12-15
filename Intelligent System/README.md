@@ -6,7 +6,7 @@ Yeh document Intelligent System ka **single system-wide authority** hai. Is mein
 
 | Component | System-wide role |
 |---|---|
-| Connected IDE AI Agent | User task par reasoning aur host-side execution interface |
+| Compatible AI Agent(s) | Vendor-neutral reasoning aur host-side execution adapters |
 | MCP Server | IDE AI Agent aur Intelligent System ke darmiyan MCP connection |
 | Intelligent Engine | Single central coordinator aur workflow owner |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
@@ -72,33 +72,33 @@ Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component
 
 ## Fixed Engineer Team
 
-Team mein exactly 25 roles hain, isi canonical order mein. Koi role add, remove, rename ya reorder nahi hoga jab tak Owner explicitly authorize na kare.
+Team mein exactly 25 roles hain. Workflow order Architecture Engineer, UI-UX Engineer, domain Engineers, QA Automation Engineer aur aakhir mein QA Testing Engineer hai. Existing folder aur role names preserve kiye gaye hain.
 
 | # | Engineer | Domain |
 |---:|---|---|
-| 1 | AI-ML Engineer | AI/ML architecture, models, inference, training aur AI integration |
-| 2 | Architecture Engineer | System architecture, module boundaries aur structural coherence |
-| 3 | Backend Engineer | Backend services, APIs aur server-side logic |
-| 4 | Blockchain Engineer | Distributed ledger aur smart contracts |
-| 5 | Cross-Platform Engineer | Cross-OS/device compatibility |
-| 6 | Database Engineer | Data models, schemas, migrations aur storage |
-| 7 | DevOps Engineer | Build/release automation, CI/CD aur deployment |
-| 8 | Digital Twin Engineer | Digital-twin models aur simulation integration |
-| 9 | Frontend Engineer | Frontend structure, state aur client integration |
-| 10 | Geospatial Systems Engineer | Geospatial data aur spatial processing |
-| 11 | Governance Engineer | Policies, authorization governance aur auditability |
-| 12 | Knowledge Engineer | Knowledge representation, retrieval aur documentation intelligence |
-| 13 | Networking Engineer | Protocols, connectivity aur communication reliability |
-| 14 | Observability Engineer | Logs, metrics, traces aur monitoring |
-| 15 | Performance Engineer | Profiling, resource use aur optimization |
-| 16 | Privacy Engineer | Data minimization, retention aur privacy controls |
-| 17 | Quantum Computing Engineer | Quantum algorithms, simulation aur integrations |
-| 18 | Release Engineer | Versioning, packaging aur distribution |
-| 19 | Reliability Engineer | Fault tolerance, recovery aur resilience |
-| 20 | Robotics Engineer | Robotics software, control aur hardware interfaces |
-| 21 | Security Engineer | Threat modeling, secure design aur vulnerability remediation |
-| 22 | Sustaining Engineer | Maintenance, compatibility aur technical debt |
-| 23 | UI-UX Engineer | Usability, accessibility aur visual consistency |
+| 1 | Architecture Engineer | System architecture, task decomposition aur module boundaries |
+| 2 | UI-UX Engineer | Usability, accessibility aur visual consistency |
+| 3 | AI-ML Engineer | AI/ML architecture, models, inference, training aur AI integration |
+| 4 | Backend Engineer | Backend services, APIs aur server-side logic |
+| 5 | Blockchain Engineer | Distributed ledger aur smart contracts |
+| 6 | Cross-Platform Engineer | Cross-OS/device compatibility |
+| 7 | Database Engineer | Data models, schemas, migrations aur storage |
+| 8 | DevOps Engineer | Build/release automation, CI/CD aur deployment |
+| 9 | Digital Twin Engineer | Digital-twin models aur simulation integration |
+| 10 | Frontend Engineer | Frontend structure, state aur client integration |
+| 11 | Geospatial Systems Engineer | Geospatial data aur spatial processing |
+| 12 | Governance Engineer | Policies, authorization governance aur auditability |
+| 13 | Knowledge Engineer | Knowledge representation, retrieval aur documentation intelligence |
+| 14 | Networking Engineer | Protocols, connectivity aur communication reliability |
+| 15 | Observability Engineer | Logs, metrics, traces aur monitoring |
+| 16 | Performance Engineer | Profiling, resource use aur optimization |
+| 17 | Privacy Engineer | Data minimization, retention aur privacy controls |
+| 18 | Quantum Computing Engineer | Quantum algorithms, simulation aur integrations |
+| 19 | Release Engineer | Versioning, packaging aur distribution |
+| 20 | Reliability Engineer | Fault tolerance, recovery aur resilience |
+| 21 | Robotics Engineer | Robotics software, control aur hardware interfaces |
+| 22 | Security Engineer | Threat modeling, secure design aur vulnerability remediation |
+| 23 | Sustaining Engineer | Maintenance, compatibility aur technical debt |
 | 24 | QA Automation Engineer | Automated test strategy aur machine-verifiable quality |
 | 25 | QA Testing Engineer | Independent manual, application, GUI aur real-workflow verification |
 
