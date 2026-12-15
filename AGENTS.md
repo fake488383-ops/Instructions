@@ -6,7 +6,7 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
 
 ## 2 First Priority
 
-- **Language:** Always communicate with the user in Roman Urdu. Keep all explanations, questions, instructions, and reports in Roman Urdu unless the user explicitly requests another language.
+- **Roman Urdu:** Always communicate with the user in Roman Urdu. Keep all explanations, questions, instructions, and reports in Roman Urdu unless the user explicitly requests another language.
 
 ## 3 Golden Rules
 
