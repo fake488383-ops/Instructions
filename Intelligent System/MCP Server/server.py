@@ -86,7 +86,12 @@ def _load_readiness_session() -> dict[str, Any]:
         if not isinstance(data, dict):
             return empty
         for key, default in empty.items():
-            if key not in data or not isinstance(data[key], type(default)):
+            if key not in data:
+                data[key] = default
+            elif key == "local_audit":
+                if data[key] is not None and not isinstance(data[key], dict):
+                    data[key] = None
+            elif not isinstance(data[key], type(default)):
                 data[key] = default
         # A persisted PASS is not proof that this process still has a live MCP client.
         data["agent_connection"] = None
