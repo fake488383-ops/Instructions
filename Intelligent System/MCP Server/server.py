@@ -64,12 +64,39 @@ REQUIRED_RUNTIME_CHECKS = (
 )
 
 mcp = FastMCP(SERVER_NAME)
-READINESS_SESSION: dict[str, Any] = {
-    "agent_connection": None,
-    "local_audit": None,
-    "engineer_checks": {},
-    "runtime_checks": {},
-}
+SESSION_PATH = MCP_SERVER_DIR / "runtime" / "readiness-session.json"
+
+
+def _load_readiness_session() -> dict[str, Any]:
+    empty = {
+        "agent_connection": None,
+        "local_audit": None,
+        "engineer_checks": {},
+        "runtime_checks": {},
+    }
+    try:
+        data = json.loads(SESSION_PATH.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return empty
+        for key, default in empty.items():
+            if key not in data or not isinstance(data[key], type(default)):
+                data[key] = default
+        return data
+    except (OSError, ValueError, TypeError):
+        return empty
+
+
+def _save_readiness_session() -> None:
+    SESSION_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary = SESSION_PATH.with_suffix(".tmp")
+    temporary.write_text(
+        json.dumps(READINESS_SESSION, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
+        encoding="utf-8",
+    )
+    os.replace(temporary, SESSION_PATH)
+
+
+READINESS_SESSION: dict[str, Any] = _load_readiness_session()
 
 
 def _safe_engineer_readme(engineer_name: str) -> Path:
@@ -93,6 +120,7 @@ def _run_local_audit(run_unit_tests: bool = True) -> dict[str, Any]:
         run_tests=run_unit_tests,
     )
     READINESS_SESSION["local_audit"] = result
+    _save_readiness_session()
     return result
 
 
@@ -103,8 +131,10 @@ def system_status() -> dict[str, Any]:
         "server": SERVER_NAME,
         "interface_version": PROTOCOL_INTERFACE_VERSION,
         "transport": "stdio",
-        "status": "READY",
-        "engine_status": "IMPLEMENTED_GATEWAY_REQUIRED",
+        "status": "MCP_SERVER_READY",
+        "engine_status": "GATEWAY_NOT_BOUND",
+        "agent_connection": "CONNECTED" if READINESS_SESSION["agent_connection"] else "NOT_VERIFIED",
+        "development_readiness": "READY_FOR_DEVELOPMENT" if get_readiness_report()["development_ready"] else "VERIFICATION_INCOMPLETE",
         "readiness_audit_available": True,
         "engineer_team_count": len(ENGINEER_NAMES),
         "engineer_team_directory_exists": ENGINEERS_DIR.is_dir(),
@@ -184,6 +214,7 @@ def verify_agent_connection(client_name: str) -> dict[str, Any]:
         "proof": "This response was returned to a live MCP tool invocation.",
     }
     READINESS_SESSION["agent_connection"] = result
+    _save_readiness_session()
     return result
 
 
@@ -219,6 +250,7 @@ def record_engineer_readiness(
         raise ValueError(f"Engineer order violation. Expected: {expected_role}; received: {engineer_name}.")
     record = {"role": engineer_name, "status": normalized_status, "evidence": evidence.strip()}
     READINESS_SESSION["engineer_checks"][engineer_name] = record
+    _save_readiness_session()
     return {
         **record,
         "next_expected_engineer": engineer_name if normalized_status == "FAIL"
@@ -242,6 +274,7 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
         raise ValueError("Evidence is required; unsupported PASS claims are not accepted.")
     record = {"name": check_name, "status": normalized_status, "evidence": evidence.strip()}
     READINESS_SESSION["runtime_checks"][check_name] = record
+    _save_readiness_session()
     return record
 
 
