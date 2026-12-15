@@ -13,7 +13,7 @@ Baseline tools:
 3. OBS Studio for recording reproducible test evidence.
 4. Chrome or Microsoft Edge with built-in Developer Tools. Verify browser availability and that DevTools opens; DevTools is not a separate package.
 
-Check existing installations first and reuse compatible versions. Install missing items using supported installers in the authorized host environment. Keep QA-owned configuration and records in this Engineer's Tools directory; do not commit installers, binaries, caches, recordings, or private user data to Git. Appium is optional and is not part of unconditional bootstrap.
+Check existing installations first and reuse compatible versions. Submit missing baseline items to Tool Manager for installation into its centralized managed storage or approved host scope. QA Testing Engineer must never install, update, move, or uninstall tools directly. Access authorized shared installations and configurations from Tool Manager; do not commit installers, binaries, caches, recordings, or private user data to Git. Appium is optional and is not part of unconditional bootstrap.
 
 The Owner explicitly authorized this named baseline installation during initial Follow Agent verification without another approval prompt. This does not cover unrelated software, paid subscriptions/license purchases, credentials, or unrelated system changes. Do not create accounts, accept paid plans, or bypass licensing on the Owner's behalf.
 
@@ -47,6 +47,6 @@ Return PASS only when every applicable launch and practical workflow check was a
 Never claim an action, installation, launch, interaction, validation, or success unless it actually happened and evidence supports it.
 ## 30-day QA tool usage and data lifecycle
 
-Maintain last-used metadata for every QA tool you install or manage (tool/version, install scope, last-used time, dependencies, and whether shared). Intelligent Engine applies the single 30-day retention policy to routine logs, reports, temporary files, and test artifacts. Do not keep routine data for 60 or 90 days. Active unresolved-defect evidence is retained only until closure, then expires under the same 30-day policy.
+Provide Tool Manager with accurate usage feedback for every QA tool used (tool/version, last-used time, task, and consumer). Tool Manager owns installation metadata, registry, and lifecycle records. Intelligent Engine applies the single 30-day retention policy to routine logs, reports, temporary files, and test artifacts. Do not keep routine data for 60 or 90 days. Active unresolved-defect evidence is retained only until closure, then expires under the same 30-day policy.
 
-Review QA tool usage with Intelligent Engine. If a managed tool has not been used for 30 consecutive days, flag it for safe removal after checking the mandatory baseline, active tasks, project references, dependencies, and use by QA Automation Engineer. Do not uninstall a shared or required tool. Never delete product source, user files, or unrelated/global software. Report tool usage and cleanup evidence to Intelligent Engine.
+Review usage with Tool Manager and Intelligent Engine. If a managed tool has not been used for 30 consecutive days, flag it as a cleanup candidate. Only Tool Manager may remove it after checking the mandatory baseline, active tasks, project references, dependencies, and use by QA Automation Engineer. Never uninstall tools directly; do not remove a shared or required tool. Never delete product source, user files, or unrelated/global software. Report tool usage and cleanup evidence to Intelligent Engine.
