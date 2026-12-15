@@ -10,7 +10,7 @@ from .QualityAssurance import run_final_qa
 from .Observation import record_event
 from .Monitoring import update_status
 from .self_evaluation import inspect_system
-from .Recovery import retry_operation
+from .Recovery import recover_failure, retry_operation
 from .Knowledge import KnowledgeStore
 
 
@@ -142,14 +142,31 @@ class IntelligentEngine:
 
             for wave in waves:
                 for item in wave:
-                    output = retry_operation(
-                        lambda: dispatch(gateway, item, request),
-                        max_retries=self.policy.max_retries,
-                        retry_delay=self.policy.retry_delay_seconds,
-                        on_retry=lambda info: record_event(
-                            result, "EXECUTION_RETRY", {"item_id": item.item_id, **info}
-                        ),
-                    )
+                    try:
+                        output = retry_operation(
+                            lambda: dispatch(gateway, item, request),
+                            max_retries=self.policy.max_retries,
+                            retry_delay=self.policy.retry_delay_seconds,
+                            on_retry=lambda info: record_event(
+                                result, "EXECUTION_RETRY", {"item_id": item.item_id, **info}
+                            ),
+                        )
+                    except Exception as failure:
+                        recovery = recover_failure(gateway, item, request, failure)
+                        if recovery["status"] != "RECOVERED":
+                            raise
+                        record_event(
+                            result, "FAILURE_RECOVERED",
+                            {"item_id": item.item_id, "evidence": recovery["evidence"]},
+                        )
+                        output = retry_operation(
+                            lambda: dispatch(gateway, item, request),
+                            max_retries=1,
+                            retry_delay=self.policy.retry_delay_seconds,
+                            on_retry=lambda info: record_event(
+                                result, "RECOVERY_RETRY", {"item_id": item.item_id, **info}
+                            ),
+                        )
                     validate_execution_result(output, item.item_id)
                     result.execution.append(output)
                     record_event(
