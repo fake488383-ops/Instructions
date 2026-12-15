@@ -36,6 +36,7 @@ These modules establish boundaries and validation helpers; they do not, by thems
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
 - qa_manager.py validates evidence supplied for Engineer self-tests and final QA; it does not launch the QA Engineers itself.
+- Mandatory initial Follow Agent QA tool bootstrap is directed by Engineer Team policy and executed by the connected IDE AI Agent through permitted host tools; the Engine must not claim the bootstrap occurred without per-tool installation and verification evidence.
 - report_manager.py formats supplied evidence; it does not independently verify host execution.
 - tool_manager.py provides assessment policy; it is not a separate shared Tool Manager service or a managed tools directory.
 
