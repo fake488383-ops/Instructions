@@ -7,7 +7,7 @@ and shared QA usage; this module never uninstalls software.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import os
@@ -73,3 +73,53 @@ def cleanup_expired_runtime_data(now: datetime | None = None) -> CleanupResult:
                 except OSError as exc:
                     result.errors.append(f"{path}: {exc}")
     return result
+
+
+CLEANUP_STATE_PATH = RUNTIME_ROOT / "lifecycle" / "cleanup_state.json"
+
+
+def run_due_cleanup(now: datetime | None = None, *, force: bool = False) -> dict:
+    """Run cleanup at Engine startup/workflow entry when the 24-hour interval is due.
+
+    This is an in-process due check, not an OS background scheduler. It runs when
+    Intelligent Engine is invoked; it cannot run while the host/Engine is stopped.
+    """
+    current = now or datetime.now(timezone.utc)
+    state: dict = {}
+    try:
+        loaded = json.loads(CLEANUP_STATE_PATH.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            state = loaded
+    except (OSError, ValueError, TypeError):
+        state = {}
+
+    last_success = state.get("last_successful_run_at")
+    if not force and last_success:
+        try:
+            previous = datetime.fromisoformat(last_success)
+            if previous.tzinfo is None:
+                previous = previous.replace(tzinfo=timezone.utc)
+            if current - previous < timedelta(hours=CLEANUP_INTERVAL_HOURS):
+                return {
+                    "status": "NOT_DUE",
+                    "next_interval_hours": CLEANUP_INTERVAL_HOURS,
+                    "last_successful_run_at": last_success,
+                }
+        except (TypeError, ValueError):
+            pass
+
+    result = cleanup_expired_runtime_data(current)
+    state["last_attempt_at"] = current.astimezone(timezone.utc).isoformat()
+    if not result.errors:
+        state["last_successful_run_at"] = state["last_attempt_at"]
+    state["last_result"] = asdict(result)
+    CLEANUP_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary = CLEANUP_STATE_PATH.with_suffix(".tmp")
+    temporary.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    os.replace(temporary, CLEANUP_STATE_PATH)
+    return {
+        "status": "PASS" if not result.errors else "PARTIAL",
+        "result": asdict(result),
+        "last_successful_run_at": state.get("last_successful_run_at"),
+        "execution_scope": "Engine startup/workflow entry only; no background run while Engine is stopped.",
+    }
