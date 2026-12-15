@@ -8,7 +8,7 @@ from workflow import prepare_workflow
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Intelligent System Agent")
+    parser = argparse.ArgumentParser(description="Intelligent Agent Agent")
     parser.add_argument("prompt", help="Development task requested by the user")
     args = parser.parse_args()
 
