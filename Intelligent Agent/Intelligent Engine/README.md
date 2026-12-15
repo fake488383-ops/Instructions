@@ -24,7 +24,7 @@ The 25 Engineers solve development-task problems only within their own domains, 
 | executor.py | Defines the host execution adapter protocol and dispatch boundary |
 | architecture_manager.py | Inspects project layout and validates destination containment |
 | tool_manager.py | Assesses task-driven tool needs, records verified usage metadata, and identifies safe 30-day-unused candidates; the folder itself is passive |
-| qa_manager.py | Gates final QA on selected domain Engineer self-tests and validates both independent QA outcomes |
+| qa_manager.py | Gates final QA on selected Engineer self-tests, routes structured QA findings to Engine-owned repair assignments, and creates two-role retest plans |
 | report_manager.py | Builds a CLI Markdown Task Final Report string; never writes a report file |
 | readiness_manager.py | Evaluates raw MCP readiness evidence and owns the Development Ready decision |
 | config.py | Resolves Core, Engineer Team, MCP Server, and runtime paths |
@@ -37,7 +37,7 @@ These modules establish boundaries and validation helpers; they do not, by thems
 - workflow.py routes Follow AGENTS.md into readiness-only evaluation. For normal prompts it prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
-- qa_manager.py validates evidence supplied for the selected domain Engineers' self-tests and the two final-QA results; it accepts NOT_APPLICABLE only with a reason and evidence. It does not launch the QA Engineers itself. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
+- qa_manager.py validates evidence supplied for selected domain Engineer self-tests and both final-QA results; it accepts NOT_APPLICABLE only with a reason and evidence. It converts structured QA findings into Engine-owned Domain Engineer assignments and requires both QA roles to retest after evidence-backed fixes. It does not itself dispatch or launch Engineers. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
 - Initial Follow Agent readiness verification does not install a predefined QA toolset. QA tools are selected and installed only when the actual project/task requires them; the connected IDE AI Agent performs permitted host operations and supplies evidence.
 - report_manager.py builds and renders a Markdown Task Final Report string for the connected AI Agent to print in its CLI. It never writes a report file and does not independently verify host execution.
 - `Tool Manager/` is only a flat shared storage location and authoritative reference; it is not a service, agent, installer, registry, or autonomous manager. Every Engineer checks it first and may install a missing required tool within permissions. `tool_manager.py` records verified tool-use metadata and identifies 30-day-unused candidates; it does not install or uninstall tools. Actual host operations require live connected-agent execution and evidence.
