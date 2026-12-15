@@ -79,16 +79,42 @@ The effective permission configuration and runtime authorization adapter must en
 
 ## Engineer-Owned Tool Selection and Lifecycle
 
-Tool ownership is divided by role. The 23 non-QA Domain Engineers do not have Engineer-local `Tools/` folders and do not own or manage dedicated QA toolchains. They perform only focused basic self-testing with the project's existing development/build/runtime checks. QA Automation Engineer owns the automated QA toolchain and its `Tools/` folder; QA Testing Engineer owns the manual/application QA toolchain and its `Tools/` folder. Each QA Engineer inspects the environment, reuses compatible installed tools, avoids duplicate installations, and installs or updates only genuinely needed, compatible, permitted QA tools. Shared compatible tools should be installed once and reused rather than duplicated. Project-local dependencies remain in the relevant project environment where practical. Tool installation does not bypass host, OS, security, or project-scope restrictions.
+Tool ownership is divided by role. The 23 non-QA Domain Engineers do not have Engineer-local Tools folders and do not own or manage dedicated QA toolchains. They perform only focused basic self-testing with the project's existing development/build/runtime checks. QA Automation Engineer owns the automated QA toolchain and its Tools folder; QA Testing Engineer owns the manual/application QA toolchain and its Tools folder.
+
+### Mandatory QA tool bootstrap on every initial Follow Agent verification
+
+During the initial readiness/verification phase every time the Owner invokes Follow Agent, the Intelligent Agent must activate both QA Engineers and require each to inspect, install, and verify its baseline toolset before declaring readiness. This is mandatory even when the project/workspace is empty, contains no tests, has no runnable application, or has no immediate QA requirement.
+
+QA Automation Engineer baseline:
+- Python pytest.
+- Python Playwright and its Chromium browser runtime.
+- Node.js runtime and Newman CLI for Postman collection execution.
+- Allure reporting support: allure-pytest and Allure Commandline.
+
+QA Testing Engineer baseline:
+- Postman desktop application.
+- Fiddler Everywhere for HTTP(S) traffic inspection.
+- OBS Studio for recording test evidence.
+- Chrome or Microsoft Edge with built-in Developer Tools; verify that DevTools opens. DevTools is part of the browser, not a separate package.
+
+Robot Framework and Appium are optional extensions, not part of the mandatory baseline; install them only when a later task justifies them.
+
+The Owner explicitly authorizes both QA Engineers to install this named baseline QA toolset during initial Follow Agent verification without asking again, including when the project is empty or does not currently need testing. Prefer isolated QA-owned tool environments and supported installers. Do not add these tools to an empty or unrelated product project's dependency manifest, and do not commit installers, binaries, caches, recordings, virtual environments, or generated artifacts to Git. Do not duplicate compatible shared installations. This authorization does not cover unrelated software, paid subscriptions/license purchases, credentials, or unrelated system changes.
+
+Each QA Engineer must check existing installations, install only missing baseline items, verify each installation/version and a basic executable or launch check, and record evidence. If an installer, host permission, network, prerequisite, license, or GUI capability prevents completion, record the exact item and reason as BLOCKED; never silently skip it or report it as installed. A missing or unverified baseline item prevents a fully Ready result.
+
+For normal project work after bootstrap, each QA Engineer continues to inspect the environment, reuse compatible installed tools, avoid duplicates, and add further tools only when justified by the task. Shared compatible tools should be installed once and reused.
 
 ## Coordinated workflow
 
-1. The Intelligent Agent analyzes the task and selects only the relevant domain Engineers.
-2. The Intelligent Agent coordinates dependencies, shared-file ownership, and execution order; independent work may run in parallel where safe.
-3. Each assigned Engineer autonomously performs its domain work and its own basic testing, fixes issues, and submits evidence.
-4. After implementation self-verification, QA Automation Engineer performs final independent automated QA.
-5. QA Testing Engineer performs final independent manual/application QA, including launching available builds/apps and exercising relevant UI workflows when the task produces an application.
-6. QA failures are routed to the responsible Engineer for correction, self-retesting, and QA retesting.
-7. The Intelligent Agent issues the final evidence-based result, clearly separating Engineer self-test results from final QA results.
+1. On initial Follow Agent verification, the Intelligent Agent activates both QA Engineers for mandatory baseline tool bootstrap, regardless of project contents or immediate QA need.
+2. Both QA Engineers inspect, install missing baseline tools, verify versions/launchability, and submit evidence; the Intelligent Agent records PASS or BLOCKED per tool.
+3. The Intelligent Agent analyzes the development task and selects only the relevant domain Engineers.
+4. The Intelligent Agent coordinates dependencies, shared-file ownership, and execution order; independent work may run in parallel where safe.
+5. Each assigned Engineer autonomously performs its domain work and its own basic testing, fixes issues, and submits evidence.
+6. After implementation self-verification, QA Automation Engineer performs final independent automated QA.
+7. QA Testing Engineer performs final independent manual/application QA, including launching available builds/apps and exercising relevant UI workflows when the task produces an application.
+8. QA failures are routed to the responsible Engineer for correction, self-retesting, and QA retesting.
+9. The Intelligent Agent issues the final evidence-based result, clearly separating Engineer self-test results, final QA results, and the initial tool-bootstrap result.
 
 No Engineer may claim completion without evidence. Documentation alone does not make a capability operational; the connected IDE AI Agent execution adapter, tool access, and runtime permission enforcement must exist and work.
