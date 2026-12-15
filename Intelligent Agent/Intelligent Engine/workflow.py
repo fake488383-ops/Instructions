@@ -9,7 +9,7 @@ from planner import create_plan
 def prepare_workflow(prompt: str) -> dict[str, Any]:
     plan = create_plan(prompt)
     return {
-        "system": "Intelligent System",
+        "system": "Intelligent Agent",
         "component": "Intelligent Engine",
         "status": "PLAN_REQUEST_CREATED",
         "plan": plan,
