@@ -118,8 +118,7 @@ class CentralToolManagerTests(unittest.TestCase):
             {"allow": ["*"], "approval_required": [], "deny": []},
         )
         self.assertEqual(result["status"], "verification_required")
-        data = json.loads(self.path.read_text())
-        self.assertEqual(data["tools"], {})
+        self.assertFalse(self.path.exists())
 
     def test_install_version_mismatch_is_not_marked_installed(self):
         class MismatchedInventory(Adapter):
@@ -132,7 +131,7 @@ class CentralToolManagerTests(unittest.TestCase):
             {"allow": ["*"], "approval_required": [], "deny": []},
         )
         self.assertEqual(result["status"], "verification_failed")
-        self.assertEqual(json.loads(self.path.read_text())["tools"], {})
+        self.assertFalse(self.path.exists())
 
     def test_update_check_reports_unavailable(self):
         class MinimalAdapter:
