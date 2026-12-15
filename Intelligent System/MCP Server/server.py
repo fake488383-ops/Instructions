@@ -341,5 +341,42 @@ def get_readiness_report() -> dict[str, Any]:
     }
 
 
+
+@mcp.tool()
+def generate_task_final_report(task_id: str, report_data: dict[str, Any]) -> dict[str, Any]:
+    """Render and persist the canonical Task Final Report before an Agent stops a task."""
+    import re
+
+    normalized_task_id = task_id.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized_task_id):
+        raise ValueError("task_id must contain only letters, numbers, dot, underscore, or hyphen.")
+    if not isinstance(report_data, dict):
+        raise TypeError("report_data must be an object containing evidence for every report section.")
+
+    required_sections = (
+        "before_after", "engineer_summary", "testing_summary",
+        "execution_summary", "problem_solution", "suggestions", "completion",
+    )
+    missing = [key for key in required_sections if key not in report_data]
+    if missing:
+        raise ValueError("Missing report sections: " + ", ".join(missing))
+
+    reporting_module = importlib.import_module(
+        "Intelligent System.Intelligent Engine.Reporting.final_report"
+    )
+    markdown = reporting_module.render_task_final_report(normalized_task_id, report_data)
+    report_dir = SYSTEM_ROOT / "Intelligent Engine" / "Runtime" / "Reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / f"{normalized_task_id}.md"
+    report_path.write_text(markdown, encoding="utf-8")
+    return {
+        "status": "GENERATED",
+        "task_id": normalized_task_id,
+        "report_path": str(report_path),
+        "report": markdown,
+        "evidence_policy": "Only supplied evidence is rendered; absent measurements are shown as N/A or Pending.",
+    }
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")
