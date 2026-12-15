@@ -32,11 +32,14 @@ class ToolUsagePolicyTests(unittest.TestCase):
             self.assertTrue(candidates[0]["candidate_for_review"])
 
     def test_removal_requires_all_safety_checks(self):
-        self.assertTrue(may_remove_tool(days_unused=30, active_consumers=0, active_tasks=0, dependencies_present=False))
-        self.assertFalse(may_remove_tool(days_unused=29, active_consumers=0, active_tasks=0, dependencies_present=False))
-        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=1, active_tasks=0, dependencies_present=False))
-        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=1, dependencies_present=False))
-        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=0, dependencies_present=True))
+        self.assertTrue(may_remove_tool(days_unused=30, active_consumers=0, active_tasks=0, dependencies_present=False, project_references_present=False, rollback_required=False, task_requirements_present=False))
+        self.assertFalse(may_remove_tool(days_unused=29, active_consumers=0, active_tasks=0, dependencies_present=False, project_references_present=False, rollback_required=False, task_requirements_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=1, active_tasks=0, dependencies_present=False, project_references_present=False, rollback_required=False, task_requirements_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=1, dependencies_present=False, project_references_present=False, rollback_required=False, task_requirements_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=0, dependencies_present=True, project_references_present=False, rollback_required=False, task_requirements_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=0, dependencies_present=False, project_references_present=True, rollback_required=False, task_requirements_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=0, dependencies_present=False, project_references_present=False, rollback_required=True, task_requirements_present=False))
+        self.assertFalse(may_remove_tool(days_unused=45, active_consumers=0, active_tasks=0, dependencies_present=False, project_references_present=False, rollback_required=False, task_requirements_present=True))
 
 
 class LifecycleDueCheckTests(unittest.TestCase):
