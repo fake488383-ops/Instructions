@@ -63,6 +63,12 @@ QA Automation Engineer and QA Testing Engineer are the designated owners of fina
 
 The final result is issued only after the applicable Engineer self-tests and both relevant final QA stages have reported their outcomes. If one QA stage is not applicable, the reason must be explicitly recorded. If QA finds a defect, the responsible domain Engineer fixes it, repeats its own relevant checks, and submits the change for QA retest.
 
+## Mandatory Task Final Report after every pause or stop
+
+Whenever the Intelligent Agent finishes a work segment and pauses, stops, or yields control—including after Follow Agent verification, development work, QA, a failed/blocked attempt, or an interrupted task—it must produce a **Task Final Report** with a Markdown table. This is mandatory every time; never omit it because work is incomplete or blocked, and never substitute a prose-only summary.
+
+The report must include the task/verification identity, overall status, work performed and responsible Engineer(s), actual checks and evidence, separate QA Automation and QA Testing outcomes (or NOT RUN / NOT APPLICABLE with a reason), blockers, remaining work, and the next concrete action/owner. Use evidence-based statuses such as COMPLETED, PARTIALLY COMPLETED, BLOCKED, FAILED, or IN PROGRESS / PAUSED. The report heading must be exactly **Task Final Report**, and the table must be presented before yielding control. During initial Follow Agent verification, include live MCP/Engine/25-Engineer checks and every mandatory QA baseline tool's result. Do not claim PASS or completion without evidence.
+
 ## Owner's Standing Authorization — Permanent Project Authorization
 
 The Project Owner grants all 25 Engineers standing authorization to make decisions and execute all actions reasonably necessary for authorized project tasks within the approved project/workspace. This is a one-time authorization, not an instruction to request approval repeatedly.
@@ -118,6 +124,7 @@ For normal project work after bootstrap, each QA Engineer continues to inspect t
 9. The Intelligent Agent issues the final evidence-based result, clearly separating Engineer self-test results, final QA results, and the initial tool-bootstrap result.
 
 No Engineer may claim completion without evidence. Documentation alone does not make a capability operational; the connected IDE AI Agent execution adapter, tool access, and runtime permission enforcement must exist and work.
+
 ## Automatic 30-day resource lifecycle
 
 Intelligent Engine is responsible for continuously maintaining Intelligent Agent storage and managed QA resources. The single retention period for routine operational data is **30 days**; 60-day and 90-day retention settings are prohibited.
