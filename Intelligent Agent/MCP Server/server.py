@@ -134,7 +134,7 @@ def system_status() -> dict[str, Any]:
         "engineer_roles_defined": len(ENGINEER_NAMES),
         "engineer_instruction_files_present": len(present),
         "engineer_instruction_files_missing": [name for name in ENGINEER_NAMES if name not in present],
-        "active_tasks": sum(1 for task in SESSION["tasks"].values() if task.get("status") != "COMPLETED"),
+        "stored_task_records": len(SESSION["tasks"]),
         "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Engine owns all coordination and workflow decisions.",
     }
 
@@ -242,9 +242,6 @@ def record_engineer_readiness(engineer_name: str, status: str, evidence: str) ->
     if not evidence.strip():
         raise ValueError("Evidence is required.")
     recorded = SESSION["engineer_checks"]
-    next_role = next((role for role in ENGINEER_NAMES if role not in recorded), None)
-    if engineer_name != next_role and engineer_name not in recorded:
-        raise ValueError(f"Canonical order violation. Expected: {next_role}; received: {engineer_name}.")
     item = {"role": engineer_name, "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
     recorded[engineer_name] = item
     _save_session()
@@ -302,7 +299,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
     unknown = [name for name in selected_engineers if name not in domain_engineers]
     if unknown:
         raise ValueError("Only the 23 domain Engineers may be selected for implementation: " + ", ".join(unknown))
-    selected = [name for name in domain_engineers if name in selected_engineers]
+    selected = list(selected_engineers)
     if normalized in SESSION["tasks"]:
         raise ValueError("Task already exists; use get_workflow_status to inspect it.")
     item = {
@@ -334,11 +331,8 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     selected = task.get("selected_engineers", ENGINEER_NAMES)
     if stage in {"assessment", "self_test"} and engineer_name not in selected:
         raise ValueError(f"{engineer_name} is not selected for this task.")
-    if stage == "assessment":
-        next_role = next((r for r in selected if r not in task["engineer_assessments"]), None)
-        if engineer_name not in task["engineer_assessments"] and engineer_name != next_role:
-            raise ValueError(f"Assessment order violation. Expected: {next_role}.")
-        task["engineer_assessments"] = [r for r in task["engineer_assessments"] if r != engineer_name] + [engineer_name]
+    if stage == "assessment" and engineer_name not in task["engineer_assessments"]:
+        task["engineer_assessments"].append(engineer_name)
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
     task["activities"].append(record)
     if stage == "self_test":
