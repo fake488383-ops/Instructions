@@ -1,12 +1,12 @@
 {
   "mcpServers": {
-    "intelligent-system": {
+    "intelligent-agent": {
       "command": "python",
       "args": [
-        "C:\\\\ABSOLUTE\\\\PATH\\\\TO\\\\Instructions\\\\Intelligent System\\\\MCP Server\\\\server.py"
+        "C:\\ABSOLUTE\\PATH\\TO\\Instructions\\Intelligent Agent\\MCP Server\\server.py"
       ],
       "env": {
-        "INTELLIGENT_SYSTEM_ROOT": "C:\\\\ABSOLUTE\\\\PATH\\\\TO\\\\Instructions\\\\Intelligent System"
+        "INTELLIGENT_AGENT_ROOT": "C:\\ABSOLUTE\\PATH\\TO\\Instructions\\Intelligent Agent"
       },
       "disabled": false
     }
