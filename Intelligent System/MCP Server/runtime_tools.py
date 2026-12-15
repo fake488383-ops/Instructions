@@ -18,7 +18,7 @@ from typing import Any
 MAX_READ_BYTES = 1_000_000
 MAX_WRITE_BYTES = 1_000_000
 MAX_OUTPUT_CHARS = 20_000
-DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "node", "npm", "npx", "ruff", "pyright", "dotnet", "msbuild"}
+DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "node", "npm", "ruff", "pyright"}
 BLOCKED_GIT_ARGS = {"reset", "clean", "push", "filter-branch", "update-ref", "rebase"}
 PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "Intelligent System/README.md"}
 SENSITIVE_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519"}
@@ -107,27 +107,11 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return result or {"status": "ALREADY_GRANTED", "scope": scope}
 
     @mcp.tool()
-    def review_permission_request(request_id: str, decision: str, reason: str = "") -> dict[str, Any]:
-        """Apply an explicit user decision to a pending request; call only after user approval."""
-        item = next((r for r in policy["requests"] if r["request_id"] == request_id), None)
-        if item is None or item["status"] != "PENDING":
-            raise ValueError("Pending permission request not found.")
-        normalized = decision.strip().upper()
-        if normalized not in {"APPROVE", "DENY"}:
-            raise ValueError("decision must be APPROVE or DENY.")
-        item["status"] = "APPROVED" if normalized == "APPROVE" else "DENIED"
-        item["reviewed_at"] = datetime.now(timezone.utc).isoformat()
-        item["reason"] = reason[:1000]
-        if normalized == "APPROVE" and item["scope"] not in policy["grants"]:
-            policy["grants"].append(item["scope"])
-        save_policy()
-        return {"status": item["status"], "scope": item["scope"], "granted_scopes": sorted(policy["grants"])}
-
-    @mcp.tool()
     def workspace_overview() -> dict[str, Any]:
-        """Show repository root and compact top-level inventory."""
+        """Show repository root and compact top-level inventory without secret names."""
         entries = [{"name": p.name, "type": "directory" if p.is_dir() else "file"}
-                   for p in sorted(root.iterdir(), key=lambda p: p.name.lower()) if p.name != ".git"]
+                   for p in sorted(root.iterdir(), key=lambda p: p.name.lower())
+                   if p.name != ".git" and p.name not in SENSITIVE_NAMES and not p.name.endswith((".pem", ".key"))]
         return {"repository_root": str(root), "entries": entries}
 
     @mcp.tool()
@@ -141,6 +125,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         results = []
         for item in sorted(target.rglob("*"), key=lambda p: p.as_posix().lower()):
             if ".git" in item.parts or any(part in {".venv", "__pycache__", "node_modules"} for part in item.parts):
+                continue
+            if any(part in SENSITIVE_NAMES or part.endswith((".pem", ".key")) for part in item.relative_to(root).parts):
                 continue
             if len(results) >= max_entries:
                 break
@@ -198,22 +184,49 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
 
     @mcp.tool()
     def run_project_command(command: str, args: list[str] | None = None, cwd: str = ".", timeout_seconds: int = 60) -> dict[str, Any]:
-        """Run an allowlisted project command after explicit command.execute approval."""
+        """Run only narrowly profiled project checks; arbitrary code and shell commands are blocked."""
         if Path(command).name != command or "/" in command or "\\" in command:
             raise PermissionError("Pass a command name from PATH, not an executable path.")
         executable = command.lower()
-        if executable not in DEFAULT_COMMANDS:
-            raise PermissionError(f"Command is not in the built-in allowlist: {executable}")
         argv = [str(value) for value in (args or [])]
-        if executable == "git" and any(value.lower() in BLOCKED_GIT_ARGS for value in argv):
-            raise PermissionError("This Git operation is blocked by the MCP safety policy.")
-        if any("\x00" in value for value in argv):
+        if any("\\x00" in value for value in argv):
             raise ValueError("Command arguments cannot contain NUL bytes.")
+        if timeout_seconds < 1 or timeout_seconds > 120:
+            raise ValueError("timeout_seconds must be between 1 and 120.")
         working_dir = resolve_path(cwd)
         if not working_dir.is_dir():
             raise NotADirectoryError(cwd)
-        if timeout_seconds < 1 or timeout_seconds > 120:
-            raise ValueError("timeout_seconds must be between 1 and 120.")
+
+        def safe_relative_argument(value: str) -> bool:
+            if value.startswith("-"):
+                return False
+            candidate = (working_dir / value).resolve()
+            return candidate.is_relative_to(root) and candidate.exists()
+
+        allowed = False
+        if executable in {"python", "python3"}:
+            allowed = argv in (["--version"], ["-V"])
+        elif executable in {"node", "npm", "cmake"}:
+            allowed = argv in (["--version"], ["-v"], ["-V"])
+        elif executable == "git":
+            allowed = (argv in (["status"], ["status", "--short"], ["diff", "--check"],
+                ["diff", "--stat"], ["branch", "--show-current"])
+                or (len(argv) == 3 and argv[:2] == ["log", "-n"] and argv[2].isdigit()
+                    and 1 <= int(argv[2]) <= 50))
+        elif executable == "pytest":
+            allowed = bool(argv) and all(value in {"-q", "-v", "-vv", "--maxfail=1"}
+                or safe_relative_argument(value) for value in argv) and any(safe_relative_argument(value) for value in argv)
+        elif executable == "ruff":
+            allowed = len(argv) >= 2 and argv[0] == "check" and all(safe_relative_argument(value) for value in argv[1:])
+        elif executable == "pyright":
+            allowed = bool(argv) and all(safe_relative_argument(value) for value in argv)
+        elif executable == "ctest":
+            allowed = argv == ["--version"]
+        if not allowed:
+            raise PermissionError("Command profile rejected. Only version checks, read-only Git diagnostics, "
+                "and workspace-contained pytest/ruff/pyright checks are permitted. Arbitrary scripts, "
+                "interpreter expressions, installs, builds and shell execution are blocked.")
+
         approval = require("command.execute", f"Run {executable} {' '.join(argv)} in {cwd}")
         if approval:
             return approval
