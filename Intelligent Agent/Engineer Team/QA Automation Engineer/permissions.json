@@ -4,6 +4,9 @@
   "domain": "automated test strategy, test frameworks, runners, fixtures, CI automation, regression, coverage and test reliability",
   "autonomy": "FULL_DOMAIN_AUTONOMY",
   "scope": "assigned_domain_and_authorized_project_workspace",
+  "tool_manager": "Intelligent Agent/Tool Manager",
+  "tool_permissions": ["discover_and_request_tools", "use_authorized_shared_tools"],
+  "tool_lifecycle_denied": ["direct_install", "direct_update", "direct_move", "direct_uninstall", "direct_delete"],
   "allow": [
     "*"
   ],
@@ -34,7 +37,7 @@
   },
   "owner_authorized_baseline": {
     "trigger": "initial Follow Agent readiness verification",
-    "scope": "install and verify only the named mandatory baseline tools documented in this Engineer's instruction.md and Tools/README.md",
+    "scope": "install and verify only the named mandatory baseline tools documented in this Engineer's instruction.md and Intelligent Agent/Tool Manager/Tools/",
     "empty_project": true,
     "approval_prompt_required": false,
     "exclusions": [
