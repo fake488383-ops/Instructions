@@ -1,72 +1,61 @@
 # Intelligent System MCP Server
 
-MCP Server AI Agent aur fixed 25-role Engineer Team ke darmiyan direct coordination interface hai. Is implementation ko deleted Intelligent Engine ya Tool Manager folders ki dependency nahi hai.
+Yeh **single central MCP Server** Kilo Code ya kisi compatible AI Agent ke saath MCP stdio connection provide karta hai. Yeh 25-role Engineer Team ke liye shared coordination aur controlled workspace capability gateway hai. Har Engineer ke liye alag MCP Server ya alag execution adapter required nahi.
 
-## Architecture and execution boundary
+## Architecture and responsibility
 
-- Compatible IDE AI Agent (misal ke taur par Kilo Code) MCP stdio ke zariye connect hota hai.
-- MCP Server Engineer roles aur unki `instruction.md` files expose karta hai.
-- Connected AI Agent prompt analysis, planning, code changes, tool selection aur authorized workspace execution karta hai.
-- MCP Server task state, Engineer activity, QA results aur final reports persist karta hai.
-- QA ke liye sirf `QA Automation Engineer` aur `QA Testing Engineer` roles hain.
+- **MCP Server:** communication interface, Engineer instructions, task state, evidence, QA workflow, workspace tools aur controlled command execution expose karta hai.
+- **Intelligent Agent:** task coordination aur workflow ownership.
+- **Connected AI Agent (misal: Kilo Code):** model reasoning karta hai aur MCP tools/host capabilities invoke karta hai.
+- **25 Engineers:** domain-specific instructions aur responsibilities.
+- **Final QA:** sirf `QA Automation Engineer` aur `QA Testing Engineer`.
 
-MCP Server khud 25 independent AI models run nahi karta. Yeh AI Agent ko 25 specialized role instructions aur workflow tools deta hai; actual reasoning aur execution connected AI Agent/host ki zimmedari hai.
+MCP Server khud 25 independent AI models run nahi karta. MCP protocol bhi apne aap host permissions grant nahi karta; actual access server process ke OS account aur configured safety policy ke andar hota hai.
 
-## Exposed MCP tools
+## Capability groups
 
-### Connection and discovery
-- `system_status` — server, connection aur Engineer profile status.
-- `get_system_capabilities` — actual exposed capabilities aur execution boundary.
-- `list_engineers` — canonical 25-role list aur missing instruction files.
-- `get_engineer_instructions` — selected Engineer ka `instruction.md`.
-- `verify_agent_connection` — live MCP request/response handshake record.
+### Coordination and discovery
+- `system_status`, `get_system_capabilities`, `list_engineers`, `get_engineer_instructions`
+- `verify_agent_connection`
+- `start_task`, `record_agent_activity`, `get_workflow_status`
 
-### Readiness and evidence
-- `run_readiness_audit` — 25 Engineer instruction files aur basic structure check.
-- `record_engineer_readiness` — canonical order mein readiness evidence.
-- `record_runtime_check` — integration/runtime evidence.
-- `get_readiness_report` — evidence-based development gate.
+### Readiness and QA
+- `run_readiness_audit`, `record_engineer_readiness`, `record_runtime_check`, `get_readiness_report`
+- `record_automation_qa`, `record_manual_qa`, `generate_task_final_report`
 
-### Task coordination and QA
-- `start_task` — persistent task record create karta hai.
-- `record_agent_activity` — Engineer assessment, execution aur coordination evidence.
-- `record_automation_qa` — QA Automation Engineer ka result.
-- `record_manual_qa` — QA Testing Engineer ka result.
-- `get_workflow_status` — task, Engineer aur QA progress.
-- `generate_task_final_report` — final report generate aur persist karta hai.
+### Controlled workspace operations
+- `workspace_overview` — repository root ka top-level overview.
+- `workspace_list_files` — repository ke andar files/folders list.
+- `workspace_read_file` — UTF-8 file read, max 1 MB.
+- `workspace_write_file` — repository ke andar UTF-8 file create/update, max 1 MB.
+- `discover_tools` — host par allowlisted CLI tools aur selected Python modules discover.
+- `run_project_command` — allowlisted command repository ke andar run; default mein disabled.
 
-## Recommended task workflow
+## Security and permissions
 
-1. AI Agent `verify_agent_connection` call kare.
-2. `run_readiness_audit` aur `list_engineers` se actual profile state check kare.
-3. `start_task` ke zariye task record create kare.
-4. Har task par tamam 25 Engineer instructions canonical order mein read/assess kare aur har assessment ko `record_agent_activity` se evidence ke saath record kare.
-5. AI Agent relevant Engineers ke darmiyan dependencies coordinate karke apne host tools se authorized work execute kare. Har meaningful action ka evidence record kare.
-6. Tamam 25 assessments ke baad `record_automation_qa` aur `record_manual_qa` call karein. QA failure ho to owning Engineer ke saath fix aur retest karein.
-7. `get_workflow_status` se final state verify karein.
-8. Controlled stop se pehle `generate_task_final_report` call karein. Completion section report table mein pehle aata hai.
+1. File operations configured repository root ke andar confined hain; path traversal reject hota hai.
+2. `AGENTS.md` aur `Intelligent System/README.md` MCP write tool se protected hain.
+3. Command execution default mein **disabled** hai. Repository owner ko local environment mein `INTELLIGENT_SYSTEM_EXECUTION_ENABLED=true` set karna hoga.
+4. Command execution sirf built-in allowlist (`python`, `pytest`, `git`, `cmake`, `ctest`, `node`, `npm`, `npx`, `ruff`, `pyright`, `dotnet`, `msbuild`) se hoti hai; shell invocation nahi hota, working directory repository ke andar hoti hai aur timeout 120 seconds tak limited hai.
+5. Allowlist aur shell=False risk ko kam karte hain, lekin arbitrary project scripts phir bhi host account ki permissions se chal sakte hain. Is liye sirf trusted repository/workspace par execution enable karein. MCP Server OS sandbox ya privilege boundary ka replacement nahi.
+6. Package installation/system-wide changes built-in execution tools se allowed nahi. Dependency install ke liye project owner ki approval aur separately controlled setup process use karein.
+7. Runtime session/reports `MCP Server/runtime/` mein rehte hain; generated runtime data Git mein commit na karein.
 
 ## Setup
 
-1. Python 3.10 ya newer install karein.
-2. Dependencies install karein:
+1. Python 3.10+ install karein.
+2. `python -m pip install -r "Intelligent System/MCP Server/requirements.txt"`
+3. MCP client config mein `mcp-client.example.json` ko local absolute paths ke saath configure karein.
+4. Kilo Code/IDE reload karein.
+5. `system_status`, `get_system_capabilities`, `verify_agent_connection`, `workspace_overview` aur `discover_tools` call karke verify karein.
+6. Pehle execution disabled rakhein. Review ke baad hi trusted local workspace par `INTELLIGENT_SYSTEM_EXECUTION_ENABLED=true` set karein.
 
-   `python -m pip install -r "Intelligent System/MCP Server/requirements.txt"`
+## Verification
 
-3. `mcp-client.example.json` ko apne MCP client ki configuration mein copy karein aur example paths ko local absolute paths se replace karein.
-4. IDE/AI Agent reload karein.
-5. `system_status`, `get_system_capabilities` aur `verify_agent_connection` call karke actual MCP round trip verify karein.
+Run unit tests from this directory:
 
-## Runtime data and safety
+```powershell
+python -m unittest discover -s tests -v
+```
 
-- Session state: `MCP Server/runtime/session.json`
-- Reports: `MCP Server/runtime/reports/<task_id>.md`
-- Runtime data ko Git mein commit na karein.
-- Session restart ke baad purana MCP handshake clear hota hai; naya live handshake lazmi hai.
-- Reports aur readiness statuses sirf supplied/observed evidence par based hon. Missing evidence ko PASS na banayein.
-- MCP Server host ki permissions bypass nahi karta. Host capability ya permission unavailable ho to exact blocker record karein.
-- Project-root files aur protected instructions ko tabdeel karne se pehle applicable project authorization aur protected-file rules follow karein.
-
-## Scope limitation
-
-Local readiness audit sirf folder/profile structure verify karta hai. Yeh Kilo Code ka live handshake, AI Agent ki execution ability, OS permissions, desktop GUI behavior, ya external credentials ko khud se prove nahi karta. In cheezon ke liye connected host par real checks aur evidence required hain.
+Local readiness audit folder structure verify karta hai; yeh live Kilo Code execution, OS-level sandboxing ya GUI behavior ka proof nahi. Actual end-to-end tests connected host par evidence ke saath run karne honge.
