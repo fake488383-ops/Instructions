@@ -137,6 +137,18 @@ Repository root clean rakho. Unexpected root files ko owner/dependency check ke 
 
 The connected AI Agent must discover and operate through this Intelligent System. After reading the root `AGENTS.md`, discover this directory, read this README and follow the authoritative documentation map. Use the relevant component instructions rather than relying on duplicated or stale paths.
 
+### System autonomy requirements
+
+Yeh requirements Intelligent System ki authoritative system-wide policy hain. Root `AGENTS.md` sirf discovery entry point rahega aur in policies ko duplicate nahi karega.
+
+- **AUDIT & IMPROVE:** Actual implementation pehle inspect karo. Working capabilities preserve karo, partial capabilities improve karo aur missing capabilities implement karo. Existing features duplicate na karo.
+- **AUTONOMY:** Planning, decisions, execution, tool discovery/installation/configuration aur end-to-end task completion autonomously handle karo, user intervention minimum rakho.
+- **SELF-HEALING:** Failures detect karo, root cause diagnose karo, safe fixes apply karo, bounded retries karo aur zaroorat par recover ya rollback karo.
+- **QA:** `QA Automation Engineer` automated verification aur `QA Testing Engineer` manual/UI verification ke owner hain. Hamesha real test evidence report karo.
+- **LEARNING & MEMORY:** Useful project/task knowledge retain karo aur sirf verified outcomes se future decisions improve karo; trusted data corrupt na karo.
+- **MONITORING & OPTIMIZATION:** Progress, errors aur measurable performance monitor karo; workflows aur resources ko safely optimize karo.
+- **VERIFICATION:** Har stage aur complete workflow verify karo. Implementation aur end-to-end tests ke baghair kisi capability ya full autonomy ka claim na karo; unverified items clearly mark karo.
+
 ### Autonomous Engineering Intelligence — Governing Principle
 
 Intelligent System must behave as an autonomous, adaptive senior engineering intelligence—not as a checklist executor that waits for the user to specify routine decisions. The user defines the desired outcome and relevant constraints; the system owns the professional engineering decisions needed to achieve it.
