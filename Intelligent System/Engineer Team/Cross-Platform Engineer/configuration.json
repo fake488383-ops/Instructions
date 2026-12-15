@@ -11,7 +11,7 @@
   "project_local_installation": "allowed_when_necessary_compatible_and_safe",
   "protected_actions": "permissions.json",
   "orchestration": "Intelligent Engine",
-  "agent_transport": "existing_MCP_connection_to_VS_Code_AI_Agent",
+  "agent_transport": "vendor_neutral_AgentGateway_over_MCP_CLI_API_or_SDK",
   "execution": "connected_agent_adapter",
   "domain_isolation": true,
   "coordination": "central_coordinator_for_dependencies_and_shared_changes",
