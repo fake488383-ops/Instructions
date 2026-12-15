@@ -25,7 +25,7 @@ def review_request(policy_path: Path, request_id: str, decision: str, reason: st
     grants = data.setdefault("grants", [])
     if normalized == "APPROVE" and item["scope"] not in grants: grants.append(item["scope"])
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
+    temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     os.replace(temporary, path)
     return {"status": item["status"], "scope": item["scope"], "granted_scopes": sorted(grants)}
 
