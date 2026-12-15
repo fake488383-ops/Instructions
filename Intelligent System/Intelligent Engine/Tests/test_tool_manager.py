@@ -113,5 +113,55 @@ class CentralToolManagerTests(unittest.TestCase):
         self.assertEqual(ToolManager(MinimalAdapter(), self.path).check_updates()["status"], "NOT_AVAILABLE")
 
 
+    def test_install_requires_live_inventory_verification_before_registry_success(self):
+        tool = {"name": "Playwright", "version": "1.2"}
+        result = self.manager.install_tool(tool, "project", {"allow": ["*"], "approval_required": [], "deny": []})
+        self.assertEqual(result["status"], "VERIFIED")
+        self.assertTrue(result["verification"]["verified"])
+        entry = json.loads(self.path.read_text())["tools"]["playwright@1.2"]
+        self.assertEqual(entry["status"], "verified")
+        self.assertIn("verified_at", entry)
+
+    def test_install_does_not_claim_success_when_inventory_does_not_contain_tool(self):
+        class MissingInventoryAdapter(Adapter):
+            def list_installed_tools(self):
+                return []
+        manager = ToolManager(MissingInventoryAdapter(), self.path)
+        result = manager.install_tool({"name": "missing-tool", "version": "1"}, "project",
+                                      {"allow": ["*"], "approval_required": [], "deny": []})
+        self.assertEqual(result["status"], "VERIFICATION_FAILED")
+        self.assertFalse(result["verification"]["verified"])
+        self.assertNotIn("missing-tool@1", json.loads(self.path.read_text())["tools"])
+
+    def test_install_reports_not_available_without_live_inventory_capability(self):
+        class NoInventoryAdapter:
+            def install_tool(self, request):
+                return {"status": "installed"}
+        manager = ToolManager(NoInventoryAdapter(), self.path)
+        result = manager.install_tool({"name": "pytest", "version": "8"}, "project",
+                                      {"allow": ["*"], "approval_required": [], "deny": []})
+        self.assertEqual(result["status"], "VERIFICATION_FAILED")
+        self.assertEqual(result["verification"]["status"], "NOT_AVAILABLE")
+        self.assertEqual(json.loads(self.path.read_text())["tools"], {})
+
+    def test_install_rejects_version_mismatch_in_live_inventory(self):
+        class WrongVersionAdapter(Adapter):
+            def list_installed_tools(self):
+                return [{"name": "Playwright", "version": "0.9"}]
+        manager = ToolManager(WrongVersionAdapter(), self.path)
+        result = manager.install_tool({"name": "Playwright", "version": "1.2"}, "project",
+                                      {"allow": ["*"], "approval_required": [], "deny": []})
+        self.assertEqual(result["status"], "VERIFICATION_FAILED")
+        self.assertFalse(result["verification"]["verified"])
+
+    def test_update_only_records_verified_success(self):
+        tool = {"name": "Playwright", "version": "1.2"}
+        self.manager.discover_tools({}, "QA Automation Engineer", "automated testing")
+        result = self.manager.update_tool(tool, "project", {"allow": ["*"], "approval_required": [], "deny": []})
+        self.assertEqual(result["status"], "VERIFIED")
+        entry = json.loads(self.path.read_text())["tools"]["playwright@1.2"]
+        self.assertEqual(entry["status"], "verified")
+        self.assertIn("verified_at", entry)
+
 if __name__ == "__main__":
     unittest.main()

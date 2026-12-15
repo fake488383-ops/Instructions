@@ -97,9 +97,40 @@ class ToolManager:
             self._write(registry)
         return list(unique.values())
 
+    def _verify_installed(self, tool):
+        """Require live host inventory; optionally run an adapter health check."""
+        inventory_fn = getattr(self.adapter, "list_installed_tools", None)
+        if not callable(inventory_fn):
+            return {"status": "NOT_AVAILABLE", "verified": False,
+                    "reason": "Agent adapter does not expose live list_installed_tools inventory."}
+        inventory = inventory_fn()
+        if not isinstance(inventory, list):
+            return {"status": "INVALID_INVENTORY", "verified": False,
+                    "reason": "Agent adapter list_installed_tools must return a list."}
+        wanted_name, wanted_version = _name(tool).casefold(), _version(tool).casefold()
+        matches = [item for item in inventory if _name(item).casefold() == wanted_name
+                   and (not wanted_version or _version(item).casefold() == wanted_version)]
+        if not matches:
+            return {"status": "NOT_CONFIRMED", "verified": False,
+                    "reason": "Requested tool/version was not found in live installed-tool inventory.",
+                    "inventory_count": len(inventory)}
+        health_fn = getattr(self.adapter, "verify_tool", None)
+        if callable(health_fn):
+            health = health_fn({"tool": tool, "manager": "central"})
+            if not isinstance(health, dict) or health.get("status") not in {"verified", "success", "passed"}:
+                return {"status": "HEALTH_CHECK_FAILED", "verified": False,
+                        "reason": "Adapter tool health verification did not return a verified success.",
+                        "health_result": health}
+            return {"status": "VERIFIED", "verified": True,
+                    "installed_tool": matches[0], "health_result": health}
+        return {"status": "VERIFIED", "verified": True, "installed_tool": matches[0],
+                "health_check": "NOT_PROVIDED; live inventory match confirmed."}
+
     def install_tool(self, tool, scope, policy, approval_provider=None, task=None):
         if scope not in {"project", "user", "system", "global"}:
             raise ValueError("invalid installation scope")
+        if not _name(tool):
+            raise ValueError("tool name is required")
         if scope in {"system", "global"}:
             _authorize_action("system_wide_or_global_tool_installation", policy, approval_provider, task)
         installer = getattr(self.adapter, "install_tool", None)
@@ -107,18 +138,24 @@ class ToolManager:
             raise RuntimeError("Agent adapter does not expose tool installation")
         result = installer({"tool": tool, "scope": scope, "manager": "central", "deduplicate": True})
         successful = isinstance(result, dict) and result.get("status") in {"installed", "success", "already_installed"}
-        if _name(tool) and successful:
-            key = _key(tool)
-            with _LOCK:
-                registry = self._read()
-                entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "install_count": 0, "retention": "standard"})
-                entry["install_count"] = int(entry.get("install_count", 0)) + 1
-                entry.update({"scope": scope, "status": "installed", "installed_at": entry.get("installed_at", _stamp()), "last_installed": _stamp(), "last_used": _stamp()})
-                engineer = (task or {}).get("engineer")
-                if engineer and engineer not in entry.setdefault("requested_by", []):
-                    entry["requested_by"].append(engineer)
-                self._write(registry)
-        return result
+        if not successful:
+            return {"status": "INSTALL_FAILED", "install_result": result,
+                    "verification": {"status": "SKIPPED", "verified": False}}
+        verification = self._verify_installed(tool)
+        if not verification.get("verified"):
+            return {"status": "VERIFICATION_FAILED", "install_result": result,
+                    "verification": verification}
+        key = _key(tool)
+        with _LOCK:
+            registry = self._read()
+            entry = registry["tools"].setdefault(key, {"name": _name(tool), "version": _version(tool), "requested_by": [], "use_count": 0, "install_count": 0, "retention": "standard"})
+            entry["install_count"] = int(entry.get("install_count", 0)) + 1
+            entry.update({"scope": scope, "status": "verified", "installed_at": entry.get("installed_at", _stamp()), "last_installed": _stamp(), "last_used": _stamp(), "verified_at": _stamp()})
+            engineer = (task or {}).get("engineer")
+            if engineer and engineer not in entry.setdefault("requested_by", []):
+                entry["requested_by"].append(engineer)
+            self._write(registry)
+        return {"status": "VERIFIED", "install_result": result, "verification": verification}
 
     def record_usage(self, tool, role, task_id=None, project_id=None):
         """Record a completed successful tool use; call only after success is confirmed."""
@@ -201,13 +238,20 @@ class ToolManager:
         if not callable(updater):
             raise RuntimeError("Agent adapter does not expose tool updates")
         result = updater({"tool": tool, "scope": scope, "manager": "central", "check_compatibility": True, "preserve_rollback": True})
+        if not isinstance(result, dict) or result.get("status") not in {"updated", "success", "already_current"}:
+            return {"status": "UPDATE_FAILED", "update_result": result,
+                    "verification": {"status": "SKIPPED", "verified": False}}
+        verification = self._verify_installed(tool)
+        if not verification.get("verified"):
+            return {"status": "VERIFICATION_FAILED", "update_result": result,
+                    "verification": verification}
         key = _key(tool)
         with _LOCK:
             registry = self._read()
             if key in registry["tools"]:
-                registry["tools"][key].update({"last_updated": _stamp(), "status": "updated"})
+                registry["tools"][key].update({"last_updated": _stamp(), "verified_at": _stamp(), "status": "verified"})
                 self._write(registry)
-        return result
+        return {"status": "VERIFIED", "update_result": result, "verification": verification}
 
     def plan_cleanup(self, now=None):
         current = now or _now()

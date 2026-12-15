@@ -59,13 +59,13 @@ Age alone never authorizes deletion. Cleanup is dry-run by default. Actual remov
 
 - Engineers may directly request a tool installation or update through the Tool Manager interface as part of their authorized task.
 - Tool Manager checks current version and compatibility, performs the update through the host adapter, preserves rollback where supported, and records the outcome.
-- After installation or update, Tool Manager must verify the live installed state and available health/compatibility checks before reporting success.
+- After installation or update, Tool Manager requires `list_installed_tools` and an exact name/version match in live host inventory before reporting success or marking the registry entry verified. If available, `verify_tool` must also return a successful health result. Missing inventory, mismatched versions, failed health checks, or adapter errors must remain blocked/verification-failed and must not be recorded as installed/verified.
 - If a required adapter capability is unavailable, return `NOT_AVAILABLE` or a clear blocked result; never infer success from configuration, registry entries, or folder presence.
 - Successful updates must be followed by relevant regression checks before continued use where compatibility risk exists.
 
 ## Adapter contract
 
-Optional capabilities: `list_installed_tools`, `check_tool_dependencies`, `check_tool_updates`, `update_tool`, `uninstall_tool`, and `get_tool_storage`. Existing `discover_tools` and `install_tool` remain supported. The adapter must resolve the shared Tools directory as the install/exposure destination when the host supports it. Capability presence is not proof of a successful live operation; unavailable features must be reported as `NOT_AVAILABLE`.
+Required for a successful install/update verification: `list_installed_tools`. Optional capabilities: `verify_tool` (live health check), `check_tool_dependencies`, `check_tool_updates`, `update_tool`, `uninstall_tool`, and `get_tool_storage`. Existing `discover_tools` and `install_tool` remain supported. The adapter must resolve the shared Tools directory as the install/exposure destination when the host supports it. Capability presence is not proof of a successful live operation; unavailable features must be reported as `NOT_AVAILABLE`.
 
 ## Tests
 
