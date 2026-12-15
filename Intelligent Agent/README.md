@@ -151,9 +151,11 @@ Completion tabhi hai jab requested work implement ho, relevant verification evid
 
 ## Project-wide artifact boundary
 
-Intelligent Agent ke source, configuration aur generated artifacts `Intelligent Agent/` ke andar rahenge. Har Engineer apne scripts, tests, data, logs, reports aur evidence apne Engineer folder mein own karega. Tool requirements ka assessment `Intelligent Engine/tool_manager.py` mein hota hai. Actual tool discovery aur execution connected IDE AI Agent, MCP Server ke exposed tools aur host permissions ke mutabiq hoti hai; koi separate `Tool Manager/` directory assume na karo.
+Project root clean rahega; root par sirf `AGENTS.md` aur `Intelligent Agent/` allowed hain. Intelligent Agent ke source, configuration, scripts, tests, test cases, fixtures, test data, QA evidence, logs, temporary files aur generated artifacts sirf `Intelligent Agent/` ke andar apne designated subfolders mein create honge. QA Engineers apne test assets apne respective Engineer folders mein rakhein. Product source code apni existing product directories mein rahega; lekin Intelligent Agent/QA workflow ke test assets aur evidence product root ya repository root mein nahi banenge.
 
-Repository root clean rakho. Unexpected root files ko owner/dependency check ke baghair silently delete na karo.
+**Task Final Report file nahi hai.** Har task ke end/pause par connected AI Agent apne CLI/conversation output mein Markdown table render karega. Default taur par `TASK_FINAL_REPORT.md` ya kisi bhi naam ki report file create, save ya update nahi karni. Sirf user ki explicit file request par report ko file mein save kiya ja sakta hai.
+
+Tool requirements ka assessment `Intelligent Engine/tool_manager.py` mein hota hai. Actual tool discovery aur execution connected IDE AI Agent, MCP Server ke exposed tools aur host permissions ke mutabiq hoti hai; koi separate `Tool Manager/` directory assume na karo. Unexpected root files ko owner/dependency check ke baghair silently delete na karo.
 
 
 ## AI Agent Discovery and Autonomous Engineering Intelligence
@@ -192,7 +194,7 @@ OmniXX application ke liye Qt 6 + Qt WebEngine, HTML/CSS/JavaScript frontend aur
 
 ## Final report contract
 
-Completed development task ki report exactly in 4 sections mein ho:
+Completed development task ki report connected AI Agent ke CLI/conversation output mein directly Markdown table ke taur par render ho; report file create na ho jab tak user explicitly na kahe. Report exactly in 4 sections mein ho:
 
 1. **Before / After Comparison** — pehle ki state aur delivered state ka concrete comparison.
 2. **Engineering Work Summary** — task understanding, 25-Engineer assessment summary, involved Engineers ki contributions, files/modules changed aur repaired issues.
