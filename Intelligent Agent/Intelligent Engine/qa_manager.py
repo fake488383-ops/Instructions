@@ -83,6 +83,90 @@ def _validate_final_qa(result, role):
     )
 
 
+DOMAIN_ENGINEERS = (
+    "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
+    "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
+    "Digital Twin Engineer", "Frontend Engineer", "Geospatial Systems Engineer",
+    "Governance Engineer", "Knowledge Engineer", "Networking Engineer", "Observability Engineer",
+    "Performance Engineer", "Privacy Engineer", "Quantum Computing Engineer", "Release Engineer",
+    "Reliability Engineer", "Robotics Engineer", "Security Engineer", "Sustaining Engineer",
+)
+
+
+def build_repair_plan(qa_results):
+    """Convert QA findings into Engine-owned assignments; never dispatch directly to Engineers."""
+    assignments = {}
+    unresolved = []
+    qa_failures_without_findings = []
+
+    for qa_role in QA_ROLES:
+        result = qa_results.get(qa_role) if isinstance(qa_results, dict) else None
+        result_status = str(result.get("status", "NOT_REPORTED")).upper() if isinstance(result, dict) else "NOT_REPORTED"
+        final_qa = result.get("final_qa", {}) if isinstance(result, dict) else {}
+        findings = final_qa.get("findings", []) if isinstance(final_qa, dict) else []
+        if result_status == "FAIL" and not findings:
+            qa_failures_without_findings.append(qa_role)
+        for index, finding in enumerate(findings):
+            if not isinstance(finding, dict):
+                unresolved.append({"qa_role": qa_role, "finding": index, "reason": "Malformed finding"})
+                continue
+            owner = finding.get("responsible_engineer") or finding.get("owner")
+            evidence = finding.get("evidence")
+            summary = finding.get("summary") or finding.get("description")
+            if owner not in DOMAIN_ENGINEERS or not summary or not evidence:
+                unresolved.append({
+                    "qa_role": qa_role,
+                    "finding_id": finding.get("id", index),
+                    "reason": "Finding requires a valid Domain Engineer owner, summary, and evidence.",
+                })
+                continue
+            assignments.setdefault(owner, []).append({
+                "id": finding.get("id", f"{qa_role}-{index + 1}"),
+                "reported_by": qa_role,
+                "summary": summary,
+                "evidence": evidence,
+            })
+
+    if unresolved or qa_failures_without_findings:
+        status = "BLOCKED"
+    elif assignments:
+        status = "REPAIR_REQUIRED"
+    else:
+        status = "NO_REPAIR_REQUIRED"
+
+    return {
+        "status": status,
+        "assignments": assignments,
+        "unresolved_findings": unresolved,
+        "qa_failures_without_structured_findings": qa_failures_without_findings,
+        "decision_owner": "Intelligent Engine",
+        "qa_retest_roles_after_repairs": list(QA_ROLES) if assignments and not unresolved else [],
+        "rule": "QA Engineers report only to Intelligent Engine. Intelligent Engine validates ownership and assigns development fixes to Domain Engineers.",
+    }
+
+
+def build_retest_plan(repair_results):
+    """Require evidence-backed Domain Engineer fixes before reactivating both QA roles."""
+    if not isinstance(repair_results, list) or not repair_results:
+        return {"status": "BLOCKED", "reason": "No Domain Engineer repair results were supplied.", "qa_roles": []}
+
+    unresolved = []
+    for item in repair_results:
+        if not isinstance(item, dict) or item.get("engineer") not in DOMAIN_ENGINEERS:
+            unresolved.append("Malformed repair result or unknown Domain Engineer.")
+            continue
+        if str(item.get("status", "")).upper() != "PASS" or not str(item.get("evidence", "")).strip():
+            unresolved.append(f"{item.get('engineer')}: fix is not evidence-backed PASS.")
+
+    return {
+        "status": "READY_FOR_QA_RETEST" if not unresolved else "REPAIR_STILL_REQUIRED",
+        "qa_roles": list(QA_ROLES) if not unresolved else [],
+        "unresolved_repairs": unresolved,
+        "decision_owner": "Intelligent Engine",
+        "rule": "After all assigned Engineers pass their own fix checks, reactivate QA Automation Engineer and QA Testing Engineer for independent retesting.",
+    }
+
+
 def qa_gate(engineer_results, automation_result, manual_result):
     self_test = engineer_self_test_gate(engineer_results)
     if not self_test["ready_for_final_qa"]:
@@ -116,11 +200,13 @@ def qa_gate(engineer_results, automation_result, manual_result):
         overall = "FAIL"
     else:
         overall = "BLOCKED"
+    repair_plan = build_repair_plan(results) if overall == "FAIL" else None
     return {
         "status": overall,
         "ready_for_final_qa": True,
         "engineer_self_test": self_test,
         "results": results,
         "validation": valid,
-        "rule": "Both dedicated QA roles must provide independent evidence-backed PASS or justified NOT_APPLICABLE outcomes; missing or malformed results never count as PASS.",
+        "repair_plan": repair_plan,
+        "rule": "Both dedicated QA roles must provide independent evidence-backed PASS or justified NOT_APPLICABLE outcomes. QA failures are routed to Intelligent Engine for Domain Engineer assignment and QA retesting.",
     }
