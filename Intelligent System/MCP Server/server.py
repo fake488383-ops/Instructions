@@ -144,7 +144,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "record_automation_qa", "record_manual_qa", "get_workflow_status",
             "generate_task_final_report", "workspace_overview", "workspace_list_files", "workspace_read_file",
             "workspace_write_file", "discover_tools", "run_project_command",
-            "permission_status", "request_permission", "review_permission_request",
+            "permission_status", "request_permission",
         ],
         "engineer_count": len(ENGINEER_NAMES),
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
