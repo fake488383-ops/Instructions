@@ -31,6 +31,21 @@ User command `Follow AGENTS.md` ya uske recognized aliases par IDE Agent readine
 
 Readiness evidence `MCP Server/runtime/readiness-session.json` mein persist hota hai. MCP process restart par Engineer/runtime/local-audit records restore ho sakte hain, lekin purana Agent connection deliberately clear hota hai; naya `verify_agent_connection` handshake lazmi hai. Is runtime file ko Git mein commit na karo.
 
+## Required live runtime gates
+
+Development readiness additionally requires recorded evidence for all of these integration checks:
+
+- Engine gateway binding, 25-role assessment sequence, dispatch and execution evidence.
+- Tool Manager install/update plus live inventory/version verification.
+- Gateway health monitoring and reconnect behavior.
+- MCP disconnect recovery and process restart/session restoration.
+- Task state recovery after restart.
+- QA failure repair followed by both QA stages passing again.
+- Host permission enforcement and protected-action handling.
+- Monitoring, governance, knowledge and improvement checks.
+
+A missing host adapter or unavailable recovery capability must remain BLOCKED/NOT_AVAILABLE. The Agent must not fabricate evidence to satisfy a gate.
+
 ## Exposed MCP tools
 
 - `system_status` ab MCP process ki readiness aur live Agent connection ko alag report karta hai. MCP server ka process ready hona Engine/Gateway connected hone ka proof nahi.
