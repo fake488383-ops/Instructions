@@ -62,6 +62,12 @@ REQUIRED_RUNTIME_CHECKS = (
     "recovery_and_retry",
     "governance_approval_gate",
     "knowledge_and_improvement",
+    "tool_manager_install_update_verification",
+    "gateway_health_and_reconnect",
+    "mcp_disconnect_recovery",
+    "task_state_recovery_after_restart",
+    "qa_failure_repair_and_retest",
+    "host_permission_enforcement",
 )
 
 mcp = FastMCP(SERVER_NAME)
