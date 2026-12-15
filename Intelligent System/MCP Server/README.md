@@ -29,9 +29,11 @@ User command `Follow AGENTS.md` ya uske recognized aliases par IDE Agent readine
 6. Actionable local failures ko repair aur retest karo. External credential, unavailable host capability ya genuine permission blocker par `BLOCKED` report karo; endless retries na karo.
 7. Development readiness sirf tab report karo jab actual result `READY_FOR_DEVELOPMENT` ho.
 
-Readiness session agar in-memory ho to MCP Server restart ke baad connection aur audit dobara run karna zaroori hai.
+Readiness evidence `MCP Server/runtime/readiness-session.json` mein persist hota hai. MCP process restart par Engineer/runtime/local-audit records restore ho sakte hain, lekin purana Agent connection deliberately clear hota hai; naya `verify_agent_connection` handshake lazmi hai. Is runtime file ko Git mein commit na karo.
 
 ## Exposed MCP tools
+
+- `system_status` ab MCP process ki readiness aur live Agent connection ko alag report karta hai. MCP server ka process ready hona Engine/Gateway connected hone ka proof nahi.
 
 - `system_status`
 - `get_system_capabilities`
