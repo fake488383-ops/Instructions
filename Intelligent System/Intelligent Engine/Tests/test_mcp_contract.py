@@ -1,5 +1,7 @@
 import ast
 import importlib.util
+import json
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -38,6 +40,29 @@ class MCPContractTests(unittest.TestCase):
         self.assertTrue(callable(module.run_readiness_audit))
         self.assertTrue(hasattr(module, "mcp"))
         self.assertEqual(module.system_status()["engine_status"], "GATEWAY_NOT_BOUND")
+
+    def test_persisted_readiness_does_not_reuse_stale_agent_connection(self):
+        spec = importlib.util.spec_from_file_location("intelligent_system_mcp_session_test", MCP_SERVER)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        original_path = module.SESSION_PATH
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                state_path = Path(directory) / "readiness-session.json"
+                state_path.write_text(json.dumps({
+                    "agent_connection": {"status": "PASS", "client_name": "stale"},
+                    "local_audit": {"status": "PASS"},
+                    "engineer_checks": {"Architecture Engineer": {"status": "PASS"}},
+                    "runtime_checks": {},
+                }), encoding="utf-8")
+                module.SESSION_PATH = state_path
+                restored = module._load_readiness_session()
+                self.assertIsNone(restored["agent_connection"])
+                self.assertEqual(restored["local_audit"]["status"], "PASS")
+                self.assertIn("Architecture Engineer", restored["engineer_checks"])
+        finally:
+            module.SESSION_PATH = original_path
 
     def test_mcp_local_audit_uses_case_correct_readiness_module(self):
         spec = importlib.util.spec_from_file_location("intelligent_system_mcp_audit_test", MCP_SERVER)
