@@ -56,6 +56,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
+        self.assertNotIn("generate_task_final_report", server.get_system_capabilities()["available_tools"])
         self.assertEqual(len(server.ENGINEER_NAMES), 25)
 
     def test_readiness_tool_returns_evidence_without_declaring_ready(self):
