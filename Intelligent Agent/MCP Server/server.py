@@ -1,8 +1,9 @@
 """Intelligent System MCP Server.
 
-A standalone MCP coordination interface for the fixed 25-role Engineer Team.
-The connected IDE AI Agent supplies reasoning and performs workspace execution;
-this server exposes role instructions, durable task evidence, QA gates and reports.
+A standalone MCP communication and controlled-tool gateway used by Intelligent Core
+through a connected IDE AI Agent. The connected IDE AI Agent supplies reasoning
+and performs authorized workspace execution; this server exposes Engineer
+instructions, task evidence, QA gates and reporting tools.
 """
 from __future__ import annotations
 
@@ -153,7 +154,9 @@ def get_system_capabilities() -> dict[str, Any]:
             "no per-agent adapter is required. The connected AI Agent provides reasoning. Missing permissions "
             "create explicit approval requests; the server never silently grants them."
         ),
-        "removed_dependencies": ["Intelligent Engine", "Tool Manager"],
+        "coordination_owner": "Intelligent Core",
+        "reasoning_and_host_execution_owner": "Connected IDE AI Agent",
+        "server_role": "MCP communication, tool discovery, permission-gated workspace access, and evidence recording.",
     }
 
 
