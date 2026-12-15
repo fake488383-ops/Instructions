@@ -20,7 +20,7 @@ MAX_WRITE_BYTES = 1_000_000
 MAX_OUTPUT_CHARS = 20_000
 DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "node", "npm", "ruff", "pyright"}
 BLOCKED_GIT_ARGS = {"reset", "clean", "push", "filter-branch", "update-ref", "rebase"}
-PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "Intelligent Agent/README.md", "Intelligent Agent/Intelligent Engine/README.md", "Intelligent System/README.md"}
+PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "Intelligent Agent/README.md", "Intelligent Agent/Intelligent Engine/README.md", "Intelligent Agent/MCP Server/README.md"}
 SENSITIVE_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519"}
 SCOPES = {
     "workspace.read", "workspace.write", "command.execute", "tools.discover",
@@ -34,7 +34,7 @@ DESTRUCTIVE_SCOPES = {"dependencies.install", "git.write", "process.manage", "en
 def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | None = None) -> None:
     """Register universal MCP tools with explicit, auditable permission grants."""
     root = repository_root.resolve()
-    policy_file = policy_path or (root / ".intelligent-system-permissions.json")
+    policy_file = policy_path or (root / "Intelligent Agent" / "MCP Server" / "runtime" / "permissions.json")
     policy_file.parent.mkdir(parents=True, exist_ok=True)
 
     def load_policy() -> dict[str, Any]:
