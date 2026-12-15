@@ -108,6 +108,9 @@ def build_repair_plan(qa_results):
             qa_failures_without_findings.append(qa_role)
         elif result_status not in {"PASS", "NOT_APPLICABLE", "FAIL"}:
             unresolved.append({"qa_role": qa_role, "reason": f"QA outcome is {result_status}; resolve the QA blocker before repair planning."})
+        if findings and result_status != "FAIL":
+            unresolved.append({"qa_role": qa_role, "reason": "Structured defects were supplied without a FAIL QA outcome."})
+            continue
         for index, finding in enumerate(findings):
             if not isinstance(finding, dict):
                 unresolved.append({"qa_role": qa_role, "finding": index, "reason": "Malformed finding"})
@@ -147,18 +150,24 @@ def build_repair_plan(qa_results):
     }
 
 
-def build_retest_plan(repair_results):
-    """Require evidence-backed Domain Engineer fixes before reactivating both QA roles."""
+def build_retest_plan(repair_results, required_engineers=None):
+    """Require every assigned Domain Engineer fix before reactivating both QA roles."""
     if not isinstance(repair_results, list) or not repair_results:
         return {"status": "BLOCKED", "reason": "No Domain Engineer repair results were supplied.", "qa_roles": []}
 
     unresolved = []
+    completed_engineers = set()
     for item in repair_results:
         if not isinstance(item, dict) or item.get("engineer") not in DOMAIN_ENGINEERS:
             unresolved.append("Malformed repair result or unknown Domain Engineer.")
             continue
+        engineer = item["engineer"]
         if str(item.get("status", "")).upper() != "PASS" or not str(item.get("evidence", "")).strip():
-            unresolved.append(f"{item.get('engineer')}: fix is not evidence-backed PASS.")
+            unresolved.append(f"{engineer}: fix is not evidence-backed PASS.")
+        else:
+            completed_engineers.add(engineer)
+    missing_engineers = set(required_engineers or []) - completed_engineers
+    unresolved.extend(f"{engineer}: assigned repair result is missing." for engineer in sorted(missing_engineers))
 
     return {
         "status": "READY_FOR_QA_RETEST" if not unresolved else "REPAIR_STILL_REQUIRED",
