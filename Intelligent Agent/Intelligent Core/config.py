@@ -1,4 +1,4 @@
-"""Central configuration for the Intelligent Agent."""
+"""Central configuration for Intelligent Core."""
 from pathlib import Path
 import os
 
