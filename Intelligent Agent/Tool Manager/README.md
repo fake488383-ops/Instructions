@@ -1,24 +1,39 @@
 # Tool Manager
 
-Centralized tool storage and management area for the Intelligent Agent.
+Centralized shared tool storage and lifecycle owner for all 25 Engineers.
 
-## Purpose
+## Ownership
 
-- Maintain shared tool installations so Engineers can reuse approved tools instead of creating duplicate installations.
-- Keep a central registry of tool names, versions, installation locations, supported domains, permissions, and verification status.
-- Handle tool discovery, installation, updates, availability checks, and safe cleanup under the Intelligent Engine's policy.
-- Allow authorized Engineers to request and use tools relevant to their domains.
+Tool Manager is the only component authorized to install, update, store, register, move, or uninstall managed tools. Engineers discover tools, explain their domain need, request them, and use authorized shared installations. Intelligent Engine coordinates requests and enforces policy; MCP Server remains only the connection gateway.
 
-## Operating Rules
+## Layout
 
-- Check for an existing compatible installation before installing anything.
-- Reuse shared installations where technically and securely supported.
-- Enforce domain-level access and least-privilege permissions.
-- Require Owner approval for paid subscriptions and high-risk or system-wide changes.
-- Some desktop applications require host-level installation; track and manage them here rather than pretending they are portable folder installs.
-- Do not store secrets, private user data, installers, caches, or generated runtime artifacts in source control.
-- Do not automatically uninstall a tool solely because it has been unused for 30 days; check active tasks, dependencies, and mandatory QA requirements first.
+- `Tools/<Domain or shared category>/`: centralized managed tool locations. QA baseline references are documented under `Tools/QA Automation/` and `Tools/QA Testing/`.
+- `Registry/`: canonical tool inventory, versions, install scope/path, supported domains, dependencies, permissions, last-used timestamp, verification evidence, and status.
+- `Installation/`: Tool Manager installation/update/uninstall workflow metadata and safe staging. Do not commit installers, binaries, caches, virtual environments, or generated runtime payloads.
+- `Configuration/`: managed tool configuration templates and non-secret settings.
 
-## Initial Structure
+## Rules
 
-The `Tools/` and registry/configuration subdirectories will be added when the centralized installation and registry implementation is designed. This README establishes the folder without prematurely creating empty directories or claiming that tool management is operational.
+1. Check host and Tool Manager installations for a compatible version before installing; reuse rather than duplicate.
+2. All Engineer tool requests route to Tool Manager. Engineers never independently install, update, move, or delete managed tools.
+3. Tool Manager validates domain relevance, compatibility, security, licensing, dependencies, host constraints, and whether the installation can be shared.
+4. Use shared installations and least-privilege access. A tool may be exposed to multiple Engineers only when their domain permissions allow it.
+5. Paid subscriptions, license purchases, credentials, and high-risk/system-wide changes require Owner approval unless already explicitly authorized.
+6. Some desktop apps require host-level installation. Tool Manager still owns their registry entry, version/verification evidence, configuration ownership, and uninstall decision; do not pretend such apps are portable folder installs.
+7. Every install/update/remove operation records actor/requesting Engineer, tool/version, action, timestamp, scope/path, result, and verification evidence.
+8. Deletion is centralized: only Tool Manager may remove a managed tool. Check active tasks, consumers, dependencies, mandatory QA baseline, and rollback requirements first. A 30-day unused tool is only a cleanup candidate, never an automatic deletion trigger by itself.
+9. Secrets, private user data, installers, binaries, caches, virtual environments, recordings, and generated runtime payloads must not be committed to Git. Keep actual runtime-managed payloads in designated local Tool Manager storage and keep only safe source/configuration/metadata in the repository.
+10. If the host cannot support a shared folder install, record the actual host installation path and manage it centrally. Never duplicate a tool just to make its folder appear under Tool Manager.
+
+## QA baseline
+
+- QA Automation: pytest; Playwright + Chromium; Node.js + Newman; allure-pytest + Allure Commandline.
+- QA Testing: Postman desktop; Fiddler Everywhere; OBS Studio; Chrome or Edge with verified built-in DevTools.
+- Robot Framework and Appium remain optional.
+
+Both QA Engineers retain their independent testing responsibilities. Their tool ownership is centralized here; their Engineer folders must not contain a `Tools/` directory.
+
+## Current implementation boundary
+
+This directory and policy establish centralized ownership and storage layout. A live installer/runtime adapter and actual host-side migration must be separately verified before claiming tools have physically moved or automated install/uninstall is operational.
