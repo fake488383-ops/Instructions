@@ -49,8 +49,19 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
     connection = session.get("agent_connection")
     engineer_checks = session.get("engineer_checks") or {}
     runtime_checks = session.get("runtime_checks") or {}
-    recorded_order = list(engineer_checks.keys())
-    engineer_order_valid = recorded_order == ENGINEER_NAMES[:len(recorded_order)]
+    recorded_roles = [role for role in engineer_checks if role in ENGINEER_NAMES]
+    try:
+        recorded_order = sorted(
+            recorded_roles,
+            key=lambda role: datetime.fromisoformat(engineer_checks[role]["recorded_at"]),
+        )
+        engineer_order_valid = (
+            len(recorded_roles) == len(engineer_checks)
+            and recorded_order == [role for role in ENGINEER_NAMES if role in engineer_checks]
+        )
+    except (KeyError, TypeError, ValueError):
+        recorded_order = []
+        engineer_order_valid = False
     try:
         handshake_at = datetime.fromisoformat(connection["verified_at"])
         if handshake_at.tzinfo is None:
