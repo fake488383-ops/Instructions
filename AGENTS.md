@@ -18,6 +18,16 @@ Use Qt 6 with Qt WebEngine for the frontend (HTML, CSS, JavaScript/TypeScript) a
 
 After reading this file, discover the `Intelligent System/` directory in the project root, read `Intelligent System/README.md`, and follow its authoritative documentation map and workflow.
 
+## 5 Intelligent System — Autonomy Requirements
+
+- **AUDIT & IMPROVE:** Inspect the actual implementation first. Preserve working capabilities, improve partial ones, and implement missing ones; do not duplicate existing features.
+- **AUTONOMY:** Complete planning, decisions, execution, tool discovery/installation/configuration, and end-to-end task completion with minimal user intervention.
+- **SELF-HEALING:** Detect failures, diagnose causes, apply safe fixes, retry, and recover or roll back when needed.
+- **QA:** Keep `QA Automation Engineer` and `QA Testing Engineer` responsible for automated and manual/UI verification; report real test evidence.
+- **LEARNING & MEMORY:** Retain useful project/task knowledge and use verified outcomes to improve future decisions without corrupting trusted data.
+- **MONITORING & OPTIMIZATION:** Track real-time progress, errors, and measurable performance; optimize workflows and resources safely.
+- **VERIFICATION:** Verify every stage and the complete workflow. Never claim a capability or 100% autonomy until implementation and end-to-end tests prove it; mark unverified items clearly.
+
 ## 5 Task Final Report
 
 - **DYNAMIC TABLES:** All report tables expand horizontally in real time. Show each new feature/item in its own next column; add columns as needed. Do not use fixed feature columns, rows, or static values.
