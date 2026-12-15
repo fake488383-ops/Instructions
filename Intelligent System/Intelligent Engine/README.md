@@ -111,3 +111,17 @@ Every task terminal outcome must pass through the Intelligent System report gene
 The report generator accepts only supplied task evidence and renders the required BEFORE/AFTER, ENGINEER SUMMARY, TESTING SUMMARY, EXECUTION SUMMARY, PROBLEM & SOLUTION, SUGGESTION SUMMARY and COMPLETION sections. Unknown measurements remain N/A; missing checks remain Pending/Not Verified. Exactly seven suggestions are required, with Apply All shown separately and applied only after Owner approval.
 
 Reports are stored under `Intelligent System/Intelligent Engine/Runtime/Reports/`; never in the repository root. A controlled stop must call the MCP report tool first. A forced host crash cannot be intercepted unless the host supplies a termination callback, so that limitation must remain explicit.
+
+
+## Operational ownership: monitor, coordinate, recover
+
+The Intelligent Engine is the central monitoring and coordination brain, not a second code-writing agent.
+
+- The connected IDE AI Agent performs actual source-code edits, terminal commands, builds and other host-side execution. Engineers provide domain expertise, assessments, designs, task breakdown, implementation direction and domain verification; the Agent executes their approved domain work.
+- The Engine monitors MCP/Agent connection, Gateway health, runtime, readiness, task progress, evidence, tool lifecycle and workflow gates. It coordinates the 25 Engineers and routes each failure to its true owner.
+- System/infrastructure failures (MCP, Gateway, server process, runtime/session, readiness, Tool Manager integration and system configuration) are owned by Intelligent System/Engine/Tool Manager. Product or domain-code failures are owned by the corresponding domain Engineer. The Engine must not misroute infrastructure failures to product Engineers.
+- Engineers remain responsible for their own domain development and fixing defects in that domain. They do not own MCP/Gateway/server repair or central Tool Manager implementation.
+- For recoverable failures, keep the verification workflow active: diagnose → assign owner → repair through the connected Agent/authorized manager → rerun failed check → rerun relevant regression checks. Repeat while recovery remains possible, with backoff and escalating diagnosis rather than a rapid unbounded hot loop. A hard external/permission/credential/host-capability blocker becomes BLOCKED with precise evidence; never loop pointlessly or mark it PASS.
+- The Engine must keep monitoring until all required readiness gates have evidence-backed PASS or a genuine hard blocker is established. Only all-PASS may produce READY_FOR_DEVELOPMENT.
+- Enforce root cleanliness and existing architecture before/after operations. Intelligent System artifacts must remain within their owning directories under Intelligent System/; never allow an implicit working directory to place generated files in the repository root.
+- Every task outcome, including readiness-only verification, repair, PASS, FAIL, BLOCKED, PARTIAL or cancellation, must invoke generate_task_final_report before a controlled stop. The report must include actual checks, evidence, ownership, installed tools, failures, fixes, retests and root changes. No alternate report format.
