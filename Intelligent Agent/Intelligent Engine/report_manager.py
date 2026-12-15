@@ -62,6 +62,14 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         qa_status == "NOT_APPLICABLE" and isinstance(qa_reason, str) and bool(qa_reason.strip())
     )
     complete = execution_status == "PASS" and qa_valid
+    suggestions = task.get("suggestions", [])
+    suggestions_valid = isinstance(suggestions, list) and len(suggestions) == 7
+    suggestions_payload = {
+        "required_count": 7,
+        "provided_count": len(suggestions) if isinstance(suggestions, list) else 0,
+        "valid": suggestions_valid,
+        "items": suggestions if isinstance(suggestions, list) else [],
+    }
     report = {
         "task_id": task.get("task_id"),
         "prompt": task.get("prompt"),
@@ -75,7 +83,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "blockers": task.get("blockers", "NONE"),
         "remaining_work": task.get("remaining_work", "NONE"),
         "next_action": task.get("next_action", "NONE"),
-        "suggestions": task.get("suggestions", "Not supplied"),
+        "suggestions": suggestions_payload,
         "completion_rule": "Execution must be evidence-backed PASS; each QA stage must be PASS or justified NOT_APPLICABLE.",
     }
     report["markdown"] = render_final_report_markdown(report)
