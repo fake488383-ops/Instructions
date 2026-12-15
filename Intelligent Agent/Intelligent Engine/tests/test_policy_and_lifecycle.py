@@ -128,5 +128,37 @@ class QAGateAndReportTests(unittest.TestCase):
         self.assertIn("| Section | Details |", report["markdown"])
 
 
+class ReadinessGateTests(unittest.TestCase):
+    def _complete_session(self):
+        return {
+            "local_audit": {"status": "PASS"},
+            "agent_connection": {"status": "PASS", "client_name": "Kilo Code", "verified_at": "2026-12-16T10:00:00+00:00"},
+            "engineer_checks": {
+                role: {"status": "PASS", "evidence": f"Live activation and response verified for {role}"}
+                for role in readiness_manager.ENGINEER_NAMES
+            },
+            "runtime_checks": {
+                name: {"status": "PASS", "evidence": f"Verified {name}"}
+                for name in readiness_manager.REQUIRED_RUNTIME_CHECKS
+            },
+        }
+
+    def test_ready_requires_all_25_and_all_runtime_checks(self):
+        session = self._complete_session()
+        session["runtime_checks"]["desktop_application_launch_and_gui_smoke_test"] = {
+            "status": "NOT_APPLICABLE", "evidence": "This project has no desktop application."
+        }
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertTrue(result["development_ready"])
+        self.assertEqual(result["engineers"]["passed"], 25)
+
+    def test_no_change_or_missing_engineer_activation_blocks_ready(self):
+        session = self._complete_session()
+        session["engineer_checks"]["Robotics Engineer"]["status"] = "NO_CHANGE"
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Robotics Engineer", result["engineers"]["missing_or_failed"])
+
+
 if __name__ == "__main__":
     unittest.main()
