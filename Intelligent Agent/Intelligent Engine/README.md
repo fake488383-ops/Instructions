@@ -17,14 +17,14 @@ The 25 Engineers solve development-task problems only within their own domains, 
 
 | File or directory | Current responsibility |
 |---|---|
-| agent.py | CLI entry point that prepares a workflow request |
-| workflow.py | Creates the planning request and describes the next connected-agent step |
+| agent.py | CLI entry point for readiness-only checks and task workflow preparation |
+| workflow.py | Routes Follow AGENTS.md to readiness-only evaluation; prepares normal task requests and invokes due lifecycle cleanup |
 | planner.py | Validates the prompt and creates a task identity/request |
 | Core/task_manager.py | Creates task IDs and initial task metadata |
 | executor.py | Defines the host execution adapter protocol and dispatch boundary |
 | architecture_manager.py | Inspects project layout and validates destination containment |
-| tool_manager.py | Provides Intelligent Engine-side tool policy helpers; the Tool Manager folder itself is passive |
-| qa_manager.py | Enforces Engineer self-test evidence before the two final-QA results |
+| tool_manager.py | Assesses task-driven tool needs, records verified usage metadata, and identifies safe 30-day-unused candidates; the folder itself is passive |
+| qa_manager.py | Gates final QA on selected domain Engineer self-tests and validates both independent QA outcomes |
 | report_manager.py | Builds a CLI Markdown Task Final Report string; never writes a report file |
 | readiness_manager.py | Evaluates raw MCP readiness evidence and owns the Development Ready decision |
 | config.py | Resolves Core, Engineer Team, MCP Server, and runtime paths |
@@ -34,7 +34,7 @@ The 25 Engineers solve development-task problems only within their own domains, 
 These modules establish boundaries and validation helpers; they do not, by themselves, prove a fully autonomous end-to-end runtime.
 
 - readiness_manager.py evaluates the MCP session's raw evidence; all 25 Engineer records must be PASS and all mandatory runtime checks must pass before Development Ready. NO_CHANGE does not count as initial activation proof.
-- workflow.py currently prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
+- workflow.py routes Follow AGENTS.md into readiness-only evaluation. For normal prompts it prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
 - qa_manager.py validates evidence supplied for the selected domain Engineers' self-tests and the two final-QA results; it accepts NOT_APPLICABLE only with a reason and evidence. It does not launch the QA Engineers itself. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
@@ -81,6 +81,8 @@ Do not hardcode the old Central Brain path. Tool Manager is the canonical shared
 ## Verification boundary
 
 A successful import, unit test, MCP tool response, or generated plan is evidence only for that specific check. Do not report live AI-agent connectivity, Engineer execution, final QA, or end-to-end completion unless the corresponding operation has actually run and produced evidence.
+
+Run Engine unit tests from this directory with `python -m unittest discover -s tests -v`. Run MCP Server unit tests from `MCP Server/` with the same command. Passing unit tests do not replace live Kilo Code, Engineer activation, application launch, or end-to-end QA verification.
 
 ## Automatic resource and lifecycle management
 
