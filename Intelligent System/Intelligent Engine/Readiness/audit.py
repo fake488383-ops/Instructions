@@ -24,6 +24,7 @@ REQUIRED_ENGINE_FILES = (
     "Core/policy.py",
     "Coordination/workflow.py",
     "Execution/dispatcher.py",
+    "Execution/gateway.py",
     "Verification/evidence.py",
     "QualityAssurance/lifecycle.py",
     "Monitoring/status.py",
@@ -71,11 +72,11 @@ def run_readiness_audit(
         models = importlib.import_module("Intelligent System.Intelligent Engine.models")
         roles = tuple(models.ENGINEER_ROLES)
         expected_qa = ("QA Automation Engineer", "QA Testing Engineer")
-        role_ok = len(roles) == 25 and roles[-2:] == expected_qa
+        role_ok = len(roles) == 25 and roles[:2] == ("Architecture Engineer", "UI-UX Engineer") and roles[-2:] == expected_qa
         checks.append(_check(
             "canonical_engineer_sequence",
             role_ok,
-            "Exactly 25 roles; QA Automation Engineer and QA Testing Engineer are last."
+            "Exactly 25 roles; Architecture and UI-UX are first, both QA roles are last."
             if role_ok else f"Unexpected role count/order: count={len(roles)}, last={roles[-2:]}",
         ))
     except Exception as exc:
