@@ -136,8 +136,8 @@ def get_system_capabilities() -> dict[str, Any]:
             "host_specific_desktop_ui_testing",
         ],
         "connection_model": (
-            "Compatible IDE AI agents connect directly to this MCP Server using stdio. "
-            "A successful verify_agent_connection tool call proves a live MCP round trip."
+            "Compatible AI Agents may connect through this MCP stdio server or a host-provided CLI/API/SDK adapter. "
+            "A successful verify_agent_connection call proves only the live MCP round trip; task execution still requires a bound AgentGateway."
         ),
     }
 
