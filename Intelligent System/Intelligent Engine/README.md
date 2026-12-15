@@ -89,3 +89,14 @@ Repository root se Engine unit tests run karo:
 `python -m unittest discover -s "Intelligent System/Intelligent Engine/Tests" -v`
 
 Test output aur generated artifacts ko explicitly `Intelligent System/` ke andar direct karo. Test success sirf tested Engine behavior ka proof hai; live AgentGateway, MCP connection, Engineer activation ya desktop UI capability ka nahi.
+
+
+## Implemented reliability modules
+
+- `Execution/gateway.py` provides a vendor-neutral registry for connected AgentGateway adapters. Adapters may arrive through MCP, CLI, API or SDK, but must implement the common assessment, execution and QA contract. Registering an adapter is not proof of a live external connection.
+- `Recovery/strategy.py` retries only transient failures, and can request a scoped repair from an AgentGateway that implements the optional `recover` capability. A recovery result is accepted only with evidence; the Engine then retries the failed work item. If the host adapter does not support recovery, the task remains blocked rather than claiming self-healing.
+- `Knowledge/store.py` persists task outcomes and event history atomically under `Intelligent Engine/Runtime/`. This is task-history persistence, not unrestricted model training or automatic self-modification.
+- `Monitoring/status.py` records structured status transitions and task metrics for reporting.
+- Tool Manager adapter audit reports `PARTIAL` when required host operations are not exposed. Real installation, update, inventory and cleanup still depend on a connected host adapter.
+
+These modules improve the framework but do not make every external Agent, desktop action, tool operation or recovery path universally available. Runtime evidence from each connected host remains required.
