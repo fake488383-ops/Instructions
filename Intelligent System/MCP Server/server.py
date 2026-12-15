@@ -140,14 +140,15 @@ def get_system_capabilities() -> dict[str, Any]:
             "verify_agent_connection", "run_readiness_audit", "record_engineer_readiness",
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
             "record_automation_qa", "record_manual_qa", "get_workflow_status",
-            "generate_task_final_report",
+            "generate_task_final_report", "workspace_overview", "workspace_list_files", "workspace_read_file",
+            "workspace_write_file", "discover_tools", "run_project_command",
         ],
         "engineer_count": len(ENGINEER_NAMES),
         "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
         "execution_boundary": (
-            "The MCP server coordinates and persists evidence. The connected AI Agent provides model reasoning, "
-            "uses the Engineer instructions, and performs authorized project/workspace actions through its host tools. "
-            "The server does not claim to run 25 independent AI models."
+            "The MCP server provides coordination, persistence, repository-confined file tools, tool discovery, "
+            "and opt-in allowlisted command execution. The connected AI Agent provides model reasoning and "
+            "chooses when to invoke these tools. The server does not claim to run 25 independent AI models."
         ),
         "removed_dependencies": ["Intelligent Engine", "Tool Manager"],
     }
