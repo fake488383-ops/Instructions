@@ -20,6 +20,12 @@ MCP Server AI brain nahi hai aur task planning/Engineer coordination ka duplicat
 - Permission status and permission requests.
 - Existing task/evidence tools remain available in the server capability list.
 
+## Project-scoped standing authorization
+
+The server automatically grants `workspace.read`, `workspace.write`, `command.execute`, `tools.discover`, `logs.read`, and `qa.execute` within the configured repository boundary. This implements the Owner's standing authorization for routine project-local engineering actions without repeated approval prompts.
+
+These grants do not provide unrestricted shell access. Workspace writes remain path-contained, sensitive files and protected entry-point/documentation files remain blocked, and command execution remains limited to the explicit safe profiles implemented in `runtime_tools.py`. Arbitrary scripts, package installation, deployment, unrestricted Git writes, global machine changes, and external-account actions are not enabled by these grants.
+
 ## Permission workflow (trusted local approval)
 
 1. Missing permission par requested action execute nahi hota; server `APPROVAL_REQUIRED` aur request ID return karta hai.
