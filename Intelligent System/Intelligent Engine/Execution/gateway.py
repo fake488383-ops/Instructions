@@ -10,7 +10,7 @@ from threading import RLock
 from typing import Any
 
 REQUIRED_METHODS = ("assess", "execute", "run_qa")
-OPTIONAL_METHODS = ("evaluate_system", "discover_tools", "install_tool")
+OPTIONAL_METHODS = ("evaluate_system", "discover_tools", "install_tool", "recover", "rollback")
 
 
 class GatewayRegistry:
