@@ -45,6 +45,27 @@ def _recorded_at_or_after(item: Any, field: str, baseline: datetime) -> bool:
         return False
 
 
+def _valid_engineer_activation(role: str, item: Any) -> bool:
+    """Reject generic PASS labels; require a unique, role-specific activation record."""
+    if not isinstance(item, dict) or item.get("status") != "PASS":
+        return False
+    try:
+        evidence = json.loads(str(item.get("evidence", "")))
+    except (TypeError, ValueError):
+        return False
+    if not isinstance(evidence, dict) or evidence.get("role") != role or evidence.get("result") != "PASS":
+        return False
+    if not str(evidence.get("execution_id", "")).strip() or not str(evidence.get("activation", "")).strip():
+        return False
+    actions, checks = evidence.get("actions"), evidence.get("checks")
+    return (
+        isinstance(actions, list) and bool(actions) and all(isinstance(x, str) and x.strip() for x in actions)
+        and isinstance(checks, list) and bool(checks)
+        and all(isinstance(x, dict) and str(x.get("name", "")).strip()
+                and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in checks)
+    )
+
+
 def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
     """Evaluate raw MCP evidence; missing, NO_CHANGE, stale, or failed checks block Ready."""
     audit = session.get("local_audit")
@@ -71,12 +92,20 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
     except (KeyError, TypeError, ValueError):
         handshake_at = None
 
+    activation_ids = []
+    for role in ENGINEER_NAMES:
+        item = engineer_checks.get(role)
+        if _valid_engineer_activation(role, item):
+            try:
+                activation_ids.append(json.loads(item["evidence"])["execution_id"])
+            except (TypeError, ValueError, KeyError):
+                pass
+    unique_activation_ids = len(activation_ids) == len(set(activation_ids))
     passed_engineers = [
         role for role in ENGINEER_NAMES
         if handshake_at is not None
-        and isinstance(engineer_checks.get(role), dict)
-        and engineer_checks[role].get("status") == "PASS"
-        and bool(str(engineer_checks[role].get("evidence", "")).strip())
+        and _valid_engineer_activation(role, engineer_checks.get(role))
+        and unique_activation_ids
         and _recorded_at_or_after(engineer_checks[role], "recorded_at", handshake_at)
     ]
     missing_engineers = [role for role in ENGINEER_NAMES if role not in passed_engineers]
@@ -97,6 +126,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 commands = details.get("commands") if isinstance(details, dict) else None
                 valid = isinstance(commands, list) and bool(commands) and all(
                     isinstance(command, dict) and str(command.get("command", "")).strip()
+                    and str(command.get("working_directory", "")).strip()
                     and command.get("exit_code") == 0 and isinstance(command.get("passed"), int)
                     and command.get("passed") > 0 and command.get("failed") == 0
                     for command in commands
@@ -111,6 +141,13 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                          and all(isinstance(test, dict) and str(test.get("action", "")).strip()
                                  and test.get("result") == "PASS" and str(test.get("evidence", "")).strip()
                                  for test in interactions))
+        if name not in {"qa_automation", "qa_testing", "desktop_application_launch_and_gui_smoke_test"} and valid:
+            try:
+                details = json.loads(evidence)
+            except (TypeError, ValueError):
+                details = {}
+            valid = (isinstance(details, dict) and str(details.get("action", "")).strip()
+                     and details.get("result") == "PASS" and str(details.get("evidence", "")).strip())
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS":
             try:
                 details = json.loads(evidence)
@@ -169,7 +206,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             "missing_or_failed": missing_runtime,
             "records": [runtime_checks[n] for n in REQUIRED_RUNTIME_CHECKS if n in runtime_checks],
         },
-        "note": "Development Ready requires a live MCP handshake followed by a fresh local audit, all 25 Engineer activation/communication PASS records in canonical order, and every mandatory runtime check with evidence. Records from before the latest handshake are stale and do not count. QA tool installation is task-driven, not a readiness baseline.",
+        "note": "Development Ready requires a live MCP handshake followed by a fresh local audit, all 25 unique role-specific Engineer activation records in canonical order, and every mandatory runtime check with structured execution evidence. Generic PASS labels, duplicate activation IDs, prose-only QA claims and stale records do not count. QA tool installation is task-driven, not a readiness baseline.",
     }
 
 
