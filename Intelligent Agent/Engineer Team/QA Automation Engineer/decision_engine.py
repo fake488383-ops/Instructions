@@ -1,43 +1,16 @@
-"""Autonomous task assessment and Engineer-specific operating contract."""
-QA_ROLES = {"QA Automation Engineer", "QA Testing Engineer"}
-COMMON_AUTONOMY = [
-    "Inspect project files, architecture, conventions, dependencies and runtime before acting.",
-    "Infer routine domain responsibilities; do not wait for step-by-step instructions.",
-    "Determine scope, requirements, risks, dependencies and analysis depth independently.",
-    "Choose and justify the technical approach, design, tools and verification strategy.",
-    "Discover and select tools; prefer existing tools and manage permitted project-local dependencies.",
-    "Own execution and quality inside the assigned domain; coordinate shared or cross-domain work.",
-    "Diagnose failures, repair authorized causes, rerun checks and record recovery evidence.",
-    "Use verified domain knowledge to improve decisions without silently changing governance.",
-    "Preserve working behavior unless a justified requirement calls for change.",
-    "Never claim an action, test, installation or PASS without execution evidence."
-]
-
-
-def build_assessment_request(task, role, domain):
-    is_qa = role in QA_ROLES
-    qa_kind = {"QA Automation Engineer": "AUTOMATED_FINAL_QA",
-               "QA Testing Engineer": "MANUAL_FINAL_QA"}.get(role)
-    instructions = list(COMMON_AUTONOMY) + [
-        f"Your permanent domain ownership is: {domain}.",
-        "Maintain your own Tools/, knowledge/ and logs/ resources.",
-        "Adapt work to task complexity; avoid redundant files and unnecessary architecture.",
-        "Report decisions, changed files, tools, dependencies, checks, evidence and unresolved issues."
-    ]
-    if is_qa:
-        instructions += [
-            "Perform independent final QA; do not substitute implementation Engineer self-tests.",
-            "Record exact suites/workflows, outcomes, evidence and retests.",
-            "Route defects to the owning domain Engineer and independently retest fixes."
-        ]
-    else:
-        instructions += [
-            "Perform domain self-tests before final QA.",
-            "Return self_test with outcome, checks and evidence; do not claim independent final QA."
-        ]
-    return {
-        "role": role, "domain": domain, "task": task, "instructions": instructions,
-        "quality_stage": "FINAL_QA" if is_qa else "ENGINEER_SELF_TEST",
-        "qa_kind": qa_kind,
-        "decision_owner": "Engineer independently decides within its domain; connected IDE agent executes operations"
-    }
+"""Automated QA planning owned by QA Automation Engineer."""
+def build_assessment_request(task,role,domain):
+    if role!="QA Automation Engineer": raise ValueError("Wrong Engineer role")
+    return {"role":role,"domain":domain,"task":task,"qa_kind":"AUTOMATED_FINAL_QA","quality_stage":"FINAL_QA",
+    "plan":[
+    "Inspect repository root, manifests, source changes, build/test configuration, existing suites and CI.",
+    "Map changed components to relevant automated tests and select scope independently.",
+    "Discover compatible installed tools and versions; reuse existing installations.",
+    "Select applicable unit, component, integration, API/contract, browser/UI E2E, regression, static, type, lint, security, performance and coverage checks.",
+    "Add meaningful automated tests where needed; never weaken or suppress failing assertions.",
+    "Run actual commands through Intelligent Engine's existing Agent Gateway; Kilo Code invokes connected MCP host tools.",
+    "Inspect exact commands, working directories, exit codes, counts, output and evidence; configuration/discovery is not execution proof.",
+    "Report defects only to Intelligent Engine; after Engine-coordinated repair, rerun failed checks and relevant regression coverage."],
+    "tool_policy":"Tool Manager/Tools is a passive shared folder. No default installation; discover/install only task-required tools through authorized existing MCP host operations.",
+    "path_policy":"Use checkout-derived repository-relative paths. Keep QA-owned tests and evidence inside this Engineer folder; never generate QA artifacts in repository root.",
+    "completion":"PASS only with actual automated execution and inspected evidence; otherwise FAIL, BLOCKED, PARTIAL or justified NO_CHANGE."}
