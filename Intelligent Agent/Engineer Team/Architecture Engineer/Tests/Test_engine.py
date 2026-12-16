@@ -334,3 +334,16 @@ def test_configuration_rejects_disabled_capability_persistence(configuration):
     configuration["capability_activation"]["registry"]["persist_discovered_capabilities"] = False
     with pytest.raises(RuntimeError):
         _validate_configuration(configuration)
+
+
+
+def test_verified_capabilities_are_included_in_future_task_assessment(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    register_discovered_capability(_capability_record(), policy, target)
+    updated = _load(target)
+    assessment = build_assessment_request(
+        {"task_id": "reuse-1", "prompt": "Design event-driven components"},
+        "Architecture Engineer", "Architecture", updated
+    )
+    assert assessment["verified_discovered_capabilities"][0]["capability_id"] == "architecture-event-modeling"
