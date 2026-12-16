@@ -29,12 +29,28 @@ The 25 Engineers solve development-task problems only within their own domains, 
 | readiness_manager.py | Evaluates raw MCP readiness evidence and owns the Development Ready decision |
 | config.py | Resolves Core, Engineer Team, MCP Server, and runtime paths |
 
+## Fast development workflow
+
+Normal development tasks use the `FAST_SELECTIVE_PARALLEL` policy returned by `workflow.py`.
+
+1. Inspect only the project areas relevant to the request; reuse findings during the task instead of repeating broad scans.
+2. Select the minimum relevant Domain Engineers. Do not activate all 23 for an ordinary development task.
+3. Decompose work into owned deliverables and identify file/resource conflicts and dependencies.
+4. Dispatch independent work in parallel when host capacity and non-overlapping ownership permit it. Keep dependent or conflicting work sequential.
+5. Reuse concise shared context and batch independent MCP calls. Avoid per-action polling, duplicate tool discovery, repeated planning, and unnecessary round trips.
+6. Each selected Domain Engineer performs its basic self-test. Final QA starts after selected Engineer self-tests are resolved.
+7. QA Automation Engineer and QA Testing Engineer run their independent final-QA tracks in parallel when their activities do not conflict.
+8. Route only evidenced defects to the responsible Domain Engineer. After the fix and its self-test, retest both QA tracks for affected acceptance criteria; broaden regression only when risk or shared changes justify it.
+9. Diagnose failures before retrying. A hard blocker is reported with evidence rather than repeatedly executing the same failed action.
+
+Parallel execution must never violate dependencies, shared-file ownership, project permissions, or host resource limits. Speed must not be achieved by skipping tests or weakening evidence requirements.
+
 ## Current implementation status
 
 These modules establish boundaries and validation helpers; they do not, by themselves, prove a fully autonomous end-to-end runtime.
 
 - readiness_manager.py evaluates the MCP session's raw evidence; all 25 Engineer records must be PASS and all mandatory runtime checks must pass before Development Ready. NO_CHANGE does not count as initial activation proof.
-- workflow.py routes Follow AGENTS.md into readiness-only evaluation. For normal prompts it prepares a planning request and invokes the 24-hour-due cleanup check; it does not execute or dispatch an Engineer workflow.
+- workflow.py routes Follow AGENTS.md into readiness-only evaluation. For normal prompts it returns a FAST_SELECTIVE_PARALLEL execution contract: minimum relevant Engineer selection, dependency-aware parallel groups, batched independent MCP calls, scoped context, checkpoint-based evidence collection, parallel final QA, and targeted repair/retest. The contract is consumed by the connected IDE AI Agent; the presence of the contract is not proof of live dispatch or execution.
 - planner.py records a task request; detailed reasoning and plan refinement are supplied by the connected IDE AI Agent.
 - executor.py defines an adapter contract; a live host execution adapter must be configured and verified before dispatch can work.
 - qa_manager.py validates evidence supplied for selected domain Engineer self-tests and both final-QA results; it accepts NOT_APPLICABLE only with a reason and evidence. It converts structured QA findings into Engine-owned Domain Engineer assignments and requires both QA roles to retest after evidence-backed fixes. It does not itself dispatch or launch Engineers. Normal tasks include only relevant domain Engineers; all 25 are checked during initial readiness only.
