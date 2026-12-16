@@ -24,6 +24,8 @@ from Runtime.Engine import (
     build_assessment_request,
     run_task,
     verify_result,
+    get_verified_capabilities,
+    register_discovered_capability,
 )
 
 
@@ -216,3 +218,104 @@ def test_manual_qa_requires_manual_final_qa():
         },
     }
     assert verify_result(result, "QA Testing Engineer")["valid"]
+
+
+
+def _capability_record(**overrides):
+    record = {
+        "capability_id": "architecture-event-modeling",
+        "name": "Event Modeling",
+        "category": "system_design",
+        "description": "Model domain events and their interactions for architecture decisions.",
+        "source": "Architecture task research and project design review",
+        "status": "VERIFIED",
+        "validation_evidence": ["tests/event_model_validation.txt"],
+        "limitations": ["Validated only for the current project context"],
+        "confidence": "high",
+    }
+    record.update(overrides)
+    return record
+
+
+def test_register_verified_capability_persists_and_is_retrievable(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    saved = register_discovered_capability(_capability_record(), policy, target)
+    assert saved["status"] == "VERIFIED"
+    assert len(get_verified_capabilities(target)) == 1
+    persisted = __import__("json").loads(target.read_text(encoding="utf-8"))
+    assert persisted["domain_capabilities"]["discovered_capabilities"][0]["capability_id"] == "architecture-event-modeling"
+
+
+def test_unverified_capability_is_persisted_but_not_reused(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    record = _capability_record(status="UNVERIFIED", validation_evidence=[])
+    saved = register_discovered_capability(record, policy, target)
+    assert saved["status"] == "UNVERIFIED"
+    assert get_verified_capabilities(target) == []
+
+
+def test_verified_capability_without_evidence_is_rejected(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    with pytest.raises(ValueError):
+        register_discovered_capability(_capability_record(validation_evidence=[]), policy, target)
+    assert get_verified_capabilities(target) == []
+
+
+def test_duplicate_capability_name_is_rejected(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    register_discovered_capability(_capability_record(), policy, target)
+    duplicate = _capability_record(capability_id="architecture-event-modeling-v2", name=" event modeling ")
+    with pytest.raises(ValueError):
+        register_discovered_capability(duplicate, policy, target)
+
+
+def test_capability_update_increments_version_and_preserves_created_at(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    first = register_discovered_capability(_capability_record(), policy, target)
+    second = register_discovered_capability(
+        _capability_record(description="Updated after a second validated review."), policy, target
+    )
+    assert second["version"] == 2
+    assert second["created_at"] == first["created_at"]
+
+
+def test_capability_registry_rejects_unknown_domain_category(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    with pytest.raises(ValueError):
+        register_discovered_capability(_capability_record(category="security_engineering"), policy, target)
+
+
+def test_capability_registry_requires_explicit_permission(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    policy["allow"].remove("record_discovered_capability")
+    with pytest.raises(PermissionError):
+        register_discovered_capability(_capability_record(), policy, target)
+
+
+def test_capability_registry_failed_staged_write_preserves_original(tmp_path, policy, capabilities, monkeypatch):
+    target = tmp_path / "Capabilities.json"
+    original = __import__("json").dumps(capabilities)
+    target.write_text(original, encoding="utf-8")
+    import Runtime.Engine as engine
+    def fail_replace(source, destination):
+        raise OSError("simulated atomic replacement failure")
+    monkeypatch.setattr(engine.os, "replace", fail_replace)
+    with pytest.raises(OSError):
+        register_discovered_capability(_capability_record(), policy, target)
+    assert target.read_text(encoding="utf-8") == original
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_capability_registry_does_not_modify_permissions_file(tmp_path, policy, capabilities):
+    target = tmp_path / "Capabilities.json"
+    target.write_text(__import__("json").dumps(capabilities), encoding="utf-8")
+    before = __import__("json").dumps(policy, sort_keys=True)
+    register_discovered_capability(_capability_record(), policy, target)
+    assert __import__("json").dumps(policy, sort_keys=True) == before
