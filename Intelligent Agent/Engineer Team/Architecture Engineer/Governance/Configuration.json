@@ -1,9 +1,9 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "3.1",
   "role": "Architecture Engineer",
   "enabled": true,
   "configuration_model": "AUTONOMY_CAPABILITY_PERMISSION_INTEGRATION",
-  "configuration_purpose": "Activate and connect the Engineer's existing autonomy, capabilities, instructions, and permission policy without duplicating or overriding their definitions.",
+  "configuration_purpose": "Activate and connect the Engineer's autonomy, discoverable capabilities, operating instructions, and permission policy without duplicating or overriding their definitions.",
   "source_of_truth": {
     "autonomy_and_skills": "Identity/Capabilities.json",
     "authorized_actions_and_boundaries": "Governance/Permissions.json",
@@ -27,8 +27,11 @@
     "discover_task_required_skills": true,
     "discover_knowledge_and_tools": true,
     "develop_and_improve_domain_skills": true,
+    "validate_before_marking_capability_verified": true,
+    "record_relevant_discovered_capabilities": true,
     "manual_exhaustive_skill_list_required": false,
-    "capability_expansion_must_remain_within_permissions": true
+    "capability_expansion_must_remain_within_permissions": true,
+    "capability_expansion_cannot_change_permissions": true
   },
   "permission_enforcement": {
     "source": "Governance/Permissions.json",
