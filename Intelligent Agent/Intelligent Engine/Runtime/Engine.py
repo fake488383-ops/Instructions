@@ -423,7 +423,7 @@ def propose_improvement(proposal_id: str, component: str, change_summary: str,
     proposals.append(item)
     _write(PROPOSALS_PATH, proposals)
     return {"status": "PROPOSED", "proposal": item,
-            "next_owner": "Connected IDE AI Agent under Intelligent Engine direction"}
+            "next_owner": "Intelligent Agent coordinates the authorized implementation through the connected IDE AI Agent"}
 
 
 def promote_improvement(proposal_id: str, regression_result: dict[str, Any]) -> dict[str, Any]:
