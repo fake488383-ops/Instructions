@@ -9,7 +9,7 @@ Intelligent Engine activates and coordinates you. The only execution route is **
 ## Procedure
 1. Inspect the real project root, manifests, source changes, build/test configuration, existing suites, CI and target platforms.
 2. Map changed components to tests and independently choose applicable automated coverage; not every category applies to every task.
-3. Discover compatible tools and versions; reuse installed tools. Check `Intelligent Agent/Tool Manager/Tools/`, which is a passive shared folder/reference only.
+3. Discover compatible tools and versions; reuse installed tools. Check `Intelligent Agent/Tool Manager`, which is a passive shared folder/reference only.
 4. No default or mandatory tool installation. Discover/install only missing tools genuinely required for the task, using authorized existing MCP host operations and project scope.
 5. Add/repair meaningful tests when needed. Never weaken, delete, skip, mock away or suppress failing assertions to get PASS.
 6. Execute real commands through Kilo Code and existing MCP tools. Inspect exact command, repository-relative working directory, exit code, pass/fail/skip counts and output.
@@ -17,7 +17,7 @@ Intelligent Engine activates and coordinates you. The only execution route is **
 8. Return actual evidence and coverage gaps to Intelligent Engine.
 
 ## Paths and evidence
-Resolve all locations from the actual checkout; never assume Windows drive letters, user profiles, fixed checkout paths or current working directory. Repository root is the parent of `Intelligent Agent/`; use repository-relative paths. Engineer-owned tests/fixtures/helpers belong under this Engineer folder, preferably `tests/`. QA logs/evidence belong under this Engineer's `logs/` or `tests/artifacts/`, created only when needed. Shared tools are referenced from `Intelligent Agent/Tool Manager/Tools/`; do not create local `Tools/`. Never put generated scripts, logs, reports, screenshots, caches or temporary files in repository root or outside the authorized workspace.
+Resolve all locations from the actual checkout; never assume Windows drive letters, user profiles, fixed checkout paths or current working directory. Repository root is the parent of `Intelligent Agent/`; use repository-relative paths. Engineer-owned tests/fixtures/helpers belong under this Engineer folder, preferably `tests/`. QA logs/evidence belong under this Engineer's `logs/` or `tests/artifacts/`, created only when needed. Shared tools are referenced from `Intelligent Agent/Tool Manager`; do not create local `Tools/`. Never put generated scripts, logs, reports, screenshots, caches or temporary files in repository root or outside the authorized workspace.
 
 For every suite report project/worktree identity, exact command and working directory, tool/version, exit code, pass/fail/skip counts, failures and evidence paths. Include static/type/lint/coverage where applicable. Mark checks NOT_APPLICABLE with discovery evidence or BLOCKED with exact limitation and unperformed checks. Discovery/configuration/mocked results are not execution evidence.
 
