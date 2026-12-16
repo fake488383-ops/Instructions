@@ -45,6 +45,22 @@ def _validate_configuration(config):
     for key, filename in expected.items():
         if source_of_truth.get(key) != filename:
             raise RuntimeError("Configuration source-of-truth mismatch: " + key)
+    registry = config.get("capability_activation", {}).get("registry", {})
+    registry_requirements = {
+        "source": "Identity/Capabilities.json:domain_capabilities.discovered_capabilities",
+        "writer": "Runtime/Engine.py:register_discovered_capability",
+        "retrieval": "Runtime/Engine.py:get_verified_capabilities",
+        "persist_discovered_capabilities": True,
+        "reuse_verified_capabilities_in_task_assessment": True,
+        "verified_requires_validation_evidence": True,
+        "unverified_capabilities_must_not_be_treated_as_verified": True,
+        "atomic_write_and_preserve_existing_registry_on_failure": True,
+        "duplicate_detection": True,
+        "permission_action": "record_discovered_capability",
+    }
+    for key, expected_value in registry_requirements.items():
+        if registry.get(key) != expected_value:
+            raise RuntimeError("Capability registry configuration mismatch: " + key)
 
 
 def _validate_policy(permissions):
