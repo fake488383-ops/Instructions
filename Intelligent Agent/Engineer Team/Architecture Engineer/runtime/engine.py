@@ -1,0 +1,240 @@
+"""Unified Architecture Engineer runtime: autonomy, decisions, permissions, execution evidence, verification and reporting."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "NO_CHANGE", "PARTIAL"}
+
+
+def _load(filename):
+    return json.loads((ROOT / filename).read_text(encoding="utf-8"))
+
+
+def _has_items(value):
+    return isinstance(value, list) and bool(value)
+
+
+def _validate_configuration(config):
+    if not config.get("enabled", False):
+        raise RuntimeError("Architecture Engineer is disabled")
+    if config.get("autonomy") != "FULL_DOMAIN_AUTONOMY":
+        raise RuntimeError("Architecture Engineer autonomy is not configured")
+    if config.get("verification", {}).get("evidence_required") is not True:
+        raise RuntimeError("Evidence requirement cannot be disabled")
+    expected = {
+        "autonomy_and_skills": "identity/capabilities.json",
+        "authorized_actions_and_boundaries": "governance/permissions.json",
+        "operating_instructions": "identity/instruction.md",
+    }
+    source_of_truth = config.get("source_of_truth", {})
+    if source_of_truth:
+        for key, filename in expected.items():
+            if source_of_truth.get(key) != filename:
+                raise RuntimeError("Configuration source-of-truth mismatch: " + key)
+
+
+def _validate_policy(permissions):
+    if permissions.get("autonomy") != "FULL_DOMAIN_AUTONOMY":
+        raise RuntimeError("Permission policy autonomy does not match the Engineer")
+    for key in ("allow", "deny", "approval_required"):
+        if not isinstance(permissions.get(key), list):
+            raise RuntimeError("Permission policy " + key + " list is missing or invalid")
+    if "*" in permissions["allow"]:
+        raise RuntimeError("Wildcard permissions are not accepted")
+
+
+def build_assessment_request(task, role, domain, capabilities=None, configuration=None):
+    capabilities = capabilities or {}
+    domain_policy = capabilities.get("domain_capabilities", {})
+    if domain_policy.get("mode") != "SELF_DISCOVERING_AND_EXPANDING":
+        raise RuntimeError("Engineer capability discovery is not enabled")
+    instructions = [
+        "Independently inspect the authorized project workspace, architecture, conventions, dependencies and runtime.",
+        "Infer Architecture-domain responsibilities, task scope, complexity, risks and dependencies without step-by-step prompting.",
+        "Discover task-required Architecture skills, knowledge and existing MCP tools; do not depend on an exhaustive manual skill list.",
+        "Choose and justify architecture approaches, component boundaries, interfaces, dependency direction and verification strategy.",
+        "Use only actions explicitly listed in permissions.json; requested_actions must contain exact permission action identifiers.",
+        "The connected IDE AI Agent invokes MCP host tools; this module does not pretend to execute host operations itself.",
+        "Install or request a tool only when the task requires it, through configured tool-management capability and authorized project-local scope.",
+        "Own implementation and quality within Architecture; coordinate cross-domain changes with the owning Engineer before any write.",
+        "Self-test, diagnose failures, correct authorized Architecture issues and rerun affected checks.",
+        "Improve domain knowledge from verified evidence without changing governance or expanding permissions.",
+        "Preserve working behavior; avoid unnecessary files, dependencies and architecture complexity.",
+        "Never claim actions, tests, installations, builds or launches without inspectable execution evidence.",
+        "Permanent domain ownership: " + str(domain) + ".",
+        "Report decisions, changed files, action categories, tools, checks, evidence, recovery attempts and unresolved issues."
+    ]
+    return {
+        "role": role, "domain": domain, "task": task, "instructions": instructions,
+        "capability_mode": domain_policy["mode"],
+        "quality_stage": "ENGINEER_SELF_TEST", "qa_kind": None,
+        "decision_owner": "Engineer decides within domain permissions; connected IDE AI Agent invokes MCP tools; Intelligent Agent orchestrates; Intelligent Engine monitors and verifies"
+    }
+
+
+def authorize_action(action, policy, approval_provider=None, task=None):
+    if not isinstance(action, str) or not action.strip():
+        raise ValueError("action must be a non-empty permission action identifier")
+    if not isinstance(policy, dict):
+        raise TypeError("policy must be a permissions dictionary")
+    denied, approval_required, allowed = (
+        policy.get("deny", []), policy.get("approval_required", []), policy.get("allow", [])
+    )
+    if not all(isinstance(items, list) for items in (denied, approval_required, allowed)):
+        raise TypeError("permissions allow, deny and approval_required must be lists")
+    if action in denied:
+        raise PermissionError("Action denied by Engineer policy: " + action)
+    if action in approval_required:
+        if approval_provider is None or approval_provider(action, task or {}) is not True:
+            raise PermissionError("Explicit approval required for protected action: " + action)
+        return True
+    if action not in allowed:
+        raise PermissionError("Action is outside granted domain permissions: " + action)
+    return True
+
+
+def execute(payload, policy, execution_result, approval_provider=None):
+    """Validate action categories and evidence; MCP execution belongs to the connected IDE AI Agent."""
+    if not isinstance(payload, dict):
+        raise TypeError("payload must be a dictionary")
+    if not isinstance(execution_result, dict):
+        raise TypeError("connected IDE AI Agent must return structured execution evidence")
+    task = payload.get("task", {})
+    if not isinstance(task, dict):
+        raise TypeError("payload.task must be a dictionary")
+    requested = task.get("requested_actions", [])
+    if not isinstance(requested, list):
+        raise TypeError("task.requested_actions must be a list of permission action identifiers")
+    for action in requested:
+        authorize_action(action, policy, approval_provider, task)
+    status = execution_result.get("status")
+    if status in {"APPROVAL_REQUIRED", "BLOCKED"}:
+        return {
+            "status": "BLOCKED", "summary": "Connected MCP host operation did not execute",
+            "evidence": [execution_result],
+            "limitations": [execution_result.get("message", "Permission or host capability blocked execution")]
+        }
+    if status not in VALID_STATUSES:
+        raise ValueError("execution_result.status is missing or invalid")
+    return execution_result
+
+
+def verify_result(result, role=None):
+    if not isinstance(result, dict):
+        raise TypeError("result must be a dictionary")
+    status = result.get("status")
+    if status not in VALID_STATUSES:
+        raise ValueError("invalid execution status")
+    if not isinstance(result.get("summary"), str) or not result["summary"].strip():
+        raise ValueError("summary is required")
+    if status == "PASS":
+        if not _has_items(result.get("checks_executed")) or not _has_items(result.get("evidence")):
+            raise ValueError("PASS requires executed checks and inspectable evidence")
+        if role is not None and role not in {"QA Automation Engineer", "QA Testing Engineer"}:
+            test = result.get("self_test")
+            if not isinstance(test, dict) or test.get("outcome") != "PASS":
+                raise ValueError("Architecture Engineer PASS requires self_test.outcome=PASS")
+            if not _has_items(test.get("checks")) or not _has_items(test.get("evidence")):
+                raise ValueError("Engineer PASS requires self-test checks and evidence")
+        if role == "QA Automation Engineer":
+            qa = result.get("final_qa")
+            if not isinstance(qa, dict) or qa.get("kind") != "AUTOMATED_FINAL_QA" or qa.get("outcome") != "PASS":
+                raise ValueError("QA Automation Engineer PASS requires automated final QA evidence")
+            if not _has_items(qa.get("checks")) or not _has_items(qa.get("evidence")):
+                raise ValueError("Automated final QA requires checks and evidence")
+        if role == "QA Testing Engineer":
+            qa = result.get("final_qa")
+            if not isinstance(qa, dict) or qa.get("kind") != "MANUAL_FINAL_QA" or qa.get("outcome") != "PASS":
+                raise ValueError("QA Testing Engineer PASS requires manual final QA evidence")
+            if not _has_items(qa.get("checks")) or not _has_items(qa.get("evidence")):
+                raise ValueError("Manual final QA requires checks and evidence")
+    if status == "NO_CHANGE" and not result.get("rationale"):
+        raise ValueError("NO_CHANGE requires technical rationale")
+    if status in {"FAIL", "BLOCKED", "PARTIAL"} and not (
+        result.get("rationale") or result.get("limitations") or result.get("unresolved_issues")
+    ):
+        raise ValueError("non-PASS result requires a reason, limitation, or unresolved issue")
+    recovery = result.get("recovery_attempts", [])
+    if not isinstance(recovery, list):
+        raise ValueError("recovery_attempts must be a list")
+    return {
+        "valid": True, "status": status, "quality_stage": "ENGINEER_SELF_TEST",
+        "evidence_count": len(result.get("evidence", [])),
+        "recovery_attempt_count": len(recovery)
+    }
+
+
+def build_report(task, result, policy, assessment=None):
+    assessment = assessment or {}
+    role = policy["role"]
+    return {
+        "task_id": task["task_id"], "engineer": role, "domain": policy["domain"],
+        "autonomy": policy.get("autonomy"), "capability_mode": assessment.get("capability_mode"),
+        "status": result["status"], "summary": result["summary"],
+        "rationale": result.get("rationale", ""), "decisions": result.get("decisions", []),
+        "changed_files": result.get("changed_files", []), "tools_used": result.get("tools_used", []),
+        "tool_changes": result.get("tool_changes", []), "checks_executed": result.get("checks_executed", []),
+        "evidence": result.get("evidence", []), "recovery_attempts": result.get("recovery_attempts", []),
+        "dependencies": result.get("dependencies", []), "unresolved_issues": result.get("unresolved_issues", []),
+        "limitations": result.get("limitations", []), "learning_notes": result.get("learning_notes", []),
+        "verification": verify_result(result, role), "self_test": result.get("self_test", {})
+    }
+
+
+def _build_autonomy_contract(permissions, capabilities, config):
+    domain_policy = capabilities.get("domain_capabilities", {})
+    if domain_policy.get("mode") != "SELF_DISCOVERING_AND_EXPANDING":
+        raise RuntimeError("Self-discovering capability mode is not configured")
+    coordination = config.get("coordination", {})
+    return {
+        "mode": permissions["autonomy"], "domain_scope": permissions["scope"],
+        "capability_discovery": {
+            "enabled": True, "mode": domain_policy["mode"],
+            "instruction": domain_policy.get("instruction", ""),
+            "boundaries": domain_policy.get("boundaries", ""),
+            "manual_skill_list_required": False
+        },
+        "self_improvement": {
+            "enabled": True,
+            "allowed_files": permissions.get("self_improvement", {}).get("permitted_targets", []),
+            "require_evidence": True, "cannot_expand_permissions": True
+        },
+        "lifecycle": [
+            "inspect_context", "understand_task_and_domain", "discover_skills_knowledge_and_tools",
+            "analyze", "decide", "plan", "execute_authorized_actions_via_connected_agent",
+            "self_test", "diagnose_and_correct_authorized_domain_issues", "retest", "report_evidence"
+        ],
+        "operational_orchestrator": coordination.get("operational_orchestrator", "Intelligent Agent"),
+        "monitoring_and_verification": coordination.get("monitoring_and_verification", "Intelligent Engine"),
+        "execution_transport": "Connected IDE AI Agent invokes MCP host tools and supplies structured evidence",
+        "permission_enforcement_required": True,
+        "completion_rule": "PASS only when required operations and checks actually executed and inspectable evidence is supplied"
+    }
+
+
+def run_task(task, execution_result, approval_provider=None):
+    """Validate connected-agent execution evidence and produce the Engineer report."""
+    permissions, capabilities, config = (
+        _load("governance/permissions.json"), _load("identity/capabilities.json"), _load("governance/configuration.json")
+    )
+    _validate_configuration(config)
+    _validate_policy(permissions)
+    if not isinstance(task, dict) or not task.get("task_id") or not task.get("prompt"):
+        raise ValueError("task must include task_id and prompt")
+    if not isinstance(execution_result, dict):
+        raise RuntimeError("No structured result from connected IDE AI Agent MCP execution; work cannot be claimed")
+    assessment = build_assessment_request(
+        task, permissions["role"], permissions["domain"], capabilities, config
+    )
+    contract = _build_autonomy_contract(permissions, capabilities, config)
+    payload = {
+        "task": task, "engineer": permissions["role"], "domain": permissions["domain"],
+        "autonomy": permissions["autonomy"], "autonomy_contract": contract,
+        "assessment_request": assessment, "capabilities": capabilities,
+        "permissions": permissions, "configuration": config,
+        "execution_result": execution_result,
+        "knowledge_directory": str(ROOT / "knowledge"), "logs_directory": str(ROOT / "logs"),
+        "instruction": (ROOT / "identity" / "instruction.md").read_text(encoding="utf-8")
+    }
+    result = execute(payload, permissions, execution_result, approval_provider)
+    return build_report(task, result, permissions, assessment)
