@@ -438,7 +438,8 @@ def test_run_task_cannot_report_pass_when_autonomous_tests_fail(policy, capabili
         "checks": ["Tests/Test_engine.py"], "evidence": [{"exit_code": 1}],
         "selection": {"selection": "FULL_ENGINEER_SUITE"},
     })
-    monkeypatch.setattr(engine.INSTRUCTION_PATH, "read_text", lambda **kwargs: "instructions")
+    from types import SimpleNamespace
+    monkeypatch.setattr(engine, "INSTRUCTION_PATH", SimpleNamespace(read_text=lambda **kwargs: "instructions"))
     result = engine.run_task(
         {"task_id": "auto-test-fail", "prompt": "Validate architecture changes"},
         {
