@@ -1,15 +1,83 @@
+import json
+from pathlib import Path
+
 import pytest
 
-from runtime.engine import authorize_action, verify_result
+from Runtime.Engine import (
+    CAPABILITIES_PATH,
+    CONFIG_PATH,
+    INSTRUCTION_PATH,
+    LOGS_PATH,
+    KNOWLEDGE_PATH,
+    PERMISSIONS_PATH,
+    ROOT,
+    _build_autonomy_contract,
+    _load,
+    _validate_capabilities,
+    _validate_configuration,
+    _validate_policy,
+    authorize_action,
+    build_assessment_request,
+    run_task,
+    verify_result,
+)
 
 
 @pytest.fixture
 def policy():
     return {
+        "role": "Architecture Engineer",
+        "domain": "Architecture",
+        "autonomy": "FULL_DOMAIN_AUTONOMY",
         "allow": ["inspect_project", "modify_domain_files", "run_domain_checks"],
         "approval_required": ["production_deployment_or_production_data_change"],
         "deny": ["credential_exfiltration_or_disclosure"],
+        "scope": {"workspace": "authorized_project_workspace"},
+        "self_improvement": {
+            "permitted_targets": ["Identity/Instruction.md", "Identity/Capabilities.json"]
+        },
     }
+
+
+@pytest.fixture
+def capabilities():
+    return _load(CAPABILITIES_PATH)
+
+
+@pytest.fixture
+def configuration():
+    return _load(CONFIG_PATH)
+
+
+def test_runtime_uses_exact_capitalized_project_paths():
+    assert CONFIG_PATH == ROOT / "Governance" / "Configuration.json"
+    assert PERMISSIONS_PATH == ROOT / "Governance" / "Permissions.json"
+    assert CAPABILITIES_PATH == ROOT / "Identity" / "Capabilities.json"
+    assert INSTRUCTION_PATH == ROOT / "Identity" / "Instruction.md"
+    assert KNOWLEDGE_PATH == ROOT / "Knowledge"
+    assert LOGS_PATH == ROOT / "Logs"
+    for path in (CONFIG_PATH, PERMISSIONS_PATH, CAPABILITIES_PATH, INSTRUCTION_PATH):
+        assert path.is_file()
+
+
+def test_all_json_sources_load_from_exact_case_paths():
+    assert isinstance(_load(CONFIG_PATH), dict)
+    assert isinstance(_load(PERMISSIONS_PATH), dict)
+    assert isinstance(_load(CAPABILITIES_PATH), dict)
+
+
+def test_configuration_source_paths_match_real_tree(configuration):
+    _validate_configuration(configuration)
+
+
+def test_policy_self_improvement_targets_use_exact_case(policy):
+    _validate_policy(policy)
+
+
+def test_policy_rejects_lowercase_self_improvement_targets(policy):
+    policy["self_improvement"]["permitted_targets"] = ["identity/instruction.md", "identity/capabilities.json"]
+    with pytest.raises(RuntimeError):
+        _validate_policy(policy)
 
 
 def test_full_domain_autonomy_allows_explicit_domain_action(policy):
@@ -35,6 +103,57 @@ def test_denied_action_never_passes_even_with_approval(policy):
     approve = lambda action, task: True
     with pytest.raises(PermissionError):
         authorize_action("credential_exfiltration_or_disclosure", policy, approve, {})
+
+
+def test_capability_catalogue_has_architecture_domain_categories(capabilities):
+    domain = _validate_capabilities(capabilities)
+    assert len(domain["starter_capability_categories"]) >= 5
+    assert "architecture_analysis" in domain["starter_capability_categories"]
+    assert "system_design" in domain["starter_capability_categories"]
+
+
+def test_capability_discovery_workflow_is_defined(capabilities):
+    domain = _validate_capabilities(capabilities)
+    assert "identify_capability_gaps" in domain["discovery_workflow"]
+    assert "validate_the_capability_with_a_reproducible_check_or_evidence" in domain["discovery_workflow"]
+
+
+def test_capability_expansion_cannot_escalate_permissions(capabilities):
+    expansion = _validate_capabilities(capabilities)["expansion_policy"]
+    assert expansion["discover_on_demand"] is True
+    assert expansion["validate_before_marking_verified"] is True
+    assert expansion["permission_escalation_allowed"] is False
+    assert expansion["permission_file_modification_allowed"] is False
+
+
+def test_capability_contract_is_included_in_assessment(capabilities, policy):
+    request = build_assessment_request(
+        {"task_id": "test-1", "prompt": "Review architecture"},
+        policy["role"], policy["domain"], capabilities
+    )
+    assert request["capability_mode"] == "SELF_DISCOVERING_AND_EXPANDING"
+    assert "architecture_analysis" in request["capability_categories"]
+    assert request["capability_discovery_workflow"]
+
+
+def test_autonomy_contract_connects_capabilities_and_permissions(capabilities, configuration, policy):
+    contract = _build_autonomy_contract(policy, capabilities, configuration)
+    assert contract["mode"] == "FULL_DOMAIN_AUTONOMY"
+    assert contract["capability_discovery"]["enabled"] is True
+    assert contract["capability_discovery"]["expansion_policy"]["permission_escalation_allowed"] is False
+    assert contract["permission_enforcement_required"] is True
+
+
+def test_capability_validation_rejects_missing_catalogue(capabilities):
+    capabilities["domain_capabilities"]["starter_capability_categories"] = {}
+    with pytest.raises(RuntimeError):
+        _validate_capabilities(capabilities)
+
+
+def test_capability_validation_rejects_permission_escalation(capabilities):
+    capabilities["domain_capabilities"]["expansion_policy"]["permission_escalation_allowed"] = True
+    with pytest.raises(RuntimeError):
+        _validate_capabilities(capabilities)
 
 
 def test_pass_requires_checks_evidence_and_self_test():
