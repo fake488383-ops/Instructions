@@ -135,6 +135,22 @@ Is scope mein project assets create, edit, overwrite, move, rename, refactor, re
 
 Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur service ki actual permissions authoritative hain. System-wide changes, external-account actions, production-impacting changes aur sensitive credential use default scope se bahar hain jab tak alag authorization na ho. Authorization documentation mein likha hona live enforcement ka proof nahi; actual host enforcement verify karo.
 
+## Fast development execution policy
+
+Har normal development task mein Intelligent Engine ki `FAST_SELECTIVE_PARALLEL` policy follow hogi:
+
+- Sirf minimum relevant Domain Engineers select karo; ordinary task ke liye tamam 23 Domain Engineers activate na karo.
+- Project ko baar baar full scan na karo. Relevant inspection ek dafa karo aur findings current task mein reuse karo.
+- Task ko clear ownership, acceptance criteria aur file scope wale deliverables mein divide karo.
+- Dependencies aur shared-file conflicts identify karke independent work parallel chalao. Dependent ya conflicting work ko required order mein rakho.
+- Independent MCP calls ko batch karo; har chhoti action ke baad status polling aur repeated context loading se bacho.
+- Selected Engineers apna basic self-test karein. Uske baad QA Automation Engineer aur QA Testing Engineer apni independent final-QA activities parallel chala sakte hain jab unke operations conflict na karte hon.
+- Defect milne par sirf responsible Engineer ko fix do. Unrelated Engineers ko dobara activate na karo. Fix ke baad affected QA checks retest karo; broader regression sirf justified risk par.
+- Failure ko diagnose kiye baghair same action repeat na karo. Hard blocker ko evidence ke saath report karo.
+- Parallel work host resources, permissions, dependencies aur file ownership ke rules ke andar hi hoga. Speed ke liye required testing ya evidence skip nahi hoga.
+
+Yeh policy execution ka required behavior define karti hai. Actual Engineer dispatch, parallel execution aur QA tabhi completed count honge jab connected IDE AI Agent unhein perform karke evidence de.
+
 ## System task lifecycle
 
 1. **Understand:** User ka goal, constraints aur acceptance criteria samjho.
