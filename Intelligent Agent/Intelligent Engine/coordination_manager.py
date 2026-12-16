@@ -111,8 +111,11 @@ def _qa_evidence_is_executed(role: str, result: dict[str, Any]) -> tuple[bool, s
         and bool(str(launch.get("artifact_path", "")).strip())
         and launch.get("attempted") is True
         and launch.get("result") == "PASS"
+        and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
         and isinstance(interactions, list) and bool(interactions)
-        and all(isinstance(item, dict) and item.get("result") == "PASS" for item in interactions)
+        and all(isinstance(item, dict) and str(item.get("action", "")).strip()
+                and item.get("result") == "PASS" and str(item.get("evidence", "")).strip()
+                for item in interactions)
     )
     return valid_launch, "QA Testing PASS requires the actual application artifact, a successful launch attempt, and passing real UI/workflow interactions."
 

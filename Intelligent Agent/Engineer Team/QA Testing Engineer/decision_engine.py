@@ -1,18 +1,43 @@
-"""Manual application QA planning owned by QA Testing Engineer."""
-def build_assessment_request(task,role,domain):
-    if role!="QA Testing Engineer": raise ValueError("Wrong Engineer role")
-    return {"role":role,"domain":domain,"task":task,"qa_kind":"MANUAL_FINAL_QA","quality_stage":"FINAL_QA",
-    "plan":[
-    "Inspect repository structure, manifests, build configuration, changed features, target platforms and run instructions.",
-    "Determine whether a runnable application is affected; identify its build target from actual project configuration.",
-    "Find the newest relevant artifact from build output and metadata; never guess a path or select a stale executable.",
-    "If a fresh artifact is missing, report the build requirement to Intelligent Engine for coordination with the owning Engineer.",
-    "Launch the current artifact through the existing Agent Gateway and Kilo Code host capabilities; record repository-relative path, build identity, launch method and process result.",
-    "Exercise real user workflows using UI, browser, keyboard, mouse, accessibility or desktop capabilities actually exposed by the host.",
-    "Inspect navigation, controls, inputs, validation, persistence, errors, responsiveness, compatibility, crashes, hangs and freezes.",
-    "Record reproducible steps, expected/actual results and evidence; report defects only to Intelligent Engine.",
-    "After Engine-coordinated repair, repeat affected workflows and relevant regression scenarios."],
-    "tool_policy":"Tool Manager is a passive shared folder. No default installation; use existing host/browser tools and install only task-required tools through authorized MCP host operations.",
-    "desktop_limitation":"If GUI access is unavailable, report BLOCKED and list unperformed checks; never claim a launch or visual inspection without evidence.",
-    "path_policy":"Use checkout-derived repository-relative paths. Keep QA-owned tests and evidence inside this Engineer folder; never generate QA artifacts in repository root.",
-    "completion":"PASS only after actual launch and applicable real-user workflows pass; otherwise FAIL, BLOCKED, PARTIAL or justified NOT_APPLICABLE."}
+"""Autonomous task assessment and Engineer-specific operating contract."""
+QA_ROLES = {"QA Automation Engineer", "QA Testing Engineer"}
+COMMON_AUTONOMY = [
+    "Inspect project files, architecture, conventions, dependencies and runtime before acting.",
+    "Infer routine domain responsibilities; do not wait for step-by-step instructions.",
+    "Determine scope, requirements, risks, dependencies and analysis depth independently.",
+    "Choose and justify the technical approach, design, tools and verification strategy.",
+    "Discover tools through the universal MCP Server; prefer existing tools and install only task-required packages into the shared Intelligent Agent Tool Manager.",
+    "Invoke workspace, command, build, test, install and application-launch operations directly through MCP tools; no Agent Adapter exists.",
+    "Own execution and quality inside the assigned domain; coordinate shared or cross-domain work through Intelligent Engine.",
+    "Diagnose failures, repair authorized causes, rerun checks and record recovery evidence.",
+    "Use verified domain knowledge to improve decisions without silently changing governance.",
+    "Preserve working behavior unless a justified requirement calls for change.",
+    "Never claim an action, test, installation, launch or PASS without actual execution evidence."
+]
+def build_assessment_request(task, role, domain):
+    is_qa = role in QA_ROLES
+    qa_kind = {"QA Automation Engineer": "AUTOMATED_FINAL_QA", "QA Testing Engineer": "MANUAL_FINAL_QA"}.get(role)
+    instructions = list(COMMON_AUTONOMY) + [
+        f"Your permanent domain ownership is: {domain}.",
+        "Use shared Intelligent Agent/Tool Manager resources; do not create a private Engineer Tools directory.",
+        "Adapt work to task complexity; avoid redundant files and unnecessary architecture.",
+        "Report decisions, changed files, tools, dependencies, checks, machine-captured evidence and unresolved issues to Intelligent Engine."
+    ]
+    if is_qa:
+        instructions += [
+            "Perform independent final QA; do not substitute implementation Engineer self-tests.",
+            "QA Automation must execute real test commands and report command, working directory, exit code, pass/fail counts and output.",
+            "QA Testing must discover and launch the current EXE/application when present, then perform real GUI/workflow interactions and record process identity plus interaction evidence.",
+            "Route defects to Intelligent Engine; do not repair product code or assign Engineers directly."
+        ]
+    else:
+        instructions += [
+            "Perform domain self-tests before final QA.",
+            "Return self_test with outcome, executed checks and inspectable evidence; do not claim independent final QA.",
+            "Repair only defects inside your own domain; report host/Intelligent Agent infrastructure problems to Intelligent Engine."
+        ]
+    return {
+        "role": role, "domain": domain, "task": task, "instructions": instructions,
+        "quality_stage": "FINAL_QA" if is_qa else "ENGINEER_SELF_TEST",
+        "qa_kind": qa_kind,
+        "decision_owner": "Engineer decides within its domain; connected IDE AI Agent invokes MCP tools; Intelligent Engine coordinates and gates"
+    }

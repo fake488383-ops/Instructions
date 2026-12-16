@@ -1,5 +1,7 @@
 """Tests for central MCP permission and workspace controls."""
 import json, tempfile, unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 from permission_admin import review_request
 from runtime_tools import register_runtime_tools
@@ -43,6 +45,27 @@ class RuntimeToolsTests(unittest.TestCase):
         for command, args in cases:
             with self.subTest(command=command, args=args):
                 with self.assertRaises(PermissionError): self.tools["run_project_command"](command, args)
+    def test_python_packages_install_only_inside_tool_manager(self):
+        with patch("runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
+            result = self.tools["install_python_packages"](["sample-package==1.2.3"])
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["install_target"], "Intelligent Agent/Tool Manager/python-packages")
+        self.assertIn("--target", run.call_args.args[0])
+        with self.assertRaises(ValueError):
+            self.tools["install_python_packages"](["https://example.invalid/package.whl"])
+
+    def test_project_exe_launch_is_workspace_scoped(self):
+        artifact = self.root / "build" / "sample.exe"
+        artifact.parent.mkdir()
+        artifact.write_bytes(b"test artifact")
+        with patch("runtime_tools.subprocess.Popen", return_value=SimpleNamespace(pid=4321)):
+            result = self.tools["launch_project_application"]("build/sample.exe", cwd="build")
+        self.assertEqual(result["status"], "STARTED")
+        self.assertEqual(result["pid"], 4321)
+        self.assertEqual(result["artifact_path"], "build/sample.exe")
+        with self.assertRaises(ValueError):
+            self.tools["launch_project_application"]("../outside.exe")
+
     def test_denied_permission_stays_denied(self):
         result = self.tools["request_permission"]("browser.automation", "Need browser test")
         denied = review_request(self.policy, result["request"]["request_id"], "DENY", "Not approved")

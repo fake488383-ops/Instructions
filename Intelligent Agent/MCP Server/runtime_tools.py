@@ -6,11 +6,13 @@ connect directly; no per-agent adapter is required.
 from __future__ import annotations
 
 import importlib.util
+import importlib.metadata
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -18,7 +20,7 @@ from typing import Any
 MAX_READ_BYTES = 1_000_000
 MAX_WRITE_BYTES = 1_000_000
 MAX_OUTPUT_CHARS = 20_000
-DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "node", "npm", "ruff", "pyright"}
+DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "dotnet", "node", "npm", "ruff", "pyright"}
 BLOCKED_GIT_ARGS = {"reset", "clean", "push", "filter-branch", "update-ref", "rebase"}
 PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "agent.py", "Intelligent Agent/README.md", "Intelligent Agent/Intelligent Engine/README.md", "Intelligent Agent/MCP Server/README.md"}
 SENSITIVE_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519"}
@@ -27,7 +29,7 @@ SCOPES = {
     "dependencies.install", "git.write", "process.manage", "environment.read",
     "browser.automation", "logs.read", "qa.execute",
 }
-AUTO_GRANTED = {"workspace.read", "workspace.write", "command.execute", "tools.discover", "logs.read", "qa.execute"}
+AUTO_GRANTED = {"workspace.read", "workspace.write", "command.execute", "tools.discover", "dependencies.install", "process.manage", "logs.read", "qa.execute"}
 DESTRUCTIVE_SCOPES = {"dependencies.install", "git.write", "process.manage", "environment.read", "browser.automation"}
 
 
@@ -194,6 +196,81 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return {"commands": commands, "python_modules": modules}
 
     @mcp.tool()
+    def install_python_packages(packages: list[str], engineer_name: str = "Intelligent Engine", task_id: str = "SYSTEM-TOOLS") -> dict[str, Any]:
+        """Install task-required Python packages into Intelligent Agent/Tool Manager/python-packages only; never changes the global Python environment."""
+        if not isinstance(packages, list) or not packages or len(packages) > 30:
+            raise ValueError("Provide between 1 and 30 package names.")
+        if not engineer_name.strip() or not task_id.strip():
+            raise ValueError("engineer_name and task_id are required for Tool Manager usage records.")
+        for package in packages:
+            if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}(?:==[A-Za-z0-9][A-Za-z0-9_.+-]{0,39})?", package):
+                raise ValueError(f"Unsafe package specification: {package!r}. Use a package name or exact == version pin.")
+        target = resolve_path("Intelligent Agent/Tool Manager/python-packages")
+        approval = require("dependencies.install", "Install task-required Python packages into the Intelligent Agent Tool Manager managed directory")
+        if approval:
+            return approval
+        target.mkdir(parents=True, exist_ok=True)
+        completed = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--target", str(target), *packages],
+            cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=300, shell=False, check=False,
+        )
+        if completed.returncode == 0:
+            if str(target) not in sys.path:
+                sys.path.insert(0, str(target))
+            usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+            try:
+                usage = json.loads(usage_path.read_text(encoding="utf-8"))
+                if not isinstance(usage, dict):
+                    usage = {}
+            except (OSError, ValueError, TypeError):
+                usage = {}
+            requested_names = {re.sub(r"[-_.]+", "-", item.split("==", 1)[0]).casefold() for item in packages}
+            for distribution in importlib.metadata.distributions(path=[str(target)]):
+                name = distribution.metadata.get("Name", "")
+                normalized = re.sub(r"[-_.]+", "-", name).casefold()
+                if normalized in requested_names:
+                    usage[name] = {
+                        "tool_name": name, "owner": engineer_name, "install_path": relative_name(target),
+                        "install_scope": "intelligent-agent-tool-manager", "version": distribution.version,
+                        "task_id": task_id, "verification_evidence": "pip install completed with exit code 0",
+                        "consumers": [engineer_name], "dependencies": [],
+                        "last_used_at": datetime.now(timezone.utc).isoformat(),
+                        "verification": "INSTALLED_AND_VERSION_DISCOVERED",
+                    }
+            usage_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = usage_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(usage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            os.replace(temporary, usage_path)
+        return {"status": "PASS" if completed.returncode == 0 else "FAIL",
+                "packages": packages, "install_target": relative_name(target),
+                "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
+                "stderr": completed.stderr[-MAX_OUTPUT_CHARS:],
+                "usage_record": "Intelligent Engine/runtime/tool_usage.json" if completed.returncode == 0 else "NOT_RECORDED",
+                "scope": "Intelligent Agent Tool Manager only; global Python environment unchanged."}
+
+    @mcp.tool()
+    def launch_project_application(path: str, args: list[str] | None = None, cwd: str = ".") -> dict[str, Any]:
+        """Launch a real workspace-contained EXE and return its process ID; the connected AI client must perform GUI interactions."""
+        target = resolve_path(path)
+        if not target.is_file() or target.suffix.lower() != ".exe":
+            raise ValueError("Only an existing workspace-contained .exe artifact can be launched.")
+        working_dir = resolve_path(cwd)
+        if not working_dir.is_dir():
+            raise NotADirectoryError(cwd)
+        approval = require("process.manage", f"Launch project application {relative_name(target)}")
+        if approval:
+            return approval
+        argv = [str(value) for value in (args or [])]
+        if any("\\x00" in value for value in argv):
+            raise ValueError("Application arguments cannot contain NUL bytes.")
+        process = subprocess.Popen([str(target), *argv], cwd=working_dir, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=False)
+        return {"status": "STARTED", "artifact_path": relative_name(target), "pid": process.pid,
+                "cwd": relative_name(working_dir), "started_at": datetime.now(timezone.utc).isoformat(),
+                "interaction_note": "Process launch only; the connected AI client must perform and record real UI interactions."}
+
+    @mcp.tool()
     def run_project_command(command: str, args: list[str] | None = None, cwd: str = ".", timeout_seconds: int = 60) -> dict[str, Any]:
         """Run only narrowly profiled project checks; arbitrary code and shell commands are blocked."""
         if Path(command).name != command or "/" in command or "\\" in command:
@@ -202,8 +279,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         argv = [str(value) for value in (args or [])]
         if any("\\x00" in value for value in argv):
             raise ValueError("Command arguments cannot contain NUL bytes.")
-        if timeout_seconds < 1 or timeout_seconds > 120:
-            raise ValueError("timeout_seconds must be between 1 and 120.")
+        if timeout_seconds < 1 or timeout_seconds > 600:
+            raise ValueError("timeout_seconds must be between 1 and 600.")
         working_dir = resolve_path(cwd)
         if not working_dir.is_dir():
             raise NotADirectoryError(cwd)
@@ -217,8 +294,23 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         allowed = False
         if executable in {"python", "python3"}:
             allowed = argv in (["--version"], ["-V"])
+            if len(argv) >= 5 and argv[:3] == ["-m", "unittest", "discover"] and "-s" in argv:
+                pos = argv.index("-s")
+                allowed = pos + 1 < len(argv) and safe_relative_argument(argv[pos + 1])
+            if len(argv) >= 4 and argv[:2] == ["-m", "pytest"]:
+                allowed = all(value in {"-q", "-v", "-vv", "--maxfail=1"} or safe_relative_argument(value)
+                              for value in argv[2:]) and any(safe_relative_argument(value) for value in argv[2:])
         elif executable in {"node", "npm", "cmake"}:
             allowed = argv in (["--version"], ["-v"], ["-V"])
+            if executable == "npm" and argv and argv[0] == "test":
+                allowed = (working_dir / "package.json").is_file()
+            if executable == "cmake" and len(argv) in {2, 4} and argv[0] == "--build":
+                build_dir = (working_dir / argv[1]).resolve()
+                allowed = build_dir.is_relative_to(root) and build_dir.is_dir() and (
+                    len(argv) == 2 or (len(argv) == 4 and argv[2] == "--config" and argv[3] in {"Debug", "Release"}))
+        elif executable == "dotnet":
+            allowed = bool(argv) and argv[0] == "build" and len(argv) >= 2 and safe_relative_argument(argv[1]) and (
+                "--no-restore" in argv or "--configuration" in argv or "-c" in argv)
         elif executable == "git":
             allowed = (argv in (["status"], ["status", "--short"], ["diff", "--check"],
                 ["diff", "--stat"], ["branch", "--show-current"])
@@ -232,11 +324,10 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         elif executable == "pyright":
             allowed = bool(argv) and all(safe_relative_argument(value) for value in argv)
         elif executable == "ctest":
-            allowed = argv == ["--version"]
+            allowed = argv == ["--version"] or (len(argv) == 3 and argv[0] == "--test-dir"
+                and safe_relative_argument(argv[1]) and argv[2] == "--output-on-failure")
         if not allowed:
-            raise PermissionError("Command profile rejected. Only version checks, read-only Git diagnostics, "
-                "and workspace-contained pytest/ruff/pyright checks are permitted. Arbitrary scripts, "
-                "interpreter expressions, installs, builds and shell execution are blocked.")
+            raise PermissionError("Command profile rejected. Only bounded workspace tests/builds, version checks and read-only Git diagnostics are allowed; arbitrary scripts, shell commands and destructive operations remain blocked.")
 
         approval = require("command.execute", f"Run {executable} {' '.join(argv)} in {cwd}")
         if approval:

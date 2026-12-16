@@ -104,7 +104,13 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             else:
                 launch = details.get("launch") if isinstance(details, dict) else None
                 interactions = details.get("interactions") if isinstance(details, dict) else None
-                valid = isinstance(launch, dict) and launch.get("attempted") is True and launch.get("result") == "PASS" and bool(launch.get("artifact_path")) and isinstance(interactions, list) and bool(interactions) and all(isinstance(test, dict) and test.get("result") == "PASS" for test in interactions)
+                valid = (isinstance(launch, dict) and launch.get("attempted") is True
+                         and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
+                         and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
+                         and isinstance(interactions, list) and bool(interactions)
+                         and all(isinstance(test, dict) and str(test.get("action", "")).strip()
+                                 and test.get("result") == "PASS" and str(test.get("evidence", "")).strip()
+                                 for test in interactions))
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS":
             try:
                 details = json.loads(evidence)
@@ -112,7 +118,13 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 details = {}
             launch = details.get("launch") if isinstance(details, dict) else None
             interactions = details.get("interactions") if isinstance(details, dict) else None
-            valid = valid and isinstance(launch, dict) and launch.get("attempted") is True and launch.get("result") == "PASS" and bool(launch.get("artifact_path")) and isinstance(interactions, list) and bool(interactions)
+            valid = (valid and isinstance(launch, dict) and launch.get("attempted") is True
+                     and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
+                     and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
+                     and isinstance(interactions, list) and bool(interactions)
+                     and all(isinstance(test, dict) and str(test.get("action", "")).strip()
+                             and test.get("result") == "PASS" and str(test.get("evidence", "")).strip()
+                             for test in interactions))
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE":
             try:
                 details = json.loads(evidence)

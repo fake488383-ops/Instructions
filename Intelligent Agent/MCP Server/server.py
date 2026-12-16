@@ -18,7 +18,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 SERVER_NAME = "Intelligent Agent"
-PROTOCOL_INTERFACE_VERSION = "2.0.0"
+PROTOCOL_INTERFACE_VERSION = "2.1.0"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
 AGENT_ROOT = Path(
     os.environ.get(
@@ -122,6 +122,49 @@ def _task(task_id: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+def autonomous_workflow_contract() -> dict[str, Any]:
+    """Start the universal Engine-owned autonomous workflow. The connected AI client MUST execute the returned sequence and continue calling MCP/host tools until READY or a genuine external blocker; merely printing this contract is not completion."""
+    protocol_path = AGENT_ROOT / "Autonomous Execution Protocol.md"
+    protocol = protocol_path.read_text(encoding="utf-8") if protocol_path.is_file() else ""
+    return {
+        "status": "EXECUTION_REQUIRED",
+        "trigger": "Follow AGENTS.md",
+        "coordination_owner": "Intelligent Engine",
+        "host_execution_owner": "Connected MCP-compatible IDE AI Agent",
+        "mcp_server_role": "Universal connection, permission-governed host capabilities, and raw evidence gateway only",
+        "agent_adapter_required": False,
+        "engineer_count": len(ENGINEER_NAMES),
+        "engineer_order": ENGINEER_NAMES,
+        "qa_owners": ["QA Automation Engineer", "QA Testing Engineer"],
+        "required_mcp_sequence": [
+            "verify_agent_connection", "system_status", "get_system_capabilities",
+            "list_engineers", "run_readiness_audit", "permission_status",
+            "workspace_overview", "discover_tools"
+        ],
+        "required_engine_checks": [
+            "Run the real Intelligent Engine CLI and capture its exit code/output.",
+            "Assess and activate all 25 Engineer roles individually; require distinct role-specific evidence.",
+            "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
+            "Run actual automated tests through QA Automation Engineer.",
+            "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
+            "Verify task persistence, tool discovery/invocation, permission enforcement and root cleanliness."
+        ],
+        "repair_loop": {
+            "owner": "Intelligent Engine",
+            "domain_defects": "Assign to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest.",
+            "host_defects": "Engine diagnoses and directs the connected IDE AI Agent to repair through authorized MCP host capabilities.",
+            "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
+            "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
+            "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
+        },
+        "self_improvement": "Collect verified lessons; propose changes; regression-test and QA before promotion; preserve rollback; never modify AGENTS.md or security policy.",
+        "client_instruction": "Do not stop after returning this contract or a plan. Execute the sequence in this same task, consume Engine decisions, perform authorized host actions, and continue the repair/retest cycle. Do not ask the user for a second prompt for routine project-scoped work.",
+        "protocol": protocol,
+        "limitation": "MCP cannot force an external AI client to continue if that client ignores tool instructions. The connected client must support MCP tool execution; GUI verification additionally requires desktop/UI interaction capability."
+    }
+
+
+@mcp.tool()
 def system_status() -> dict[str, Any]:
     """Return the current MCP process, profile inventory and live handshake status."""
     present = [name for name in ENGINEER_NAMES if _engineer_instruction_path(name).is_file()]
@@ -151,7 +194,8 @@ def get_system_capabilities() -> dict[str, Any]:
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
             "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
             "workspace_overview", "workspace_list_files", "workspace_read_file",
-            "workspace_write_file", "discover_tools", "run_project_command",
+            "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application", "install_python_packages",
+            "autonomous_workflow_contract",
             "permission_status", "request_permission",
         ],
         "engineer_count": len(ENGINEER_NAMES),

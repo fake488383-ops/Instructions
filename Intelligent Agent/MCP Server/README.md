@@ -1,70 +1,43 @@
 # Intelligent Agent MCP Server
 
-Yeh **single, universal Central MCP Server** hai. Kilo Code aur doosre MCP-compatible AI Agents standard MCP connection (stdio) se directly connect karte hain. Har Agent ya Engineer ke liye alag MCP Server ya Adapter required nahi.
+Yeh single universal MCP Server hai. MCP-compatible IDE AI clients isi server se connect karte hain. Har client ya Engineer ke liye alag server ya Agent Adapter required nahi.
 
 ## Responsibilities
 
-- **MCP Server:** MCP communication, tool discovery, workspace access, narrowly profiled project checks aur permission request gateway.
-- **Intelligent Engine:** system ka central coordinator; task analysis, planning, decisions, Engineer coordination aur tool-management ownership.
-- **Connected AI Agent:** MCP client; server ke exposed tools invoke karta hai.
-- **Engineer Team:** specialist domain work; QA owners `QA Automation Engineer` aur `QA Testing Engineer`.
+- MCP communication, tool discovery, workspace access, scoped host operations aur raw evidence persistence.
+- Intelligent Engine ek hi central brain hai: diagnosis, planning, Engineer routing, monitoring, repair/retest, readiness aur self-improvement policy.
+- Connected IDE AI Agent host par commands, builds, installs, application launch aur GUI interaction karta hai.
+- Fixed team mein exactly 25 Engineers hain: 23 domain owners aur 2 independent QA owners.
 
-MCP Server AI brain nahi hai aur task planning/Engineer coordination ka duplicate nahi. MCP protocol khud unrestricted OS access nahi deta; actual access server process ke OS account aur exposed tools/policy tak limited hota hai.
+## Autonomous workflow
 
-## Built-in capabilities
+Client `autonomous_workflow_contract` discover/call kare aur `Intelligent Agent/Autonomous Execution Protocol.md` follow kare. `Follow AGENTS.md` ka matlab sirf plan print karna nahi: live connection, real Engine startup, 25 distinct Engineer assessments, runtime checks, automated tests, current EXE/application launch aur real GUI interactions verify karna hai. Engine evidence evaluate karta hai aur defect ke mutabiq Domain Engineer ya host execution ko assign karta hai. Repair, self-test aur QA retest repeat hon jab tak tamam mandatory applicable checks pass na hon.
 
-- MCP communication and tool discovery.
-- Workspace overview, listing, UTF-8 read/write; repository-root path containment.
-- Tool discovery aur controlled project operations MCP Server ke exposed tools se hotay hain; task decisions aur coordination Intelligent Engine ki responsibility hain.
-- Narrow command profiles: version checks, read-only Git diagnostics, workspace-contained pytest/ruff/pyright checks.
-- Permission status and permission requests.
-- Raw task/readiness evidence endpoints store supplied records only. They do not select Engineers, sequence work, enforce QA gates, decide task completion, or generate Task Final Report files; those decisions belong to Intelligent Engine.
+MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur host-capability layer hai. MCP protocol kisi external AI client ko force nahi kar sakta; client ko tool results consume karke same task mein execution continue karna hota hai. GUI checks ke liye connected client mein desktop/UI interaction capability zaroori hai.
 
-## Project-scoped standing authorization
+## Host capabilities and safety
 
-The server automatically grants `workspace.read`, `workspace.write`, `command.execute`, `tools.discover`, `logs.read`, and `qa.execute` within the configured repository boundary. This implements the Owner's standing authorization for routine project-local engineering actions without repeated approval prompts.
+- Workspace-contained read/write and discovery.
+- Bounded project test/build commands (Python unittest/pytest, CMake build, .NET build, npm test) through `run_project_command`.
+- `launch_project_application` launches an existing workspace-contained EXE and returns its process ID. This proves process launch only; QA Testing must separately interact with the GUI.
+- `install_python_packages` installs explicitly named packages into `Intelligent Agent/Tool Manager/python-packages/`, never the global Python environment.
+- Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses.
+- No arbitrary shell, arbitrary script, destructive Git, global software installation, or out-of-workspace access is enabled.
 
-These grants do not provide unrestricted shell access. Workspace writes remain path-contained, sensitive files and protected entry-point/documentation files remain blocked, and command execution remains limited to the explicit safe profiles implemented in `runtime_tools.py`. Arbitrary scripts, package installation, deployment, unrestricted Git writes, global machine changes, and external-account actions are not enabled by these grants.
-
-## Permission workflow (trusted local approval)
-
-1. Missing permission par requested action execute nahi hota; server `APPROVAL_REQUIRED` aur request ID return karta hai.
-2. Connected Agent request ko user tak present karta hai. Agent sirf request/status dekh sakta hai; woh approval grant nahi kar sakta.
-3. User trusted local host terminal se yeh command chalata hai:
-
-```powershell
-python "Intelligent Agent/MCP Server/permission_admin.py" --policy "Intelligent Agent/MCP Server/runtime/permissions.json" --request-id "perm-000001" --decision APPROVE
-```
-
-Denial ke liye `--decision DENY` use karein. Request ID `permission_status` se copy karein. Approval helper MCP tool ke taur par register nahi hota.
-
-Yeh local OS user/trusted terminal boundary hai, cryptographic identity authentication nahi. Jis process/user ko policy file par write access hai woh policy badal sakta hai; trusted host account aur file permissions zaroori hain.
-
-## Command execution security
-
-Generic arbitrary command execution allowlist nahi hai. `python -c`, `node -e`, package installation, arbitrary scripts, build/deploy commands aur destructive Git commands reject hote hain. Sirf explicit narrow profiles accept hotay hain. `shell=False`, repository-contained working directory aur 1-120 second timeout enforce hotay hain. Project test code khud executable code hota hai; sirf trusted repository ke tests run karein.
-
-## Protected workspace boundaries
-
-- Workspace paths configured repository root ke andar confined hain.
-- `AGENTS.md` aur `Intelligent Agent/README.md` MCP write tool se protected hain.
-- Git internals aur sensitive credential files read/list se hidden/blocked hain.
-- Yeh full OS sandbox nahi. Server ko least-privilege OS account ke under run karein.
-
-## Setup and direct client connection
-
-1. Python 3.10+ install karein.
-2. `python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"`
-3. MCP client config mein local Python interpreter aur server script ka absolute path set karein; `mcp-client.example.json` dekhein.
-4. Har compatible local MCP client isi server ko directly stdio se launch/connect kar sakta hai. Remote clients ke liye remote-compatible transport aur authentication separately deploy/test karna hoga.
-5. Client reload karke `system_status`, `get_system_capabilities`, `permission_status` aur `verify_agent_connection` invoke karein.
+Project-root containment remains enforced. `AGENTS.md` is protected. All Intelligent Agent runtime state, logs, test data and generated artifacts stay inside `Intelligent Agent/`.
 
 ## Verification
 
-Is directory se run karein:
-
+Engine unit tests:
 ```powershell
+cd "Intelligent Agent/Intelligent Engine"
 python -m unittest discover -s tests -v
 ```
 
-Unit tests pass hona live Kilo Code connection, remote transport, host OS sandbox ya GUI behavior ka proof nahi. Unhein actual host par separately verify karna hoga.
+MCP Server unit tests:
+```powershell
+cd "Intelligent Agent/MCP Server"
+python -m unittest discover -s tests -v
+```
+
+Passing unit tests alone do not prove live IDE connectivity, 25 Engineer activations, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host.

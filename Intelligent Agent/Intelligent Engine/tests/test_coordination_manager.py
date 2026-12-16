@@ -65,8 +65,8 @@ class CoordinationManagerTests(unittest.TestCase):
                               "exit_code": 0, "passed": 12, "failed": 0}]
             })},
             "manual": {"status": "PASS", "checks": ["launch", "workflow"], "evidence": json.dumps({
-                "launch": {"artifact_path": "build/App.exe", "attempted": True, "result": "PASS"},
-                "interactions": [{"name": "startup and primary workflow", "result": "PASS"}]
+                "launch": {"artifact_path": "build/App.exe", "attempted": True, "result": "PASS", "pid": 4321},
+                "interactions": [{"action": "startup and primary workflow", "result": "PASS", "evidence": "Main window opened and primary workflow completed"}]
             })},
         }}
         result = evaluate_qa_gate(task)

@@ -147,11 +147,34 @@ class ReadinessGateTests(unittest.TestCase):
             "local_audit": {"status": "PASS", "checked_at": "2026-12-16T10:01:00+00:00"},
             "agent_connection": {"status": "PASS", "client_name": "Kilo Code", "verified_at": "2026-12-16T10:00:00+00:00"},
             "engineer_checks": {
-                role: {"status": "PASS", "evidence": f"Live activation and response verified for {role}", "recorded_at": "2026-12-16T10:02:00+00:00"}
-                for role in readiness_manager.ENGINEER_NAMES
+                role: {
+                    "status": "PASS",
+                    "evidence": __import__("json").dumps({
+                        "role": role, "execution_id": f"activation-{index}",
+                        "activation": f"Distinct {role} assessment response",
+                        "actions": [f"Read {role} domain profile", f"Performed {role} scoped assessment"],
+                        "checks": [{"name": f"{role} domain check", "result": "PASS",
+                                    "evidence": f"Observed role-specific result for {role}"}],
+                        "result": "PASS",
+                    }),
+                    "recorded_at": "2026-12-16T10:02:00+00:00",
+                }
+                for index, role in enumerate(readiness_manager.ENGINEER_NAMES)
             },
             "runtime_checks": {
-                name: {"status": "PASS", "evidence": f"Verified {name}", "recorded_at": "2026-12-16T10:03:00+00:00"}
+                name: {
+                    "status": "PASS",
+                    "evidence": __import__("json").dumps(
+                        {"commands": [{"command": "pytest tests", "working_directory": ".",
+                                       "exit_code": 0, "passed": 3, "failed": 0}]}
+                        if name == "qa_automation" else
+                        {"launch": {"artifact_path": "app.exe", "attempted": True, "result": "PASS", "pid": 1234},
+                         "interactions": [{"action": "Open main window", "result": "PASS", "evidence": "Window visible"}]}
+                        if name in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"} else
+                        {"action": f"Executed {name}", "result": "PASS", "evidence": f"Captured result for {name}"}
+                    ),
+                    "recorded_at": "2026-12-16T10:03:00+00:00",
+                }
                 for name in readiness_manager.REQUIRED_RUNTIME_CHECKS
             },
         }
@@ -159,11 +182,27 @@ class ReadinessGateTests(unittest.TestCase):
     def test_ready_requires_all_25_and_all_runtime_checks(self):
         session = self._complete_session()
         session["runtime_checks"]["desktop_application_launch_and_gui_smoke_test"] = {
-            "status": "NOT_APPLICABLE", "evidence": "This project has no desktop application.", "recorded_at": "2026-12-16T10:03:00+00:00"
+            "status": "NOT_APPLICABLE",
+            "evidence": __import__("json").dumps({"not_applicable": True, "discovery_evidence": "No desktop target found in the inspected project."}),
+            "recorded_at": "2026-12-16T10:03:00+00:00"
         }
         result = readiness_manager.evaluate_readiness(session)
         self.assertTrue(result["development_ready"])
         self.assertEqual(result["engineers"]["passed"], 25)
+
+    def test_engineer_activation_requires_unique_role_specific_evidence(self):
+        session = self._complete_session()
+        session["engineer_checks"]["Frontend Engineer"]["evidence"] = session["engineer_checks"]["Backend Engineer"]["evidence"]
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertEqual(result["engineers"]["passed"], 0)
+
+    def test_prose_only_engineer_pass_is_rejected(self):
+        session = self._complete_session()
+        session["engineer_checks"]["Robotics Engineer"]["evidence"] = "Engineer activated successfully"
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Robotics Engineer", result["engineers"]["missing_or_failed"])
 
     def test_no_change_or_missing_engineer_activation_blocks_ready(self):
         session = self._complete_session()

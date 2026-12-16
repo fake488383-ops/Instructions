@@ -59,6 +59,15 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertNotIn("generate_task_final_report", server.get_system_capabilities()["available_tools"])
         self.assertEqual(len(server.ENGINEER_NAMES), 25)
 
+    def test_autonomous_contract_uses_one_engine_and_no_agent_adapter(self):
+        contract = server.autonomous_workflow_contract()
+        self.assertEqual(contract["status"], "EXECUTION_REQUIRED")
+        self.assertEqual(contract["engineer_count"], 25)
+        self.assertFalse(contract["agent_adapter_required"])
+        self.assertEqual(contract["coordination_owner"], "Intelligent Engine")
+        self.assertIn("launch_project_application", server.get_system_capabilities()["available_tools"])
+        self.assertIn("install_python_packages", server.get_system_capabilities()["available_tools"])
+
     def test_readiness_tool_returns_evidence_without_declaring_ready(self):
         report = server.get_readiness_report()
         self.assertNotIn("development_ready", report)

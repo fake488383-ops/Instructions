@@ -6,7 +6,7 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 
 | Component | System-wide role |
 |---|---|
-| Compatible AI Agent(s) | Vendor-neutral reasoning aur host-side execution adapters |
+| Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Engine | Single central coordinator aur workflow owner |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
@@ -24,7 +24,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
 | Intelligent Engine ke internal responsibilities, coordination, decision-making, self-evaluation, recovery aur improvement | `Intelligent Engine/README.md` |
-| MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
+| MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |\n| Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/instruction.md` |
 | Tool-need assessment policy | `Intelligent Engine/tool_manager.py` |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
@@ -33,9 +33,9 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 
 The operational `agent.py` belongs inside `Intelligent Agent/Intelligent Engine/`. There must not be a duplicate launcher or framework `agent.py` at the project root.
 
-The project-root `AGENTS.md` directs the connected IDE AI Agent to discover this framework and read this README. The connected IDE AI Agent then connects through the MCP Server. The MCP Server provides connection and authorized workspace tools; the Intelligent Engine owns task planning, Engineer coordination, recovery, QA coordination, and final reporting.
+The project-root `AGENTS.md` directs the connected IDE AI Agent to discover this framework and read this README. The connected IDE AI Agent connects directly through the single MCP Server; no separate Agent Adapter is required. The MCP Server exposes controlled host tools. Intelligent Engine owns task planning, Engineer coordination, monitoring, recovery, QA coordination and final reporting. The client must call `autonomous_workflow_contract` and continue executing the returned protocol in the same task.
 
-The Engine's internal `agent.py` is its CLI entry point. Its current implementation prepares a workflow plan; it must not be described as full autonomous execution until the execution handoff and end-to-end workflow are implemented and verified.
+The Engine's internal `agent.py` remains the CLI entry point for planning and evidence evaluation. Actual host actions are invoked directly by the connected IDE AI Agent through MCP. A generated contract is not proof of execution; only captured operation evidence counts.
 
 For the first connected run, perform readiness verification only. Do not begin product development until the MCP connection, Engine startup, Engineer activation, and required QA workflow have been verified with actual evidence.
 
