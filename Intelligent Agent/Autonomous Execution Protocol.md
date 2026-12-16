@@ -1,71 +1,87 @@
 # Intelligent Agent — Autonomous Execution Protocol
 
-## Purpose
+## Purpose and responsibility split
 
-This protocol defines the required behavior for any MCP-compatible IDE AI Agent connected to this Intelligent Agent. The Intelligent Engine is the only workflow brain. The MCP Server is the universal connection, permission, host-capability and evidence gateway. There is no separate Agent Adapter and no second orchestration brain.
+This protocol defines the operational lifecycle for a connected MCP-compatible IDE AI Agent.
 
-## One-time startup
+- **Intelligent Agent — Operational Orchestrator:** owns task intake, understanding, project inspection, planning, Engineer selection/activation, work assignment, dependency-aware execution coordination, progress tracking, defect routing, recovery and delivery coordination.
+- **Intelligent Engine — Governance & Verification Authority:** independently monitors the workflow, enforces permissions and architecture constraints, validates Engineer reports/evidence, checks QA gates, audits recovery and decides whether a stage may pass.
+- **Connected IDE AI Agent — Execution Actor:** performs authorized workspace operations, code edits, terminal commands, builds, tests and application/GUI interactions through available MCP capabilities.
+- **MCP Server — Connection Gateway:** exposes the authorized connection and host capabilities. It does not plan tasks, select Engineers or orchestrate work.
 
-When the user says `Follow AGENTS.md` (or the client’s equivalent follow-instructions trigger):
+These are complementary responsibilities, not competing brains. Do not move operational orchestration into the Engine or treat the MCP Server as an orchestrator.
 
-1. Read the protected root `AGENTS.md` and this protocol. Never edit, move, rename or delete `AGENTS.md`.
-2. Discover the connected MCP server and call `autonomous_workflow_contract`, `system_status`, `get_system_capabilities`, `verify_agent_connection`, `list_engineers`, `run_readiness_audit`, `permission_status`, `workspace_overview` and the Engine readiness CLI.
-3. Verify the real repository root, path containment, MCP server process, Engine startup and all 25 Engineer instruction profiles. A profile existing is not proof that its Engineer was activated.
-4. Process all 25 Engineer roles in canonical order. Give each role a distinct bounded assessment, collect its actual response, domain-specific evidence and execution identity, then record the result. Do not fabricate activation or reuse identical evidence.
-5. Execute all mandatory runtime checks. QA Automation must run actual automated test commands and capture command, working directory, exit code, test counts and output. QA Testing must discover the runnable application, build it when necessary, launch the current EXE/application when present, and perform real UI/workflow interactions. A project-tree inspection is not an EXE launch.
-6. Evaluate the persisted evidence with Intelligent Engine. Do not mark Development Ready unless every mandatory applicable check has fresh evidence-backed PASS.
+## A. One-time startup and readiness
 
-## Evidence formats required by the readiness gate
+When the user says `Follow AGENTS.md` (or the client's equivalent):
 
-Each Engineer activation record must be JSON with a distinct `execution_id`, the exact `role`, a meaningful `activation` description, non-empty `actions`, and non-empty `checks`. Every check must include `name`, `result: "PASS"` and inspectable `evidence`. The 25 execution IDs must be unique. A profile read or generic project-tree inspection alone is not an Engineer activation.
+1. Read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`.
+2. Discover the connected MCP server and verify live handshake, tool discovery/invocation, workspace identity and actual permission boundaries.
+3. Start/check `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`; verify runtime imports, configuration and persistent task-state paths.
+4. Verify all 25 Engineer profiles in canonical order. For the first readiness run, perform a distinct bounded role-specific activation/assessment for every Engineer. A folder or instruction file existing is not proof of activation.
+5. Run mandatory runtime, persistence, tool-discovery/invocation and permission-boundary checks. QA Automation must execute real automated tests and capture commands, working directory, exit code, test counts and output. QA Testing must discover runnable application targets, launch applicable current EXE/application artifacts and perform real UI/workflow interactions. A directory listing is not an application launch.
+6. Intelligent Engine audits the captured evidence. Do not mark Development Ready until every mandatory applicable check has fresh evidence-backed PASS. Keep product development paused during the initial readiness-only run.
 
-Example shape (values must describe real work, not copied placeholders):
+## B. Normal task workflow
 
-```json
-{
-  "role": "Architecture Engineer",
-  "execution_id": "unique-run-id",
-  "activation": "Performed architecture-specific readiness assessment",
-  "actions": ["Inspected module boundaries", "Checked architecture constraints"],
-  "checks": [{"name": "architecture boundary review", "result": "PASS", "evidence": "Observed concrete findings"}],
-  "result": "PASS"
-}
-```
+1. **Receive and clarify:** Intelligent Agent interprets the user's goal, constraints, expected outcome and acceptance criteria. Ask only for essential missing information.
+2. **Inspect:** inspect the relevant project architecture, existing implementation, conventions, dependencies and current state before changing files. Reuse findings; avoid repeated full scans.
+3. **Plan:** decompose the task into deliverables, acceptance criteria, file ownership, dependencies, risks and verification steps. Keep project root clean.
+4. **Governance check:** Intelligent Engine validates scope, permissions, architecture constraints, risk and plan quality. It returns approval to proceed, required corrections or BLOCKED with evidence.
+5. **Select and activate Engineers:** Intelligent Agent selects only the minimum relevant Domain Engineers. Assign each a clear domain, deliverable, acceptance criteria and workspace/file scope. Parallelize only independent work; serialize dependencies and shared-file conflicts.
+6. **Execute:** selected Engineers perform their own domain implementation. The connected IDE AI Agent carries out authorized host operations through MCP. Each Engineer reports changed files, decisions, completed work, risks and inspectable evidence.
+7. **Engineer self-test:** each implementing Engineer performs and records basic domain-specific tests, fixes its own defects and verifies the fixes.
+8. **Independent final QA:** QA Automation Engineer runs relevant automated tests/regressions. QA Testing Engineer performs independent manual, application, GUI and acceptance workflow checks where applicable. Both report evidence; neither takes ownership of product-code repairs.
+9. **Audit gate:** Intelligent Engine validates Engineer reports, test evidence, acceptance criteria, permissions, architecture compliance and both QA outcomes. Missing, stale, contradictory or unverifiable evidence is not PASS.
+10. **Repair loop:** Intelligent Agent routes each defect to its narrowest responsible owner. Domain Engineer fixes domain defects; connected IDE AI Agent performs authorized host operations for host issues. Engineer self-tests, then relevant QA roles retest. Intelligent Engine re-audits. Do not repeat an unchanged failing action without new diagnosis.
+11. **Delivery:** only after all required gates pass, Intelligent Agent coordinates delivery and Intelligent Engine confirms evidence-backed completion. Present the Task Final Report in the connected AI Agent conversation; do not create a report file unless explicitly requested.
 
-Every non-QA runtime check must be recorded as JSON with `action`, `result: "PASS"` and inspectable `evidence`. QA Automation evidence must include a non-empty `commands` array; each entry requires `command`, `working_directory`, `exit_code: 0`, `passed > 0` and `failed: 0`. QA Testing and desktop GUI evidence must include `launch.artifact_path`, `launch.attempted: true`, `launch.result: "PASS"`, a positive process `launch.pid`, and non-empty `interactions`; every interaction requires `action`, `result: "PASS"` and inspectable `evidence`. Desktop NOT_APPLICABLE is permitted only with explicit discovery evidence proving no applicable desktop target exists.
+## C. Engineer team and activation evidence
 
-## Repair ownership
+The team contains exactly 25 roles in this canonical order:
 
-- A product/domain defect belongs to the responsible one of the first 23 Domain Engineers. That Engineer diagnoses, implements the fix, runs its domain self-test and reports to Intelligent Engine.
-- QA Automation Engineer and QA Testing Engineer independently verify; they do not repair product code or assign work directly.
-- A host/infrastructure defect (MCP connection, Engine startup, permissions, missing runtime, command/tool installation, workspace paths, process launch, GUI automation or evidence transport) belongs to Intelligent Engine for diagnosis and coordination. The connected IDE AI Agent performs the authorized host operation through MCP.
-- Intelligent Engine monitors every assignment, validates evidence, routes defects to the narrowest owner and orders the affected QA retests.
+Architecture → UI-UX → AI-ML → Backend → Blockchain → Cross-Platform → Database → DevOps → Digital Twin → Frontend → Geospatial → Governance → Knowledge → Networking → Observability → Performance → Privacy → Quantum Computing → Release → Reliability → Robotics → Security → Sustaining → QA Automation → QA Testing.
 
-## Persistent repair/retest controller
+For the initial readiness run, each activation record must contain a unique `execution_id`, exact role, meaningful role-specific activation description, non-empty actions and checks, and inspectable evidence. Do not reuse generic or identical evidence. For ordinary development tasks, activate only relevant Domain Engineers plus the two QA roles required for final QA.
 
-Continue the workflow while fixable failures remain. For every failure: capture evidence, diagnose root cause, change the relevant implementation/configuration/environment, rerun the failed check, run relevant regression checks, and repeat QA. Never rerun an unchanged failing command without a new diagnosis.
+Each Engineer owns only its assigned domain and authorized workspace. Full domain autonomy does not grant unrestricted OS, external-account, credential or production access.
 
-Persist task state and checkpoints so an interrupted client can resume. Use bounded per-action timeouts, progress checkpoints, resource limits, duplicate-failure/no-progress detection, rollback for unsafe changes and a durable retry queue. Do not create an uncontrolled tight infinite loop. If a genuinely external blocker prevents progress (missing user-only credential, unavailable hardware/service or a permission the host has not granted), preserve NOT READY, record the exact blocker and all remaining checks, and resume when it becomes available. Never call a blocker a pass.
+## D. Evidence contracts
 
-## Host execution and tools
+- Engineer PASS report: matching `task_id`, exact selected Engineer identity, completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence.
+- QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, and inspectable output.
+- QA Testing PASS: applicable application artifact path, launch attempted, successful result, positive process ID, and non-empty real interactions with PASS results and evidence.
+- NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable runnable target/check exists.
+- Host/runtime PASS: actual operation and inspectable result, not a plan or generated workflow contract.
 
-Use the MCP host tools for repository-contained commands, test execution, application launch, tool discovery and evidence capture. Install only a tool required by a real Engineer task; prefer the project-managed environment or Intelligent Agent's Tool Manager, pin versions where possible, record install output and verify the installed tool. Never install globally or alter unrelated machine software without an explicit scoped permission. Never delete user files, credentials, unrelated software, source files or active-task evidence.
+## E. Failure ownership and recovery
 
-The MCP Server exposes operations; it does not reason, dispatch Engineers, or force an AI client to continue. The connected IDE AI Agent is the execution actor. It must consume the Engine's next-action result and continue the same task until the Engine returns READY or a genuine external blocker. A generic MCP server cannot compel a client model that ignores its tool instructions; client support for tool calls and (for GUI checks) desktop interaction is required.
+- **Product/domain defect:** responsible Domain Engineer diagnoses, fixes and self-tests.
+- **QA finding:** QA role records and reports the defect; Intelligent Agent routes it to the responsible Engineer.
+- **Workflow/orchestration defect:** Intelligent Agent diagnoses and coordinates correction; Intelligent Engine audits the proposed change and verifies the outcome.
+- **Governance/evidence defect:** Intelligent Engine identifies the failed gate and required evidence; Intelligent Agent coordinates the corrective action.
+- **MCP/host/runtime defect:** Intelligent Agent coordinates recovery; connected IDE AI Agent performs the authorized host operation through MCP; Intelligent Engine verifies the result.
 
-## Self-improvement
+Persist task state and checkpoints so interrupted work can resume. Use bounded per-action timeouts, resource limits, duplicate-failure/no-progress detection, rollback for unsafe changes and a durable retry queue. Continue while a safe, authorized, actionable repair exists. If blocked by unavailable credentials, hardware, external service or denied host permission, preserve NOT READY/BLOCKED, record exact evidence and remaining checks, and stop rather than fabricating success or looping forever.
 
-Intelligent Engine may collect verified lessons from completed tasks, identify recurring failures, propose and test improvements to its own code/configuration, and promote changes only after its regression suite and relevant QA pass. Keep a rollback point and audit trail. Never self-modify protected policies, permissions, `AGENTS.md`, or security boundaries without owner authorization.
+## F. Tools and security
 
-## Required final gate
+Engineers use the shared `Intelligent Agent/Tool Manager/` location; no Engineer-local Tools folders. Discover/install a tool only when a real task requires it. Check existing tools first, use the narrowest authorized installation scope, record installation evidence and verify the tool before relying on it. Do not create a global mandatory tool baseline or alter unrelated machine software.
 
-Development Ready is permitted only after:
-- live MCP handshake and current Engine startup;
-- all 25 role-specific assessments/activations in canonical order;
-- all mandatory runtime checks with fresh evidence;
+Never bypass host permissions, authentication, sandboxing or security controls. Never expose secrets or delete unrelated user files. Keep Intelligent Agent-owned source, configuration, tests, logs, task state and generated artifacts under `Intelligent Agent/`; keep the repository root clean.
+
+## G. Readiness and completion gates
+
+Development Ready requires fresh evidence for:
+- live MCP handshake and actual tool invocation;
+- current Engine startup and runtime checks;
+- all 25 distinct role-specific readiness activations in canonical order;
+- task-state persistence and recovery checks;
+- tool discovery/invocation and permission-boundary enforcement;
 - actual automated QA execution;
-- actual application/EXE launch and UI interaction when a runnable target exists (otherwise evidence-backed NOT_APPLICABLE);
-- successful task-state persistence, tool discovery/invocation, permission-boundary tests and project-root cleanliness;
-- no unresolved FAIL, BLOCKED, missing or stale evidence.
+- actual application/EXE launch and UI interaction when a runnable target exists, otherwise evidence-backed NOT_APPLICABLE;
+- clean project-root state and no unresolved FAIL, BLOCKED, missing or stale mandatory evidence.
 
-Print the Task Final Report in the connected AI Agent conversation. Never create a report file by default. Keep all Intelligent Agent-owned files, logs, state, test data and generated artifacts under `Intelligent Agent/`; keep the project root clean.
+For a normal task, completion requires all selected Engineer deliverables and self-tests, relevant regressions, both independent QA gates, Engine governance approval and acceptance criteria PASS.
+
+The Task Final Report is an in-conversation Markdown table, not a generated file by default. Separate completed, pending, blocked and unverified items. Never claim readiness or successful execution without evidence.
