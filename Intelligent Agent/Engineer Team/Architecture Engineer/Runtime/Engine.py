@@ -240,6 +240,14 @@ def run_autonomous_tests(policy, changed_files=None, timeout=300):
             "evidence": [{"command": command, "cwd": str(ROOT), "timeout_seconds": timeout, "stdout": exc.stdout or "", "stderr": exc.stderr or ""}],
             "selection": plan,
         }
+    except OSError as exc:
+        return {
+            "status": "RUNNER_ERROR",
+            "summary": "The configured Python/pytest runner could not be started.",
+            "checks": command,
+            "evidence": [{"command": command, "cwd": str(ROOT), "error": str(exc)}],
+            "selection": plan,
+        }
     evidence = {"command": command, "cwd": str(ROOT), "exit_code": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr}
     passed = completed.returncode == 0
     return {
@@ -449,4 +457,23 @@ def run_task(task, execution_result, approval_provider=None):
         "instruction": INSTRUCTION_PATH.read_text(encoding="utf-8")
     }
     result = execute(payload, permissions, execution_result, approval_provider)
+    self_test_result = run_autonomous_tests(
+        permissions, changed_files=result.get("changed_files", [])
+    )
+    self_test = {
+        "outcome": "PASS" if self_test_result["status"] == "PASS" else "FAIL",
+        "checks": self_test_result.get("checks", []),
+        "evidence": self_test_result.get("evidence", []),
+        "status": self_test_result["status"],
+        "summary": self_test_result["summary"],
+        "selection": self_test_result.get("selection", {}),
+    }
+    result["self_test"] = self_test
+    if self_test_result["status"] == "PASS":
+        result.setdefault("checks_executed", []).append("Architecture Engineer autonomous pytest suite")
+        result.setdefault("evidence", []).extend(self_test_result.get("evidence", []))
+    elif result.get("status") == "PASS":
+        result["status"] = "FAIL"
+        result["rationale"] = "Task execution was completed, but mandatory autonomous self-testing did not pass: " + self_test_result["status"]
+        result.setdefault("unresolved_issues", []).append(self_test_result["summary"])
     return build_report(task, result, permissions, assessment)
