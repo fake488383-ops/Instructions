@@ -319,3 +319,18 @@ def test_capability_registry_does_not_modify_permissions_file(tmp_path, policy, 
     before = __import__("json").dumps(policy, sort_keys=True)
     register_discovered_capability(_capability_record(), policy, target)
     assert __import__("json").dumps(policy, sort_keys=True) == before
+
+
+
+def test_configuration_declares_runtime_persistence_and_reuse(configuration):
+    registry = configuration["capability_activation"]["registry"]
+    assert registry["persist_discovered_capabilities"] is True
+    assert registry["reuse_verified_capabilities_in_task_assessment"] is True
+    assert registry["atomic_write_and_preserve_existing_registry_on_failure"] is True
+    _validate_configuration(configuration)
+
+
+def test_configuration_rejects_disabled_capability_persistence(configuration):
+    configuration["capability_activation"]["registry"]["persist_discovered_capabilities"] = False
+    with pytest.raises(RuntimeError):
+        _validate_configuration(configuration)
