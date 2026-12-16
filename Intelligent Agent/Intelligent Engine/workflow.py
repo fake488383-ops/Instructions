@@ -6,6 +6,8 @@ from typing import Any
 from planner import create_plan
 from lifecycle_manager import run_due_cleanup
 from readiness_manager import evaluate_readiness_from_file
+from coordination_manager import build_next_action
+import json
 
 
 def _readiness_recovery_contract() -> dict[str, Any]:
@@ -27,6 +29,9 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Continue until every mandatory applicable check passes. If progress genuinely requires unavailable hardware, credentials, permission, external service, or user-only action, record the exact blocker and continue all independent checks.",
             "Never mark a fixable software/build/launch defect as BLOCKED merely because the first attempt failed. Use FAIL for a reproduced defect under repair; reserve BLOCKED for a genuine external limitation.",
             "Never claim Development Ready while any required check is FAIL, BLOCKED, missing, stale, or lacks evidence.",
+            "Every Engineer submits a structured report to Intelligent Engine through MCP; QA Automation and QA Testing submit separate evidence-backed reports to Intelligent Engine. The Engine evaluates these reports and owns the final decision.",
+            "Host and Intelligent Agent infrastructure issues are diagnosed and coordinated by Intelligent Engine, then executed by the connected AI Agent through authorized MCP host capabilities; do not assign host-only work to a Domain Engineer.",
+            "Do not add product features or perform ordinary product development during Follow AGENTS.md readiness-only verification. Only readiness repairs explicitly required to make the existing project/system verifiable are permitted.",
             "At each pause or yield, print the Task Final Report table in the connected AI Agent conversation; do not create a report file."
         ],
         "retry_policy": {
@@ -44,6 +49,8 @@ def _fast_execution_contract() -> dict[str, Any]:
     return {
         "profile": "FAST_SELECTIVE_PARALLEL",
         "execution_owner": "Connected IDE AI Agent",
+        "reporting_owner": "Intelligent Engine",
+        "report_transport": "Structured Engineer and QA reports are submitted through MCP evidence tools; MCP stores raw evidence only.",
         "coordination_owner": "Intelligent Engine",
         "mcp_role": "Connection and authorized host-capability gateway only",
         "engineer_selection": (
@@ -61,10 +68,12 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
             "Reuse compatible installed tools and shared Tool Manager resources; install a tool only when the actual task requires it.",
             "Let each selected Domain Engineer perform its basic self-test after its implementation batch.",
+            "Require each selected Engineer to submit a structured evidence-backed report to Intelligent Engine through MCP; no Engineer reports to another Engineer or QA role.",
             "After all selected Engineer self-tests pass, run QA Automation Engineer and QA Testing Engineer independently in parallel where their test activities do not conflict.",
             "If QA finds defects, route only the evidenced defects to their responsible Domain Engineers; do not restart unrelated Engineers.",
             "After fixes and Engineer self-tests, rerun both QA tracks for the affected acceptance criteria; expand regression scope only when risk or shared changes justify it.",
             "Diagnose each failure before retrying. Do not repeat an unchanged failed action; report hard blockers with evidence.",
+            "Submit every Engineer and QA report to Intelligent Engine through MCP evidence tools; the Engine evaluates all reports and owns the final outcome.",
             "Render the required Task Final Report directly in the connected AI Agent conversation whenever work pauses, stops, or yields control; do not create a report file."
         ],
         "parallelism_constraints": [
@@ -140,3 +149,23 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
             "This preparation response does not claim that execution has started or completed."
         ),
     }
+
+
+def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
+    """Read MCP's raw task evidence and let Intelligent Engine decide the next stage."""
+    from config import MCP_SERVER_ROOT
+    if not task_id or not task_id.strip():
+        raise ValueError("task_id must not be empty.")
+    session_path = MCP_SERVER_ROOT / "runtime" / "session.json"
+    try:
+        session = json.loads(session_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return {"status": "EVIDENCE_UNAVAILABLE", "task_id": task_id,
+                "next_owner": "Connected AI Agent", "reason": "MCP task evidence store could not be read."}
+    task = (session.get("tasks") or {}).get(task_id)
+    if not isinstance(task, dict):
+        return {"status": "TASK_NOT_FOUND", "task_id": task_id}
+    decision = build_next_action(task)
+    decision["task_id"] = task_id
+    decision["evidence_source"] = "MCP Server raw task evidence; decisions owned by Intelligent Engine"
+    return decision

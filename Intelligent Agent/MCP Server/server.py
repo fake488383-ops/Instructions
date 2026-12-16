@@ -149,7 +149,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "system_status", "get_system_capabilities", "list_engineers", "get_engineer_instructions",
             "verify_agent_connection", "run_readiness_audit", "record_engineer_readiness",
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
-            "record_automation_qa", "record_manual_qa", "get_workflow_status",
+            "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
             "workspace_overview", "workspace_list_files", "workspace_read_file",
             "workspace_write_file", "discover_tools", "run_project_command",
             "permission_status", "request_permission",
@@ -307,7 +307,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
     item = {
         "task_id": normalized, "user_prompt": user_prompt.strip(),
         "created_at": _now(), "selected_engineers": selected, "activities": [],
-        "engineer_assessments": [], "engineer_self_tests": {},
+        "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
@@ -345,7 +345,67 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
             "note": "Evidence storage only; Intelligent Engine owns workflow decisions."}
 
 
-def _record_qa(task_id: str, qa_type: str, status: str, evidence: str) -> dict[str, Any]:
+@mcp.tool()
+def submit_engineer_report(
+    task_id: str, engineer_name: str, status: str, completed_work: str,
+    files_changed: list[str], self_test_outcome: str, self_test_checks: list[str],
+    self_test_evidence: list[str], evidence: list[str], issues: list[str] | None = None,
+    rationale: str = "",
+) -> dict[str, Any]:
+    """Submit a Domain Engineer's structured work report to Intelligent Engine via MCP."""
+    task = _task(task_id)
+    if engineer_name not in task.get("selected_engineers", []):
+        raise ValueError("Only a Domain Engineer selected by Intelligent Engine may submit this task report.")
+    if engineer_name not in ENGINEER_NAMES[:23]:
+        raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
+        raise ValueError("Invalid Engineer report status.")
+    if normalized == "PASS":
+        if not completed_work.strip() or self_test_outcome.strip().upper() != "PASS":
+            raise ValueError("PASS requires completed_work and a passing self-test.")
+        if not self_test_checks or not self_test_evidence or not evidence:
+            raise ValueError("PASS requires executed self-test checks and evidence.")
+    if normalized == "NO_CHANGE" and not rationale.strip():
+        raise ValueError("NO_CHANGE requires a rationale.")
+    report = {
+        "task_id": task_id, "engineer": engineer_name, "status": normalized,
+        "completed_work": completed_work.strip(), "files_changed": files_changed or [],
+        "self_test": {"outcome": self_test_outcome.strip().upper(),
+                      "checks": self_test_checks or [], "evidence": self_test_evidence or []},
+        "evidence": evidence or [], "issues": issues or [], "rationale": rationale.strip(),
+        "reported_at": _now(), "reported_to": "Intelligent Engine",
+    }
+    task.setdefault("engineer_reports", {})[engineer_name] = report
+    _save_session()
+    return {"stored": True, "report": report,
+            "report_destination": "Intelligent Engine via MCP; MCP retains raw evidence only."}
+
+
+@mcp.tool()
+def record_host_operation(
+    task_id: str, operation: str, status: str, command_or_action: str,
+    result_summary: str, evidence: str,
+) -> dict[str, Any]:
+    """Store evidence of an authorized host operation actually performed by the connected AI Agent."""
+    task = _task(task_id)
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS"}:
+        raise ValueError("Invalid host operation status.")
+    if not all(value.strip() for value in (operation, command_or_action, result_summary, evidence)):
+        raise ValueError("Operation, action, result summary and evidence are required.")
+    record = {"actor": "Connected AI Agent", "coordinator": "Intelligent Engine",
+              "operation": operation.strip(), "status": normalized,
+              "command_or_action": command_or_action.strip(),
+              "result_summary": result_summary.strip(), "evidence": evidence.strip(),
+              "recorded_at": _now()}
+    task.setdefault("host_operations", []).append(record)
+    _save_session()
+    return {"stored": True, "operation": record,
+            "note": "MCP stores evidence only; Intelligent Engine owns diagnosis and next action."}
+
+
+def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "") -> dict[str, Any]:
     """Store QA evidence without enforcing workflow policy in the MCP gateway."""
     task = _task(task_id)
     normalized = status.strip().upper()
@@ -353,22 +413,22 @@ def _record_qa(task_id: str, qa_type: str, status: str, evidence: str) -> dict[s
         raise ValueError("QA status must be PASS, FAIL, BLOCKED, or NOT_APPLICABLE.")
     if not evidence.strip():
         raise ValueError("QA evidence is required.")
-    item = {"role": "QA Automation Engineer" if qa_type == "automation" else "QA Testing Engineer", "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
+    item = {"role": "QA Automation Engineer" if qa_type == "automation" else "QA Testing Engineer", "status": normalized, "evidence": evidence.strip(), "findings": findings or [], "reason": reason.strip(), "recorded_at": _now()}
     task["qa"][qa_type] = item
     _save_session()
     return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Engine owns QA gates and repair decisions."}
 
 
 @mcp.tool()
-def record_automation_qa(task_id: str, status: str, evidence: str) -> dict[str, Any]:
+def record_automation_qa(task_id: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "") -> dict[str, Any]:
     """Record the independent QA Automation Engineer result."""
-    return _record_qa(task_id, "automation", status, evidence)
+    return _record_qa(task_id, "automation", status, evidence, findings, reason)
 
 
 @mcp.tool()
-def record_manual_qa(task_id: str, status: str, evidence: str) -> dict[str, Any]:
+def record_manual_qa(task_id: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "") -> dict[str, Any]:
     """Record the independent QA Testing Engineer result."""
-    return _record_qa(task_id, "manual", status, evidence)
+    return _record_qa(task_id, "manual", status, evidence, findings, reason)
 
 
 @mcp.tool()
@@ -382,6 +442,8 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "engineers_assessed": len(task["engineer_assessments"]),
         "engineers_required": len(selected),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
+        "engineer_reports": task.get("engineer_reports", {}),
+        "host_operations": task.get("host_operations", []),
         "activities": task["activities"],
         "qa": task["qa"],
         "note": "This endpoint returns stored evidence only; it does not decide readiness, QA completion, or task success.",

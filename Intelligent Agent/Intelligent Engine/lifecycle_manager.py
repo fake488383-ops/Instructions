@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import os
+import json
 
 from config import (
     AGENT_ROOT, RETENTION_DAYS, RUNTIME_ROOT, REPORTS_ROOT, TASKS_ROOT,

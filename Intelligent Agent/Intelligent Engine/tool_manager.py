@@ -140,3 +140,58 @@ def may_remove_tool(
         and not rollback_required
         and not task_requirements_present
     )
+
+
+def build_tool_removal_plan(
+    tool_name: str, *, now: datetime | None = None,
+    metadata_path: Path = TOOL_USAGE_PATH, active_consumers: int = 0,
+    active_tasks: int = 0, dependencies_present: bool = False,
+    project_references_present: bool = False, rollback_required: bool = False,
+    task_requirements_present: bool = False,
+) -> dict[str, Any]:
+    """Engine decision packet for 30-day-unused tools; actual uninstall is host-executed."""
+    item = _read_usage(metadata_path).get(tool_name)
+    if not item:
+        return {"status": "NOT_FOUND", "tool_name": tool_name}
+    candidates = {entry["tool_name"]: entry for entry in unused_tool_candidates(now=now, metadata_path=metadata_path)}
+    candidate = candidates.get(tool_name)
+    if not candidate:
+        return {"status": "RETAIN", "tool_name": tool_name,
+                "reason": "Tool has not reached 30 days without recorded use."}
+    safe = may_remove_tool(
+        days_unused=candidate["days_unused"], active_consumers=active_consumers,
+        active_tasks=active_tasks, dependencies_present=dependencies_present,
+        project_references_present=project_references_present,
+        rollback_required=rollback_required, task_requirements_present=task_requirements_present,
+    )
+    return {
+        "status": "READY_FOR_HOST_REMOVAL" if safe else "RETAIN",
+        "tool": candidate,
+        "decision_owner": "Intelligent Engine",
+        "execution_owner": "Connected AI Agent through authorized MCP host operations",
+        "checks": {"active_consumers": active_consumers, "active_tasks": active_tasks,
+                   "dependencies_present": dependencies_present,
+                   "project_references_present": project_references_present,
+                   "rollback_required": rollback_required,
+                   "task_requirements_present": task_requirements_present},
+        "rule": "Never remove a shared tool until every consumer, active task, dependency, project reference, rollback need and current task requirement is clear.",
+    }
+
+
+def record_tool_removal(
+    tool_name: str, *, host_removal_evidence: str,
+    metadata_path: Path = TOOL_USAGE_PATH,
+) -> dict[str, Any]:
+    """Forget metadata only after the connected host agent confirms real removal."""
+    if not host_removal_evidence.strip():
+        raise ValueError("Evidence of actual host-side removal is required.")
+    data = _read_usage(metadata_path)
+    if tool_name not in data:
+        return {"status": "NOT_FOUND", "tool_name": tool_name}
+    removed = data.pop(tool_name)
+    metadata_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = metadata_path.with_suffix(metadata_path.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.replace(metadata_path)
+    return {"status": "REMOVAL_RECORDED", "tool_name": tool_name,
+            "previous_record": removed, "host_removal_evidence": host_removal_evidence.strip()}
