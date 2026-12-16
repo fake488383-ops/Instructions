@@ -31,7 +31,19 @@
     "record_relevant_discovered_capabilities": true,
     "manual_exhaustive_skill_list_required": false,
     "capability_expansion_must_remain_within_permissions": true,
-    "capability_expansion_cannot_change_permissions": true
+    "capability_expansion_cannot_change_permissions": true,
+    "registry": {
+      "source": "Identity/Capabilities.json:domain_capabilities.discovered_capabilities",
+      "writer": "Runtime/Engine.py:register_discovered_capability",
+      "retrieval": "Runtime/Engine.py:get_verified_capabilities",
+      "persist_discovered_capabilities": true,
+      "reuse_verified_capabilities_in_task_assessment": true,
+      "verified_requires_validation_evidence": true,
+      "unverified_capabilities_must_not_be_treated_as_verified": true,
+      "atomic_write_and_preserve_existing_registry_on_failure": true,
+      "duplicate_detection": true,
+      "permission_action": "record_discovered_capability"
+    }
   },
   "permission_enforcement": {
     "source": "Governance/Permissions.json",
