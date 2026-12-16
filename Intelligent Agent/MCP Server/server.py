@@ -182,11 +182,27 @@ def list_engineers() -> dict[str, Any]:
 
 @mcp.tool()
 def get_engineer_instructions(engineer_name: str) -> str:
-    """Return the actual instruction.md for one of the 25 Engineer roles."""
+    """Return a role profile plus the mandatory Engine reporting contract."""
     path = _engineer_instruction_path(engineer_name)
     if not path.is_file():
         return f"Instruction file not found for {engineer_name}: {path}"
-    return path.read_text(encoding="utf-8")
+    profile = path.read_text(encoding="utf-8")
+    if engineer_name in ENGINEER_NAMES[:23]:
+        reporting = """
+## Mandatory reporting contract (Intelligent Engine)
+Submit one structured report only to Intelligent Engine through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NO_CHANGE only with a reason. Do not report to QA or another Engineer and do not assign other Engineers. Host/OS/CLI/MCP/Intelligent Agent infrastructure problems go to Intelligent Engine for diagnosis and authorized execution by the connected AI Agent.
+"""
+    elif engineer_name == "QA Automation Engineer":
+        reporting = """
+## Mandatory reporting contract (Intelligent Engine)
+Submit your independent automated QA result only to Intelligent Engine through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Engine owns diagnosis and repair assignment.
+"""
+    else:
+        reporting = """
+## Mandatory reporting contract (Intelligent Engine)
+Submit your independent manual launch/UI/E2E QA result only to Intelligent Engine through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Engine owns diagnosis and repair assignment.
+"""
+    return profile + "\\n" + reporting
 
 
 @mcp.tool()
