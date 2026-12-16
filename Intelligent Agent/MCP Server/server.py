@@ -202,7 +202,7 @@ Submit your independent automated QA result only to Intelligent Engine through M
 ## Mandatory reporting contract (Intelligent Engine)
 Submit your independent manual launch/UI/E2E QA result only to Intelligent Engine through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Engine owns diagnosis and repair assignment.
 """
-    return profile + "\\n" + reporting
+    return profile + "\n" + reporting
 
 
 @mcp.tool()
