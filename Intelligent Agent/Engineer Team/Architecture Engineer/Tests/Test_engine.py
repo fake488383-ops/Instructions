@@ -410,7 +410,8 @@ def test_run_task_automatically_runs_self_tests(policy, capabilities, configurat
         "checks": ["Tests/Test_engine.py"], "evidence": [{"exit_code": 0}],
         "selection": {"selection": "FULL_ENGINEER_SUITE"},
     })
-    monkeypatch.setattr(engine.INSTRUCTION_PATH, "read_text", lambda **kwargs: "instructions")
+    from types import SimpleNamespace
+    monkeypatch.setattr(engine, "INSTRUCTION_PATH", SimpleNamespace(read_text=lambda **kwargs: "instructions"))
     result = engine.run_task(
         {"task_id": "auto-test-hook", "prompt": "Validate architecture changes"},
         {
