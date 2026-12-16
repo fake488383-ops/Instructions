@@ -115,5 +115,18 @@
     "protected_actions_follow_permissions_json": true,
     "no_unilateral_cross_domain_ownership": true,
     "no_bypass_of_security_privacy_or_approval_controls": true
+  },
+  "testing": {
+    "enabled": true,
+    "discovery": "AUTO_DISCOVER_ENGINE_OWNED_TESTS",
+    "selection": "FULL_ENGINEER_SUITE",
+    "runner": "PYTHON_PYTEST",
+    "scope": "Architecture Engineer/Tests only",
+    "execution": "automatic_after_domain_changes_and_before_task_completion",
+    "failure_recovery": "inspect_failure_correct_authorized_architecture_issue_and_rerun",
+    "evidence_required": true,
+    "no_tests_is_pass": false,
+    "final_qa_replacement": false,
+    "note": "Engineer self-testing does not replace independent QA Automation Engineer or QA Testing Engineer final QA."
   }
 }
