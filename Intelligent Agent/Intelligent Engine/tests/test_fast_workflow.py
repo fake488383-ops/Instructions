@@ -48,6 +48,26 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertTrue(result["development_ready"])
         self.assertIn("recovery_contract", result)
 
+
+    def test_follow_agents_returns_executable_sequence_for_connected_agent(self):
+        with patch("workflow.run_due_cleanup", return_value={"status": "SKIPPED"}), patch(
+            "workflow.evaluate_readiness_from_file",
+            return_value={
+                "status": "VERIFICATION_INCOMPLETE", "development_ready": False,
+                "engineers": {"missing_or_failed": ["Architecture Engineer"]},
+                "runtime_checks": {"missing_or_failed": ["qa_testing"]},
+            },
+        ):
+            result = workflow.prepare_workflow("Follow AGENTS.md")
+        directive = result["execution_directive"]
+        self.assertTrue(directive["automatic_execution_required"])
+        self.assertEqual(directive["protected_files"], ["AGENTS.md"])
+        self.assertEqual(directive["roles_to_process_now"], ["Architecture Engineer"])
+        self.assertEqual(directive["runtime_checks_to_process_now"], ["qa_testing"])
+        self.assertEqual(len(directive["engineer_order"]), 25)
+        self.assertIn("Do not ask the user to run a second prompt", directive["must_not"][0])
+        self.assertIn("record_engineer_readiness", directive["sequence"][2]["action"])
+
     def test_empty_prompt_is_rejected(self):
         with self.assertRaises(ValueError):
             workflow.prepare_workflow("   ")

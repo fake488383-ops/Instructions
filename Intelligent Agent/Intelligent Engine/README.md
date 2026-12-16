@@ -111,3 +111,12 @@ Intelligent Engine owns ongoing cleanup and resource-lifecycle coordination. The
 - Cleanup is strictly limited to Intelligent Agent-managed runtime data and approved managed tool installations/environments. Intelligent Engine authorizes and coordinates tool cleanup; an Engineer or Intelligent Engine executes it through the connected host agent. Never delete project source, user files, credentials, unrelated machine software, active-task evidence, or data outside authorized managed roots.
 - A 30-day retention limit does not mean deleting a still-open defect's only evidence: preserve the minimum required evidence while the task is active, then apply the 30-day expiry from task closure. Do not preserve routine data indefinitely.
 - Report cleanup counts, reclaimed storage, retained active items, tool removals, and blockers to the Intelligent Engine. Failed cleanup must be reported, not silently ignored.
+
+
+## Automatic Follow AGENTS.md execution handoff
+
+Follow AGENTS.md is the only user trigger. prepare_workflow() returns a structured execution_directive for the connected VS Code AI Agent: live MCP verification, local audit, all 25 Engineer role assessments in canonical order, every required runtime check, evidence submission, Engine checkpoint evaluation, and the repair/retest loop. The connected AI Agent must consume and execute this directive in the same task; it must not stop after printing a readiness snapshot or ask the user for a second prompt.
+
+After each evidence batch, the connected agent runs the Intelligent Engine CLI with --readiness-status. Intelligent Engine evaluates persisted MCP evidence and returns the exact remaining Engineer roles, runtime checks, and next action. This checkpoint does not itself execute host operations; those are performed by the connected VS Code AI Agent through MCP.
+
+The initial flow is readiness-only. AGENTS.md is protected and must never be edited, moved, renamed, or deleted. No product feature development or report-file creation is allowed during this stage. The Task Final Report is rendered in the conversation only.

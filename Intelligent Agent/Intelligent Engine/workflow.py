@@ -125,6 +125,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
             "development_ready": ready,
             "readiness": readiness,
             "recovery_contract": _readiness_recovery_contract(),
+            "execution_directive": build_readiness_execution_directive(readiness),
             "lifecycle_maintenance": maintenance,
             "next_step": (
                 "All mandatory readiness gates have evidence-backed PASS. Development may begin."
@@ -186,3 +187,76 @@ def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
     decision["task_id"] = task_id
     decision["evidence_source"] = "MCP Server raw task evidence; decisions owned by Intelligent Engine"
     return decision
+
+
+
+def build_readiness_execution_directive(readiness: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Build the mandatory client-consumable sequence for Follow AGENTS.md."""
+    from readiness_manager import ENGINEER_NAMES, REQUIRED_RUNTIME_CHECKS
+    current = readiness or evaluate_readiness_from_file()
+    missing_roles = current.get("engineers", {}).get("missing_or_failed", ENGINEER_NAMES)
+    runtime = current.get("runtime_checks", {}).get("missing_or_failed", list(REQUIRED_RUNTIME_CHECKS))
+    return {
+        "trigger": "Follow AGENTS.md",
+        "mode": "READINESS_ONLY",
+        "automatic_execution_required": True,
+        "execution_owner": "Connected VS Code AI Agent through live MCP tools",
+        "coordination_owner": "Intelligent Engine",
+        "mcp_server_role": "Connection, authorized capabilities, and passive evidence storage only",
+        "protected_files": ["AGENTS.md"],
+        "must_not": [
+            "Do not ask the user to run a second prompt or manually approve routine project-scoped actions.",
+            "Do not edit, move, rename, or delete AGENTS.md.",
+            "Do not start product feature development.",
+            "Do not claim a role, check, build, launch, or test passed without executing it and recording evidence.",
+            "Do not create a Task Final Report file."
+        ],
+        "sequence": [
+            {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client identity; then call system_status, get_system_capabilities, and list_engineers. Require successful live MCP tool responses; a client-name string alone is not proof."},
+            {"step": 2, "owner": "Connected VS Code AI Agent", "action": "Call run_readiness_audit and inspect the real project root and Intelligent Agent structure. Read AGENTS.md without modifying it."},
+            {"step": 3, "owner": "Intelligent Engine", "action": "Process every required Engineer role in canonical order. For each role, fetch get_engineer_instructions, invoke that role for an actual bounded readiness assessment, capture its response/evidence, then call record_engineer_readiness. Never fabricate PASS records."},
+            {"step": 4, "owner": "Connected VS Code AI Agent", "action": "Execute each required runtime check using real MCP/host operations and record it with record_runtime_check. Diagnose and repair failed checks before retry."},
+            {"step": 5, "owner": "Intelligent Engine", "action": "Re-evaluate persisted evidence using --readiness-status. Return exact remaining checks/repair owner and continue the loop; do not stop after the first audit or failure."},
+            {"step": 6, "owner": "Connected VS Code AI Agent", "action": "When all readiness checks pass, run one final fresh readiness evaluation and render the Task Final Report table in this conversation."}
+        ],
+        "engineer_order": ENGINEER_NAMES,
+        "roles_to_process_now": [role for role in ENGINEER_NAMES if role in missing_roles],
+        "runtime_checks_to_process_now": [name for name in REQUIRED_RUNTIME_CHECKS if name in runtime],
+        "runtime_check_definitions": {
+            "intelligent_engine_startup": "Run the real Intelligent Engine CLI entry point and capture exit code and output.",
+            "live_agent_task_round_trip": "Create a bounded verification task through start_task, record actual agent activity, read it back with get_workflow_status, and confirm persistence.",
+            "tool_discovery_and_invocation": "Call discover_tools and invoke an actually available relevant tool; record the exact result.",
+            "all_25_engineer_assessments": "Complete all 25 role assessments in canonical order and store each actual role response through record_engineer_readiness.",
+            "qa_automation": "QA Automation Engineer independently runs applicable automated checks and submits record_automation_qa with executed checks and evidence.",
+            "qa_testing": "QA Testing Engineer independently performs applicable manual/application checks and submits record_manual_qa with executed checks and evidence.",
+            "task_state_persistence": "Write verification task evidence, retrieve it in a fresh status read, and compare persisted values.",
+            "host_permission_enforcement": "Inspect permission_status and verify an allowed project-scoped action succeeds while a disallowed/out-of-scope action is rejected without bypassing controls.",
+            "project_root_cleanliness_and_path_containment": "Inspect root changes and verify workspace path restrictions; keep all Intelligent Agent artifacts under Intelligent Agent/.",
+            "desktop_application_launch_and_gui_smoke_test": "If a relevant desktop app/EXE exists, build if needed, launch it, and perform a real GUI smoke test. Use NOT_APPLICABLE only when no applicable desktop app exists, with concrete evidence."
+        },
+        "repair_loop": {
+            "fixable_failure": "Diagnose and assign product-domain defects to the responsible Domain Engineer; host/infrastructure defects go to the connected AI Agent under Engine direction. Repair, self-test, and rerun.",
+            "qa_failure": "Intelligent Engine assigns the evidenced defect to its responsible Domain Engineer; after repair and Engineer self-test, rerun both affected QA tracks.",
+            "external_blocker": "Record the exact missing permission, credential, hardware, or external dependency; keep Development Ready false and continue independent checks."
+        },
+        "completion_gate": "Development Ready only when the fresh live MCP handshake, local audit, all 25 ordered Engineer assessments, and every mandatory runtime check have fresh evidence-backed PASS. GUI may be justified NOT_APPLICABLE only when no desktop app applies.",
+        "current_readiness": current,
+        "execution_claim": "This is an executable handoff contract, not evidence that the connected AI Agent has already performed the sequence."
+    }
+
+
+def evaluate_readiness_workflow() -> dict[str, Any]:
+    """Evaluate the latest evidence and return the next automatic readiness actions."""
+    readiness = evaluate_readiness_from_file()
+    directive = build_readiness_execution_directive(readiness)
+    ready = bool(readiness.get("development_ready"))
+    return {
+        "status": "READY_FOR_DEVELOPMENT" if ready else "VERIFICATION_INCOMPLETE",
+        "development_ready": ready,
+        "readiness": readiness,
+        "next_engineer_roles": directive["roles_to_process_now"],
+        "next_runtime_checks": directive["runtime_checks_to_process_now"],
+        "next_action": ("All mandatory readiness evidence is fresh and PASS. Development may begin."
+            if ready else "Continue the Follow AGENTS.md sequence automatically. Complete missing Engineer assessments and runtime checks, repair fixable failures, then evaluate again. Do not ask the user for another prompt."),
+        "execution_directive": directive,
+    }
