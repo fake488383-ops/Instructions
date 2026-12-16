@@ -191,8 +191,12 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertEqual(result["engineers"]["passed"], 25)
 
     def test_engineer_activation_requires_unique_role_specific_evidence(self):
+        import json
         session = self._complete_session()
-        session["engineer_checks"]["Frontend Engineer"]["evidence"] = session["engineer_checks"]["Backend Engineer"]["evidence"]
+        frontend = json.loads(session["engineer_checks"]["Frontend Engineer"]["evidence"])
+        backend = json.loads(session["engineer_checks"]["Backend Engineer"]["evidence"])
+        frontend["execution_id"] = backend["execution_id"]
+        session["engineer_checks"]["Frontend Engineer"]["evidence"] = json.dumps(frontend)
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
         self.assertEqual(result["engineers"]["passed"], 0)
