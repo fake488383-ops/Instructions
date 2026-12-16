@@ -396,3 +396,56 @@ def test_autonomous_test_runner_reports_no_tests(policy, monkeypatch):
     result = engine.run_autonomous_tests(policy)
     assert result["status"] == "NO_TESTS"
     assert result["evidence"] == []
+
+
+def test_run_task_automatically_runs_self_tests(policy, capabilities, configuration, monkeypatch):
+    import Runtime.Engine as engine
+    monkeypatch.setattr(engine, "_load", lambda path: {
+        engine.CONFIG_PATH: configuration,
+        engine.PERMISSIONS_PATH: policy,
+        engine.CAPABILITIES_PATH: capabilities,
+    }[Path(path)])
+    monkeypatch.setattr(engine, "run_autonomous_tests", lambda policy, changed_files=None: {
+        "status": "PASS", "summary": "All tests passed.",
+        "checks": ["Tests/Test_engine.py"], "evidence": [{"exit_code": 0}],
+        "selection": {"selection": "FULL_ENGINEER_SUITE"},
+    })
+    monkeypatch.setattr(engine.INSTRUCTION_PATH, "read_text", lambda **kwargs: "instructions")
+    result = engine.run_task(
+        {"task_id": "auto-test-hook", "prompt": "Validate architecture changes"},
+        {
+            "status": "PASS", "summary": "Architecture task completed",
+            "checks_executed": ["architecture implementation"],
+            "evidence": [{"execution": "connected IDE agent"}],
+            "changed_files": ["Runtime/Engine.py"],
+        },
+    )
+    assert result["status"] == "PASS"
+    assert result["self_test"]["outcome"] == "PASS"
+    assert "Architecture Engineer autonomous pytest suite" in result["checks_executed"]
+
+
+def test_run_task_cannot_report_pass_when_autonomous_tests_fail(policy, capabilities, configuration, monkeypatch):
+    import Runtime.Engine as engine
+    monkeypatch.setattr(engine, "_load", lambda path: {
+        engine.CONFIG_PATH: configuration,
+        engine.PERMISSIONS_PATH: policy,
+        engine.CAPABILITIES_PATH: capabilities,
+    }[Path(path)])
+    monkeypatch.setattr(engine, "run_autonomous_tests", lambda policy, changed_files=None: {
+        "status": "FAIL", "summary": "A regression test failed.",
+        "checks": ["Tests/Test_engine.py"], "evidence": [{"exit_code": 1}],
+        "selection": {"selection": "FULL_ENGINEER_SUITE"},
+    })
+    monkeypatch.setattr(engine.INSTRUCTION_PATH, "read_text", lambda **kwargs: "instructions")
+    result = engine.run_task(
+        {"task_id": "auto-test-fail", "prompt": "Validate architecture changes"},
+        {
+            "status": "PASS", "summary": "Architecture task completed",
+            "checks_executed": ["architecture implementation"],
+            "evidence": [{"execution": "connected IDE agent"}],
+            "changed_files": ["Runtime/Engine.py"],
+        },
+    )
+    assert result["status"] == "FAIL"
+    assert result["self_test"]["outcome"] == "FAIL"
