@@ -12,7 +12,7 @@ def build_assessment_request(task,role,domain):
     "Inspect navigation, controls, inputs, validation, persistence, errors, responsiveness, compatibility, crashes, hangs and freezes.",
     "Record reproducible steps, expected/actual results and evidence; report defects only to Intelligent Engine.",
     "After Engine-coordinated repair, repeat affected workflows and relevant regression scenarios."],
-    "tool_policy":"Tool Manager/Tools is a passive shared folder. No default installation; use existing host/browser tools and install only task-required tools through authorized MCP host operations.",
+    "tool_policy":"Tool Manager is a passive shared folder. No default installation; use existing host/browser tools and install only task-required tools through authorized MCP host operations.",
     "desktop_limitation":"If GUI access is unavailable, report BLOCKED and list unperformed checks; never claim a launch or visual inspection without evidence.",
     "path_policy":"Use checkout-derived repository-relative paths. Keep QA-owned tests and evidence inside this Engineer folder; never generate QA artifacts in repository root.",
     "completion":"PASS only after actual launch and applicable real-user workflows pass; otherwise FAIL, BLOCKED, PARTIAL or justified NOT_APPLICABLE."}
