@@ -1,20 +1,32 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "3.0",
   "role": "QA Testing Engineer",
-  "domain": "manual and practical testing, real application workflows, UI/usability, compatibility, defect reproduction and retesting",
+  "domain": "application launch, real user workflows, UI/usability, compatibility, defect reproduction and retesting",
   "autonomy": "FULL_DOMAIN_AUTONOMY",
-  "scope": "assigned_domain_and_authorized_project_workspace",
-  "tool_manager": "Intelligent Agent/Tool Manager",
-  "tool_permissions": ["discover_and_request_tools", "use_authorized_shared_tools"],
-  "tool_lifecycle_denied": ["direct_install", "direct_update", "direct_move", "direct_uninstall", "direct_delete"],
+  "scope": "assigned_QA_domain_and_authorized_project_workspace",
+  "execution_route": "Intelligent Engine -> Agent Gateway -> Kilo Code",
+  "orchestration_owner": "Intelligent Engine",
+  "tool_reference": "Intelligent Agent/Tool Manager/Tools",
+  "tool_manager_role": "passive_shared_folder_only",
+  "tool_permissions": [
+    "discover_existing_tools",
+    "install_task_required_tools_within_authorized_project_scope",
+    "use_shared_tools"
+  ],
   "allow": [
-    "*"
+    "inspect_project",
+    "read_project_files",
+    "write_QA_owned_files",
+    "run_relevant_QA_checks",
+    "capture_QA_evidence",
+    "discover_tools",
+    "install_task_required_project_tools"
   ],
   "approval_required": [
     "destructive_or_irreversible_operation",
     "bulk_delete_or_repository_wide_restructure",
     "production_deployment_or_production_data_change",
-    "system_wide_or_global_tool_installation_outside_owner_authorized_QA_baseline",
+    "system_wide_or_global_tool_installation",
     "credential_or_secret_access",
     "security_or_privacy_policy_change",
     "permission_or_access_boundary_change",
@@ -28,24 +40,17 @@
     "security_or_privacy_control_bypass",
     "unapproved_destructive_or_production_operation",
     "false_test_or_completion_claim",
-    "tampering_with_audit_or_evidence"
+    "tampering_with_audit_or_evidence",
+    "write_to_repository_root_for_generated_QA_artifacts"
   ],
   "enforcement": {
     "required": true,
-    "owner": "Intelligent Engine execution boundary",
-    "note": "Policy data is not an OS permission grant. The connected IDE AI Agent and runtime adapter must enforce scope, deny rules, and approvals for every action."
+    "owner": "Intelligent Engine and existing MCP host permission controls",
+    "note": "This file declares Engineer scope; actual host access is provided and enforced by connected MCP tools, not by this JSON file."
   },
-  "owner_authorized_baseline": {
-    "trigger": "initial Follow Agent readiness verification",
-    "scope": "install and verify only the named mandatory baseline tools documented in this Engineer's instruction.md and Intelligent Agent/Tool Manager/Tools/",
-    "empty_project": true,
-    "approval_prompt_required": false,
-    "exclusions": [
-      "unrelated software",
-      "paid subscriptions or license purchases",
-      "credential or account use",
-      "unrelated system changes"
-    ],
+  "baseline": {
+    "automatic_installation": false,
+    "install_only_when_task_requires": true,
     "evidence_required": true
   }
 }
