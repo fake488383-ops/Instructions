@@ -35,7 +35,7 @@ def policy():
         "role": "Architecture Engineer",
         "domain": "Architecture",
         "autonomy": "FULL_DOMAIN_AUTONOMY",
-        "allow": ["inspect_project", "modify_domain_files", "run_domain_checks"],
+        "allow": ["inspect_project", "modify_domain_files", "run_domain_checks", "record_discovered_capability"],
         "approval_required": ["production_deployment_or_production_data_change"],
         "deny": ["credential_exfiltration_or_disclosure"],
         "scope": {"workspace": "authorized_project_workspace"},
