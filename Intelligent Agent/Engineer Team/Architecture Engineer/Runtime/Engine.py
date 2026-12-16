@@ -2,6 +2,8 @@
 import json
 import os
 import re
+import subprocess
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -45,6 +47,9 @@ def _validate_configuration(config):
     for key, filename in expected.items():
         if source_of_truth.get(key) != filename:
             raise RuntimeError("Configuration source-of-truth mismatch: " + key)
+    testing = config.get("testing", {})
+    if testing.get("enabled") is not True or testing.get("discovery") != "AUTO_DISCOVER_ENGINE_OWNED_TESTS" or testing.get("selection") != "FULL_ENGINEER_SUITE" or testing.get("runner") != "PYTHON_PYTEST":
+        raise RuntimeError("Autonomous testing configuration is incomplete or unsafe")
     registry = config.get("capability_activation", {}).get("registry", {})
     registry_requirements = {
         "source": "Identity/Capabilities.json:domain_capabilities.discovered_capabilities",
@@ -198,6 +203,52 @@ def register_discovered_capability(record, policy, path=None):
 
 
 
+
+def discover_relevant_tests(changed_files=None):
+    """Discover this Engineer's tests and select a safe domain-scoped test set."""
+    test_root = (ROOT / "Tests").resolve()
+    excluded = {".git", ".venv", "venv", "__pycache__", "node_modules"}
+    discovered = []
+    for candidate in sorted(test_root.rglob("test_*.py")):
+        if any(part in excluded for part in candidate.parts):
+            continue
+        resolved = candidate.resolve()
+        if test_root not in resolved.parents or not resolved.is_file():
+            continue
+        discovered.append(resolved)
+    return {
+        "test_files": discovered, "selection": "FULL_ENGINEER_SUITE",
+        "reason": "Run every discovered test owned by this Engineer because runtime, configuration, permissions and capability contracts are interdependent.",
+        "changed_files_considered": [str(item) for item in (changed_files or [])],
+    }
+
+
+def run_autonomous_tests(policy, changed_files=None, timeout=300):
+    """Discover and execute this Engineer's full local pytest suite."""
+    authorize_action("run_domain_checks", policy)
+    plan = discover_relevant_tests(changed_files)
+    test_files = plan["test_files"]
+    if not test_files:
+        return {"status": "NO_TESTS", "summary": "No in-scope pytest files were discovered.", "checks": [], "evidence": [], "selection": plan}
+    command = [sys.executable, "-m", "pytest", "-q"] + [str(path.relative_to(ROOT)) for path in test_files]
+    try:
+        completed = subprocess.run(command, cwd=str(ROOT), capture_output=True, text=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired as exc:
+        return {
+            "status": "TIMEOUT", "summary": "Autonomous test execution exceeded its configured timeout.",
+            "checks": command,
+            "evidence": [{"command": command, "cwd": str(ROOT), "timeout_seconds": timeout, "stdout": exc.stdout or "", "stderr": exc.stderr or ""}],
+            "selection": plan,
+        }
+    evidence = {"command": command, "cwd": str(ROOT), "exit_code": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr}
+    passed = completed.returncode == 0
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "summary": "All discovered in-scope tests passed." if passed else "One or more discovered in-scope tests failed.",
+        "checks": [str(path.relative_to(ROOT)) for path in test_files], "evidence": [evidence], "selection": plan,
+    }
+
+
 def build_assessment_request(task, role, domain, capabilities=None, configuration=None):
     capabilities = capabilities or {}
     domain_policy = _validate_capabilities(capabilities)
@@ -211,7 +262,8 @@ def build_assessment_request(task, role, domain, capabilities=None, configuratio
         "The connected IDE AI Agent invokes MCP host tools; this module does not pretend to execute host operations itself.",
         "Install or request a tool only when the task requires it, through configured tool-management capability and authorized project-local scope.",
         "Own implementation and quality within Architecture; coordinate cross-domain changes with the owning Engineer before any write.",
-        "Self-test, diagnose failures, correct authorized Architecture issues and rerun affected checks.",
+        "Discover the Engineer-owned test suite automatically; select and execute the full in-domain suite after changes because its contracts are interdependent.",
+        "If tests fail, inspect actual failure output, correct only authorized Architecture issues and rerun the complete suite until it passes or a real blocker is identified."
         "Improve domain knowledge and capabilities from validated evidence without changing governance or expanding permissions.",
         "Preserve working behavior; avoid unnecessary files, dependencies and architecture complexity.",
         "Never claim actions, tests, installations, builds or launches without inspectable execution evidence.",
