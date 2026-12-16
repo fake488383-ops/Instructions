@@ -158,6 +158,10 @@ def build_tool_removal_plan(
     if not candidate:
         return {"status": "RETAIN", "tool_name": tool_name,
                 "reason": "Tool has not reached 30 days without recorded use."}
+    checks_known = all(value is not None for value in (active_consumers, active_tasks, dependencies_present, project_references_present, rollback_required, task_requirements_present))
+    if not checks_known:
+        return {"status": "RETAIN", "tool": candidate,
+                "reason": "Removal safety checks are incomplete; unknown consumers or dependencies must never be treated as zero."}
     safe = may_remove_tool(
         days_unused=candidate["days_unused"], active_consumers=active_consumers,
         active_tasks=active_tasks, dependencies_present=dependencies_present,

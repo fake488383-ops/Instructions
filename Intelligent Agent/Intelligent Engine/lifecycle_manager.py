@@ -35,6 +35,24 @@ def _is_within(path: Path, root: Path) -> bool:
         return False
 
 
+def _closed_task_is_expired(path: Path, cutoff: float) -> bool:
+    """Only expire task records with explicit closed status and closure timestamp."""
+    if path.suffix.lower() != ".json":
+        return False
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        status = str(payload.get("status", "")).upper()
+        closed_at = payload.get("closed_at") or payload.get("completed_at")
+        if status not in {"COMPLETED", "CLOSED"} or not closed_at:
+            return False
+        closed = datetime.fromisoformat(closed_at)
+        if closed.tzinfo is None:
+            closed = closed.replace(tzinfo=timezone.utc)
+        return closed.timestamp() <= cutoff
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
+
+
 def cleanup_expired_runtime_data(now: datetime | None = None) -> CleanupResult:
     """Delete files older than 30 days from approved runtime data directories."""
     now = now or datetime.now(timezone.utc)
@@ -64,7 +82,8 @@ def cleanup_expired_runtime_data(now: datetime | None = None) -> CleanupResult:
                     if path.is_symlink() or not path.is_file():
                         continue
                     stat = path.stat(follow_symlinks=False)
-                    if stat.st_mtime <= cutoff:
+                    expired = _closed_task_is_expired(path, cutoff) if root == TASKS_ROOT.resolve(strict=False) else stat.st_mtime <= cutoff
+                    if expired:
                         size = stat.st_size
                         path.unlink()
                         result.deleted += 1

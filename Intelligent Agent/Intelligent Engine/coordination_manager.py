@@ -89,7 +89,7 @@ def evaluate_qa_gate(task: dict[str, Any]) -> dict[str, Any]:
             missing.append(role)
             continue
         status = str(result.get("status", "")).upper()
-        if status == "PASS" and str(result.get("evidence", "")).strip():
+        if status == "PASS" and str(result.get("evidence", "")).strip() and isinstance(result.get("checks"), list) and result["checks"]:
             passed.append(role)
         elif status == "NOT_APPLICABLE" and str(result.get("reason", "")).strip() and str(result.get("evidence", "")).strip():
             passed.append(role)
@@ -105,6 +105,14 @@ def evaluate_qa_gate(task: dict[str, Any]) -> dict[str, Any]:
 
 def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
     """Return the next Engine decision; actual activation/execution remains with the connected AI Agent."""
+    host_operations = task.get("host_operations", [])
+    failed_host = [item for item in host_operations if str(item.get("status", "")).upper() in {"FAIL", "BLOCKED"}]
+    if failed_host:
+        latest = failed_host[-1]
+        status = "HOST_REPAIR_REQUIRED" if str(latest.get("status")).upper() == "FAIL" else "HOST_BLOCKED"
+        return {"status": status, "host_operation": latest, "next_owner": "Connected AI Agent",
+                "coordinator": "Intelligent Engine",
+                "next_action": "Engine diagnoses the host-level failure and directs the connected AI Agent to perform an authorized corrective host operation; do not route it to a Domain Engineer unless it is proven to be a product-domain defect."}
     engineering = evaluate_engineering_gate(task)
     if engineering["status"] != "PASS":
         return {"status": engineering["status"], "engineering_gate": engineering,

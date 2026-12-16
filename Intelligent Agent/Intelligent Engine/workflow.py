@@ -166,6 +166,23 @@ def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
     if not isinstance(task, dict):
         return {"status": "TASK_NOT_FOUND", "task_id": task_id}
     decision = build_next_action(task)
+    from report_manager import build_final_report
+    from coordination_manager import evaluate_engineering_gate, evaluate_qa_gate
+    engineering_gate = evaluate_engineering_gate(task)
+    qa_gate = evaluate_qa_gate(task)
+    qa_status = "PASS" if qa_gate["status"] == "PASS" else "FAIL" if qa_gate["status"] == "REPAIR_REQUIRED" else "BLOCKED"
+    evidence = []
+    for report in (task.get("engineer_reports") or {}).values():
+        evidence.append({"source": report.get("engineer"), "status": report.get("status"), "evidence": report.get("evidence", []), "self_test": report.get("self_test", {})})
+    evidence.extend({"source": "Connected AI Agent", **item} for item in task.get("host_operations", []))
+    qa_results = {"QA Automation Engineer": task.get("qa", {}).get("automation"), "QA Testing Engineer": task.get("qa", {}).get("manual")}
+    final_report = build_final_report(
+        {**task, "prompt": task.get("user_prompt", task.get("prompt", "")),
+         "engineering_summary": evidence, "suggestions": task.get("suggestions", [])},
+        {"status": "PASS" if engineering_gate["status"] == "PASS" else "INCOMPLETE", "gate": engineering_gate},
+        {"status": qa_status, "results": qa_results, "gate": qa_gate}, evidence)
+    decision["final_report"] = final_report["markdown"]
+    decision["final_report_status"] = final_report["status"]
     decision["task_id"] = task_id
     decision["evidence_source"] = "MCP Server raw task evidence; decisions owned by Intelligent Engine"
     return decision
