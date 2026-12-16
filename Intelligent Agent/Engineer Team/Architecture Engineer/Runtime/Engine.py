@@ -159,7 +159,7 @@ def register_discovered_capability(record, policy, path=None):
         existing.append(clean_record)
     _validate_capabilities(document)
     target.parent.mkdir(parents=True, exist_ok=True)
-    serialized = json.dumps(document, indent=2, ensure_ascii=False) + "\\n"
+    serialized = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
     temp_name = None
     try:
         with tempfile.NamedTemporaryFile(
