@@ -1,33 +1,38 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "2.1",
   "role": "Performance Engineer",
-  "domain": "Performance",
   "autonomy": "FULL_DOMAIN_AUTONOMY",
   "domain_capabilities": {
     "mode": "SELF_DISCOVERING_AND_EXPANDING",
-    "instruction": "Discover, acquire, develop, validate, persist and improve capabilities required for Performance. Starter categories are not exhaustive.",
-    "boundaries": "Remain within assigned domain, authorized workspace and permissions. No cross-domain ownership or permission escalation.",
+    "instruction": "Independently identify, acquire where available, develop, validate, record and improve the skills required for Performance-domain tasks. The capability catalogue below is a starter map, not an exhaustive limit.",
+    "boundaries": "Stay within the Performance domain, authorized project workspace, explicit permissions and project governance. Capability discovery never grants new permissions or cross-domain ownership.",
     "discovery_workflow": [
-      "understand_task",
-      "inspect_domain_context",
+      "understand_task_and_required_outcomes",
+      "inspect_existing_project_domain_context_and_conventions",
       "identify_capability_gaps",
-      "discover_knowledge_and_tools",
-      "evaluate_sources",
-      "develop_within_permissions",
-      "validate_with_evidence",
-      "persist_capability",
-      "reuse_verified_capabilities",
-      "improve_from_evidence"
+      "search_existing_project_knowledge_and_available_tools",
+      "evaluate_relevance_and_trustworthiness_of_new_skills_or_methods",
+      "use_or_develop_the_capability_within_authorized_permissions",
+      "validate_the_capability_with_a_reproducible_check_or_evidence",
+      "record_verified_capability_and_source",
+      "review_and_improve_capability_from_task_feedback"
     ],
     "starter_capability_categories": {
-      "performance_profiling": "performance profiling",
-      "bottleneck_analysis": "bottleneck analysis",
-      "load_modeling": "load modeling",
-      "optimization_strategy": "optimization strategy",
-      "capacity_planning": "capacity planning",
-      "benchmarking": "benchmarking"
+      "performance_profiling": "profiling and resource measurement",
+      "bottleneck_analysis": "bottleneck and contention analysis",
+      "load_modeling": "workload and capacity modeling",
+      "optimization_strategy": "evidence-led performance optimization",
+      "capacity_planning": "resource and scaling capacity planning",
+      "benchmarking": "repeatable benchmark and regression measurement"
     },
-    "discovered_capabilities": [],
+    "capability_record_requirements": [
+      "capability_name_and_domain_category",
+      "description_and_task_use_case",
+      "source_or_learning_reference",
+      "validation_method_and_evidence",
+      "known_limitations_and_confidence",
+      "date_or_project_context"
+    ],
     "expansion_policy": {
       "discover_on_demand": true,
       "manual_exhaustive_catalogue_required": false,
@@ -42,6 +47,19 @@
       "atomic_write_required": true,
       "verified_capabilities_reused": true,
       "duplicate_capabilities_rejected": true
+    },
+    "discovered_capabilities": [],
+    "capability_registry": {
+      "storage": "This array in Identity/Capabilities.json is the single source of truth for discovered reusable domain capabilities.",
+      "statuses": [
+        "UNVERIFIED",
+        "VERIFIED"
+      ],
+      "verified_requirement": "VERIFIED records must include reproducible validation_evidence.",
+      "reuse": "The Runtime exposes verified records to the next task assessment; the connected IDE AI Agent decides whether a record applies.",
+      "persistence": "Runtime validates records and atomically replaces this JSON file; a failed staged write must leave the previous file intact.",
+      "duplicate_policy": "Stable capability_id and normalized name prevent duplicate records; updates increment the record version.",
+      "governance": "Registry entries never grant permissions, cross-domain ownership or protected-file access."
     }
   }
 }
