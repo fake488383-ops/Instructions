@@ -248,7 +248,10 @@ def discover_relevant_tests(changed_files=None):
     test_root = (ROOT / "Tests").resolve()
     excluded = {".git", ".venv", "venv", "__pycache__", "node_modules"}
     discovered = []
-    for candidate in sorted(test_root.rglob("test_*.py")):
+    for candidate in sorted(test_root.rglob("*.py")):
+        # Accept the repository's existing Test_engine.py capitalization on every OS.
+        if not candidate.name.casefold().startswith("test_"):
+            continue
         if any(part in excluded for part in candidate.parts):
             continue
         resolved = candidate.resolve()
@@ -269,7 +272,10 @@ def run_autonomous_tests(policy, changed_files=None, timeout=300):
     test_files = plan["test_files"]
     if not test_files:
         return {"status": "NO_TESTS", "summary": "No in-scope pytest files were discovered.", "checks": [], "evidence": [], "selection": plan}
-    command = [sys.executable, "-m", "pytest", "-q"] + [str(path.relative_to(ROOT)) for path in test_files]
+    command = [
+        sys.executable, "-m", "pytest", "-q",
+        "-o", "python_files=Test_*.py,test_*.py,*_test.py",
+    ] + [str(path.relative_to(ROOT)) for path in test_files]
     try:
         completed = subprocess.run(command, cwd=str(ROOT), capture_output=True, text=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired as exc:
