@@ -2,7 +2,7 @@
 import unittest
 
 from coordination_manager import (
-    build_next_action, classify_issue, evaluate_engineering_gate,
+    build_next_action, classify_issue, evaluate_engineering_gate, evaluate_qa_gate,
     validate_engineer_report,
 )
 
@@ -47,6 +47,30 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertEqual(decision["status"], "REPAIR_REQUIRED")
         self.assertEqual(decision["repair_assignments"][0]["engineer"], "Backend Engineer")
 
+
+    def test_qa_gate_rejects_pass_labels_without_execution_evidence(self):
+        task = {"qa": {
+            "automation": {"status": "PASS", "checks": ["pytest"], "evidence": "All tests passed."},
+            "manual": {"status": "PASS", "checks": ["launch"], "evidence": "Application launched."},
+        }}
+        result = evaluate_qa_gate(task)
+        self.assertEqual(result["status"], "REPAIR_REQUIRED")
+        self.assertEqual(len(result["failures"]), 2)
+
+    def test_qa_gate_requires_real_commands_and_application_interactions(self):
+        import json
+        task = {"qa": {
+            "automation": {"status": "PASS", "checks": ["pytest"], "evidence": json.dumps({
+                "commands": [{"command": "python -m pytest", "working_directory": "project",
+                              "exit_code": 0, "passed": 12, "failed": 0}]
+            })},
+            "manual": {"status": "PASS", "checks": ["launch", "workflow"], "evidence": json.dumps({
+                "launch": {"artifact_path": "build/App.exe", "attempted": True, "result": "PASS"},
+                "interactions": [{"name": "startup and primary workflow", "result": "PASS"}]
+            })},
+        }}
+        result = evaluate_qa_gate(task)
+        self.assertEqual(result["status"], "PASS")
 
 if __name__ == "__main__":
     unittest.main()

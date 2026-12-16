@@ -80,6 +80,43 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _qa_evidence_is_executed(role: str, result: dict[str, Any]) -> tuple[bool, str]:
+    """Require machine-checkable execution evidence; prose claims and check names are insufficient."""
+    import json
+    raw = result.get("evidence", "")
+    try:
+        evidence = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return False, "Evidence must be a JSON object containing actual execution details."
+    if not isinstance(evidence, dict):
+        return False, "Evidence must be a JSON object."
+    if result.get("status") == "NOT_APPLICABLE":
+        valid = bool(result.get("reason")) and evidence.get("not_applicable") is True and bool(evidence.get("discovery_evidence"))
+        return valid, "NOT_APPLICABLE requires concrete discovery evidence proving no applicable runnable target."
+    if role == "QA Automation Engineer":
+        commands = evidence.get("commands")
+        valid_commands = isinstance(commands, list) and bool(commands) and all(
+            isinstance(item, dict) and str(item.get("command", "")).strip()
+            and str(item.get("working_directory", "")).strip()
+            and item.get("exit_code") == 0
+            and isinstance(item.get("passed"), int) and item.get("passed") > 0
+            and item.get("failed") == 0
+            for item in commands
+        )
+        return valid_commands, "Automation PASS requires executed commands, working directories, zero exit codes, passing test counts, and zero failures."
+    launch = evidence.get("launch")
+    interactions = evidence.get("interactions")
+    valid_launch = (
+        isinstance(launch, dict)
+        and bool(str(launch.get("artifact_path", "")).strip())
+        and launch.get("attempted") is True
+        and launch.get("result") == "PASS"
+        and isinstance(interactions, list) and bool(interactions)
+        and all(isinstance(item, dict) and item.get("result") == "PASS" for item in interactions)
+    )
+    return valid_launch, "QA Testing PASS requires the actual application artifact, a successful launch attempt, and passing real UI/workflow interactions."
+
+
 def evaluate_qa_gate(task: dict[str, Any]) -> dict[str, Any]:
     qa = task.get("qa", {})
     missing, failed, passed = [], [], []
@@ -89,13 +126,15 @@ def evaluate_qa_gate(task: dict[str, Any]) -> dict[str, Any]:
             missing.append(role)
             continue
         status = str(result.get("status", "")).upper()
-        if status == "PASS" and str(result.get("evidence", "")).strip() and isinstance(result.get("checks"), list) and result["checks"]:
+        evidence_ok, evidence_reason = _qa_evidence_is_executed(role, result)
+        if status == "PASS" and evidence_ok and isinstance(result.get("checks"), list) and result["checks"]:
             passed.append(role)
-        elif status == "NOT_APPLICABLE" and str(result.get("reason", "")).strip() and str(result.get("evidence", "")).strip():
+        elif status == "NOT_APPLICABLE" and evidence_ok:
             passed.append(role)
         else:
             failed.append({"role": role, "status": status or "NOT_REPORTED",
-                           "findings": result.get("findings", []), "evidence": result.get("evidence", "")})
+                           "findings": result.get("findings", []), "evidence": result.get("evidence", ""),
+                           "evidence_validation": evidence_reason})
     return {
         "status": "PASS" if not missing and not failed else "WAITING_FOR_QA" if missing else "REPAIR_REQUIRED",
         "passed": not missing and not failed, "accepted": passed,

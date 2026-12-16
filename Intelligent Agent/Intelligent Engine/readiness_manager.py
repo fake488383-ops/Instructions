@@ -88,8 +88,37 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         status = item.get("status") if isinstance(item, dict) else None
         evidence = str(item.get("evidence", "")).strip() if isinstance(item, dict) else ""
         valid = handshake_at is not None and status == "PASS" and bool(evidence) and _recorded_at_or_after(item, "recorded_at", handshake_at)
-        if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE" and evidence and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at):
-            valid = True
+        if name in {"qa_automation", "qa_testing"} and valid:
+            try:
+                details = json.loads(evidence)
+            except (TypeError, ValueError):
+                details = {}
+            if name == "qa_automation":
+                commands = details.get("commands") if isinstance(details, dict) else None
+                valid = isinstance(commands, list) and bool(commands) and all(
+                    isinstance(command, dict) and str(command.get("command", "")).strip()
+                    and command.get("exit_code") == 0 and isinstance(command.get("passed"), int)
+                    and command.get("passed") > 0 and command.get("failed") == 0
+                    for command in commands
+                )
+            else:
+                launch = details.get("launch") if isinstance(details, dict) else None
+                interactions = details.get("interactions") if isinstance(details, dict) else None
+                valid = isinstance(launch, dict) and launch.get("attempted") is True and launch.get("result") == "PASS" and bool(launch.get("artifact_path")) and isinstance(interactions, list) and bool(interactions) and all(isinstance(test, dict) and test.get("result") == "PASS" for test in interactions)
+        if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS":
+            try:
+                details = json.loads(evidence)
+            except (TypeError, ValueError):
+                details = {}
+            launch = details.get("launch") if isinstance(details, dict) else None
+            interactions = details.get("interactions") if isinstance(details, dict) else None
+            valid = valid and isinstance(launch, dict) and launch.get("attempted") is True and launch.get("result") == "PASS" and bool(launch.get("artifact_path")) and isinstance(interactions, list) and bool(interactions)
+        if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE":
+            try:
+                details = json.loads(evidence)
+            except (TypeError, ValueError):
+                details = {}
+            valid = bool(details.get("not_applicable") is True and details.get("discovery_evidence")) and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at)
         if valid:
             passed_runtime.append(name)
         else:
