@@ -10,7 +10,7 @@
   "execution_owner": "Connected Kilo Code AI Agent using existing MCP tools",
   "connection_owner": "Intelligent Agent MCP Server",
   "tool_discovery": "task_driven_through_existing_MCP_gateway",
-  "tool_reference": "Intelligent Agent/Tool Manager/Tools",
+  "tool_reference": "Intelligent Agent/Tool Manager",
   "tool_manager_role": "passive_shared_folder_only",
   "tool_installation": "only_task_required_tools_within_authorized_scope_using_existing_MCP_host_operations",
   "default_tool_installation": false,
