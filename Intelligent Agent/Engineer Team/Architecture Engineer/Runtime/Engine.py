@@ -1,13 +1,23 @@
-"""Unified Architecture Engineer runtime: autonomy, decisions, permissions, execution evidence, verification and reporting."""
+"""Architecture Engineer runtime contracts, permission checks, execution evidence and reporting."""
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "Governance" / "Configuration.json"
+PERMISSIONS_PATH = ROOT / "Governance" / "Permissions.json"
+CAPABILITIES_PATH = ROOT / "Identity" / "Capabilities.json"
+INSTRUCTION_PATH = ROOT / "Identity" / "Instruction.md"
+KNOWLEDGE_PATH = ROOT / "Knowledge"
+LOGS_PATH = ROOT / "Logs"
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "NO_CHANGE", "PARTIAL"}
 
 
-def _load(filename):
-    return json.loads((ROOT / filename).read_text(encoding="utf-8"))
+def _load(path):
+    """Load a JSON file from an exact, case-sensitive project path."""
+    target = Path(path)
+    if not target.is_absolute():
+        target = ROOT / target
+    return json.loads(target.read_text(encoding="utf-8"))
 
 
 def _has_items(value):
@@ -22,15 +32,15 @@ def _validate_configuration(config):
     if config.get("verification", {}).get("evidence_required") is not True:
         raise RuntimeError("Evidence requirement cannot be disabled")
     expected = {
-        "autonomy_and_skills": "identity/capabilities.json",
-        "authorized_actions_and_boundaries": "governance/permissions.json",
-        "operating_instructions": "identity/instruction.md",
+        "autonomy_and_skills": "Identity/Capabilities.json",
+        "authorized_actions_and_boundaries": "Governance/Permissions.json",
+        "operating_instructions": "Identity/Instruction.md",
+        "runtime_contract_and_evidence_gate": "Runtime/Engine.py",
     }
     source_of_truth = config.get("source_of_truth", {})
-    if source_of_truth:
-        for key, filename in expected.items():
-            if source_of_truth.get(key) != filename:
-                raise RuntimeError("Configuration source-of-truth mismatch: " + key)
+    for key, filename in expected.items():
+        if source_of_truth.get(key) != filename:
+            raise RuntimeError("Configuration source-of-truth mismatch: " + key)
 
 
 def _validate_policy(permissions):
@@ -41,24 +51,47 @@ def _validate_policy(permissions):
             raise RuntimeError("Permission policy " + key + " list is missing or invalid")
     if "*" in permissions["allow"]:
         raise RuntimeError("Wildcard permissions are not accepted")
+    targets = permissions.get("self_improvement", {}).get("permitted_targets", [])
+    expected_targets = ["Identity/Instruction.md", "Identity/Capabilities.json"]
+    if targets != expected_targets:
+        raise RuntimeError("Self-improvement targets must use the exact protected project paths")
+
+
+def _validate_capabilities(capabilities):
+    if capabilities.get("role") != "Architecture Engineer":
+        raise RuntimeError("Capabilities role does not match Architecture Engineer")
+    if capabilities.get("autonomy") != "FULL_DOMAIN_AUTONOMY":
+        raise RuntimeError("Capabilities autonomy is not configured")
+    domain = capabilities.get("domain_capabilities", {})
+    if domain.get("mode") != "SELF_DISCOVERING_AND_EXPANDING":
+        raise RuntimeError("Engineer capability discovery is not enabled")
+    if not isinstance(domain.get("starter_capability_categories"), dict) or not domain["starter_capability_categories"]:
+        raise RuntimeError("Architecture starter capability categories are missing")
+    if not _has_items(domain.get("discovery_workflow")):
+        raise RuntimeError("Capability discovery workflow is missing")
+    expansion = domain.get("expansion_policy", {})
+    if expansion.get("validate_before_marking_verified") is not True:
+        raise RuntimeError("New capabilities must be validated before being marked verified")
+    if expansion.get("permission_escalation_allowed") is not False:
+        raise RuntimeError("Capability expansion cannot grant additional permissions")
+    return domain
 
 
 def build_assessment_request(task, role, domain, capabilities=None, configuration=None):
     capabilities = capabilities or {}
-    domain_policy = capabilities.get("domain_capabilities", {})
-    if domain_policy.get("mode") != "SELF_DISCOVERING_AND_EXPANDING":
-        raise RuntimeError("Engineer capability discovery is not enabled")
+    domain_policy = _validate_capabilities(capabilities)
     instructions = [
         "Independently inspect the authorized project workspace, architecture, conventions, dependencies and runtime.",
         "Infer Architecture-domain responsibilities, task scope, complexity, risks and dependencies without step-by-step prompting.",
-        "Discover task-required Architecture skills, knowledge and existing MCP tools; do not depend on an exhaustive manual skill list.",
+        "Identify the Architecture capabilities required for this task; treat starter categories as guidance, not an exhaustive limit.",
+        "Discover relevant skills, knowledge and existing MCP tools; evaluate sources and validate new capabilities before recording them as verified.",
         "Choose and justify architecture approaches, component boundaries, interfaces, dependency direction and verification strategy.",
-        "Use only actions explicitly listed in permissions.json; requested_actions must contain exact permission action identifiers.",
+        "Use only actions explicitly listed in Governance/Permissions.json; requested_actions must contain exact permission action identifiers.",
         "The connected IDE AI Agent invokes MCP host tools; this module does not pretend to execute host operations itself.",
         "Install or request a tool only when the task requires it, through configured tool-management capability and authorized project-local scope.",
         "Own implementation and quality within Architecture; coordinate cross-domain changes with the owning Engineer before any write.",
         "Self-test, diagnose failures, correct authorized Architecture issues and rerun affected checks.",
-        "Improve domain knowledge from verified evidence without changing governance or expanding permissions.",
+        "Improve domain knowledge and capabilities from validated evidence without changing governance or expanding permissions.",
         "Preserve working behavior; avoid unnecessary files, dependencies and architecture complexity.",
         "Never claim actions, tests, installations, builds or launches without inspectable execution evidence.",
         "Permanent domain ownership: " + str(domain) + ".",
@@ -67,6 +100,8 @@ def build_assessment_request(task, role, domain, capabilities=None, configuratio
     return {
         "role": role, "domain": domain, "task": task, "instructions": instructions,
         "capability_mode": domain_policy["mode"],
+        "capability_categories": list(domain_policy["starter_capability_categories"].keys()),
+        "capability_discovery_workflow": domain_policy["discovery_workflow"],
         "quality_stage": "ENGINEER_SELF_TEST", "qa_kind": None,
         "decision_owner": "Engineer decides within domain permissions; connected IDE AI Agent invokes MCP tools; Intelligent Agent orchestrates; Intelligent Engine monitors and verifies"
     }
@@ -170,6 +205,7 @@ def build_report(task, result, policy, assessment=None):
     return {
         "task_id": task["task_id"], "engineer": role, "domain": policy["domain"],
         "autonomy": policy.get("autonomy"), "capability_mode": assessment.get("capability_mode"),
+        "capability_categories": assessment.get("capability_categories", []),
         "status": result["status"], "summary": result["summary"],
         "rationale": result.get("rationale", ""), "decisions": result.get("decisions", []),
         "changed_files": result.get("changed_files", []), "tools_used": result.get("tools_used", []),
@@ -182,9 +218,7 @@ def build_report(task, result, policy, assessment=None):
 
 
 def _build_autonomy_contract(permissions, capabilities, config):
-    domain_policy = capabilities.get("domain_capabilities", {})
-    if domain_policy.get("mode") != "SELF_DISCOVERING_AND_EXPANDING":
-        raise RuntimeError("Self-discovering capability mode is not configured")
+    domain_policy = _validate_capabilities(capabilities)
     coordination = config.get("coordination", {})
     return {
         "mode": permissions["autonomy"], "domain_scope": permissions["scope"],
@@ -192,6 +226,9 @@ def _build_autonomy_contract(permissions, capabilities, config):
             "enabled": True, "mode": domain_policy["mode"],
             "instruction": domain_policy.get("instruction", ""),
             "boundaries": domain_policy.get("boundaries", ""),
+            "starter_categories": list(domain_policy["starter_capability_categories"].keys()),
+            "workflow": domain_policy["discovery_workflow"],
+            "expansion_policy": domain_policy["expansion_policy"],
             "manual_skill_list_required": False
         },
         "self_improvement": {
@@ -204,7 +241,7 @@ def _build_autonomy_contract(permissions, capabilities, config):
             "analyze", "decide", "plan", "execute_authorized_actions_via_connected_agent",
             "self_test", "diagnose_and_correct_authorized_domain_issues", "retest", "report_evidence"
         ],
-        "operational_orchestrator": coordination.get("operational_orchestrator", "Intelligent Agent"),
+        "operational_orchestrator": coordination.get("operational_orchestration", "Intelligent Agent"),
         "monitoring_and_verification": coordination.get("monitoring_and_verification", "Intelligent Engine"),
         "execution_transport": "Connected IDE AI Agent invokes MCP host tools and supplies structured evidence",
         "permission_enforcement_required": True,
@@ -214,11 +251,12 @@ def _build_autonomy_contract(permissions, capabilities, config):
 
 def run_task(task, execution_result, approval_provider=None):
     """Validate connected-agent execution evidence and produce the Engineer report."""
-    permissions, capabilities, config = (
-        _load("governance/permissions.json"), _load("identity/capabilities.json"), _load("governance/configuration.json")
-    )
+    config = _load(CONFIG_PATH)
+    permissions = _load(PERMISSIONS_PATH)
+    capabilities = _load(CAPABILITIES_PATH)
     _validate_configuration(config)
     _validate_policy(permissions)
+    _validate_capabilities(capabilities)
     if not isinstance(task, dict) or not task.get("task_id") or not task.get("prompt"):
         raise ValueError("task must include task_id and prompt")
     if not isinstance(execution_result, dict):
@@ -233,8 +271,8 @@ def run_task(task, execution_result, approval_provider=None):
         "assessment_request": assessment, "capabilities": capabilities,
         "permissions": permissions, "configuration": config,
         "execution_result": execution_result,
-        "knowledge_directory": str(ROOT / "knowledge"), "logs_directory": str(ROOT / "logs"),
-        "instruction": (ROOT / "identity" / "instruction.md").read_text(encoding="utf-8")
+        "knowledge_directory": str(KNOWLEDGE_PATH), "logs_directory": str(LOGS_PATH),
+        "instruction": INSTRUCTION_PATH.read_text(encoding="utf-8")
     }
     result = execute(payload, permissions, execution_result, approval_provider)
     return build_report(task, result, permissions, assessment)
