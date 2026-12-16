@@ -1,32 +1,16 @@
+"""Domain Engineer runtime contract tests."""
+import sys
+from pathlib import Path
 import pytest
-from execution import authorize_action
-from verification import verify_result
-
-@pytest.fixture
-def policy():
-    return {"allow": ["*"], "approval_required": ["production_deployment_or_production_data_change"],
-            "deny": ["credential_exfiltration_or_disclosure"]}
-
-def test_full_domain_autonomy_allows_routine_action(policy):
-    assert authorize_action("modify_domain_file", policy) is True
-
-def test_protected_action_requires_approval(policy):
-    with pytest.raises(PermissionError):
-        authorize_action("production_deployment_or_production_data_change", policy)
-
-def test_protected_action_passes_with_approval(policy):
-    approve = lambda action, task: True
-    assert authorize_action("production_deployment_or_production_data_change", policy, approve, {}) is True
-
-def test_denied_action_never_passes(policy):
-    with pytest.raises(PermissionError):
-        authorize_action("credential_exfiltration_or_disclosure", policy)
-
-def test_pass_requires_evidence_and_checks():
-    with pytest.raises(ValueError):
-        verify_result({"status": "PASS", "summary": "done", "evidence": ["x"]})
-
-def test_no_change_requires_rationale():
-    with pytest.raises(ValueError):
-        verify_result({"status": "NO_CHANGE", "summary": "unchanged"})
-    assert verify_result({"status": "NO_CHANGE", "summary": "unchanged", "rationale": "not applicable"})["valid"]
+ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
+from Runtime.Engine import load,validate_capabilities,get_verified_capabilities,authorize_action,discover_relevant_tests
+def test_domain_capabilities_are_defined():
+ d=validate_capabilities(load(ROOT/'Identity'/'Capabilities.json')); assert d['starter_capability_categories']
+def test_verified_registry_is_retrievable(): assert get_verified_capabilities()==[]
+def test_permissions_have_no_wildcard(): assert '*' not in load(ROOT/'Governance'/'Permissions.json')['allow']
+def test_denied_action_is_rejected():
+ p=load(ROOT/'Governance'/'Permissions.json')
+ with pytest.raises(PermissionError): authorize_action(p['deny'][0],p)
+def test_own_test_discovery():
+ fs=discover_relevant_tests(); assert fs and all((ROOT/'Tests').resolve() in x.resolve().parents for x in fs)

@@ -1,0 +1,41 @@
+{
+  "schema_version": "3.0",
+  "role": "Backend Engineer",
+  "enabled": true,
+  "configuration_model": "AUTONOMY_CAPABILITY_PERMISSION_INTEGRATION",
+  "autonomy": "FULL_DOMAIN_AUTONOMY",
+  "source_of_truth": {
+    "autonomy_and_skills": "Identity/Capabilities.json",
+    "authorized_actions_and_boundaries": "Governance/Permissions.json",
+    "operating_instructions": "Identity/Instruction.md",
+    "runtime_contract_and_evidence_gate": "Runtime/Engine.py"
+  },
+  "capability_activation": {
+    "enabled": true,
+    "registry": {
+      "source": "Identity/Capabilities.json:domain_capabilities.discovered_capabilities",
+      "writer": "Runtime/Engine.py:register_discovered_capability",
+      "retrieval": "Runtime/Engine.py:get_verified_capabilities",
+      "persist_discovered_capabilities": true,
+      "reuse_verified_capabilities_in_task_assessment": true,
+      "verified_requires_validation_evidence": true,
+      "unverified_capabilities_must_not_be_treated_as_verified": true,
+      "atomic_write_and_preserve_existing_registry_on_failure": true,
+      "duplicate_detection": true,
+      "permission_action": "record_discovered_capability"
+    }
+  },
+  "testing": {
+    "enabled": true,
+    "discovery": "AUTO_DISCOVER_ENGINE_OWNED_TESTS",
+    "selection": "FULL_ENGINEER_SUITE",
+    "runner": "PYTHON_PYTEST",
+    "scope": "Tests/",
+    "run_after_domain_changes": true,
+    "rerun_after_failure": true
+  },
+  "verification": {
+    "evidence_required": true,
+    "pass_requires_self_test": true
+  }
+}
