@@ -1,4 +1,4 @@
-"""Tests for the fast, selective Intelligent Engine workflow contract."""
+"""Tests for fast development and readiness recovery workflow contracts."""
 import unittest
 from unittest.mock import patch
 
@@ -23,13 +23,30 @@ class FastWorkflowTests(unittest.TestCase):
 
     @patch("workflow.run_due_cleanup", return_value={"status": "SKIPPED"})
     @patch("workflow.evaluate_readiness_from_file",
-           return_value={"status": "BLOCKED", "development_ready": False})
-    def test_follow_agents_stays_readiness_only(self, _readiness, _cleanup):
+           return_value={"status": "VERIFICATION_INCOMPLETE", "development_ready": False})
+    def test_follow_agents_includes_engine_owned_repair_retest_contract(self, _readiness, _cleanup):
         result = workflow.prepare_workflow("Follow AGENTS.md")
 
         self.assertEqual(result["mode"], "READINESS_ONLY")
         self.assertFalse(result["development_ready"])
         self.assertNotIn("execution_contract", result)
+        recovery = result["recovery_contract"]
+        self.assertEqual(recovery["recovery_owner"], "Intelligent Engine")
+        self.assertEqual(recovery["execution_owner"], "Connected IDE AI Agent through existing MCP host capabilities")
+        self.assertTrue(any("repair" in rule.lower() and "retest" in rule.lower()
+                            for rule in recovery["policy"]))
+        self.assertIn("Do not repeat an unchanged failed command.", recovery["policy"])
+        self.assertIn("Development Ready", recovery["policy"][-2])
+
+    @patch("workflow.run_due_cleanup", return_value={"status": "SKIPPED"})
+    @patch("workflow.evaluate_readiness_from_file",
+           return_value={"status": "READY_FOR_DEVELOPMENT", "development_ready": True})
+    def test_follow_agents_keeps_readiness_only_when_ready(self, _readiness, _cleanup):
+        result = workflow.prepare_workflow("Follow AGENTS.md")
+
+        self.assertEqual(result["mode"], "READINESS_ONLY")
+        self.assertTrue(result["development_ready"])
+        self.assertIn("recovery_contract", result)
 
     def test_empty_prompt_is_rejected(self):
         with self.assertRaises(ValueError):
