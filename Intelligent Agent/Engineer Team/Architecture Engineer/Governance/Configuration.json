@@ -5,11 +5,11 @@
   "configuration_model": "AUTONOMY_CAPABILITY_PERMISSION_INTEGRATION",
   "configuration_purpose": "Activate and connect the Engineer's existing autonomy, capabilities, instructions, and permission policy without duplicating or overriding their definitions.",
   "source_of_truth": {
-    "autonomy_and_skills": "identity/capabilities.json",
-    "authorized_actions_and_boundaries": "governance/permissions.json",
-    "operating_instructions": "identity/instruction.md",
-    "runtime_contract_and_evidence_gate": "runtime/engine.py",
-    "conflict_rule": "governance/permissions.json and protected project governance take precedence; configuration.json cannot grant or expand authority."
+    "autonomy_and_skills": "Identity/Capabilities.json",
+    "authorized_actions_and_boundaries": "Governance/Permissions.json",
+    "operating_instructions": "Identity/Instruction.md",
+    "runtime_contract_and_evidence_gate": "Runtime/Engine.py",
+    "conflict_rule": "Governance/Permissions.json and protected project governance take precedence; configuration.json cannot grant or expand authority."
   },
   "autonomy": "FULL_DOMAIN_AUTONOMY",
   "autonomy_activation": {
@@ -22,7 +22,7 @@
     "repeated_approval_for_routine_allowed_actions": false
   },
   "capability_activation": {
-    "source": "identity/capabilities.json",
+    "source": "Identity/Capabilities.json",
     "discovery_mode": "SELF_DISCOVERING_AND_EXPANDING",
     "discover_task_required_skills": true,
     "discover_knowledge_and_tools": true,
@@ -31,7 +31,7 @@
     "capability_expansion_must_remain_within_permissions": true
   },
   "permission_enforcement": {
-    "source": "governance/permissions.json",
+    "source": "Governance/Permissions.json",
     "mode": "EXPLICIT_DOMAIN_SCOPED_ALLOWLIST",
     "allow_only_listed_actions": true,
     "enforce_deny_list": true,
@@ -42,7 +42,7 @@
     "runtime_enforcement_required": true
   },
   "operating_workflow": {
-    "source": "identity/instruction.md",
+    "source": "Identity/Instruction.md",
     "lifecycle": [
       "inspect_project_context",
       "understand_task_and_domain_scope",
@@ -59,8 +59,8 @@
     "self_improvement": {
       "enabled": true,
       "targets": [
-        "identity/instruction.md",
-        "identity/capabilities.json"
+        "Identity/Instruction.md",
+        "Identity/Capabilities.json"
       ],
       "must_follow_permissions_json": true,
       "evidence_required": true,
@@ -76,7 +76,7 @@
     "cross_domain_changes": "coordinate_with_owning_engineer_before_shared_changes"
   },
   "verification": {
-    "runtime_contract": "runtime/engine.py",
+    "runtime_contract": "Runtime/Engine.py",
     "self_verification": true,
     "evidence_required": true,
     "preserve_existing_behavior": true,
