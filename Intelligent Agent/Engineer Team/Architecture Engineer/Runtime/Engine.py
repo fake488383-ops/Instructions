@@ -1,5 +1,9 @@
 """Architecture Engineer runtime contracts, permission checks, execution evidence and reporting."""
 import json
+import os
+import re
+import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,7 +78,108 @@ def _validate_capabilities(capabilities):
         raise RuntimeError("New capabilities must be validated before being marked verified")
     if expansion.get("permission_escalation_allowed") is not False:
         raise RuntimeError("Capability expansion cannot grant additional permissions")
+    if not isinstance(domain.get("discovered_capabilities", []), list):
+        raise RuntimeError("Discovered capability registry must be a list")
     return domain
+
+
+
+def load_capability_catalogue(path=None):
+    """Return the capability document and its validated Architecture domain registry."""
+    document = _load(path or CAPABILITIES_PATH)
+    domain = _validate_capabilities(document)
+    return document, domain
+
+
+def get_verified_capabilities(path=None):
+    """Return only previously validated, reusable capability records."""
+    _, domain = load_capability_catalogue(path)
+    return [
+        item for item in domain.get("discovered_capabilities", [])
+        if item.get("status") == "VERIFIED"
+    ]
+
+
+def register_discovered_capability(record, policy, path=None):
+    """Atomically persist a validated, domain-scoped capability record.
+
+    The connected AI Agent supplies the proposed record and evidence. This runtime
+    validates the record and writes it; it does not discover skills or execute tools.
+    """
+    authorize_action("record_discovered_capability", policy)
+    if not isinstance(record, dict):
+        raise TypeError("capability record must be a dictionary")
+    required = ("capability_id", "name", "category", "description", "source")
+    if any(not isinstance(record.get(key), str) or not record[key].strip() for key in required):
+        raise ValueError("capability record requires non-empty id, name, category, description and source")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,79}", record["capability_id"]):
+        raise ValueError("capability_id must be a lowercase stable slug")
+    target = Path(path or CAPABILITIES_PATH)
+    document, domain = load_capability_catalogue(target)
+    if record["category"] not in domain["starter_capability_categories"]:
+        raise ValueError("capability category is outside Architecture domain catalogue")
+    evidence = record.get("validation_evidence", [])
+    if not isinstance(evidence, list) or any(not isinstance(item, str) or not item.strip() for item in evidence):
+        raise ValueError("validation_evidence must be a list of non-empty evidence references")
+    requested_status = record.get("status", "UNVERIFIED")
+    if requested_status not in {"UNVERIFIED", "VERIFIED"}:
+        raise ValueError("capability status must be UNVERIFIED or VERIFIED")
+    if requested_status == "VERIFIED" and not evidence:
+        raise ValueError("VERIFIED capability requires reproducible validation evidence")
+    existing = domain.setdefault("discovered_capabilities", [])
+    capability_id = record["capability_id"]
+    normalized_name = record["name"].strip().casefold()
+    for item in existing:
+        if item.get("capability_id") != capability_id and item.get("name", "").strip().casefold() == normalized_name:
+            raise ValueError("duplicate capability name already exists under another id")
+    previous = next((item for item in existing if item.get("capability_id") == capability_id), None)
+    if previous and (previous.get("category") != record["category"] or previous.get("name", "").casefold() != normalized_name):
+        raise ValueError("capability id cannot be reassigned to a different capability")
+    clean_record = {
+        "capability_id": capability_id,
+        "name": record["name"].strip(),
+        "category": record["category"],
+        "description": record["description"].strip(),
+        "source": record["source"].strip(),
+        "status": requested_status,
+        "validation_evidence": evidence,
+        "limitations": record.get("limitations", []),
+        "confidence": record.get("confidence", "not_assessed"),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    if not isinstance(clean_record["limitations"], list):
+        raise ValueError("limitations must be a list")
+    if previous:
+        clean_record["created_at"] = previous.get("created_at", previous.get("updated_at"))
+        clean_record["version"] = int(previous.get("version", 1)) + 1
+        existing[existing.index(previous)] = clean_record
+    else:
+        clean_record["created_at"] = clean_record["updated_at"]
+        clean_record["version"] = 1
+        existing.append(clean_record)
+    _validate_capabilities(document)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    serialized = json.dumps(document, indent=2, ensure_ascii=False) + "\\n"
+    temp_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=str(target.parent),
+            prefix=target.name + ".", suffix=".tmp", delete=False
+        ) as temp_file:
+            temp_name = temp_file.name
+            temp_file.write(serialized)
+            temp_file.flush()
+            os.fsync(temp_file.fileno())
+        # Parse and validate the staged document before replacing the live registry.
+        staged = json.loads(Path(temp_name).read_text(encoding="utf-8"))
+        _validate_capabilities(staged)
+        os.replace(temp_name, target)
+        temp_name = None
+    finally:
+        if temp_name and os.path.exists(temp_name):
+            os.unlink(temp_name)
+    return clean_record
+
 
 
 def build_assessment_request(task, role, domain, capabilities=None, configuration=None):
@@ -101,6 +206,7 @@ def build_assessment_request(task, role, domain, capabilities=None, configuratio
         "role": role, "domain": domain, "task": task, "instructions": instructions,
         "capability_mode": domain_policy["mode"],
         "capability_categories": list(domain_policy["starter_capability_categories"].keys()),
+        "verified_discovered_capabilities": [item for item in domain_policy.get("discovered_capabilities", []) if item.get("status") == "VERIFIED"],
         "capability_discovery_workflow": domain_policy["discovery_workflow"],
         "quality_stage": "ENGINEER_SELF_TEST", "qa_kind": None,
         "decision_owner": "Engineer decides within domain permissions; connected IDE AI Agent invokes MCP tools; Intelligent Agent orchestrates; Intelligent Engine monitors and verifies"
