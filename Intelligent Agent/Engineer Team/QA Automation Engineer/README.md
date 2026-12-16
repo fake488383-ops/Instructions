@@ -1,17 +1,16 @@
 # QA Automation Engineer
 
-**Domain:** automated test strategy, test frameworks, runners, fixtures, CI automation, regression, coverage and test reliability
+**Domain:** independent final automated QA.
 
-This Engineer is the independent owner of its domain under **FULL DOMAIN AUTONOMY** within the authorized project workspace.
+- `instruction.md`: autonomy, workflow, automated QA scope and evidence rules.
+- `engine.py`: creates a repository-relative task request for Intelligent Engine.
+- `decision_engine.py`: automated test planning and scope selection.
+- `execution.py`: validates task/result data; it does not open another connection.
+- `verification.py` / `reporter.py`: evidence-based QA result validation/reporting.
+- `permissions.json`, `capabilities.json`, `configuration.json`: current domain scope.
+- `tests/`: Engineer-specific runtime and policy tests.
+- `logs/` and `tests/artifacts/`: optional evidence locations, created only when needed.
 
-- `instruction.md`: universal autonomy contract and domain responsibilities.
-- `permissions.json`: full domain authority and protected-action boundaries.
-- `capabilities.json` / `configuration.json`: capability policy and runtime settings.
-- `engine.py`: entry point; requires the coordinator to inject the connected VS Code AI Agent adapter.
-- The Engineer assesses, decides, executes, verifies, and reports through that adapter.
-- QA Automation Engineer and QA Testing Engineer retain independent final QA duties. Managed tools are centrally owned by `Intelligent Agent/Tool Manager/`; this Engineer has no local `Tools/` directory.
-- QA Automation Engineer ke test scripts, fixtures aur Engineer-specific evidence isi Engineer folder ke designated test/evidence subfolders mein rahenge; managed tools Tool Manager mein centralize honge.
-- Shared managed tools `Intelligent Agent/Tool Manager/Tools/` mein rahenge.
-- Repository root mein koi test file, Python script, report, log, temporary file ya generated artifact create nahi hoga. Har output path explicitly validate karna lazmi hai.
+**Execution:** Intelligent Engine -> Agent Gateway -> Kilo Code -> existing MCP tools.
 
-Policy files do not themselves grant machine access; the connected agent and runtime must enforce them.
+Tool Manager is a passive shared folder/reference at `Intelligent Agent/Tool Manager/Tools/`, not a service or installer. No default tools are installed. Resolve paths from the actual checkout and report repository-relative paths. Never generate QA artifacts in repository root.
