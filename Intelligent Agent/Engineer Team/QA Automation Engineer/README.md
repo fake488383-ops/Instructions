@@ -13,4 +13,4 @@
 
 **Execution:** Intelligent Engine -> Agent Gateway -> Kilo Code -> existing MCP tools.
 
-Tool Manager is a passive shared folder/reference at `Intelligent Agent/Tool Manager/Tools/`, not a service or installer. No default tools are installed. Resolve paths from the actual checkout and report repository-relative paths. Never generate QA artifacts in repository root.
+Tool Manager is a passive shared folder/reference at `Intelligent Agent/Tool Manager`, not a service or installer. No default tools are installed. Resolve paths from the actual checkout and report repository-relative paths. Never generate QA artifacts in repository root.
