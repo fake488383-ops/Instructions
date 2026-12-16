@@ -6,7 +6,7 @@
   "scope": "assigned_QA_domain_and_authorized_project_workspace",
   "execution_route": "Intelligent Engine -> Agent Gateway -> Kilo Code",
   "orchestration_owner": "Intelligent Engine",
-  "tool_reference": "Intelligent Agent/Tool Manager/Tools",
+  "tool_reference": "Intelligent Agent/Tool Manager",
   "tool_manager_role": "passive_shared_folder_only",
   "tool_permissions": [
     "discover_existing_tools",
