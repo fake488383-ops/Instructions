@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parent
 TEAM_ROOT=ROOT.parent
 AGENT_ROOT=TEAM_ROOT.parent
 PROJECT_ROOT=AGENT_ROOT.parent
-TOOLS=AGENT_ROOT/"Tool Manager"/"Tools"
+TOOLS=AGENT_ROOT/"Tool Manager"
 def _load(name): return json.loads((ROOT/name).read_text(encoding="utf-8"))
 def _relative(path):
     try: return path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
