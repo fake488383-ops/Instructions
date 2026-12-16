@@ -1,33 +1,5 @@
 {
   "schema_version": "2.0",
   "role": "Architecture Engineer",
-  "domain": "architecture discovery, component boundaries, dependency mapping, interface contracts, modularity and scalability",
-  "autonomy": "FULL_DOMAIN_AUTONOMY",
-  "domain_capabilities": [
-    "architecture discovery, component boundaries, dependency mapping, interface contracts, modularity and scalability"
-  ],
-  "common_capabilities": [
-    "project_context_inspection",
-    "adaptive_task_analysis",
-    "independent_decision_making",
-    "architecture_and_method_selection",
-    "project_file_and_folder_design",
-    "implementation_and_refactoring",
-    "tool_discovery_and_selection",
-    "project_local_tool_and_dependency_management",
-    "debugging_and_error_resolution",
-    "domain_validation_and_self_testing",
-    "evidence_based_reporting",
-    "maintenance_and_continuous_improvement",
-    "cross_engineer_dependency_coordination"
-  ],
-  "maturity_states": [
-    "NOT_AVAILABLE",
-    "PLANNED",
-    "IN_DEVELOPMENT",
-    "IMPLEMENTED",
-    "VERIFIED",
-    "NEEDS_MAINTENANCE"
-  ],
-  "policy": "Discover actual capabilities at task time. Do not claim a capability is implemented until operationally verified."
+  "autonomy": "FULL_DOMAIN_AUTONOMY"
 }
