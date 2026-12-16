@@ -297,6 +297,10 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             if len(argv) >= 5 and argv[:3] == ["-m", "unittest", "discover"] and "-s" in argv:
                 pos = argv.index("-s")
                 allowed = pos + 1 < len(argv) and safe_relative_argument(argv[pos + 1])
+            if len(argv) >= 2 and argv[0] == "Intelligent Agent/Intelligent Engine/agent.py" and safe_relative_argument(argv[0]):
+                allowed = (argv[1] == "--readiness-status"
+                           or argv[1] == "--task-status" and len(argv) == 3
+                           or argv[1] == "Follow AGENTS.md" and len(argv) == 2)
             if len(argv) >= 4 and argv[:2] == ["-m", "pytest"]:
                 allowed = all(value in {"-q", "-v", "-vv", "--maxfail=1"} or safe_relative_argument(value)
                               for value in argv[2:]) and any(safe_relative_argument(value) for value in argv[2:])

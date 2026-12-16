@@ -39,6 +39,17 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertIn("command.execute", self.tools["permission_status"]()["granted_scopes"])
         result = self.tools["run_project_command"]("python", ["--version"])
         self.assertEqual(result["status"], "PASS")
+    def test_engine_readiness_cli_is_an_explicit_safe_command_profile(self):
+        entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "agent.py"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("print('readiness')", encoding="utf-8")
+        with patch("runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
+            result = self.tools["run_project_command"](
+                "python", ["Intelligent Agent/Intelligent Engine/agent.py", "--readiness-status"]
+            )
+        self.assertEqual(result["status"], "PASS")
+        self.assertIn("VERIFICATION_INCOMPLETE", result["stdout"])
+
     def test_arbitrary_code_and_installs_rejected(self):
         cases = (("python", ["-c", "print(1)"]), ("node", ["-e", "process.exit(0)"]),
                  ("npm", ["install"]), ("git", ["push"]), ("git", ["reset", "--hard"]))
