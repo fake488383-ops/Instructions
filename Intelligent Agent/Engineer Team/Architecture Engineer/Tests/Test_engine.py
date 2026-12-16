@@ -347,3 +347,52 @@ def test_verified_capabilities_are_included_in_future_task_assessment(tmp_path, 
         "Architecture Engineer", "Architecture", updated
     )
     assert assessment["verified_discovered_capabilities"][0]["capability_id"] == "architecture-event-modeling"
+
+
+def test_autonomous_test_discovery_finds_engineer_owned_tests():
+    from Runtime.Engine import discover_relevant_tests
+    plan = discover_relevant_tests(["Runtime/Engine.py"])
+    assert plan["selection"] == "FULL_ENGINEER_SUITE"
+    assert plan["test_files"]
+    assert all(path.name.startswith("test_") for path in plan["test_files"])
+    assert all((ROOT / "Tests").resolve() in path.parents for path in plan["test_files"])
+
+
+def test_autonomous_test_runner_executes_discovered_suite(policy, monkeypatch):
+    import Runtime.Engine as engine
+    from types import SimpleNamespace
+    captured = {}
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        captured["kwargs"] = kwargs
+        return SimpleNamespace(returncode=0, stdout="35 passed", stderr="")
+    monkeypatch.setattr(engine.subprocess, "run", fake_run)
+    result = engine.run_autonomous_tests(policy, ["Runtime/Engine.py"])
+    assert result["status"] == "PASS"
+    assert result["evidence"][0]["exit_code"] == 0
+    assert "pytest" in captured["command"]
+    assert captured["kwargs"]["cwd"] == str(ROOT)
+
+
+def test_autonomous_test_runner_reports_failure_evidence(policy, monkeypatch):
+    import Runtime.Engine as engine
+    from types import SimpleNamespace
+    monkeypatch.setattr(engine.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(returncode=1, stdout="1 failed", stderr="traceback"))
+    result = engine.run_autonomous_tests(policy)
+    assert result["status"] == "FAIL"
+    assert result["evidence"][0]["stderr"] == "traceback"
+
+
+def test_autonomous_test_runner_requires_domain_test_permission(policy):
+    from Runtime.Engine import run_autonomous_tests
+    policy["allow"].remove("run_domain_checks")
+    with pytest.raises(PermissionError):
+        run_autonomous_tests(policy)
+
+
+def test_autonomous_test_runner_reports_no_tests(policy, monkeypatch):
+    import Runtime.Engine as engine
+    monkeypatch.setattr(engine, "discover_relevant_tests", lambda changed_files=None: {"test_files": [], "selection": "FULL_ENGINEER_SUITE", "reason": "empty", "changed_files_considered": []})
+    result = engine.run_autonomous_tests(policy)
+    assert result["status"] == "NO_TESTS"
+    assert result["evidence"] == []
