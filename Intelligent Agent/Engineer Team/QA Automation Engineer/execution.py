@@ -1,29 +1,16 @@
-"""Enforce Engineer policy before delegating operations to the connected IDE agent."""
-def authorize_action(action, policy, approval_provider=None, task=None):
-    if action in policy.get("deny", []):
-        raise PermissionError("Action denied by Engineer policy: " + action)
-    if action in policy.get("approval_required", []):
-        if approval_provider is None or not approval_provider(action, task or {}):
-            raise PermissionError("Explicit approval required for protected action: " + action)
-        return True
-    allowed = policy.get("allow", [])
-    if "*" not in allowed and action not in allowed:
-        raise PermissionError("Action is outside granted domain permissions: " + action)
+"""Validate QA task data and evidence; host operations run via the existing Agent Gateway."""
+def validate_task(task):
+    if not isinstance(task,dict) or not task.get("task_id") or not str(task.get("prompt",task.get("user_prompt",""))).strip():
+        raise ValueError("task_id and prompt/user_prompt are required")
     return True
 
-
-def execute(payload, policy, adapter, approval_provider=None):
-    if adapter is None or not callable(getattr(adapter, "execute", None)):
-        raise RuntimeError("IDE AI Agent adapter is not connected")
-    task = payload.get("task", {})
-    requested = task.get("requested_actions", [])
-    if not isinstance(requested, list):
-        raise TypeError("task.requested_actions must be a list")
-    for action in requested:
-        if not isinstance(action, str) or not action:
-            raise ValueError("each requested action must be a non-empty string")
-        authorize_action(action, policy, approval_provider, task)
-    result = adapter.execute(payload)
-    if not isinstance(result, dict):
-        raise TypeError("IDE AI Agent must return a structured evidence dictionary")
+def validate_gateway_result(result,qa_kind):
+    if not isinstance(result,dict): raise TypeError("Gateway result must be a dictionary")
+    if result.get("status") not in {"PASS","FAIL","BLOCKED","PARTIAL","NO_CHANGE"}: raise ValueError("Invalid result status")
+    if not str(result.get("summary","")).strip(): raise ValueError("Result summary is required")
+    if result["status"]=="PASS":
+        qa=result.get("final_qa")
+        if not isinstance(qa,dict) or qa.get("kind")!=qa_kind or qa.get("outcome")!="PASS":
+            raise ValueError(f"PASS requires final_qa kind={qa_kind} and outcome=PASS")
+        if not qa.get("checks") or not qa.get("evidence"): raise ValueError("PASS requires checks and evidence")
     return result
