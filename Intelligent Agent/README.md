@@ -8,7 +8,8 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 |---|---|
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
-| Intelligent Engine | Single central coordinator aur workflow owner |
+| Intelligent Agent | Operational workflow owner: task intake, planning, Engineer dispatch, execution coordination and recovery |
+| Intelligent Engine | Central governance and verification authority: monitoring, audit, evidence and quality gates |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; tools discover/install hon jab kisi Engineer ki real task need ho |
 
@@ -43,9 +44,9 @@ For the first connected run, perform readiness verification only. Do not begin p
 
 1. Yeh `Intelligent Agent/README.md`.
 2. `Engineer Team/instruction.md`.
-3. `Intelligent Engine/README.md`.
+3. `Intelligent Engine/Identity/Instruction.md` aur `Identity/Capabilities.json`.
 4. `MCP Server/README.md` — jab MCP connection ya readiness workflow relevant ho.
-5. `Intelligent Engine/tool_manager.py` — jab tool requirements assess karni hon.
+5. `Tool Manager/` — jab kisi Engineer ko shared tool ki zaroorat ho.
 6. Relevant Engineer ke folder ki instructions.
 
 Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega.
@@ -125,11 +126,11 @@ Team mein exactly 25 roles hain. Workflow order Architecture Engineer, UI-UX Eng
 | 24 | QA Automation Engineer | Automated test strategy aur machine-verifiable quality |
 | 25 | QA Testing Engineer | Independent manual, application, GUI aur real-workflow verification |
 
-Initial `Follow AGENTS.md` readiness audit mein tamam 25 Engineers canonical order mein activate aur verify honge. Normal development task mein Intelligent Engine sirf relevant domain Engineers select karega; unrelated Engineers ko activate ya assess nahi kiya jayega. QA Automation aur QA Testing apni final-QA responsibilities ke mutabiq activate honge. Detailed domain duties aur QA execution respective Engineer documents mein hongi.
+Initial `Follow AGENTS.md` readiness audit mein tamam 25 Engineers canonical order mein activate aur verify honge. Normal development task mein Intelligent Agent sirf relevant domain Engineers select karega; unrelated Engineers ko activate ya assess nahi kiya jayega. QA Automation aur QA Testing apni final-QA responsibilities ke mutabiq activate honge. Detailed domain duties aur QA execution respective Engineer documents mein hongi.
 
 ## Owner's standing project authorization
 
-Owner tamam 25 Engineers aur Intelligent Engine/IDE Agent ko approved project/workspace ke andar authorized tasks ke liye standing permission deta hai. Routine project-local actions ke liye baar baar approval nahi mangna.
+Owner tamam 25 Engineers, Intelligent Agent aur connected IDE AI Agent ko approved project/workspace ke andar authorized tasks ke liye standing permission deta hai. Routine project-local actions ke liye baar baar approval nahi mangna.
 
 Is scope mein project assets create, edit, overwrite, move, rename, refactor, reorganize ya delete karna; project code/configuration update karna; project-local dependencies/tools manage karna; aur scripts, builds, tests aur application checks chalana shamil hai.
 
@@ -137,7 +138,7 @@ Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur
 
 ## Fast development execution policy
 
-Har normal development task mein Intelligent Engine ki `FAST_SELECTIVE_PARALLEL` policy follow hogi:
+Har normal development task mein Intelligent Agent ki `FAST_SELECTIVE_PARALLEL` policy follow hogi:
 
 - Sirf minimum relevant Domain Engineers select karo; ordinary task ke liye tamam 23 Domain Engineers activate na karo.
 - Project ko baar baar full scan na karo. Relevant inspection ek dafa karo aur findings current task mein reuse karo.
@@ -156,10 +157,10 @@ Yeh policy execution ka required behavior define karti hai. Actual Engineer disp
 1. **Understand:** User ka goal, constraints aur acceptance criteria samjho.
 2. **Inspect:** Relevant project state, architecture, dependencies aur existing behavior inspect karo.
 3. **Assess:** Initial readiness mein tamam 25 Engineers verify hon; normal task mein sirf selected/relevant Engineers assess karein.
-4. **Plan:** Intelligent Engine dependencies, ownership, risks aur execution sequence coordinate kare.
+4. **Plan:** Intelligent Agent dependencies, ownership, risks aur execution sequence coordinate kare; Intelligent Engine plan aur policy compliance audit kare.
 5. **Execute:** Relevant Engineers apne domains mein kaam karein; independent work sirf dependency/conflict checks ke baad parallel ho sakta hai.
 6. **Verify:** Engineers apna work self-check karein; final QA apne respective Engineer instructions ke mutabiq ho.
-7. **Repair:** QA findings pehle Intelligent Engine ko report hon; Engine responsible Domain Engineer ko fix assign kare, self-test evidence verify kare, phir relevant QA Engineers ko retest ke liye reactivate kare.
+7. **Repair:** QA findings Intelligent Agent ko report hon; Agent responsible Domain Engineer ko fix assign kare. Intelligent Engine self-test aur QA retest evidence audit kare.
 8. **Deliver:** Evidence-based report, unresolved blockers aur next steps present hon.
 
 ### System completion rule
@@ -200,7 +201,7 @@ The system may make routine, reversible decisions and changes within the assigne
 - Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
 - Initial readiness verification mein koi default/baseline tool install nahi hoga. Tool discovery aur installation sirf actual task requirement par hogi; requesting Engineer ya Intelligent Engine action perform karega, aur actual host evidence record karega.
 - Normal task sequence: User Prompt → Intelligent Engine analysis/planning → relevant domain Engineers ki implementation aur self-tests → QA Automation Engineer aur QA Testing Engineer ki independent final QA → defects ki Engineer-owned repair aur QA retesting → CLI mein evidence-based Task Final Report. Sirf relevant implementation Engineers task work karenge.
-- Connected IDE AI Agent performs implementation and host-side operations; MCP Server provides the connection; Intelligent Engine coordinates the workflow. Do not assume a specific vendor or IDE. If MCP or host capability is unavailable, report the exact blocker and do not claim a successful connection.
+- Intelligent Agent coordinates implementation workflow and Engineer dispatch; connected IDE AI Agent performs authorized host-side operations; MCP Server provides the connection; Intelligent Engine audits and verifies. Do not assume a specific vendor or IDE. If MCP or host capability is unavailable, report the exact blocker and do not claim a successful connection.
 - Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, Engineer/QA resources, required tools, self-tests, project/build environment and evidence/reporting. After recovery, rerun failed checks and relevant regressions. Base every result on actual evidence.
 - Detailed component procedures remain authoritative in their respective README/configuration files. Follow the documentation map and do not create conflicting duplicate policies.
 
@@ -222,7 +223,7 @@ Readiness-only report mein MCP connection proof, actual readiness checks, 25 Eng
 
 ## Execution ownership and autonomous verification
 
-- **AI Agent and Engineers:** Connected IDE AI Agent authorized host operations aur code execution karta hai. Intelligent Engine task ko analyze karke sirf relevant Engineers select/coordinate karta hai; selected Engineers apne domain ka implementation, basic testing aur evidence provide karte hain.
+- **Intelligent Agent and Engineers:** Intelligent Agent task analyze karta, relevant Engineers select/activate karta, assignments aur execution coordinate karta hai. Connected IDE AI Agent authorized host operations aur code execution MCP ke zariye karta hai; selected Engineers apne domain ka implementation, basic testing aur evidence provide karte hain.
 - **Intelligent Agent is the operational orchestrator:** It owns task lifecycle, planning, project inspection, Engineer selection/activation, assignments, dependency-aware parallel work, progress tracking, defect routing and bounded recovery. The connected IDE AI Agent executes authorized host operations through MCP.
 - **Intelligent Engine is the governance authority:** It monitors system health, readiness, task state, evidence, dependencies, permissions and workflow compliance; validates Engineer reports and QA gates; and returns PASS, FAIL, BLOCKED or next-action decisions. It does not perform product implementation or directly execute host commands.
 - **Problem ownership:** The 23 domain Engineers solve product/domain defects within their own domains. QA Automation and QA Testing independently verify and do not own product repairs. Intelligent Agent diagnoses/coordinates workflow and dispatch problems. Intelligent Engine audits the issue, validates evidence and governance, and determines whether recovery is acceptable. MCP/host operations are carried out by the connected IDE AI Agent.
