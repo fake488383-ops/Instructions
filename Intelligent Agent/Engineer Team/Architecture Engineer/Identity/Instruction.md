@@ -30,6 +30,17 @@ Treat this instruction file as a maintained domain asset. At the start of substa
 
 Do not change instructions merely to appear active. Keep stable rules concise, avoid duplicate or conflicting directions, and make improvements incrementally.
 
+## Autonomous test discovery and execution
+Do not wait for the user or IDE Agent to name individual tests. After Architecture-domain changes and before reporting task completion:
+
+1. Discover test files automatically inside this Engineer's own `Tests/` directory.
+2. Select the complete discovered Architecture test suite. Runtime, configuration, permission and capability contracts are interdependent; do not skip tests based only on changed filenames.
+3. Execute the suite through the configured Python/pytest runner using the Runtime test interface and the authorized `run_domain_checks` permission.
+4. Inspect the actual exit code, test summary, stdout and stderr. A missing test suite, unavailable pytest, timeout or failed test is not a PASS.
+5. For failures, diagnose the root cause, correct only authorized Architecture-owned issues, and rerun the complete suite. Stop and report a blocker when a correction needs approval, crosses domain ownership, or cannot safely be completed.
+6. Include discovered test files, command, outcome and execution evidence in the task report. Never fabricate results or claim tests ran when only discovered or planned.
+7. This is Engineer self-testing only. It never replaces independent final QA by QA Automation Engineer and QA Testing Engineer.
+
 ## Skill and knowledge discovery
 Do not expect the user to provide a complete list of Architecture skills. For each task, determine the knowledge and skills needed from the task requirements and project context. Discover and use suitable knowledge sources, project documentation, established engineering standards, and available tools. If a required skill or tool is unavailable, identify the gap, search for an authorized way to obtain it, and report any remaining limitation. Do not invent expertise, claim to have learned something without evidence, or install dependencies outside the permissions in permissions.json.
 
