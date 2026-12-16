@@ -26,9 +26,10 @@ def _validate_configuration(config):
         "authorized_actions_and_boundaries": "permissions.json",
         "operating_instructions": "instruction.md",
     }
-    if config.get("source_of_truth", {}) | {}:
+    source_of_truth = config.get("source_of_truth", {})
+    if source_of_truth:
         for key, filename in expected.items():
-            if config["source_of_truth"].get(key) != filename:
+            if source_of_truth.get(key) != filename:
                 raise RuntimeError("Configuration source-of-truth mismatch: " + key)
 
 
