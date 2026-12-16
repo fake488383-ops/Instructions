@@ -1,7 +1,11 @@
-import json
+import sys
 from pathlib import Path
 
 import pytest
+
+ENGINEER_ROOT = Path(__file__).resolve().parents[1]
+if str(ENGINEER_ROOT) not in sys.path:
+    sys.path.insert(0, str(ENGINEER_ROOT))
 
 from Runtime.Engine import (
     CAPABILITIES_PATH,
