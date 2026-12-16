@@ -1,7 +1,6 @@
 import pytest
 
-from execution import authorize_action
-from verification import verify_result
+from engine import authorize_action, verify_result
 
 
 @pytest.fixture
@@ -49,3 +48,48 @@ def test_no_change_requires_rationale():
     assert verify_result({
         "status": "NO_CHANGE", "summary": "unchanged", "rationale": "No Architecture change was needed"
     })["valid"]
+
+
+def test_domain_engine_pass_requires_own_self_test():
+    result = {
+        "status": "PASS", "summary": "Domain work completed",
+        "checks_executed": ["unit tests"], "evidence": ["artifacts/unit-test-results.txt"],
+        "self_test": {
+            "outcome": "PASS", "checks": ["unit tests"],
+            "evidence": ["artifacts/unit-test-results.txt"],
+        },
+    }
+    assert verify_result(result, "Architecture Engineer")["valid"]
+
+
+def test_domain_engine_pass_without_self_test_is_rejected():
+    result = {
+        "status": "PASS", "summary": "Domain work completed",
+        "checks_executed": ["unit tests"], "evidence": ["artifacts/unit-test-results.txt"],
+    }
+    with pytest.raises(ValueError):
+        verify_result(result, "Architecture Engineer")
+
+
+def test_automation_qa_requires_automated_final_qa():
+    result = {
+        "status": "PASS", "summary": "Automated final QA passed",
+        "checks_executed": ["pytest regression suite"], "evidence": ["artifacts/pytest.xml"],
+        "final_qa": {
+            "kind": "AUTOMATED_FINAL_QA", "outcome": "PASS",
+            "checks": ["pytest regression suite"], "evidence": ["artifacts/pytest.xml"],
+        },
+    }
+    assert verify_result(result, "QA Automation Engineer")["valid"]
+
+
+def test_manual_qa_requires_manual_final_qa():
+    result = {
+        "status": "PASS", "summary": "Manual final QA passed",
+        "checks_executed": ["launch and UI workflow"], "evidence": ["artifacts/ui-test-notes.txt"],
+        "final_qa": {
+            "kind": "MANUAL_FINAL_QA", "outcome": "PASS",
+            "checks": ["launch and UI workflow"], "evidence": ["artifacts/ui-test-notes.txt"],
+        },
+    }
+    assert verify_result(result, "QA Testing Engineer")["valid"]
