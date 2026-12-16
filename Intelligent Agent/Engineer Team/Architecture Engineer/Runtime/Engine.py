@@ -90,19 +90,58 @@ def _validate_capabilities(capabilities):
     domain = capabilities.get("domain_capabilities", {})
     if domain.get("mode") != "SELF_DISCOVERING_AND_EXPANDING":
         raise RuntimeError("Engineer capability discovery is not enabled")
-    if not isinstance(domain.get("starter_capability_categories"), dict) or not domain["starter_capability_categories"]:
+    categories = domain.get("starter_capability_categories")
+    if not isinstance(categories, dict) or not categories:
         raise RuntimeError("Architecture starter capability categories are missing")
     if not _has_items(domain.get("discovery_workflow")):
         raise RuntimeError("Capability discovery workflow is missing")
     expansion = domain.get("expansion_policy", {})
-    if expansion.get("validate_before_marking_verified") is not True:
-        raise RuntimeError("New capabilities must be validated before being marked verified")
-    if expansion.get("permission_escalation_allowed") is not False:
-        raise RuntimeError("Capability expansion cannot grant additional permissions")
-    if not isinstance(domain.get("discovered_capabilities", []), list):
+    required_expansion = {
+        "discover_on_demand": True,
+        "manual_exhaustive_catalogue_required": False,
+        "record_only_relevant_capabilities": True,
+        "validate_before_marking_verified": True,
+        "unverified_discoveries_must_be_labelled_unverified": True,
+        "preserve_existing_verified_capabilities": True,
+        "permission_escalation_allowed": False,
+        "permission_file_modification_allowed": False,
+        "cross_domain_capability_ownership_allowed": False,
+        "runtime_persistence_required": True,
+        "atomic_write_required": True,
+        "verified_capabilities_reused": True,
+        "duplicate_capabilities_rejected": True,
+    }
+    for key, expected in required_expansion.items():
+        if expansion.get(key) is not expected:
+            raise RuntimeError("Capability expansion policy mismatch: " + key)
+    records = domain.get("discovered_capabilities", [])
+    if not isinstance(records, list):
         raise RuntimeError("Discovered capability registry must be a list")
+    seen_ids, seen_names = set(), set()
+    for record in records:
+        if not isinstance(record, dict):
+            raise RuntimeError("Every discovered capability must be a JSON object")
+        required_fields = ("capability_id", "name", "category", "description", "source", "status")
+        if any(not isinstance(record.get(key), str) or not record[key].strip() for key in required_fields):
+            raise RuntimeError("Discovered capability record has missing or invalid required fields")
+        capability_id = record["capability_id"]
+        normalized_name = record["name"].strip().casefold()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,79}", capability_id):
+            raise RuntimeError("Discovered capability has an invalid stable capability_id")
+        if record["category"] not in categories:
+            raise RuntimeError("Discovered capability category is outside Architecture domain")
+        if record["status"] not in {"UNVERIFIED", "VERIFIED"}:
+            raise RuntimeError("Discovered capability status must be UNVERIFIED or VERIFIED")
+        evidence = record.get("validation_evidence", [])
+        if not isinstance(evidence, list) or any(not isinstance(item, str) or not item.strip() for item in evidence):
+            raise RuntimeError("Discovered capability validation_evidence must be a list of references")
+        if record["status"] == "VERIFIED" and not evidence:
+            raise RuntimeError("VERIFIED capability must include validation evidence")
+        if capability_id in seen_ids or normalized_name in seen_names:
+            raise RuntimeError("Discovered capability registry contains duplicate IDs or names")
+        seen_ids.add(capability_id)
+        seen_names.add(normalized_name)
     return domain
-
 
 
 def load_capability_catalogue(path=None):
@@ -271,7 +310,7 @@ def build_assessment_request(task, role, domain, capabilities=None, configuratio
         "Install or request a tool only when the task requires it, through configured tool-management capability and authorized project-local scope.",
         "Own implementation and quality within Architecture; coordinate cross-domain changes with the owning Engineer before any write.",
         "Discover the Engineer-owned test suite automatically; select and execute the full in-domain suite after changes because its contracts are interdependent.",
-        "If tests fail, inspect actual failure output, correct only authorized Architecture issues and rerun the complete suite until it passes or a real blocker is identified."
+        "If tests fail, inspect actual failure output, correct only authorized Architecture issues and rerun the complete suite until it passes or a real blocker is identified.",
         "Improve domain knowledge and capabilities from validated evidence without changing governance or expanding permissions.",
         "Preserve working behavior; avoid unnecessary files, dependencies and architecture complexity.",
         "Never claim actions, tests, installations, builds or launches without inspectable execution evidence.",
