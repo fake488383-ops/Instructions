@@ -354,7 +354,7 @@ def test_autonomous_test_discovery_finds_engineer_owned_tests():
     plan = discover_relevant_tests(["Runtime/Engine.py"])
     assert plan["selection"] == "FULL_ENGINEER_SUITE"
     assert plan["test_files"]
-    assert all(path.name.startswith("test_") for path in plan["test_files"])
+    assert all(path.name.casefold().startswith("test_") for path in plan["test_files"])
     assert all((ROOT / "Tests").resolve() in path.parents for path in plan["test_files"])
 
 
@@ -371,6 +371,7 @@ def test_autonomous_test_runner_executes_discovered_suite(policy, monkeypatch):
     assert result["status"] == "PASS"
     assert result["evidence"][0]["exit_code"] == 0
     assert "pytest" in captured["command"]
+    assert "python_files=Test_*.py,test_*.py,*_test.py" in captured["command"]
     assert captured["kwargs"]["cwd"] == str(ROOT)
 
 
@@ -496,3 +497,10 @@ def test_capability_validator_enforces_future_expansion_safety(capabilities):
     capabilities["domain_capabilities"]["expansion_policy"]["runtime_persistence_required"] = False
     with pytest.raises(RuntimeError):
         _validate_capabilities(capabilities)
+
+
+
+def test_autonomous_discovery_finds_capitalized_test_engine_filename():
+    from Runtime.Engine import discover_relevant_tests
+    plan = discover_relevant_tests()
+    assert any(path.name == "Test_engine.py" for path in plan["test_files"])
