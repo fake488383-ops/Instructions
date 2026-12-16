@@ -451,3 +451,48 @@ def test_run_task_cannot_report_pass_when_autonomous_tests_fail(policy, capabili
     )
     assert result["status"] == "FAIL"
     assert result["self_test"]["outcome"] == "FAIL"
+
+
+
+def test_capability_validator_rejects_malformed_discovered_records(capabilities):
+    domain = capabilities["domain_capabilities"]
+    domain["discovered_capabilities"] = ["not-a-record"]
+    with pytest.raises(RuntimeError):
+        _validate_capabilities(capabilities)
+
+
+def test_capability_validator_rejects_verified_record_without_evidence(capabilities):
+    domain = capabilities["domain_capabilities"]
+    domain["discovered_capabilities"] = [{
+        "capability_id": "architecture-event-modeling",
+        "name": "Event Modeling",
+        "category": "system_design",
+        "description": "Model domain events.",
+        "source": "Architecture review",
+        "status": "VERIFIED",
+        "validation_evidence": [],
+    }]
+    with pytest.raises(RuntimeError):
+        _validate_capabilities(capabilities)
+
+
+def test_capability_validator_rejects_duplicate_registry_records(capabilities):
+    domain = capabilities["domain_capabilities"]
+    record = {
+        "capability_id": "architecture-event-modeling",
+        "name": "Event Modeling",
+        "category": "system_design",
+        "description": "Model domain events.",
+        "source": "Architecture review",
+        "status": "UNVERIFIED",
+        "validation_evidence": [],
+    }
+    domain["discovered_capabilities"] = [record, dict(record, capability_id="architecture-event-modeling-v2")]
+    with pytest.raises(RuntimeError):
+        _validate_capabilities(capabilities)
+
+
+def test_capability_validator_enforces_future_expansion_safety(capabilities):
+    capabilities["domain_capabilities"]["expansion_policy"]["runtime_persistence_required"] = False
+    with pytest.raises(RuntimeError):
+        _validate_capabilities(capabilities)
