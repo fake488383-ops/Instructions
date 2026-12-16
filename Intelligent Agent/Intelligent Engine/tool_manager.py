@@ -144,10 +144,10 @@ def may_remove_tool(
 
 def build_tool_removal_plan(
     tool_name: str, *, now: datetime | None = None,
-    metadata_path: Path = TOOL_USAGE_PATH, active_consumers: int = 0,
-    active_tasks: int = 0, dependencies_present: bool = False,
-    project_references_present: bool = False, rollback_required: bool = False,
-    task_requirements_present: bool = False,
+    metadata_path: Path = TOOL_USAGE_PATH, active_consumers: int | None = None,
+    active_tasks: int | None = None, dependencies_present: bool | None = None,
+    project_references_present: bool | None = None, rollback_required: bool | None = None,
+    task_requirements_present: bool | None = None,
 ) -> dict[str, Any]:
     """Engine decision packet for 30-day-unused tools; actual uninstall is host-executed."""
     item = _read_usage(metadata_path).get(tool_name)
@@ -183,10 +183,12 @@ def build_tool_removal_plan(
 
 
 def record_tool_removal(
-    tool_name: str, *, host_removal_evidence: str,
+    tool_name: str, *, host_removal_evidence: str, approved_plan: dict[str, Any],
     metadata_path: Path = TOOL_USAGE_PATH,
 ) -> dict[str, Any]:
     """Forget metadata only after the connected host agent confirms real removal."""
+    if not isinstance(approved_plan, dict) or approved_plan.get("status") != "READY_FOR_HOST_REMOVAL" or approved_plan.get("tool", {}).get("tool_name") != tool_name:
+        raise PermissionError("A current Engine-approved removal plan for this exact tool is required.")
     if not host_removal_evidence.strip():
         raise ValueError("Evidence of actual host-side removal is required.")
     data = _read_usage(metadata_path)
