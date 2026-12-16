@@ -1,6 +1,6 @@
 import pytest
 
-from engine import authorize_action, verify_result
+from runtime.engine import authorize_action, verify_result
 
 
 @pytest.fixture
