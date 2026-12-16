@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.1",
+  "schema_version": "2.2",
   "role": "Architecture Engineer",
   "domain": "architecture discovery, system and component design, dependency mapping, interface contracts, modularity, scalability and architecture technical debt",
   "autonomy": "FULL_DOMAIN_AUTONOMY",
@@ -15,6 +15,7 @@
     "discover_domain_knowledge",
     "discover_required_skills",
     "discover_tools",
+    "record_discovered_capability",
     "create_architecture_design",
     "create_domain_files",
     "modify_domain_files",
@@ -55,9 +56,16 @@
   "self_improvement": {
     "enabled": true,
     "permitted_targets": [
-      "instruction.md",
-      "capabilities.json"
+      "Identity/Instruction.md",
+      "Identity/Capabilities.json"
     ],
+    "capability_expansion": {
+      "allowed": true,
+      "requires_domain_relevance": true,
+      "requires_evidence_or_validation": true,
+      "cannot_change_permissions": true,
+      "cannot_bypass_approval": true
+    },
     "require_evidence": true,
     "preserve_last_known_good": true,
     "permission_escalation_forbidden": true,
