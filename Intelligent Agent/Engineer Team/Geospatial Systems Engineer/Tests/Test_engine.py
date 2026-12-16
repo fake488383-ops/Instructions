@@ -504,3 +504,12 @@ def test_autonomous_discovery_finds_capitalized_test_engine_filename():
     from Runtime.Engine import discover_relevant_tests
     plan = discover_relevant_tests()
     assert any(path.name == "Test_engine.py" for path in plan["test_files"])
+
+
+def test_engineer_role_and_full_domain_capability_catalogue(capabilities):
+    document = _load(CAPABILITIES_PATH)
+    assert document["role"] == "Geospatial Systems Engineer"
+    domain = _validate_capabilities(document)
+    assert set(["geospatial_data_modeling","coordinate_systems","spatial_analysis","mapping_visualization","geospatial_services","spatial_validation"]) <= set(domain["starter_capability_categories"])
+    assert len(domain["starter_capability_categories"]) >= 6
+    assert domain["mode"] == "SELF_DISCOVERING_AND_EXPANDING"

@@ -504,3 +504,12 @@ def test_autonomous_discovery_finds_capitalized_test_engine_filename():
     from Runtime.Engine import discover_relevant_tests
     plan = discover_relevant_tests()
     assert any(path.name == "Test_engine.py" for path in plan["test_files"])
+
+
+def test_engineer_role_and_full_domain_capability_catalogue(capabilities):
+    document = _load(CAPABILITIES_PATH)
+    assert document["role"] == "Governance Engineer"
+    domain = _validate_capabilities(document)
+    assert set(["policy_design","governance_controls","decision_traceability","compliance_mapping","risk_controls","governance_validation"]) <= set(domain["starter_capability_categories"])
+    assert len(domain["starter_capability_categories"]) >= 6
+    assert domain["mode"] == "SELF_DISCOVERING_AND_EXPANDING"
