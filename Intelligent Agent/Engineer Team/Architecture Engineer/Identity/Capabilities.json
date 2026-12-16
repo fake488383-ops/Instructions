@@ -72,7 +72,24 @@
       "preserve_existing_verified_capabilities": true,
       "permission_escalation_allowed": false,
       "permission_file_modification_allowed": false,
-      "cross_domain_capability_ownership_allowed": false
+      "cross_domain_capability_ownership_allowed": false,
+      "runtime_persistence_required": true,
+      "atomic_write_required": true,
+      "verified_capabilities_reused": true,
+      "duplicate_capabilities_rejected": true
+    },
+    "discovered_capabilities": [],
+    "capability_registry": {
+      "storage": "This array in Identity/Capabilities.json is the single source of truth for discovered reusable Architecture capabilities.",
+      "statuses": [
+        "UNVERIFIED",
+        "VERIFIED"
+      ],
+      "verified_requirement": "VERIFIED records must include reproducible validation_evidence.",
+      "reuse": "The Runtime exposes verified records to the next task assessment; the connected IDE AI Agent decides whether a record applies.",
+      "persistence": "Runtime validates records and atomically replaces this JSON file; a failed staged write must leave the previous file intact.",
+      "duplicate_policy": "Stable capability_id and normalized name prevent duplicate records; updates increment the record version.",
+      "governance": "Registry entries never grant permissions, cross-domain ownership, or protected-file access."
     }
   }
 }
