@@ -20,16 +20,6 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 
 ## 5 Task Final Report
 
-- **COMPLETION:** Har task ke end ya pause par `Task Final Report` CLI/conversation mein show karo. Report display-only ho; user ki request ke baghair report file create na karo. Sirf actual changes aur verified results report karo; `PASS` invent na karo.
-- **DYNAMIC TABLES:** Columns ki tadaad aur order same rahenge. Har item apne alag cell mein aaye; zaroorat par rows neeche add hon. Table aur column width, aur row height, content ke mutabiq automatically adjust hon.
-- **BEFORE:** Show the feature name if it exists; otherwise, show `Missing`.
-- **AFTER:** Show only the name of each feature newly added and integrated into the project.
-- **ENGINEER SUMMARY:** In `Engineer Title`, use the exact Engineer name/title listed in `Intelligent System/Engineer Team/` for each Engineer who actually worked on the task. Include no other or invented Engineer names. In `Short Contribution`, briefly describe that Engineer's actual contribution.
-- **TESTING SUMMARY:** Show the actual tool names used, testing types (e.g. Unit, Integration, End-to-End), tested child-feature names, measured performance (ms/seconds/minutes), test count, and `PASS`/`FAIL`.
-- **EXECUTION SUMMARY:** Show only actual build output EXE files that were successfully built and launched; do not list source files, project files, or unlaunched artifacts. Add one row per launched EXE with its exact Debug/Release mode and EXE name, real-time measured startup time, CPU, RAM, GPU, and Disk I/O, plus `PASS`/`FAIL`. Use `N/A` for any metric that cannot be measured; never estimate or invent values.
-- **PROBLEM & SOLUTION:** Update in real time while the Agent works. Add each actual problem briefly in the `Problem` column and its matching solution in the same row of the `Solution` column. List each new problem on the next row in occurrence order. Use `Pending` until resolved, then record the actual solution. Write `None` if no problems occur.
-- **SUGGESTION SUMMARY:** Generate exactly 7 project-relevant feature suggestions in the final report, based on the project's current state. Use one table column with 7 numbered rows; each row shows the feature title and a short description of its expected benefit. Show the 8th row as `Apply All`; apply all seven suggestions only after user approval.
-
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
   <colgroup>
     <col width="0.8333%"/>
