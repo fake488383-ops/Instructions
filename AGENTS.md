@@ -23,6 +23,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **BEFORE:** Har feature ka existing naam likho; agar feature project mein mojood nahi, sirf `missing` likho.
 - **AFTER:** AI prompt ke zariye project mein add kiye gaye feature ka sirf naam likho.
 - **ENGINEER SUMMARY:** Har column mein 4 Engineers tak dikhayein; har Engineer ke liye Team se uska actual naam aur uske kaam ka bohat short description likhein. 4 se zyada Engineers hon to agla column add karein.
+- **TESTING SUMMARY:** Test Executor ki jagah actual testing tool ka naam, Test Category mein testing type, Target Feature mein tested child feature ka naam, Latency mein short time (e.g. `200 ms`), Count mein total test number aur Status mein sirf `PASS` ya `FAIL` likho.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
