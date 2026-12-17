@@ -21,7 +21,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 ## 5 Task Final Report
 
 - **COMPLETION:** Har task ke end ya pause par `Task Final Report` CLI/conversation mein show karo. Report display-only ho; user ki request ke baghair report file create na karo. Sirf actual changes aur verified results report karo; `PASS` invent na karo.
-- **DYNAMIC TABLES:** `BEFORE` aur `AFTER` mein har feature apne alag column/cell mein show ho. Ek feature column mein multiple features na rakho. Features jitne hon, columns utne hi generate karo. Column width content ke mutabiq aur row height content ke mutabiq automatically adjust ho; fixed widths, heights, ya predefined feature columns use na karo.
+- **DYNAMIC TABLES:** Columns ki tadaad aur order same rahenge. Har item apne alag cell mein aaye; zaroorat par rows neeche add hon. Table aur column width, aur row height, content ke mutabiq automatically adjust hon.
 - **BEFORE:** Show the feature name if it exists; otherwise, show `Missing`.
 - **AFTER:** Show only the name of each feature newly added and integrated into the project.
 - **ENGINEER SUMMARY:** In `Engineer Title`, use the exact Engineer name/title listed in `Intelligent System/Engineer Team/` for each Engineer who actually worked on the task. Include no other or invented Engineer names. In `Short Contribution`, briefly describe that Engineer's actual contribution.
