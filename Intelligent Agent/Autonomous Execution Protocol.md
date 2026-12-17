@@ -35,6 +35,7 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 9. **Audit gate:** Intelligent Engine validates Engineer reports, test evidence, acceptance criteria, permissions, architecture compliance and both QA outcomes. Missing, stale, contradictory or unverifiable evidence is not PASS.
 10. **Repair loop:** Intelligent Agent routes each defect to its narrowest responsible owner. Domain Engineer fixes domain defects; connected IDE AI Agent performs authorized host operations for host issues. Engineer self-tests, then relevant QA roles retest. Intelligent Engine re-audits. Do not repeat an unchanged failing action without new diagnosis.
 11. **Delivery:** only after all required gates pass, Intelligent Agent coordinates delivery and Intelligent Engine confirms evidence-backed completion. Present the Task Final Report in the connected AI Agent conversation; do not create a report file unless explicitly requested.
+12. **Final Release Launch:** immediately after generating the Task Final Report, automatically launch the Release-mode EXE belonging to the exact application/target worked on in that DO Task. Discover and verify the correct target and Release artifact from the project/build configuration; never launch an unrelated application's EXE. Record the launch result in the report.
 
 ## C. Engineer team and activation evidence
 
