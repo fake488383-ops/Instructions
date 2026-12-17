@@ -25,6 +25,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **ENGINEER SUMMARY:** Har column mein 4 Engineers tak dikhayein; har Engineer ke liye Team se uska actual naam aur uske kaam ka bohat short description likhein. 4 se zyada Engineers hon to agla column add karein.
 - **TESTING SUMMARY:** Test Executor ki jagah actual testing tool ka naam, Test Category mein testing type, Target Feature mein tested child feature ka naam, Latency mein short time (e.g. `200 ms`), Count mein total test number aur Status mein sirf `PASS` ya `FAIL` likho.
 - **EXECUTION SUMMARY:** Execution Type mein real-time built EXE ka naam likho; Matrix mein us EXE ki Startup, CPU, RAM, GPU aur Disk I/O performance values; Status mein sirf `PASS` ya `FAIL`.
+- **PROBLEM & SOLUTION:** Kaam ke dauran har problem aur uska short solution saamne wali column mein likho; har nayi pair alag next row mein ho.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
