@@ -21,8 +21,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 ## 5 Task Final Report
 
 - **BEFORE:** Har feature ka existing naam likho; agar feature project mein mojood nahi, sirf `missing` likho.
-- **AFTER:** Sirf un features ke naam likho jo is task ke dauran project mein add kiye gaye hon.
-- **AFTER:** AI prompt ke zariye project mein add kiye gaye naye feature ka sirf naam likho.
+- **AFTER:** AI prompt ke zariye project mein add kiye gaye feature ka sirf naam likho.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
