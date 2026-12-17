@@ -26,6 +26,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **TESTING SUMMARY:** Test Executor ki jagah actual testing tool ka naam, Test Category mein testing type, Target Feature mein tested child feature ka naam, Latency mein short time (e.g. `200 ms`), Count mein total test number aur Status mein sirf `PASS` ya `FAIL` likho.
 - **EXECUTION SUMMARY:** Execution Type mein real-time built EXE ka naam likho; Matrix mein us EXE ki Startup, CPU, RAM, GPU aur Disk I/O performance values; Status mein sirf `PASS` ya `FAIL`.
 - **PROBLEM & SOLUTION:** Kaam ke dauran har problem aur uska short solution saamne wali column mein likho; har nayi pair alag next row mein ho.
+- **SUGGESTION SUMMARY:** Kul 7 suggestions do; har suggestion mein feature ka naam aur uska short benefit description likho. Suggestions ko 1 se 7 tak alag rows mein dikhayo; number 8 par `Apply All` ho, jise select karne se tamam 7 suggestions ek saath apply hon.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
@@ -167,7 +168,13 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
     <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="120" style="text-align:left;vertical-align:top">1. Feature Title — Short benefit description</td></tr>
-    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">Apply All</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">1. Feature Name — Short Description</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">2. Feature Name — Short Description</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">3. Feature Name — Short Description</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">4. Feature Name — Short Description</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">5. Feature Name — Short Description</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">6. Feature Name — Short Description</td></tr>
+    <tr><td colspan="120" style="text-align:left;vertical-align:top">7. Feature Name — Short Description</td></tr>
+    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">8. Apply All</td></tr>
   </tbody>
 </table>
