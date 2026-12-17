@@ -24,7 +24,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **AFTER:** AI prompt ke zariye project mein add kiye gaye feature ka sirf naam likho.
 - **ENGINEER SUMMARY:** Har column mein 4 Engineers tak dikhayein; har Engineer ke liye Team se uska actual naam aur uske kaam ka bohat short description likhein. 4 se zyada Engineers hon to agla column add karein.
 - **TESTING SUMMARY:** Test Executor ki jagah actual testing tool ka naam, Test Category mein testing type, Target Feature mein tested child feature ka naam, Latency mein short time (e.g. `200 ms`), Count mein total test number aur Status mein sirf `PASS` ya `FAIL` likho.
-- **EXECUTION SUMMARY:** Execution Type mein real-time built EXE ka naam likho; Matrix mein us EXE ki Startup, CPU, RAM, GPU aur Disk I/O performance values; Status mein sirf `PASS` ya `FAIL`.
+- **EXECUTION SUMMARY:** Execution Type mein real-time built EXE ka naam; Matrix mein Startup time, CPU, RAM, GPU aur Disk I/O ki values ek hi row mein horizontal order mein; Status mein sirf `PASS` ya `FAIL` likho. Matrix values vertical rows mein na dikhayein.
 - **PROBLEM & SOLUTION:** Kaam ke dauran har problem aur uska short solution saamne wali column mein likho; har nayi pair alag next row mein ho.
 - **SUGGESTION SUMMARY:** Kul 7 suggestions do; har suggestion mein feature ka naam aur uska short benefit description likho. Suggestions ko 1 se 7 tak alag rows mein dikhayo; number 8 par `Apply All` ho, jise select karne se tamam 7 suggestions ek saath apply hon.
 
