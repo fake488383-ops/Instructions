@@ -570,6 +570,8 @@ def run_due_cleanup(now: datetime | None = None, *, force: bool = False) -> dict
                     "status": "NOT_DUE",
                     "next_interval_hours": CLEANUP_INTERVAL_HOURS,
                     "last_successful_run_at": last_success,
+                    "tool_cleanup_candidates": unused_tool_candidates(now=current),
+                    "tool_cleanup_retention_days": UNUSED_TOOL_RETENTION_DAYS,
                 }
         except (TypeError, ValueError):
             pass
@@ -587,7 +589,9 @@ def run_due_cleanup(now: datetime | None = None, *, force: bool = False) -> dict
         "status": "PASS" if not result.errors else "PARTIAL",
         "result": asdict(result),
         "last_successful_run_at": state.get("last_successful_run_at"),
-        "execution_scope": "Engine startup/workflow entry only; no background run while Engine is stopped.",
+        "tool_cleanup_candidates": unused_tool_candidates(now=current),
+        "tool_cleanup_retention_days": UNUSED_TOOL_RETENTION_DAYS,
+        "execution_scope": "Engine startup/workflow entry only; no background run while Engine is stopped. The connected AI Agent must invoke the MCP cleanup capability with live safety-check results.",
     }
 
 # --- Planner.py ---
@@ -1214,14 +1218,14 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
 # --- Managed_dependencies.py ---
 """Intelligent Engine-side policy and usage metadata for managed tools.
 
-Task-required dependencies are stored under Intelligent Agent/Runtime/Dependencies/. This module only evaluates usage metadata and cleanup eligibility; it never installs, updates, or uninstalls software.
+Task-required managed Python packages are stored directly under Intelligent Agent/Tool Manager/. This module evaluates usage metadata and cleanup eligibility; the connected MCP host capability performs verified installation/removal.
 """
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 from typing import Any
 
-MANAGED_DEPENDENCIES_ROOT = "Intelligent Agent/Runtime/Dependencies"
+MANAGED_DEPENDENCIES_ROOT = "Intelligent Agent/Tool Manager"
 ENGINE_ROOT = Path(__file__).resolve().parent.parent
 TOOL_USAGE_PATH = ENGINE_ROOT / "runtime" / "tool_usage.json"
 UNUSED_TOOL_RETENTION_DAYS = 30
@@ -1256,17 +1260,21 @@ def record_tool_usage(
         raise ValueError("Tool identity, owner, install path/scope, verified version, task ID, and evidence are required.")
     timestamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
     data = _read_usage(metadata_path)
+    previous = data.get(tool_name, {})
     data[tool_name] = {
+        **previous,
         "tool_name": tool_name,
-        "owner": owner,
+        "owner": previous.get("owner", owner),
         "install_path": install_path,
         "install_scope": install_scope,
         "version": version,
         "task_id": task_id,
         "verification_evidence": verification_evidence,
-        "consumers": sorted(set(consumers or [])),
-        "dependencies": sorted(set(dependencies or [])),
+        "consumers": sorted(set(previous.get("consumers", [])) | set(consumers or [])),
+        "dependencies": sorted(set(previous.get("dependencies", [])) | set(dependencies or [])),
+        "installed_at": previous.get("installed_at", timestamp),
         "last_used_at": timestamp,
+        "usage_count": int(previous.get("usage_count", 0)) + 1,
         "verification": "RECORDED_AFTER_REAL_HOST_INVOCATION",
     }
     metadata_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1316,13 +1324,13 @@ def assess_tool_need(
         "policy": [
             "Check existing host and shared installations before installing",
             "Reuse compatible tools and avoid duplicate installations",
-            "An Engineer may install a missing tool genuinely required for its domain task within permissions",
+            "An Engineer requests only task-required missing tools; Intelligent Agent coordinates installation through the authorized MCP capability directly inside Tool Manager",
             "Intelligent Agent coordinates tool discovery and task-scoped installation; the responsible Engineer performs authorized installation, while Intelligent Engine verifies policy compliance and evidence",
-            "Runtime/Dependencies is a storage target only; it is not an autonomous service or installer",
+            "Tool Manager is the single flat shared storage location; the MCP host capability installs task-required Python packages directly inside it",
             "Validate domain relevance, compatibility, dependencies, security, licensing, permissions, and sharing scope",
             "Require Owner approval for paid subscriptions, license purchases, credentials, and high-risk or system-wide changes unless already explicitly authorized",
-            "Record actual install scope/path, version, consumers, dependencies, last-used time, and verification evidence after real use",
-            "A 30-day-unused tool is only a removal candidate; check all consumers, active tasks, project references, dependencies, and task requirements first",
+            "Record installation metadata, and update last-used timestamp after every actual managed-tool invocation through record_managed_tool_usage",
+            "After 30 days without recorded use, remove a managed package automatically only when the MCP host cleanup operation verifies no active task/consumer, rollback need, task requirement, project manifest reference, or dependent package",
             "Do not claim a tool is installed or verified without live host evidence",
             "Never bypass host permissions or security controls",
         ],
