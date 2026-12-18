@@ -11,7 +11,7 @@ Yeh single universal MCP Server hai. MCP-compatible IDE AI clients isi server se
 
 ## Autonomous workflow
 
-Client `autonomous_workflow_contract` discover/call kare aur `Intelligent Agent/Autonomous Execution Protocol.md` follow kare. `Follow AGENTS.md` ka matlab sirf plan print karna nahi: live connection, real Engine startup, 25 distinct Engineer assessments, runtime checks, automated tests, current EXE/application launch aur real GUI interactions verify karna hai. Engine evidence evaluate karta hai aur defect ke mutabiq Domain Engineer ya host execution ko assign karta hai. Repair, self-test aur QA retest repeat hon jab tak tamam mandatory applicable checks pass na hon.
+Client `autonomous_workflow_contract` discover/call kare aur `Intelligent Agent/Autonomous Execution Protocol.md` follow kare. `Follow AGENTS.md` ka matlab sirf plan print karna nahi: live connection, real Engine startup, 25 distinct Engineer assessments, runtime checks, automated tests, current EXE/application launch aur real GUI interactions verify karna hai. Intelligent Agent Engineers ko activate/assign karta, defects ko responsible Domain Engineer ya connected AI Agent tak route karta aur repair/retest coordinate karta hai. Intelligent Engine evidence, permissions, governance aur QA gates independently audit karta hai. Repair, self-test aur QA retest repeat hon jab tak tamam mandatory applicable checks pass na hon.
 
 MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur host-capability layer hai. MCP protocol kisi external AI client ko force nahi kar sakta; client ko tool results consume karke same task mein execution continue karna hota hai. GUI checks ke liye connected client mein desktop/UI interaction capability zaroori hai.
 
