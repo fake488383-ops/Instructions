@@ -60,7 +60,7 @@ class RuntimeToolsTests(unittest.TestCase):
         with patch("runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
             result = self.tools["install_python_packages"](["sample-package==1.2.3"])
         self.assertEqual(result["status"], "PASS")
-        self.assertEqual(result["install_target"], "Intelligent Agent/Tool Manager/python-packages")
+        self.assertEqual(result["install_target"], "Intelligent Agent/Runtime/Dependencies/python-packages")
         self.assertIn("--target", run.call_args.args[0])
         with self.assertRaises(ValueError):
             self.tools["install_python_packages"](["https://example.invalid/package.whl"])
