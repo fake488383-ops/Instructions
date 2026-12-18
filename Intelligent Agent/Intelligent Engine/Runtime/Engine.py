@@ -608,7 +608,7 @@ def create_plan(prompt: str) -> dict[str, Any]:
         "required_decisions": [
             "Analyze the existing project and user acceptance criteria",
             "Choose architecture and exact file locations before editing",
-            "Select only relevant Engineer profiles",
+            "Assess all 25 Engineer profiles in canonical order; select only domain-relevant Engineers for implementation",
             "Identify required tools and verify them before installation",
             "Define automated and practical QA acceptance checks",
             "Define completion evidence and final report contents",
@@ -1428,7 +1428,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
 def _fast_execution_contract() -> dict[str, Any]:
     """Return the execution policy consumed by the connected IDE AI Agent."""
     return {
-        "profile": "FAST_SELECTIVE_PARALLEL",
+        "profile": "ALL_25_ASSESS_PARALLEL_EXECUTION",
         "execution_owner": "Connected IDE AI Agent",
         "reporting_owner": "Intelligent Agent",
         "report_transport": "Structured Engineer and QA reports are submitted through MCP evidence tools; MCP stores raw evidence only.",
@@ -1646,7 +1646,7 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
         "execution_directive": directive,
     }
 
-# --- Agent.py ---
+# --- CLI entry point (Engine.py) ---
 """Intelligent Engine CLI entry point for readiness and evidence evaluation."""
 import argparse
 import json
