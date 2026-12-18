@@ -56,7 +56,7 @@ class RuntimeToolsTests(unittest.TestCase):
         for command, args in cases:
             with self.subTest(command=command, args=args):
                 with self.assertRaises(PermissionError): self.tools["run_project_command"](command, args)
-    def test_python_packages_install_only_inside_managed_dependencies(self):
+    def test_python_packages_install_only_inside_tool_manager(self):
         with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
             result = self.tools["install_python_packages"](["sample-package==1.2.3"], "Backend Engineer", "IS-TOOLS-001")
         self.assertEqual(result["status"], "PASS")
@@ -95,6 +95,35 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertEqual(result["retention_days"], 30)
         self.assertEqual(result["results"][0]["status"], "RETAIN")
         self.assertTrue(usage.exists())
+
+    def test_cleanup_removes_only_verified_unused_tool_manager_distribution(self):
+        tool_root = self.root / "Intelligent Agent" / "Tool Manager"
+        package = tool_root / "sample_pkg"
+        dist_info = tool_root / "sample_pkg-1.0.dist-info"
+        package.mkdir(parents=True)
+        dist_info.mkdir(parents=True)
+        (package / "__init__.py").write_text("VALUE = 1\n", encoding="utf-8")
+        (dist_info / "METADATA").write_text("Metadata-Version: 2.1\nName: sample-pkg\nVersion: 1.0\n", encoding="utf-8")
+        (dist_info / "RECORD").write_text(
+            "sample_pkg/__init__.py,,\nsample_pkg-1.0.dist-info/METADATA,,\nsample_pkg-1.0.dist-info/RECORD,,\n",
+            encoding="utf-8",
+        )
+        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage.parent.mkdir(parents=True)
+        usage.write_text(json.dumps({
+            "sample-pkg": {"tool_name": "sample-pkg", "last_used_at": "2000-01-01T00:00:00+00:00"}
+        }), encoding="utf-8")
+
+        result = self.tools["cleanup_unused_managed_tools"](
+            [], [], [], [],
+            "Checked active tasks, running consumers, rollback needs and current task requirements; none use sample-pkg."
+        )
+
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["results"][0]["status"], "REMOVED")
+        self.assertFalse(package.exists())
+        self.assertFalse(dist_info.exists())
+        self.assertEqual(json.loads(usage.read_text(encoding="utf-8")), {})
 
     def test_project_exe_launch_is_workspace_scoped(self):
         artifact = self.root / "build" / "sample.exe"
