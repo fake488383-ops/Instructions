@@ -25,7 +25,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **BEFORE / AFTER:** Dono columns mein actual feature names aur unki state show karo; absent feature ko `missing` likho.
 - **ENGINEER SUMMARY:** Har active Engineer ka naam aur short contribution do.
 - **TESTING SUMMARY:** Actual tool, test type, feature, measured MATRIX value, test number aur PASS/FAIL status do.
-- **EXECUTION SUMMARY:** Launched EXE ka actual naam aur Startup, CPU, RAM, GPU, Disk I/O ki real-time values show karo; `PASS / FAIL` placeholder ki jagah actual status show karo.
+- **EXECUTION SUMMARY:** Har launched EXE (Debug/Release) ki separate row banao; `Execution Type` mein actual EXE name aur `MATRIX` mein Startup, CPU, RAM, GPU aur Disk I/O ki values unki headings ke saamne show karo; `Status` mein actual PASS/FAIL do.
 - **PROBLEM & SOLUTION:** `Problem` aur `Solution` placeholder text hain; actual problem aur kiya gaya solution real-time mein inhi fields mein show karo.
 - **SUGGESTION SUMMARY:** 7 numbered feature suggestions do; number 8 hamesha `Apply All` ho.
 
