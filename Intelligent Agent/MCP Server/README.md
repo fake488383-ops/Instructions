@@ -34,7 +34,7 @@ The Tool Manager is a flat shared location. The MCP server exposes host capabili
 
 At Engine startup/workflow entry, the connected AI Agent reads the lifecycle candidates and invokes `cleanup_unused_managed_tools` with four evidence-based lists: `active_task_tool_names`, `active_consumer_tool_names`, `rollback_required_tool_names` and `task_required_tool_names`. An empty list means that category was actually checked and no tool is affected; unknown status must not be represented as empty. The cleanup call also requires non-empty written evidence of the live active-task, running-process/consumer, rollback and current-task checks. Cleanup only removes files owned by a verified Python distribution under Tool Manager. The operation records removals in Engine runtime metadata. The 30-day cleanup is triggered by an active Engine/connected workflow invocation; no claim of background cleanup while the host is stopped is made.
 
-The server accepts `INTELLIGENT_AGENT_ROOT` only when it resolves to the same Intelligent Agent folder that contains this MCP Server. The obsolete `INTELLIGENT_SYSTEM_ROOT` fallback is not used. Without the new variable, the server resolves its own parent folder, avoiding dependence on a stale absolute path.
+The server accepts `INTELLIGENT_AGENT_ROOT` only when it resolves to the same Intelligent Agent folder that contains this MCP Server. The obsolete `INTELLIGENT_SYSTEM_ROOT` fallback is ignored. In the IDE MCP config, either omit the root variable (the server resolves its own parent folder) or set `INTELLIGENT_AGENT_ROOT` to the exact `Intelligent Agent` directory; never point it to the repository root or the old `Intelligent System` folder.
 
 ## Verification
 
