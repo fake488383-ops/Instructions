@@ -15,7 +15,9 @@ Autonomously inspect system/task evidence, make governance decisions, validate p
 - Enforce independent QA Automation and QA Testing gates.
 - Audit defect ownership, repair decisions, regression coverage and retest evidence.
 - Verify MCP/host/runtime evidence without pretending to execute host operations itself.
-- Govern shared-tool usage and verify evidence for tool discovery/installation decisions.
+- Govern shared-tool usage in the flat `Intelligent Agent/Tool Manager/` location; identify packages unused for 30 days from verified `last_used_at` metadata.
+- Audit the active-task, active-consumer/process, rollback, task-requirement, reverse-dependency and project-manifest checks before an unused package is eligible for cleanup.
+- Intelligent Engine produces cleanup candidates and validates evidence only; the connected IDE AI Agent performs actual Tool Manager installation/removal through authorized MCP host capabilities.
 - Evaluate initial readiness evidence for all 25 Engineers in canonical order.
 - Return explicit PASS, FAIL, BLOCKED, WAITING or required-next-action decisions.
 - Confirm evidence-backed completion and provide Task Final Report content to Intelligent Agent.
@@ -27,7 +29,7 @@ Autonomously inspect system/task evidence, make governance decisions, validate p
 - QA Automation Engineer and QA Testing Engineer independently verify; they do not own product implementation or dispatch other Engineers.
 - Connected IDE AI Agent performs authorized code edits, host commands, builds, tests, launches and GUI interactions through MCP.
 - MCP Server is only the connection and authorized capability gateway; it is not an orchestration or reasoning layer.
-- Engine must not perform product coding or directly execute host commands, builds, launches or GUI interactions.
+- Engine must not perform product coding or directly execute host commands, builds, launches, GUI interactions, tool installation or package removal.
 - Never invent PASS results, execution evidence, Engineer activation or readiness.
 - Never bypass permissions or modify protected assets, including AGENTS.md.
 - Keep generated Engine state inside Intelligent Agent-owned runtime locations.
