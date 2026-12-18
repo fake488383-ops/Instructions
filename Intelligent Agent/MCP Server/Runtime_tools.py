@@ -85,6 +85,25 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             raise PermissionError("Git internals and sensitive credential files are not accessible through MCP workspace tools.")
         return rel
 
+    tool_root = resolve_path("Intelligent Agent/Tool Manager")
+    usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+
+    def normalize_package_name(value: str) -> str:
+        return re.sub(r"[-_.]+", "-", value).casefold()
+
+    def load_tool_usage() -> dict[str, Any]:
+        try:
+            value = json.loads(usage_path.read_text(encoding="utf-8"))
+            return value if isinstance(value, dict) else {}
+        except (OSError, ValueError, TypeError):
+            return {}
+
+    def save_tool_usage(value: dict[str, Any]) -> None:
+        usage_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = usage_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(temporary, usage_path)
+
     def require(scope: str, details: str) -> dict[str, Any] | None:
         refresh_policy()
         if scope in policy["grants"]:
@@ -197,57 +216,245 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
 
     @mcp.tool()
     def install_python_packages(packages: list[str], engineer_name: str, task_id: str) -> dict[str, Any]:
-        """Install task-required Python packages into Intelligent Agent/Runtime/Dependencies/python-packages only; never changes the global Python environment."""
+        """Install task-required Python packages directly under the flat Tool Manager root."""
         if not isinstance(packages, list) or not packages or len(packages) > 30:
             raise ValueError("Provide between 1 and 30 package names.")
         if not engineer_name.strip() or not task_id.strip():
-            raise ValueError("engineer_name and task_id are required for managed dependency usage records.")
+            raise ValueError("engineer_name and task_id are required.")
         for package in packages:
             if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}(?:==[A-Za-z0-9][A-Za-z0-9_.+-]{0,39})?", package):
                 raise ValueError(f"Unsafe package specification: {package!r}. Use a package name or exact == version pin.")
-        target = resolve_path("Intelligent Agent/Runtime/Dependencies/python-packages")
-        approval = require("dependencies.install", "Install task-required Python packages into the Intelligent Agent managed dependency directory")
+
+        approval = require("dependencies.install", "Install task-required Python packages directly inside Intelligent Agent/Tool Manager")
         if approval:
             return approval
-        target.mkdir(parents=True, exist_ok=True)
-        completed = subprocess.run(
-            [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--target", str(target), *packages],
-            cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=300, shell=False, check=False,
-        )
-        if completed.returncode == 0:
-            if str(target) not in sys.path:
-                sys.path.insert(0, str(target))
-            usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+        tool_root.mkdir(parents=True, exist_ok=True)
+        existing = {
+            normalize_package_name(dist.metadata.get("Name", "")): dist
+            for dist in importlib.metadata.distributions(path=[str(tool_root)])
+            if dist.metadata.get("Name")
+        }
+        conflicts = []
+        already_present = []
+        for spec in packages:
+            requested_name, _, requested_version = spec.partition("==")
+            dist = existing.get(normalize_package_name(requested_name))
+            if dist:
+                if requested_version and dist.version != requested_version:
+                    conflicts.append({"package": requested_name, "installed_version": dist.version,
+                                      "requested_version": requested_version})
+                else:
+                    already_present.append({"package": requested_name, "version": dist.version})
+        if conflicts:
+            return {"status": "VERSION_CONFLICT", "conflicts": conflicts,
+                    "install_target": relative_name(tool_root),
+                    "message": "Existing managed versions were preserved; no overwrite or duplicate installation was attempted."}
+
+        missing = [spec for spec in packages
+                   if normalize_package_name(spec.split("==", 1)[0]) not in existing]
+        completed = None
+        if missing:
+            completed = subprocess.run(
+                [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                 "--target", str(tool_root), *missing],
+                cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=300, shell=False, check=False,
+            )
+            if completed.returncode != 0:
+                return {"status": "FAIL", "packages": missing, "install_target": relative_name(tool_root),
+                        "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
+                        "stderr": completed.stderr[-MAX_OUTPUT_CHARS:]}
+
+        if str(tool_root) not in sys.path:
+            sys.path.insert(0, str(tool_root))
+        usage = load_tool_usage()
+        requested_names = {normalize_package_name(item.split("==", 1)[0]) for item in packages}
+        for distribution in importlib.metadata.distributions(path=[str(tool_root)]):
+            name = distribution.metadata.get("Name", "")
+            if not name or normalize_package_name(name) not in requested_names:
+                continue
+            previous = usage.get(name, {})
+            now = datetime.now(timezone.utc).isoformat()
+            dependencies = set()
+            for requirement in distribution.requires or []:
+                dependency = re.split(r"[<>=!~;\[]", requirement, maxsplit=1)[0].strip()
+                if dependency:
+                    dependencies.add(normalize_package_name(dependency))
+            usage[name] = {
+                **previous,
+                "tool_name": name, "owner": previous.get("owner", engineer_name),
+                "install_path": relative_name(tool_root),
+                "install_scope": "intelligent-agent-tool-manager",
+                "version": distribution.version, "task_id": task_id,
+                "installed_at": previous.get("installed_at", now),
+                "last_used_at": previous.get("last_used_at", now),
+                "usage_count": int(previous.get("usage_count", 0)),
+                "verification_evidence": "pip install completed with exit code 0; distribution metadata discovered",
+                "consumers": sorted(set(previous.get("consumers", [])) | {engineer_name}),
+                "dependencies": sorted(dependencies),
+                "verification": "INSTALLED_AND_VERSION_DISCOVERED",
+            }
+        save_tool_usage(usage)
+        return {"status": "PASS", "packages": packages, "already_present": already_present,
+                "installed": missing, "install_target": relative_name(tool_root),
+                "exit_code": 0 if completed is None else completed.returncode,
+                "stdout": "" if completed is None else completed.stdout[-MAX_OUTPUT_CHARS:],
+                "stderr": "" if completed is None else completed.stderr[-MAX_OUTPUT_CHARS:],
+                "usage_record": relative_name(usage_path),
+                "scope": "Flat Tool Manager root only; global Python environment unchanged."}
+
+    @mcp.tool()
+    def record_managed_tool_usage(tool_name: str, engineer_name: str, task_id: str,
+                                  invocation_evidence: str) -> dict[str, Any]:
+        """Record actual use only after the connected agent has invoked a managed tool."""
+        if not all(isinstance(value, str) and value.strip() for value in
+                   (tool_name, engineer_name, task_id, invocation_evidence)):
+            raise ValueError("Tool name, Engineer, task ID and real invocation evidence are required.")
+        usage = load_tool_usage()
+        key = next((name for name in usage if normalize_package_name(name) == normalize_package_name(tool_name)), None)
+        if key is None:
+            raise FileNotFoundError(f"No managed Tool Manager record exists for {tool_name}.")
+        item = usage[key]
+        item["last_used_at"] = datetime.now(timezone.utc).isoformat()
+        item["last_used_by"] = engineer_name
+        item["last_used_task_id"] = task_id
+        item["last_invocation_evidence"] = invocation_evidence.strip()
+        item["usage_count"] = int(item.get("usage_count", 0)) + 1
+        item["consumers"] = sorted(set(item.get("consumers", [])) | {engineer_name})
+        save_tool_usage(usage)
+        return {"status": "USAGE_RECORDED", "tool_name": key,
+                "last_used_at": item["last_used_at"], "usage_count": item["usage_count"]}
+
+    @mcp.tool()
+    def cleanup_unused_managed_tools(active_task_tool_names: list[str],
+                                     active_consumer_tool_names: list[str],
+                                     rollback_required_tool_names: list[str],
+                                     task_required_tool_names: list[str]) -> dict[str, Any]:
+        """Remove 30-day-unused managed Python distributions only after explicit safety checks."""
+        safety_sets = [active_task_tool_names, active_consumer_tool_names,
+                       rollback_required_tool_names, task_required_tool_names]
+        if any(not isinstance(values, list) for values in safety_sets):
+            raise ValueError("All four safety-check lists are required; use empty lists only when verified clear.")
+        approval = require("dependencies.install", "Remove 30-day-unused managed packages after dependency and project-reference checks")
+        if approval:
+            return approval
+
+        usage = load_tool_usage()
+        now = datetime.now(timezone.utc)
+        protected = set().union(*(set(normalize_package_name(x) for x in values) for values in safety_sets))
+        results = []
+        distributions = list(importlib.metadata.distributions(path=[str(tool_root)])) if tool_root.is_dir() else []
+        by_name = {normalize_package_name(d.metadata.get("Name", "")): d for d in distributions if d.metadata.get("Name")}
+        manifest_names = {"pyproject.toml", "setup.cfg", "setup.py", "pipfile", "poetry.lock",
+                          "uv.lock", "pdm.lock", "environment.yml", "environment.yaml"}
+        for name, item in list(usage.items()):
+            normalized = normalize_package_name(name)
             try:
-                usage = json.loads(usage_path.read_text(encoding="utf-8"))
-                if not isinstance(usage, dict):
-                    usage = {}
-            except (OSError, ValueError, TypeError):
-                usage = {}
-            requested_names = {re.sub(r"[-_.]+", "-", item.split("==", 1)[0]).casefold() for item in packages}
-            for distribution in importlib.metadata.distributions(path=[str(target)]):
-                name = distribution.metadata.get("Name", "")
-                normalized = re.sub(r"[-_.]+", "-", name).casefold()
-                if normalized in requested_names:
-                    usage[name] = {
-                        "tool_name": name, "owner": engineer_name, "install_path": relative_name(target),
-                        "install_scope": "intelligent-agent-managed-dependency", "version": distribution.version,
-                        "task_id": task_id, "verification_evidence": "pip install completed with exit code 0",
-                        "consumers": [engineer_name], "dependencies": [],
-                        "last_used_at": datetime.now(timezone.utc).isoformat(),
-                        "verification": "INSTALLED_AND_VERSION_DISCOVERED",
-                    }
-            usage_path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = usage_path.with_suffix(".tmp")
-            temporary.write_text(json.dumps(usage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            os.replace(temporary, usage_path)
-        return {"status": "PASS" if completed.returncode == 0 else "FAIL",
-                "packages": packages, "install_target": relative_name(target),
-                "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
-                "stderr": completed.stderr[-MAX_OUTPUT_CHARS:],
-                "usage_record": "Intelligent Engine/runtime/tool_usage.json" if completed.returncode == 0 else "NOT_RECORDED",
-                "scope": "Intelligent Agent managed dependency location only; global Python environment unchanged."}
+                last_used = datetime.fromisoformat(item.get("last_used_at", item.get("installed_at", "")))
+                if last_used.tzinfo is None:
+                    last_used = last_used.replace(tzinfo=timezone.utc)
+            except (TypeError, ValueError):
+                results.append({"tool_name": name, "status": "RETAIN", "reason": "Missing or invalid usage timestamp."})
+                continue
+            days_unused = (now - last_used).total_seconds() / 86400
+            if days_unused < 30:
+                continue
+            if normalized in protected:
+                results.append({"tool_name": name, "status": "RETAIN", "reason": "Active task, consumer, rollback or task requirement reported."})
+                continue
+            distribution = by_name.get(normalized)
+            if distribution is None:
+                results.append({"tool_name": name, "status": "RETAIN", "reason": "Managed distribution not found; no files were deleted."})
+                continue
+
+            reverse_dependencies = []
+            for other_name, other in by_name.items():
+                if other_name == normalized:
+                    continue
+                for requirement in other.requires or []:
+                    dependency_name = re.split(r"[<>=!~;\[]", requirement, maxsplit=1)[0].strip()
+                    if normalize_package_name(dependency_name) == normalized:
+                        reverse_dependencies.append(other_name)
+            if reverse_dependencies:
+                results.append({"tool_name": name, "status": "RETAIN",
+                                "reason": "Another managed distribution depends on this package.",
+                                "dependents": sorted(set(reverse_dependencies))})
+                continue
+
+            reference_pattern = re.compile(r"(?i)(?<![A-Za-z0-9_.-])" +
+                                           re.escape(name).replace(r"\-", r"[-_.]+") +
+                                           r"(?![A-Za-z0-9_.-])")
+            references = []
+            for current, dirs, files in os.walk(root, topdown=True, followlinks=False):
+                dirs[:] = [d for d in dirs if d not in {".git", ".venv", "venv", "node_modules", "build", "dist", "Tool Manager"}]
+                for filename in files:
+                    if filename.lower() not in manifest_names and not (
+                        filename.lower().startswith("requirements") and filename.lower().endswith(".txt")
+                    ):
+                        continue
+                    manifest = Path(current) / filename
+                    try:
+                        if reference_pattern.search(manifest.read_text(encoding="utf-8", errors="ignore")):
+                            references.append(relative_name(manifest))
+                    except OSError:
+                        references.append(relative_name(manifest))
+            if references:
+                results.append({"tool_name": name, "status": "RETAIN",
+                                "reason": "Project dependency manifest references this package.",
+                                "references": references})
+                continue
+
+            owned_files = []
+            safe = True
+            for entry in distribution.files or []:
+                file_path = Path(distribution.locate_file(entry)).resolve()
+                if not file_path.is_relative_to(tool_root.resolve()) or file_path.is_symlink():
+                    safe = False
+                    break
+                owned_files.append(file_path)
+            if not safe or not owned_files:
+                results.append({"tool_name": name, "status": "RETAIN",
+                                "reason": "Distribution file manifest is missing or escapes Tool Manager."})
+                continue
+            other_owned = set()
+            for other_name, other in by_name.items():
+                if other_name == normalized:
+                    continue
+                for entry in other.files or []:
+                    other_owned.add(Path(other.locate_file(entry)).resolve())
+            if any(file_path in other_owned for file_path in owned_files):
+                results.append({"tool_name": name, "status": "RETAIN",
+                                "reason": "Package files are shared with another managed distribution."})
+                continue
+
+            deleted = 0
+            for file_path in sorted(set(owned_files), key=lambda p: len(p.parts), reverse=True):
+                try:
+                    if file_path.is_file() and not file_path.is_symlink():
+                        file_path.unlink()
+                        deleted += 1
+                except OSError:
+                    safe = False
+                    break
+            if not safe:
+                results.append({"tool_name": name, "status": "PARTIAL",
+                                "reason": "A file could not be removed; metadata was retained for recovery."})
+                continue
+            for parent in sorted({p.parent for p in owned_files}, key=lambda p: len(p.parts), reverse=True):
+                current = parent
+                while current != tool_root.resolve() and current.is_relative_to(tool_root.resolve()):
+                    try:
+                        current.rmdir()
+                    except OSError:
+                        break
+                    current = current.parent
+            usage.pop(name, None)
+            results.append({"tool_name": name, "status": "REMOVED",
+                            "days_unused": round(days_unused, 2), "files_removed": deleted})
+        save_tool_usage(usage)
+        return {"status": "PASS" if all(x["status"] != "PARTIAL" for x in results) else "PARTIAL",
+                "retention_days": 30, "results": results,
+                "note": "Only Tool Manager-owned Python distribution files were considered; global tools and system packages were untouched."}
 
     @mcp.tool()
     def launch_project_application(path: str, args: list[str] | None = None, cwd: str = ".") -> dict[str, Any]:
