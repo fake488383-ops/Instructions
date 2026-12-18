@@ -1,18 +1,24 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "component": "Intelligent Engine",
-  "mode": "AUTONOMOUS_SYSTEM_GOVERNANCE",
+  "mode": "GOVERNANCE_MONITORING_AUDIT",
   "runtime_entrypoint": "Runtime/Engine.py",
   "test_entrypoint": "Tests/Test_engine.py",
   "responsibilities": [
-    "Task lifecycle and workflow decisions",
-    "Engineer coordination and dispatch policy",
-    "Evidence validation and readiness gates",
-    "QA repair and retest governance",
+    "Independent evidence validation and readiness gates",
+    "Governance and policy enforcement",
+    "Execution monitoring and audit",
+    "QA evidence and repair/retest audit",
     "Tool usage and lifecycle governance",
-    "Verified learning and completion reporting"
+    "Verified learning and governance reporting"
   ],
-  "execution_boundary": "Connected IDE AI Agent performs contextual reasoning and authorized host actions through MCP. Intelligent Engine decides, coordinates and validates; it does not directly perform product coding or host execution.",
+  "excluded_responsibilities": [
+    "Task intake and planning",
+    "Engineer activation, dispatch, and implementation assignment",
+    "Operational task coordination and defect routing",
+    "Product implementation and direct host execution"
+  ],
+  "execution_boundary": "Intelligent Agent owns operational orchestration. Connected IDE AI Agent performs authorized host actions through MCP. Intelligent Engine independently monitors, audits evidence, enforces governance, and decides readiness; it does not orchestrate tasks or execute product/host work.",
   "retention_days": 30,
   "cleanup_interval_hours": 24,
   "protected_assets": [
