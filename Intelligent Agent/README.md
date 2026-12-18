@@ -212,6 +212,30 @@ The system may make routine, reversible decisions and changes within the assigne
 
 OmniXX application ke liye Qt 6 + Qt WebEngine, HTML/CSS/JavaScript frontend aur C++ application backend use hota hai. Python AI/agent framework automation ke liye hai, application backend ke liye nahi. QML, Qt Quick aur Qt Widgets ko frontend ke taur par introduce na karo.
 
+## Dynamic Task Report Data Contract
+
+The connected IDE AI Agent must build every Task Final Report from the current task's captured execution records and verified evidence. All report values are dynamic; never use fixed examples, guessed values, inferred participation or fabricated test results as actual results.
+
+### Engineer Summary
+- Include only Engineers that actually executed implementation work for the current task.
+- Read each Engineer's identity from the fixed Engineer Team role/name and record the actual completed contribution from that Engineer's execution result.
+- Keep each contribution extremely short: a concise task/feature name or brief action phrase, not a long explanation.
+- Do not list Engineers who were only activated, assessed, consulted or assigned but did not execute implementation. Their assessments belong in the task's assessment record, not the implementation-contributor list.
+- Render the Engineer Summary in exactly four columns: `Engineer Name | Short Contribution | Engineer Name | Short Contribution`. Place two Engineer/contribution pairs per row; continue on subsequent rows as needed. Do not collapse it into a two-column table.
+
+### Testing Summary
+- Each testing row must be backed by a test execution record from the current task.
+- **Testing Tool:** actual tool/command/framework invoked for that test, using the tool's real name. Select from the tools available to and actually used by the Engineers through the approved tool/dependency capability. Do not invent a Tool Manager, tool, installation or invocation; if a Tool Manager component is present in the active system, report only tools it actually supplied and that were actually used.
+- **Testing Type:** actual testing category performed (for example Unit, Integration, UI, End-to-End, Performance or Security Testing); never label a test with a type that was not performed.
+- **Testing Feature:** exact project feature or child feature exercised by that test.
+- **MATRIX / Latency:** measured duration with its unit, or clearly mark unavailable/not measured.
+- **TEST / Count:** actual test case or execution count represented by that row.
+- **STATUS:** actual PASS, FAIL, BLOCKED or NOT_APPLICABLE outcome supported by test evidence.
+- Use a separate row for each distinct tool/type/feature test result when their values differ. Do not merge unrelated tools, test types or target features into one cell.
+
+### Evidence and missing values
+Capture Engineer dispatch, execution ownership, tool invocation, test type, target feature, timing, count and result as structured task evidence while work happens. Populate the report from those records after execution. Activation or assignment alone is not proof of implementation; a tool being installed or available is not proof it was used; a planned test is not a performed test. If evidence or a measurement is unavailable, state `NOT RECORDED`, `NOT MEASURED` or the applicable status instead of inventing a value. For simulation-only tasks, label all simulated data clearly and never present it as real execution.
+
 ## Final report contract
 
 Completed development task ki report connected AI Agent ke CLI/conversation output mein directly Markdown table ke taur par render ho; report file create na ho jab tak user explicitly na kahe. Report exactly in 4 sections mein ho:
