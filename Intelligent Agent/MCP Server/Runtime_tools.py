@@ -196,7 +196,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return {"commands": commands, "python_modules": modules}
 
     @mcp.tool()
-    def install_python_packages(packages: list[str], engineer_name: str = "Intelligent Engine", task_id: str = "SYSTEM-TOOLS") -> dict[str, Any]:
+    def install_python_packages(packages: list[str], engineer_name: str = "Requesting Engineer", task_id: str = "SYSTEM-TOOLS") -> dict[str, Any]:
         """Install task-required Python packages into Intelligent Agent/Runtime/Dependencies/python-packages only; never changes the global Python environment."""
         if not isinstance(packages, list) or not packages or len(packages) > 30:
             raise ValueError("Provide between 1 and 30 package names.")
@@ -206,7 +206,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}(?:==[A-Za-z0-9][A-Za-z0-9_.+-]{0,39})?", package):
                 raise ValueError(f"Unsafe package specification: {package!r}. Use a package name or exact == version pin.")
         target = resolve_path("Intelligent Agent/Runtime/Dependencies/python-packages")
-        approval = require("dependencies.install", "Install task-required Python packages into the Intelligent Agent Agent-managed dependency directory")
+        approval = require("dependencies.install", "Install task-required Python packages into the Intelligent Agent managed dependency directory")
         if approval:
             return approval
         target.mkdir(parents=True, exist_ok=True)
@@ -232,7 +232,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 if normalized in requested_names:
                     usage[name] = {
                         "tool_name": name, "owner": engineer_name, "install_path": relative_name(target),
-                        "install_scope": "intelligent-agent-tool-manager", "version": distribution.version,
+                        "install_scope": "intelligent-agent-managed-dependency", "version": distribution.version,
                         "task_id": task_id, "verification_evidence": "pip install completed with exit code 0",
                         "consumers": [engineer_name], "dependencies": [],
                         "last_used_at": datetime.now(timezone.utc).isoformat(),
