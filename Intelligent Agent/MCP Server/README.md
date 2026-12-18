@@ -20,7 +20,7 @@ MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur 
 - Workspace-contained read/write and discovery.
 - Bounded project test/build commands (Python unittest/pytest, CMake build, .NET build, npm test) through `run_project_command`.
 - `launch_project_application` launches an existing workspace-contained EXE and returns its process ID. This proves process launch only; QA Testing must separately interact with the GUI.
-- `install_python_packages` installs explicitly named packages into `Intelligent Agent/Tool Manager/python-packages/`, never the global Python environment.
+- `install_python_packages` installs explicitly named packages into `Intelligent Agent/Runtime/Dependencies/python-packages/`, never the global Python environment.
 - Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses.
 - No arbitrary shell, arbitrary script, destructive Git, global software installation, or out-of-workspace access is enabled.
 
