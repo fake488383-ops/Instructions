@@ -23,7 +23,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **TABLE RENDERING:** Kilo Code AI Agent jab bhi Task Final Report ki table generate kare, usay GitHub-supported Markdown Table (GFM) format mein render kare.
 - **CLINE OUTPUT.MD RENDERING:** CLINE AI Agent Task Final Report ko project ke designated report folder mein `output.md` file ke andar render/generate kare.
 - **MANDATORY REPORT:** Har task complete hone par yeh poori Task Final Report table lazmi generate karo. Tamam values dynamic, real-time aur actual task execution se verified hon; fake, placeholder ya guessed values na do. Jo data available na ho, usay clearly unavailable likho.
-- **BEFORE:** Har feature ka existing naam likho; agar feature project mein mojood nahi, sirf `missing` likho.
+- **BEFORE:** Existing feature ka actual naam show karo; agar feature mojood na ho to `missing` show karo.
 - **AFTER:** AI prompt ke zariye project mein add kiye gaye feature ka sirf naam likho.
 - **ENGINEER SUMMARY:** Har Engineer ke liye do alag saamne-saamne columns rakho: pehle column mein sirf actual Engineer Name aur uske agle column mein uski Contribution. Isi tarah Engineer Name aur Contribution ke columns alternate hon; har naye Engineer ke liye yahi pattern repeat karo.
 - **TESTING SUMMARY:** Test Executor ki jagah actual testing tool ka naam, Test Category mein testing type, Target Feature mein tested child feature ka naam, Latency mein short time (e.g. `200 ms`), Count mein total test number aur Status mein sirf `PASS` ya `FAIL` likho.
