@@ -415,11 +415,14 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
     selected = task.get("selected_engineers", [])
-    if stage in {"execution", "self_test"} and engineer_name in ENGINEER_NAMES[:23]:
+    if stage in {"execution", "self_test"}:
         if task.get("engineer_assessments") != ENGINEER_NAMES:
             raise ValueError("Implementation cannot start before all 25 canonical assessments are complete.")
-        if task.get("implementation_assignment_status") != "ASSIGNED" or engineer_name not in selected:
-            raise ValueError(f"{engineer_name} is not an assigned implementation owner.")
+        if task.get("implementation_assignment_status") != "ASSIGNED":
+            raise ValueError("Implementation owners must be assigned after all 25 assessments.")
+        if stage == "self_test" or engineer_name in ENGINEER_NAMES[:23]:
+            if engineer_name not in selected:
+                raise ValueError(f"{engineer_name} is not an assigned implementation owner.")
     if stage == "assessment":
         if engineer_name not in ENGINEER_NAMES:
             raise ValueError("All 25 canonical Engineer roles must provide task assessments.")
