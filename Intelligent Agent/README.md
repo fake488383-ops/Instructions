@@ -173,6 +173,10 @@ Completion tabhi hai jab requested work implement ho, relevant verification evid
 
 Project root clean rahega; root par sirf `AGENTS.md` aur `Intelligent Agent/` allowed hain. Intelligent Agent ke source, configuration, scripts, tests, test cases, fixtures, test data, QA evidence, logs, temporary files aur generated artifacts sirf `Intelligent Agent/` ke andar apne designated subfolders mein create honge. QA Engineers apne test assets apne respective Engineer folders mein rakhein. Product source code apni existing product directories mein rahega; lekin Intelligent Agent/QA workflow ke test assets aur evidence product root ya repository root mein nahi banenge.
 
+
+
+**Final Release run for every completed task:** Tamam required Engineer self-tests, QA tests/retests aur Intelligent Engine gates PASS hone ke baad project ki actual Release Mode EXE exactly ek baar final smoke verification ke liye launch karo. Task Final Report ke bilkul aakhir mein ek hi concise line do: `Release Mode: <EXE name> — PASS/FAIL/BLOCKED`. Launch evidence ke baghair PASS claim na karo; Release EXE unavailable ya launch blocked ho to wohi status report karo.
+
 **Task Final Report file nahi hai.** Har task ke end/pause par connected AI Agent apne CLI/conversation output mein Markdown table render karega. Default taur par `TASK_FINAL_REPORT.md` ya kisi bhi naam ki report file create, save ya update nahi karni. Sirf user ki explicit file request par report ko file mein save kiya ja sakta hai.
 
 `Intelligent Agent/Runtime/Dependencies/` sirf task-required Python packages ka managed target hai, autonomous service ya global tool manager nahi. Har Engineer existing host tools pehle check karega aur missing dependency sirf actual task need par install karega. Intelligent Agent workflow coordinate karega; Intelligent Engine evidence aur policy audit karega; MCP Server gateway rahega.
