@@ -7,8 +7,7 @@ from unittest.mock import patch
 
 SERVER_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVER_DIR))
-
-import server
+import Server as server
 
 
 class TaskEvidenceGatewayTests(unittest.TestCase):
@@ -24,47 +23,39 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.save_patch.stop()
         self.session_patch.stop()
 
-    def test_task_uses_only_engine_selected_domain_engineers(self):
+    def test_all_25_assess_but_only_selected_domain_engineers_implement(self):
         created = server.start_task("IS-UNIT-001", "Implement a frontend component", ["Frontend Engineer"])
         self.assertEqual(created["selected_engineers"], ["Frontend Engineer"])
-        self.assertEqual(created["required_engineer_assessments"], 1)
-
-        server.record_agent_activity(
-            "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
-            "Frontend scope assessed", "Reviewed existing frontend structure",
-        )
-        server.record_agent_activity(
-            "IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
-            "Focused checks passed", "Frontend lint and component test passed",
-        )
-        server.record_automation_qa("IS-UNIT-001", "PASS", "Automated test evidence")
-        server.record_manual_qa("IS-UNIT-001", "PASS", "Manual UI evidence")
-
-        status = server.get_workflow_status("IS-UNIT-001")
-        self.assertEqual(status["engineers_required"], 1)
-        self.assertEqual(status["engineers_assessed"], 1)
-        self.assertEqual(status["qa"]["automation"]["status"], "PASS")
-        self.assertEqual(status["qa"]["manual"]["status"], "PASS")
-
-    def test_unselected_engineer_cannot_record_task_assessment(self):
-        server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
+        self.assertEqual(created["required_engineer_assessments"], 25)
+        for role in server.ENGINEER_NAMES:
+            server.record_agent_activity("IS-UNIT-001", "assessment", role, "PASS",
+                f"{role} domain assessed", f"Evidence from {role} domain review")
+        server.record_agent_activity("IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
+            "Focused checks passed", "Frontend lint and component test passed")
         with self.assertRaises(ValueError):
-            server.record_agent_activity(
-                "IS-UNIT-002", "assessment", "Backend Engineer", "PASS",
-                "Out of scope", "Not selected by Intelligent Engine",
-            )
+            server.record_agent_activity("IS-UNIT-001", "self_test", "Backend Engineer", "PASS",
+                "Not assigned", "No implementation assignment")
+        status = server.get_workflow_status("IS-UNIT-001")
+        self.assertEqual(status["engineers_required"], 25)
+        self.assertEqual(status["engineers_assessed"], 25)
+        self.assertEqual(status["implementation_engineers_required"], 1)
+
+    def test_unselected_engineer_can_submit_assessment(self):
+        server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
+        result = server.record_agent_activity("IS-UNIT-002", "assessment", "Backend Engineer", "NO_CHANGE",
+            "No backend impact", "Reviewed API and backend boundaries; no change needed")
+        self.assertTrue(result["recorded"])
 
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
         self.assertNotIn("generate_task_final_report", server.get_system_capabilities()["available_tools"])
         self.assertEqual(len(server.ENGINEER_NAMES), 25)
 
-    def test_autonomous_contract_uses_one_engine_and_no_agent_adapter(self):
+    def test_autonomous_contract_uses_intelligent_agent_coordination(self):
         contract = server.autonomous_workflow_contract()
         self.assertEqual(contract["status"], "EXECUTION_REQUIRED")
         self.assertEqual(contract["engineer_count"], 25)
-        self.assertFalse(contract["agent_adapter_required"])
-        self.assertEqual(contract["coordination_owner"], "Intelligent Engine")
+        self.assertEqual(contract["coordination_owner"], "Intelligent Agent")
         self.assertIn("launch_project_application", server.get_system_capabilities()["available_tools"])
         self.assertIn("install_python_packages", server.get_system_capabilities()["available_tools"])
 
