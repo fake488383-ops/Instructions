@@ -89,7 +89,8 @@ class RuntimeToolsTests(unittest.TestCase):
             "pytest": {"tool_name": "pytest", "last_used_at": "2000-01-01T00:00:00+00:00"}
         }), encoding="utf-8")
         result = self.tools["cleanup_unused_managed_tools"](
-            ["pytest"], [], [], []
+            ["pytest"], [], [], [],
+            "Inspected active task state and running consumers; pytest is not required by current work."
         )
         self.assertEqual(result["retention_days"], 30)
         self.assertEqual(result["results"][0]["status"], "RETAIN")
