@@ -9,6 +9,7 @@
     "discovery_workflow": [
       "understand_task_and_required_outcomes",
       "inspect_existing_project_domain_context_and_conventions",
+      "discover_all_declared_application_targets_and_build_configurations_from_authoritative_project_metadata",
       "identify_capability_gaps",
       "search_existing_project_knowledge_and_available_tools",
       "evaluate_relevance_and_trustworthiness_of_new_skills_or_methods",
@@ -23,7 +24,8 @@
       "exploratory_testing": "exploratory and edge-case testing",
       "acceptance_validation": "requirements and acceptance validation",
       "defect_reproduction": "defect isolation and reproducible evidence",
-      "manual_final_qa": "independent manual final quality assurance"
+      "manual_final_qa": "independent manual final quality assurance",
+      "application_target_verification": "independent discovery and Debug/Release build, launch and real-workflow verification for every declared application target"
     },
     "capability_record_requirements": [
       "capability_name_and_domain_category",
