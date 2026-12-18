@@ -153,7 +153,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "repair_loop": {
             "owner": "Intelligent Agent",
             "domain_defects": "Intelligent Agent assigns the defect to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest. Intelligent Engine audits the assignment and evidence.",
-            "host_defects": "Intelligent Agent diagnoses and coordinates authorized host repair by the connected IDE AI Agent; Intelligent Engine independently audits the resulting evidence."
+            "host_defects": "Intelligent Agent diagnoses and coordinates authorized host repair by the connected IDE AI Agent; Intelligent Engine independently audits the resulting evidence.",
             "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
             "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
             "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
