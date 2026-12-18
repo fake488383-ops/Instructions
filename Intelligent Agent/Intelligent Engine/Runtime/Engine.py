@@ -841,7 +841,7 @@ def qa_gate(engineer_results, automation_result, manual_result):
         "results": results,
         "validation": valid,
         "repair_plan": repair_plan,
-        "rule": "Both dedicated QA roles must provide independent evidence-backed PASS or justified NOT_APPLICABLE outcomes. QA failures are routed to Intelligent Engine for Domain Engineer assignment and QA retesting.",
+        "rule": "Both dedicated QA roles must provide independent evidence-backed PASS or justified NOT_APPLICABLE outcomes. Intelligent Agent routes QA findings to the responsible Domain Engineer and coordinates retesting; Intelligent Engine independently audits evidence and QA gates.",
     }
 
 # --- Readiness_manager.py ---
@@ -1391,7 +1391,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Never mark a fixable software/build/launch defect as BLOCKED merely because the first attempt failed. Use FAIL for a reproduced defect under repair; reserve BLOCKED for a genuine external limitation.",
             "Never claim Development Ready while any required check is FAIL, BLOCKED, missing, stale, or lacks evidence.",
             "Engineers and both QA roles submit structured evidence-backed reports to Intelligent Agent through the connected workflow. Intelligent Engine independently evaluates the evidence and owns governance/readiness decisions.",
-            "Host and Intelligent Agent infrastructure issues are diagnosed and coordinated by Intelligent Agent; the connected AI Agent performs authorized host operations through MCP; Intelligent Engine verifies the resulting evidence. Do not assign host-only work to a Domain Engineer.",
+            "Host and Intelligent Agent infrastructure issues are diagnosed and coordinated by Intelligent Agent; the connected AI Agent performs authorized host operations through MCP; Intelligent Engine independently audits the resulting evidence. Do not assign host-only work to a Domain Engineer.",
             "Do not add product features or perform ordinary product development during Follow AGENTS.md readiness-only verification. Only readiness repairs explicitly required to make the existing project/system verifiable are permitted.",
             "At each pause or yield, print the Task Final Report table in the connected AI Agent conversation; do not create a report file."
         ],
