@@ -60,10 +60,40 @@ class RuntimeToolsTests(unittest.TestCase):
         with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
             result = self.tools["install_python_packages"](["sample-package==1.2.3"], "Backend Engineer", "IS-TOOLS-001")
         self.assertEqual(result["status"], "PASS")
-        self.assertEqual(result["install_target"], "Intelligent Agent/Runtime/Dependencies/python-packages")
+        self.assertEqual(result["install_target"], "Intelligent Agent/Tool Manager")
+        self.assertEqual(result["usage_record"], "Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
         self.assertIn("--target", run.call_args.args[0])
         with self.assertRaises(ValueError):
             self.tools["install_python_packages"](["https://example.invalid/package.whl"], "Backend Engineer", "IS-TOOLS-001")
+
+    def test_real_managed_tool_use_updates_usage_timestamp_and_count(self):
+        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage.parent.mkdir(parents=True)
+        usage.write_text(json.dumps({
+            "pytest": {"tool_name": "pytest", "last_used_at": "2000-01-01T00:00:00+00:00",
+                       "usage_count": 2, "consumers": ["QA Automation Engineer"]}
+        }), encoding="utf-8")
+        result = self.tools["record_managed_tool_usage"](
+            "pytest", "QA Automation Engineer", "IS-QA-002", "pytest -q Tests completed with exit code 0"
+        )
+        saved = json.loads(usage.read_text(encoding="utf-8"))["pytest"]
+        self.assertEqual(result["status"], "USAGE_RECORDED")
+        self.assertEqual(saved["usage_count"], 3)
+        self.assertEqual(saved["last_used_task_id"], "IS-QA-002")
+        self.assertIn("QA Automation Engineer", saved["consumers"])
+
+    def test_cleanup_retains_old_tool_when_active_task_reports_use(self):
+        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage.parent.mkdir(parents=True)
+        usage.write_text(json.dumps({
+            "pytest": {"tool_name": "pytest", "last_used_at": "2000-01-01T00:00:00+00:00"}
+        }), encoding="utf-8")
+        result = self.tools["cleanup_unused_managed_tools"](
+            ["pytest"], [], [], []
+        )
+        self.assertEqual(result["retention_days"], 30)
+        self.assertEqual(result["results"][0]["status"], "RETAIN")
+        self.assertTrue(usage.exists())
 
     def test_project_exe_launch_is_workspace_scoped(self):
         artifact = self.root / "build" / "sample.exe"
