@@ -238,6 +238,6 @@ Readiness-only report mein MCP connection proof, actual readiness checks, 25 Eng
 
 ## Task-required dependency installation
 
-Koi central managed dependency target actor ya folder nahi. Tamam Engineers compatible host tools discover kar sakte hain. Missing Python dependency sirf actual task need par `Intelligent Agent/Runtime/Dependencies/python-packages/` mein install hogi. Intelligent Agent coordination karega; Engine policy/evidence audit karega; MCP Server controlled installation capability deta hai.
+Koi central Tool Manager actor ya folder nahi. Tamam Engineers compatible host tools discover kar sakte hain. Missing Python dependency sirf actual task need par `Intelligent Agent/Runtime/Dependencies/python-packages/` mein install hogi. Intelligent Agent coordination karega; Engine policy/evidence audit karega; MCP Server controlled installation capability deta hai.
 
 QA Automation aur QA Testing ki responsibilities alag hain, lekin dono same managed dependency target aur compatible host installations use karte hain; koi Engineer-local `Tools/` folder ya managed dependency target subfolder nahi hoga. Koi mandatory QA tool baseline nahi. 30 din unused rehne wala managed tool sirf candidate hoga; Intelligent Agent responsible Engineer ke saath consumers, active tasks, dependencies aur project references check karke removal coordinate karega; Intelligent Engine decision aur evidence audit karega. Desktop applications apni supported host locations mein install rahengi.
