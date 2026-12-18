@@ -16,7 +16,7 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
 
 ## 4 Intelligent Agent — Discovery Direction
 
-After reading this file, discover the `Intelligent Agent/` directory in the project root and read `Intelligent Agent/README.md`. Follow its authoritative documentation map and workflow. The `Intelligent Engine/` is the central coordination engine, and the `MCP Server/` provides the connection and authorized tool access for the connected AI Agent. Use their respective documentation as directed by `Intelligent Agent/README.md`.
+After reading this file, discover the `Intelligent Agent/` directory in the project root and read `Intelligent Agent/README.md`. Follow its authoritative documentation map and workflow. The `Intelligent Agent/` is the operational orchestrator: it analyzes tasks, coordinates and activates the 25 Engineers, assigns implementation work, tracks execution, routes defects, and coordinates recovery and QA. The `Intelligent Engine/` is the central governance and verification authority: it monitors execution, audits evidence, enforces governance, and evaluates quality and readiness gates; it does not orchestrate tasks or dispatch Engineers. The `MCP Server/` provides the connection gateway and authorized capabilities between the connected AI Agent and the Intelligent System; it does not own orchestration. Use their respective documentation as directed by `Intelligent Agent/README.md`.
 
 ## 5 Task Final Report
 
