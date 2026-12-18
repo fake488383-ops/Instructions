@@ -29,7 +29,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Intelligent Engine ki governance, decision-making, verification aur recovery boundaries | `Intelligent Engine/Identity/Instruction.md` aur `Identity/Capabilities.json` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
-| 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/instruction.md` |
+| 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/` (25 role folders; each role's `Identity/Instruction.md`) |
 | Shared tool storage aur usage policy | `Tool Manager/` aur is README ka Tool Manager section |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
 
@@ -46,7 +46,7 @@ For the first connected run, perform readiness verification only. Do not begin p
 ## Required reading order
 
 1. Yeh `Intelligent Agent/README.md`.
-2. `Engineer Team/instruction.md`.
+2. `Engineer Team/` ka role-folder inventory; har activated Engineer ke liye uski apni `Identity/Instruction.md` aur relevant `Identity/Capabilities.json`.
 3. `Intelligent Engine/Identity/Instruction.md` aur `Identity/Capabilities.json`.
 4. `MCP Server/README.md` — jab MCP connection ya readiness workflow relevant ho.
 5. `Tool Manager/` — jab kisi Engineer ko shared tool ki zaroorat ho.
