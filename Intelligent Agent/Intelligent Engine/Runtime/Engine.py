@@ -1478,7 +1478,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Run independent Engineer work in parallel when file ownership, dependencies, and host capacity allow.",
             "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
             "Activate all 25 Engineers exactly once for the task assessment, in canonical order, with concise task context; each must return role-specific findings, risks, defects, improvement opportunities, or an evidence-backed NO_CHANGE rationale. Share relevant findings and interfaces.",
-            "Collect and record every one of the 25 Engineer assessments before implementation dispatch. Missing, generic, duplicated, or unsupported reports are not activation PASS.",
+            "Create the MCP task with start_task and no implementation owners. Collect and record every one of the 25 Engineer assessments in canonical order. Only after 25/25, call assign_implementation_engineers with relevant first-23 Domain Engineers. Missing, generic, duplicated, or unsupported reports are not activation PASS.",
             "After all 25 assessments, assign implementation only to the domain Engineers whose findings show justified task work; do not force unrelated implementation or file changes.",
             "Batch independent MCP tool calls and independent read-only checks instead of waiting between each call.",
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
