@@ -311,8 +311,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "exit_code": 0 if completed is None else completed.returncode,
                 "stdout": "" if completed is None else completed.stdout[-MAX_OUTPUT_CHARS:],
                 "stderr": "" if completed is None else completed.stderr[-MAX_OUTPUT_CHARS:],
-                "usage_record": relative_name(usage_path),
-                "scope": "Flat Tool Manager root only; global Python environment unchanged."}
+                "usage_record": relative_name(usage_path), "pythonpath": str(tool_root),
+                "scope": "Flat Tool Manager root only; run_project_command exposes this path through PYTHONPATH; global Python environment unchanged."}
 
     @mcp.tool()
     def record_managed_tool_usage(tool_name: str, engineer_name: str, task_id: str,
@@ -345,8 +345,9 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         """Remove 30-day-unused managed Python distributions only after explicit safety checks."""
         safety_sets = [active_task_tool_names, active_consumer_tool_names,
                        rollback_required_tool_names, task_required_tool_names]
-        if any(not isinstance(values, list) for values in safety_sets):
-            raise ValueError("All four safety-check lists are required; use empty lists only when verified clear.")
+        if any(not isinstance(values, list) or any(not isinstance(item, str) or not item.strip() for item in values)
+               for values in safety_sets):
+            raise ValueError("All four safety-check lists must contain tool-name strings; use empty lists only when verified clear.")
         if not isinstance(safety_check_evidence, str) or not safety_check_evidence.strip():
             raise ValueError("Evidence for the live active-task, process/consumer, rollback and task-requirement checks is required.")
         approval = require("dependencies.install", "Remove 30-day-unused managed packages after dependency and project-reference checks")
