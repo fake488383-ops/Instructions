@@ -20,11 +20,21 @@ MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur 
 - Workspace-contained read/write and discovery.
 - Bounded project test/build commands (Python unittest/pytest, CMake build, .NET build, npm test) through `run_project_command`.
 - `launch_project_application` launches an existing workspace-contained EXE and returns its process ID. This proves process launch only; QA Testing must separately interact with the GUI.
-- `install_python_packages` installs explicitly named packages into `Intelligent Agent/Runtime/Dependencies/python-packages/`, never the global Python environment.
+- `install_python_packages` installs task-required Python packages directly inside the flat `Intelligent Agent/Tool Manager/` root, never the global Python environment. Existing compatible versions are reused; version conflicts are reported instead of silently overwritten.
 - Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses.
+- `record_managed_tool_usage` records a real invocation's Engineer, task, evidence and `last_used_at`; the connected AI Agent must call it after each actual use of a managed tool.
+- `cleanup_unused_managed_tools` removes eligible managed Python distributions only after 30 days without recorded use, explicit active-task/consumer/rollback/task-requirement checks, reverse-dependency checks and project-manifest reference checks. Unknown or unsafe cases are retained. Global tools and desktop applications are outside its removal scope.
 - No arbitrary shell, arbitrary script, destructive Git, global software installation, or out-of-workspace access is enabled.
 
 Project-root containment remains enforced. `AGENTS.md` is protected. All Intelligent Agent runtime state, logs, test data and generated artifacts stay inside `Intelligent Agent/`.
+
+## Tool Manager lifecycle contract
+
+The Tool Manager is a flat shared location. The MCP server exposes host capabilities only; it does not decide which Engineer needs a tool or coordinate the workflow. Intelligent Agent owns that coordination, and Intelligent Engine reports 30-day-unused candidates as governance data.
+
+At Engine startup/workflow entry, the connected AI Agent reads the lifecycle candidates and invokes `cleanup_unused_managed_tools` with four evidence-based lists: `active_task_tool_names`, `active_consumer_tool_names`, `rollback_required_tool_names` and `task_required_tool_names`. An empty list means that category was actually checked and no tool is affected; unknown status must not be represented as empty. Cleanup only removes files owned by a verified Python distribution under Tool Manager. The operation records removals in Engine runtime metadata. The 30-day cleanup is triggered by an active Engine/connected workflow invocation; no claim of background cleanup while the host is stopped is made.
+
+The server accepts `INTELLIGENT_AGENT_ROOT` only when it resolves to the same Intelligent Agent folder that contains this MCP Server. The obsolete `INTELLIGENT_SYSTEM_ROOT` fallback is not used. Without the new variable, the server resolves its own parent folder, avoiding dependence on a stale absolute path.
 
 ## Verification
 
