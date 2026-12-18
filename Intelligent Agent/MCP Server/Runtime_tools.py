@@ -340,12 +340,15 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
     def cleanup_unused_managed_tools(active_task_tool_names: list[str],
                                      active_consumer_tool_names: list[str],
                                      rollback_required_tool_names: list[str],
-                                     task_required_tool_names: list[str]) -> dict[str, Any]:
+                                     task_required_tool_names: list[str],
+                                     safety_check_evidence: str) -> dict[str, Any]:
         """Remove 30-day-unused managed Python distributions only after explicit safety checks."""
         safety_sets = [active_task_tool_names, active_consumer_tool_names,
                        rollback_required_tool_names, task_required_tool_names]
         if any(not isinstance(values, list) for values in safety_sets):
             raise ValueError("All four safety-check lists are required; use empty lists only when verified clear.")
+        if not isinstance(safety_check_evidence, str) or not safety_check_evidence.strip():
+            raise ValueError("Evidence for the live active-task, process/consumer, rollback and task-requirement checks is required.")
         approval = require("dependencies.install", "Remove 30-day-unused managed packages after dependency and project-reference checks")
         if approval:
             return approval
@@ -469,6 +472,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         save_tool_usage(usage)
         return {"status": "PASS" if all(x["status"] != "PARTIAL" for x in results) else "PARTIAL",
                 "retention_days": 30, "results": results,
+                "safety_check_evidence": safety_check_evidence.strip(),
                 "note": "Only Tool Manager-owned Python distribution files were considered; global tools and system packages were untouched."}
 
     @mcp.tool()
