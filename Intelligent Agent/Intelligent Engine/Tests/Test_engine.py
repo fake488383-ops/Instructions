@@ -242,6 +242,10 @@ from Engine import may_remove_tool, record_tool_usage, unused_tool_candidates
 
 
 class ToolUsagePolicyTests(unittest.TestCase):
+    def test_tool_manager_root_and_retention_limit_are_authoritative(self):
+        self.assertEqual(lifecycle_manager.MANAGED_DEPENDENCIES_ROOT, "Intelligent Agent/Tool Manager")
+        self.assertEqual(lifecycle_manager.UNUSED_TOOL_RETENTION_DAYS, 30)
+
     def test_records_real_use_and_flags_only_after_30_days(self):
         with tempfile.TemporaryDirectory(dir=TEST_ROOT) as directory:
             metadata = Path(directory) / "tool_usage.json"
