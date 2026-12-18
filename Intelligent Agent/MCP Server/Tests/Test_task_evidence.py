@@ -24,12 +24,17 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.session_patch.stop()
 
     def test_all_25_assess_but_only_selected_domain_engineers_implement(self):
-        created = server.start_task("IS-UNIT-001", "Implement a frontend component", ["Frontend Engineer"])
-        self.assertEqual(created["selected_engineers"], ["Frontend Engineer"])
+        created = server.start_task("IS-UNIT-001", "Implement a frontend component")
+        self.assertEqual(created["selected_engineers"], [])
+        self.assertEqual(created["implementation_assignment_status"], "PENDING_ASSESSMENTS")
         self.assertEqual(created["required_engineer_assessments"], 25)
         for role in server.ENGINEER_NAMES:
             server.record_agent_activity("IS-UNIT-001", "assessment", role, "PASS",
                 f"{role} domain assessed", f"Evidence from {role} domain review")
+        with self.assertRaises(ValueError):
+            server.assign_implementation_engineers("IS-UNIT-001", ["Frontend Engineer"])
+        assigned = server.assign_implementation_engineers("IS-UNIT-001", ["Frontend Engineer"])
+        self.assertEqual(assigned["selected_engineers"], ["Frontend Engineer"])
         server.record_agent_activity("IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
             "Focused checks passed", "Frontend lint and component test passed")
         with self.assertRaises(ValueError):
@@ -41,13 +46,13 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(status["implementation_engineers_required"], 1)
 
     def test_unselected_engineer_can_submit_assessment(self):
-        server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
+        server.start_task("IS-UNIT-002", "Implement a frontend component")
         result = server.record_agent_activity("IS-UNIT-002", "assessment", "Architecture Engineer", "NO_CHANGE",
             "No backend impact", "Reviewed API and backend boundaries; no change needed")
         self.assertTrue(result["recorded"])
 
     def test_assessments_must_follow_canonical_order_and_be_unique(self):
-        server.start_task("IS-UNIT-003", "Inspect a task", [])
+        server.start_task("IS-UNIT-003", "Inspect a task")
         with self.assertRaises(ValueError):
             server.record_agent_activity("IS-UNIT-003", "assessment", "Backend Engineer", "PASS",
                 "Out of order", "Role-specific evidence")
@@ -56,6 +61,14 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "PASS",
                 "Duplicate", "Duplicate evidence")
+
+    def test_implementation_assignment_is_blocked_until_all_25_assessments(self):
+        server.start_task("IS-UNIT-004", "Implement a backend change")
+        with self.assertRaises(ValueError):
+            server.assign_implementation_engineers("IS-UNIT-004", ["Backend Engineer"])
+        with self.assertRaises(ValueError):
+            server.record_agent_activity("IS-UNIT-004", "self_test", "Backend Engineer", "PASS",
+                "Premature test", "No assessment completion")
 
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
