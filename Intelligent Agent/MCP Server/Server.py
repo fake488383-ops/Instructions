@@ -206,7 +206,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "no per-agent adapter is required. The connected AI Agent provides reasoning. Missing permissions "
             "use pre-authorized project scopes; other missing scopes create explicit user approval requests. The server never grants access beyond its declared policy."
         ),
-        "coordination_owner": "Intelligent Engine",
+        "coordination_owner": "Intelligent Agent",
         "reasoning_and_host_execution_owner": "Connected IDE AI Agent",
         "server_role": "MCP connection, tool discovery, permission-gated workspace access, and passive raw evidence storage only; no workflow or readiness decisions.",
     }
@@ -355,7 +355,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
     if not user_prompt.strip():
         raise ValueError("user_prompt must not be empty.")
     if not isinstance(selected_engineers, list) or not selected_engineers:
-        raise ValueError("selected_engineers must contain the relevant domain Engineers selected by Intelligent Engine.")
+        raise ValueError("selected_engineers must contain the relevant domain Engineers selected by Intelligent Agent.")
     if len(selected_engineers) != len(set(selected_engineers)):
         raise ValueError("selected_engineers must not contain duplicates.")
     domain_engineers = ENGINEER_NAMES[:23]
@@ -380,11 +380,11 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
 
 @mcp.tool()
 def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: str, summary: str, evidence: str) -> dict[str, Any]:
-    """Store raw task activity; Intelligent Engine decides sequencing and acceptance."""
+    """Store raw task activity; Intelligent Agent coordinates sequencing and Intelligent Engine validates acceptance."""
     task = _task(task_id)
     if stage not in {"assessment", "execution", "self_test", "coordination"}:
         raise ValueError("stage must be assessment, execution, self_test, or coordination.")
-    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Engine"}:
+    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Agent", "Intelligent Engine"}:
         raise ValueError("Unknown Engineer role or actor.")
     normalized = status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
