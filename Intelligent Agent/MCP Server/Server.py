@@ -323,8 +323,10 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
         raise ValueError("Invalid status.")
     if not evidence.strip():
         raise ValueError("Evidence is required.")
-    if normalized == "NOT_APPLICABLE" and check_name != "desktop_application_launch_and_gui_smoke_test":
-        raise ValueError("NOT_APPLICABLE is allowed only for the desktop GUI check.")
+    if normalized == "NOT_APPLICABLE" and check_name not in {
+        "qa_automation", "qa_testing", "desktop_application_launch_and_gui_smoke_test"
+    }:
+        raise ValueError("NOT_APPLICABLE is allowed only when QA or GUI discovery proves no applicable target exists.")
     item = {"name": check_name, "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
     SESSION["runtime_checks"][check_name] = item
     _save_session()
