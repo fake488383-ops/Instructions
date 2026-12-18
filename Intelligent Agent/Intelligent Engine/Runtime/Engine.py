@@ -910,15 +910,6 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
         return False
     if test_status not in {"PASS", "NOT_APPLICABLE", "FAIL", "BLOCKED", "NOT_TESTED"}:
         return False
-    if readiness not in {"READY", "READY_WITH_CONDITIONS"}:
-        return False
-    if test_status in {"FAIL", "BLOCKED", "NOT_TESTED"}:
-        return False
-    if test_status == "NOT_APPLICABLE":
-        if not str(evidence.get("test_not_applicable_reason", "")).strip():
-            return False
-        if not evidence.get("test_discovery_evidence"):
-            return False
     if not isinstance(evidence.get("domain_state"), str) or not evidence["domain_state"].strip():
         return False
     actions, checks = evidence.get("actions"), evidence.get("checks")
@@ -973,6 +964,33 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         and _recorded_at_or_after(engineer_checks[role], "recorded_at", handshake_at)
     ]
     missing_engineers = [role for role in ENGINEER_NAMES if role not in passed_engineers]
+
+    # Activation is deliberately separate from domain readiness and test applicability.
+    # A role can activate successfully while its project component is absent; that absence
+    # must still block Development Ready unless the relevant test is evidence-backed N/A.
+    domain_ready_roles = []
+    domain_blocked_roles = []
+    for role in ENGINEER_NAMES:
+        item = engineer_checks.get(role)
+        if role not in passed_engineers or not isinstance(item, dict):
+            domain_blocked_roles.append(role)
+            continue
+        try:
+            details = json.loads(str(item.get("evidence", "")))
+        except (TypeError, ValueError):
+            details = {}
+        readiness = details.get("domain_readiness") if isinstance(details, dict) else None
+        test_status = details.get("domain_test_status") if isinstance(details, dict) else None
+        test_valid = test_status == "PASS"
+        if test_status == "NOT_APPLICABLE" and isinstance(details, dict):
+            test_valid = (
+                bool(str(details.get("test_not_applicable_reason", "")).strip())
+                and bool(details.get("test_discovery_evidence"))
+            )
+        if readiness in {"READY", "READY_WITH_CONDITIONS"} and test_valid:
+            domain_ready_roles.append(role)
+        else:
+            domain_blocked_roles.append(role)
 
     passed_runtime = []
     missing_runtime = []
@@ -1056,13 +1074,21 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         and bool(str(connection.get("client_name", "")).strip())
         and handshake_at is not None
     )
-    ready = audit_pass and connection_pass and engineer_order_valid and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime
+    ready = (audit_pass and connection_pass and engineer_order_valid
+             and len(passed_engineers) == len(ENGINEER_NAMES)
+             and len(domain_ready_roles) == len(ENGINEER_NAMES)
+             and not missing_runtime)
 
     return {
         "status": "READY_FOR_DEVELOPMENT" if ready else "VERIFICATION_INCOMPLETE",
         "development_ready": ready,
         "local_audit_status": audit.get("status", "NOT_RUN") if isinstance(audit, dict) else "NOT_RUN",
         "ide_agent_mcp_connection": "PASS" if connection_pass else "NOT_VERIFIED",
+        "engineer_domain_readiness": {
+            "ready": len(domain_ready_roles),
+            "required": len(ENGINEER_NAMES),
+            "blocked_or_incomplete": domain_blocked_roles,
+        },
         "engineers": {
             "required": len(ENGINEER_NAMES),
             "passed": len(passed_engineers),
