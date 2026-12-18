@@ -3,8 +3,8 @@ import json, tempfile, unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
-from permission_admin import review_request
-from runtime_tools import register_runtime_tools
+from Permission_admin import review_request
+from Runtime_tools import register_runtime_tools
 
 class FakeMCP:
     def __init__(self): self.tools = {}
