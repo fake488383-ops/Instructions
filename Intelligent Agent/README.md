@@ -141,7 +141,7 @@ Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur
 
 ## Fast development execution policy
 
-Har normal development task mein Intelligent Agent ki `ALL_25_ASSESS_PARALLEL_EXECUTION` policy follow hogi:
+Har normal development task mein Intelligent Agent ki `ALL_25_ASSESS_CANONICAL_ORDER` policy follow hogi. Assessments 25 roles ke canonical order mein one-by-one record honge; implementation aur independent QA checks sirf dependencies/file ownership allow karein to parallel chal sakte hain:
 
 - Har DO Task par tamam 25 Engineers canonical order mein activate hon aur apne domain ka meaningful independent assessment dein. Sirf woh Engineers implementation changes karenge jin ke domain mein task ke liye justified work ho; unrelated implementation force na karo.
 - Project ko baar baar full scan na karo. Relevant inspection ek dafa karo aur findings current task mein reuse karo.
