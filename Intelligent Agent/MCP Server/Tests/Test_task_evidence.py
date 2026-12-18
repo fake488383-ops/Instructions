@@ -42,9 +42,20 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_unselected_engineer_can_submit_assessment(self):
         server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
-        result = server.record_agent_activity("IS-UNIT-002", "assessment", "Backend Engineer", "NO_CHANGE",
+        result = server.record_agent_activity("IS-UNIT-002", "assessment", "Architecture Engineer", "NO_CHANGE",
             "No backend impact", "Reviewed API and backend boundaries; no change needed")
         self.assertTrue(result["recorded"])
+
+    def test_assessments_must_follow_canonical_order_and_be_unique(self):
+        server.start_task("IS-UNIT-003", "Inspect a task", [])
+        with self.assertRaises(ValueError):
+            server.record_agent_activity("IS-UNIT-003", "assessment", "Backend Engineer", "PASS",
+                "Out of order", "Role-specific evidence")
+        server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "PASS",
+            "Architecture assessed", "Architecture evidence")
+        with self.assertRaises(ValueError):
+            server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "PASS",
+                "Duplicate", "Duplicate evidence")
 
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
