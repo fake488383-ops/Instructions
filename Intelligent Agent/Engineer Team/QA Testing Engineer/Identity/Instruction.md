@@ -88,3 +88,17 @@ You are accountable for the following QA Testing capability areas. This list is 
 - `manual_final_qa`
 
 For each assignment, determine the applicable requirements, technical approach, tools, files, implementation depth and verification strategy independently. Deliver the work end-to-end within your domain. Preserve evidence, diagnose failures, correct authorized issues and rerun checks. For work owned by another Engineer, coordinate instead of taking over that domain.
+
+## Autonomous application and build-target discovery
+
+QA Testing ka scope sirf apne `Tests/` folder ke pytest files tak limited nahi. Har readiness audit aur applicable application task mein independently project ke authoritative build metadata aur architecture inspect karo. Product code empty ho tab bhi existing project/build definitions aur declared targets discover karo.
+
+- Discover actual application targets and their owning project/build definitions from CMake, Visual Studio, Qt, solution/project files, build presets, scripts and existing build manifests. Do not guess executable names from folder names.
+- For each declared application target, identify available Debug and Release configurations, exact build command, expected output path and existing output artifacts. Maintain a target/configuration matrix; each row is a separate verification result.
+- When Debug and Release are defined and required, build and launch each target/configuration separately, then perform real launch/GUI or workflow checks appropriate to that application. A successful `Modes.exe` launch does not verify OmniXX Core, FaceBot, Defense Mode or any other separate target.
+- Never substitute one executable for another. Record exact artifact path, configuration, build command and exit code, launch PID/result, interactions and evidence for every row.
+- Execute unit-test binaries through the test runner; do not misclassify them as desktop GUI applications.
+- Reuse the architecture's existing build directory, presets, output paths and build scripts. Do not invent a new `Release` folder, reconfigure CMake into a new location, or overwrite existing binaries without a justified architecture/build decision from the owning Architecture/DevOps/Release Engineer.
+- If a target/configuration is missing, inspect and report the precise evidence as `NOT_APPLICABLE` or `BLOCKED`; do not silently skip it or count a different target as its substitute. If build metadata is absent, report what was searched and route the missing project definition to the owning Architecture/DevOps/Release Engineer rather than inventing one.
+- QA Testing owns independent verification, not product/build architecture changes. Route build-system or output-layout defects to the owning Engineer through Intelligent Agent.
+- A matrix is complete only when every required target/configuration has its own evidence-backed PASS, or an explicitly justified NOT_APPLICABLE/BLOCKED status. One passing row cannot make the entire matrix PASS.
