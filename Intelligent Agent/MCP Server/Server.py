@@ -347,8 +347,8 @@ def get_readiness_report() -> dict[str, Any]:
     }
 
 @mcp.tool()
-def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) -> dict[str, Any]:
-    """Create raw evidence storage: assess all 25 roles; select only relevant domain implementers."""
+def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
+    """Create a task evidence container; implementation owners are assigned only after all 25 assessments."""
     normalized = task_id.strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized):
         raise ValueError("Invalid task_id.")
@@ -356,29 +356,49 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
         raise RuntimeError("Call verify_agent_connection before starting a task.")
     if not user_prompt.strip():
         raise ValueError("user_prompt must not be empty.")
-    if not isinstance(selected_engineers, list):
-        raise ValueError("selected_engineers must be a list of implementation owners.")
-    if len(selected_engineers) != len(set(selected_engineers)):
-        raise ValueError("selected_engineers must not contain duplicates.")
-    domain_engineers = ENGINEER_NAMES[:23]
-    unknown = [name for name in selected_engineers if name not in domain_engineers]
-    if unknown:
-        raise ValueError("Only the first 23 Domain Engineers may be selected for implementation: " + ", ".join(unknown))
-    selected = list(selected_engineers)
     if normalized in SESSION["tasks"]:
         raise ValueError("Task already exists; use get_workflow_status to inspect it.")
     item = {
         "task_id": normalized, "user_prompt": user_prompt.strip(),
-        "created_at": _now(), "selected_engineers": selected, "assessment_roles_required": list(ENGINEER_NAMES), "activities": [],
+        "created_at": _now(), "selected_engineers": [], "implementation_assignment_status": "PENDING_ASSESSMENTS",
+        "assessment_roles_required": list(ENGINEER_NAMES), "activities": [],
         "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
     _save_session()
-    return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
+    return {"status": "STARTED", "task_id": normalized, "selected_engineers": [],
             "required_engineer_assessments": len(ENGINEER_NAMES),
-            "implementation_engineers": selected,
-            "note": "All 25 roles assess; selected_engineers are implementation owners only. Intelligent Agent coordinates; Engine audits; MCP stores evidence only."}
+            "implementation_assignment_status": "PENDING_ASSESSMENTS",
+            "next_step": "Collect all 25 assessments in canonical order, then call assign_implementation_engineers.",
+            "note": "No implementation owner is assigned before all 25 role assessments. Intelligent Agent coordinates; Engine audits; MCP stores evidence only."}
+
+
+@mcp.tool()
+def assign_implementation_engineers(task_id: str, selected_engineers: list[str]) -> dict[str, Any]:
+    """Store implementation ownership only after all 25 canonical assessments are complete."""
+    task = _task(task_id)
+    if task.get("engineer_assessments") != ENGINEER_NAMES:
+        missing = [role for role in ENGINEER_NAMES if role not in task.get("engineer_assessments", [])]
+        raise ValueError("All 25 canonical assessments must be completed before implementation assignment. Missing: " + ", ".join(missing))
+    if task.get("implementation_assignment_status") == "ASSIGNED":
+        raise ValueError("Implementation owners have already been assigned for this task.")
+    if not isinstance(selected_engineers, list):
+        raise ValueError("selected_engineers must be a list.")
+    if len(selected_engineers) != len(set(selected_engineers)):
+        raise ValueError("selected_engineers must not contain duplicates.")
+    domain_engineers = ENGINEER_NAMES[:23]
+    unknown = [name for name in selected_engineers if name not in domain_engineers]
+    if unknown:
+        raise ValueError("Only the first 23 Domain Engineers may implement: " + ", ".join(unknown))
+    task["selected_engineers"] = list(selected_engineers)
+    task["implementation_assignment_status"] = "ASSIGNED"
+    task["implementation_assigned_at"] = _now()
+    _save_session()
+    return {"status": "ASSIGNED", "task_id": task_id,
+            "selected_engineers": list(selected_engineers),
+            "implementation_engineers_required": len(selected_engineers),
+            "note": "Assignment accepted after all 25 ordered assessments; Intelligent Agent remains the operational owner."}
 
 
 @mcp.tool()
@@ -395,6 +415,11 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
     selected = task.get("selected_engineers", [])
+    if stage in {"execution", "self_test"} and engineer_name in ENGINEER_NAMES[:23]:
+        if task.get("engineer_assessments") != ENGINEER_NAMES:
+            raise ValueError("Implementation cannot start before all 25 canonical assessments are complete.")
+        if task.get("implementation_assignment_status") != "ASSIGNED" or engineer_name not in selected:
+            raise ValueError(f"{engineer_name} is not an assigned implementation owner.")
     if stage == "assessment":
         if engineer_name not in ENGINEER_NAMES:
             raise ValueError("All 25 canonical Engineer roles must provide task assessments.")
@@ -426,6 +451,10 @@ def submit_engineer_report(
 ) -> dict[str, Any]:
     """Store a Domain Engineer's structured report for Intelligent Agent coordination and Engine audit."""
     task = _task(task_id)
+    if task.get("engineer_assessments") != ENGINEER_NAMES:
+        raise ValueError("All 25 canonical assessments must be complete before implementation reports are accepted.")
+    if task.get("implementation_assignment_status") != "ASSIGNED":
+        raise ValueError("Implementation owners must be assigned after assessment before reports are accepted.")
     if engineer_name not in task.get("selected_engineers", []):
         raise ValueError("Only a Domain Engineer selected by Intelligent Agent may submit this task report.")
     if engineer_name not in ENGINEER_NAMES[:23]:
@@ -513,6 +542,8 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
     return {
         "task_id": task_id,
         "selected_engineers": selected,
+        "implementation_assignment_status": task.get("implementation_assignment_status", "PENDING_ASSESSMENTS"),
+        "implementation_assigned_at": task.get("implementation_assigned_at"),
         "assessment_roles_required": list(ENGINEER_NAMES),
         "engineers_assessed": len(task["engineer_assessments"]),
         "assessment_roles_assessed": list(task["engineer_assessments"]),
