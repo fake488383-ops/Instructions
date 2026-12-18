@@ -349,9 +349,22 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                         planned_destinations[destination] = source
                         copy_plan.append((source, destination))
 
-                for source, destination in copy_plan:
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(source, destination)
+                copied_files = []
+                try:
+                    for source, destination in copy_plan:
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(source, destination)
+                        copied_files.append(destination)
+                except OSError as exc:
+                    rollback_failures = []
+                    for copied_path in reversed(copied_files):
+                        try:
+                            copied_path.unlink(missing_ok=True)
+                        except OSError:
+                            rollback_failures.append(relative_name(copied_path))
+                    return {"status": "INSTALL_PARTIAL", "error": str(exc),
+                            "rollback_failures": rollback_failures,
+                            "message": "Staged install copy failed; newly copied files were rolled back where possible."}
 
         if str(tool_root) not in sys.path:
             sys.path.insert(0, str(tool_root))
