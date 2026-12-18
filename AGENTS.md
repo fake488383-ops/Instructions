@@ -20,16 +20,14 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 
 ## 5 Task Final Report
 
-- **TABLE RENDERING:** Kilo Code AI Agent jab bhi Task Final Report ki table generate kare, usay GitHub-supported Markdown Table (GFM) format mein render kare.
-- **CLINE OUTPUT.MD RENDERING:** CLINE AI Agent Task Final Report ko project ke designated report folder mein `output.md` file ke andar render/generate kare.
-- **MANDATORY REPORT:** Har task complete hone par yeh poori Task Final Report table lazmi generate karo. Tamam values dynamic, real-time aur actual task execution se verified hon; fake, placeholder ya guessed values na do. Jo data available na ho, usay clearly unavailable likho.
-- **BEFORE:** Heading bilkul `BEFORE` rakho; koi brackets ya extra description add na karo. `Existing Feature` placeholder ko har feature ke actual existing naam se replace karo; agar feature mojood na ho to `missing` likho. Placeholder report mein show na ho.
-- **AFTER:** Heading bilkul `AFTER` rakho; koi brackets ya extra description add na karo. `Update Feature` placeholder ko prompt se add kiye gaye har feature ke actual naam se replace karo. Placeholder report mein show na ho.
-- **ENGINEER SUMMARY:** `Actual Engineer Name` aur `Contribution` placeholders ki jagah har active Engineer ka actual naam aur saamne uski short contribution show karo; placeholders report mein show na hon.
-- **TESTING SUMMARY:** Headings bilkul `Testing Tool`, `Testing Types`, `Testing Feature`, `MATRIX`, `TEST` aur `STATUS` rakho; headings mein brackets ya explanatory words add na karo. Testing Tool mein actual Intelligent Tool ka naam, Testing Types mein testing type, Testing Feature mein tested child feature ka naam, MATRIX mein sirf measured performance/latency value (e.g. `200 ms`), TEST mein test number aur STATUS mein sirf `PASS` ya `FAIL` likho.
-- **EXECUTION SUMMARY:** Headings bilkul `Execution Type`, `MATRIX` aur `STATUS` rakho; brackets ya explanatory words, jaise `single horizontal row`, heading mein add na karo. Execution Type mein real-time built EXE ka naam; MATRIX mein Startup time, CPU, RAM, GPU aur Disk I/O ki values ek hi horizontal row mein; STATUS mein sirf `PASS` ya `FAIL` likho.
-- **PROBLEM & SOLUTION:** Kaam ke dauran har problem aur uska short solution saamne wali column mein likho; har nayi pair alag next row mein ho.
-- **SUGGESTION SUMMARY:** Exactly 7 suggestions numbered `1` se `7` tak do; har suggestion mein actual Feature Name aur uski short description ho, template hints report mein na dikhayein. Suggestion `8` hamesha `Apply All` ho.
+- **RENDERING:** Kilo Code mein GFM table aur CLINE mein designated report folder ki `output.md` use karo.
+- **MANDATORY REPORT:** Har task ke baad complete report actual, verified data ke saath banao; unavailable values ko clearly mark karo.
+- **BEFORE / AFTER:** Dono columns mein actual feature names aur unki state show karo; absent feature ko `missing` likho.
+- **ENGINEER SUMMARY:** Har active Engineer ka naam aur short contribution do.
+- **TESTING SUMMARY:** Actual tool, test type, feature, measured MATRIX value, test number aur PASS/FAIL status do.
+- **EXECUTION SUMMARY:** Built EXE ka naam, Startup, CPU, RAM, GPU aur Disk I/O ki actual MATRIX values aur PASS/FAIL status do.
+- **PROBLEM & SOLUTION:** Har problem aur uska solution alag row mein do.
+- **SUGGESTION SUMMARY:** 7 numbered feature suggestions do; number 8 hamesha `Apply All` ho.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
