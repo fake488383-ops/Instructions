@@ -1459,7 +1459,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
 def _fast_execution_contract() -> dict[str, Any]:
     """Return the execution policy consumed by the connected IDE AI Agent."""
     return {
-        "profile": "ALL_25_ASSESS_PARALLEL_EXECUTION",
+        "profile": "ALL_25_ASSESS_CANONICAL_ORDER",
         "execution_owner": "Connected IDE AI Agent",
         "reporting_owner": "Intelligent Agent",
         "report_transport": "Structured Engineer and QA reports are submitted through MCP evidence tools; MCP stores raw evidence only.",
