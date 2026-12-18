@@ -41,7 +41,7 @@ The protected project-root `AGENTS.md` is the discovery entry point and must nev
 
 `Runtime/Engine.py` is the Engine runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Agent manages the operational workflow. Engine recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
-For the first connected run, perform readiness verification only. Do not begin product development until the MCP connection, Engine startup, Engineer activation, and required QA workflow have been verified with actual evidence.
+For the first connected run, perform readiness verification only. Do not begin product development until the MCP connection, Engine startup, all 25 individual Engineer readiness reports, applicable runtime checks and QA workflow have been verified with actual evidence. Every Engineer must report its own domain's present/missing components, implementation status, readiness, test applicability/status, blockers and evidence. If a component, test suite or runnable application is absent, state that explicitly with discovery evidence and use NOT_APPLICABLE for that test; do not treat absence as a failed Engineer activation or invent a PASS. If a target exists, run it, diagnose failures, repair through the responsible owner and rerun until verified or genuinely blocked. Activation, implementation presence, readiness and test status must remain separate.
 
 ## Required reading order
 
