@@ -309,6 +309,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                         existing_owned.add(Path(previous.locate_file(entry)).resolve())
 
                 copy_plan = []
+                planned_destinations = {}
                 for normalized, distribution in staged_by_name.items():
                     previous = existing.get(normalized)
                     if previous and previous.version == distribution.version:
@@ -330,6 +331,11 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                         if not destination.is_relative_to(tool_root.resolve()):
                             return {"status": "INSTALL_VERIFY_FAILED", "package": normalized,
                                     "message": "Install destination escaped Tool Manager."}
+                        if destination in planned_destinations:
+                            if source.read_bytes() != planned_destinations[destination].read_bytes():
+                                return {"status": "FILE_CONFLICT", "path": relative_name(destination),
+                                        "message": "Two staged distributions contain different files at the same destination."}
+                            continue
                         if destination.exists():
                             if destination in existing_owned and source.is_file() and destination.is_file():
                                 if source.read_bytes() != destination.read_bytes():
@@ -340,6 +346,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                                 continue
                             return {"status": "FILE_CONFLICT", "path": relative_name(destination),
                                     "message": "An unrelated Tool Manager file would be overwritten; no staged files were copied."}
+                        planned_destinations[destination] = source
                         copy_plan.append((source, destination))
 
                 for source, destination in copy_plan:
@@ -469,7 +476,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 continue
 
             reference_pattern = re.compile(r"(?i)(?<![A-Za-z0-9_.-])" +
-                                           re.escape(name).replace(r"\-", r"[-_.]+") +
+                                           re.escape(normalized).replace(r"\-", r"[-_.]+") +
                                            r"(?![A-Za-z0-9_.-])")
             references = []
             for current, dirs, files in os.walk(root, topdown=True, followlinks=False):
