@@ -25,10 +25,10 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 ## B. Normal task workflow
 
 1. **Receive and clarify:** Intelligent Agent interprets the user's goal, constraints, expected outcome and acceptance criteria. Ask only for essential missing information.
-2. **Inspect:** inspect the relevant project architecture, existing implementation, conventions, dependencies and current state before changing files. Reuse findings; avoid repeated full scans.
+2. **Discover and inspect:** Intelligent Agent discovers the repository/workspace structure, relevant folders/files and current project state, then creates an initial project overview for task coordination. Activate Architecture Engineer for detailed technical architecture analysis, module boundaries, dependencies and structural risks; the Engineer owns architecture conclusions and recommendations. Other Engineers inspect their own domains. Reuse findings; avoid repeated full scans.
 3. **Plan:** decompose the task into deliverables, acceptance criteria, file ownership, dependencies, risks and verification steps. Keep project root clean.
 4. **Governance check:** Intelligent Engine validates scope, permissions, architecture constraints, risk and plan quality. It returns approval to proceed, required corrections or BLOCKED with evidence.
-5. **Activate all 25 Engineers:** For every DO Task, Intelligent Agent activates all 25 Engineers. Each independently assesses, monitors and proactively improves its own domain, then reports issues and improvement opportunities. Only Engineers whose domains require changes execute them; all changes stay within domain ownership and task scope. Intelligent Agent coordinates dependencies and collaboration.
+5. **Activate all 25 Engineers:** For every DO Task, Intelligent Agent activates all 25 Engineers in canonical order. Each performs a meaningful, independent assessment of the task from its own domain, identifies risks/defects/improvement opportunities, and reports findings. Each Engineer continuously improves its domain practices using verified outcomes and may apply task-relevant improvements within its ownership, authorization and task scope. Only Engineers whose domains require implementation changes execute them; assessment by all 25 does not mean all 25 must modify files. Intelligent Agent coordinates dependencies and collaboration.
 6. **Execute:** selected Engineers perform their own domain implementation. The connected IDE AI Agent carries out authorized host operations through MCP. Each Engineer reports changed files, decisions, completed work, risks and inspectable evidence.
 7. **Engineer self-test:** each implementing Engineer performs and records basic domain-specific tests, fixes its own defects and verifies the fixes.
 8. **Independent final QA:** QA Automation Engineer runs relevant automated tests/regressions. QA Testing Engineer performs independent manual, application, GUI and acceptance workflow checks where applicable. Both report evidence; neither takes ownership of product-code repairs.
@@ -43,7 +43,7 @@ The team contains exactly 25 roles in this canonical order:
 
 Architecture → UI-UX → AI-ML → Backend → Blockchain → Cross-Platform → Database → DevOps → Digital Twin → Frontend → Geospatial → Governance → Knowledge → Networking → Observability → Performance → Privacy → Quantum Computing → Release → Reliability → Robotics → Security → Sustaining → QA Automation → QA Testing.
 
-For every DO Task, all 25 Engineers must be activated in canonical order and perform a meaningful, independent domain assessment. Each activation record must contain a unique `execution_id`, exact role, role-specific actions and checks, and inspectable evidence; do not reuse generic or identical evidence. Engineers proactively identify defects, risks and improvement opportunities in their domains. Only the responsible/relevant Engineers implement changes; other Engineers report findings to Intelligent Agent. QA Automation and QA Testing remain responsible for independent final QA.
+For every DO Task, all 25 Engineers must be activated in canonical order and perform a meaningful, independent domain assessment. Each activation record must contain a unique `execution_id`, exact role, role-specific actions and checks, and inspectable evidence; do not reuse generic or identical evidence. Engineers proactively identify defects, risks and improvement opportunities in their domains and use verified outcomes to improve domain practices over time. Only the responsible/relevant Engineers implement task changes; other Engineers report findings to Intelligent Agent. QA Automation and QA Testing are also activated for every DO Task and remain responsible for independent final QA.
 
 Each Engineer owns only its assigned domain and authorized workspace. Full domain autonomy does not grant unrestricted OS, external-account, credential or production access.
 
@@ -83,6 +83,6 @@ Development Ready requires fresh evidence for:
 - actual application/EXE launch and UI interaction when a runnable target exists, otherwise evidence-backed NOT_APPLICABLE;
 - clean project-root state and no unresolved FAIL, BLOCKED, missing or stale mandatory evidence.
 
-For a normal task, completion requires all selected Engineer deliverables and self-tests, relevant regressions, both independent QA gates, Engine governance approval and acceptance criteria PASS.
+For a normal task, completion requires activation and evidence-backed assessment from all 25 Engineers, deliverables and self-tests from every implementing Engineer, relevant regressions, both independent QA gates, Engine governance approval and acceptance criteria PASS.
 
 The Task Final Report is an in-conversation Markdown table, not a generated file by default. Separate completed, pending, blocked and unverified items. Never claim readiness or successful execution without evidence.
