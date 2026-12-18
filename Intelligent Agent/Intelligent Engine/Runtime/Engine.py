@@ -910,8 +910,15 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
         return False
     if test_status not in {"PASS", "NOT_APPLICABLE", "FAIL", "BLOCKED", "NOT_TESTED"}:
         return False
-    if test_status == "NOT_APPLICABLE" and not str(evidence.get("test_not_applicable_reason", "")).strip():
+    if readiness not in {"READY", "READY_WITH_CONDITIONS"}:
         return False
+    if test_status in {"FAIL", "BLOCKED", "NOT_TESTED"}:
+        return False
+    if test_status == "NOT_APPLICABLE":
+        if not str(evidence.get("test_not_applicable_reason", "")).strip():
+            return False
+        if not evidence.get("test_discovery_evidence"):
+            return False
     if not isinstance(evidence.get("domain_state"), str) or not evidence["domain_state"].strip():
         return False
     actions, checks = evidence.get("actions"), evidence.get("checks")
