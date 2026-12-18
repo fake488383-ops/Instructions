@@ -395,12 +395,18 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
     selected = task.get("selected_engineers", [])
-    if stage == "assessment" and engineer_name not in ENGINEER_NAMES:
-        raise ValueError("All 25 canonical Engineer roles must provide task assessments.")
+    if stage == "assessment":
+        if engineer_name not in ENGINEER_NAMES:
+            raise ValueError("All 25 canonical Engineer roles must provide task assessments.")
+        if engineer_name in task["engineer_assessments"]:
+            raise ValueError(f"{engineer_name} has already submitted this task assessment.")
+        expected_index = len(task["engineer_assessments"])
+        expected_role = ENGINEER_NAMES[expected_index] if expected_index < len(ENGINEER_NAMES) else None
+        if engineer_name != expected_role:
+            raise ValueError(f"Assessment order violation: expected {expected_role}, received {engineer_name}.")
+        task["engineer_assessments"].append(engineer_name)
     if stage == "self_test" and engineer_name not in selected:
         raise ValueError(f"{engineer_name} is not selected for implementation/self-test.")
-    if stage == "assessment" and engineer_name not in task["engineer_assessments"]:
-        task["engineer_assessments"].append(engineer_name)
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
     task["activities"].append(record)
     if stage == "self_test":
@@ -509,6 +515,9 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "selected_engineers": selected,
         "assessment_roles_required": list(ENGINEER_NAMES),
         "engineers_assessed": len(task["engineer_assessments"]),
+        "assessment_roles_assessed": list(task["engineer_assessments"]),
+        "assessment_roles_missing": [role for role in ENGINEER_NAMES if role not in task["engineer_assessments"]],
+        "assessments_complete": len(task["engineer_assessments"]) == len(ENGINEER_NAMES),
         "engineers_required": len(ENGINEER_NAMES),
         "implementation_engineers_required": len(selected),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
