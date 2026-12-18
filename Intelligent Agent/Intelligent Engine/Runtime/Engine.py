@@ -1490,7 +1490,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "After all 25 assessments, assign implementation only to the domain Engineers whose findings show justified task work; do not force unrelated implementation or file changes.",
             "Batch independent MCP tool calls and independent read-only checks instead of waiting between each call.",
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
-            "Reuse compatible installed tools and existing host tools and Intelligent Agent/Runtime/Dependencies resources; install a tool only when the actual task requires it.",
+            "Reuse compatible installed tools and existing host tools and Intelligent Agent/Tool Manager resources; install a tool only when the actual task requires it.",
             "Let each selected Domain Engineer perform its basic self-test after its implementation batch.",
             "Require all 25 Engineers to submit structured, role-specific, evidence-backed assessment reports through MCP for Intelligent Agent coordination; Intelligent Engine independently audits every report. Implementing Engineers additionally submit self-test evidence. No Engineer reports to another Engineer or QA role.",
             "After all selected Engineer self-tests pass, run QA Automation Engineer and QA Testing Engineer independently in parallel where their test activities do not conflict.",
