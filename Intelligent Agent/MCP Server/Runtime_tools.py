@@ -197,16 +197,16 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
 
     @mcp.tool()
     def install_python_packages(packages: list[str], engineer_name: str = "Intelligent Engine", task_id: str = "SYSTEM-TOOLS") -> dict[str, Any]:
-        """Install task-required Python packages into Intelligent Agent/Tool Manager/python-packages only; never changes the global Python environment."""
+        """Install task-required Python packages into Intelligent Agent/Runtime/Dependencies/python-packages only; never changes the global Python environment."""
         if not isinstance(packages, list) or not packages or len(packages) > 30:
             raise ValueError("Provide between 1 and 30 package names.")
         if not engineer_name.strip() or not task_id.strip():
-            raise ValueError("engineer_name and task_id are required for Tool Manager usage records.")
+            raise ValueError("engineer_name and task_id are required for managed dependency usage records.")
         for package in packages:
             if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}(?:==[A-Za-z0-9][A-Za-z0-9_.+-]{0,39})?", package):
                 raise ValueError(f"Unsafe package specification: {package!r}. Use a package name or exact == version pin.")
-        target = resolve_path("Intelligent Agent/Tool Manager/python-packages")
-        approval = require("dependencies.install", "Install task-required Python packages into the Intelligent Agent Tool Manager managed directory")
+        target = resolve_path("Intelligent Agent/Runtime/Dependencies/python-packages")
+        approval = require("dependencies.install", "Install task-required Python packages into the Intelligent Agent Agent-managed dependency directory")
         if approval:
             return approval
         target.mkdir(parents=True, exist_ok=True)
@@ -247,7 +247,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
                 "stderr": completed.stderr[-MAX_OUTPUT_CHARS:],
                 "usage_record": "Intelligent Engine/runtime/tool_usage.json" if completed.returncode == 0 else "NOT_RECORDED",
-                "scope": "Intelligent Agent Tool Manager only; global Python environment unchanged."}
+                "scope": "Intelligent Agent managed dependency location only; global Python environment unchanged."}
 
     @mcp.tool()
     def launch_project_application(path: str, args: list[str] | None = None, cwd: str = ".") -> dict[str, Any]:
