@@ -1,6 +1,6 @@
 # Intelligent Agent
 
-Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein sirf woh policies aur information hain jo poore system, tamam components aur tamam Engineers par apply hoti hain. Kisi component ki internal implementation ya operational details us component ke apne README mein rahengi.
+Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein sirf woh policies aur information hain jo poore system, tamam components aur tamam Engineers par apply hoti hain. Kisi component ki internal implementation ya operational details us component ke apne README mein rahengi. Protected root `AGENTS.md` mein kuch legacy references hain; `Intelligent System/README.md` jaisa purana path search ya recreate na karo. Current authority isi `Intelligent Agent/README.md` aur is ke documentation map mein hai. `AGENTS.md` ko kabhi edit na karo.
 
 ## System architecture
 
@@ -35,7 +35,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 
 ## Startup and execution ownership
 
-The consolidated Engine runtime entry point is `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`. Do not refer to a missing `agent.py` or create a duplicate root launcher.
+The consolidated Engine runtime entry point is `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`. Do not create a duplicate root launcher.
 
 The protected project-root `AGENTS.md` is the discovery entry point and must never be changed without explicit owner permission. The connected IDE AI Agent connects through the single MCP Server. Intelligent Agent owns task planning, Engineer selection/dispatch, execution coordination and recovery. Intelligent Engine independently validates decisions, evidence, permissions and QA gates. The client follows this protocol and continues the same task until completion or a genuine blocker.
 
