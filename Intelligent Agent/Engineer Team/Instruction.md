@@ -61,7 +61,7 @@ The Owner grants standing authorization for project/workspace actions within the
 
 ## Tools
 
-There is no mandatory global tool baseline. Each Engineer checks compatible existing host/shared tools first and discovers or installs a tool only when its current task genuinely requires it. Reuse existing installations and avoid duplicates. Tool installation must use the connected IDE AI Agent and authorized MCP capability; verify actual result and path. Do not create Engineer-local Tools directories. The Tool Manager, if present, is only a shared storage/reference location—not an actor, orchestrator, installer, or decision-maker.
+There is no mandatory global tool baseline. Each Engineer checks compatible existing host/shared tools first and discovers or installs a tool only when its current task genuinely requires it. Reuse existing installations and avoid duplicates. Tool installation must use the connected IDE AI Agent and authorized MCP capability; verify actual result and path. Do not create Engineer-local Tools directories. There is no Tool Manager actor or folder. Task-required Python packages use the managed runtime dependency target only when needed.
 
 ## Verification and generated files
 
