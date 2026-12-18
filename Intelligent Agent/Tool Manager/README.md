@@ -30,7 +30,7 @@ Yeh tamam 25 Engineers ke liye single centralized shared tools location hai. Too
 
 1. Intelligent Engine startup/workflow entry par 30 din se unused managed packages identify karega.
 2. Connected AI Agent eligible candidates ke liye MCP `cleanup_unused_managed_tools` invoke karega.
-3. Call mein active task, active consumer, rollback aur current task requirement ki tool-name lists evidence ke saath di jayengi. Empty list sirf verified-clear check ke liye use hogi.
+3. Call mein active task, active consumer, rollback aur current task requirement ki tool-name lists evidence ke saath di jayengi. Empty list sirf verified-clear check ke liye use hogi, aur cleanup call mein live safety-check evidence required hai.
 4. Cleanup reverse dependencies aur project dependency manifests bhi scan karega.
 5. Sirf woh Python distribution files remove hongi jo verified taur par isi Tool Manager ke andar us package ki ownership mein hain.
 6. Agar active task/consumer, rollback, current task requirement, reverse dependency, project reference, missing metadata ya unknown safety condition ho, package retain hoga.
