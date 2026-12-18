@@ -31,7 +31,7 @@ Project-root containment remains enforced. `AGENTS.md` is protected. All Intelli
 Engine unit tests:
 ```powershell
 cd "Intelligent Agent/Intelligent Engine"
-python -m unittest discover -s tests -v
+python -m unittest discover -s Tests -v
 ```
 
 MCP Server unit tests:
