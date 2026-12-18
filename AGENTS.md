@@ -27,7 +27,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **TESTING SUMMARY:** Har test ki row mein actual testing tool, testing type, child feature, latency with unit, test count aur actual PASS/FAIL status show karo.
 - **EXECUTION SUMMARY:** Har launched EXE (Debug/Release) ki separate row banao; `Execution Type` mein actual EXE name aur `MATRIX` mein Startup, CPU, RAM, GPU aur Disk I/O ki values unki headings ke saamne show karo; `Status` mein actual PASS/FAIL do.
 - **PROBLEM & SOLUTION:** `Problem` aur `Solution` placeholder text hain; actual problem aur kiya gaya solution real-time mein inhi fields mein show karo.
-- **SUGGESTION SUMMARY:** 7 numbered feature suggestions do; number 8 hamesha `Apply All` ho.
+- **SUGGESTION SUMMARY:** 7 suggestions do; `Feature Name` aur `Feature Description` placeholders ko actual feature name aur 1–1.5 line ki Roman Urdu benefit description se replace karo; number 8 hamesha `Apply All` ho.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
