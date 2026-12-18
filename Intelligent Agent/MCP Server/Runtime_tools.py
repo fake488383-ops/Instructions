@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -263,16 +264,87 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                    if normalize_package_name(spec.split("==", 1)[0]) not in existing]
         completed = None
         if missing:
-            completed = subprocess.run(
-                [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-                 "--target", str(tool_root), *missing],
-                cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=300, shell=False, check=False,
-            )
-            if completed.returncode != 0:
-                return {"status": "FAIL", "packages": missing, "install_target": relative_name(tool_root),
-                        "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
-                        "stderr": completed.stderr[-MAX_OUTPUT_CHARS:]}
+            with tempfile.TemporaryDirectory(prefix="intelligent-tool-install-") as staging_name:
+                staging = Path(staging_name).resolve()
+                completed = subprocess.run(
+                    [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                     "--target", str(staging), *missing],
+                    cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    timeout=300, shell=False, check=False,
+                )
+                if completed.returncode != 0:
+                    return {"status": "FAIL", "packages": missing, "install_target": relative_name(tool_root),
+                            "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
+                            "stderr": completed.stderr[-MAX_OUTPUT_CHARS:]}
+
+                staged_distributions = list(importlib.metadata.distributions(path=[str(staging)]))
+                staged_by_name = {
+                    normalize_package_name(dist.metadata.get("Name", "")): dist
+                    for dist in staged_distributions if dist.metadata.get("Name")
+                }
+                requested_missing = {
+                    normalize_package_name(spec.split("==", 1)[0]) for spec in missing
+                }
+                absent = sorted(requested_missing - set(staged_by_name))
+                if absent:
+                    return {"status": "INSTALL_VERIFY_FAILED", "missing_distributions": absent,
+                            "install_target": relative_name(tool_root),
+                            "message": "pip returned success but requested distribution metadata was not found; Tool Manager was not modified."}
+
+                staged_conflicts = []
+                for normalized, distribution in staged_by_name.items():
+                    previous = existing.get(normalized)
+                    if previous and previous.version != distribution.version:
+                        staged_conflicts.append({"package": distribution.metadata.get("Name", normalized),
+                                                 "installed_version": previous.version,
+                                                 "requested_dependency_version": distribution.version})
+                if staged_conflicts:
+                    return {"status": "VERSION_CONFLICT", "conflicts": staged_conflicts,
+                            "install_target": relative_name(tool_root),
+                            "message": "A transitive dependency conflicts with an existing managed version; no staged files were copied."}
+
+                existing_owned = set()
+                for previous in existing.values():
+                    for entry in previous.files or []:
+                        existing_owned.add(Path(previous.locate_file(entry)).resolve())
+
+                copy_plan = []
+                for normalized, distribution in staged_by_name.items():
+                    previous = existing.get(normalized)
+                    if previous and previous.version == distribution.version:
+                        continue
+                    if not distribution.files:
+                        return {"status": "INSTALL_VERIFY_FAILED",
+                                "package": distribution.metadata.get("Name", normalized),
+                                "message": "Distribution has no file manifest; safe managed cleanup cannot be guaranteed."}
+                    for entry in distribution.files:
+                        source = Path(distribution.locate_file(entry))
+                        if source.is_symlink():
+                            return {"status": "INSTALL_VERIFY_FAILED", "package": normalized,
+                                    "message": "Staged distribution contains a symlink; Tool Manager was not modified."}
+                        source = source.resolve()
+                        if not source.is_relative_to(staging):
+                            return {"status": "INSTALL_VERIFY_FAILED", "package": normalized,
+                                    "message": "Staged distribution file escaped its temporary install root."}
+                        destination = (tool_root / source.relative_to(staging)).resolve()
+                        if not destination.is_relative_to(tool_root.resolve()):
+                            return {"status": "INSTALL_VERIFY_FAILED", "package": normalized,
+                                    "message": "Install destination escaped Tool Manager."}
+                        if destination.exists():
+                            if destination in existing_owned and source.is_file() and destination.is_file():
+                                if source.read_bytes() != destination.read_bytes():
+                                    return {"status": "FILE_CONFLICT", "path": relative_name(destination),
+                                            "message": "A managed file collision was detected; no staged files were copied."}
+                                continue
+                            if source.is_file() and destination.is_file() and source.read_bytes() == destination.read_bytes():
+                                continue
+                            return {"status": "FILE_CONFLICT", "path": relative_name(destination),
+                                    "message": "An unrelated Tool Manager file would be overwritten; no staged files were copied."}
+                        copy_plan.append((source, destination))
+
+                for source, destination in copy_plan:
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source, destination)
 
         if str(tool_root) not in sys.path:
             sys.path.insert(0, str(tool_root))
