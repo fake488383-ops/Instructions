@@ -3,7 +3,7 @@
     "intelligent-agent": {
       "command": "python",
       "args": [
-        "C:\\ABSOLUTE\\PATH\\TO\\Instructions\\Intelligent Agent\\MCP Server\\server.py"
+        "C:\\ABSOLUTE\\PATH\\TO\\Instructions\\Intelligent Agent\\MCP Server\\Server.py"
       ],
       "env": {
         "INTELLIGENT_AGENT_ROOT": "C:\\ABSOLUTE\\PATH\\TO\\Instructions\\Intelligent Agent"
