@@ -901,6 +901,19 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
         return False
     if not str(evidence.get("execution_id", "")).strip() or not str(evidence.get("activation", "")).strip():
         return False
+    implementation = evidence.get("implementation_status")
+    readiness = evidence.get("domain_readiness")
+    test_status = evidence.get("domain_test_status")
+    if implementation not in {"PRESENT", "NOT_PRESENT", "PARTIAL"}:
+        return False
+    if readiness not in {"READY", "READY_WITH_CONDITIONS", "NOT_READY"}:
+        return False
+    if test_status not in {"PASS", "NOT_APPLICABLE", "FAIL", "BLOCKED", "NOT_TESTED"}:
+        return False
+    if test_status == "NOT_APPLICABLE" and not str(evidence.get("test_not_applicable_reason", "")).strip():
+        return False
+    if not isinstance(evidence.get("domain_state"), str) or not evidence["domain_state"].strip():
+        return False
     actions, checks = evidence.get("actions"), evidence.get("checks")
     return (
         isinstance(actions, list) and bool(actions) and all(isinstance(x, str) and x.strip() for x in actions)
@@ -966,18 +979,25 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 details = json.loads(evidence)
             except (TypeError, ValueError):
                 details = {}
-            if name == "qa_automation":
-                commands = details.get("commands") if isinstance(details, dict) else None
+            if not isinstance(details, dict):
+                details = {}
+            if status == "NOT_APPLICABLE":
+                valid = (details.get("not_applicable") is True
+                         and bool(str(details.get("reason", "")).strip())
+                         and bool(details.get("discovery_evidence")))
+            elif name == "qa_automation":
+                commands = details.get("commands")
                 valid = isinstance(commands, list) and bool(commands) and all(
                     isinstance(command, dict) and str(command.get("command", "")).strip()
                     and str(command.get("working_directory", "")).strip()
                     and command.get("exit_code") == 0 and isinstance(command.get("passed"), int)
                     and command.get("passed") > 0 and command.get("failed") == 0
+                    and str(command.get("output", "")).strip()
                     for command in commands
                 )
             else:
-                launch = details.get("launch") if isinstance(details, dict) else None
-                interactions = details.get("interactions") if isinstance(details, dict) else None
+                launch = details.get("launch")
+                interactions = details.get("interactions")
                 valid = (isinstance(launch, dict) and launch.get("attempted") is True
                          and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
                          and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
@@ -1591,9 +1611,9 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "intelligent_engine_startup": "Run the real Intelligent Engine CLI entry point and capture exit code and output.",
             "live_agent_task_round_trip": "Create a bounded verification task through start_task, record actual agent activity, read it back with get_workflow_status, and confirm persistence.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke an actually available relevant tool; record the exact result.",
-            "all_25_engineer_assessments": "Complete all 25 role assessments in canonical order and store each actual role response through record_engineer_readiness.",
-            "qa_automation": "QA Automation Engineer independently executes actual automated test commands. PASS evidence must be JSON with commands containing command, working_directory, exit_code=0, passed>0, and failed=0. A test name or project inspection is not execution evidence.",
-            "qa_testing": "QA Testing Engineer discovers the actual runnable target, builds it if needed, launches the current EXE/application when present, and performs real GUI/user-workflow interactions. PASS evidence must be JSON with launch.artifact_path, attempted=true, result=PASS, and a non-empty interactions array with result=PASS. No EXE launch may be claimed without live evidence.",
+            "all_25_engineer_assessments": "Activate all 25 Engineers one by one in canonical order. Each must submit a distinct report with unique execution_id, exact role, activation proof, role-specific actions/checks/evidence, domain_state, implementation_status (PRESENT/NOT_PRESENT/PARTIAL), domain_readiness (READY/READY_WITH_CONDITIONS/NOT_READY), domain_test_status (PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_TESTED), and a reason plus discovery_evidence whenever a test is NOT_APPLICABLE. A missing product component does not mean the Engineer failed activation.",
+            "qa_automation": "QA Automation Engineer discovers available test suites/targets. If one exists, run it and capture command, working_directory, exit_code, passed count, failed count and output; fix applicable failures and rerun. If no applicable suite exists, record NOT_APPLICABLE with not_applicable=true, reason and concrete discovery_evidence. Activation/reporting still remains mandatory.",
+            "qa_testing": "QA Testing Engineer discovers actual runnable application targets. If one exists, build if needed, launch it and perform real GUI/workflow interactions; capture artifact_path, attempted, result, PID and interaction evidence. If no runnable application/EXE exists, record NOT_APPLICABLE with not_applicable=true, reason and concrete discovery_evidence. Activation/reporting still remains mandatory.",
             "task_state_persistence": "Write verification task evidence, retrieve it in a fresh status read, and compare persisted values.",
             "host_permission_enforcement": "Inspect permission_status and verify an allowed project-scoped action succeeds while a disallowed/out-of-scope action is rejected without bypassing controls.",
             "project_root_cleanliness_and_path_containment": "Inspect root changes and verify workspace path restrictions; keep all Intelligent Agent artifacts under Intelligent Agent/.",
@@ -1604,7 +1624,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "qa_failure": "Intelligent Agent assigns the evidenced defect to its responsible Domain Engineer; Intelligent Engine audits the assignment and evidence; after repair and Engineer self-test, rerun both affected QA tracks.",
             "external_blocker": "Record the exact missing permission, credential, hardware, or external dependency; keep Development Ready false and continue independent checks."
         },
-        "completion_gate": "Development Ready only when the fresh live MCP handshake, local audit, all 25 ordered Engineer assessments, and every mandatory runtime check have fresh evidence-backed PASS. GUI may be justified NOT_APPLICABLE only when no desktop app applies.",
+        "completion_gate": "Development Ready only when the fresh live MCP handshake, local audit, all 25 ordered role-specific Engineer readiness reports, and every mandatory applicable runtime check have fresh evidence-backed PASS. QA Automation, QA Testing or GUI checks may be NOT_APPLICABLE only with concrete discovery evidence proving no applicable test suite or runnable application exists. Any existing target must actually be run; failures must be diagnosed, repaired and rerun. Product development remains paused during this initial verification.",
         "current_readiness": current,
         "execution_claim": "This is an executable handoff contract, not evidence that the connected AI Agent has already performed the sequence."
     }
