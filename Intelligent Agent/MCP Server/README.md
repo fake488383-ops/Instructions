@@ -37,7 +37,7 @@ python -m unittest discover -s Tests -v
 MCP Server unit tests:
 ```powershell
 cd "Intelligent Agent/MCP Server"
-python -m unittest discover -s tests -v
+python -m unittest discover -s Tests -v
 ```
 
 Passing unit tests alone do not prove live IDE connectivity, 25 Engineer activations, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host.
