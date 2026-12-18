@@ -32,153 +32,42 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **SUGGESTION SUMMARY:** Template mein sirf ek initial suggestion column rakho, jisme Feature Name upar aur uski normal, clear description neeche ho; extra label ya heading na ho. Real-time mein har nayi suggestion ke liye zaroorat ke mutabiq ek naya column automatically add karo, maximum 7 suggestions tak. Aakhir mein `Apply All` option do jo tamam available suggestions ek saath apply kare.
 
 
-<table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
-  <colgroup>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-    <col width="0.8333%"/>
-  </colgroup>
-  <thead style="text-align:center">
-    <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
-  </thead>
-  <tbody>
-    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Existing Feature</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Update Feature</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">ENGINEER SUMMARY</th></tr>
-    <tr><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Actual Engineer Name</td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Contribution</td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Actual Engineer Name</td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Contribution</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">TESTING SUMMARY</th></tr>
-    <tr><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Tool</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Types</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">Testing Feature</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">MATRIX</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">TEST</td><td colspan="20" style="text-align:center;text-align:center !important" align="center">STATUS</td></tr>
-    <tr><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Test Executor</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Test Category</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Target Feature</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Latency</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Count</td><td colspan="20" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">EXECUTION SUMMARY</th></tr>
-    <tr><td colspan="40" style="text-align:center;text-align:center !important" align="center">Execution Type</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">Matrix</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">Status</td></tr>
-    <tr><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Debug/Release + EXE Name</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Startup · CPU · RAM · GPU · Disk I/O</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
-    <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="120" style="text-align:left;vertical-align:top"><div>Feature Name</div><div>Feature description</div></td></tr>
-    
-    
-    
-    
-    
-    
-    
-    <tr><td colspan="120" style="text-align:center;vertical-align:middle;text-align:center !important" align="center">8. Apply All</td></tr>
-  </tbody>
-</table>
+### BEFORE / AFTER
+
+| BEFORE | AFTER |
+|---|---|
+| Existing Feature | Update Feature |
+
+### ENGINEER SUMMARY
+
+| Actual Engineer Name | Contribution | Actual Engineer Name | Contribution |
+|---|---|---|---|
+|  |  |  |  |
+
+### TESTING SUMMARY
+
+| Testing Tool | Testing Type | Tested Feature | Latency | Total Tests | Status |
+|---|---|---|---|---|---|
+|  |  |  |  |  | PASS / FAIL |
+
+### EXECUTION SUMMARY
+
+| Execution Type | Startup | CPU | RAM | GPU | Disk I/O | Status |
+|---|---|---|---|---|---|---|
+| Debug/Release + EXE Name |  |  |  |  |  | PASS / FAIL |
+
+### PROBLEM & SOLUTION
+
+| Problem | Solution |
+|---|---|
+|  |  |
+
+### SUGGESTION SUMMARY
+
+| Feature Name and Description |
+|---|
+|  |
+
+**8. Apply All**
+
+
