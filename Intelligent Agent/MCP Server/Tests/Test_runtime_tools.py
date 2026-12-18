@@ -63,13 +63,13 @@ class RuntimeToolsTests(unittest.TestCase):
             dist_info = target / "sample_package-1.2.3.dist-info"
             package.mkdir(parents=True)
             dist_info.mkdir(parents=True)
-            (package / "__init__.py").write_text("VALUE = 1\\n", encoding="utf-8")
+            (package / "__init__.py").write_text("VALUE = 1\n", encoding="utf-8")
             (dist_info / "METADATA").write_text(
-                "Metadata-Version: 2.1\\nName: sample-package\\nVersion: 1.2.3\\n", encoding="utf-8"
+                "Metadata-Version: 2.1\nName: sample-package\nVersion: 1.2.3\n", encoding="utf-8"
             )
             (dist_info / "RECORD").write_text(
-                "sample_pkg/__init__.py,,\\nsample_package-1.2.3.dist-info/METADATA,,\\n"
-                "sample_package-1.2.3.dist-info/RECORD,,\\n", encoding="utf-8"
+                "sample_pkg/__init__.py,,\nsample_package-1.2.3.dist-info/METADATA,,\n"
+                "sample_package-1.2.3.dist-info/RECORD,,\n", encoding="utf-8"
             )
             return SimpleNamespace(returncode=0, stdout="installed", stderr="")
 
