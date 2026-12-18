@@ -118,7 +118,7 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertFalse(result["development_ready"])
         self.assertNotIn("execution_contract", result)
         recovery = result["recovery_contract"]
-        self.assertEqual(recovery["recovery_owner"], "Intelligent Engine")
+        self.assertEqual(recovery["recovery_owner"], "Intelligent Agent")
         self.assertEqual(recovery["execution_owner"], "Connected IDE AI Agent through existing MCP host capabilities")
         self.assertTrue(any("repair" in rule.lower() and "retest" in rule.lower()
                             for rule in recovery["policy"]))
