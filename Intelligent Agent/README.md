@@ -52,7 +52,7 @@ For the first connected run, perform readiness verification only. Do not begin p
 5. `Runtime/Dependencies/` — sirf task-required Python dependencies.
 6. Relevant Engineer ke folder ki instructions.
 
-Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega.
+Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega. `AGENTS.md` permanently protected hai; us ke legacy paths, ownership descriptions aur report-format details ko edit nahi kiya jayega. Agar un legacy details ka current architecture se conflict ho, to is README, `Autonomous Execution Protocol.md`, aur respective component instructions ka latest operational contract follow karo: Intelligent Agent orchestration owner hai, Intelligent Engine governance/audit owner hai, aur Task Final Report connected AI Agent conversation mein Markdown table hota hai.
 
 ## System-wide Golden Rules
 
