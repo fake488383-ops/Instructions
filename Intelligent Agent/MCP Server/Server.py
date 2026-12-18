@@ -19,14 +19,18 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 SERVER_NAME = "Intelligent Agent"
-PROTOCOL_INTERFACE_VERSION = "2.1.0"
+PROTOCOL_INTERFACE_VERSION = "2.2.0"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
-AGENT_ROOT = Path(
-    os.environ.get(
-        "INTELLIGENT_AGENT_ROOT",
-        os.environ.get("INTELLIGENT_SYSTEM_ROOT", str(MCP_SERVER_DIR.parent)),
+DEFAULT_AGENT_ROOT = MCP_SERVER_DIR.parent.resolve()
+CONFIGURED_AGENT_ROOT = os.environ.get("INTELLIGENT_AGENT_ROOT")
+AGENT_ROOT = Path(CONFIGURED_AGENT_ROOT).expanduser().resolve() if CONFIGURED_AGENT_ROOT else DEFAULT_AGENT_ROOT
+if AGENT_ROOT != DEFAULT_AGENT_ROOT:
+    raise RuntimeError(
+        "INTELLIGENT_AGENT_ROOT points to a different or obsolete location. "
+        f"Expected the Intelligent Agent folder containing this MCP Server: {DEFAULT_AGENT_ROOT}"
     )
-).expanduser().resolve()
+if not (AGENT_ROOT / "Engineer Team").is_dir():
+    raise RuntimeError(f"Invalid Intelligent Agent root; Engineer Team is missing: {AGENT_ROOT}")
 REPOSITORY_ROOT = AGENT_ROOT.parent
 ENGINEERS_DIR = (AGENT_ROOT / "Engineer Team").resolve()
 RUNTIME_DIR = (MCP_SERVER_DIR / "runtime").resolve()
@@ -195,7 +199,8 @@ def get_system_capabilities() -> dict[str, Any]:
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
             "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
             "workspace_overview", "workspace_list_files", "workspace_read_file",
-            "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application", "install_python_packages",
+            "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application",
+            "install_python_packages", "record_managed_tool_usage", "cleanup_unused_managed_tools",
             "autonomous_workflow_contract",
             "permission_status", "request_permission",
         ],
