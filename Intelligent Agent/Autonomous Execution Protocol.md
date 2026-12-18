@@ -50,7 +50,8 @@ Each Engineer owns only its assigned domain and authorized workspace. Full domai
 
 ## D. Evidence contracts
 
-- Engineer PASS report: matching `task_id`, exact selected Engineer identity, completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence.
+- Assessment PASS: matching `task_id`, exact canonical Engineer role, role-specific assessment findings, and non-empty inspectable evidence. Every one of the 25 roles must assess before implementation dispatch.
+- Implementation PASS: matching `task_id`, exact selected Domain Engineer identity, completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence.
 - QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, and inspectable output.
 - QA Testing PASS: applicable application artifact path, launch attempted, successful result, positive process ID, and non-empty real interactions with PASS results and evidence.
 - NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable component, test suite, runnable target or check exists. Record what was searched, where it was searched, and why no test can apply. This is not an Engineer activation failure.
