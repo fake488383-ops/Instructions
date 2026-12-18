@@ -40,12 +40,12 @@ class RuntimeToolsTests(unittest.TestCase):
         result = self.tools["run_project_command"]("python", ["--version"])
         self.assertEqual(result["status"], "PASS")
     def test_engine_readiness_cli_is_an_explicit_safe_command_profile(self):
-        entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "agent.py"
+        entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime/Engine.py"
         entry.parent.mkdir(parents=True)
         entry.write_text("print('readiness')", encoding="utf-8")
-        with patch("runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
+        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
             result = self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Intelligent Engine/agent.py", "--readiness-status"]
+                "python", ["Intelligent Agent/Intelligent Engine/Runtime/Engine.py", "--readiness-status"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("VERIFICATION_INCOMPLETE", result["stdout"])
@@ -56,20 +56,20 @@ class RuntimeToolsTests(unittest.TestCase):
         for command, args in cases:
             with self.subTest(command=command, args=args):
                 with self.assertRaises(PermissionError): self.tools["run_project_command"](command, args)
-    def test_python_packages_install_only_inside_tool_manager(self):
-        with patch("runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
-            result = self.tools["install_python_packages"](["sample-package==1.2.3"])
+    def test_python_packages_install_only_inside_managed_dependencies(self):
+        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
+            result = self.tools["install_python_packages"](["sample-package==1.2.3"], "Backend Engineer", "IS-TOOLS-001")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["install_target"], "Intelligent Agent/Runtime/Dependencies/python-packages")
         self.assertIn("--target", run.call_args.args[0])
         with self.assertRaises(ValueError):
-            self.tools["install_python_packages"](["https://example.invalid/package.whl"])
+            self.tools["install_python_packages"](["https://example.invalid/package.whl"], "Backend Engineer", "IS-TOOLS-001")
 
     def test_project_exe_launch_is_workspace_scoped(self):
         artifact = self.root / "build" / "sample.exe"
         artifact.parent.mkdir()
         artifact.write_bytes(b"test artifact")
-        with patch("runtime_tools.subprocess.Popen", return_value=SimpleNamespace(pid=4321)):
+        with patch("Runtime_tools.subprocess.Popen", return_value=SimpleNamespace(pid=4321)):
             result = self.tools["launch_project_application"]("build/sample.exe", cwd="build")
         self.assertEqual(result["status"], "STARTED")
         self.assertEqual(result["pid"], 4321)
