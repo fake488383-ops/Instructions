@@ -1415,8 +1415,10 @@ def _fast_execution_contract() -> dict[str, Any]:
         "coordination_owner": "Intelligent Agent",
         "mcp_role": "Connection and authorized host-capability gateway only",
         "engineer_selection": (
-            "Select only the minimum relevant Domain Engineers for this task. "
-            "Do not activate all 23 Domain Engineers for ordinary development."
+            "Activate all 25 Engineers in canonical order for every DO Task. "
+            "Every Engineer must perform and report an independent, meaningful assessment "
+            "from its own domain. Select only domain-relevant Engineers for implementation; "
+            "assessment by all 25 does not require unrelated Engineers to modify files."
         ),
         "execution_rules": [
             "Inspect the relevant project areas once; avoid repeated whole-project scans.",
@@ -1424,12 +1426,14 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Build a dependency graph before execution.",
             "Run independent Engineer work in parallel when file ownership, dependencies, and host capacity allow.",
             "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
-            "Activate each selected Engineer once with concise task context; share only relevant findings and interfaces.",
+            "Activate all 25 Engineers exactly once for the task assessment, in canonical order, with concise task context; each must return role-specific findings, risks, defects, improvement opportunities, or an evidence-backed NO_CHANGE rationale. Share relevant findings and interfaces.",
+            "Collect and record every one of the 25 Engineer assessments before implementation dispatch. Missing, generic, duplicated, or unsupported reports are not activation PASS.",
+            "After all 25 assessments, assign implementation only to the domain Engineers whose findings show justified task work; do not force unrelated implementation or file changes.",
             "Batch independent MCP tool calls and independent read-only checks instead of waiting between each call.",
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
             "Reuse compatible installed tools and shared Tool Manager resources; install a tool only when the actual task requires it.",
             "Let each selected Domain Engineer perform its basic self-test after its implementation batch.",
-            "Require each selected Engineer to submit a structured evidence-backed report through MCP for Intelligent Agent coordination; Intelligent Engine independently audits every report. No Engineer reports to another Engineer or QA role.",
+            "Require all 25 Engineers to submit structured, role-specific, evidence-backed assessment reports through MCP for Intelligent Agent coordination; Intelligent Engine independently audits every report. Implementing Engineers additionally submit self-test evidence. No Engineer reports to another Engineer or QA role.",
             "After all selected Engineer self-tests pass, run QA Automation Engineer and QA Testing Engineer independently in parallel where their test activities do not conflict.",
             "If QA finds defects, route only the evidenced defects to their responsible Domain Engineers; do not restart unrelated Engineers.",
             "After fixes and Engineer self-tests, rerun both QA tracks for the affected acceptance criteria; expand regression scope only when risk or shared changes justify it.",
@@ -1505,8 +1509,8 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
         "execution_contract": _fast_execution_contract(),
         "lifecycle_maintenance": maintenance,
         "next_step": (
-            "The connected IDE AI Agent must consume this contract, select only relevant Engineers, "
-            "dispatch independent work in parallel, respect dependencies/conflicting file ownership, "
+            "The connected IDE AI Agent must consume this contract, activate all 25 Engineers for independent domain assessments, then assign implementation only to relevant Engineers; "
+            "dispatch independent implementation work in parallel, respect dependencies/conflicting file ownership, "
             "complete Engineer self-tests, then run both final-QA tracks and report evidence. "
             "This preparation response does not claim that execution has started or completed."
         ),
