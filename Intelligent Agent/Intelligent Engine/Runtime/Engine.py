@@ -985,7 +985,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         if test_status == "NOT_APPLICABLE" and isinstance(details, dict):
             test_valid = (
                 bool(str(details.get("test_not_applicable_reason", "")).strip())
-                and bool(details.get("test_discovery_evidence"))
+                and bool(details.get("discovery_evidence"))
             )
         if readiness in {"READY", "READY_WITH_CONDITIONS"} and test_valid:
             domain_ready_roles.append(role)
@@ -1211,10 +1211,10 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
     report["markdown"] = render_final_report_markdown(report)
     return report
 
-# --- Tool_manager.py ---
+# --- Managed_dependencies.py ---
 """Intelligent Engine-side policy and usage metadata for managed tools.
 
-Tool Manager is a passive shared folder/reference. This module does not install,
+Managed Dependencies is a passive shared folder/reference. This module does not install,
 update, or uninstall software; an Engineer or Intelligent Engine performs
 authorized host operations and records evidence here.
 """
@@ -1223,7 +1223,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-TOOL_MANAGER_ROOT = "Intelligent Agent/Tool Manager"
+MANAGED_DEPENDENCIES_ROOT = "Intelligent Agent/Managed Dependencies"
 ENGINE_ROOT = Path(__file__).resolve().parent.parent
 TOOL_USAGE_PATH = ENGINE_ROOT / "runtime" / "tool_usage.json"
 UNUSED_TOOL_RETENTION_DAYS = 30
@@ -1314,13 +1314,13 @@ def assess_tool_need(
         "required_checks": required_checks,
         "owner": "Intelligent Engine / requesting Engineer",
         "tool_manager_role": "passive shared folder and reference only",
-        "managed_root": TOOL_MANAGER_ROOT,
+        "managed_root": MANAGED_DEPENDENCIES_ROOT,
         "policy": [
             "Check existing host and shared installations before installing",
             "Reuse compatible tools and avoid duplicate installations",
             "An Engineer may install a missing tool genuinely required for its domain task within permissions",
             "Intelligent Agent coordinates tool discovery and task-scoped installation; the responsible Engineer performs authorized installation, while Intelligent Engine verifies policy compliance and evidence",
-            "Tool Manager is a passive folder; it never performs actions or runs as a service",
+            "Managed Dependencies is a passive folder; it never performs actions or runs as a service",
             "Validate domain relevance, compatibility, dependencies, security, licensing, permissions, and sharing scope",
             "Require Owner approval for paid subscriptions, license purchases, credentials, and high-risk or system-wide changes unless already explicitly authorized",
             "Record actual install scope/path, version, consumers, dependencies, last-used time, and verification evidence after real use",
@@ -1484,7 +1484,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "After all 25 assessments, assign implementation only to the domain Engineers whose findings show justified task work; do not force unrelated implementation or file changes.",
             "Batch independent MCP tool calls and independent read-only checks instead of waiting between each call.",
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
-            "Reuse compatible installed tools and shared Tool Manager resources; install a tool only when the actual task requires it.",
+            "Reuse compatible installed tools and shared Managed Dependencies resources; install a tool only when the actual task requires it.",
             "Let each selected Domain Engineer perform its basic self-test after its implementation batch.",
             "Require all 25 Engineers to submit structured, role-specific, evidence-backed assessment reports through MCP for Intelligent Agent coordination; Intelligent Engine independently audits every report. Implementing Engineers additionally submit self-test evidence. No Engineer reports to another Engineer or QA role.",
             "After all selected Engineer self-tests pass, run QA Automation Engineer and QA Testing Engineer independently in parallel where their test activities do not conflict.",
