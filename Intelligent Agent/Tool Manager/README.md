@@ -1,27 +1,48 @@
 # Tool Manager
 
-Yeh tamam Engineers ke liye centralized shared tools location hai.
+Yeh tamam 25 Engineers ke liye single centralized shared tools location hai. Tool Manager flat rahega; category-wise ya domain-wise folders nahi banenge.
 
 ## Tool Access and Installation Workflow
 
-1. Jis bhi Engineer/Intelligence ko kisi tool ki zaroorat ho, woh sab se pehle isi Tool Manager mein check karega ke required tool available hai ya nahi.
-2. Agar tool Tool Manager mein available ho, woh usay use karega.
-3. Agar tool available na ho, woh missing tool ki request Intelligent Agent ko report karega.
-4. Intelligent Agent required tool ko install karega aur installation isi Tool Manager ke andar karega.
-5. Installation ke baad tool Tool Manager mein available hoga aur tamam relevant Engineers/Intelligences usay apni zaroorat ke mutabiq use kar sakenge.
+1. Har Engineer kisi tool ki zaroorat par pehle existing host tools aur isi Tool Manager mein compatible version check karega.
+2. Agar compatible tool available ho, Engineer wahi shared installation use karega; duplicate copy install nahi karega.
+3. Agar tool missing ho, Engineer requirement Intelligent Agent ko report karega.
+4. Intelligent Agent task need, compatibility, dependencies, security, licensing aur permissions verify karke installation coordinate karega.
+5. Connected IDE AI Agent authorized MCP `install_python_packages` capability se task-required Python packages directly isi Tool Manager root mein install karega.
+6. Existing package/version ko reuse kiya jayega; conflicting version ko silently overwrite nahi kiya jayega.
+7. Installation ke baad package metadata aur verification evidence `Intelligent Agent/Intelligent Engine/runtime/tool_usage.json` mein record hoga.
 
-## Tool Usage and 30-Day Cleanup Policy
+## Supported Installation Scope
 
-1. Har tool ki last-used date track ki jayegi.
-2. Agar koi tool lagataar 30 din tak use nahi hota, toh Intelligent Agent usay Tool Manager se automatically remove karega.
-3. Removal se pehle Intelligent Agent verify karega ke tool kisi active task ya currently running process ke liye use nahi ho raha.
-4. Agar active task ya running process ki wajah se removal filhal safe na ho, toh tool ko temporary retain kiya jayega aur safe hote hi removal dobara ki jayegi.
-5. Tool dobara required hone par Engineer request report karega aur Intelligent Agent usay Tool Manager mein reinstall karega.
-6. Tool usage ki date update hoti rahegi, taake 30 din ki inactivity sahi tarah calculate ho.
+- Automated managed installation filhal Python packages ke liye implemented hai.
+- Python package distribution files/folders Tool Manager root mein directly install hote hain; global Python environment modify nahi hota.
+- Existing system/host CLI tools discover aur reuse kiye ja sakte hain.
+- Arbitrary desktop applications, global CLI installers aur non-Python installers is MCP package installer ke scope mein nahi hain. Unhein installed/managed claim nahi kiya jayega jab tak unke liye separate authorized installer capability aur live evidence na ho.
+
+## Actual Usage Tracking
+
+- Har managed tool ki actual invocation ke baad connected AI Agent MCP `record_managed_tool_usage` call karega.
+- Record mein tool name, Engineer, task ID, invocation evidence, last-used timestamp aur usage count update honge.
+- Sirf installation ya discovery ko actual usage nahi maana jayega.
+- 30-day inactivity `last_used_at` se calculate hogi; never-used package ke liye installation timestamp initial baseline hoga.
+
+## Automatic 30-Day Cleanup
+
+1. Intelligent Engine startup/workflow entry par 30 din se unused managed packages identify karega.
+2. Connected AI Agent eligible candidates ke liye MCP `cleanup_unused_managed_tools` invoke karega.
+3. Call mein active task, active consumer, rollback aur current task requirement ki tool-name lists evidence ke saath di jayengi. Empty list sirf verified-clear check ke liye use hogi.
+4. Cleanup reverse dependencies aur project dependency manifests bhi scan karega.
+5. Sirf woh Python distribution files remove hongi jo verified taur par isi Tool Manager ke andar us package ki ownership mein hain.
+6. Agar active task/consumer, rollback, current task requirement, reverse dependency, project reference, missing metadata ya unknown safety condition ho, package retain hoga.
+7. Successful removal ke baad usage metadata record bhi update hoga.
+8. Global/system tools, user-installed software aur desktop applications is cleanup se kabhi remove nahi honge.
+
+Cleanup Engine/connected workflow ke invoke hone par run hoti hai. Yeh background Windows service nahi; host aur Engine band hon toh cleanup execute nahi ho sakti.
 
 ## Folder Rules
 
-- Tamam tools directly isi Tool Manager folder ke andar rakhe jayenge.
-- Tool Manager ke andar category-wise, domain-wise ya kisi aur qisam ke subfolders nahi banaye jayenge.
-- Tools ki files aur folders Tool Manager kholte hi seedhi list mein nazar aayenge.
-- Tool Manager shared tools ka central location hai; har Engineer apni alag tool copy maintain nahi karega.
+- Tamam managed tools aur Python distributions isi Tool Manager root ke andar directly visible honge.
+- Category-wise, domain-wise, `Tools/`, `Installer/`, `Registry/` ya kisi aur management subfolder ka structure nahi banega.
+- Python packages ke apne import folders aur `.dist-info` metadata isi root ke direct entries ho sakte hain; yeh package ki installation structure hai, category folders nahi.
+- Usage metadata Tool Manager ke bahar Intelligent Engine runtime mein rahega.
+- Har Engineer shared installation use karega; separate Engineer-local tool copies maintain nahi hongi.
