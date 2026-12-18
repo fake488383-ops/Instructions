@@ -22,8 +22,8 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 
 - **RENDERING:** Kilo Code mein GFM table aur CLINE mein designated report folder ki `output.md` use karo.
 - **MANDATORY REPORT:** Har task ke baad complete report actual, verified data ke saath banao; unavailable values ko clearly mark karo.
-- **BEFORE / AFTER:** Dono columns ke placeholders ko actual feature names se replace karo: `Existing Feature` mein pehle se maujood feature ka naam (warna `missing`), aur `Update Feature` mein prompt se add ya update hone wale feature ka naam dikhao; same feature ko dono columns mein repeat na karo.
-- **ENGINEER SUMMARY:** Har kaam karne wale Engineer Team member ka actual naam aur short contribution alag row mein do; har additional engineer ke liye nayi row add karo.
+- **BEFORE / AFTER:** `Existing Feature` mein pehle se maujood feature ka naam (warna `missing`) aur `Update Feature` mein prompt ka har feature alag row mein dikhao; features ko ek cell mein combine na karo.
+- **ENGINEER SUMMARY:** Har active Engineer ka naam aur bohat mukhtasar contribution do; sirf kaam/feature ka naam likho, tafseel nahi.
 - **TESTING SUMMARY:** Har test ki row mein actual testing tool, testing type, child feature, latency with unit, test count aur actual PASS/FAIL status show karo.
 - **EXECUTION SUMMARY:** Har launched EXE (Debug/Release) ki separate row banao; `Execution Type` mein actual EXE name aur `MATRIX` mein Startup, CPU, RAM, GPU aur Disk I/O ki values unki headings ke saamne show karo; `Status` mein actual PASS/FAIL do.
 - **PROBLEM & SOLUTION:** `Problem` aur `Solution` placeholder text hain; actual problem aur kiya gaya solution real-time mein inhi fields mein show karo.
