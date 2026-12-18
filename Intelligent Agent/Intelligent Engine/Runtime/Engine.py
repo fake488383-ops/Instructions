@@ -973,7 +973,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         item = runtime_checks.get(name)
         status = item.get("status") if isinstance(item, dict) else None
         evidence = str(item.get("evidence", "")).strip() if isinstance(item, dict) else ""
-        valid = handshake_at is not None and status == "PASS" and bool(evidence) and _recorded_at_or_after(item, "recorded_at", handshake_at)
+        valid = handshake_at is not None and status in {"PASS", "NOT_APPLICABLE"} and bool(evidence) and _recorded_at_or_after(item, "recorded_at", handshake_at)
         if name in {"qa_automation", "qa_testing"} and valid:
             try:
                 details = json.loads(evidence)
