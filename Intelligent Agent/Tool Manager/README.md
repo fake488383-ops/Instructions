@@ -15,7 +15,7 @@ Yeh tamam 25 Engineers ke liye single centralized shared tools location hai. Too
 ## Supported Installation Scope
 
 - Automated managed installation filhal Python packages ke liye implemented hai.
-- Python package distribution files/folders Tool Manager root mein directly install hote hain; global Python environment modify nahi hota.
+- Python package distribution files/folders Tool Manager root mein directly install hote hain; `run_project_command` is location ko `PYTHONPATH` mein add karta hai, aur global Python environment modify nahi hota.
 - Existing system/host CLI tools discover aur reuse kiye ja sakte hain.
 - Arbitrary desktop applications, global CLI installers aur non-Python installers is MCP package installer ke scope mein nahi hain. Unhein installed/managed claim nahi kiya jayega jab tak unke liye separate authorized installer capability aur live evidence na ho.
 
