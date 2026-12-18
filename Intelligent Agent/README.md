@@ -11,7 +11,7 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 | Intelligent Agent | Operational workflow owner: task intake, planning, Engineer dispatch, execution coordination and recovery |
 | Intelligent Engine | Central governance and verification authority: monitoring, audit, evidence and quality gates |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
-| Shared tools | `Intelligent Agent/Tool Manager/`; tools discover/install hon jab kisi Engineer ki real task need ho |
+| Shared tools | `Intelligent Agent/Runtime/Dependencies/`; task-required packages only |
 
 **Intelligent Agent operational workflow ka owner hai; Intelligent Engine us ka central governance aur verification brain hai.** Yeh competing coordinators nahi: Agent task ko aage chalata hai, Engine evidence aur policy gates ke zariye usay govern karta hai. Koi separate Evaluation Engine ya Evolution Engine nahi.
 
@@ -30,7 +30,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/` (25 role folders; each role's `Identity/Instruction.md`) |
-| Shared tool storage aur usage policy | `Tool Manager/` aur is README ka Tool Manager section |
+| Shared tool storage aur usage policy | `Runtime/Dependencies/` |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
 
 ## Startup and execution ownership
@@ -49,7 +49,7 @@ For the first connected run, perform readiness verification only. Do not begin p
 2. `Engineer Team/` ka role-folder inventory; har activated Engineer ke liye uski apni `Identity/Instruction.md` aur relevant `Identity/Capabilities.json`.
 3. `Intelligent Engine/Identity/Instruction.md` aur `Identity/Capabilities.json`.
 4. `MCP Server/README.md` — jab MCP connection ya readiness workflow relevant ho.
-5. `Tool Manager/` — jab kisi Engineer ko shared tool ki zaroorat ho.
+5. `Runtime/Dependencies/` — sirf task-required Python dependencies.
 6. Relevant Engineer ke folder ki instructions.
 
 Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega.
@@ -175,7 +175,7 @@ Project root clean rahega; root par sirf `AGENTS.md` aur `Intelligent Agent/` al
 
 **Task Final Report file nahi hai.** Har task ke end/pause par connected AI Agent apne CLI/conversation output mein Markdown table render karega. Default taur par `TASK_FINAL_REPORT.md` ya kisi bhi naam ki report file create, save ya update nahi karni. Sirf user ki explicit file request par report ko file mein save kiya ja sakta hai.
 
-`Intelligent Agent/Tool Manager/` shared flat tool location hai, autonomous service nahi. Har Engineer pehle existing shared/host installations check karega. Missing tool task ke liye zaroori ho to responsible Engineer apni permissions ke andar install karega; Intelligent Agent discovery aur installation coordination sambhalega; Intelligent Engine policy compliance aur evidence verify karega. MCP Server sirf connection aur authorized host-capability gateway hai.
+`Intelligent Agent/Runtime/Dependencies/` sirf task-required Python packages ka managed target hai, autonomous service ya global tool manager nahi. Har Engineer existing host tools pehle check karega aur missing dependency sirf actual task need par install karega. Intelligent Agent workflow coordinate karega; Intelligent Engine evidence aur policy audit karega; MCP Server gateway rahega.
 
 
 ## AI Agent Discovery and Autonomous Engineering Intelligence
@@ -236,8 +236,8 @@ Readiness-only report mein MCP connection proof, actual readiness checks, 25 Eng
 - **Task report is mandatory for every task:** Readiness, repairs, development, maintenance, failures, blocked aur interrupted work ke baad controlled pause/stop se pehle connected AI Agent ki CLI/conversation mein canonical Task Final Report Markdown table directly render karo. Koi report file create/save/update na karo jab tak user explicitly na kahe. Table mein task status, actual work, tamam 25 Engineer assessment outcomes, relevant implementation owners, verification evidence, dono QA outcomes, blockers, remaining work aur next action include hon. Abrupt host termination sirf tab report ho sakti hai jab host recovery/termination callback provide kare.
 
 
-## Central Tool Manager — authoritative ownership
+## Task-required dependency installation
 
-`Tool Manager/` shared folder hai, autonomous service nahi. Tamam 25 Engineers relevant shared tools use kar sakte hain. Har Engineer pehle existing shared/host installations check karega; missing aur genuinely required tool ko responsible Engineer apni permissions ke andar install kar sakta hai. Intelligent Agent tool discovery aur installation coordination karta hai; Intelligent Engine policy compliance, usage evidence aur safe-removal decisions verify karta hai. MCP Server connection aur authorized capability gateway hi rahega.
+Koi central managed dependency target actor ya folder nahi. Tamam Engineers compatible host tools discover kar sakte hain. Missing Python dependency sirf actual task need par `Intelligent Agent/Runtime/Dependencies/python-packages/` mein install hogi. Intelligent Agent coordination karega; Engine policy/evidence audit karega; MCP Server controlled installation capability deta hai.
 
-QA Automation aur QA Testing ki responsibilities alag hain, lekin dono same flat Tool Manager folder aur compatible host installations use karte hain; koi Engineer-local `Tools/` folder ya Tool Manager subfolder nahi hoga. Koi mandatory QA tool baseline nahi. 30 din unused rehne wala managed tool sirf candidate hoga; Intelligent Agent responsible Engineer ke saath consumers, active tasks, dependencies aur project references check karke removal coordinate karega; Intelligent Engine decision aur evidence audit karega. Desktop applications apni supported host locations mein install rahengi.
+QA Automation aur QA Testing ki responsibilities alag hain, lekin dono same managed dependency target aur compatible host installations use karte hain; koi Engineer-local `Tools/` folder ya managed dependency target subfolder nahi hoga. Koi mandatory QA tool baseline nahi. 30 din unused rehne wala managed tool sirf candidate hoga; Intelligent Agent responsible Engineer ke saath consumers, active tasks, dependencies aur project references check karke removal coordinate karega; Intelligent Engine decision aur evidence audit karega. Desktop applications apni supported host locations mein install rahengi.
