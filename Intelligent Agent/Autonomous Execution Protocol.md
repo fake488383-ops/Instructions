@@ -18,9 +18,10 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 1. Read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`.
 2. Discover the connected MCP server and verify live handshake, tool discovery/invocation, workspace identity and actual permission boundaries.
 3. Start/check `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`; verify runtime imports, configuration and persistent task-state paths.
-4. Verify all 25 Engineer profiles in canonical order. For the first readiness run, perform a distinct bounded role-specific activation/assessment for every Engineer. A folder or instruction file existing is not proof of activation.
-5. Run mandatory runtime, persistence, tool-discovery/invocation and permission-boundary checks. QA Automation must execute real automated tests and capture commands, working directory, exit code, test counts and output. QA Testing must discover runnable application targets, launch applicable current EXE/application artifacts and perform real UI/workflow interactions. A directory listing is not an application launch.
-6. Intelligent Engine audits the captured evidence. Do not mark Development Ready until every mandatory applicable check has fresh evidence-backed PASS. Keep product development paused during the initial readiness-only run.
+4. Verify all 25 Engineer profiles in canonical order and actually activate every Engineer one by one. Each Engineer must inspect the real project state in its own domain and submit an individual readiness report; merely finding its folder or instruction file is not activation.
+5. Each Engineer report must state: unique execution ID and activation proof; role-specific actions/checks and evidence; what exists and what is missing in its domain; implementation status (PRESENT/NOT_PRESENT/PARTIAL); domain readiness (READY/READY_WITH_CONDITIONS/NOT_READY); domain test status (PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_TESTED); exact reason and discovery evidence when a capability, component or test target is unavailable; and any required repair or recommendation. Activation success is separate from product implementation and test applicability: an Engineer may be ACTIVATED while its domain implementation is NOT_PRESENT and its domain test is NOT_APPLICABLE.
+6. Inspect every applicable existing runtime/test/application target and actually run it. If available, execute the relevant check, capture command/working directory/exit code/output or launch artifact/PID/real interactions, diagnose failures, fix through the responsible owner, then rerun the failed check and relevant regressions. If no applicable automated test suite or runnable application/EXE exists, report NOT_APPLICABLE with concrete discovery evidence; never fabricate a PASS or create product features just to make a test target.
+7. Intelligent Engine audits every individual report and captured result. Repair fixable system/readiness failures and repeat verification until PASS or a genuine external blocker. Do not mark Development Ready while any mandatory applicable check is failed, blocked, missing or unverified. Keep product development paused during the initial readiness-only run.
 
 ## B. Normal task workflow
 
@@ -52,7 +53,8 @@ Each Engineer owns only its assigned domain and authorized workspace. Full domai
 - Engineer PASS report: matching `task_id`, exact selected Engineer identity, completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence.
 - QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, and inspectable output.
 - QA Testing PASS: applicable application artifact path, launch attempted, successful result, positive process ID, and non-empty real interactions with PASS results and evidence.
-- NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable runnable target/check exists.
+- NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable component, test suite, runnable target or check exists. Record what was searched, where it was searched, and why no test can apply. This is not an Engineer activation failure.
+- Readiness Engineer report: include unique execution ID, exact role, activation proof, role-specific actions/checks, current domain state, implementation status, domain readiness, test applicability/status, evidence, blockers and repair/recommendation. Keep activation, implementation presence, readiness and test status as separate fields.
 - Host/runtime PASS: actual operation and inspectable result, not a plan or generated workflow contract.
 
 ## E. Failure ownership and recovery
@@ -79,7 +81,7 @@ Development Ready requires fresh evidence for:
 - all 25 distinct role-specific readiness activations in canonical order;
 - task-state persistence and recovery checks;
 - tool discovery/invocation and permission-boundary enforcement;
-- actual automated QA execution;
+- actual automated QA execution when an applicable test suite exists, otherwise evidence-backed NOT_APPLICABLE;
 - actual application/EXE launch and UI interaction when a runnable target exists, otherwise evidence-backed NOT_APPLICABLE;
 - clean project-root state and no unresolved FAIL, BLOCKED, missing or stale mandatory evidence.
 
