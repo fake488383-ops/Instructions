@@ -87,6 +87,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
 
     tool_root = resolve_path("Intelligent Agent/Tool Manager")
     usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+    if tool_root.is_dir() and str(tool_root) not in sys.path:
+        sys.path.insert(0, str(tool_root))
 
     def normalize_package_name(value: str) -> str:
         return re.sub(r"[-_.]+", "-", value).casefold()
@@ -212,7 +214,14 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 commands[name] = {"available": bool(found), "path": found}
         modules = {module: importlib.util.find_spec(module) is not None
                    for module in ("pytest", "ruff", "mypy", "playwright", "fastapi", "mcp")}
-        return {"commands": commands, "python_modules": modules}
+        managed = [
+            {"name": dist.metadata.get("Name", ""), "version": dist.version}
+            for dist in importlib.metadata.distributions(path=[str(tool_root)])
+            if dist.metadata.get("Name")
+        ] if tool_root.is_dir() else []
+        return {"commands": commands, "python_modules": modules,
+                "tool_manager_python_packages": managed,
+                "tool_manager_path": relative_name(tool_root)}
 
     @mcp.tool()
     def install_python_packages(packages: list[str], engineer_name: str, task_id: str) -> dict[str, Any]:
@@ -271,7 +280,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         requested_names = {normalize_package_name(item.split("==", 1)[0]) for item in packages}
         for distribution in importlib.metadata.distributions(path=[str(tool_root)]):
             name = distribution.metadata.get("Name", "")
-            if not name or normalize_package_name(name) not in requested_names:
+            normalized_name = normalize_package_name(name) if name else ""
+            if not name or (normalized_name not in requested_names and normalized_name in existing):
                 continue
             previous = usage.get(name, {})
             now = datetime.now(timezone.utc).isoformat()
@@ -292,6 +302,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "verification_evidence": "pip install completed with exit code 0; distribution metadata discovered",
                 "consumers": sorted(set(previous.get("consumers", [])) | {engineer_name}),
                 "dependencies": sorted(dependencies),
+                "direct_request": normalized_name in requested_names,
                 "verification": "INSTALLED_AND_VERSION_DISCOVERED",
             }
         save_tool_usage(usage)
@@ -407,8 +418,12 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             owned_files = []
             safe = True
             for entry in distribution.files or []:
-                file_path = Path(distribution.locate_file(entry)).resolve()
-                if not file_path.is_relative_to(tool_root.resolve()) or file_path.is_symlink():
+                raw_file_path = Path(distribution.locate_file(entry))
+                if raw_file_path.is_symlink():
+                    safe = False
+                    break
+                file_path = raw_file_path.resolve()
+                if not file_path.is_relative_to(tool_root.resolve()):
                     safe = False
                     break
                 owned_files.append(file_path)
@@ -546,9 +561,12 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         resolved = shutil.which(command)
         if not resolved:
             raise FileNotFoundError(f"Command not found on PATH: {command}")
+        child_env = os.environ.copy()
+        existing_pythonpath = child_env.get("PYTHONPATH", "")
+        child_env["PYTHONPATH"] = str(tool_root) + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
         completed = subprocess.run([resolved, *argv], cwd=working_dir, capture_output=True,
             text=True, encoding="utf-8", errors="replace", timeout=timeout_seconds,
-            shell=False, check=False)
+            shell=False, check=False, env=child_env)
         return {"command": [resolved, *argv], "cwd": str(working_dir),
             "return_code": completed.returncode, "status": "PASS" if completed.returncode == 0 else "FAIL",
             "stdout": completed.stdout[-MAX_OUTPUT_CHARS:], "stderr": completed.stderr[-MAX_OUTPUT_CHARS:],
