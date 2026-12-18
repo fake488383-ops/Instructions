@@ -1,16 +1,18 @@
 # Tool Manager
 
-Yeh folder tamam 25 Engineers ke liye centralized, shared tools location hai.
+Yeh tamam Engineers ke liye centralized shared tools location hai.
 
-## Rules
+## Tool Access and Installation Workflow
 
-- Tamam managed tools isi folder ke andar directly rakhe jayenge.
-- Tool Manager ke andar category-wise ya domain-wise subfolders nahi banaye jayenge.
-- Har Engineer apni zaroorat ke mutabiq yahan available tools use kar sakta hai.
-- Agar required tool yahan available na ho, Engineer Intelligent Agent ko tool request report karega.
-- Intelligent Agent required tool ko install karega, installation verify karega, aur tamam relevant Engineers ke liye available karega.
-- Tool names aur files isi folder ke root mein seedhi list ki shakal mein rahengi.
+1. Jis bhi Engineer/Intelligence ko kisi tool ki zaroorat ho, woh sab se pehle isi Tool Manager mein check karega ke required tool available hai ya nahi.
+2. Agar tool Tool Manager mein available ho, woh usay use karega.
+3. Agar tool available na ho, woh missing tool ki request Intelligent Agent ko report karega.
+4. Intelligent Agent required tool ko install karega aur installation isi Tool Manager ke andar karega.
+5. Installation ke baad tool Tool Manager mein available hoga aur tamam relevant Engineers/Intelligences usay apni zaroorat ke mutabiq use kar sakenge.
 
-## Tool List
+## Folder Rules
 
-Abhi koi tool is folder mein register ya install nahi hai. Tools zaroorat par add kiye jayenge.
+- Tamam tools directly isi Tool Manager folder ke andar rakhe jayenge.
+- Tool Manager ke andar category-wise, domain-wise ya kisi aur qisam ke subfolders nahi banaye jayenge.
+- Tools ki files aur folders Tool Manager kholte hi seedhi list mein nazar aayenge.
+- Tool Manager shared tools ka central location hai; har Engineer apni alag tool copy maintain nahi karega.
