@@ -26,7 +26,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **ENGINEER SUMMARY:** Har active Engineer ka naam aur short contribution do.
 - **TESTING SUMMARY:** Actual tool, test type, feature, measured MATRIX value, test number aur PASS/FAIL status do.
 - **EXECUTION SUMMARY:** Built EXE ka naam, Startup, CPU, RAM, GPU aur Disk I/O ki actual MATRIX values aur PASS/FAIL status do.
-- **PROBLEM & SOLUTION:** Har problem aur uska solution alag row mein do.
+- **PROBLEM & SOLUTION:** Kaam ke dauran aane wali har actual problem ko short mein `Problem` column aur uska kiya gaya solution saamne `Solution` column mein, alag row mein likho.
 - **SUGGESTION SUMMARY:** 7 numbered feature suggestions do; number 8 hamesha `Apply All` ho.
 
 
