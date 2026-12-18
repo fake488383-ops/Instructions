@@ -72,7 +72,11 @@ Persist task state and checkpoints so interrupted work can resume. Use bounded p
 
 ## F. Tools and security
 
-Engineers use the shared `Intelligent Agent/Runtime/Dependencies/` location; no Engineer-local Tools folders. Discover/install a tool only when a real task requires it. Check existing tools first, use the narrowest authorized installation scope, record installation evidence and verify the tool before relying on it. Do not create a global mandatory tool baseline or alter unrelated machine software.
+Engineers use `Intelligent Agent/Tool Manager/` as the single flat shared tool location; no Engineer-local Tools folders and no category/domain subfolders. Discover existing host and Tool Manager tools before installing. Install only a missing tool genuinely required by the current task, directly under Tool Manager through the authorized MCP capability. The current managed installer supports Python packages; do not claim that arbitrary desktop applications or global CLI tools are installed by this package installer. Avoid duplicate package versions and do not silently overwrite a working version.
+
+After every actual managed-tool invocation, call MCP `record_managed_tool_usage` with the exact tool name, Engineer, task ID and real invocation evidence. On Engine startup/workflow entry, inspect the 30-day cleanup candidates and call `cleanup_unused_managed_tools` with evidence-based active-task, active-consumer, rollback and current-task requirement lists. Only provide empty lists when each check is confirmed clear. The cleanup operation also checks reverse dependencies and project dependency manifests, and removes only verified Tool Manager-owned Python distribution files. Unknown or unsafe cases are retained. Global/system tools and desktop applications are never removed by this managed cleanup.
+
+The inactivity limit is exactly 30 days from the last recorded real use (or installation timestamp if the tool has never been used). Cleanup runs when the Engine/connected workflow is invoked; it is not a background Windows service and cannot run while the host is stopped. Do not create a global mandatory tool baseline or alter unrelated machine software.
 
 Never bypass host permissions, authentication, sandboxing or security controls. Never expose secrets or delete unrelated user files. Keep Intelligent Agent-owned source, configuration, tests, logs, task state and generated artifacts under `Intelligent Agent/`; keep the repository root clean.
 
