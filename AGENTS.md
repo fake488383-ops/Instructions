@@ -20,8 +20,8 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 
 ## 5 Task Final Report
 
+- **TABLE RENDERING:** Kilo Code AI Agent jab bhi Task Final Report ki table generate kare, usay GitHub-supported Markdown Table (GFM) format mein render kare.
 - **MANDATORY REPORT:** Har task complete hone par yeh poori Task Final Report table lazmi generate karo. Tamam values dynamic, real-time aur actual task execution se verified hon; fake, placeholder ya guessed values na do. Jo data available na ho, usay clearly unavailable likho.
-- **REPORT RENDERING:** Task Final Report ko GitHub-supported Markdown Table (GFM) format mein render karo.
 - **BEFORE:** Har feature ka existing naam likho; agar feature project mein mojood nahi, sirf `missing` likho.
 - **AFTER:** AI prompt ke zariye project mein add kiye gaye feature ka sirf naam likho.
 - **ENGINEER SUMMARY:** Har column mein 4 Engineers tak dikhayein; har Engineer ke liye Team se uska actual naam aur uske kaam ka bohat short description likhein. 4 se zyada Engineers hon to agla column add karein.
