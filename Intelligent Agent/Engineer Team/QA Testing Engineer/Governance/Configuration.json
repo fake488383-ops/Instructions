@@ -130,5 +130,32 @@
     "no_tests_is_pass": false,
     "final_qa_replacement": false,
     "note": "Engineer self-testing does not replace independent QA Automation Engineer or QA Testing Engineer final QA."
+  },
+  "application_verification": {
+    "enabled": true,
+    "discovery": "AUTO_DISCOVER_ALL_DECLARED_APPLICATION_TARGETS",
+    "sources": [
+      "CMakeLists.txt",
+      "CMakePresets.json",
+      "CMakeUserPresets.json",
+      "*.sln",
+      "*.vcxproj",
+      "Qt project/build metadata",
+      "existing build scripts and manifests"
+    ],
+    "configurations": [
+      "Debug",
+      "Release"
+    ],
+    "selection": "VERIFY_EACH_EXISTING_DECLARED_TARGET_CONFIGURATION_SEPARATELY",
+    "execution_provider": "connected_agent_mcp_host_tools",
+    "require_individual_build_launch_and_interaction_evidence": true,
+    "never_substitute_another_executable": true,
+    "unit_test_executables": "RUN_THROUGH_TEST_RUNNER_NOT_AS_GUI_APPLICATIONS",
+    "preserve_existing_build_layout": true,
+    "prohibit_unjustified_new_build_directories": true,
+    "missing_target_or_configuration": "REPORT_NOT_APPLICABLE_OR_BLOCKED_WITH_DISCOVERY_EVIDENCE",
+    "build_configuration_changes_owner": "Architecture Engineer / DevOps Engineer / Release Engineer",
+    "product_code_changes_during_readiness": false
   }
 }
