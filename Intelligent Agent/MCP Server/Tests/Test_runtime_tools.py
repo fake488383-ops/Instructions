@@ -57,12 +57,30 @@ class RuntimeToolsTests(unittest.TestCase):
             with self.subTest(command=command, args=args):
                 with self.assertRaises(PermissionError): self.tools["run_project_command"](command, args)
     def test_python_packages_install_only_inside_tool_manager(self):
-        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
+        def fake_pip(command, **kwargs):
+            target = Path(command[command.index("--target") + 1])
+            package = target / "sample_pkg"
+            dist_info = target / "sample_package-1.2.3.dist-info"
+            package.mkdir(parents=True)
+            dist_info.mkdir(parents=True)
+            (package / "__init__.py").write_text("VALUE = 1\\n", encoding="utf-8")
+            (dist_info / "METADATA").write_text(
+                "Metadata-Version: 2.1\\nName: sample-package\\nVersion: 1.2.3\\n", encoding="utf-8"
+            )
+            (dist_info / "RECORD").write_text(
+                "sample_pkg/__init__.py,,\\nsample_package-1.2.3.dist-info/METADATA,,\\n"
+                "sample_package-1.2.3.dist-info/RECORD,,\\n", encoding="utf-8"
+            )
+            return SimpleNamespace(returncode=0, stdout="installed", stderr="")
+
+        with patch("Runtime_tools.subprocess.run", side_effect=fake_pip) as run:
             result = self.tools["install_python_packages"](["sample-package==1.2.3"], "Backend Engineer", "IS-TOOLS-001")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["install_target"], "Intelligent Agent/Tool Manager")
         self.assertEqual(result["usage_record"], "Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+        self.assertEqual(result["pythonpath"], str(self.root / "Intelligent Agent" / "Tool Manager"))
         self.assertIn("--target", run.call_args.args[0])
+        self.assertTrue((self.root / "Intelligent Agent" / "Tool Manager" / "sample_pkg" / "__init__.py").is_file())
         with self.assertRaises(ValueError):
             self.tools["install_python_packages"](["https://example.invalid/package.whl"], "Backend Engineer", "IS-TOOLS-001")
 
