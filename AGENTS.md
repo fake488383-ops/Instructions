@@ -179,6 +179,6 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
     
     
     
-    <tr><td>8. Apply All</td></tr>
+    
   </tbody>
 </table>
