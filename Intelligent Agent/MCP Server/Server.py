@@ -348,7 +348,7 @@ def get_readiness_report() -> dict[str, Any]:
 
 @mcp.tool()
 def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) -> dict[str, Any]:
-    """Create a raw evidence container for an Engine-selected task and its relevant Engineers."""
+    """Create raw evidence storage: assess all 25 roles; select only relevant domain implementers."""
     normalized = task_id.strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized):
         raise ValueError("Invalid task_id.")
@@ -356,28 +356,29 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
         raise RuntimeError("Call verify_agent_connection before starting a task.")
     if not user_prompt.strip():
         raise ValueError("user_prompt must not be empty.")
-    if not isinstance(selected_engineers, list) or not selected_engineers:
-        raise ValueError("selected_engineers must contain the relevant domain Engineers selected by Intelligent Agent.")
+    if not isinstance(selected_engineers, list):
+        raise ValueError("selected_engineers must be a list of implementation owners.")
     if len(selected_engineers) != len(set(selected_engineers)):
         raise ValueError("selected_engineers must not contain duplicates.")
     domain_engineers = ENGINEER_NAMES[:23]
     unknown = [name for name in selected_engineers if name not in domain_engineers]
     if unknown:
-        raise ValueError("Only the 23 domain Engineers may be selected for implementation: " + ", ".join(unknown))
+        raise ValueError("Only the first 23 Domain Engineers may be selected for implementation: " + ", ".join(unknown))
     selected = list(selected_engineers)
     if normalized in SESSION["tasks"]:
         raise ValueError("Task already exists; use get_workflow_status to inspect it.")
     item = {
         "task_id": normalized, "user_prompt": user_prompt.strip(),
-        "created_at": _now(), "selected_engineers": selected, "activities": [],
+        "created_at": _now(), "selected_engineers": selected, "assessment_roles_required": list(ENGINEER_NAMES), "activities": [],
         "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
     _save_session()
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
-            "required_engineer_assessments": len(selected),
-            "note": "Intelligent Agent owns task sequencing and Engineer coordination; Intelligent Engine audits evidence and QA gates; this MCP tool only stores evidence."}
+            "required_engineer_assessments": len(ENGINEER_NAMES),
+            "implementation_engineers": selected,
+            "note": "All 25 roles assess; selected_engineers are implementation owners only. Intelligent Agent coordinates; Engine audits; MCP stores evidence only."}
 
 
 @mcp.tool()
@@ -393,9 +394,11 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         raise ValueError("Invalid activity status.")
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
-    selected = task.get("selected_engineers", ENGINEER_NAMES)
-    if stage in {"assessment", "self_test"} and engineer_name not in selected:
-        raise ValueError(f"{engineer_name} is not selected for this task.")
+    selected = task.get("selected_engineers", [])
+    if stage == "assessment" and engineer_name not in ENGINEER_NAMES:
+        raise ValueError("All 25 canonical Engineer roles must provide task assessments.")
+    if stage == "self_test" and engineer_name not in selected:
+        raise ValueError(f"{engineer_name} is not selected for implementation/self-test.")
     if stage == "assessment" and engineer_name not in task["engineer_assessments"]:
         task["engineer_assessments"].append(engineer_name)
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
@@ -404,7 +407,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         task.setdefault("engineer_self_tests", {})[engineer_name] = record
     _save_session()
     return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]),
-            "selected_engineers_required": len(selected), "activity": record,
+            "assessments_required": len(ENGINEER_NAMES), "implementation_engineers_required": len(selected), "activity": record,
             "note": "Evidence storage only; Intelligent Agent coordinates workflow; Intelligent Engine independently validates decisions and evidence."}
 
 
@@ -500,12 +503,14 @@ def record_manual_qa(task_id: str, status: str, evidence: str, findings: list[di
 def get_workflow_status(task_id: str) -> dict[str, Any]:
     """Return raw task evidence; Intelligent Engine interprets workflow state."""
     task = _task(task_id)
-    selected = task.get("selected_engineers", ENGINEER_NAMES)
+    selected = task.get("selected_engineers", [])
     return {
         "task_id": task_id,
         "selected_engineers": selected,
+        "assessment_roles_required": list(ENGINEER_NAMES),
         "engineers_assessed": len(task["engineer_assessments"]),
-        "engineers_required": len(selected),
+        "engineers_required": len(ENGINEER_NAMES),
+        "implementation_engineers_required": len(selected),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
         "engineer_reports": task.get("engineer_reports", {}),
         "host_operations": task.get("host_operations", []),
@@ -516,7 +521,10 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
 
 
 # Register controlled workspace and host-execution capabilities.
-from runtime_tools import register_runtime_tools
+try:
+    from .Runtime_tools import register_runtime_tools
+except ImportError:
+    from Runtime_tools import register_runtime_tools
 
 register_runtime_tools(mcp, REPOSITORY_ROOT, RUNTIME_DIR / "permissions.json")
 
