@@ -2,8 +2,9 @@
 
 This process is the MCP connection and controlled-capability gateway. It exposes
 workspace capabilities and stores raw readiness/task evidence supplied by the
-connected IDE AI Agent. Intelligent Engine owns all planning, Engineer routing,
-workflow sequencing, QA gates, recovery decisions and final completion decisions.
+connected IDE AI Agent. Intelligent Agent owns task planning, Engineer routing,
+workflow sequencing, progress and recovery coordination. Intelligent Engine independently
+monitors, audits evidence, enforces governance and validates QA/readiness gates.
 The server never creates Task Final Report files.
 """
 from __future__ import annotations
@@ -108,7 +109,7 @@ def _safe_child(base: Path, *parts: str) -> Path:
 def _engineer_instruction_path(name: str) -> Path:
     if name not in ENGINEER_NAMES:
         raise ValueError(f"Unknown Engineer role: {name}")
-    return _safe_child(ENGINEERS_DIR, name, "instruction.md")
+    return _safe_child(ENGINEERS_DIR, name, "Identity", "Instruction.md")
 
 
 def _task(task_id: str) -> dict[str, Any]:
@@ -123,13 +124,13 @@ def _task(task_id: str) -> dict[str, Any]:
 
 @mcp.tool()
 def autonomous_workflow_contract() -> dict[str, Any]:
-    """Start the universal Engine-owned autonomous workflow. The connected AI client MUST execute the returned sequence and continue calling MCP/host tools until READY or a genuine external blocker; merely printing this contract is not completion."""
+    """Start the universal Intelligent Agent-coordinated autonomous workflow. The connected AI client MUST execute the returned sequence and continue calling MCP/host tools until READY or a genuine external blocker; merely printing this contract is not completion."""
     protocol_path = AGENT_ROOT / "Autonomous Execution Protocol.md"
     protocol = protocol_path.read_text(encoding="utf-8") if protocol_path.is_file() else ""
     return {
         "status": "EXECUTION_REQUIRED",
         "trigger": "Follow AGENTS.md",
-        "coordination_owner": "Intelligent Engine",
+        "coordination_owner": "Intelligent Agent",
         "host_execution_owner": "Connected MCP-compatible IDE AI Agent",
         "mcp_server_role": "Universal connection, permission-governed host capabilities, and raw evidence gateway only",
         "agent_adapter_required": False,
@@ -150,9 +151,9 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "Verify task persistence, tool discovery/invocation, permission enforcement and root cleanliness."
         ],
         "repair_loop": {
-            "owner": "Intelligent Engine",
-            "domain_defects": "Assign to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest.",
-            "host_defects": "Engine diagnoses and directs the connected IDE AI Agent to repair through authorized MCP host capabilities.",
+            "owner": "Intelligent Agent",
+            "domain_defects": "Intelligent Agent assigns the defect to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest. Intelligent Engine audits the assignment and evidence.",
+            "host_defects": "Intelligent Agent diagnoses and coordinates authorized host repair by the connected IDE AI Agent; Intelligent Engine independently audits the resulting evidence."
             "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
             "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
             "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
@@ -180,7 +181,7 @@ def system_status() -> dict[str, Any]:
         "engineer_instruction_files_present": len(present),
         "engineer_instruction_files_missing": [name for name in ENGINEER_NAMES if name not in present],
         "stored_task_records": len(SESSION["tasks"]),
-        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Engine owns all coordination and workflow decisions.",
+        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Agent owns operational coordination; Intelligent Engine owns independent governance, monitoring, audit and verification.",
     }
 
 
@@ -220,7 +221,7 @@ def list_engineers() -> dict[str, Any]:
         "engineers": ENGINEER_NAMES,
         "profiles_present": present,
         "profiles_missing": [name for name in ENGINEER_NAMES if name not in present],
-        "instruction_filename": "instruction.md",
+        "instruction_filename": "Identity/Instruction.md",
     }
 
 
@@ -233,18 +234,18 @@ def get_engineer_instructions(engineer_name: str) -> str:
     profile = path.read_text(encoding="utf-8")
     if engineer_name in ENGINEER_NAMES[:23]:
         reporting = """
-## Mandatory reporting contract (Intelligent Engine)
-Submit one structured report only to Intelligent Engine through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NO_CHANGE only with a reason. Do not report to QA or another Engineer and do not assign other Engineers. Host/OS/CLI/MCP/Intelligent Agent infrastructure problems go to Intelligent Engine for diagnosis and authorized execution by the connected AI Agent.
+## Mandatory reporting contract (Intelligent Agent)
+Submit one structured report through MCP tool submit_engineer_report for Intelligent Agent's task coordination. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NO_CHANGE only with a reason. Do not report to QA or another Engineer or assign other Engineers. Intelligent Agent owns operational assignment and recovery; Intelligent Engine independently audits evidence and governance. Host/OS/CLI/MCP infrastructure problems go to Intelligent Agent for coordination and authorized execution by the connected AI Agent.
 """
     elif engineer_name == "QA Automation Engineer":
         reporting = """
-## Mandatory reporting contract (Intelligent Engine)
-Submit your independent automated QA result only to Intelligent Engine through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Engine owns diagnosis and repair assignment.
+## Mandatory reporting contract (Intelligent Agent)
+Submit your independent automated QA result through MCP tool record_automation_qa for Intelligent Agent's defect routing. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine independently validates QA evidence and gates.
 """
     else:
         reporting = """
-## Mandatory reporting contract (Intelligent Engine)
-Submit your independent manual launch/UI/E2E QA result only to Intelligent Engine through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Engine owns diagnosis and repair assignment.
+## Mandatory reporting contract (Intelligent Agent)
+Submit your independent manual launch/UI/E2E QA result through MCP tool record_manual_qa for Intelligent Agent's defect routing. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine independently validates QA evidence and gates.
 """
     return profile + "\n" + reporting
 
@@ -374,7 +375,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
     _save_session()
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
             "required_engineer_assessments": len(selected),
-            "note": "Intelligent Engine owns task sequencing and QA gates; this MCP tool only stores evidence."}
+            "note": "Intelligent Agent owns task sequencing and Engineer coordination; Intelligent Engine audits evidence and QA gates; this MCP tool only stores evidence."}
 
 
 @mcp.tool()
@@ -402,7 +403,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     _save_session()
     return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]),
             "selected_engineers_required": len(selected), "activity": record,
-            "note": "Evidence storage only; Intelligent Engine owns workflow decisions."}
+            "note": "Evidence storage only; Intelligent Agent coordinates workflow; Intelligent Engine independently validates decisions and evidence."}
 
 
 @mcp.tool()
@@ -412,10 +413,10 @@ def submit_engineer_report(
     self_test_evidence: list[str], evidence: list[str], issues: list[str] | None = None,
     rationale: str = "",
 ) -> dict[str, Any]:
-    """Submit a Domain Engineer's structured work report to Intelligent Engine via MCP."""
+    """Store a Domain Engineer's structured report for Intelligent Agent coordination and Engine audit."""
     task = _task(task_id)
     if engineer_name not in task.get("selected_engineers", []):
-        raise ValueError("Only a Domain Engineer selected by Intelligent Engine may submit this task report.")
+        raise ValueError("Only a Domain Engineer selected by Intelligent Agent may submit this task report.")
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
     normalized = status.strip().upper()
@@ -436,12 +437,12 @@ def submit_engineer_report(
         "self_test": {"outcome": self_test_outcome.strip().upper(),
                       "checks": self_test_checks or [], "evidence": self_test_evidence or []},
         "evidence": evidence or [], "issues": issues or [], "rationale": rationale.strip(),
-        "reported_at": _now(), "reported_to": "Intelligent Engine",
+        "reported_at": _now(), "reported_to": "Intelligent Agent",
     }
     task.setdefault("engineer_reports", {})[engineer_name] = report
     _save_session()
     return {"stored": True, "report": report,
-            "report_destination": "Intelligent Engine via MCP; MCP retains raw evidence only."}
+            "report_destination": "Intelligent Agent via MCP evidence workflow; MCP retains raw evidence and Intelligent Engine independently audits it."}
 
 
 @mcp.tool()
@@ -456,7 +457,7 @@ def record_host_operation(
         raise ValueError("Invalid host operation status.")
     if not all(value.strip() for value in (operation, command_or_action, result_summary, evidence)):
         raise ValueError("Operation, action, result summary and evidence are required.")
-    record = {"actor": "Connected AI Agent", "coordinator": "Intelligent Engine",
+    record = {"actor": "Connected AI Agent", "coordinator": "Intelligent Agent",
               "operation": operation.strip(), "status": normalized,
               "command_or_action": command_or_action.strip(),
               "result_summary": result_summary.strip(), "evidence": evidence.strip(),
@@ -464,7 +465,7 @@ def record_host_operation(
     task.setdefault("host_operations", []).append(record)
     _save_session()
     return {"stored": True, "operation": record,
-            "note": "MCP stores evidence only; Intelligent Engine owns diagnosis and next action."}
+            "note": "MCP stores evidence only; Intelligent Agent owns diagnosis and next action; Intelligent Engine independently audits the outcome."}
 
 
 def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
@@ -478,7 +479,7 @@ def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings:
     item = {"role": "QA Automation Engineer" if qa_type == "automation" else "QA Testing Engineer", "status": normalized, "evidence": evidence.strip(), "checks": checks or [], "findings": findings or [], "reason": reason.strip(), "recorded_at": _now()}
     task["qa"][qa_type] = item
     _save_session()
-    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Engine owns QA gates and repair decisions."}
+    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Agent routes repairs; Intelligent Engine independently validates QA evidence and owns governance gates."}
 
 
 @mcp.tool()
