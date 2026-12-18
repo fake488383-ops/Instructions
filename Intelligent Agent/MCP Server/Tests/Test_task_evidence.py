@@ -69,6 +69,12 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             server.record_agent_activity("IS-UNIT-004", "self_test", "Backend Engineer", "PASS",
                 "Premature test", "No assessment completion")
+        with self.assertRaises(ValueError):
+            server.record_agent_activity("IS-UNIT-004", "execution", "AI Agent", "IN_PROGRESS",
+                "Premature execution", "Assessment incomplete")
+        with self.assertRaises(ValueError):
+            server.submit_engineer_report("IS-UNIT-004", "Backend Engineer", "PASS",
+                "Premature implementation", [], "PASS", ["unit test"], ["test output"], ["change evidence"])
 
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
