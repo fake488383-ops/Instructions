@@ -253,8 +253,8 @@ def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
         latest = failed_host[-1]
         status = "HOST_REPAIR_REQUIRED" if str(latest.get("status")).upper() == "FAIL" else "HOST_BLOCKED"
         return {"status": status, "host_operation": latest, "next_owner": "Connected AI Agent",
-                "coordinator": "Intelligent Engine",
-                "next_action": "Engine diagnoses the host-level failure and directs the connected AI Agent to perform an authorized corrective host operation; do not route it to a Domain Engineer unless it is proven to be a product-domain defect."}
+                "coordinator": "Intelligent Agent",
+                "next_action": "Intelligent Agent diagnoses and coordinates the host-level recovery through authorized MCP operations by the connected AI Agent. Intelligent Engine independently audits the evidence; do not route it to a Domain Engineer unless it is proven to be a product-domain defect."}
     engineering = evaluate_engineering_gate(task)
     if engineering["status"] != "PASS":
         return {"status": engineering["status"], "engineering_gate": engineering,
@@ -286,8 +286,8 @@ def classify_issue(owner: str | None) -> dict[str, str]:
     if owner in DOMAIN_ENGINEERS:
         return {"owner_type": "DOMAIN_ENGINEER", "owner": owner}
     return {"owner_type": "CONNECTED_AI_AGENT", "owner": "Connected AI Agent",
-            "coordinator": "Intelligent Engine",
-            "rule": "Engine diagnoses and directs authorized host operations through the connected AI Agent."}
+            "coordinator": "Intelligent Agent",
+            "rule": "Intelligent Agent diagnoses and coordinates authorized host operations through the connected AI Agent; Intelligent Engine independently audits the evidence and governance."}
 
 # --- Core/Decision_engine.py ---
 """Evidence-based workflow gate decisions."""
@@ -1372,7 +1372,7 @@ import json
 
 
 def _readiness_recovery_contract() -> dict[str, Any]:
-    """Define the Engine-owned repair/retest loop for initial readiness failures."""
+    """Define the Intelligent Agent-coordinated repair/retest loop and Engine audit gates for initial readiness failures."""
     return {
         "recovery_owner": "Intelligent Agent",
         "execution_owner": "Connected IDE AI Agent through existing MCP host capabilities",
@@ -1429,12 +1429,12 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
             "Reuse compatible installed tools and shared Tool Manager resources; install a tool only when the actual task requires it.",
             "Let each selected Domain Engineer perform its basic self-test after its implementation batch.",
-            "Require each selected Engineer to submit a structured evidence-backed report to Intelligent Engine through MCP; no Engineer reports to another Engineer or QA role.",
+            "Require each selected Engineer to submit a structured evidence-backed report through MCP for Intelligent Agent coordination; Intelligent Engine independently audits every report. No Engineer reports to another Engineer or QA role.",
             "After all selected Engineer self-tests pass, run QA Automation Engineer and QA Testing Engineer independently in parallel where their test activities do not conflict.",
             "If QA finds defects, route only the evidenced defects to their responsible Domain Engineers; do not restart unrelated Engineers.",
             "After fixes and Engineer self-tests, rerun both QA tracks for the affected acceptance criteria; expand regression scope only when risk or shared changes justify it.",
             "Diagnose each failure before retrying. Do not repeat an unchanged failed action; report hard blockers with evidence.",
-            "Submit every Engineer and QA report to Intelligent Engine through MCP evidence tools; the Engine evaluates all reports and owns the final outcome.",
+            "Submit every Engineer and QA report through MCP evidence tools for Intelligent Agent coordination; Intelligent Engine independently evaluates the evidence and owns governance/readiness decisions.",
             "Render the required Task Final Report directly in the connected AI Agent conversation whenever work pauses, stops, or yields control; do not create a report file."
         ],
         "parallelism_constraints": [
@@ -1575,7 +1575,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "sequence": [
             {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client identity; then call system_status, get_system_capabilities, and list_engineers. Require successful live MCP tool responses; a client-name string alone is not proof."},
             {"step": 2, "owner": "Connected VS Code AI Agent", "action": "Call run_readiness_audit and inspect the real project root and Intelligent Agent structure. Read AGENTS.md without modifying it."},
-            {"step": 3, "owner": "Intelligent Engine", "action": "Process every required Engineer role in canonical order. For each role, fetch get_engineer_instructions, invoke that role for an actual bounded readiness assessment, capture its response/evidence, then call record_engineer_readiness. Never fabricate PASS records."},
+            {"step": 3, "owner": "Intelligent Agent", "action": "Activate every required Engineer role in canonical order. For each role, fetch get_engineer_instructions, invoke that role for an actual bounded readiness assessment, capture its response/evidence, then call record_engineer_readiness. Intelligent Engine independently audits the role-specific evidence. Never fabricate PASS records."},
             {"step": 4, "owner": "Connected VS Code AI Agent", "action": "Execute each required runtime check using real MCP/host operations and record it with record_runtime_check. Diagnose and repair failed checks before retry."},
             {"step": 5, "owner": "Intelligent Engine", "action": "Re-evaluate persisted evidence using --readiness-status. Return exact remaining checks/repair owner and continue the loop; do not stop after the first audit or failure."},
             {"step": 6, "owner": "Connected VS Code AI Agent", "action": "When all readiness checks pass, run one final fresh readiness evaluation and render the Task Final Report table in this conversation."}
@@ -1596,7 +1596,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "desktop_application_launch_and_gui_smoke_test": "If a relevant desktop app/EXE exists, build if needed, launch it, and perform a real GUI smoke test. Use NOT_APPLICABLE only when no applicable desktop app exists, with concrete evidence."
         },
         "repair_loop": {
-            "fixable_failure": "Diagnose and assign product-domain defects to the responsible Domain Engineer; host/infrastructure defects go to the connected AI Agent under Engine direction. Repair, self-test, and rerun.",
+            "fixable_failure": "Intelligent Agent diagnoses and assigns product-domain defects to the responsible Domain Engineer; it coordinates host/infrastructure repairs through the connected AI Agent. Intelligent Engine independently audits evidence. Repair, self-test, and rerun.",
             "qa_failure": "Intelligent Agent assigns the evidenced defect to its responsible Domain Engineer; Intelligent Engine audits the assignment and evidence; after repair and Engineer self-test, rerun both affected QA tracks.",
             "external_blocker": "Record the exact missing permission, credential, hardware, or external dependency; keep Development Ready false and continue independent checks."
         },
