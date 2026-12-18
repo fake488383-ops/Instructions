@@ -11,7 +11,7 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 | Intelligent Agent | Operational workflow owner: task intake, planning, Engineer dispatch, execution coordination and recovery |
 | Intelligent Engine | Central governance and verification authority: monitoring, audit, evidence and quality gates |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
-| Shared tools | `Intelligent Agent/Tool Manager/`; task-required packages only |
+| Shared tools | `Intelligent Agent/Tool Manager/`; shared compatible tools, with task-required installs only |
 
 **Intelligent Agent operational workflow ka owner hai; Intelligent Engine us ka central governance aur verification brain hai.** Yeh competing coordinators nahi: Agent task ko aage chalata hai, Engine evidence aur policy gates ke zariye usay govern karta hai. Koi separate Evaluation Engine ya Evolution Engine nahi.
 
@@ -49,7 +49,7 @@ For the first connected run, perform readiness verification only. Do not begin p
 2. `Engineer Team/` ka role-folder inventory; har activated Engineer ke liye uski apni `Identity/Instruction.md` aur relevant `Identity/Capabilities.json`.
 3. `Intelligent Engine/Identity/Instruction.md` aur `Identity/Capabilities.json`.
 4. `MCP Server/README.md` — jab MCP connection ya readiness workflow relevant ho.
-5. `Tool Manager/` — sirf task-required Python dependencies.
+5. `Tool Manager/` — shared tools aur sirf task-required managed Python packages.
 6. Relevant Engineer ke folder ki instructions.
 
 Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega. `AGENTS.md` permanently protected hai; us ke legacy paths, ownership descriptions aur report-format details ko edit nahi kiya jayega. Agar un legacy details ka current architecture se conflict ho, to is README, `Autonomous Execution Protocol.md`, aur respective component instructions ka latest operational contract follow karo: Intelligent Agent orchestration owner hai, Intelligent Engine governance/audit owner hai, aur Task Final Report connected AI Agent conversation mein Markdown table hota hai.
@@ -179,7 +179,7 @@ Project root clean rahega; root par sirf `AGENTS.md` aur `Intelligent Agent/` al
 
 **Task Final Report file nahi hai.** Har task ke end/pause par connected AI Agent apne CLI/conversation output mein Markdown table render karega. Default taur par `TASK_FINAL_REPORT.md` ya kisi bhi naam ki report file create, save ya update nahi karni. Sirf user ki explicit file request par report ko file mein save kiya ja sakta hai.
 
-`Intelligent Agent/Tool Manager/` sirf task-required Python packages ka managed target hai, autonomous service ya global tool manager nahi. Har Engineer existing host tools pehle check karega aur missing dependency sirf actual task need par install karega. Intelligent Agent workflow coordinate karega; Intelligent Engine evidence aur policy audit karega; MCP Server gateway rahega.
+`Intelligent Agent/Tool Manager/` tamam Engineers ka flat shared tools location hai. Har Engineer compatible host aur shared tools pehle check karega; missing Python package sirf actual task need par MCP capability se isi folder mein install hoga. Intelligent Agent workflow coordinate karega; Intelligent Engine evidence aur policy audit karega; MCP Server gateway aur authorized host-capability provider rahega.
 
 
 ## AI Agent Discovery and Autonomous Engineering Intelligence
@@ -229,7 +229,7 @@ The connected IDE AI Agent must build every Task Final Report from the current t
 
 ### Testing Summary
 - Each testing row must be backed by a test execution record from the current task.
-- **Testing Tool:** actual tool/command/framework invoked for that test, using the tool's real name. Select from the tools available to and actually used by the Engineers through the approved tool/dependency capability. Do not invent a Tool Manager, tool, installation or invocation; if a Tool Manager component is present in the active system, report only tools it actually supplied and that were actually used.
+- **Testing Tool:** actual tool/command/framework invoked for that test, using the tool's real name. Select from the tools available to and actually used by the Engineers through the approved tool/dependency capability. Do not invent a tool, installation or invocation; report only tools that are actually available and were actually used. Tool Manager entries must be backed by their real installation and invocation evidence.
 - **Testing Type:** actual testing category performed (for example Unit, Integration, UI, End-to-End, Performance or Security Testing); never label a test with a type that was not performed.
 - **Testing Feature:** exact project feature or child feature exercised by that test.
 - **MATRIX / Latency:** measured duration with its unit, or clearly mark unavailable/not measured.
