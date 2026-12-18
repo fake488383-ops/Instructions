@@ -374,6 +374,10 @@ class ReadinessGateTests(unittest.TestCase):
                     "evidence": __import__("json").dumps({
                         "role": role, "execution_id": f"activation-{index}",
                         "activation": f"Distinct {role} assessment response",
+                        "implementation_status": "NOT_PRESENT",
+                        "domain_readiness": "READY_WITH_CONDITIONS",
+                        "domain_test_status": "PASS",
+                        "domain_state": f"Inspected {role} domain; no product change required for readiness fixture",
                         "actions": [f"Read {role} domain profile", f"Performed {role} scoped assessment"],
                         "checks": [{"name": f"{role} domain check", "result": "PASS",
                                     "evidence": f"Observed role-specific result for {role}"}],
@@ -411,6 +415,35 @@ class ReadinessGateTests(unittest.TestCase):
         result = readiness_manager.evaluate_readiness(session)
         self.assertTrue(result["development_ready"])
         self.assertEqual(result["engineers"]["passed"], 25)
+
+    def test_domain_not_ready_or_failed_applicable_test_blocks_development_ready(self):
+        import json
+        session = self._complete_session()
+        evidence = json.loads(session["engineer_checks"]["Backend Engineer"]["evidence"])
+        evidence["domain_readiness"] = "NOT_READY"
+        session["engineer_checks"]["Backend Engineer"]["evidence"] = json.dumps(evidence)
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Backend Engineer", result["engineer_domain_readiness"]["blocked_or_incomplete"])
+
+        session = self._complete_session()
+        evidence = json.loads(session["engineer_checks"]["Frontend Engineer"]["evidence"])
+        evidence["domain_test_status"] = "FAIL"
+        session["engineer_checks"]["Frontend Engineer"]["evidence"] = json.dumps(evidence)
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Frontend Engineer", result["engineer_domain_readiness"]["blocked_or_incomplete"])
+
+    def test_domain_test_not_applicable_requires_discovery_evidence(self):
+        import json
+        session = self._complete_session()
+        evidence = json.loads(session["engineer_checks"]["Frontend Engineer"]["evidence"])
+        evidence["domain_test_status"] = "NOT_APPLICABLE"
+        evidence["test_not_applicable_reason"] = "No frontend test target exists."
+        evidence["discovery_evidence"] = "Inspected repository tree and package manifests; no frontend test target found."
+        session["engineer_checks"]["Frontend Engineer"]["evidence"] = json.dumps(evidence)
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertTrue(result["development_ready"])
 
     def test_engineer_activation_requires_unique_role_specific_evidence(self):
         import json
