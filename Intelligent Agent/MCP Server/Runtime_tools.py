@@ -196,7 +196,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return {"commands": commands, "python_modules": modules}
 
     @mcp.tool()
-    def install_python_packages(packages: list[str], engineer_name: str = "Requesting Engineer", task_id: str = "SYSTEM-TOOLS") -> dict[str, Any]:
+    def install_python_packages(packages: list[str], engineer_name: str, task_id: str) -> dict[str, Any]:
         """Install task-required Python packages into Intelligent Agent/Runtime/Dependencies/python-packages only; never changes the global Python environment."""
         if not isinstance(packages, list) or not packages or len(packages) > 30:
             raise ValueError("Provide between 1 and 30 package names.")
