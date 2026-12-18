@@ -29,7 +29,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **TESTING SUMMARY:** Test Executor ki jagah actual testing tool ka naam, Test Category mein testing type, Target Feature mein tested child feature ka naam, Latency mein short time (e.g. `200 ms`), Count mein total test number aur Status mein sirf `PASS` ya `FAIL` likho.
 - **EXECUTION SUMMARY:** Execution Type mein real-time built EXE ka naam; Matrix mein Startup time, CPU, RAM, GPU aur Disk I/O ki values ek hi row mein horizontal order mein; Status mein sirf `PASS` ya `FAIL` likho. Matrix values vertical rows mein na dikhayein.
 - **PROBLEM & SOLUTION:** Kaam ke dauran har problem aur uska short solution saamne wali column mein likho; har nayi pair alag next row mein ho.
-- **SUGGESTION SUMMARY:** Template mein sirf ek initial suggestion column rakho, jisme Feature Name upar aur uski normal, clear description neeche ho; extra label ya heading na ho. Real-time mein har nayi suggestion ke liye zaroorat ke mutabiq ek naya column automatically add karo, maximum 7 suggestions tak. Aakhir mein `Apply All` option do jo tamam available suggestions ek saath apply kare.
+- **SUGGESTION SUMMARY:** Template mein initial suggestion ke left side par serial number `1` rakho. `Feature Name` placeholder ko actual suggestion ke feature name se aur `Feature description` placeholder ko us feature ki actual, clear description se dynamically replace karo; dono placeholders generated report mein show na hon. Extra label ya heading na ho. Real-time mein har nayi suggestion ke liye zaroorat ke mutabiq ek naya column automatically add karo, maximum 7 suggestions tak. Aakhir mein `Apply All` option do jo tamam available suggestions ek saath apply kare.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
@@ -171,7 +171,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
     <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
-    <tr><td colspan="120" style="text-align:left;vertical-align:top"><div>Feature Name</div><div>Feature description</div></td></tr>
+    <tr><td colspan="10" style="text-align:center;vertical-align:top" align="center">1</td><td colspan="110" style="text-align:left;vertical-align:top"><div>Feature Name</div><div>Feature description</div></td></tr>
     
     
     
