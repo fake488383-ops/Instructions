@@ -57,7 +57,8 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
 
 
 def evaluate_engineering_gate(task: dict[str, Any], *, dispatch_receipt_verifier: Any = None) -> dict[str, Any]:
-    selected = task.get("requested_implementation_engineers", task.get("selected_engineers", []))
+    selected_value = task.get("requested_implementation_engineers", task.get("selected_engineers", []))
+    selected = selected_value if isinstance(selected_value, list) else []
     reports = task.get("engineer_reports", {})
     decisions = task.get("assessment_decisions", {})
     missing_assessments, invalid_assessments, blocked_assessments = [], [], []
@@ -79,11 +80,11 @@ def evaluate_engineering_gate(task: dict[str, Any], *, dispatch_receipt_verifier
                        if isinstance(decision_map.get(role), dict)
                        and str(decision_map[role].get("decision", "")).upper() == "IMPLEMENT"]
     assignment_errors = []
+    if not isinstance(selected_value, list):
+        assignment_errors.append({"reason": "selected_engineers must be a list."})
     if unexpected_assessments:
         invalid_assessments.extend({"engineer": str(role), "reason": "Unexpected Engineer assessment role."}
                                    for role in unexpected_assessments)
-    if not isinstance(selected, list):
-        assignment_errors.append({"reason": "selected_engineers must be a list."})
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and selected != expected_owners:
         assignment_errors.append({"reason": "Implementation owners must exactly match the 25 assessment IMPLEMENT decisions.",
                                   "expected": expected_owners, "selected": selected})
