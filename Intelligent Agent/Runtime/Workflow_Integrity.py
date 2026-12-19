@@ -181,8 +181,8 @@ class TaskJournal:
                     "evidence_ref": evidence_ref.strip(), "idempotency_key": idempotency_key,
                     "recorded_at": datetime.now(timezone.utc).isoformat(),
                 }
-                with self.path.open("a", encoding="utf-8", newline="\\n") as output:
-                    output.write(json.dumps(event, ensure_ascii=False) + "\\n")
+                with self.path.open("a", encoding="utf-8", newline="\n") as output:
+                    output.write(json.dumps(event, ensure_ascii=False) + "\n")
                     output.flush()
                     os.fsync(output.fileno())
                 return {"status": "RECORDED", "event": event}
