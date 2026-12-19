@@ -64,8 +64,6 @@ Repository root se:
 # Execution Engine
 python -m unittest discover -s "Intelligent Agent/Execution Engine/Tests" -v
 
-# Monitor
-python -m unittest discover -s "Intelligent Agent/Monitor/Tests" -v
 
 # MCP Server
 python -m unittest discover -s "Intelligent Agent/MCP Server/Tests" -v
