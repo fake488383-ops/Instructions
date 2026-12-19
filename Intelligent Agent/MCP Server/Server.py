@@ -33,7 +33,7 @@ if not (AGENT_ROOT / "Engineer Team").is_dir():
     raise RuntimeError(f"Invalid Intelligent Agent root; Engineer Team is missing: {AGENT_ROOT}")
 REPOSITORY_ROOT = AGENT_ROOT.parent
 ENGINEERS_DIR = (AGENT_ROOT / "Engineer Team").resolve()
-RUNTIME_DIR = (MCP_SERVER_DIR / "runtime").resolve()
+RUNTIME_DIR = (MCP_SERVER_DIR / "Runtime").resolve()
 SESSION_PATH = RUNTIME_DIR / "session.json"
 
 ENGINEER_NAMES = [
