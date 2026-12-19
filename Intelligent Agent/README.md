@@ -9,7 +9,7 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Agent | Operational workflow owner: task intake, planning, Engineer dispatch, execution coordination and recovery |
-| Intelligent Agent Runtime | `Execution Engine/Orchestrator.py` owns cohort preparation, report validation, owner derivation and checkpoint/recovery APIs; `Execution Engine/Workflow_Integrity.py` provides shared evidence and atomic-persistence primitives |
+| Execution Engine | `Execution Engine/Orchestrator.py` owns cohort preparation, report validation, owner derivation and checkpoint/recovery APIs; `Execution Engine/Workflow_Integrity.py` provides shared evidence and atomic-persistence primitives |
 | Monitor | Central governance and verification authority: monitoring, audit, evidence and quality gates; `Monitor/Runtime/Gates.py` owns independent assessment/implementation gates while `Engine.py` remains the CLI facade |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; discover project-relevant baseline and task-required tools, reuse compatible host tools, and install only through supported authorized installers |
