@@ -87,10 +87,12 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
                         f"You are acting as the {role} for task {task_id}. Read and follow "
                         f"{'Intelligent Agent/Engineer Team/' + role + '/Identity/Instruction.md'}. "
                         f"Assess this task only from your domain: {prompt}. Do not edit or create files. "
-                        "Return one JSON readiness report with engineer, task_id, decision "
-                        "(IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED), domain-specific summary, "
-                        "evidence, risks, missing requirements, required checks, and a reason "
-                        "for any BLOCKED decision. Do not claim tests or actions you did not perform."
+                        "Return one JSON report with engineer, task_id, a unique execution_id for this actual "
+                        "subagent response, decision (IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED), "
+                        "domain-specific summary, inspectable evidence, risks, missing requirements, "
+                        "required checks, and a reason for any BLOCKED decision. The execution_id is "
+                        "client-reported response identity, not provider attestation. Do not invent "
+                        "worker IDs, timestamps, session IDs, or actions/tests you did not perform."
                     ),
                     "background": True,
                 },
@@ -135,11 +137,7 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
         raise ValueError("task_id is required.")
     by_role: dict[str, dict[str, Any]] = {}
     invalid: list[dict[str, str]] = []
-    worker_ids: set[str] = set()
     execution_ids: set[str] = set()
-    dispatch_sessions: set[str] = set()
-    dispatch_windows: list[tuple[Any, Any, str]] = []
-    from datetime import datetime
     for report in reports:
         if not isinstance(report, dict):
             invalid.append({"engineer": "UNKNOWN", "reason": "Report must be an object."})
@@ -161,50 +159,32 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
         if not str(report.get("summary", "")).strip() or not str(report.get("evidence", "")).strip():
             invalid.append({"engineer": role, "reason": "A domain finding and evidence are required."})
             continue
-        receipt = report.get("dispatch_receipt")
-        if not isinstance(receipt, dict):
-            invalid.append({"engineer": role, "reason": "Missing independent dispatch receipt."})
-            continue
-        worker_id = str(receipt.get("worker_id", "")).strip()
         execution_id = str(report.get("execution_id", "")).strip()
-        session_id = str(receipt.get("dispatch_session_id", "")).strip()
-        evidence_ref = str(receipt.get("evidence_ref", "")).strip()
-        try:
-            started = datetime.fromisoformat(str(receipt.get("started_at", "")))
-            completed = datetime.fromisoformat(str(receipt.get("completed_at", "")))
-            if started.tzinfo is None or completed.tzinfo is None or completed <= started:
-                raise ValueError("invalid or timezone-naive interval")
-        except (TypeError, ValueError):
-            invalid.append({"engineer": role, "reason": "Dispatch receipt requires valid started_at/completed_at timestamps."})
+        if not execution_id:
+            invalid.append({"engineer": role, "reason": "A unique client-reported execution_id is required for this actual subagent response."})
             continue
-        if not worker_id or not execution_id or not session_id or not evidence_ref:
-            invalid.append({"engineer": role, "reason": "Dispatch receipt requires worker_id, execution_id, session ID and evidence_ref."})
+        if execution_id in execution_ids:
+            invalid.append({"engineer": role, "reason": "Execution IDs must be unique across the cohort."})
             continue
-        # Provider attestation is optional when the connected IDE exposes no verifier API.
-        # Without it, retain structural validation and report the evidence as client-reported.
-        if callable(dispatch_receipt_verifier):
-            attestation_payload = {**receipt, "execution_id": execution_id, "engineer": role, "task_id": task_id}
-            try:
-                attested = dispatch_receipt_verifier(attestation_payload) is True
-            except Exception:
-                attested = False
-            if not attested:
-                invalid.append({"engineer": role, "reason": "Configured trusted dispatch verifier rejected this worker receipt."})
+        receipt = report.get("dispatch_receipt")
+        if receipt is not None:
+            if not isinstance(receipt, dict):
+                invalid.append({"engineer": role, "reason": "Optional dispatch_receipt must be an object when supplied."})
                 continue
-        if worker_id in worker_ids or execution_id in execution_ids:
-            invalid.append({"engineer": role, "reason": "Worker IDs and execution IDs must be unique."})
-            continue
-        worker_ids.add(worker_id)
+            # Native IDE task tools often return no worker/session/timestamp metadata.
+            # Validate optional metadata only when the host actually supplies it.
+            if callable(dispatch_receipt_verifier):
+                try:
+                    attested = dispatch_receipt_verifier(
+                        {**receipt, "execution_id": execution_id, "engineer": role, "task_id": task_id}
+                    ) is True
+                except Exception:
+                    attested = False
+                if not attested:
+                    invalid.append({"engineer": role, "reason": "Configured trusted dispatch verifier rejected the supplied receipt."})
+                    continue
         execution_ids.add(execution_id)
-        dispatch_sessions.add(session_id)
-        dispatch_windows.append((started, completed, role))
         by_role[role] = {**report, "decision": decision}
-
-    if len(dispatch_sessions) > 1:
-        invalid.append({"engineer": "COHORT", "reason": "All workers must belong to one dispatch session."})
-    if len(dispatch_windows) == len(ENGINEERS):
-        if max(x[0] for x in dispatch_windows) >= min(x[1] for x in dispatch_windows):
-            invalid.append({"engineer": "COHORT", "reason": "Receipts do not prove overlapping parallel execution."})
 
     missing = [role for role in ENGINEERS if role not in by_role]
     blocked = [role for role in ENGINEERS if role in by_role and by_role[role]["decision"] == "BLOCKED"]
