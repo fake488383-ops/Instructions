@@ -183,6 +183,11 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and selected != expected_owners:
         assignment_errors.append({"reason": "Implementation owners must exactly match the 25 assessment IMPLEMENT decisions.",
                                   "expected": expected_owners, "selected": selected})
+    domain_preflight = task.get("domain_preflight", {})
+    missing_preflight = [role for role in selected if not isinstance(domain_preflight, dict) or not isinstance(domain_preflight.get(role), dict)]
+    blocked_preflight = [role for role in selected if isinstance(domain_preflight, dict) and isinstance(domain_preflight.get(role), dict) and str(domain_preflight[role].get("status", "")).upper() != "READY"]
+    if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_preflight or blocked_preflight):
+        return {"status": "PREFLIGHT_REQUIRED" if missing_preflight else "PREFLIGHT_BLOCKED", "passed": False, "selected": selected, "expected_owners": expected_owners, "assessment_count": len(decisions), "missing_assessments": [], "invalid_assessments": [], "blocked_assessments": [], "assignment_errors": [], "missing_preflight": missing_preflight, "blocked_preflight": blocked_preflight, "missing_reports": [], "unresolved_reports": [], "accepted": [], "reporting_owner": "Intelligent Agent"}
     if missing_assessments or invalid_assessments or blocked_assessments or assignment_errors:
         if missing_assessments:
             status = "WAITING_FOR_ASSESSMENTS"
