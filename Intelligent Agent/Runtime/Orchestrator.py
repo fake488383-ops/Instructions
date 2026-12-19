@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -378,6 +379,8 @@ def record_task_checkpoint(task_id: str, state: str, summary: str,
                            evidence_ref: str, idempotency_key: str) -> dict[str, Any]:
     """Persist a durable, idempotent checkpoint under Intelligent Agent/Runtime/tasks/."""
     from Workflow_Integrity import TaskJournal
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", task_id):
+        raise ValueError("task_id must contain only letters, numbers, dot, underscore, or hyphen.")
     runtime_root = Path(__file__).resolve().parent / "tasks"
     runtime_root.mkdir(parents=True, exist_ok=True)
     journal_path = (runtime_root / f"{task_id}.events.jsonl").resolve()
@@ -393,6 +396,8 @@ def record_task_checkpoint(task_id: str, state: str, summary: str,
 def resume_task_checkpoints(task_id: str) -> dict[str, Any]:
     """Return the last durable checkpoint so Intelligent Agent can resume safely."""
     from Workflow_Integrity import TaskJournal
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", task_id):
+        raise ValueError("task_id must contain only letters, numbers, dot, underscore, or hyphen.")
     runtime_root = Path(__file__).resolve().parent / "tasks"
     journal_path = (runtime_root / f"{task_id}.events.jsonl").resolve()
     if not journal_path.is_relative_to(runtime_root.resolve()):
