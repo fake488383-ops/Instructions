@@ -34,6 +34,16 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
                 f"{role} domain assessed: {decision}", f"Evidence from {role} domain review")
         with self.assertRaises(ValueError):
             server.assign_implementation_engineers("IS-UNIT-001", ["Backend Engineer"])
+        for index, role in enumerate(server.ENGINEER_NAMES):
+            server.record_assessment_dispatch_receipt(
+                "IS-UNIT-001", role, f"exec-{index}", f"worker-{index}", "parallel-session-1",
+                "2026-12-19T10:00:00+00:00", "2026-12-19T10:05:00+00:00", f"dispatch-log:{index}"
+            )
+        server.record_engineer_preflight(
+            "IS-UNIT-001", "Frontend Engineer", "READY",
+            {"frontend-build": "AVAILABLE"}, {"workspace.write": "AVAILABLE"},
+            {"node": "AVAILABLE"}, "preflight-log:frontend"
+        )
         assigned = server.assign_implementation_engineers("IS-UNIT-001", ["Frontend Engineer"])
         self.assertEqual(assigned["selected_engineers"], ["Frontend Engineer"])
         server.record_agent_activity("IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
@@ -46,6 +56,22 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(status["engineers_assessed"], 25)
         self.assertEqual(status["assessment_decisions"]["Frontend Engineer"]["decision"], "IMPLEMENT")
         self.assertEqual(status["implementation_engineers_required"], 1)
+
+    def test_implementation_requires_real_dispatch_receipts_and_preflight(self):
+        server.start_task("IS-UNIT-006", "Implement a backend change")
+        for role in server.ENGINEER_NAMES:
+            decision = "IMPLEMENT" if role == "Backend Engineer" else "NO_ACTION_REQUIRED"
+            server.record_agent_activity("IS-UNIT-006", "assessment", role, decision,
+                f"{role} reviewed task", f"{role} evidence")
+        with self.assertRaisesRegex(ValueError, "dispatch receipts"):
+            server.assign_implementation_engineers("IS-UNIT-006", ["Backend Engineer"])
+        for index, role in enumerate(server.ENGINEER_NAMES):
+            server.record_assessment_dispatch_receipt(
+                "IS-UNIT-006", role, f"exec-{index}", f"worker-{index}", "parallel-session-2",
+                "2026-12-19T10:00:00+00:00", "2026-12-19T10:05:00+00:00", f"dispatch-log:{index}"
+            )
+        with self.assertRaisesRegex(ValueError, "preflight"):
+            server.assign_implementation_engineers("IS-UNIT-006", ["Backend Engineer"])
 
     def test_unselected_engineer_can_submit_assessment(self):
         server.start_task("IS-UNIT-002", "Implement a frontend component")
