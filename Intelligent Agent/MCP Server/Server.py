@@ -456,6 +456,8 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
         finish = datetime.fromisoformat(completed_at)
     except ValueError as exc:
         raise ValueError("Dispatch timestamps must be ISO-8601.") from exc
+    if start.tzinfo is None or finish.tzinfo is None:
+        raise ValueError("Dispatch timestamps must include an explicit timezone offset.")
     if finish <= start:
         raise ValueError("completed_at must be later than started_at.")
     receipts = task.setdefault("dispatch_receipts", {})
