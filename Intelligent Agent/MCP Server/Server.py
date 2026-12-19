@@ -550,7 +550,8 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
 def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
                               capabilities: dict[str, str], permission_scopes: dict[str, str],
                               domain_permissions: dict[str, str], host_tools: dict[str, str],
-                              evidence_ref: str) -> dict[str, Any]:
+                              evidence_ref: str,
+                              required_manifest: dict[str, list[str]] | None = None) -> dict[str, Any]:
     """Persist capability, permission and real host-tool preflight before implementation."""
     task = _task(task_id)
     if engineer_name not in ENGINEER_NAMES[:23]:
@@ -600,14 +601,27 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
         raise ValueError("Preflight claims availability without matching live evidence. "
                          f"Capabilities={false_capabilities}; scopes={false_scopes}; "
                          f"domain_permissions={false_actions}; host_tools={false_tools}.")
-    all_groups = (capabilities, permission_scopes, domain_permissions, host_tools)
-    if normalized == "READY" and any(not group for group in all_groups):
-        raise ValueError("READY cannot be recorded with an empty capability, permission, domain-action, or host-tool evidence category.")
+    all_groups = {
+        "capabilities": capabilities,
+        "permission_scopes": permission_scopes,
+        "domain_permissions": domain_permissions,
+        "host_tools": host_tools,
+    }
+    if normalized == "READY":
+        if not isinstance(required_manifest, dict) or set(required_manifest) != set(all_groups):
+            raise ValueError("READY requires the complete task-derived required_manifest for all four preflight categories.")
+        for category, evidence_map in all_groups.items():
+            required = required_manifest.get(category)
+            if (not isinstance(required, list) or not required
+                    or len(required) != len(set(required))
+                    or set(evidence_map) != set(required)):
+                raise ValueError(f"READY {category} evidence keys must exactly match its non-empty immutable task requirement manifest.")
     all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(domain_permissions.values()) + list(host_tools.values())
     if normalized == "READY" and any(str(value).upper() != "AVAILABLE" for value in all_values):
         raise ValueError("READY requires every capability, permission scope and required host tool to be AVAILABLE.")
     record = {"status": normalized, "capabilities": capabilities,
               "permission_scopes": permission_scopes, "domain_permissions": domain_permissions, "host_tools": host_tools,
+              "required_manifest": required_manifest or {},
               "evidence_ref": evidence_ref.strip(), "recorded_at": _now()}
     task.setdefault("domain_preflight", {})[engineer_name] = record
     _save_session()
