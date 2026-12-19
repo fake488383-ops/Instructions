@@ -183,6 +183,36 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and selected != expected_owners:
         assignment_errors.append({"reason": "Implementation owners must exactly match the 25 assessment IMPLEMENT decisions.",
                                   "expected": expected_owners, "selected": selected})
+    dispatch_receipts = task.get("dispatch_receipts", {})
+    missing_dispatch_receipts = [role for role in ALL_ENGINEERS
+                                 if not isinstance(dispatch_receipts, dict)
+                                 or not isinstance(dispatch_receipts.get(role), dict)]
+    invalid_dispatch_receipts = []
+    if not missing_dispatch_receipts:
+        receipt_values = [dispatch_receipts[role] for role in ALL_ENGINEERS]
+        worker_ids = [item.get("worker_id") for item in receipt_values]
+        execution_ids = [item.get("execution_id") for item in receipt_values]
+        sessions = {item.get("dispatch_session_id") for item in receipt_values}
+        try:
+            starts = [datetime.fromisoformat(item.get("started_at", "")) for item in receipt_values]
+            finishes = [datetime.fromisoformat(item.get("completed_at", "")) for item in receipt_values]
+            overlapping = max(starts) < min(finishes)
+        except (TypeError, ValueError):
+            overlapping = False
+        if (len(set(worker_ids)) != len(ALL_ENGINEERS)
+                or len(set(execution_ids)) != len(ALL_ENGINEERS)
+                or len(sessions) != 1 or not next(iter(sessions), None)
+                or not overlapping
+                or any(not str(item.get("evidence_ref", "")).strip() for item in receipt_values)):
+            invalid_dispatch_receipts.append("25 unique workers/executions, one session, overlapping timestamps and evidence references are required.")
+    if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_dispatch_receipts or invalid_dispatch_receipts):
+        return {"status": "DISPATCH_RECEIPTS_REQUIRED" if missing_dispatch_receipts else "DISPATCH_RECEIPTS_INVALID",
+                "passed": False, "selected": selected, "expected_owners": expected_owners,
+                "assessment_count": len(decisions), "missing_assessments": [],
+                "invalid_assessments": [], "blocked_assessments": [],
+                "assignment_errors": [], "missing_dispatch_receipts": missing_dispatch_receipts,
+                "invalid_dispatch_receipts": invalid_dispatch_receipts, "missing_reports": [],
+                "unresolved_reports": [], "accepted": [], "reporting_owner": "Intelligent Agent"}
     domain_preflight = task.get("domain_preflight", {})
     missing_preflight = [role for role in selected if not isinstance(domain_preflight, dict) or not isinstance(domain_preflight.get(role), dict)]
     blocked_preflight = [role for role in selected if isinstance(domain_preflight, dict) and isinstance(domain_preflight.get(role), dict) and str(domain_preflight[role].get("status", "")).upper() != "READY"]
