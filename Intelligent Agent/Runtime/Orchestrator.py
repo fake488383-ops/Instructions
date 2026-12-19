@@ -73,7 +73,7 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
     readiness_report_contract = (
         "This is the initial READINESS_ONLY run: do not implement product features or edit application source. "
         "Return top-level status='PASS' only if you actually activated and inspected your role; include the same unique execution_id "
-        "at top level and inside evidence. The evidence field MUST be a JSON-encoded object with: role (exact Engineer name), "
+        "at top level and inside evidence. The evidence field MUST be a string containing valid JSON with: role (exact Engineer name), "
         "result='PASS', execution_id, activation (what you actually did), implementation_status (PRESENT/NOT_PRESENT/PARTIAL), "
         "domain_readiness (READY/READY_WITH_CONDITIONS/NOT_READY), domain_test_status (PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_TESTED), "
         "domain_state (current facts), actions (non-empty list of actual actions), and checks (non-empty list of objects with name, "
