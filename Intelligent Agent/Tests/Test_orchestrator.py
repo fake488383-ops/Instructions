@@ -1,0 +1,71 @@
+"""Regression tests for the Intelligent Agent cohort orchestrator."""
+import importlib.util
+import unittest
+from pathlib import Path
+
+MODULE = Path(__file__).resolve().parents[1] / "Runtime" / "Orchestrator.py"
+SPEC = importlib.util.spec_from_file_location("intelligent_agent_orchestrator", MODULE)
+orchestrator = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(orchestrator)
+
+
+class OrchestratorTests(unittest.TestCase):
+    def _reports(self):
+        reports = []
+        for role in orchestrator.ENGINEERS:
+            reports.append({
+                "task_id": "task-1",
+                "engineer": role,
+                "decision": "IMPLEMENT" if role == "Backend Engineer" else "NO_ACTION_REQUIRED",
+                "summary": f"{role} reviewed the task.",
+                "evidence": f"{role} domain inspection evidence.",
+            })
+        return reports
+
+    def test_prepare_creates_one_parallel_cohort_of_25(self):
+        result = orchestrator.prepare_assessment_cohort(
+            "task-1", "Implement feature", parallel_subagents_available=True
+        )
+        self.assertEqual(result["status"], "READY_TO_DISPATCH")
+        self.assertEqual(result["dispatch_mode"], "ONE_PARALLEL_25_ENGINEER_COHORT")
+        self.assertEqual(len(result["members"]), 25)
+        self.assertFalse(result["implementation_allowed"])
+
+    def test_missing_parallel_subagent_capability_blocks_instead_of_serializing(self):
+        result = orchestrator.prepare_assessment_cohort(
+            "task-1", "Implement feature", parallel_subagents_available=False
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertFalse(result["implementation_allowed"])
+
+    def test_all_25_decisions_select_only_implement_domain_owner(self):
+        result = orchestrator.validate_assessment_cohort("task-1", self._reports())
+        self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
+        self.assertEqual(result["assessment_count"], 25)
+        self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
+
+    def test_missing_report_blocks_implementation(self):
+        result = orchestrator.validate_assessment_cohort("task-1", self._reports()[:-1])
+        self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
+        self.assertFalse(result["implementation_allowed"])
+        self.assertEqual(result["missing_assessments"], ["QA Testing Engineer"])
+
+    def test_blocked_assessment_blocks_implementation(self):
+        reports = self._reports()
+        reports[3]["decision"] = "BLOCKED"
+        result = orchestrator.validate_assessment_cohort("task-1", reports)
+        self.assertEqual(result["status"], "ASSESSMENT_BLOCKED")
+        self.assertEqual(result["implementation_owners"], [])
+
+    def test_qa_roles_never_become_product_implementation_owners(self):
+        reports = self._reports()
+        reports[-2]["decision"] = "IMPLEMENT"
+        reports[-1]["decision"] = "IMPLEMENT"
+        result = orchestrator.validate_assessment_cohort("task-1", reports)
+        self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
+        self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
+
+
+if __name__ == "__main__":
+    unittest.main()
