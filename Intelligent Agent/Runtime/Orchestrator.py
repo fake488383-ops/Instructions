@@ -152,8 +152,6 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
 
     missing = [role for role in ENGINEERS if role not in by_role]
     blocked = [role for role in ENGINEERS if role in by_role and by_role[role]["decision"] == "BLOCKED"]
-    owners = [role for role in DOMAIN_ENGINEERS
-              if role in by_role and by_role[role]["decision"] == "IMPLEMENT"]
     owners = [role for role in DOMAIN_ENGINEERS if role in by_role and by_role[role]["decision"] == "IMPLEMENT"]
     preflight_results = preflight_results or {}
     missing_preflight = [role for role in owners if not isinstance(preflight_results.get(role), dict)]
@@ -325,7 +323,7 @@ def _main() -> None:
         evidence = None
         if args.parallel_capability_evidence:
             evidence_path = Path(args.parallel_capability_evidence).resolve()
-            tasks_root = (Path(__file__).resolve().parents[1] / "runtime" / "tasks").resolve()
+            tasks_root = (Path(__file__).resolve().parents[1] / "Runtime" / "tasks").resolve()
             if not evidence_path.is_relative_to(tasks_root) or not evidence_path.is_file():
                 raise ValueError("Parallel capability evidence must be an existing JSON file inside Intelligent Agent/runtime/tasks/.")
             evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
@@ -346,7 +344,8 @@ def _main() -> None:
         reports = payload.get("reports") if isinstance(payload, dict) else payload
         if not isinstance(reports, list):
             raise ValueError("Assessment report file must contain a JSON list or an object with a reports list.")
-        result = validate_assessment_cohort(args.task_id, reports)
+        preflight_results = payload.get("preflight_results", {}) if isinstance(payload, dict) else {}
+        result = validate_assessment_cohort(args.task_id, reports, preflight_results)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if not result["implementation_allowed"]:
             raise SystemExit(2)
