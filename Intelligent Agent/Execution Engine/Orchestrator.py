@@ -398,7 +398,7 @@ def build_final_report_payload(
 
 def record_task_checkpoint(task_id: str, state: str, summary: str,
                            evidence_ref: str, idempotency_key: str) -> dict[str, Any]:
-    """Persist a durable, idempotent checkpoint under Intelligent Agent/Runtime/tasks/."""
+    """Persist a durable, idempotent checkpoint under Intelligent Agent/Execution Engine/tasks/."""
     from Workflow_Integrity import TaskJournal
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", task_id):
         raise ValueError("task_id must contain only letters, numbers, dot, underscore, or hyphen.")
@@ -406,7 +406,7 @@ def record_task_checkpoint(task_id: str, state: str, summary: str,
     runtime_root.mkdir(parents=True, exist_ok=True)
     journal_path = (runtime_root / f"{task_id}.events.jsonl").resolve()
     if not journal_path.is_relative_to(runtime_root.resolve()):
-        raise ValueError("Task journal path escaped Intelligent Agent/Runtime/tasks/.")
+        raise ValueError("Task journal path escaped Intelligent Agent/Execution Engine/tasks/.")
     journal = TaskJournal(journal_path)
     return journal.append(
         task_id=task_id, state=state, summary=summary,
@@ -422,7 +422,7 @@ def resume_task_checkpoints(task_id: str) -> dict[str, Any]:
     runtime_root = Path(__file__).resolve().parent / "tasks"
     journal_path = (runtime_root / f"{task_id}.events.jsonl").resolve()
     if not journal_path.is_relative_to(runtime_root.resolve()):
-        raise ValueError("Task journal path escaped Intelligent Agent/Runtime/tasks/.")
+        raise ValueError("Task journal path escaped Intelligent Agent/Execution Engine/tasks/.")
     events = TaskJournal(journal_path).events(task_id)
     return {
         "task_id": task_id,
@@ -442,7 +442,7 @@ def _main() -> None:
     prepare.add_argument("--parallel-subagents", action="store_true",
                          help="Request parallel dispatch; this flag alone does not prove current-client capability.")
     prepare.add_argument("--parallel-capability-evidence",
-                         help="Path to current-client capability evidence JSON inside Intelligent Agent/Runtime/tasks/ (25 independent workers).")
+                         help="Path to current-client capability evidence JSON inside Intelligent Agent/Execution Engine/tasks/ (25 independent workers).")
     validate = sub.add_parser("validate")
     validate.add_argument("--task-id", required=True)
     validate.add_argument("--reports-file", required=True)
@@ -459,9 +459,9 @@ def _main() -> None:
         evidence = None
         if args.parallel_capability_evidence:
             evidence_path = Path(args.parallel_capability_evidence).resolve()
-            tasks_root = (Path(__file__).resolve().parents[1] / "Runtime" / "tasks").resolve()
+            tasks_root = (Path(__file__).resolve().parent / "tasks").resolve()
             if not evidence_path.is_relative_to(tasks_root) or not evidence_path.is_file():
-                raise ValueError("Parallel capability evidence must be an existing JSON file inside Intelligent Agent/Runtime/tasks/.")
+                raise ValueError("Parallel capability evidence must be an existing JSON file inside Intelligent Agent/Execution Engine/tasks/.")
             evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
         result = prepare_assessment_cohort(
             args.task_id, args.prompt,
@@ -482,9 +482,9 @@ def _main() -> None:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.command == "validate":
         reports_path = Path(args.reports_file).resolve()
-        tasks_root = (Path(__file__).resolve().parents[1] / "Runtime" / "tasks").resolve()
+        tasks_root = (Path(__file__).resolve().parent / "tasks").resolve()
         if not reports_path.is_relative_to(tasks_root) or not reports_path.is_file():
-            raise ValueError("Assessment report JSON must be an existing file inside Intelligent Agent/Runtime/tasks/.")
+            raise ValueError("Assessment report JSON must be an existing file inside Intelligent Agent/Execution Engine/tasks/.")
         payload = json.loads(reports_path.read_text(encoding="utf-8"))
         reports = payload.get("reports") if isinstance(payload, dict) else payload
         if not isinstance(reports, list):
