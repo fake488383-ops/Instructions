@@ -620,6 +620,23 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 allowed = (argv[1] == "--readiness-status"
                            or argv[1] == "--task-status" and len(argv) == 3
                            or argv[1] == "Follow AGENTS.md" and len(argv) == 2)
+            orchestrator_script = "Intelligent Agent/Runtime/Orchestrator.py"
+            if argv and argv[0] == orchestrator_script and safe_relative_argument(argv[0]):
+                prepare_ok = (
+                    len(argv) in {6, 7} and argv[1] == "prepare"
+                    and argv[2] == "--task-id" and bool(argv[3])
+                    and argv[4] == "--prompt" and bool(argv[5])
+                    and (len(argv) == 6 or argv[6] == "--parallel-subagents")
+                )
+                validate_ok = (
+                    len(argv) == 6 and argv[1] == "validate"
+                    and argv[2] == "--task-id" and bool(argv[3])
+                    and argv[4] == "--reports-file" and safe_relative_argument(argv[5])
+                    and Path(argv[5]).resolve().is_relative_to(
+                        (root / "Intelligent Agent" / "runtime" / "tasks").resolve()
+                    )
+                )
+                allowed = prepare_ok or validate_ok
             if len(argv) >= 4 and argv[:2] == ["-m", "pytest"]:
                 allowed = all(value in {"-q", "-v", "-vv", "--maxfail=1"} or safe_relative_argument(value)
                               for value in argv[2:]) and any(safe_relative_argument(value) for value in argv[2:])
