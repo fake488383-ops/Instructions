@@ -12,6 +12,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import tempfile
+import threading
+from functools import wraps
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -93,13 +96,35 @@ def _load_session() -> dict[str, Any]:
 
 
 SESSION = _load_session()
+_SESSION_LOCK = threading.RLock()
+
+
+def _session_serialized(function):
+    """Serialize each state-changing MCP call within the single server process."""
+    @wraps(function)
+    def wrapped(*args, **kwargs):
+        with _SESSION_LOCK:
+            return function(*args, **kwargs)
+    return wrapped
 
 
 def _save_session() -> None:
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-    temporary = SESSION_PATH.with_suffix(".tmp")
-    temporary.write_text(json.dumps(SESSION, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(temporary, SESSION_PATH)
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\\n",
+            prefix=".session.", suffix=".tmp", dir=RUNTIME_DIR, delete=False,
+        ) as handle:
+            temporary_name = handle.name
+            json.dump(SESSION, handle, ensure_ascii=False, indent=2)
+            handle.write("\\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_name, SESSION_PATH)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
 
 
 def _safe_child(base: Path, *parts: str) -> Path:
@@ -261,6 +286,7 @@ Submit your independent manual launch/UI/E2E QA result through MCP tool record_m
 
 
 @mcp.tool()
+@_session_serialized
 def verify_agent_connection(client_name: str) -> dict[str, Any]:
     """Record a successful live MCP request/response from a connected AI Agent."""
     name = client_name.strip()
@@ -277,6 +303,7 @@ def verify_agent_connection(client_name: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+@_session_serialized
 def run_readiness_audit() -> dict[str, Any]:
     """Check the real standalone MCP and 25-Engineer profile structure."""
     checks = []
@@ -303,6 +330,7 @@ def run_readiness_audit() -> dict[str, Any]:
 
 
 @mcp.tool()
+@_session_serialized
 def record_engineer_readiness(engineer_name: str, status: str, evidence: str) -> dict[str, Any]:
     """Store raw Engineer readiness evidence; Intelligent Engine validates order and readiness."""
     if SESSION["agent_connection"] is None:
@@ -322,6 +350,7 @@ def record_engineer_readiness(engineer_name: str, status: str, evidence: str) ->
 
 
 @mcp.tool()
+@_session_serialized
 def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[str, Any]:
     """Record evidence for an actual integration/runtime check."""
     if SESSION["agent_connection"] is None:
@@ -357,6 +386,7 @@ def get_readiness_report() -> dict[str, Any]:
     }
 
 @mcp.tool()
+@_session_serialized
 def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
     """Create a task evidence container; implementation owners are assigned only after all 25 assessments."""
     normalized = task_id.strip()
@@ -394,6 +424,9 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
     """Load actual Engineer identity/governance files, live host tools and granted MCP scopes."""
     if engineer_name not in ENGINEER_NAMES:
         raise ValueError("Unknown Engineer role.")
+    if not all(isinstance(items, list) and items for items in
+               (required_capabilities, required_scopes, required_tools, required_actions or [])):
+        raise ValueError("Preflight requires explicit non-empty task-derived capabilities, scopes, tools, and domain actions; empty requirements cannot produce READY.")
     import importlib.util
     import shutil
     agent_root = Path(__file__).resolve().parents[1]
@@ -436,6 +469,7 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
     )
 
 @mcp.tool()
+@_session_serialized
 def record_engineer_experience(task_id: str, engineer_name: str, domain: str,
                                lesson: str, evidence_ref: str,
                                validation_status: str = "VALIDATED") -> dict[str, Any]:
@@ -472,16 +506,15 @@ def record_engineer_experience(task_id: str, engineer_name: str, domain: str,
 
 
 @mcp.tool()
+@_session_serialized
 def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, execution_id: str,
                                        worker_id: str, dispatch_session_id: str,
                                        started_at: str, completed_at: str,
                                        evidence_ref: str) -> dict[str, Any]:
-    """Persist auditable proof that a distinct worker executed this Engineer assessment."""
+    """Store caller-supplied dispatch metadata as UNVERIFIED evidence, never as proof."""
     task = _task(task_id)
     if engineer_name not in ENGINEER_NAMES:
         raise ValueError("Unknown Engineer role.")
-    if task.get("engineer_assessments") != ENGINEER_NAMES:
-        raise ValueError("Dispatch receipts are recorded after the complete canonical 25-role assessment cohort.")
     values = (execution_id, worker_id, dispatch_session_id, started_at, completed_at, evidence_ref)
     if not all(isinstance(value, str) and value.strip() for value in values):
         raise ValueError("All dispatch receipt fields are required.")
@@ -490,26 +523,30 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
         finish = datetime.fromisoformat(completed_at)
     except ValueError as exc:
         raise ValueError("Dispatch timestamps must be ISO-8601.") from exc
-    if start.tzinfo is None or finish.tzinfo is None:
-        raise ValueError("Dispatch timestamps must include an explicit timezone offset.")
-    if finish <= start:
-        raise ValueError("completed_at must be later than started_at.")
+    if start.tzinfo is None or finish.tzinfo is None or finish <= start:
+        raise ValueError("Dispatch timestamps must have timezone offsets and a positive interval.")
     receipts = task.setdefault("dispatch_receipts", {})
     if engineer_name in receipts:
         raise ValueError("A dispatch receipt already exists for this Engineer.")
-    if any(item["worker_id"] == worker_id or item["execution_id"] == execution_id for item in receipts.values()):
+    if any(item.get("worker_id") == worker_id or item.get("execution_id") == execution_id
+           for item in receipts.values()):
         raise ValueError("Worker IDs and execution IDs must be unique across the cohort.")
     receipts[engineer_name] = {
         "execution_id": execution_id, "worker_id": worker_id,
         "dispatch_session_id": dispatch_session_id, "started_at": started_at,
         "completed_at": completed_at, "evidence_ref": evidence_ref,
+        "verification_status": "UNVERIFIED",
+        "verification_reason": "MCP caller-supplied fields are not an IDE/provider attestation.",
     }
     _save_session()
-    return {"status": "RECEIPT_RECORDED", "task_id": task_id, "engineer": engineer_name,
-            "receipt_count": len(receipts), "required_receipts": len(ENGINEER_NAMES)}
+    return {"status": "UNVERIFIED_RECEIPT_RECORDED", "task_id": task_id,
+            "engineer": engineer_name, "receipt_count": len(receipts),
+            "required_receipts": len(ENGINEER_NAMES),
+            "implementation_gate": "BLOCKED until a trusted IDE/provider attestation verifier authenticates all 25 receipts."}
 
 
 @mcp.tool()
+@_session_serialized
 def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
                               capabilities: dict[str, str], permission_scopes: dict[str, str],
                               domain_permissions: dict[str, str], host_tools: dict[str, str],
@@ -568,6 +605,9 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
         raise ValueError("Preflight claims availability without matching live evidence. "
                          f"Capabilities={false_capabilities}; scopes={false_scopes}; "
                          f"domain_permissions={false_actions}; host_tools={false_tools}.")
+    all_groups = (capabilities, permission_scopes, domain_permissions, host_tools)
+    if normalized == "READY" and any(not group for group in all_groups):
+        raise ValueError("READY cannot be recorded with an empty capability, permission, domain-action, or host-tool evidence category.")
     all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(domain_permissions.values()) + list(host_tools.values())
     if normalized == "READY" and any(str(value).upper() != "AVAILABLE" for value in all_values):
         raise ValueError("READY requires every capability, permission scope and required host tool to be AVAILABLE.")
@@ -581,68 +621,29 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
 
 
 @mcp.tool()
+@_session_serialized
 def assign_implementation_engineers(task_id: str, selected_engineers: list[str]) -> dict[str, Any]:
-    """Store implementation ownership only after all 25 canonical assessments are complete."""
+    """Store Intelligent Agent's proposed ownership as an unverified request only."""
     task = _task(task_id)
-    if task.get("engineer_assessments") != ENGINEER_NAMES:
-        missing = [role for role in ENGINEER_NAMES if role not in task.get("engineer_assessments", [])]
-        raise ValueError("All 25 canonical assessments must be completed before implementation assignment. Missing: " + ", ".join(missing))
-    decisions = task.get("assessment_decisions", {})
-    if set(decisions) != set(ENGINEER_NAMES):
-        raise ValueError("All 25 structured assessment decisions are required before implementation assignment.")
-    malformed = [role for role in ENGINEER_NAMES
-                 if not isinstance(decisions.get(role), dict)
-                 or decisions[role].get("decision") not in {"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
-                 or not str(decisions[role].get("summary", "")).strip()
-                 or not str(decisions[role].get("evidence", "")).strip()]
-    if malformed:
-        raise ValueError("Invalid or incomplete assessment decision records: " + ", ".join(malformed))
-    blocked = [role for role in ENGINEER_NAMES if decisions[role].get("decision") == "BLOCKED"]
-    if blocked:
-        raise ValueError("Implementation is blocked by unresolved assessments: " + ", ".join(blocked))
-    expected_owners = [role for role in ENGINEER_NAMES[:23]
-                       if decisions[role].get("decision") == "IMPLEMENT"]
-    receipts = task.get("dispatch_receipts", {})
-    if set(receipts) != set(ENGINEER_NAMES):
-        raise ValueError("All 25 independent dispatch receipts are required before implementation assignment.")
-    if len({item.get("dispatch_session_id") for item in receipts.values()}) != 1:
-        raise ValueError("All 25 dispatch receipts must belong to one parallel dispatch session.")
-    if len({item.get("worker_id") for item in receipts.values()}) != 25 or len({item.get("execution_id") for item in receipts.values()}) != 25:
-        raise ValueError("All 25 dispatch receipts must have unique worker and execution IDs.")
-    starts = [datetime.fromisoformat(item["started_at"]) for item in receipts.values()]
-    finishes = [datetime.fromisoformat(item["completed_at"]) for item in receipts.values()]
-    if max(starts) >= min(finishes):
-        raise ValueError("Dispatch receipts do not prove overlapping parallel execution.")
-    preflight = task.get("domain_preflight", {})
-    missing_preflight = [role for role in expected_owners if not isinstance(preflight.get(role), dict)]
-    blocked_preflight = [role for role in expected_owners if isinstance(preflight.get(role), dict) and preflight[role].get("status") != "READY"]
-    if missing_preflight or blocked_preflight:
-        raise ValueError("Implementation preflight is incomplete or blocked. Missing: " + ", ".join(missing_preflight) + "; blocked: " + ", ".join(blocked_preflight))
-    if selected_engineers != expected_owners:
-        raise ValueError("selected_engineers must exactly match canonical IMPLEMENT decisions: " + ", ".join(expected_owners))
-    if task.get("implementation_assignment_status") == "ASSIGNED":
-        raise ValueError("Implementation owners have already been assigned for this task.")
-    if not isinstance(selected_engineers, list):
-        raise ValueError("selected_engineers must be a list.")
-    if len(selected_engineers) != len(set(selected_engineers)):
-        raise ValueError("selected_engineers must not contain duplicates.")
-    domain_engineers = ENGINEER_NAMES[:23]
-    unknown = [name for name in selected_engineers if name not in domain_engineers]
-    if unknown:
-        raise ValueError("Only the first 23 Domain Engineers may implement: " + ", ".join(unknown))
-    task["selected_engineers"] = list(selected_engineers)
-    task["implementation_assignment_status"] = "ASSIGNED"
-    task["implementation_assigned_at"] = _now()
+    if not isinstance(selected_engineers, list) or len(selected_engineers) != len(set(selected_engineers)):
+        raise ValueError("selected_engineers must be a duplicate-free list.")
+    if any(role not in ENGINEER_NAMES[:23] for role in selected_engineers):
+        raise ValueError("Only the first 23 Domain Engineers may be proposed as implementation owners.")
+    task["requested_implementation_engineers"] = list(selected_engineers)
+    task["implementation_assignment_status"] = "SUBMITTED_UNVERIFIED"
+    task["assignment_submitted_at"] = _now()
     _save_session()
-    return {"status": "ASSIGNED", "task_id": task_id,
-            "selected_engineers": list(selected_engineers),
-            "implementation_engineers_required": len(selected_engineers),
-            "note": "Assignment accepted after all 25 ordered assessments; Intelligent Agent remains the operational owner."}
+    return {
+        "status": "SUBMITTED_UNVERIFIED", "task_id": task_id,
+        "requested_implementation_engineers": list(selected_engineers),
+        "note": "MCP stores the Intelligent Agent's ownership request only. Intelligent Engine independently validates the 25/25 cohort, trusted dispatch attestations, preflight and exact IMPLEMENT decisions before execution is permitted."
+    }
 
 
 @mcp.tool()
+@_session_serialized
 def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: str, summary: str, evidence: str) -> dict[str, Any]:
-    """Store raw task activity; Intelligent Agent coordinates sequencing and Intelligent Engine validates acceptance."""
+    """Store raw activity evidence; sequencing and acceptance belong outside MCP."""
     task = _task(task_id)
     if stage not in {"assessment", "execution", "self_test", "coordination"}:
         raise ValueError("stage must be assessment, execution, self_test, or coordination.")
@@ -656,48 +657,36 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         raise ValueError("Invalid activity status for the requested stage.")
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
-    selected = task.get("selected_engineers", [])
-    if stage in {"execution", "self_test"}:
-        if engineer_name in task.get("selected_engineers", []):
-            preflight = task.get("domain_preflight", {}).get(engineer_name)
-            if not isinstance(preflight, dict) or preflight.get("status") != "READY":
-                raise ValueError("Engineer execution is blocked until its capability/permission/host-tool preflight is READY.")
-        if task.get("engineer_assessments") != ENGINEER_NAMES:
-            raise ValueError("Implementation cannot start before all 25 canonical assessments are complete.")
-        if task.get("implementation_assignment_status") != "ASSIGNED":
-            raise ValueError("Implementation owners must be assigned after all 25 assessments.")
-        if stage == "self_test" or engineer_name in ENGINEER_NAMES[:23]:
-            if engineer_name not in selected:
-                raise ValueError(f"{engineer_name} is not an assigned implementation owner.")
     if stage == "assessment":
-        if engineer_name not in ENGINEER_NAMES:
-            raise ValueError("All 25 canonical Engineer roles must provide task assessments.")
-        if engineer_name in task["engineer_assessments"]:
+        decisions = task.setdefault("assessment_decisions", {})
+        if engineer_name in decisions:
             raise ValueError(f"{engineer_name} has already submitted this task assessment.")
-        expected_index = len(task["engineer_assessments"])
-        expected_role = ENGINEER_NAMES[expected_index] if expected_index < len(ENGINEER_NAMES) else None
-        if engineer_name != expected_role:
-            raise ValueError(f"Assessment recording order violation: expected {expected_role}, received {engineer_name}.")
-        task["engineer_assessments"].append(engineer_name)
-        task.setdefault("assessment_decisions", {})[engineer_name] = {
-            "decision": normalized,
-            "summary": summary.strip(),
-            "evidence": evidence.strip(),
-            "recorded_at": _now(),
+        decisions[engineer_name] = {
+            "decision": normalized, "summary": summary.strip(),
+            "evidence": evidence.strip(), "recorded_at": _now(),
         }
-    if stage == "self_test" and engineer_name not in selected:
-        raise ValueError(f"{engineer_name} is not selected for implementation/self-test.")
-    record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
-    task["activities"].append(record)
+        if engineer_name not in task.setdefault("engineer_assessments", []):
+            task["engineer_assessments"].append(engineer_name)
+    record = {
+        "stage": stage, "actor": engineer_name, "status": normalized,
+        "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now(),
+    }
+    task.setdefault("activities", []).append(record)
     if stage == "self_test":
         task.setdefault("engineer_self_tests", {})[engineer_name] = record
     _save_session()
-    return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]),
-            "assessments_required": len(ENGINEER_NAMES), "implementation_engineers_required": len(selected), "activity": record,
-            "note": "Evidence storage only; Intelligent Agent coordinates workflow; Intelligent Engine independently validates decisions and evidence."}
+    return {
+        "recorded": True, "task_id": task_id,
+        "assessment_count": len(task.get("assessment_decisions", {})),
+        "assessments_required": len(ENGINEER_NAMES),
+        "requested_implementation_engineers": len(task.get("requested_implementation_engineers", [])),
+        "activity": record,
+        "note": "Passive evidence storage only; Intelligent Agent owns sequencing and Intelligent Engine independently validates every gate."
+    }
 
 
 @mcp.tool()
+@_session_serialized
 def submit_engineer_report(
     task_id: str, engineer_name: str, status: str, completed_work: str,
     files_changed: list[str], self_test_outcome: str, self_test_checks: list[str],
@@ -741,6 +730,7 @@ def submit_engineer_report(
 
 
 @mcp.tool()
+@_session_serialized
 def record_host_operation(
     task_id: str, operation: str, status: str, command_or_action: str,
     result_summary: str, evidence: str,
@@ -778,12 +768,14 @@ def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings:
 
 
 @mcp.tool()
+@_session_serialized
 def record_automation_qa(task_id: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
     """Record the independent QA Automation Engineer result."""
     return _record_qa(task_id, "automation", status, evidence, findings, reason, checks)
 
 
 @mcp.tool()
+@_session_serialized
 def record_manual_qa(task_id: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
     """Record the independent QA Testing Engineer result."""
     return _record_qa(task_id, "manual", status, evidence, findings, reason, checks)
