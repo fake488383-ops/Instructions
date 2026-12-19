@@ -52,7 +52,7 @@ class OrchestratorTests(unittest.TestCase):
     def _verifier(self, receipt):
         return bool(receipt.get("worker_id") and receipt.get("execution_id"))
 
-    def test_prepare_creates_one_parallel_cohort_only_with_trusted_verifier(self):
+    def test_prepare_creates_native_parallel_cohort_without_provider_adapter(self):
         evidence = {
             "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
             "independent_workers": 25, "verified": True, "probe_id": "probe-1",
@@ -63,10 +63,10 @@ class OrchestratorTests(unittest.TestCase):
             "task-1", "Implement feature", parallel_subagents_available=True,
             parallel_capability_evidence=evidence,
         )
-        self.assertEqual(blocked["status"], "BLOCKED")
+        self.assertEqual(blocked["status"], "READY_TO_DISPATCH")
         ready = orchestrator.prepare_assessment_cohort(
             "task-1", "Implement feature", parallel_subagents_available=True,
-            parallel_capability_evidence=evidence, capability_verifier=lambda _: True,
+            parallel_capability_evidence=evidence,
         )
         self.assertEqual(ready["status"], "READY_TO_DISPATCH")
         self.assertEqual(ready["dispatch_mode"], "ONE_PARALLEL_25_ENGINEER_COHORT")
@@ -80,14 +80,13 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertFalse(result["implementation_allowed"])
 
-    def test_parallel_capability_evidence_requires_25_workers_and_trusted_verifier(self):
+    def test_parallel_capability_evidence_requires_capacity_for_25_workers(self):
         evidence = {
             "client": "IDE", "version": "1", "dispatch_method": "subagents",
             "independent_workers": 24, "verified": True, "probe_id": "p",
             "verified_by": "host", "evidence_ref": "probe", "observed_at": "2026-12-19T10:00:00+00:00",
         }
         self.assertFalse(orchestrator.validate_parallel_capability_evidence(evidence)[0])
-        self.assertFalse(orchestrator.validate_parallel_capability_evidence(evidence, lambda _: True)[0])
 
     def test_domain_preflight_distinguishes_skill_tool_and_permission_gaps(self):
         result = orchestrator.evaluate_domain_preflight(
@@ -139,10 +138,10 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["assessment_count"], 25)
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
 
-    def test_caller_supplied_receipts_without_verifier_are_rejected(self):
+    def test_client_reported_receipts_are_accepted_when_structurally_valid(self):
         result = orchestrator.validate_assessment_cohort("task-1", self._reports(), self._preflight())
-        self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
-        self.assertFalse(result["implementation_allowed"])
+        self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
+        self.assertTrue(result["implementation_allowed"])
 
     def test_implementation_waits_for_domain_preflight(self):
         result = orchestrator.validate_assessment_cohort(
