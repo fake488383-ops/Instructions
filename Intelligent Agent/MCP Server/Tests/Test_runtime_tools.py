@@ -77,7 +77,7 @@ class RuntimeToolsTests(unittest.TestCase):
             result = self.tools["run_project_command"](
                 "python", ["Intelligent Agent/Runtime/Orchestrator.py", "validate",
                            "--task-id", "TASK-1", "--reports-file",
-                           "Intelligent Agent/runtime/tasks/reports.json"]
+                           "Intelligent Agent/Runtime/tasks/reports.json"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("WAITING_FOR_ASSESSMENTS", result["stdout"])
@@ -114,7 +114,7 @@ class RuntimeToolsTests(unittest.TestCase):
             result = self.tools["install_python_packages"](["sample-package==1.2.3"], "Backend Engineer", "IS-TOOLS-001")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["install_target"], "Intelligent Agent/Tool Manager")
-        self.assertEqual(result["usage_record"], "Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+        self.assertEqual(result["usage_record"], "Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json")
         self.assertEqual(result["pythonpath"], str(self.root / "Intelligent Agent" / "Tool Manager"))
         self.assertIn("--target", run.call_args.args[0])
         self.assertTrue((self.root / "Intelligent Agent" / "Tool Manager" / "sample_pkg" / "__init__.py").is_file())
