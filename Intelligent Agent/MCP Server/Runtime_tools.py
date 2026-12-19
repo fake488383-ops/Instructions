@@ -632,7 +632,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                     len(argv) == 6 and argv[1] == "validate"
                     and argv[2] == "--task-id" and bool(argv[3])
                     and argv[4] == "--reports-file" and safe_relative_argument(argv[5])
-                    and Path(argv[5]).resolve().is_relative_to(
+                    and (working_dir / argv[5]).resolve().is_relative_to(
                         (root / "Intelligent Agent" / "runtime" / "tasks").resolve()
                     )
                 )
