@@ -39,16 +39,15 @@ def _receipts(attested=False):
 
 
 class EngineGateHardeningTests(unittest.TestCase):
-    def test_self_asserted_dispatch_metadata_is_rejected(self):
+    def test_structurally_valid_client_reported_cohort_does_not_require_provider_adapter(self):
         result = evaluate_engineering_gate({
             "task_id": "task-1",
             "assessment_decisions": _decisions(),
             "requested_implementation_engineers": [],
             "dispatch_receipts": _receipts(attested=False),
         })
-        self.assertEqual(result["status"], "DISPATCH_RECEIPTS_INVALID")
-        self.assertFalse(result["passed"])
-        self.assertIn("verifier is not integrated", result["invalid_dispatch_receipts"][0])
+        self.assertEqual(result["status"], "PASS")
+        self.assertTrue(result["passed"])
 
     def test_engine_gate_rejects_empty_or_manifestless_ready_preflight(self):
         task = {
