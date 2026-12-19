@@ -87,7 +87,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return rel
 
     tool_root = resolve_path("Intelligent Agent/Tool Manager")
-    usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+    usage_path = resolve_path("Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json")
     if tool_root.is_dir() and str(tool_root) not in sys.path:
         sys.path.insert(0, str(tool_root))
 
