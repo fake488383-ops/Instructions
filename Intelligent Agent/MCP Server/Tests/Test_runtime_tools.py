@@ -66,6 +66,24 @@ class RuntimeToolsTests(unittest.TestCase):
                 "python", ["Intelligent Agent/Runtime/Orchestrator.py", "anything", "--unsafe"]
             )
 
+    def test_orchestrator_prepare_accepts_bounded_capability_evidence_file(self):
+        entry = self.root / "Intelligent Agent" / "Runtime" / "Orchestrator.py"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("print('cohort')", encoding="utf-8")
+        tasks = self.root / "Intelligent Agent" / "Runtime" / "tasks"
+        tasks.mkdir(parents=True)
+        evidence = tasks / "capability.json"
+        evidence.write_text("{}", encoding="utf-8")
+        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout='{"status":"READY_TO_DISPATCH"}', stderr="")):
+            result = self.tools["run_project_command"](
+                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "prepare",
+                           "--task-id", "TASK-2", "--prompt", "Assess",
+                           "--parallel-subagents", "--parallel-capability-evidence",
+                           "Intelligent Agent/Runtime/tasks/capability.json"]
+            )
+        self.assertEqual(result["status"], "PASS")
+        self.assertIn("READY_TO_DISPATCH", result["stdout"])
+
     def test_orchestrator_validation_requires_reports_inside_agent_runtime(self):
         entry = self.root / "Intelligent Agent" / "Runtime" / "Orchestrator.py"
         entry.parent.mkdir(parents=True)
