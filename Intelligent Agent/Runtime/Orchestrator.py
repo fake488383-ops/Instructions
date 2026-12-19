@@ -36,8 +36,15 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None) -> tu
     if evidence.get("verified") is not True or not isinstance(workers, int) or isinstance(workers, bool) or workers < 25:
         return False, "Evidence does not verify capacity for 25 independent parallel workers."
     if not all(str(evidence.get(key, "")).strip() for key in ("client", "version", "dispatch_method", "probe_id", "verified_by", "evidence_ref", "observed_at")):
-        return False, "Client, version, and dispatch_method must be non-empty."
-    return True, "Verified current-client capacity for at least 25 independent workers."
+        return False, "Client, version, dispatch method, probe identity and evidence reference must be non-empty."
+    from datetime import datetime
+    try:
+        observed = datetime.fromisoformat(str(evidence["observed_at"]))
+    except ValueError:
+        return False, "observed_at must be an ISO-8601 timestamp."
+    if observed.tzinfo is None:
+        return False, "observed_at must include an explicit timezone offset."
+    return True, "Current-client capability probe evidence accepted; actual cohort receipts are validated separately."
 
 
 def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_available: bool,
@@ -127,8 +134,8 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
         try:
             started = datetime.fromisoformat(str(receipt.get("started_at", "")))
             completed = datetime.fromisoformat(str(receipt.get("completed_at", "")))
-            if completed <= started:
-                raise ValueError("invalid interval")
+            if started.tzinfo is None or completed.tzinfo is None or completed <= started:
+                raise ValueError("invalid or timezone-naive interval")
         except (TypeError, ValueError):
             invalid.append({"engineer": role, "reason": "Dispatch receipt requires valid started_at/completed_at timestamps."})
             continue
