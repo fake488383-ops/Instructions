@@ -10,7 +10,7 @@ Every DO Task requires one independent parallel assessment cohort containing all
 
 ## Implementation report
 
-Only relevant Domain Engineers (first 23 roles) implement. Each implementing Engineer reports task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale where applicable. PASS requires actual completed work, executed self-tests, and evidence. NO_CHANGE requires a reason. FAIL and BLOCKED require evidence. Assessment and implementation are separate records: an Engineer may assess without being selected to implement.
+Only relevant Domain Engineers (first 23 roles) implement. Each implementing Engineer reports task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale where applicable. PASS requires actual completed work, executed self-tests, and evidence. FAIL and BLOCKED require evidence. NO_ACTION_REQUIRED is recorded only as an assessment decision; an Engineer selected for IMPLEMENT must submit an implementation outcome, not NO_ACTION_REQUIRED. Assessment and implementation are separate records: an Engineer may assess without being selected to implement.
 
 ## Independent QA reports
 
