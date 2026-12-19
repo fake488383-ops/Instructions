@@ -164,7 +164,7 @@ Yeh policy required behavior define karti hai. Actual cohort activation, reports
 
 1. **Understand:** User ka goal, constraints aur acceptance criteria samjho.
 2. **Inspect:** Relevant project state, architecture, dependencies aur existing behavior inspect karo.
-3. **Assess:** Har DO Task mein tamam 25 Engineers canonical order mein apne domains ka independent assessment karein; implementation sirf relevant/owning Engineers karein.
+3. **Assess:** Har DO Task mein Intelligent Agent Runtime tamam 25 Engineers ka single parallel cohort manifest banaye; connected IDE client unhein ek saath independent subagents ke taur par dispatch kare. Results collect hone ke baad canonical order mein validate/record hon. Parallel subagent capability na ho to BLOCKED; serial fallback nahi. Implementation sirf 25/25 gate ke baad relevant IMPLEMENT owners karein.
 4. **Plan:** Intelligent Agent dependencies, ownership, risks aur execution sequence coordinate kare; Intelligent Engine plan aur policy compliance audit kare.
 5. **Execute:** Tamam 25 Engineers ki assessment ke baad relevant/owning Engineers apne domains mein implementation karein; independent work dependency/conflict checks ke baad parallel ho sakta hai.
 6. **Verify:** Engineers apna work self-check karein; final QA apne respective Engineer instructions ke mutabiq ho.
