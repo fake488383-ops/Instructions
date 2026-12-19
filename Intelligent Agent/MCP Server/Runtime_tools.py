@@ -94,6 +94,18 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
     def normalize_package_name(value: str) -> str:
         return re.sub(r"[-_.]+", "-", value).casefold()
 
+    def parse_locked_spec(spec: str) -> tuple[str, str, str]:
+        match = re.fullmatch(
+            r"([A-Za-z0-9][A-Za-z0-9_.-]{0,79})==([A-Za-z0-9][A-Za-z0-9_.+-]{0,39})#sha256=([A-Fa-f0-9]{64})",
+            spec,
+        )
+        if not match:
+            raise ValueError(
+                "Every package must be pinned and hashed as name==version#sha256=<64-hex-digest>; "
+                "include hashes for the complete dependency closure."
+            )
+        return match.group(1), match.group(2), match.group(3).lower()
+
     def load_tool_usage() -> dict[str, Any]:
         try:
             value = json.loads(usage_path.read_text(encoding="utf-8"))
@@ -103,9 +115,19 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
 
     def save_tool_usage(value: dict[str, Any]) -> None:
         usage_path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = usage_path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        os.replace(temporary, usage_path)
+        temporary_name = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\\n",
+                    prefix=".tool_usage.", suffix=".tmp", dir=usage_path.parent, delete=False) as handle:
+                temporary_name = handle.name
+                json.dump(value, handle, ensure_ascii=False, indent=2)
+                handle.write("\\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary_name, usage_path)
+        finally:
+            if temporary_name and os.path.exists(temporary_name):
+                os.unlink(temporary_name)
 
     def require(scope: str, details: str) -> dict[str, Any] | None:
         refresh_policy()
@@ -231,9 +253,11 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             raise ValueError("Provide between 1 and 30 package names.")
         if not engineer_name.strip() or not task_id.strip():
             raise ValueError("engineer_name and task_id are required.")
+        parsed_specs = []
         for package in packages:
-            if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}(?:==[A-Za-z0-9][A-Za-z0-9_.+-]{0,39})?", package):
-                raise ValueError(f"Unsafe package specification: {package!r}. Use a package name or exact == version pin.")
+            if not isinstance(package, str):
+                raise ValueError("Package specifications must be strings.")
+            parsed_specs.append(parse_locked_spec(package))
 
         approval = require("dependencies.install", "Install task-required Python packages directly inside Intelligent Agent/Tool Manager")
         if approval:
@@ -247,7 +271,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         conflicts = []
         already_present = []
         for spec in packages:
-            requested_name, _, requested_version = spec.partition("==")
+            requested_name, requested_version, _ = parse_locked_spec(spec)
             dist = existing.get(normalize_package_name(requested_name))
             if dist:
                 if requested_version and dist.version != requested_version:
@@ -266,12 +290,26 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         if missing:
             with tempfile.TemporaryDirectory(prefix="intelligent-tool-install-") as staging_name:
                 staging = Path(staging_name).resolve()
-                completed = subprocess.run(
-                    [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-                     "--target", str(staging), *missing],
-                    cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                    timeout=300, shell=False, check=False,
-                )
+                requirements_path = None
+                try:
+                    with tempfile.NamedTemporaryFile(
+                        mode="w", encoding="utf-8", suffix=".requirements.txt",
+                        prefix=".tool-install-", dir=tool_root.parent, delete=False,
+                    ) as requirements:
+                        requirements_path = requirements.name
+                        for spec in missing:
+                            package_name, package_version, digest = parse_locked_spec(spec)
+                            requirements.write(f"{package_name}=={package_version} --hash=sha256:{digest}\\n")
+                    completed = subprocess.run(
+                        [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                         "--require-hashes", "--no-deps", "--requirement", requirements_path,
+                         "--target", str(staging)],
+                        cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                        timeout=300, shell=False, check=False,
+                    )
+                finally:
+                    if requirements_path and os.path.exists(requirements_path):
+                        os.unlink(requirements_path)
                 if completed.returncode != 0:
                     return {"status": "FAIL", "packages": missing, "install_target": relative_name(tool_root),
                             "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
@@ -539,18 +577,38 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 continue
 
             deleted = 0
-            for file_path in sorted(set(owned_files), key=lambda p: len(p.parts), reverse=True):
-                try:
-                    if file_path.is_file() and not file_path.is_symlink():
-                        file_path.unlink()
-                        deleted += 1
-                except OSError:
-                    safe = False
-                    break
-            if not safe:
-                results.append({"tool_name": name, "status": "PARTIAL",
-                                "reason": "A file could not be removed; metadata was retained for recovery."})
+            quarantined: list[tuple[Path, Path]] = []
+            cleanup_backup = tempfile.TemporaryDirectory(prefix="tool-cleanup-rollback-", dir=tool_root.parent)
+            backup_root = Path(cleanup_backup.name)
+            try:
+                for file_path in sorted(set(owned_files), key=lambda p: len(p.parts), reverse=True):
+                    if not file_path.is_file() or file_path.is_symlink():
+                        continue
+                    backup_path = backup_root / file_path.relative_to(tool_root.resolve())
+                    backup_path.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(file_path), str(backup_path))
+                    quarantined.append((file_path, backup_path))
+                    deleted += 1
+                usage.pop(name, None)
+                save_tool_usage(usage)
+            except Exception as exc:
+                rollback_errors = []
+                for original_path, backup_path in reversed(quarantined):
+                    try:
+                        original_path.parent.mkdir(parents=True, exist_ok=True)
+                        if backup_path.exists():
+                            shutil.move(str(backup_path), str(original_path))
+                    except OSError as rollback_exc:
+                        rollback_errors.append(str(rollback_exc))
+                cleanup_backup.cleanup()
+                results.append({
+                    "tool_name": name, "status": "PARTIAL",
+                    "reason": f"Cleanup transaction failed and rollback was attempted: {type(exc).__name__}.",
+                    "rollback_errors": rollback_errors,
+                    "files_restored": len(quarantined) - len(rollback_errors),
+                })
                 continue
+            cleanup_backup.cleanup()
             for parent in sorted({p.parent for p in owned_files}, key=lambda p: len(p.parts), reverse=True):
                 current = parent
                 while current != tool_root.resolve() and current.is_relative_to(tool_root.resolve()):
@@ -559,7 +617,6 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                     except OSError:
                         break
                     current = current.parent
-            usage.pop(name, None)
             results.append({"tool_name": name, "status": "REMOVED",
                             "days_unused": round(days_unused, 2), "files_removed": deleted})
         save_tool_usage(usage)
