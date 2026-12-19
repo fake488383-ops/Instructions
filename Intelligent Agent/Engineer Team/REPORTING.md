@@ -6,7 +6,7 @@ All 25 Engineers submit task-scoped, role-specific reports through MCP to Intell
 
 ## Mandatory assessment report
 
-Every DO Task requires an independent assessment from all 25 Engineers in canonical order. Record each role's task ID, role, status, timestamp, domain inspected, concise findings, risks, dependencies, defects, improvement opportunities, evidence references, or a specific evidence-backed NO_CHANGE rationale. A generic, duplicated, missing, or unsupported report is not a valid assessment. All 25 assessments are required before implementation dispatch.
+Every DO Task requires one independent parallel assessment cohort containing all 25 Engineers. Dispatch them together through verified parallel subagents, collect all responses, then record the results in canonical order. Each record must include task ID, role, explicit decision (IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED), timestamp, domain inspected, concise findings, risks, dependencies, defects, improvement opportunities, and evidence. A generic, duplicated, missing, or unsupported report is invalid. No implementation begins before 25/25 valid decisions; any BLOCKED decision holds the gate.
 
 ## Implementation report
 
