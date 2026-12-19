@@ -791,7 +791,7 @@ ENGINEER_NAMES = [
 ]
 
 REQUIRED_RUNTIME_CHECKS = (
-    "intelligent_engine_startup",
+    "monitor_startup",
     "live_agent_task_round_trip",
     "tool_discovery_and_invocation",
     "all_25_engineer_assessments",
@@ -1585,7 +1585,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "roles_to_process_now": [role for role in ENGINEER_NAMES if role in missing_roles],
         "runtime_checks_to_process_now": [name for name in REQUIRED_RUNTIME_CHECKS if name in runtime],
         "runtime_check_definitions": {
-            "intelligent_engine_startup": "Run the real Monitor CLI entry point and capture exit code and output.",
+            "monitor_startup": "Run the real Monitor CLI entry point and capture exit code and output.",
             "live_agent_task_round_trip": "Create a bounded verification task through start_task, record actual agent activity, read it back with get_workflow_status, and confirm persistence.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke an actually available relevant tool; record the exact result.",
             "all_25_engineer_assessments": "Dispatch all 25 independent Engineer readiness subagents together as one parallel cohort. Collect distinct reports, then record them in canonical order. Each report must include unique execution_id, exact role, activation proof, role-specific actions/checks/evidence, domain_state, implementation_status (PRESENT/NOT_PRESENT/PARTIAL), domain_readiness (READY/READY_WITH_CONDITIONS/NOT_READY), domain_test_status (PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_TESTED), and a reason plus discovery_evidence whenever a test is NOT_APPLICABLE. If verified parallel subagent dispatch is unavailable, report BLOCKED instead of serial fallback. A missing product component does not mean the Engineer failed activation.",
