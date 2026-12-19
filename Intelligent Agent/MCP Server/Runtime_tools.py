@@ -316,10 +316,18 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         if not engineer_name.strip() or not task_id.strip():
             raise ValueError("engineer_name and task_id are required.")
         parsed_specs = []
+        seen_package_specs = {}
         for package in packages:
             if not isinstance(package, str):
                 raise ValueError("Package specifications must be strings.")
-            parsed_specs.append(parse_locked_spec(package))
+            parsed = parse_locked_spec(package)
+            normalized_name = normalize_package_name(parsed[0])
+            if normalized_name in seen_package_specs and seen_package_specs[normalized_name] != parsed[1:]:
+                raise ValueError(f"Conflicting versions or hashes were supplied for {parsed[0]}.")
+            if normalized_name in seen_package_specs:
+                raise ValueError(f"Duplicate package specification: {parsed[0]}.")
+            seen_package_specs[normalized_name] = parsed[1:]
+            parsed_specs.append(parsed)
 
         approval = require("dependencies.install", "Install task-required Python packages directly inside Intelligent Agent/Tool Manager")
         if approval:
