@@ -14,8 +14,16 @@ class OrchestratorTests(unittest.TestCase):
     def _reports(self):
         reports = []
         for role in orchestrator.ENGINEERS:
+            index = len(reports)
             reports.append({
                 "task_id": "task-1",
+                "execution_id": f"exec-{index}",
+                "dispatch_receipt": {
+                    "worker_id": f"worker-{index}", "dispatch_session_id": "session-1",
+                    "started_at": "2026-12-19T10:00:00+00:00",
+                    "completed_at": "2026-12-19T10:05:00+00:00",
+                    "evidence_ref": f"dispatch-log:{index}",
+                },
                 "engineer": role,
                 "decision": "IMPLEMENT" if role == "Backend Engineer" else "NO_ACTION_REQUIRED",
                 "summary": f"{role} reviewed the task.",
@@ -28,7 +36,7 @@ class OrchestratorTests(unittest.TestCase):
             "task-1", "Implement feature", parallel_subagents_available=True,
             parallel_capability_evidence={
                 "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
-                "independent_workers": 25, "verified": True,
+                "independent_workers": 25, "verified": True, "probe_id": "probe-1", "verified_by": "host-probe", "evidence_ref": "probe-log:1", "observed_at": "2026-12-19T10:00:00+00:00",
             }
         )
         self.assertEqual(result["status"], "READY_TO_DISPATCH")
@@ -75,13 +83,25 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["permission_scopes"]["production.write"], "BLOCKED")
 
     def test_all_25_decisions_select_only_implement_domain_owner(self):
-        result = orchestrator.validate_assessment_cohort("task-1", self._reports())
+        result = orchestrator.validate_assessment_cohort("task-1", self._reports(), {"Backend Engineer": {"status": "READY"}})
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertEqual(result["assessment_count"], 25)
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
 
+    def test_implementation_waits_for_domain_preflight(self):
+        result = orchestrator.validate_assessment_cohort("task-1", self._reports())
+        self.assertEqual(result["status"], "PREFLIGHT_REQUIRED")
+        self.assertFalse(result["implementation_allowed"])
+
+    def test_parallel_receipts_must_be_unique(self):
+        reports = self._reports()
+        reports[1]["dispatch_receipt"]["worker_id"] = reports[0]["dispatch_receipt"]["worker_id"]
+        result = orchestrator.validate_assessment_cohort("task-1", reports, {"Backend Engineer": {"status": "READY"}})
+        self.assertFalse(result["implementation_allowed"])
+        self.assertTrue(result["invalid_assessments"])
+
     def test_missing_report_blocks_implementation(self):
-        result = orchestrator.validate_assessment_cohort("task-1", self._reports()[:-1])
+        result = orchestrator.validate_assessment_cohort("task-1", self._reports()[:-1], {"Backend Engineer": {"status": "READY"}})
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
         self.assertFalse(result["implementation_allowed"])
         self.assertEqual(result["missing_assessments"], ["QA Testing Engineer"])
@@ -89,7 +109,7 @@ class OrchestratorTests(unittest.TestCase):
     def test_blocked_assessment_blocks_implementation(self):
         reports = self._reports()
         reports[3]["decision"] = "BLOCKED"
-        result = orchestrator.validate_assessment_cohort("task-1", reports)
+        result = orchestrator.validate_assessment_cohort("task-1", reports, {"Backend Engineer": {"status": "READY"}})
         self.assertEqual(result["status"], "ASSESSMENT_BLOCKED")
         self.assertEqual(result["implementation_owners"], [])
 
@@ -110,7 +130,7 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(len(result["unresolved_findings"]), 1)
 
     def test_final_report_payload_contains_all_25_and_separate_contributors(self):
-        validation = orchestrator.validate_assessment_cohort("task-1", self._reports())
+        validation = orchestrator.validate_assessment_cohort("task-1", self._reports(), {"Backend Engineer": {"status": "READY"}})
         payload = orchestrator.build_final_report_payload(
             "task-1", "Implement feature", validation, [{"engineer": "Backend Engineer", "status": "PASS"}], {}
         )
