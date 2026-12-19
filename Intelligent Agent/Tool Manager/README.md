@@ -10,7 +10,7 @@ Yeh tamam 25 Engineers ke liye single centralized shared tools location hai. Too
 4. Intelligent Agent task need, compatibility, dependencies, security, licensing aur permissions verify karke installation coordinate karega.
 5. Connected IDE AI Agent authorized MCP `install_python_packages` capability se task-required Python packages directly isi Tool Manager root mein install karega.
 6. Existing package/version ko reuse kiya jayega; conflicting version ko silently overwrite nahi kiya jayega.
-7. Installation ke baad package metadata aur verification evidence `Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json` mein record hoga.
+7. Installation ke baad package metadata aur verification evidence `Intelligent Agent/Monitor/Runtime/tool_usage.json` mein record hoga.
 
 ## Supported Installation Scope
 
@@ -21,7 +21,7 @@ Yeh tamam 25 Engineers ke liye single centralized shared tools location hai. Too
 
 ## Canonical Runtime Path
 
-Usage metadata ka exact path `Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json` hai. Tamam code aur documentation references isi casing ko use karte hain; case-sensitive filesystems par `Runtime` aur `runtime` mukhtalif paths hain.
+Usage metadata ka exact path `Intelligent Agent/Monitor/Runtime/tool_usage.json` hai. Tamam code aur documentation references isi casing ko use karte hain; case-sensitive filesystems par `Runtime` aur `runtime` mukhtalif paths hain.
 
 ## Actual Usage Tracking
 
@@ -43,7 +43,7 @@ Cleanup Engine/connected workflow ke invoke hone par hi evaluate hoti hai; backg
 - Tamam managed tools aur Python distributions isi Tool Manager root ke andar directly visible honge.
 - Category-wise, domain-wise, `Tools/`, `Installer/`, `Registry/` ya kisi aur management subfolder ka structure nahi banega.
 - Python packages ke apne import folders aur `.dist-info` metadata isi root ke direct entries ho sakte hain; yeh package ki installation structure hai, category folders nahi.
-- Usage metadata Tool Manager ke bahar Intelligent Engine runtime mein rahega.
+- Usage metadata Tool Manager ke bahar Monitor runtime mein rahega.
 - Har Engineer shared installation use karega; separate Engineer-local tool copies maintain nahi hongi.
 
 
@@ -57,7 +57,7 @@ Cleanup Engine/connected workflow ke invoke hone par hi evaluate hoti hai; backg
 
 ## Cleanup safety and rollback
 
-Cleanup caller ke diye huay active-task/consumer lists ko akelay deletion authorization nahi maanta. Removal tab tak BLOCKED rahegi jab tak Intelligent Agent/Intelligent Engine/Runtime/tool_consumers.json available na ho aur us mein:
+Cleanup caller ke diye huay active-task/consumer lists ko akelay deletion authorization nahi maanta. Removal tab tak BLOCKED rahegi jab tak Intelligent Agent/Monitor/Runtime/tool_consumers.json available na ho aur us mein:
 - schema_version: 1
 - observed_at ka timezone-aware timestamp (10 minutes se purana na ho)
 - active_task_tool_names
