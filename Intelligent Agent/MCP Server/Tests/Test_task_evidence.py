@@ -77,12 +77,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_engineer_context_loads_experience_and_computes_preflight(self):
         result = server.get_engineer_execution_context(
-            "Backend Engineer", ["api-design"],
-            {"domain_capabilities": {"discovered_capabilities": [
-                {"name": "api-design", "status": "VERIFIED"}
-            ], "starter_capability_categories": {}}},
-            ["workspace.write"], ["workspace.write"],
-            ["python"], ["python"], "Backend"
+            "Backend Engineer", [], ["workspace.write"],
+            ["run_project_command"], ["read_project_files"], "Backend"
         )
         self.assertEqual(result["experience_store_status"], "LOADED")
         self.assertEqual(result["preflight"]["status"], "READY")
