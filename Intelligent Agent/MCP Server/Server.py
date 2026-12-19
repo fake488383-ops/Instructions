@@ -472,7 +472,7 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
     for tool_name in required_tools:
         if shutil.which(tool_name) or importlib.util.find_spec(tool_name.replace("-", "_")):
             available_tools.add(tool_name)
-    # Intelligent Agent performs the task-specific preflight directly; no separate Orchestrator module.
+    # Intelligent Agent performs the task-specific preflight directly.
     discovered = capability_registry.get("domain_capabilities", {}).get("discovered_capabilities", [])
     verified = {
         str(item.get("name", item.get("capability", "")))
@@ -612,7 +612,7 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
     return {"status": "UNVERIFIED_RECEIPT_RECORDED", "task_id": task_id,
             "engineer": engineer_name, "receipt_count": len(receipts),
             "required_receipts": len(ENGINEER_NAMES),
-            "implementation_gate": "Intelligent Agent Execution Engine and Monitor validate all 25 actual role-specific assessment responses, unique execution IDs and evidence. This optional receipt is retained only when the host genuinely supplies the metadata; provenance remains client-reported unless a trusted verifier is available."}
+            "implementation_gate": "Intelligent Agent collects all 25 actual role-specific assessment responses; Monitor independently validates unique execution IDs and evidence. This optional receipt is retained only when the host genuinely supplies the metadata; provenance remains client-reported unless a trusted verifier is available."}
 
 
 @mcp.tool()
