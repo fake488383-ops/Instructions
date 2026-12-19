@@ -37,7 +37,7 @@ DESTRUCTIVE_SCOPES = {"dependencies.install", "git.write", "process.manage", "en
 def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | None = None) -> None:
     """Register universal MCP tools with explicit, auditable permission grants."""
     root = repository_root.resolve()
-    policy_file = policy_path or (root / "Intelligent Agent" / "MCP Server" / "runtime" / "permissions.json")
+    policy_file = policy_path or (root / "Intelligent Agent" / "MCP Server" / "Runtime" / "permissions.json")
     policy_file.parent.mkdir(parents=True, exist_ok=True)
 
     def load_policy() -> dict[str, Any]:
