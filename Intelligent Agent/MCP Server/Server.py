@@ -3,7 +3,7 @@
 This process is the MCP connection and controlled-capability gateway. It exposes
 workspace capabilities and stores raw readiness/task evidence supplied by the
 connected IDE AI Agent. Intelligent Agent owns task planning, Engineer routing,
-workflow sequencing, progress and recovery coordination. Intelligent Engine independently
+workflow sequencing, progress and recovery coordination. Monitor independently
 monitors, audits evidence, enforces governance and validates QA/readiness gates.
 The server never creates Task Final Report files.
 """
@@ -154,7 +154,7 @@ def _task(task_id: str) -> dict[str, Any]:
 @mcp.tool()
 def autonomous_workflow_contract() -> dict[str, Any]:
     """Start the universal Intelligent Agent-coordinated autonomous workflow. The connected AI client MUST execute the returned sequence and continue calling MCP/host tools until READY or a genuine external blocker; merely printing this contract is not completion."""
-    protocol_path = AGENT_ROOT / "Autonomous Execution Protocol.md"
+    protocol_path = AGENT_ROOT / "Execution Engine" / "Autonomous Execution Protocol.md"
     protocol = protocol_path.read_text(encoding="utf-8") if protocol_path.is_file() else ""
     return {
         "status": "EXECUTION_REQUIRED",
@@ -172,7 +172,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "workspace_overview", "discover_tools"
         ],
         "engine_readiness_entrypoint": {
-            "file": "Intelligent Agent/Intelligent Engine/Runtime/Engine.py",
+            "file": "Intelligent Agent/Monitor/Runtime/Engine.py",
             "argument": "Follow AGENTS.md",
             "expected_mode": "READINESS_ONLY",
             "instruction": "Execute this CLI entry point through the connected host and consume its complete execution_directive and recovery_contract in the same task."
@@ -188,9 +188,9 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "schema_failure_rule": "If the host rejects a task call, inspect its live tool schema, correct the missing/invalid required argument, and retry only the affected unstarted Engineer. Never resend the same malformed payload repeatedly."
         },
         "required_engine_checks": [
-            "Run the real Intelligent Engine CLI and capture its exit code/output.",
-            "Run the Intelligent Engine entry point with the exact readiness trigger: the connected host executes its configured Python interpreter on Intelligent Agent/Intelligent Engine/Runtime/Engine.py with the argument 'Follow AGENTS.md'. Consume the returned READINESS_ONLY execution_directive; do not stop after printing it.",
-            "Use Intelligent Agent Runtime to prepare one cohort and dispatch all 25 readiness assessments through the connected IDE's actual task tool. For Kilo Code, every task call MUST include subagent_type='general', a role-specific description, a role-specific prompt containing that Engineer's Identity/Instruction.md path, and background=true; issue all 25 calls together in one assistant message. Engineer role names belong in the prompt, not in subagent_type unless an identically named custom Kilo subagent is confirmed configured. If the host rejects arguments, inspect the live schema and repair only the failed calls instead of repeating malformed calls. Collect 25 distinct actual reports before recording them in canonical order. A separate capability-probe or provider-attestation API is not a prerequisite. Preserve each actual role response, unique execution ID and evidence reference. Native task results may omit worker IDs, shared session IDs and timestamps; do not require or fabricate them. If the host supplies genuine dispatch metadata, retain it as optional client-reported evidence. If the host has no task/subagent tool, record BLOCKED rather than serializing.",
+            "Run the real Monitor CLI and capture its exit code/output.",
+            "Run the Monitor entry point with the exact readiness trigger: the connected host executes its configured Python interpreter on Intelligent Agent/Monitor/Runtime/Engine.py with the argument 'Follow AGENTS.md'. Consume the returned READINESS_ONLY execution_directive; do not stop after printing it.",
+            "Use Intelligent Agent Execution Engine to prepare one cohort and dispatch all 25 readiness assessments through the connected IDE's actual task tool. For Kilo Code, every task call MUST include subagent_type='general', a role-specific description, a role-specific prompt containing that Engineer's Identity/Instruction.md path, and background=true; issue all 25 calls together in one assistant message. Engineer role names belong in the prompt, not in subagent_type unless an identically named custom Kilo subagent is confirmed configured. If the host rejects arguments, inspect the live schema and repair only the failed calls instead of repeating malformed calls. Collect 25 distinct actual reports before recording them in canonical order. A separate capability-probe or provider-attestation API is not a prerequisite. Preserve each actual role response, unique execution ID and evidence reference. Native task results may omit worker IDs, shared session IDs and timestamps; do not require or fabricate them. If the host supplies genuine dispatch metadata, retain it as optional client-reported evidence. If the host has no task/subagent tool, record BLOCKED rather than serializing.",
             "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
             "Run actual automated tests through QA Automation Engineer.",
             "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
@@ -198,8 +198,8 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         ],
         "repair_loop": {
             "owner": "Intelligent Agent",
-            "domain_defects": "Intelligent Agent assigns the defect to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest. Intelligent Engine audits the assignment and evidence.",
-            "host_defects": "Intelligent Agent diagnoses and coordinates authorized host repair by the connected IDE AI Agent; Intelligent Engine independently audits the resulting evidence.",
+            "domain_defects": "Intelligent Agent assigns the defect to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest. Monitor audits the assignment and evidence.",
+            "host_defects": "Intelligent Agent diagnoses and coordinates authorized host repair by the connected IDE AI Agent; Monitor independently audits the resulting evidence.",
             "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
             "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
             "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
@@ -228,7 +228,7 @@ def system_status() -> dict[str, Any]:
         "engineer_instruction_files_present": len(present),
         "engineer_instruction_files_missing": [name for name in ENGINEER_NAMES if name not in present],
         "stored_task_records": len(SESSION["tasks"]),
-        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Agent owns operational coordination; Intelligent Engine owns independent governance, monitoring, audit and verification.",
+        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Agent owns operational coordination; Monitor owns independent governance, monitoring, audit and verification.",
     }
 
 
@@ -288,17 +288,17 @@ For every task, Intelligent Agent dispatches all 25 Engineers together as one in
     if engineer_name in ENGINEER_NAMES[:23]:
         reporting = """
 ## Mandatory reporting contract (Intelligent Agent)
-Submit one structured report through MCP tool submit_engineer_report for Intelligent Agent's task coordination. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. NO_ACTION_REQUIRED is an assessment decision only and must be recorded through record_agent_activity; it is not an implementation report status. Do not report to QA or another Engineer or assign other Engineers. Intelligent Agent owns operational assignment and recovery; Intelligent Engine independently audits evidence and governance. Host/OS/CLI/MCP infrastructure problems go to Intelligent Agent for coordination and authorized execution by the connected AI Agent.
+Submit one structured report through MCP tool submit_engineer_report for Intelligent Agent's task coordination. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. NO_ACTION_REQUIRED is an assessment decision only and must be recorded through record_agent_activity; it is not an implementation report status. Do not report to QA or another Engineer or assign other Engineers. Intelligent Agent owns operational assignment and recovery; Monitor independently audits evidence and governance. Host/OS/CLI/MCP infrastructure problems go to Intelligent Agent for coordination and authorized execution by the connected AI Agent.
 """
     elif engineer_name == "QA Automation Engineer":
         reporting = """
 ## Mandatory reporting contract (Intelligent Agent)
-Submit your independent automated QA result through MCP tool record_automation_qa for Intelligent Agent's defect routing. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine independently validates QA evidence and gates.
+Submit your independent automated QA result through MCP tool record_automation_qa for Intelligent Agent's defect routing. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Monitor independently validates QA evidence and gates.
 """
     else:
         reporting = """
 ## Mandatory reporting contract (Intelligent Agent)
-Submit your independent manual launch/UI/E2E QA result through MCP tool record_manual_qa for Intelligent Agent's defect routing. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine independently validates QA evidence and gates.
+Submit your independent manual launch/UI/E2E QA result through MCP tool record_manual_qa for Intelligent Agent's defect routing. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Monitor independently validates QA evidence and gates.
 """
     return profile + "\n" + reporting
 
@@ -350,7 +350,7 @@ def run_readiness_audit() -> dict[str, Any]:
 @mcp.tool()
 @_session_serialized
 def record_engineer_readiness(engineer_name: str, status: str, evidence: str) -> dict[str, Any]:
-    """Store raw Engineer readiness evidence; Intelligent Engine validates order and readiness."""
+    """Store raw Engineer readiness evidence; Monitor validates order and readiness."""
     if SESSION["agent_connection"] is None:
         raise RuntimeError("Call verify_agent_connection before recording readiness.")
     if engineer_name not in ENGINEER_NAMES:
@@ -393,7 +393,7 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
 @mcp.tool()
 @_session_serialized
 def get_readiness_report() -> dict[str, Any]:
-    """Return raw readiness evidence; Intelligent Engine makes the readiness decision."""
+    """Return raw readiness evidence; Monitor makes the readiness decision."""
     return {
         "local_audit": SESSION["local_audit"],
         "agent_connection": SESSION["agent_connection"],
@@ -401,7 +401,7 @@ def get_readiness_report() -> dict[str, Any]:
         "runtime_checks": [SESSION["runtime_checks"][n] for n in REQUIRED_RUNTIME_CHECKS if n in SESSION["runtime_checks"]],
         "engineer_roles_required": len(ENGINEER_NAMES),
         "runtime_checks_required": list(REQUIRED_RUNTIME_CHECKS),
-        "note": "Raw evidence only. Intelligent Engine evaluates the readiness gate; this MCP gateway does not declare Development Ready.",
+        "note": "Raw evidence only. Monitor evaluates the readiness gate; this MCP gateway does not declare Development Ready.",
     }
 
 @mcp.tool()
@@ -472,7 +472,7 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
     for tool_name in required_tools:
         if shutil.which(tool_name) or importlib.util.find_spec(tool_name.replace("-", "_")):
             available_tools.add(tool_name)
-    orchestrator_path = agent_root / "Runtime" / "Orchestrator.py"
+    orchestrator_path = agent_root / "Execution Engine" / "Orchestrator.py"
     spec = importlib.util.spec_from_file_location("intelligent_agent_orchestrator_runtime", orchestrator_path)
     if spec is None or spec.loader is None:
         raise RuntimeError("Intelligent Agent Orchestrator could not be loaded.")
@@ -510,7 +510,7 @@ def record_engineer_experience(task_id: str, engineer_name: str, domain: str,
             raise ValueError("VALIDATED experience requires a PASS implementation/self-test activity or a passing Engineer report; use PROPOSAL for unverified learning.")
     import importlib.util
     agent_root = Path(__file__).resolve().parents[1]
-    store_path = agent_root / "Runtime" / "Experience_Store.py"
+    store_path = agent_root / "Execution Engine" / "Experience_Store.py"
     spec = importlib.util.spec_from_file_location("intelligent_agent_experience_store_runtime", store_path)
     if spec is None or spec.loader is None:
         raise RuntimeError("Experience Store could not be loaded.")
@@ -561,7 +561,7 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
     return {"status": "UNVERIFIED_RECEIPT_RECORDED", "task_id": task_id,
             "engineer": engineer_name, "receipt_count": len(receipts),
             "required_receipts": len(ENGINEER_NAMES),
-            "implementation_gate": "Intelligent Agent Runtime and Intelligent Engine validate all 25 actual role-specific assessment responses, unique execution IDs and evidence. This optional receipt is retained only when the host genuinely supplies the metadata; provenance remains client-reported unless a trusted verifier is available."}
+            "implementation_gate": "Intelligent Agent Execution Engine and Monitor validate all 25 actual role-specific assessment responses, unique execution IDs and evidence. This optional receipt is retained only when the host genuinely supplies the metadata; provenance remains client-reported unless a trusted verifier is available."}
 
 
 @mcp.tool()
@@ -670,7 +670,7 @@ def assign_implementation_engineers(task_id: str, selected_engineers: list[str])
     return {
         "status": "SUBMITTED_UNVERIFIED", "task_id": task_id,
         "requested_implementation_engineers": list(selected_engineers),
-        "note": "MCP stores the Intelligent Agent's ownership request only. Intelligent Engine independently validates the 25/25 cohort, actual role-specific subagent responses with unique execution IDs (provider verification is optional), preflight and exact IMPLEMENT decisions before execution is permitted."
+        "note": "MCP stores the Intelligent Agent's ownership request only. Monitor independently validates the 25/25 cohort, actual role-specific subagent responses with unique execution IDs (provider verification is optional), preflight and exact IMPLEMENT decisions before execution is permitted."
     }
 
 
@@ -681,7 +681,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     task = _task(task_id)
     if stage not in {"assessment", "execution", "self_test", "coordination"}:
         raise ValueError("stage must be assessment, execution, self_test, or coordination.")
-    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Agent", "Intelligent Engine"}:
+    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Agent", "Monitor"}:
         raise ValueError("Unknown Engineer role or actor.")
     normalized = status.strip().upper()
     allowed_statuses = ({"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
@@ -715,7 +715,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         "assessments_required": len(ENGINEER_NAMES),
         "requested_implementation_engineers": len(task.get("requested_implementation_engineers", [])),
         "activity": record,
-        "note": "Passive evidence storage only; Intelligent Agent owns sequencing and Intelligent Engine independently validates every gate."
+        "note": "Passive evidence storage only; Intelligent Agent owns sequencing and Monitor independently validates every gate."
     }
 
 
@@ -754,7 +754,7 @@ def submit_engineer_report(
     task.setdefault("engineer_reports", {})[engineer_name] = report
     _save_session()
     return {"stored": True, "report": report,
-            "report_destination": "Intelligent Agent via MCP evidence workflow; MCP retains raw evidence and Intelligent Engine independently audits it."}
+            "report_destination": "Intelligent Agent via MCP evidence workflow; MCP retains raw evidence and Monitor independently audits it."}
 
 
 @mcp.tool()
@@ -778,7 +778,7 @@ def record_host_operation(
     task.setdefault("host_operations", []).append(record)
     _save_session()
     return {"stored": True, "operation": record,
-            "note": "MCP stores evidence only; Intelligent Agent owns diagnosis and next action; Intelligent Engine independently audits the outcome."}
+            "note": "MCP stores evidence only; Intelligent Agent owns diagnosis and next action; Monitor independently audits the outcome."}
 
 
 def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
@@ -792,7 +792,7 @@ def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings:
     item = {"role": "QA Automation Engineer" if qa_type == "automation" else "QA Testing Engineer", "status": normalized, "evidence": evidence.strip(), "checks": checks or [], "findings": findings or [], "reason": reason.strip(), "recorded_at": _now()}
     task["qa"][qa_type] = item
     _save_session()
-    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Agent routes repairs; Intelligent Engine independently validates QA evidence and owns governance gates."}
+    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Agent routes repairs; Monitor independently validates QA evidence and owns governance gates."}
 
 
 @mcp.tool()
@@ -812,7 +812,7 @@ def record_manual_qa(task_id: str, status: str, evidence: str, findings: list[di
 @mcp.tool()
 @_session_serialized
 def get_workflow_status(task_id: str) -> dict[str, Any]:
-    """Return raw task evidence; Intelligent Engine interprets workflow state."""
+    """Return raw task evidence; Monitor interprets workflow state."""
     task = _task(task_id)
     selected = task.get("selected_engineers", [])
     requested = task.get("requested_implementation_engineers", [])
