@@ -21,6 +21,19 @@ from Engine import (
 )
 
 
+def _dispatch_receipts():
+    return {
+        role: {
+            "worker_id": f"worker-{index}", "execution_id": f"exec-{index}",
+            "dispatch_session_id": "session-1",
+            "started_at": "2026-12-19T10:00:00+00:00",
+            "completed_at": "2026-12-19T10:05:00+00:00",
+            "evidence_ref": f"dispatch-log:{index}",
+        }
+        for index, role in enumerate(ALL_ENGINEERS)
+    }
+
+
 def _assessment_decisions(implement=()):
     implement = set(implement)
     return {
@@ -53,6 +66,7 @@ class CoordinationManagerTests(unittest.TestCase):
         result = evaluate_engineering_gate({"task_id": "t1",
             "assessment_decisions": _assessment_decisions(["Backend Engineer", "Frontend Engineer"]),
             "selected_engineers": ["Backend Engineer", "Frontend Engineer"],
+            "dispatch_receipts": _dispatch_receipts(),
             "domain_preflight": {"Backend Engineer": {"status": "READY"}, "Frontend Engineer": {"status": "READY"}},
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "status": "PASS", "completed_work": "Backend contribution completed.",
@@ -60,6 +74,16 @@ class CoordinationManagerTests(unittest.TestCase):
                 "self_test": {"outcome": "PASS", "checks": ["backend test"], "evidence": ["exit 0"]}}}})
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(result["missing_reports"], ["Frontend Engineer"])
+
+    def test_engineering_gate_requires_parallel_dispatch_receipts(self):
+        result = evaluate_engineering_gate({
+            "task_id": "t1",
+            "assessment_decisions": _assessment_decisions(["Backend Engineer"]),
+            "selected_engineers": ["Backend Engineer"],
+            "domain_preflight": {"Backend Engineer": {"status": "READY"}},
+        })
+        self.assertEqual(result["status"], "DISPATCH_RECEIPTS_REQUIRED")
+        self.assertFalse(result["passed"])
 
     def test_engineering_gate_blocks_implementation_without_preflight(self):
         result = evaluate_engineering_gate({"task_id": "t1", "assessment_decisions": _assessment_decisions(["Backend Engineer"]), "selected_engineers": ["Backend Engineer"], "engineer_reports": {}})
@@ -103,6 +127,7 @@ class CoordinationManagerTests(unittest.TestCase):
         task = {"task_id": "t1",
             "assessment_decisions": _assessment_decisions(["Backend Engineer"]),
             "selected_engineers": ["Backend Engineer"],
+            "dispatch_receipts": _dispatch_receipts(),
             "domain_preflight": {"Backend Engineer": {"status": "READY"}},
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "status": "PASS", "completed_work": "Backend implementation completed.",
