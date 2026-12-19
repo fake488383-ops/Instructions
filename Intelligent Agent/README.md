@@ -30,7 +30,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Monitor ki governance, decision-making, verification aur recovery boundaries | `Monitor/Identity/Instruction.md` aur `Identity/Capabilities.json` |
 | 25-role parallel cohort manifest, assessment validation, implementation owner selection, QA defect routing, checkpoint/recovery aur report assembly | `Execution Engine/Orchestrator.py` and `Execution Engine/Workflow_Integrity.py` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
-| Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
+| Universal autonomous execution, repair/retest aur readiness protocol | `Execution Engine/Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/` (25 role folders; each role's `Identity/Instruction.md`) |
 | Shared tool storage, hashed package installation aur fail-closed cleanup policy | `Tool Manager/` and `MCP Server/Runtime_tools.py` |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
@@ -54,7 +54,7 @@ For the first connected run, perform readiness verification only. Do not begin p
 5. `Tool Manager/` — shared tools aur sirf task-required managed Python packages.
 6. Relevant Engineer ke folder ki instructions.
 
-Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega. `AGENTS.md` permanently protected hai; us ke legacy paths, ownership descriptions aur report-format details ko edit nahi kiya jayega. Agar un legacy details ka current architecture se conflict ho, to is README, `Autonomous Execution Protocol.md`, aur respective component instructions ka latest operational contract follow karo: Intelligent Agent orchestration owner hai, Monitor governance/audit owner hai, aur Task Final Report connected AI Agent conversation mein Markdown table hota hai.
+Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega. `AGENTS.md` permanently protected hai; us ke legacy paths, ownership descriptions aur report-format details ko edit nahi kiya jayega. Agar un legacy details ka current architecture se conflict ho, to is README, `Execution Engine/Autonomous Execution Protocol.md`, aur respective component instructions ka latest operational contract follow karo: Intelligent Agent orchestration owner hai, Monitor governance/audit owner hai, aur Task Final Report connected AI Agent conversation mein Markdown table hota hai.
 
 ## System-wide Golden Rules
 
@@ -209,7 +209,7 @@ The system may make routine, reversible decisions and changes within the assigne
 
 - Root `AGENTS.md` is only the short entry point. This README and its authoritative documentation map define the system-wide instructions.
 - When the user says `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, or `follow agile roadmap`, discover and activate the workflow documented here.
-- If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Autonomous Execution Protocol.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
+- If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Execution Engine/Autonomous Execution Protocol.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
 - Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
 - Initial readiness mein baseline discovery mandatory hai, lekin blind bulk installation nahi. Har Engineer apne domain aur discovered project architecture se relevant starter tools khud identify kare. Intelligent Agent requests coordinate kare; connected IDE AI Agent supported authorized MCP installer use kare. Missing Python packages jo readiness/test runner ke liye genuinely required hon Tool Manager mein install kiye ja sakte hain. Native SDK/compiler/desktop tools ke liye supported host installer na ho to exact prerequisite BLOCKED report karo; global machine install ya fake Tool Manager install claim na karo.
 - Normal task sequence: User Prompt → Intelligent Agent discovery, initial project overview aur planning → tamam 25 Engineers ki independent domain assessment → relevant/owning Engineers ki implementation aur self-tests → QA Automation Engineer aur QA Testing Engineer ki independent final QA → defects ki Engineer-owned repair aur QA retesting → CLI mein evidence-based Task Final Report. Tamam 25 Engineers assess karenge; sirf relevant Engineers implementation changes karenge.
