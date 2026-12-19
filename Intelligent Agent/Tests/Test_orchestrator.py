@@ -182,7 +182,7 @@ class OrchestratorTests(unittest.TestCase):
     def test_missing_report_blocks_implementation(self):
         result = orchestrator.validate_assessment_cohort(
             "task-1", self._reports()[:-1], self._preflight(),
-            dispatch_receipt_verifier=self._verifier,
+            
         )
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
         self.assertFalse(result["implementation_allowed"])
@@ -193,7 +193,7 @@ class OrchestratorTests(unittest.TestCase):
         reports[3]["decision"] = "BLOCKED"
         result = orchestrator.validate_assessment_cohort(
             "task-1", reports, self._preflight(),
-            dispatch_receipt_verifier=self._verifier,
+            
         )
         self.assertEqual(result["status"], "ASSESSMENT_BLOCKED")
         self.assertEqual(result["implementation_owners"], [])
@@ -204,7 +204,7 @@ class OrchestratorTests(unittest.TestCase):
         reports[-1]["decision"] = "IMPLEMENT"
         result = orchestrator.validate_assessment_cohort(
             "task-1", reports, self._preflight(),
-            dispatch_receipt_verifier=self._verifier,
+            
         )
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
@@ -220,7 +220,7 @@ class OrchestratorTests(unittest.TestCase):
     def test_final_report_payload_contains_all_25_and_separate_contributors(self):
         validation = orchestrator.validate_assessment_cohort(
             "task-1", self._reports(), self._preflight(),
-            dispatch_receipt_verifier=self._verifier,
+            
         )
         payload = orchestrator.build_final_report_payload(
             "task-1", "Implement feature", validation,
