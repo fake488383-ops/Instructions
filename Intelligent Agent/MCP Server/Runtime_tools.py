@@ -809,48 +809,6 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 allowed = (argv[1] == "--readiness-status"
                            or argv[1] == "--task-status" and len(argv) == 3
                            or argv[1] == "Follow AGENTS.md" and len(argv) == 2)
-            orchestrator_script = "Intelligent Agent/Execution Engine/Orchestrator.py"
-            if argv and argv[0] == orchestrator_script and safe_relative_argument(argv[0]):
-                prepare_base_ok = (
-                    len(argv) >= 6 and argv[1] == "prepare"
-                    and argv[2] == "--task-id" and bool(argv[3])
-                    and argv[4] == "--prompt" and bool(argv[5])
-                )
-                prepare_ok = prepare_base_ok and (
-                    len(argv) == 6
-                    or len(argv) == 7 and argv[6] == "--parallel-subagents"
-                    or len(argv) == 9 and argv[6] == "--parallel-subagents"
-                    and argv[7] == "--parallel-capability-evidence"
-                    and safe_relative_argument(argv[8])
-                    and (working_dir / argv[8]).resolve().is_relative_to(
-                        (root / "Intelligent Agent" / "Execution Engine" / "tasks").resolve()
-                    )
-                )
-                validate_ok = (
-                    len(argv) == 6 and argv[1] == "validate"
-                    and argv[2] == "--task-id" and bool(argv[3])
-                    and argv[4] == "--reports-file" and safe_relative_argument(argv[5])
-                    and (working_dir / argv[5]).resolve().is_relative_to(
-                        (root / "Intelligent Agent" / "Execution Engine" / "tasks").resolve()
-                    )
-                )
-                checkpoint_ok = (
-                    len(argv) == 12 and argv[1] == "checkpoint"
-                    and argv[2] == "--task-id" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", argv[3]) is not None
-                    and argv[4] == "--state" and argv[5] in {
-                        "RECEIVED", "ASSESSING", "ASSESSMENT_COMPLETE", "PREFLIGHT",
-                        "IMPLEMENTING", "SELF_TEST", "QA", "REPAIR", "COMPLETED", "BLOCKED"
-                    }
-                    and argv[6] == "--summary" and bool(argv[7].strip())
-                    and argv[8] == "--evidence-ref" and bool(argv[9].strip())
-                    and argv[10] == "--idempotency-key" and bool(argv[11].strip())
-                )
-                resume_ok = (
-                    len(argv) == 4 and argv[1] == "resume"
-                    and argv[2] == "--task-id"
-                    and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", argv[3]) is not None
-                )
-                allowed = prepare_ok or validate_ok or checkpoint_ok or resume_ok
             if len(argv) >= 4 and argv[:2] == ["-m", "pytest"]:
                 allowed = all(value in {"-q", "-v", "-vv", "--maxfail=1"} or safe_relative_argument(value)
                               for value in argv[2:]) and any(safe_relative_argument(value) for value in argv[2:])
