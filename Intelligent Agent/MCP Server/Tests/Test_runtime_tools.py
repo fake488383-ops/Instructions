@@ -40,12 +40,12 @@ class RuntimeToolsTests(unittest.TestCase):
         result = self.tools["run_project_command"]("python", ["--version"])
         self.assertEqual(result["status"], "PASS")
     def test_engine_readiness_cli_is_an_explicit_safe_command_profile(self):
-        entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime/Engine.py"
+        entry = self.root / "Intelligent Agent" / "Monitor" / "Runtime/Engine.py"
         entry.parent.mkdir(parents=True)
         entry.write_text("print('readiness')", encoding="utf-8")
         with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
             result = self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Intelligent Engine/Runtime/Engine.py", "--readiness-status"]
+                "python", ["Intelligent Agent/Monitor/Runtime/Engine.py", "--readiness-status"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("VERIFICATION_INCOMPLETE", result["stdout"])
@@ -56,14 +56,14 @@ class RuntimeToolsTests(unittest.TestCase):
         entry.write_text("print('cohort')", encoding="utf-8")
         with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout='{"status":"READY_TO_DISPATCH"}', stderr="")):
             result = self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "prepare",
+                "python", ["Intelligent Agent/Execution Engine/Orchestrator.py", "prepare",
                            "--task-id", "TASK-1", "--prompt", "Assess project", "--parallel-subagents"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("READY_TO_DISPATCH", result["stdout"])
         with self.assertRaises(PermissionError):
             self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "anything", "--unsafe"]
+                "python", ["Intelligent Agent/Execution Engine/Orchestrator.py", "anything", "--unsafe"]
             )
 
     def test_orchestrator_prepare_accepts_bounded_capability_evidence_file(self):
@@ -76,10 +76,10 @@ class RuntimeToolsTests(unittest.TestCase):
         evidence.write_text("{}", encoding="utf-8")
         with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout='{"status":"READY_TO_DISPATCH"}', stderr="")):
             result = self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "prepare",
+                "python", ["Intelligent Agent/Execution Engine/Orchestrator.py", "prepare",
                            "--task-id", "TASK-2", "--prompt", "Assess",
                            "--parallel-subagents", "--parallel-capability-evidence",
-                           "Intelligent Agent/Runtime/tasks/capability.json"]
+                           "Intelligent Agent/Execution Engine/tasks/capability.json"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("READY_TO_DISPATCH", result["stdout"])
@@ -93,15 +93,15 @@ class RuntimeToolsTests(unittest.TestCase):
         reports.write_text("[]", encoding="utf-8")
         with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout='{"status":"WAITING_FOR_ASSESSMENTS"}', stderr="")):
             result = self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "validate",
+                "python", ["Intelligent Agent/Execution Engine/Orchestrator.py", "validate",
                            "--task-id", "TASK-1", "--reports-file",
-                           "Intelligent Agent/Runtime/tasks/reports.json"]
+                           "Intelligent Agent/Execution Engine/tasks/reports.json"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("WAITING_FOR_ASSESSMENTS", result["stdout"])
         with self.assertRaises(PermissionError):
             self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "validate",
+                "python", ["Intelligent Agent/Execution Engine/Orchestrator.py", "validate",
                            "--task-id", "TASK-1", "--reports-file", "readme.txt"]
             )
 
@@ -132,7 +132,7 @@ class RuntimeToolsTests(unittest.TestCase):
             result = self.tools["install_python_packages"](["sample-package==1.2.3#sha256=" + "a" * 64], "Backend Engineer", "IS-TOOLS-001")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["install_target"], "Intelligent Agent/Tool Manager")
-        self.assertEqual(result["usage_record"], "Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json")
+        self.assertEqual(result["usage_record"], "Intelligent Agent/Monitor/Runtime/tool_usage.json")
         self.assertEqual(result["pythonpath"], str(self.root / "Intelligent Agent" / "Tool Manager"))
         self.assertIn("--target", run.call_args.args[0])
         self.assertTrue((self.root / "Intelligent Agent" / "Tool Manager" / "sample_pkg" / "__init__.py").is_file())
@@ -140,7 +140,7 @@ class RuntimeToolsTests(unittest.TestCase):
             self.tools["install_python_packages"](["sample-package==1.2.3"], "Backend Engineer", "IS-TOOLS-001")
 
     def test_real_managed_tool_use_updates_usage_timestamp_and_count(self):
-        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "tool_usage.json"
+        usage = self.root / "Intelligent Agent" / "Monitor" / "Runtime" / "tool_usage.json"
         usage.parent.mkdir(parents=True)
         usage.write_text(json.dumps({
             "pytest": {"tool_name": "pytest", "last_used_at": "2000-01-01T00:00:00+00:00",
@@ -156,7 +156,7 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertIn("QA Automation Engineer", saved["consumers"])
 
     def test_cleanup_retains_old_tool_when_active_task_reports_use(self):
-        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "tool_usage.json"
+        usage = self.root / "Intelligent Agent" / "Monitor" / "Runtime" / "tool_usage.json"
         usage.parent.mkdir(parents=True)
         usage.write_text(json.dumps({
             "pytest": {"tool_name": "pytest", "last_used_at": "2000-01-01T00:00:00+00:00"}
@@ -182,7 +182,7 @@ class RuntimeToolsTests(unittest.TestCase):
             "sample_pkg/__init__.py,,\nsample_pkg-1.0.dist-info/METADATA,,\nsample_pkg-1.0.dist-info/RECORD,,\n",
             encoding="utf-8",
         )
-        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "tool_usage.json"
+        usage = self.root / "Intelligent Agent" / "Monitor" / "Runtime" / "tool_usage.json"
         usage.parent.mkdir(parents=True)
         usage.write_text(json.dumps({
             "sample-pkg": {"tool_name": "sample-pkg", "last_used_at": "2000-01-01T00:00:00+00:00"}
