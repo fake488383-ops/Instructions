@@ -831,7 +831,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                     and argv[2] == "--task-id" and bool(argv[3])
                     and argv[4] == "--reports-file" and safe_relative_argument(argv[5])
                     and (working_dir / argv[5]).resolve().is_relative_to(
-                        (root / "Intelligent Agent" / "Runtime" / "tasks").resolve()
+                        (root / "Intelligent Agent" / "Execution Engine" / "tasks").resolve()
                     )
                 )
                 checkpoint_ok = (
