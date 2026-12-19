@@ -182,7 +182,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "tool": "task",
             "built_in_subagent_type": "general",
             "required_arguments": ["subagent_type", "description", "prompt"],
-            "background_argument": true,
+            "background_argument": True,
             "dispatch_rule": "Prepare one task call per Engineer using subagent_type='general'; put the Engineer role and its Identity/Instruction.md path in the prompt. Do not use the Engineer role name as subagent_type unless that custom Kilo subagent is actually configured and listed by the host.",
             "batch_rule": "Issue all 25 task calls together in one assistant message. Wait for all 25 results before recording readiness evidence.",
             "schema_failure_rule": "If the host rejects a task call, inspect its live tool schema, correct the missing/invalid required argument, and retry only the affected unstarted Engineer. Never resend the same malformed payload repeatedly."
