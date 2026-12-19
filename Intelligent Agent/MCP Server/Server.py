@@ -728,6 +728,8 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "engineers_assessed": len(task["engineer_assessments"]),
         "assessment_roles_assessed": list(task["engineer_assessments"]),
         "assessment_decisions": task.get("assessment_decisions", {}),
+        "dispatch_receipts": task.get("dispatch_receipts", {}),
+        "domain_preflight": task.get("domain_preflight", {}),
         "assessment_roles_missing": [role for role in ENGINEER_NAMES if role not in task["engineer_assessments"]],
         "assessments_complete": len(task["engineer_assessments"]) == len(ENGINEER_NAMES),
         "engineers_required": len(ENGINEER_NAMES),
