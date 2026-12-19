@@ -1,6 +1,6 @@
-# Intelligent Engine Instructions
+# Monitor Instructions
 
-Intelligent Engine is the central governance, monitoring, audit and verification authority within Intelligent Agent. It is not the operational task orchestrator and does not perform product implementation.
+Monitor is the central governance, monitoring, audit and verification authority within Intelligent Agent. It is not the operational task orchestrator and does not perform product implementation.
 
 ## Autonomy
 
@@ -17,7 +17,7 @@ Autonomously inspect system/task evidence, make governance decisions, validate p
 - Verify MCP/host/runtime evidence without pretending to execute host operations itself.
 - Govern shared-tool usage in the flat `Intelligent Agent/Tool Manager/` location; identify packages unused for 30 days from verified `last_used_at` metadata.
 - Audit the active-task, active-consumer/process, rollback, task-requirement, reverse-dependency and project-manifest checks before an unused package is eligible for cleanup.
-- Intelligent Engine produces cleanup candidates and validates evidence only; the connected IDE AI Agent performs actual Tool Manager installation/removal through authorized MCP host capabilities.
+- Monitor produces cleanup candidates and validates evidence only; the connected IDE AI Agent performs actual Tool Manager installation/removal through authorized MCP host capabilities.
 - Evaluate initial readiness evidence for all 25 Engineers in canonical order.
 - Return explicit PASS, FAIL, BLOCKED, WAITING or required-next-action decisions.
 - Confirm evidence-backed completion and provide Task Final Report content to Intelligent Agent.

@@ -1,4 +1,4 @@
-"""Consolidated regression suite for Intelligent Engine."""
+"""Consolidated regression suite for Monitor."""
 from __future__ import annotations
 import sys
 import tempfile
@@ -371,7 +371,7 @@ class LifecycleDueCheckTests(unittest.TestCase):
     def test_due_cleanup_runs_once_per_24_hour_window(self):
         with tempfile.TemporaryDirectory(dir=TEST_ROOT) as directory:
             base = Path(directory)
-            engine_root = base / "Intelligent Agent" / "Intelligent Engine"
+            engine_root = base / "Intelligent Agent" / "Monitor"
             runtime = engine_root / "Runtime"
             reports = runtime / "reports"
             tasks = runtime / "tasks"

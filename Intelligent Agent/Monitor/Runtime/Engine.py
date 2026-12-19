@@ -1,4 +1,4 @@
-"""Consolidated Intelligent Engine runtime."""
+"""Consolidated Monitor runtime."""
 from __future__ import annotations
 import argparse, json, os, re, tempfile, unittest
 from dataclasses import asdict, dataclass
@@ -8,7 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 # --- Config.py ---
-"""Central configuration for Intelligent Engine."""
+"""Central configuration for Monitor."""
 from pathlib import Path
 import os
 
@@ -178,7 +178,7 @@ def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
         status = "HOST_REPAIR_REQUIRED" if str(latest.get("status")).upper() == "FAIL" else "HOST_BLOCKED"
         return {"status": status, "host_operation": latest, "next_owner": "Connected AI Agent",
                 "coordinator": "Intelligent Agent",
-                "next_action": "Intelligent Agent diagnoses and coordinates the host-level recovery through authorized MCP operations by the connected AI Agent. Intelligent Engine independently audits the evidence; do not route it to a Domain Engineer unless it is proven to be a product-domain defect."}
+                "next_action": "Intelligent Agent diagnoses and coordinates the host-level recovery through authorized MCP operations by the connected AI Agent. Monitor independently audits the evidence; do not route it to a Domain Engineer unless it is proven to be a product-domain defect."}
     engineering = evaluate_engineering_gate(task)
     if engineering["status"] != "PASS":
         return {"status": engineering["status"], "engineering_gate": engineering,
@@ -211,7 +211,7 @@ def classify_issue(owner: str | None) -> dict[str, str]:
         return {"owner_type": "DOMAIN_ENGINEER", "owner": owner}
     return {"owner_type": "CONNECTED_AI_AGENT", "owner": "Connected AI Agent",
             "coordinator": "Intelligent Agent",
-            "rule": "Intelligent Agent diagnoses and coordinates authorized host operations through the connected AI Agent; Intelligent Engine independently audits the evidence and governance."}
+            "rule": "Intelligent Agent diagnoses and coordinates authorized host operations through the connected AI Agent; Monitor independently audits the evidence and governance."}
 
 # --- Core/Decision_engine.py ---
 """Evidence-based workflow gate decisions."""
@@ -256,7 +256,7 @@ def analyze_project(root: str | Path) -> dict[str, Any]:
     }
 
 # --- Learning_manager.py ---
-"""Evidence-gated learning and controlled self-improvement for Intelligent Engine.
+"""Evidence-gated learning and controlled self-improvement for Monitor.
 
 Lessons are durable only when tied to verified outcomes. Source/policy changes are
 never silently promoted: the connected IDE AI Agent implements an approved proposal,
@@ -379,7 +379,7 @@ def promote_improvement(proposal_id: str, regression_result: dict[str, Any]) -> 
 
 This module deliberately refuses paths outside the configured runtime root and
 never follows symlinks. Tool uninstall decisions are handled separately by
-Intelligent Engine after checking tool ownership, dependencies, active tasks,
+Monitor after checking tool ownership, dependencies, active tasks,
 and shared QA usage; this module never uninstalls software.
 """
 from dataclasses import asdict, dataclass
@@ -432,7 +432,7 @@ def cleanup_expired_runtime_data(now: datetime | None = None) -> CleanupResult:
 
     runtime_root = RUNTIME_ROOT.resolve(strict=False)
     if not _is_within(runtime_root, AGENT_ROOT):
-        result.errors.append("Configured runtime root is outside Intelligent Engine.")
+        result.errors.append("Configured runtime root is outside Monitor.")
         return result
 
     for configured_root in allowed_roots:
@@ -472,7 +472,7 @@ def run_due_cleanup(now: datetime | None = None, *, force: bool = False) -> dict
     """Run cleanup at Engine startup/workflow entry when the 24-hour interval is due.
 
     This is an in-process due check, not an OS background scheduler. It runs when
-    Intelligent Engine is invoked; it cannot run while the host/Engine is stopped.
+    Monitor is invoked; it cannot run while the host/Engine is stopped.
     """
     current = now or datetime.now(timezone.utc)
     state: dict = {}
@@ -694,9 +694,9 @@ def build_repair_plan(qa_results):
         "assignments": assignments,
         "unresolved_findings": unresolved,
         "qa_failures_without_structured_findings": qa_failures_without_findings,
-        "decision_owner": "Intelligent Engine",
+        "decision_owner": "Monitor",
         "qa_retest_roles_after_repairs": list(QA_ROLES) if assignments and not unresolved else [],
-        "rule": "QA Engineers submit findings to Intelligent Agent. Intelligent Engine independently validates finding evidence and ownership; Intelligent Agent dispatches the fix to the responsible Domain Engineer.",
+        "rule": "QA Engineers submit findings to Intelligent Agent. Monitor independently validates finding evidence and ownership; Intelligent Agent dispatches the fix to the responsible Domain Engineer.",
     }
 
 
@@ -723,7 +723,7 @@ def build_retest_plan(repair_results, required_engineers=None):
         "status": "READY_FOR_QA_RETEST" if not unresolved else "REPAIR_STILL_REQUIRED",
         "qa_roles": list(QA_ROLES) if not unresolved else [],
         "unresolved_repairs": unresolved,
-        "decision_owner": "Intelligent Engine",
+        "decision_owner": "Monitor",
         "rule": "After all assigned Engineers pass their own fix checks, reactivate QA Automation Engineer and QA Testing Engineer for independent retesting.",
     }
 
@@ -769,11 +769,11 @@ def qa_gate(engineer_results, automation_result, manual_result):
         "results": results,
         "validation": valid,
         "repair_plan": repair_plan,
-        "rule": "Both dedicated QA roles must provide independent evidence-backed PASS or justified NOT_APPLICABLE outcomes. Intelligent Agent routes QA findings to the responsible Domain Engineer and coordinates retesting; Intelligent Engine independently audits evidence and QA gates.",
+        "rule": "Both dedicated QA roles must provide independent evidence-backed PASS or justified NOT_APPLICABLE outcomes. Intelligent Agent routes QA findings to the responsible Domain Engineer and coordinates retesting; Monitor independently audits evidence and QA gates.",
     }
 
 # --- Readiness_manager.py ---
-"""Evidence-based initial readiness evaluation owned by Intelligent Engine."""
+"""Evidence-based initial readiness evaluation owned by Monitor."""
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1155,7 +1155,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
     return report
 
 # --- Managed_dependencies.py ---
-"""Intelligent Engine-side policy and usage metadata for managed tools.
+"""Monitor-side policy and usage metadata for managed tools.
 
 Task-required managed Python packages are stored directly under Intelligent Agent/Tool Manager/. This module evaluates usage metadata and cleanup eligibility; the connected MCP host capability performs verified installation/removal.
 """
@@ -1257,14 +1257,14 @@ def assess_tool_need(
         "requesting_engineer": engineer,
         "tool_name": tool_name,
         "required_checks": required_checks,
-        "owner": "Intelligent Engine / requesting Engineer",
+        "owner": "Monitor / requesting Engineer",
         "installation_owner": "Requesting Domain Engineer via connected IDE AI Agent and authorized MCP capability",
         "managed_root": MANAGED_DEPENDENCIES_ROOT,
         "policy": [
             "Check existing host and shared installations before installing",
             "Reuse compatible tools and avoid duplicate installations",
             "An Engineer requests only task-required missing tools; Intelligent Agent coordinates installation through the authorized MCP capability directly inside Tool Manager",
-            "Intelligent Agent coordinates tool discovery and task-scoped installation; the responsible Engineer performs authorized installation, while Intelligent Engine verifies policy compliance and evidence",
+            "Intelligent Agent coordinates tool discovery and task-scoped installation; the responsible Engineer performs authorized installation, while Monitor verifies policy compliance and evidence",
             "Tool Manager is the single flat shared storage location; the MCP host capability installs task-required Python packages directly inside it",
             "Validate domain relevance, compatibility, dependencies, security, licensing, permissions, and sharing scope",
             "Require Owner approval for paid subscriptions, license purchases, credentials, and high-risk or system-wide changes unless already explicitly authorized",
@@ -1328,7 +1328,7 @@ def build_tool_removal_plan(
     return {
         "status": "READY_FOR_HOST_REMOVAL" if safe else "RETAIN",
         "tool": candidate,
-        "decision_owner": "Intelligent Engine",
+        "decision_owner": "Monitor",
         "execution_owner": "Connected AI Agent through authorized MCP host operations",
         "checks": {"active_consumers": active_consumers, "active_tasks": active_tasks,
                    "dependencies_present": dependencies_present,
@@ -1360,7 +1360,7 @@ def record_tool_removal(
             "previous_record": removed, "host_removal_evidence": host_removal_evidence.strip()}
 
 # --- Workflow.py ---
-"""Top-level workflow entry point and fast-execution policy for Intelligent Engine."""
+"""Top-level workflow entry point and fast-execution policy for Monitor."""
 from typing import Any
 
 
@@ -1374,7 +1374,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
     return {
         "recovery_owner": "Intelligent Agent",
         "execution_owner": "Connected IDE AI Agent through existing MCP host capabilities",
-        "qa_reporting_owner": "QA Automation and QA Testing report findings to Intelligent Agent; Intelligent Engine audits their evidence",
+        "qa_reporting_owner": "QA Automation and QA Testing report findings to Intelligent Agent; Monitor audits their evidence",
         "policy": [
             "Do not stop at the first fixable build, EXE launch, startup, GUI, or E2E failure.",
             "Capture the exact command, build configuration, artifact path, exit code, error output, and reproducible steps before changing anything.",
@@ -1388,8 +1388,8 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Continue until every mandatory applicable check passes. If progress genuinely requires unavailable hardware, credentials, permission, external service, or user-only action, record the exact blocker and continue all independent checks.",
             "Never mark a fixable software/build/launch defect as BLOCKED merely because the first attempt failed. Use FAIL for a reproduced defect under repair; reserve BLOCKED for a genuine external limitation.",
             "Never claim Development Ready while any required check is FAIL, BLOCKED, missing, stale, or lacks evidence.",
-            "Engineers and both QA roles submit structured evidence-backed reports to Intelligent Agent through the connected workflow. Intelligent Engine independently evaluates the evidence and owns governance/readiness decisions.",
-            "Host and Intelligent Agent infrastructure issues are diagnosed and coordinated by Intelligent Agent; the connected AI Agent performs authorized host operations through MCP; Intelligent Engine independently audits the resulting evidence. Do not assign host-only work to a Domain Engineer.",
+            "Engineers and both QA roles submit structured evidence-backed reports to Intelligent Agent through the connected workflow. Monitor independently evaluates the evidence and owns governance/readiness decisions.",
+            "Host and Intelligent Agent infrastructure issues are diagnosed and coordinated by Intelligent Agent; the connected AI Agent performs authorized host operations through MCP; Monitor independently audits the resulting evidence. Do not assign host-only work to a Domain Engineer.",
             "Do not add product features or perform ordinary product development during Follow AGENTS.md readiness-only verification. Only readiness repairs explicitly required to make the existing project/system verifiable are permitted.",
             "At each pause or yield, print the Task Final Report table in the connected AI Agent conversation; do not create a report file."
         ],
@@ -1399,7 +1399,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "completion_condition": "All mandatory applicable checks have fresh evidence-backed PASS; justified NOT_APPLICABLE is accepted only where the readiness gate permits it.",
             "hard_blocker_behavior": "Report the exact blocker and unperformed checks, preserve Not Ready, and resume when the missing capability becomes available."
         },
-        "boundary": "Intelligent Agent owns diagnosis coordination, Engineer assignment, progress and repair/retest orchestration. Intelligent Engine independently monitors and validates evidence, permissions, governance and readiness decisions. The connected IDE AI Agent performs authorized host operations. MCP Server remains a connection/capability gateway and passive evidence store only."
+        "boundary": "Intelligent Agent owns diagnosis coordination, Engineer assignment, progress and repair/retest orchestration. Monitor independently monitors and validates evidence, permissions, governance and readiness decisions. The connected IDE AI Agent performs authorized host operations. MCP Server remains a connection/capability gateway and passive evidence store only."
     }
 
 
@@ -1430,12 +1430,12 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
             "Reuse compatible installed tools and existing host tools and Intelligent Agent/Tool Manager resources; install a tool only when the actual task requires it.",
             "Let each selected Domain Engineer perform its basic self-test after its implementation batch.",
-            "Require all 25 Engineers to submit structured, role-specific, evidence-backed assessment reports through MCP for Intelligent Agent coordination; Intelligent Engine independently audits every report. Implementing Engineers additionally submit self-test evidence. No Engineer reports to another Engineer or QA role.",
+            "Require all 25 Engineers to submit structured, role-specific, evidence-backed assessment reports through MCP for Intelligent Agent coordination; Monitor independently audits every report. Implementing Engineers additionally submit self-test evidence. No Engineer reports to another Engineer or QA role.",
             "After all selected Engineer self-tests pass, run QA Automation Engineer and QA Testing Engineer independently in parallel where their test activities do not conflict.",
             "If QA finds defects, route only the evidenced defects to their responsible Domain Engineers; do not restart unrelated Engineers.",
             "After fixes and Engineer self-tests, rerun both QA tracks for the affected acceptance criteria; expand regression scope only when risk or shared changes justify it.",
             "Diagnose each failure before retrying. Do not repeat an unchanged failed action; report hard blockers with evidence.",
-            "Submit every Engineer and QA report through MCP evidence tools for Intelligent Agent coordination; Intelligent Engine independently evaluates the evidence and owns governance/readiness decisions.",
+            "Submit every Engineer and QA report through MCP evidence tools for Intelligent Agent coordination; Monitor independently evaluates the evidence and owns governance/readiness decisions.",
             "Render the required Task Final Report directly in the connected AI Agent conversation whenever work pauses, stops, or yields control; do not create a report file."
         ],
         "parallelism_constraints": [
@@ -1481,7 +1481,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
         ready = readiness["development_ready"]
         return {
             "system": "Intelligent Agent",
-            "component": "Intelligent Engine",
+            "component": "Monitor",
             "mode": "READINESS_ONLY",
             "status": readiness["status"],
             "development_ready": ready,
@@ -1499,7 +1499,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
     plan = create_plan(clean_prompt)
     return {
         "system": "Intelligent Agent",
-        "component": "Intelligent Engine",
+        "component": "Monitor",
         "mode": "DEVELOPMENT",
         "status": "EXECUTION_CONTRACT_READY",
         "plan": plan,
@@ -1515,7 +1515,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
 
 
 def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
-    """Read MCP's raw task evidence and let Intelligent Engine decide the next stage."""
+    """Read MCP's raw task evidence and let Monitor decide the next stage."""
 
     if not task_id or not task_id.strip():
         raise ValueError("task_id must not be empty.")
@@ -1547,7 +1547,7 @@ def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
     decision["final_report"] = final_report["markdown"]
     decision["final_report_status"] = final_report["status"]
     decision["task_id"] = task_id
-    decision["evidence_source"] = "MCP Server raw task evidence; decisions owned by Intelligent Engine"
+    decision["evidence_source"] = "MCP Server raw task evidence; decisions owned by Monitor"
     return decision
 
 
@@ -1576,16 +1576,16 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "sequence": [
             {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client identity; then call system_status, get_system_capabilities, and list_engineers. Require successful live MCP tool responses; a client-name string alone is not proof."},
             {"step": 2, "owner": "Connected VS Code AI Agent", "action": "Call run_readiness_audit and inspect the real project root and Intelligent Agent structure. Read AGENTS.md without modifying it."},
-            {"step": 3, "owner": "Intelligent Agent", "action": "Run the connected host's Python interpreter on Intelligent Agent/Runtime/Orchestrator.py with `prepare --task-id <unique-task-id> --prompt 'Follow AGENTS.md readiness verification' --parallel-subagents` to generate one 25-role manifest, then dispatch all 25 independent readiness subagents together through the connected IDE client's native parallel-subagent capability. Fetch each role's get_engineer_instructions and collect distinct role-specific responses with unique execution IDs and inspectable evidence. Do not require worker IDs, shared session IDs or timestamps that the native task tool does not expose. After all responses return, record readiness evidence in canonical order with record_engineer_readiness. During recovery, retry missing/failed roles together as a retry cohort. If parallel subagent dispatch is unavailable, record BLOCKED; never silently run one-by-one. Intelligent Engine independently audits the role-specific evidence. Never fabricate PASS records."},
+            {"step": 3, "owner": "Intelligent Agent", "action": "Run the connected host's Python interpreter on Intelligent Agent/Runtime/Orchestrator.py with `prepare --task-id <unique-task-id> --prompt 'Follow AGENTS.md readiness verification' --parallel-subagents` to generate one 25-role manifest, then dispatch all 25 independent readiness subagents together through the connected IDE client's native parallel-subagent capability. Fetch each role's get_engineer_instructions and collect distinct role-specific responses with unique execution IDs and inspectable evidence. Do not require worker IDs, shared session IDs or timestamps that the native task tool does not expose. After all responses return, record readiness evidence in canonical order with record_engineer_readiness. During recovery, retry missing/failed roles together as a retry cohort. If parallel subagent dispatch is unavailable, record BLOCKED; never silently run one-by-one. Monitor independently audits the role-specific evidence. Never fabricate PASS records."},
             {"step": 4, "owner": "Connected VS Code AI Agent", "action": "Execute each required runtime check using real MCP/host operations and record it with record_runtime_check. Diagnose and repair failed checks before retry."},
-            {"step": 5, "owner": "Intelligent Engine", "action": "Re-evaluate persisted evidence using --readiness-status. Return exact remaining checks/repair owner and continue the loop; do not stop after the first audit or failure."},
+            {"step": 5, "owner": "Monitor", "action": "Re-evaluate persisted evidence using --readiness-status. Return exact remaining checks/repair owner and continue the loop; do not stop after the first audit or failure."},
             {"step": 6, "owner": "Connected VS Code AI Agent", "action": "When verification finishes or reaches a genuine blocker, run a fresh readiness evaluation and render the report table in this conversation. Include one row for each of the 25 Engineers with activation status, domain state, implementation status, readiness, test status, blockers and evidence; then list runtime/QA checks, PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_VERIFIED results, repairs and retest outcomes, remaining blockers and the overall READY/NOT READY decision. Never omit unavailable items or claim unverified work."}
         ],
         "engineer_order": ENGINEER_NAMES,
         "roles_to_process_now": [role for role in ENGINEER_NAMES if role in missing_roles],
         "runtime_checks_to_process_now": [name for name in REQUIRED_RUNTIME_CHECKS if name in runtime],
         "runtime_check_definitions": {
-            "intelligent_engine_startup": "Run the real Intelligent Engine CLI entry point and capture exit code and output.",
+            "intelligent_engine_startup": "Run the real Monitor CLI entry point and capture exit code and output.",
             "live_agent_task_round_trip": "Create a bounded verification task through start_task, record actual agent activity, read it back with get_workflow_status, and confirm persistence.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke an actually available relevant tool; record the exact result.",
             "all_25_engineer_assessments": "Dispatch all 25 independent Engineer readiness subagents together as one parallel cohort. Collect distinct reports, then record them in canonical order. Each report must include unique execution_id, exact role, activation proof, role-specific actions/checks/evidence, domain_state, implementation_status (PRESENT/NOT_PRESENT/PARTIAL), domain_readiness (READY/READY_WITH_CONDITIONS/NOT_READY), domain_test_status (PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_TESTED), and a reason plus discovery_evidence whenever a test is NOT_APPLICABLE. If verified parallel subagent dispatch is unavailable, report BLOCKED instead of serial fallback. A missing product component does not mean the Engineer failed activation.",
@@ -1597,8 +1597,8 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "desktop_application_launch_and_gui_smoke_test": "If a relevant desktop app/EXE exists, build if needed, launch it, and perform a real GUI smoke test. Use NOT_APPLICABLE only when no applicable desktop app exists, with concrete evidence."
         },
         "repair_loop": {
-            "fixable_failure": "Intelligent Agent diagnoses and assigns product-domain defects to the responsible Domain Engineer; it coordinates host/infrastructure repairs through the connected AI Agent. Intelligent Engine independently audits evidence. Repair, self-test, and rerun.",
-            "qa_failure": "Intelligent Agent assigns the evidenced defect to its responsible Domain Engineer; Intelligent Engine audits the assignment and evidence; after repair and Engineer self-test, rerun both affected QA tracks.",
+            "fixable_failure": "Intelligent Agent diagnoses and assigns product-domain defects to the responsible Domain Engineer; it coordinates host/infrastructure repairs through the connected AI Agent. Monitor independently audits evidence. Repair, self-test, and rerun.",
+            "qa_failure": "Intelligent Agent assigns the evidenced defect to its responsible Domain Engineer; Monitor audits the assignment and evidence; after repair and Engineer self-test, rerun both affected QA tracks.",
             "external_blocker": "Record the exact missing permission, credential, hardware, or external dependency; keep Development Ready false and continue independent checks."
         },
         "completion_gate": "Development Ready only when the fresh live MCP handshake, local audit, all 25 ordered role-specific Engineer readiness reports, and every mandatory applicable runtime check have fresh evidence-backed PASS. QA Automation, QA Testing or GUI checks may be NOT_APPLICABLE only with concrete discovery evidence proving no applicable test suite or runnable application exists. Any existing target must actually be run; failures must be diagnosed, repaired and rerun. Product development remains paused during this initial verification.",
@@ -1624,14 +1624,14 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
     }
 
 # --- CLI entry point (Engine.py) ---
-"""Intelligent Engine CLI entry point for readiness and evidence evaluation."""
+"""Monitor CLI entry point for readiness and evidence evaluation."""
 import argparse
 import json
 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Intelligent Engine readiness and task workflow")
+    parser = argparse.ArgumentParser(description="Monitor readiness and task workflow")
     parser.add_argument("prompt", nargs="?", help="Development task or Follow AGENTS.md readiness request")
     parser.add_argument("--task-status", dest="task_id", help="Evaluate stored MCP evidence for an existing task")
     parser.add_argument("--readiness-status", action="store_true", help="Evaluate readiness evidence and return the next automatic checks")

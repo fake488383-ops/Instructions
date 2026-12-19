@@ -1,4 +1,4 @@
-"""Independent Intelligent Engine assessment and implementation gates."""
+"""Independent Monitor assessment and implementation gates."""
 from __future__ import annotations
 
 from datetime import datetime
