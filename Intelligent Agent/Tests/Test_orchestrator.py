@@ -57,6 +57,23 @@ class OrchestratorTests(unittest.TestCase):
         })
         self.assertFalse(ok)
 
+    def test_domain_preflight_distinguishes_skill_tool_and_permission_gaps(self):
+        result = orchestrator.evaluate_domain_preflight(
+            required_capabilities=["verified_skill", "missing_skill"],
+            capability_registry={"domain_capabilities": {
+                "discovered_capabilities": [{"name": "verified_skill", "status": "VERIFIED"}],
+                "starter_capability_categories": {},
+            }},
+            required_scopes=["workspace.read", "production.write"],
+            granted_scopes=["workspace.read"],
+            required_tools=["python", "missing-cli"],
+            available_tools=["python"],
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["capabilities"]["verified_skill"], "AVAILABLE")
+        self.assertEqual(result["host_tools"]["missing-cli"], "MISSING")
+        self.assertEqual(result["permission_scopes"]["production.write"], "BLOCKED")
+
     def test_all_25_decisions_select_only_implement_domain_owner(self):
         result = orchestrator.validate_assessment_cohort("task-1", self._reports())
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
