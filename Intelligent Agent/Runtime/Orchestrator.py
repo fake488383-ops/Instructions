@@ -192,7 +192,9 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
 
 def evaluate_domain_preflight(*, required_capabilities: list[str], capability_registry: dict[str, Any],
                              required_scopes: list[str], granted_scopes: list[str],
-                             required_tools: list[str], available_tools: list[str]) -> dict[str, Any]:
+                             required_tools: list[str], available_tools: list[str],
+                             required_actions: list[str] | None = None,
+                             declared_permissions: list[str] | None = None) -> dict[str, Any]:
     """Compare task needs with declared/verified skills, granted scopes, and real host tools."""
     records = capability_registry.get("domain_capabilities", {}).get("discovered_capabilities", [])
     verified = {
@@ -200,14 +202,24 @@ def evaluate_domain_preflight(*, required_capabilities: list[str], capability_re
         for item in records if isinstance(item, dict) and str(item.get("status", "")).upper() == "VERIFIED"
     }
     declared_categories = capability_registry.get("domain_capabilities", {}).get("starter_capability_categories", {})
-    declared = {str(name) for values in declared_categories.values() if isinstance(values, list) for name in values}
+    declared = set()
+    if isinstance(declared_categories, dict):
+        declared.update(str(name) for name in declared_categories)
+        for values in declared_categories.values():
+            if isinstance(values, list):
+                declared.update(str(name) for name in values)
+    elif isinstance(declared_categories, list):
+        declared.update(str(name) for name in declared_categories)
     capabilities = {
         name: ("AVAILABLE" if name in verified else "UNVERIFIED" if name in declared else "MISSING")
         for name in required_capabilities
     }
     scopes = {name: ("AVAILABLE" if name in granted_scopes else "BLOCKED") for name in required_scopes}
     tools = {name: ("AVAILABLE" if name in available_tools else "MISSING") for name in required_tools}
-    blocked = any(value == "BLOCKED" for value in scopes.values())
+    required_actions = required_actions or []
+    declared_permissions = declared_permissions or []
+    domain_permissions = {name: ("AVAILABLE" if name in declared_permissions else "BLOCKED") for name in required_actions}
+    blocked = any(value == "BLOCKED" for value in scopes.values()) or any(value == "BLOCKED" for value in domain_permissions.values())
     missing = any(value != "AVAILABLE" for value in tools.values()) or any(
         value in {"MISSING", "UNVERIFIED"} for value in capabilities.values()
     )
@@ -215,12 +227,13 @@ def evaluate_domain_preflight(*, required_capabilities: list[str], capability_re
         "status": "BLOCKED" if blocked else "NEEDS_CAPABILITY_OR_TOOL_DISCOVERY" if missing else "READY",
         "capabilities": capabilities,
         "permission_scopes": scopes,
+        "domain_permissions": domain_permissions,
         "host_tools": tools,
         "policy": "Capability declarations do not prove tool installation and never grant permission.",
     }
 
 
-def prepare_engineer_execution_context(engineer: str, *, required_capabilities: list[str], capability_registry: dict[str, Any], required_scopes: list[str], granted_scopes: list[str], required_tools: list[str], available_tools: list[str], domain: str | None = None, store_path: str | Path | None = None) -> dict[str, Any]:
+def prepare_engineer_execution_context(engineer: str, *, required_capabilities: list[str], capability_registry: dict[str, Any], required_scopes: list[str], granted_scopes: list[str], required_tools: list[str], available_tools: list[str], required_actions: list[str] | None = None, declared_permissions: list[str] | None = None, domain: str | None = None, store_path: str | Path | None = None) -> dict[str, Any]:
     """Retrieve validated Engineer lessons and perform mandatory capability/permission/tool preflight."""
     import importlib.util
     store_file = Path(__file__).resolve().parent / "Experience_Store.py"
@@ -233,7 +246,7 @@ def prepare_engineer_execution_context(engineer: str, *, required_capabilities: 
     if store_path is not None:
         kwargs["store_path"] = store_path
     lessons = module.retrieve_lessons(engineer, **kwargs)
-    preflight = evaluate_domain_preflight(required_capabilities=required_capabilities, capability_registry=capability_registry, required_scopes=required_scopes, granted_scopes=granted_scopes, required_tools=required_tools, available_tools=available_tools)
+    preflight = evaluate_domain_preflight(required_capabilities=required_capabilities, capability_registry=capability_registry, required_scopes=required_scopes, granted_scopes=granted_scopes, required_tools=required_tools, available_tools=available_tools, required_actions=required_actions, declared_permissions=declared_permissions)
     return {"engineer": engineer, "validated_lessons": lessons, "experience_store_status": "LOADED", "preflight": preflight, "execution_allowed": preflight["status"] == "READY"}
 
 
