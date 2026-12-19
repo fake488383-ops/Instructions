@@ -14,6 +14,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+from functools import wraps
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -37,6 +39,14 @@ DESTRUCTIVE_SCOPES = {"dependencies.install", "git.write", "process.manage", "en
 def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | None = None) -> None:
     """Register universal MCP tools with explicit, auditable permission grants."""
     root = repository_root.resolve()
+    _TOOL_STATE_LOCK = threading.RLock()
+
+    def _tool_state_serialized(function):
+        @wraps(function)
+        def wrapped(*args, **kwargs):
+            with _TOOL_STATE_LOCK:
+                return function(*args, **kwargs)
+        return wrapped
     policy_file = policy_path or (root / "Intelligent Agent" / "MCP Server" / "Runtime" / "permissions.json")
     policy_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -247,6 +257,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "tool_manager_path": relative_name(tool_root)}
 
     @mcp.tool()
+    @_tool_state_serialized
     def install_python_packages(packages: list[str], engineer_name: str, task_id: str) -> dict[str, Any]:
         """Install task-required Python packages directly under the flat Tool Manager root."""
         if not isinstance(packages, list) or not packages or len(packages) > 30:
@@ -445,6 +456,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "scope": "Flat Tool Manager root only; run_project_command exposes this path through PYTHONPATH; global Python environment unchanged."}
 
     @mcp.tool()
+    @_tool_state_serialized
     def record_managed_tool_usage(tool_name: str, engineer_name: str, task_id: str,
                                   invocation_evidence: str) -> dict[str, Any]:
         """Record actual use only after the connected agent has invoked a managed tool."""
@@ -467,6 +479,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "last_used_at": item["last_used_at"], "usage_count": item["usage_count"]}
 
     @mcp.tool()
+    @_tool_state_serialized
     def cleanup_unused_managed_tools(active_task_tool_names: list[str],
                                      active_consumer_tool_names: list[str],
                                      rollback_required_tool_names: list[str],
@@ -484,9 +497,38 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         if approval:
             return approval
 
+        # Caller-supplied lists are advisory only. Deletion is disabled unless a
+        # fresh authoritative consumer registry is present inside Intelligent Agent.
+        consumer_registry_path = resolve_path("Intelligent Agent/Intelligent Engine/Runtime/tool_consumers.json")
+        required_registry_fields = (
+            "active_task_tool_names", "active_consumer_tool_names",
+            "rollback_required_tool_names", "task_required_tool_names",
+        )
+        try:
+            consumer_registry = json.loads(consumer_registry_path.read_text(encoding="utf-8"))
+            observed_at = datetime.fromisoformat(str(consumer_registry.get("observed_at", "")))
+            if observed_at.tzinfo is None:
+                raise ValueError("Registry timestamp must include a timezone.")
+            registry_valid = (
+                consumer_registry.get("schema_version") == 1
+                and all(isinstance(consumer_registry.get(key), list) for key in required_registry_fields)
+                and (datetime.now(timezone.utc) - observed_at).total_seconds() <= 600
+            )
+        except (OSError, ValueError, TypeError, AttributeError):
+            registry_valid = False
+            consumer_registry = {}
+        if not registry_valid:
+            return {
+                "status": "BLOCKED", "retention_days": 30, "results": [],
+                "reason": "No fresh authoritative tool_consumers.json registry exists. Caller-supplied safety lists cannot authorize deletion.",
+                "required_registry": relative_name(consumer_registry_path),
+                "required_fields": ["schema_version=1", "observed_at (<=10 minutes old)", *required_registry_fields],
+            }
+
         usage = load_tool_usage()
         now = datetime.now(timezone.utc)
-        protected = set().union(*(set(normalize_package_name(x) for x in values) for values in safety_sets))
+        all_protection_sets = safety_sets + [consumer_registry[key] for key in required_registry_fields]
+        protected = set().union(*(set(normalize_package_name(x) for x in values) for values in all_protection_sets))
         results = []
         distributions = list(importlib.metadata.distributions(path=[str(tool_root)])) if tool_root.is_dir() else []
         by_name = {normalize_package_name(d.metadata.get("Name", "")): d for d in distributions if d.metadata.get("Name")}
@@ -577,6 +619,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 continue
 
             deleted = 0
+            previous_usage_item = dict(item)
             quarantined: list[tuple[Path, Path]] = []
             cleanup_backup = tempfile.TemporaryDirectory(prefix="tool-cleanup-rollback-", dir=tool_root.parent)
             backup_root = Path(cleanup_backup.name)
@@ -592,6 +635,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 usage.pop(name, None)
                 save_tool_usage(usage)
             except Exception as exc:
+                usage[name] = previous_usage_item
                 rollback_errors = []
                 for original_path, backup_path in reversed(quarantined):
                     try:
