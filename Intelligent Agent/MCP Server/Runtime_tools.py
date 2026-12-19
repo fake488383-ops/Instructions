@@ -509,10 +509,15 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             observed_at = datetime.fromisoformat(str(consumer_registry.get("observed_at", "")))
             if observed_at.tzinfo is None:
                 raise ValueError("Registry timestamp must include a timezone.")
+            age_seconds = (datetime.now(timezone.utc) - observed_at).total_seconds()
             registry_valid = (
                 consumer_registry.get("schema_version") == 1
-                and all(isinstance(consumer_registry.get(key), list) for key in required_registry_fields)
-                and (datetime.now(timezone.utc) - observed_at).total_seconds() <= 600
+                and all(
+                    isinstance(consumer_registry.get(key), list)
+                    and all(isinstance(value, str) and value.strip() for value in consumer_registry[key])
+                    for key in required_registry_fields
+                )
+                and 0 <= age_seconds <= 600
             )
         except (OSError, ValueError, TypeError, AttributeError):
             registry_valid = False
