@@ -118,6 +118,66 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]]) -> d
     }
 
 
+def route_qa_findings(findings: list[dict[str, Any]]) -> dict[str, Any]:
+    """Route evidence-backed QA defects to their domain owners without cross-domain assignment."""
+    assignments: list[dict[str, str]] = []
+    unresolved: list[dict[str, str]] = []
+    for finding in findings:
+        if not isinstance(finding, dict):
+            unresolved.append({"reason": "QA finding must be an object."})
+            continue
+        owner = finding.get("responsible_engineer") or finding.get("owner")
+        summary = str(finding.get("summary", "")).strip()
+        evidence = str(finding.get("evidence", "")).strip()
+        if owner not in DOMAIN_ENGINEERS or not summary or not evidence:
+            unresolved.append({
+                "owner": str(owner or "UNASSIGNED"),
+                "reason": "A valid domain owner, defect summary, and evidence are required.",
+            })
+            continue
+        assignments.append({
+            "engineer": owner,
+            "summary": summary,
+            "evidence": evidence,
+        })
+    return {"repair_assignments": assignments, "unresolved_findings": unresolved}
+
+
+def build_final_report_payload(
+    task_id: str,
+    prompt: str,
+    assessment_result: dict[str, Any],
+    implementation_results: list[dict[str, Any]],
+    qa_results: dict[str, Any],
+) -> dict[str, Any]:
+    """Prepare complete report data with all 25 assessments and separate implementers."""
+    decisions = assessment_result.get("assessment_decisions", {})
+    decision_rows = []
+    for role in ENGINEERS:
+        item = decisions.get(role, {}) if isinstance(decisions, dict) else {}
+        decision_rows.append({
+            "engineer": role,
+            "decision": item.get("decision", "NOT_REPORTED") if isinstance(item, dict) else "NOT_REPORTED",
+            "summary": item.get("summary", "") if isinstance(item, dict) else "",
+            "evidence": item.get("evidence", "") if isinstance(item, dict) else "",
+        })
+    return {
+        "task_id": task_id,
+        "prompt": prompt,
+        "assessment_count": assessment_result.get("assessment_count", 0),
+        "assessments": decision_rows,
+        "implementation_contributors": list(assessment_result.get("implementation_owners", [])),
+        "implementation_results": implementation_results,
+        "qa_results": qa_results,
+        "repair_routing": route_qa_findings([
+            finding
+            for qa in qa_results.values() if isinstance(qa, dict)
+            for finding in (qa.get("findings") or [])
+        ]),
+        "assessment_gate_status": assessment_result.get("status", "NOT_VALIDATED"),
+    }
+
+
 def _main() -> None:
     parser = argparse.ArgumentParser(description="Prepare the Intelligent Agent 25-Engineer assessment cohort.")
     sub = parser.add_subparsers(dest="command", required=True)
