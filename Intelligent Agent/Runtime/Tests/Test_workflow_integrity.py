@@ -10,6 +10,7 @@ from pathlib import Path
 
 RUNTIME_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RUNTIME_ROOT))
+from Experience_Store import record_lesson, validate_store
 from Workflow_Integrity import (
     TaskJournal,
     atomic_write_json,
@@ -84,6 +85,19 @@ class WorkflowIntegrityTests(unittest.TestCase):
                     task_id="task-1", state="COMPLETED", summary="Skip gates",
                     evidence_ref="evidence:2", idempotency_key="checkpoint-2",
                 )
+
+    def test_experience_store_concurrent_writes_do_not_lose_lessons(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = Path(directory) / "lessons.json"
+            def write(index):
+                return record_lesson(
+                    task_id=f"task-{index}", engineer="Backend Engineer",
+                    domain="Backend", lesson=f"lesson-{index}",
+                    evidence_ref=f"evidence:{index}", store_path=store,
+                )
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                list(pool.map(write, range(32)))
+            self.assertEqual(validate_store(store)["lesson_count"], 32)
 
     def test_atomic_json_writes_never_leave_partial_json(self):
         with tempfile.TemporaryDirectory() as directory:
