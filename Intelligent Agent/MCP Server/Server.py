@@ -171,9 +171,16 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "list_engineers", "run_readiness_audit", "permission_status",
             "workspace_overview", "discover_tools"
         ],
+        "engine_readiness_entrypoint": {
+            "file": "Intelligent Agent/Intelligent Engine/Runtime/Engine.py",
+            "argument": "Follow AGENTS.md",
+            "expected_mode": "READINESS_ONLY",
+            "instruction": "Execute this CLI entry point through the connected host and consume its complete execution_directive and recovery_contract in the same task."
+        },
         "required_engine_checks": [
             "Run the real Intelligent Engine CLI and capture its exit code/output.",
-            "Use Intelligent Agent Runtime to prepare and dispatch one parallel cohort of all 25 independent Engineer assessments. Require 25 distinct evidence-backed decisions, collect all results, then record them in canonical order. If the IDE client lacks verified parallel subagent dispatch, record BLOCKED instead of serial fallback.",
+            "Run the Intelligent Engine entry point with the exact readiness trigger: the connected host executes its configured Python interpreter on Intelligent Agent/Intelligent Engine/Runtime/Engine.py with the argument 'Follow AGENTS.md'. Consume the returned READINESS_ONLY execution_directive; do not stop after printing it.",
+            "Use Intelligent Agent Runtime to prepare and dispatch one parallel cohort of all 25 independent Engineer assessments through native IDE subagents. A separate capability-probe or provider-attestation API is not a prerequisite. Require 25 distinct actual evidence-backed responses, unique worker/execution IDs, one cohort session, overlapping execution windows and evidence references; then record results in canonical order. If native independent parallel dispatch is genuinely unavailable, record BLOCKED rather than serializing or fabricating results.",
             "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
             "Run actual automated tests through QA Automation Engineer.",
             "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
@@ -544,7 +551,7 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
     return {"status": "UNVERIFIED_RECEIPT_RECORDED", "task_id": task_id,
             "engineer": engineer_name, "receipt_count": len(receipts),
             "required_receipts": len(ENGINEER_NAMES),
-            "implementation_gate": "BLOCKED until a trusted IDE/provider attestation verifier authenticates all 25 receipts."}
+            "implementation_gate": "Intelligent Agent Runtime and Intelligent Engine must validate all 25 distinct actual receipts, shared cohort, overlapping execution windows and evidence references. Provenance remains caller/client-reported unless a trusted verifier is available."}
 
 
 @mcp.tool()
