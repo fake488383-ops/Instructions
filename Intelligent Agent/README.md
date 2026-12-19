@@ -9,7 +9,7 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Agent | Operational workflow owner: task intake, planning, Engineer dispatch, execution coordination and recovery |
-| Execution Engine | `Execution Engine/Orchestrator.py` owns cohort preparation, report validation, owner derivation and checkpoint/recovery APIs; `Execution Engine/Workflow_Integrity.py` provides shared evidence and atomic-persistence primitives |
+| Execution Engine | Shared Engineer experience storage and the autonomous execution protocol; Intelligent Agent itself owns all task workflow and Engineer coordination |
 | Monitor | Central governance and verification authority: monitoring, audit, evidence and quality gates; `Monitor/Runtime/Gates.py` owns independent assessment/implementation gates while `Engine.py` remains the CLI facade |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; discover project-relevant baseline and task-required tools, reuse compatible host tools, and install only through supported authorized installers |
@@ -28,7 +28,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
 | Monitor ki governance, decision-making, verification aur recovery boundaries | `Monitor/Identity/Instruction.md` aur `Identity/Capabilities.json` |
-| 25-role parallel cohort manifest, assessment validation, implementation owner selection, QA defect routing, checkpoint/recovery aur report assembly | `Execution Engine/Orchestrator.py` and `Execution Engine/Workflow_Integrity.py` |
+| 25-role parallel assessment, report collection, implementation assignment, QA defect routing, recovery and final report | Intelligent Agent directly, using connected IDE task tools and MCP evidence tools |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Execution Engine/Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/` (25 role folders; each role's `Identity/Instruction.md`) |
@@ -37,7 +37,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 
 ## Startup and execution ownership
 
-The Monitor runtime entry point is `Intelligent Agent/Monitor/Runtime/Engine.py`. `Intelligent Agent/Execution Engine/Orchestrator.py` is an internal runtime module of Intelligent Agent, not a separate agent, service, brain, or authority. Intelligent Agent invokes it for cohort preparation/validation, ownership derivation, QA routing, and checkpoint/recovery. It does not spawn AI models; the connected IDE client performs subagent dispatch under Intelligent Agent's direction. The connected IDE AI Agent performs authorized host actions through MCP. Do not create duplicate root launchers.
+The Monitor runtime entry point is `Intelligent Agent/Monitor/Runtime/Engine.py`. `Execution Engine/` is not a separate workflow controller. Intelligent Agent directly prepares the 25 role-specific Engineer tasks, collects their reports, assigns relevant implementation work, coordinates QA and handles recovery. It does not spawn AI models; the connected IDE client performs subagent dispatch under Intelligent Agent's direction. The connected IDE AI Agent performs authorized host actions through MCP. Do not create duplicate root launchers.
 
 The protected project-root `AGENTS.md` is the discovery entry point and must never be changed without explicit owner permission. The connected IDE AI Agent connects through the single MCP Server. Intelligent Agent owns task planning, Engineer selection/dispatch, execution coordination and recovery. Monitor independently validates decisions, evidence, permissions and QA gates. The client follows this protocol and continues the same task until completion or a genuine blocker.
 
@@ -282,14 +282,14 @@ Tool Manager flat rahega; category-wise/domain-wise folders nahi banenge. Python
 
 MCP receipts caller/IDE-client-reported evidence hain, cryptographic provider attestation nahi. Provider verifier optional hai; agar available ho to validate karo. Agar available na ho, to 25 distinct actual subagent responses, exact role, unique execution IDs, task-specific findings aur inspectable evidence validate karo. Worker IDs, shared session IDs aur timestamps native task result mein available na hon to unhein require ya fabricate na karo. Actual independent subagent responses lazmi hain; fabricated receipts, profile reads ya serial substitutions reject karo. Intelligent Agent assignment request ko Monitor ki independent gate validate karegi.
 
-Har IMPLEMENT Engineer ke liye Orchestrator task-derived preflight manifest banata hai. Is mein non-empty capabilities, permission scopes, domain permissions aur host tools ke exact requirements hon. Evidence maps ka key set manifest se exact match kare; empty ya incomplete map READY nahi ho sakta. Experience Store concurrent writers ko cross-process lock aur atomic replacement se protect karta hai. Execution Engine/Orchestrator.py ke checkpoint/resume functions idempotent task journals Intelligent Agent/Execution Engine/tasks/ mein persist karte hain.
+Har IMPLEMENT Engineer ke liye Intelligent Agent task-derived preflight manifest banata hai through `get_engineer_execution_context`. Is mein non-empty capabilities, permission scopes, domain permissions aur host tools ke exact requirements hon. Evidence maps ka key set manifest se exact match kare; empty ya incomplete map READY nahi ho sakta. Experience Store concurrent writers ko cross-process lock aur atomic replacement se protect karta hai. Intelligent Agent task state aur evidence ko MCP ke persistent task-state tools ke zariye record aur resume karta hai.
 
 ## Workflow integrity and current fail-closed boundaries
 
 - MCP Server raw evidence store hai. Woh workflow order, Engineer assignment, next stage ya gate PASS decide nahi karta. Assignment request ko UNVERIFIED store karta hai; Intelligent Agent orchestration ka owner hai aur Monitor independent acceptance gate hai.
 - 25/25 cohort connected IDE client ke actual native subagent responses se establish hoga: one distinct response per role, unique execution ID, task ID, role-specific findings aur inspectable evidence. Native tool metadata na de to worker/session/timestamp receipt mandatory nahi. Provider attestation verifier optional hai, mandatory dependency nahi. Evidence provenance ko client-reported label karo jab provider attestation na ho. Agar IDE client independent parallel workers dispatch nahi kar sakta, tabhi cohort BLOCKED hoga; serial fallback ya fabricated proof allowed nahi.
 - IMPLEMENT Engineer ka preflight task-specific manifest ke against validate hoga. Capabilities, permission scopes, domain permissions aur host tools ki empty/incomplete evidence category READY nahi ho sakti.
-- Execution Engine/Workflow_Integrity.py atomic JSON writes, evidence validation, legal task transitions, package lock validation aur idempotent task journaling provide karta hai. Execution Engine/Orchestrator.py ke checkpoint/resume functions journals ko Intelligent Agent/Execution Engine/tasks/ ke andar rakhte hain.
+- Intelligent Agent workflow progression aur task-state persistence MCP task-state tools ke zariye manage karta hai; Monitor evidence aur legal stage transitions ko independently audit karta hai.
 - Experience Store cross-process lock aur unique atomic temp-file replace use karta hai. MCP session aur Tool Manager mutation single MCP server process mein serialize hoti hain; same JSON state ko multiple MCP server processes se concurrently use karna supported nahi.
 - Engine ke independent gates Runtime/Gates.py mein separate hain; Engine.py stable CLI/facade entry point hai. Is se ek huge Engine module ke critical gate logic ko focused module mein isolate kiya gaya hai, bina separate Evaluation Engine introduce kiye.
 - Tool Manager installer exact version + SHA-256 hash ke sath complete dependency closure require karta hai, HTTPS PyPI index aur pip hash enforcement use karta hai. Tool cleanup abhi BLOCKED hai kyun ke trusted active-consumer registry verifier available nahi; caller lists ya manually authored registry deletion authorize nahi kar sakte.
