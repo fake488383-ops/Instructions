@@ -48,7 +48,7 @@ class EngineGateHardeningTests(unittest.TestCase):
         })
         self.assertEqual(result["status"], "DISPATCH_RECEIPTS_INVALID")
         self.assertFalse(result["passed"])
-        self.assertIn("trusted IDE/provider attestation", result["invalid_dispatch_receipts"][0])
+        self.assertIn("verifier is not integrated", result["invalid_dispatch_receipts"][0])
 
     def test_agent_assignment_request_is_the_input_to_independent_gate(self):
         result = evaluate_engineering_gate({
