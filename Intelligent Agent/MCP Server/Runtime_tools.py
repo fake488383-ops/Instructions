@@ -116,6 +116,51 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             )
         return match.group(1), match.group(2), match.group(3).lower()
 
+    def validate_dependency_closure(requested_names: set[str], distributions: dict[str, Any]) -> list[dict[str, str]]:
+        """Verify every active dependency is pinned in the Tool Manager and version-compatible."""
+        try:
+            from packaging.requirements import Requirement
+            from packaging.version import Version
+        except ImportError:
+            return [{"package": name, "dependency": "packaging",
+                     "reason": "Cannot validate dependency constraints because packaging is unavailable."}
+                    for name in sorted(requested_names)]
+        unresolved = []
+        pending = list(requested_names)
+        inspected = set()
+        while pending:
+            package_name = pending.pop()
+            if package_name in inspected:
+                continue
+            inspected.add(package_name)
+            distribution = distributions.get(package_name)
+            if distribution is None:
+                unresolved.append({"package": package_name, "dependency": package_name,
+                                   "reason": "Requested distribution is not present in the managed dependency closure."})
+                continue
+            for raw_requirement in distribution.requires or []:
+                try:
+                    requirement = Requirement(raw_requirement)
+                    if requirement.marker and not requirement.marker.evaluate():
+                        continue
+                    dependency_name = normalize_package_name(requirement.name)
+                    dependency = distributions.get(dependency_name)
+                    if dependency is None:
+                        unresolved.append({"package": package_name, "dependency": dependency_name,
+                                           "reason": "Dependency is not installed or included in the hashed request."})
+                        continue
+                    if requirement.specifier and not requirement.specifier.contains(
+                        Version(dependency.version), prereleases=True
+                    ):
+                        unresolved.append({"package": package_name, "dependency": dependency_name,
+                                           "reason": f"Installed dependency version {dependency.version} does not satisfy {requirement.specifier}."})
+                        continue
+                    pending.append(dependency_name)
+                except Exception as exc:
+                    unresolved.append({"package": package_name, "dependency": raw_requirement,
+                                       "reason": f"Dependency metadata could not be validated: {type(exc).__name__}."})
+        return unresolved
+
     def load_tool_usage() -> dict[str, Any]:
         try:
             value = json.loads(usage_path.read_text(encoding="utf-8"))
@@ -340,6 +385,21 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                     return {"status": "INSTALL_VERIFY_FAILED", "missing_distributions": absent,
                             "install_target": relative_name(tool_root),
                             "message": "pip returned success but requested distribution metadata was not found; Tool Manager was not modified."}
+
+                managed_closure = {**existing, **staged_by_name}
+                requested_names_for_closure = {
+                    normalize_package_name(parse_locked_spec(spec)[0]) for spec in packages
+                }
+                unresolved_dependencies = validate_dependency_closure(
+                    requested_names_for_closure, managed_closure
+                )
+                if unresolved_dependencies:
+                    return {
+                        "status": "INSTALL_VERIFY_FAILED",
+                        "unresolved_dependencies": unresolved_dependencies,
+                        "install_target": relative_name(tool_root),
+                        "message": "The complete hashed dependency closure is not present or version-compatible; no Tool Manager files were changed.",
+                    }
 
                 staged_conflicts = []
                 for normalized, distribution in staged_by_name.items():
