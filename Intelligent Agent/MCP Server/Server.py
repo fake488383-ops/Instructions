@@ -499,8 +499,8 @@ def submit_engineer_report(
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
     normalized = status.strip().upper()
-    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
-        raise ValueError("Invalid Engineer report status.")
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS"}:
+        raise ValueError("Implementation reports accept PASS, FAIL, BLOCKED, or IN_PROGRESS. NO_ACTION_REQUIRED belongs to the assessment stage only.")
     if normalized != "NO_CHANGE" and not evidence:
         raise ValueError("Every Engineer report other than NO_CHANGE requires evidence.")
     if normalized == "PASS":
