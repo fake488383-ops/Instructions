@@ -50,9 +50,9 @@ cd "Intelligent Agent/MCP Server"
 python -m unittest discover -s Tests -v
 ```
 
-Intelligent Agent orchestrator tests (repository root se run karein):
+Intelligent Agent Runtime integrity tests (repository root se run karein):
 ```powershell
-python -m unittest discover -s "Intelligent Agent/Tests" -v
+python -m unittest discover -s "Intelligent Agent/Runtime/Tests" -v
 ```
 
 Passing unit tests alone do not prove live IDE connectivity, 25 Engineer activations, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host.
@@ -64,19 +64,10 @@ Before substantial work, each Engineer retrieves relevant validated lessons from
 
 ## Cohort receipts, preflight and Engineer experience
 
-Har assessment ke saath unique `execution_id` aur `dispatch_receipt` (unique worker ID, shared dispatch session, overlapping ISO timestamps aur evidence reference) collect karo. `record_assessment_dispatch_receipt` se tamam 25 receipts persist karo. Har `IMPLEMENT` Domain Engineer ke liye `get_engineer_execution_context` call karo; yeh validated Experience Store lessons load karta aur capability, permission aur actual host-tool preflight evaluate karta hai. Result ko `record_engineer_preflight` se persist karo. Orchestrator validation payload mein `preflight_results` bhi do. MCP assign_implementation_engineers sirf ownership request SUBMITTED_UNVERIFIED store karta hai; independent Engine gate hi acceptance decide karta hai. Implementation aur verification ke baad reusable, evidence-backed lessons `record_engineer_experience` se save karo. Missing ya blocked preflight par implementation fail-closed rahegi.
+Caller-supplied dispatch metadata is stored as UNVERIFIED only. No trusted IDE/provider attestation verifier is currently connected, so the Engine gate must reject all unverified receipts and keep the implementation gate BLOCKED. Do not fabricate worker IDs, execution IDs, timestamps or proof.
 
+For every IMPLEMENT Engineer, Orchestrator prepares a non-empty task-derived manifest covering capabilities, permission scopes, domain permissions and host tools. The Engineer execution context returns this manifest. record_engineer_preflight accepts READY only when each evidence map has exactly the manifest's keys and all items are actually AVAILABLE. Orchestrator and Intelligent Engine independently recheck the manifest. Empty, partial or mismatched evidence cannot pass.
 
-## Passive evidence gateway and concurrency boundary
+MCP assign_implementation_engineers stores the requested owner list as SUBMITTED_UNVERIFIED. It does not authorize execution. Intelligent Engine independently validates the 25/25 cohort, trusted dispatch attestation, exact IMPLEMENT owner list and preflight evidence.
 
-MCP tool calls perform basic input validation and store raw evidence only. Assessment sequencing, assignment acceptance, task progression, retry/recovery and workflow decisions belong to Intelligent Agent; Intelligent Engine independently audits evidence. The MCP assignment tool returns SUBMITTED_UNVERIFIED and never grants implementation permission.
-
-Mutating MCP session tools and Tool Manager state tools are serialized within one MCP server process and use unique atomic temporary files. Experience_Store.py additionally uses cross-process file locking. Running multiple MCP server processes against the same JSON session state is unsupported until a shared transactional database replaces the JSON store.
-
-## Trusted parallel dispatch and preflight
-
-No number of caller-supplied worker IDs, execution IDs, overlapping timestamps or evidence references can prove independent workers. A trusted IDE/provider attestation verifier is required for both capability probes and individual dispatch receipts. No such verifier is currently integrated, therefore the 25-worker gate must remain BLOCKED and must not be bypassed by serial dispatch.
-
-A READY preflight requires a non-empty task-derived manifest for all four categories: capabilities, permission scopes, domain permissions and host tools. The evidence keys must exactly match that manifest. Empty, partial or mismatched maps cannot produce READY.
-
-Tool installation requires exact version pins and SHA-256 hashes for the complete dependency closure, HTTPS PyPI and pip hash enforcement. Tool cleanup returns BLOCKED and deletes nothing until a trusted active-consumer registry verifier is integrated.
+Validated Experience Store lessons can be retrieved before work and recorded after evidence-backed work. Experience_Store.py protects concurrent writers using cross-process locking and atomic replacement.
