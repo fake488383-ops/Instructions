@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -24,13 +26,62 @@ def _read(path: Path) -> dict[str, Any]:
     return value
 
 
+
+@contextmanager
+def _exclusive_store_lock(path: Path):
+    """Cross-process lock for Windows and POSIX writers."""
+    lock_path = path.with_name(path.name + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+            handle.seek(0)
+            if handle.read(1) == b"":
+                handle.write(b"0")
+                handle.flush()
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _atomic_write(path: Path, data: dict[str, Any]) -> None:
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n",
+            prefix=f".{path.name}.", suffix=".tmp",
+            dir=path.parent, delete=False,
+        ) as handle:
+            temporary_name = handle.name
+            json.dump(data, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_name, path)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
+
 def retrieve_lessons(engineer: str, *, domain: str | None = None,
                      include_proposals: bool = False,
                      store_path: str | Path = DEFAULT_STORE) -> list[dict[str, Any]]:
     """Return validated lessons for an Engineer; proposals are opt-in."""
     if not engineer.strip():
         raise ValueError("engineer is required.")
-    data = _read(Path(store_path))
+    path = Path(store_path)
+    with _exclusive_store_lock(path):
+        data = _read(path)
     results = []
     for item in data["lessons"]:
         if item.get("engineer") != engineer:
@@ -46,7 +97,7 @@ def retrieve_lessons(engineer: str, *, domain: str | None = None,
 def record_lesson(*, task_id: str, engineer: str, domain: str, lesson: str,
                   evidence_ref: str, validation_status: str = "VALIDATED",
                   store_path: str | Path = DEFAULT_STORE) -> dict[str, Any]:
-    """Atomically persist one reusable lesson with traceable evidence."""
+    """Persist one reusable lesson under a cross-process lock and atomic replace."""
     fields = {"task_id": task_id, "engineer": engineer, "domain": domain,
               "lesson": lesson, "evidence_ref": evidence_ref}
     if any(not isinstance(value, str) or not value.strip() for value in fields.values()):
@@ -58,19 +109,18 @@ def record_lesson(*, task_id: str, engineer: str, domain: str, lesson: str,
         raise ValueError("Lesson or evidence reference exceeds the supported length.")
     path = Path(store_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = _read(path)
     identity = (task_id, engineer, domain, lesson.strip(), evidence_ref.strip())
-    for existing in data["lessons"]:
-        key = (existing.get("task_id"), existing.get("engineer"), existing.get("domain"),
-               existing.get("lesson"), existing.get("evidence_ref"))
-        if key == identity:
-            return {"status": "DUPLICATE", "lesson": existing}
-    item = {**fields, "lesson": lesson.strip(), "evidence_ref": evidence_ref.strip(),
-            "validation_status": status, "recorded_at": datetime.now(timezone.utc).isoformat()}
-    data["lessons"].append(item)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(temporary, path)
+    with _exclusive_store_lock(path):
+        data = _read(path)
+        for existing in data["lessons"]:
+            key = (existing.get("task_id"), existing.get("engineer"), existing.get("domain"),
+                   existing.get("lesson"), existing.get("evidence_ref"))
+            if key == identity:
+                return {"status": "DUPLICATE", "lesson": existing}
+        item = {**fields, "lesson": lesson.strip(), "evidence_ref": evidence_ref.strip(),
+                "validation_status": status, "recorded_at": datetime.now(timezone.utc).isoformat()}
+        data["lessons"].append(item)
+        _atomic_write(path, data)
     return {"status": "STORED", "lesson": item}
 
 
