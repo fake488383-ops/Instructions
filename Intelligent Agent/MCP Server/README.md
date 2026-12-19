@@ -50,4 +50,9 @@ cd "Intelligent Agent/MCP Server"
 python -m unittest discover -s Tests -v
 ```
 
+Intelligent Agent orchestrator tests (repository root se run karein):
+```powershell
+python -m unittest discover -s "Intelligent Agent/Tests" -v
+```
+
 Passing unit tests alone do not prove live IDE connectivity, 25 Engineer activations, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host.
