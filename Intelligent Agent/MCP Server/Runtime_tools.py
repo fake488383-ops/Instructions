@@ -760,7 +760,23 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                         (root / "Intelligent Agent" / "Runtime" / "tasks").resolve()
                     )
                 )
-                allowed = prepare_ok or validate_ok
+                checkpoint_ok = (
+                    len(argv) == 12 and argv[1] == "checkpoint"
+                    and argv[2] == "--task-id" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", argv[3]) is not None
+                    and argv[4] == "--state" and argv[5] in {
+                        "RECEIVED", "ASSESSING", "ASSESSMENT_COMPLETE", "PREFLIGHT",
+                        "IMPLEMENTING", "SELF_TEST", "QA", "REPAIR", "COMPLETED", "BLOCKED"
+                    }
+                    and argv[6] == "--summary" and bool(argv[7].strip())
+                    and argv[8] == "--evidence-ref" and bool(argv[9].strip())
+                    and argv[10] == "--idempotency-key" and bool(argv[11].strip())
+                )
+                resume_ok = (
+                    len(argv) == 4 and argv[1] == "resume"
+                    and argv[2] == "--task-id"
+                    and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", argv[3]) is not None
+                )
+                allowed = prepare_ok or validate_ok or checkpoint_ok or resume_ok
             if len(argv) >= 4 and argv[:2] == ["-m", "pytest"]:
                 allowed = all(value in {"-q", "-v", "-vv", "--maxfail=1"} or safe_relative_argument(value)
                               for value in argv[2:]) and any(safe_relative_argument(value) for value in argv[2:])
