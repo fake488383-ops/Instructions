@@ -622,11 +622,16 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
     all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(domain_permissions.values()) + list(host_tools.values())
     if normalized == "READY" and any(str(value).upper() != "AVAILABLE" for value in all_values):
         raise ValueError("READY requires every capability, permission scope and required host tool to be AVAILABLE.")
+    preflight_records = task.setdefault("domain_preflight", {})
+    existing_record = preflight_records.get(engineer_name)
+    normalized_manifest = required_manifest or {}
+    if isinstance(existing_record, dict) and existing_record.get("required_manifest") != normalized_manifest:
+        raise ValueError("A task's Engineer preflight requirement manifest is immutable once recorded.")
     record = {"status": normalized, "capabilities": capabilities,
               "permission_scopes": permission_scopes, "domain_permissions": domain_permissions, "host_tools": host_tools,
-              "required_manifest": required_manifest or {},
+              "required_manifest": normalized_manifest,
               "evidence_ref": evidence_ref.strip(), "recorded_at": _now()}
-    task.setdefault("domain_preflight", {})[engineer_name] = record
+    preflight_records[engineer_name] = record
     _save_session()
     return {"status": "PREFLIGHT_RECORDED", "task_id": task_id, "engineer": engineer_name,
             "preflight_status": normalized}
