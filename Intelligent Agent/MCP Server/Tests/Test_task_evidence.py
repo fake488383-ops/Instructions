@@ -55,6 +55,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(status["engineers_required"], 25)
         self.assertEqual(status["engineers_assessed"], 25)
         self.assertEqual(status["assessment_decisions"]["Frontend Engineer"]["decision"], "IMPLEMENT")
+        self.assertEqual(len(status["dispatch_receipts"]), 25)
+        self.assertEqual(status["domain_preflight"]["Frontend Engineer"]["status"], "READY")
         self.assertEqual(status["implementation_engineers_required"], 1)
 
     def test_implementation_requires_real_dispatch_receipts_and_preflight(self):
