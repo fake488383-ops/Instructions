@@ -561,7 +561,7 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
     return {"status": "UNVERIFIED_RECEIPT_RECORDED", "task_id": task_id,
             "engineer": engineer_name, "receipt_count": len(receipts),
             "required_receipts": len(ENGINEER_NAMES),
-            "implementation_gate": "Intelligent Agent Runtime and Intelligent Engine must validate all 25 distinct actual receipts, shared cohort, overlapping execution windows and evidence references. Provenance remains caller/client-reported unless a trusted verifier is available."}
+            "implementation_gate": "Intelligent Agent Runtime and Intelligent Engine validate all 25 actual role-specific assessment responses, unique execution IDs and evidence. This optional receipt is retained only when the host genuinely supplies the metadata; provenance remains client-reported unless a trusted verifier is available."}
 
 
 @mcp.tool()
