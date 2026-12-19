@@ -40,7 +40,7 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None, verif
     separately. Never manufacture receipts or claim provider attestation.
     """
     if evidence is None:
-        return True, "Native parallel-subagent dispatch was requested; actual 25-worker results and overlapping execution evidence remain mandatory."
+        return True, "Native parallel-subagent dispatch was requested; actual 25 role-specific results and unique execution IDs remain mandatory."
     if not isinstance(evidence, dict):
         return False, "Parallel capability evidence must be an object when supplied."
     required = ("client", "version", "dispatch_method", "independent_workers", "verified",
