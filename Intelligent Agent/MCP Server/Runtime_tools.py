@@ -127,11 +127,11 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         usage_path.parent.mkdir(parents=True, exist_ok=True)
         temporary_name = None
         try:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\\n",
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
                     prefix=".tool_usage.", suffix=".tmp", dir=usage_path.parent, delete=False) as handle:
                 temporary_name = handle.name
                 json.dump(value, handle, ensure_ascii=False, indent=2)
-                handle.write("\\n")
+                handle.write("\n")
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary_name, usage_path)
@@ -310,7 +310,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                         requirements_path = requirements.name
                         for spec in missing:
                             package_name, package_version, digest = parse_locked_spec(spec)
-                            requirements.write(f"{package_name}=={package_version} --hash=sha256:{digest}\\n")
+                            requirements.write(f"{package_name}=={package_version} --hash=sha256:{digest}\n")
                     completed = subprocess.run(
                         [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
                          "--require-hashes", "--no-deps", "--index-url", "https://pypi.org/simple",
