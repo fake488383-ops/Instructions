@@ -23,7 +23,24 @@ DOMAIN_ENGINEERS = ENGINEERS[:23]
 DECISIONS = {"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
 
 
-def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_available: bool) -> dict[str, Any]:
+def validate_parallel_capability_evidence(evidence: dict[str, Any] | None) -> tuple[bool, str]:
+    """Accept only an explicit, current-client capability attestation; a CLI flag is not proof."""
+    if not isinstance(evidence, dict):
+        return False, "No structured parallel-subagent capability evidence was supplied."
+    required = ("client", "version", "dispatch_method", "independent_workers", "verified")
+    missing = [key for key in required if key not in evidence]
+    if missing:
+        return False, "Capability evidence is missing: " + ", ".join(missing)
+    workers = evidence.get("independent_workers")
+    if evidence.get("verified") is not True or not isinstance(workers, int) or isinstance(workers, bool) or workers < 25:
+        return False, "Evidence does not verify capacity for 25 independent parallel workers."
+    if not all(str(evidence.get(key, "")).strip() for key in ("client", "version", "dispatch_method")):
+        return False, "Client, version, and dispatch_method must be non-empty."
+    return True, "Verified current-client capacity for at least 25 independent workers."
+
+
+def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_available: bool,
+                              parallel_capability_evidence: dict[str, Any] | None = None) -> dict[str, Any]:
     """Create one dispatch manifest for all 25 independent assessments."""
     if not task_id.strip() or not prompt.strip():
         raise ValueError("task_id and prompt are required.")
@@ -37,12 +54,15 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
         }
         for role in ENGINEERS
     ]
-    if not parallel_subagents_available:
+    capability_verified, capability_reason = validate_parallel_capability_evidence(
+        parallel_capability_evidence if parallel_subagents_available else None
+    )
+    if not capability_verified:
         return {
             "status": "BLOCKED",
             "task_id": task_id,
             "dispatch_mode": "PARALLEL_SUBAGENTS_REQUIRED",
-            "reason": "The connected IDE client does not expose verified independent parallel subagent dispatch.",
+            "reason": capability_reason,
             "required_engineer_count": len(ENGINEERS),
             "members": members,
             "implementation_allowed": False,
@@ -51,6 +71,7 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
         "status": "READY_TO_DISPATCH",
         "task_id": task_id,
         "dispatch_mode": "ONE_PARALLEL_25_ENGINEER_COHORT",
+        "parallel_capability_evidence": parallel_capability_evidence,
         "required_engineer_count": len(ENGINEERS),
         "members": members,
         "shared_task_prompt": prompt,
@@ -184,15 +205,26 @@ def _main() -> None:
     prepare = sub.add_parser("prepare")
     prepare.add_argument("--task-id", required=True)
     prepare.add_argument("--prompt", required=True)
-    prepare.add_argument("--parallel-subagents", action="store_true")
+    prepare.add_argument("--parallel-subagents", action="store_true",
+                         help="Client claims parallel support; not sufficient without structured evidence.")
+    prepare.add_argument("--parallel-capability-evidence",
+                         help="Path to JSON evidence inside Intelligent Agent/runtime/tasks/ proving 25 independent workers.")
     validate = sub.add_parser("validate")
     validate.add_argument("--task-id", required=True)
     validate.add_argument("--reports-file", required=True)
     args = parser.parse_args()
     if args.command == "prepare":
+        evidence = None
+        if args.parallel_capability_evidence:
+            evidence_path = Path(args.parallel_capability_evidence).resolve()
+            tasks_root = (Path(__file__).resolve().parents[1] / "runtime" / "tasks").resolve()
+            if not evidence_path.is_relative_to(tasks_root) or not evidence_path.is_file():
+                raise ValueError("Parallel capability evidence must be an existing JSON file inside Intelligent Agent/runtime/tasks/.")
+            evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
         result = prepare_assessment_cohort(
             args.task_id, args.prompt,
             parallel_subagents_available=args.parallel_subagents,
+            parallel_capability_evidence=evidence,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if result["status"] == "BLOCKED":
