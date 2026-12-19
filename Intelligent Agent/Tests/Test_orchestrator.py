@@ -66,6 +66,22 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
 
+    def test_qa_findings_route_only_to_evidenced_domain_owners(self):
+        result = orchestrator.route_qa_findings([
+            {"responsible_engineer": "Backend Engineer", "summary": "Fix API defect", "evidence": "Failing assertion"},
+            {"responsible_engineer": "Unknown Engineer", "summary": "Unowned issue", "evidence": "Log"},
+        ])
+        self.assertEqual(result["repair_assignments"][0]["engineer"], "Backend Engineer")
+        self.assertEqual(len(result["unresolved_findings"]), 1)
+
+    def test_final_report_payload_contains_all_25_and_separate_contributors(self):
+        validation = orchestrator.validate_assessment_cohort("task-1", self._reports())
+        payload = orchestrator.build_final_report_payload(
+            "task-1", "Implement feature", validation, [{"engineer": "Backend Engineer", "status": "PASS"}], {}
+        )
+        self.assertEqual(len(payload["assessments"]), 25)
+        self.assertEqual(payload["implementation_contributors"], ["Backend Engineer"])
+
 
 if __name__ == "__main__":
     unittest.main()
