@@ -613,6 +613,7 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
         for category, evidence_map in all_groups.items():
             required = required_manifest.get(category)
             if (not isinstance(required, list) or not required
+                    or not all(isinstance(value, str) and value.strip() for value in required)
                     or len(required) != len(set(required))
                     or set(evidence_map) != set(required)):
                 raise ValueError(f"READY {category} evidence keys must exactly match its non-empty immutable task requirement manifest.")
