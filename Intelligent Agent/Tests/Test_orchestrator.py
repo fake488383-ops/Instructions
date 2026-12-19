@@ -25,11 +25,22 @@ class OrchestratorTests(unittest.TestCase):
 
     def test_prepare_creates_one_parallel_cohort_of_25(self):
         result = orchestrator.prepare_assessment_cohort(
-            "task-1", "Implement feature", parallel_subagents_available=True
+            "task-1", "Implement feature", parallel_subagents_available=True,
+            parallel_capability_evidence={
+                "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
+                "independent_workers": 25, "verified": True,
+            }
         )
         self.assertEqual(result["status"], "READY_TO_DISPATCH")
         self.assertEqual(result["dispatch_mode"], "ONE_PARALLEL_25_ENGINEER_COHORT")
         self.assertEqual(len(result["members"]), 25)
+        self.assertFalse(result["implementation_allowed"])
+
+    def test_unverified_parallel_capability_evidence_blocks(self):
+        result = orchestrator.prepare_assessment_cohort(
+            "task-1", "Implement feature", parallel_subagents_available=True
+        )
+        self.assertEqual(result["status"], "BLOCKED")
         self.assertFalse(result["implementation_allowed"])
 
     def test_missing_parallel_subagent_capability_blocks_instead_of_serializing(self):
@@ -38,6 +49,13 @@ class OrchestratorTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "BLOCKED")
         self.assertFalse(result["implementation_allowed"])
+
+    def test_parallel_capability_evidence_requires_25_workers(self):
+        ok, _ = orchestrator.validate_parallel_capability_evidence({
+            "client": "IDE", "version": "1", "dispatch_method": "subagents",
+            "independent_workers": 24, "verified": True,
+        })
+        self.assertFalse(ok)
 
     def test_all_25_decisions_select_only_implement_domain_owner(self):
         result = orchestrator.validate_assessment_cohort("task-1", self._reports())
