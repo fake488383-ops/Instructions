@@ -30,9 +30,9 @@ The team contains exactly these 25 roles, in this canonical assessment order. Do
 
 ## Mandatory assessment and implementation policy
 
-For every DO Task, Intelligent Agent activates all 25 Engineers exactly once in canonical order for an independent, meaningful assessment. Each Engineer returns domain-specific findings, risks, dependencies, improvement opportunities, or an evidence-backed NO_CHANGE rationale. No role may be silently skipped. Assessment does not mean every Engineer must edit files.
+For every DO Task, Intelligent Agent dispatches all 25 Engineers together as one independent parallel assessment cohort. The connected IDE AI Agent must use verified parallel subagent capability; if unavailable, report BLOCKED rather than silently changing the workflow to serial activation. Collect all distinct role-specific results first, then record them in canonical order. Every Engineer returns exactly one evidence-backed decision: IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED, with domain findings, risks, dependencies, and improvement opportunities. No role may be silently skipped.
 
-After collecting all 25 assessments, Intelligent Agent assigns implementation only to relevant Domain Engineers (the first 23 roles). Each Engineer owns only its domain, performs its own basic testing, fixes domain defects, and reports actual evidence. QA Engineers assess every task but perform final QA only where applicable.
+No Engineer may create, edit, delete, or otherwise modify project files during assessment. Only after all 25 valid decisions are collected (25/25) and no BLOCKED decision remains may Intelligent Agent assign implementation to first-23 Domain Engineers whose decision is IMPLEMENT. NO_ACTION_REQUIRED Engineers report their reason and make no changes. Each implementing Engineer owns only its domain, performs basic domain testing, fixes domain defects, and reports actual evidence. QA Engineers assess every task and retain independent final-QA responsibilities.
 
 ## Operational ownership
 
@@ -61,7 +61,7 @@ The Owner grants standing authorization for project/workspace actions within the
 
 ## Tools
 
-There is no mandatory global tool baseline. Each Engineer checks compatible existing host/shared tools first and discovers or installs a tool only when its current task genuinely requires it. Reuse existing installations and avoid duplicates. Tool installation must use the connected IDE AI Agent and authorized MCP capability; verify actual result and path. Do not create Engineer-local Tools directories. There is no Tool Manager actor or folder. Task-required Python packages use the managed runtime dependency target only when needed.
+The shared Tool Manager exists at `Intelligent Agent/Tool Manager/`. Each Engineer checks compatible host tools and this shared location first. If a task genuinely requires a missing tool, report the requirement and evidence to Intelligent Agent; Intelligent Agent coordinates the authorized Tool Manager installation. The current automated installer supports Python packages only. Native SDKs, compilers, desktop applications, and other non-Python tools must not be claimed as installed; if no authorized installer exists, report the prerequisite as BLOCKED. Reuse compatible installations and avoid duplicates. Do not create Engineer-local Tools directories.
 
 ## Verification and generated files
 
