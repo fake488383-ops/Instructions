@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 from typing import Any
 
 ENGINEERS = (
@@ -27,14 +28,14 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None) -> tu
     """Accept only an explicit, current-client capability attestation; a CLI flag is not proof."""
     if not isinstance(evidence, dict):
         return False, "No structured parallel-subagent capability evidence was supplied."
-    required = ("client", "version", "dispatch_method", "independent_workers", "verified")
+    required = ("client", "version", "dispatch_method", "independent_workers", "verified", "probe_id", "verified_by", "evidence_ref", "observed_at")
     missing = [key for key in required if key not in evidence]
     if missing:
         return False, "Capability evidence is missing: " + ", ".join(missing)
     workers = evidence.get("independent_workers")
     if evidence.get("verified") is not True or not isinstance(workers, int) or isinstance(workers, bool) or workers < 25:
         return False, "Evidence does not verify capacity for 25 independent parallel workers."
-    if not all(str(evidence.get(key, "")).strip() for key in ("client", "version", "dispatch_method")):
+    if not all(str(evidence.get(key, "")).strip() for key in ("client", "version", "dispatch_method", "probe_id", "verified_by", "evidence_ref", "observed_at")):
         return False, "Client, version, and dispatch_method must be non-empty."
     return True, "Verified current-client capacity for at least 25 independent workers."
 
@@ -51,6 +52,8 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
             "decision_required": sorted(DECISIONS),
             "assessment_only": True,
             "file_changes_allowed": False,
+            "experience_retrieval_required_before_substantial_work": True,
+            "capability_permission_preflight_required_before_execution": True,
         }
         for role in ENGINEERS
     ]
@@ -81,12 +84,17 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
     }
 
 
-def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]]) -> dict[str, Any]:
+def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], preflight_results: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     """Validate all 25 independent results and derive the only permitted owners."""
     if not task_id.strip():
         raise ValueError("task_id is required.")
     by_role: dict[str, dict[str, Any]] = {}
     invalid: list[dict[str, str]] = []
+    worker_ids: set[str] = set()
+    execution_ids: set[str] = set()
+    dispatch_sessions: set[str] = set()
+    dispatch_windows: list[tuple[Any, Any, str]] = []
+    from datetime import datetime
     for report in reports:
         if not isinstance(report, dict):
             invalid.append({"engineer": "UNKNOWN", "reason": "Report must be an object."})
@@ -108,17 +116,53 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]]) -> d
         if not str(report.get("summary", "")).strip() or not str(report.get("evidence", "")).strip():
             invalid.append({"engineer": role, "reason": "A domain finding and evidence are required."})
             continue
+        receipt = report.get("dispatch_receipt")
+        if not isinstance(receipt, dict):
+            invalid.append({"engineer": role, "reason": "Missing independent dispatch receipt."})
+            continue
+        worker_id = str(receipt.get("worker_id", "")).strip()
+        execution_id = str(report.get("execution_id", "")).strip()
+        session_id = str(receipt.get("dispatch_session_id", "")).strip()
+        evidence_ref = str(receipt.get("evidence_ref", "")).strip()
+        try:
+            started = datetime.fromisoformat(str(receipt.get("started_at", "")))
+            completed = datetime.fromisoformat(str(receipt.get("completed_at", "")))
+            if completed <= started:
+                raise ValueError("invalid interval")
+        except (TypeError, ValueError):
+            invalid.append({"engineer": role, "reason": "Dispatch receipt requires valid started_at/completed_at timestamps."})
+            continue
+        if not worker_id or not execution_id or not session_id or not evidence_ref:
+            invalid.append({"engineer": role, "reason": "Dispatch receipt requires worker_id, execution_id, session ID and evidence_ref."})
+            continue
+        if worker_id in worker_ids or execution_id in execution_ids:
+            invalid.append({"engineer": role, "reason": "Worker IDs and execution IDs must be unique."})
+            continue
+        worker_ids.add(worker_id)
+        execution_ids.add(execution_id)
+        dispatch_sessions.add(session_id)
+        dispatch_windows.append((started, completed, role))
         by_role[role] = {**report, "decision": decision}
+
+    if len(dispatch_sessions) > 1:
+        invalid.append({"engineer": "COHORT", "reason": "All workers must belong to one dispatch session."})
+    if len(dispatch_windows) == len(ENGINEERS):
+        if max(x[0] for x in dispatch_windows) >= min(x[1] for x in dispatch_windows):
+            invalid.append({"engineer": "COHORT", "reason": "Receipts do not prove overlapping parallel execution."})
 
     missing = [role for role in ENGINEERS if role not in by_role]
     blocked = [role for role in ENGINEERS if role in by_role and by_role[role]["decision"] == "BLOCKED"]
     owners = [role for role in DOMAIN_ENGINEERS
               if role in by_role and by_role[role]["decision"] == "IMPLEMENT"]
-    complete = not missing and not invalid and not blocked
+    owners = [role for role in DOMAIN_ENGINEERS if role in by_role and by_role[role]["decision"] == "IMPLEMENT"]
+    preflight_results = preflight_results or {}
+    missing_preflight = [role for role in owners if not isinstance(preflight_results.get(role), dict)]
+    blocked_preflight = [role for role in owners if isinstance(preflight_results.get(role), dict) and preflight_results[role].get("status") != "READY"]
+    complete = not missing and not invalid and not blocked and not missing_preflight and not blocked_preflight
     return {
         "status": "READY_FOR_IMPLEMENTATION_ASSIGNMENT" if complete else
                   "WAITING_FOR_ASSESSMENTS" if missing else
-                  "ASSESSMENT_BLOCKED" if blocked else "ASSESSMENT_INVALID",
+                  "ASSESSMENT_BLOCKED" if blocked else "PREFLIGHT_REQUIRED" if missing_preflight else "PREFLIGHT_BLOCKED" if blocked_preflight else "ASSESSMENT_INVALID",
         "task_id": task_id,
         "assessment_count": len(by_role),
         "required_assessment_count": len(ENGINEERS),
@@ -134,6 +178,8 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]]) -> d
             for role in ENGINEERS if role in by_role
         },
         "implementation_owners": owners if complete else [],
+        "missing_preflight": missing_preflight,
+        "blocked_preflight": blocked_preflight,
         "implementation_allowed": complete,
         "qa_owners": ["QA Automation Engineer", "QA Testing Engineer"],
     }
@@ -167,6 +213,38 @@ def evaluate_domain_preflight(*, required_capabilities: list[str], capability_re
         "host_tools": tools,
         "policy": "Capability declarations do not prove tool installation and never grant permission.",
     }
+
+
+def prepare_engineer_execution_context(engineer: str, *, required_capabilities: list[str], capability_registry: dict[str, Any], required_scopes: list[str], granted_scopes: list[str], required_tools: list[str], available_tools: list[str], domain: str | None = None, store_path: str | Path | None = None) -> dict[str, Any]:
+    """Retrieve validated Engineer lessons and perform mandatory capability/permission/tool preflight."""
+    import importlib.util
+    store_file = Path(__file__).resolve().parent / "Experience_Store.py"
+    spec = importlib.util.spec_from_file_location("intelligent_agent_experience_store", store_file)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Experience Store module could not be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    kwargs = {"domain": domain}
+    if store_path is not None:
+        kwargs["store_path"] = store_path
+    lessons = module.retrieve_lessons(engineer, **kwargs)
+    preflight = evaluate_domain_preflight(required_capabilities=required_capabilities, capability_registry=capability_registry, required_scopes=required_scopes, granted_scopes=granted_scopes, required_tools=required_tools, available_tools=available_tools)
+    return {"engineer": engineer, "validated_lessons": lessons, "experience_store_status": "LOADED", "preflight": preflight, "execution_allowed": preflight["status"] == "READY"}
+
+
+def record_engineer_experience(*, task_id: str, engineer: str, domain: str, lesson: str, evidence_ref: str, validation_status: str = "VALIDATED", store_path: str | Path | None = None) -> dict[str, Any]:
+    """Persist a reusable lesson after verified work through the shared Experience Store."""
+    import importlib.util
+    store_file = Path(__file__).resolve().parent / "Experience_Store.py"
+    spec = importlib.util.spec_from_file_location("intelligent_agent_experience_store", store_file)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Experience Store module could not be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    kwargs = {"task_id": task_id, "engineer": engineer, "domain": domain, "lesson": lesson, "evidence_ref": evidence_ref, "validation_status": validation_status}
+    if store_path is not None:
+        kwargs["store_path"] = store_path
+    return module.record_lesson(**kwargs)
 
 
 def route_qa_findings(findings: list[dict[str, Any]]) -> dict[str, Any]:
