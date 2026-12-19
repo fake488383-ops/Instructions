@@ -17,15 +17,15 @@ SYSTEM_ROOT = AGENT_ROOT.parent
 REPOSITORY_ROOT = SYSTEM_ROOT.parent
 ENGINEER_TEAM_ROOT = SYSTEM_ROOT / "Engineer Team"
 MCP_SERVER_ROOT = SYSTEM_ROOT / "MCP Server"
-REPORTS_ROOT = AGENT_ROOT / "runtime" / "reports"
-TASKS_ROOT = AGENT_ROOT / "runtime" / "tasks"
+REPORTS_ROOT = AGENT_ROOT / "Runtime" / "reports"
+TASKS_ROOT = AGENT_ROOT / "Runtime" / "tasks"
 
 # The host AI agent remains responsible for workspace execution.
 AI_AGENT_NAME = os.getenv("INTELLIGENT_AI_AGENT", "Kilo Code")
 # Operational data retention: one fixed 30-day limit.
 RETENTION_DAYS = 30
 CLEANUP_INTERVAL_HOURS = 24
-RUNTIME_ROOT = AGENT_ROOT / "runtime"
+RUNTIME_ROOT = AGENT_ROOT / "Runtime"
 TEMP_ROOT = RUNTIME_ROOT / "temp"
 LOGS_ROOT = RUNTIME_ROOT / "logs"
 ARTIFACTS_ROOT = RUNTIME_ROOT / "artifacts"
@@ -1156,7 +1156,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
 
 def load_readiness_evidence(session_path: Path | None = None) -> dict[str, Any]:
     """Load the MCP gateway's raw session evidence without modifying it."""
-    path = session_path or (MCP_SERVER_ROOT / "runtime" / "session.json")
+    path = session_path or (MCP_SERVER_ROOT / "Runtime" / "session.json")
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
         return value if isinstance(value, dict) else {}
@@ -1285,7 +1285,7 @@ from typing import Any
 
 MANAGED_DEPENDENCIES_ROOT = "Intelligent Agent/Tool Manager"
 ENGINE_ROOT = Path(__file__).resolve().parent.parent
-TOOL_USAGE_PATH = ENGINE_ROOT / "runtime" / "tool_usage.json"
+TOOL_USAGE_PATH = ENGINE_ROOT / "Runtime" / "tool_usage.json"
 UNUSED_TOOL_RETENTION_DAYS = 30
 
 
@@ -1638,7 +1638,7 @@ def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
 
     if not task_id or not task_id.strip():
         raise ValueError("task_id must not be empty.")
-    session_path = MCP_SERVER_ROOT / "runtime" / "session.json"
+    session_path = MCP_SERVER_ROOT / "Runtime" / "session.json"
     try:
         session = json.loads(session_path.read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
