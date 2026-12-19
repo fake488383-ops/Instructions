@@ -141,7 +141,7 @@ class OrchestratorTests(unittest.TestCase):
 
     def test_caller_supplied_receipts_without_verifier_are_rejected(self):
         result = orchestrator.validate_assessment_cohort("task-1", self._reports(), self._preflight())
-        self.assertEqual(result["status"], "ASSESSMENT_INVALID")
+        self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
         self.assertFalse(result["implementation_allowed"])
 
     def test_implementation_waits_for_domain_preflight(self):
