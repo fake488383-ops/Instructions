@@ -71,6 +71,14 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(ready["dispatch_mode"], "ONE_PARALLEL_25_ENGINEER_COHORT")
         self.assertEqual(len(ready["members"]), 25)
         self.assertFalse(ready["implementation_allowed"])
+        for member in ready["members"]:
+            task_args = member["native_task_tool"]["arguments"]
+            self.assertEqual(member["native_task_tool"]["tool"], "task")
+            self.assertEqual(task_args["subagent_type"], "general")
+            self.assertTrue(task_args["description"])
+            self.assertIn(member["engineer"], task_args["prompt"])
+            self.assertTrue(task_args["background"])
+            self.assertIn(member["instruction_path"], task_args["prompt"])
 
     def test_missing_parallel_subagent_capability_blocks_instead_of_serializing(self):
         result = orchestrator.prepare_assessment_cohort(
