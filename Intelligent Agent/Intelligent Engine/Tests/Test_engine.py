@@ -53,12 +53,18 @@ class CoordinationManagerTests(unittest.TestCase):
         result = evaluate_engineering_gate({"task_id": "t1",
             "assessment_decisions": _assessment_decisions(["Backend Engineer", "Frontend Engineer"]),
             "selected_engineers": ["Backend Engineer", "Frontend Engineer"],
+            "domain_preflight": {"Backend Engineer": {"status": "READY"}, "Frontend Engineer": {"status": "READY"}},
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "status": "PASS", "completed_work": "Backend contribution completed.",
                 "evidence": ["backend evidence"],
                 "self_test": {"outcome": "PASS", "checks": ["backend test"], "evidence": ["exit 0"]}}}})
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(result["missing_reports"], ["Frontend Engineer"])
+
+    def test_engineering_gate_blocks_implementation_without_preflight(self):
+        result = evaluate_engineering_gate({"task_id": "t1", "assessment_decisions": _assessment_decisions(["Backend Engineer"]), "selected_engineers": ["Backend Engineer"], "engineer_reports": {}})
+        self.assertEqual(result["status"], "PREFLIGHT_REQUIRED")
+        self.assertFalse(result["passed"])
 
     def test_engineering_gate_requires_all_25_assessment_decisions(self):
         result = evaluate_engineering_gate({
@@ -97,6 +103,7 @@ class CoordinationManagerTests(unittest.TestCase):
         task = {"task_id": "t1",
             "assessment_decisions": _assessment_decisions(["Backend Engineer"]),
             "selected_engineers": ["Backend Engineer"],
+            "domain_preflight": {"Backend Engineer": {"status": "READY"}},
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "status": "PASS", "completed_work": "Backend implementation completed.",
                 "evidence": ["implementation evidence"],
