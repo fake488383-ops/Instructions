@@ -281,7 +281,7 @@ Tool Manager flat rahega; category-wise/domain-wise folders nahi banenge. Python
 
 ## Enforced cohort, experience and preflight gates
 
-Caller-supplied worker IDs, execution IDs, timestamps aur evidence references independent 25-worker dispatch ka proof nahi. Trusted IDE/provider attestation verifier ke baghair cohort BLOCKED rahega; serial fallback allowed nahi. MCP receipts ko UNVERIFIED store karta hai. Intelligent Agent assignment request bhi SUBMITTED_UNVERIFIED hoti hai; Intelligent Engine independent gate hi acceptance decide karta hai.
+MCP receipts caller/IDE-client-reported evidence hain, cryptographic provider attestation nahi. Provider verifier optional hai; agar available ho to validate karo. Agar available na ho, to 25 distinct worker IDs aur execution IDs, one shared cohort session, overlapping timezone-aware execution windows aur inspectable evidence references validate karo. Actual independent subagent responses lazmi hain; fabricated receipts, profile reads ya serial substitutions reject karo. Intelligent Agent assignment request ko Intelligent Engine ki independent gate validate karegi.
 
 Har IMPLEMENT Engineer ke liye Orchestrator task-derived preflight manifest banata hai. Is mein non-empty capabilities, permission scopes, domain permissions aur host tools ke exact requirements hon. Evidence maps ka key set manifest se exact match kare; empty ya incomplete map READY nahi ho sakta. Experience Store concurrent writers ko cross-process lock aur atomic replacement se protect karta hai. Runtime/Orchestrator.py ke checkpoint/resume functions idempotent task journals Intelligent Agent/Runtime/tasks/ mein persist karte hain.
 
