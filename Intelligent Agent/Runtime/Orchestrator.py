@@ -69,6 +69,22 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
     """Create one dispatch manifest for all 25 independent assessments."""
     if not task_id.strip() or not prompt.strip():
         raise ValueError("task_id and prompt are required.")
+    readiness_mode = any(marker in prompt.casefold() for marker in ("follow agents.md", "readiness_only", "readiness verification"))
+    readiness_report_contract = (
+        "This is the initial READINESS_ONLY run: do not implement product features or edit application source. "
+        "Return top-level status='PASS' only if you actually activated and inspected your role; include the same unique execution_id "
+        "at top level and inside evidence. The evidence field MUST be a JSON-encoded object with: role (exact Engineer name), "
+        "result='PASS', execution_id, activation (what you actually did), implementation_status (PRESENT/NOT_PRESENT/PARTIAL), "
+        "domain_readiness (READY/READY_WITH_CONDITIONS/NOT_READY), domain_test_status (PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_TESTED), "
+        "domain_state (current facts), actions (non-empty list of actual actions), and checks (non-empty list of objects with name, "
+        "result='PASS', evidence). For NOT_APPLICABLE include test_not_applicable_reason and discovery_evidence. Do not claim "
+        "unperformed actions or tests. Also return decision, summary, and task_id for cohort tracking."
+        if readiness_mode else
+        "Return one JSON report with engineer, task_id, a unique execution_id for this actual subagent response, decision "
+        "(IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED), domain-specific summary, inspectable evidence, risks, missing requirements, "
+        "required checks, and a reason for any BLOCKED decision. The execution_id is client-reported response identity, not provider "
+        "attestation. Do not invent worker IDs, timestamps, session IDs, or actions/tests you did not perform."
+    )
     members = [
         {
             "engineer": role,
@@ -86,13 +102,8 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
                     "prompt": (
                         f"You are acting as the {role} for task {task_id}. Read and follow "
                         f"{'Intelligent Agent/Engineer Team/' + role + '/Identity/Instruction.md'}. "
-                        f"Assess this task only from your domain: {prompt}. Do not edit or create files. "
-                        "Return one JSON report with engineer, task_id, a unique execution_id for this actual "
-                        "subagent response, decision (IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED), "
-                        "domain-specific summary, inspectable evidence, risks, missing requirements, "
-                        "required checks, and a reason for any BLOCKED decision. The execution_id is "
-                        "client-reported response identity, not provider attestation. Do not invent "
-                        "worker IDs, timestamps, session IDs, or actions/tests you did not perform."
+                        f"Assess this task only from your domain: {prompt}. "
+                        f"{readiness_report_contract} "
                     ),
                     "background": True,
                 },
