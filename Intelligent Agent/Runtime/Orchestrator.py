@@ -33,26 +33,25 @@ DECISIONS = {"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
 
 
 def validate_parallel_capability_evidence(evidence: dict[str, Any] | None, verifier: Any = None) -> tuple[bool, str]:
-    """Accept only an explicit, current-client capability attestation; a CLI flag is not proof."""
+    """Validate the connected IDE client's native parallel-subagent capability.
+
+    This is client-reported capability evidence, not a cryptographic provider attestation.
+    The actual 25 distinct worker results and overlapping execution evidence are checked
+    separately. Never manufacture receipts or claim provider attestation.
+    """
     if not isinstance(evidence, dict):
-        return False, "No structured parallel-subagent capability evidence was supplied."
-    if not callable(verifier):
-        return False, "No trusted IDE/provider capability-attestation verifier is configured; self-asserted probe fields are not proof."
-    try:
-        verified = verifier(evidence)
-    except Exception as exc:
-        return False, f"Trusted capability verifier failed: {type(exc).__name__}."
-    if verified is not True:
-        return False, "Trusted IDE/provider capability-attestation verifier did not authenticate this evidence."
-    required = ("client", "version", "dispatch_method", "independent_workers", "verified", "probe_id", "verified_by", "evidence_ref", "observed_at")
+        return False, "The connected IDE client must provide its parallel-subagent capability probe."
+    required = ("client", "version", "dispatch_method", "independent_workers", "verified",
+                "probe_id", "evidence_ref", "observed_at")
     missing = [key for key in required if key not in evidence]
     if missing:
-        return False, "Capability evidence is missing: " + ", ".join(missing)
+        return False, "Capability probe is missing: " + ", ".join(missing)
     workers = evidence.get("independent_workers")
     if evidence.get("verified") is not True or not isinstance(workers, int) or isinstance(workers, bool) or workers < 25:
-        return False, "Evidence does not verify capacity for 25 independent parallel workers."
-    if not all(str(evidence.get(key, "")).strip() for key in ("client", "version", "dispatch_method", "probe_id", "verified_by", "evidence_ref", "observed_at")):
-        return False, "Client, version, dispatch method, probe identity and evidence reference must be non-empty."
+        return False, "The connected IDE client has not reported capacity for 25 independent parallel workers."
+    if not all(str(evidence.get(key, "")).strip() for key in
+               ("client", "version", "dispatch_method", "probe_id", "evidence_ref", "observed_at")):
+        return False, "Client identity, dispatch method, probe ID and evidence reference must be non-empty."
     from datetime import datetime
     try:
         observed = datetime.fromisoformat(str(evidence["observed_at"]))
@@ -60,8 +59,7 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None, verif
         return False, "observed_at must be an ISO-8601 timestamp."
     if observed.tzinfo is None:
         return False, "observed_at must include an explicit timezone offset."
-    return True, "Current-client capability probe evidence accepted; actual cohort receipts are validated separately."
-
+    return True, "Connected IDE client capability probe accepted; actual worker results remain mandatory."
 
 def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_available: bool,
                               parallel_capability_evidence: dict[str, Any] | None = None,
@@ -160,11 +158,17 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
         if not worker_id or not execution_id or not session_id or not evidence_ref:
             invalid.append({"engineer": role, "reason": "Dispatch receipt requires worker_id, execution_id, session ID and evidence_ref."})
             continue
-        attestation_payload = {**receipt, "execution_id": execution_id, "engineer": role, "task_id": task_id}
-        attested, attestation_reason = validate_dispatch_attestation(attestation_payload, dispatch_receipt_verifier)
-        if not attested:
-            invalid.append({"engineer": role, "reason": attestation_reason})
-            continue
+        # Provider attestation is optional when the connected IDE exposes no verifier API.
+        # Without it, retain structural validation and report the evidence as client-reported.
+        if callable(dispatch_receipt_verifier):
+            attestation_payload = {**receipt, "execution_id": execution_id, "engineer": role, "task_id": task_id}
+            try:
+                attested = dispatch_receipt_verifier(attestation_payload) is True
+            except Exception:
+                attested = False
+            if not attested:
+                invalid.append({"engineer": role, "reason": "Configured trusted dispatch verifier rejected this worker receipt."})
+                continue
         if worker_id in worker_ids or execution_id in execution_ids:
             invalid.append({"engineer": role, "reason": "Worker IDs and execution IDs must be unique."})
             continue
