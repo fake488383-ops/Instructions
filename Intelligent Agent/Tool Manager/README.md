@@ -30,18 +30,13 @@ Usage metadata ka exact path `Intelligent Agent/Intelligent Engine/Runtime/tool_
 - Sirf installation ya discovery ko actual usage nahi maana jayega.
 - 30-day inactivity `last_used_at` se calculate hogi; never-used package ke liye installation timestamp initial baseline hoga.
 
-## Automatic 30-Day Cleanup
+## 30-Day Cleanup Status
 
-1. Intelligent Engine startup/workflow entry par 30 din se unused managed packages identify karega.
-2. Connected AI Agent eligible candidates ke liye MCP `cleanup_unused_managed_tools` invoke karega.
-3. Call mein active task, active consumer, rollback aur current task requirement ki tool-name lists evidence ke saath di jayengi. Empty list sirf verified-clear check ke liye use hogi, aur cleanup call mein live safety-check evidence required hai.
-4. Cleanup reverse dependencies aur project dependency manifests bhi scan karega.
-5. Sirf woh Python distribution files remove hongi jo verified taur par isi Tool Manager ke andar us package ki ownership mein hain.
-6. Agar active task/consumer, rollback, current task requirement, reverse dependency, project reference, missing metadata ya unknown safety condition ho, package retain hoga.
-7. Successful removal ke baad usage metadata record bhi update hoga.
-8. Global/system tools, user-installed software aur desktop applications is cleanup se kabhi remove nahi honge.
+30-day cleanup policy defined hai, lekin destructive cleanup filhal DISABLED/BLOCKED hai. Current MCP runtime mein trusted active-consumer registry verifier aur authoritative consumer lifecycle writer available nahi. Is liye caller-provided lists, timestamps, ya manually created tool_consumers.json deletion authorize nahi kar sakte.
 
-Cleanup Engine/connected workflow ke invoke hone par run hoti hai. Yeh background Windows service nahi; host aur Engine band hon toh cleanup execute nahi ho sakti.
+Jab tak trusted verifier available na ho, cleanup koi file delete nahi karegi. Future implementation ko active tasks, running consumers, rollback requirements, current task dependencies, reverse dependencies aur project manifests independently verify karne honge. Eligible files ko quarantine/backup mein move karke metadata update transaction complete karna hoga; failure par rollback required hai.
+
+Cleanup Engine/connected workflow ke invoke hone par hi evaluate hoti hai; background Windows service nahi. Global tools, user-installed software aur desktop applications kabhi is cleanup ke scope mein nahi.
 
 ## Folder Rules
 
