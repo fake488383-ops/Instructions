@@ -1,6 +1,7 @@
 """Regression tests for the Intelligent Agent cohort orchestrator."""
 import importlib.util
 import unittest
+import tempfile
 from pathlib import Path
 
 MODULE = Path(__file__).resolve().parents[1] / "Runtime" / "Orchestrator.py"
@@ -81,6 +82,28 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["capabilities"]["verified_skill"], "AVAILABLE")
         self.assertEqual(result["host_tools"]["missing-cli"], "MISSING")
         self.assertEqual(result["permission_scopes"]["production.write"], "BLOCKED")
+
+    def test_execution_context_retrieves_persistent_lessons_and_preflight(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store_path = Path(directory) / "lessons.json"
+            orchestrator.record_engineer_experience(
+                task_id="task-old", engineer="Backend Engineer", domain="Backend",
+                lesson="Reuse the established API client.", evidence_ref="test-log:17",
+                store_path=store_path,
+            )
+            context = orchestrator.prepare_engineer_execution_context(
+                "Backend Engineer", required_capabilities=["api-design"],
+                capability_registry={"domain_capabilities": {
+                    "discovered_capabilities": [{"name": "api-design", "status": "VERIFIED"}],
+                    "starter_capability_categories": {},
+                }},
+                required_scopes=["workspace.write"], granted_scopes=["workspace.write"],
+                required_tools=["python"], available_tools=["python"],
+                domain="Backend", store_path=store_path,
+            )
+            self.assertEqual(len(context["validated_lessons"]), 1)
+            self.assertEqual(context["preflight"]["status"], "READY")
+            self.assertTrue(context["execution_allowed"])
 
     def test_all_25_decisions_select_only_implement_domain_owner(self):
         result = orchestrator.validate_assessment_cohort("task-1", self._reports(), {"Backend Engineer": {"status": "READY"}})
