@@ -140,7 +140,7 @@ class OrchestratorTests(unittest.TestCase):
         reports = self._reports()
         reports[-2]["decision"] = "IMPLEMENT"
         reports[-1]["decision"] = "IMPLEMENT"
-        result = orchestrator.validate_assessment_cohort("task-1", reports)
+        result = orchestrator.validate_assessment_cohort("task-1", reports, {"Backend Engineer": {"status": "READY"}})
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
 
