@@ -102,6 +102,7 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
                     "prompt": (
                         f"You are acting as the {role} for task {task_id}. Read and follow "
                         f"{'Intelligent Agent/Engineer Team/' + role + '/Identity/Instruction.md'}. "
+                        f"Assessment phase only: do not edit or create project files. "
                         f"Assess this task only from your domain: {prompt}. "
                         f"{readiness_report_contract} "
                     ),
