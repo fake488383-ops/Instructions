@@ -440,7 +440,7 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
                                    required_scopes: list[str], required_tools: list[str],
                                    required_actions: list[str] | None = None,
                                    domain: str = "") -> dict[str, Any]:
-    """Load actual Engineer identity/governance files, live host tools and granted MCP scopes."""
+    """Return Engineer identity, lessons and host facts; Intelligent Agent evaluates and Monitor verifies preflight."""
     if engineer_name not in ENGINEER_NAMES:
         raise ValueError("Unknown Engineer role.")
     if not all(isinstance(items, list) and items for items in
@@ -472,52 +472,12 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
     for tool_name in required_tools:
         if shutil.which(tool_name) or importlib.util.find_spec(tool_name.replace("-", "_")):
             available_tools.add(tool_name)
-    # Intelligent Agent performs the task-specific preflight directly.
-    discovered = capability_registry.get("domain_capabilities", {}).get("discovered_capabilities", [])
-    verified = {
-        str(item.get("name", item.get("capability", "")))
-        for item in discovered
-        if isinstance(item, dict) and str(item.get("status", "")).upper() == "VERIFIED"
-    }
-    declared_categories = capability_registry.get("domain_capabilities", {}).get("starter_capability_categories", {})
-    declared = set()
-    if isinstance(declared_categories, dict):
-        declared.update(str(name) for name in declared_categories)
-        for values in declared_categories.values():
-            if isinstance(values, list):
-                declared.update(str(name) for name in values)
-    elif isinstance(declared_categories, list):
-        declared.update(str(name) for name in declared_categories)
-    capabilities = {
-        name: "AVAILABLE" if name in verified else "UNVERIFIED" if name in declared else "MISSING"
-        for name in required_capabilities
-    }
-    scopes = {name: "AVAILABLE" if name in granted_scopes else "BLOCKED" for name in required_scopes}
-    tools = {name: "AVAILABLE" if name in available_tools else "MISSING" for name in required_tools}
-    actions = required_actions or []
-    declared_permissions = permission_registry.get("allow", [])
-    domain_permissions = {
-        name: "AVAILABLE" if name in declared_permissions else "BLOCKED"
-        for name in actions
-    }
-    blocked = any(value == "BLOCKED" for value in scopes.values()) or any(
-        value == "BLOCKED" for value in domain_permissions.values()
-    )
-    missing = any(value != "AVAILABLE" for value in tools.values()) or any(
-        value in {"MISSING", "UNVERIFIED"} for value in capabilities.values()
-    )
-    preflight = {
-        "status": "BLOCKED" if blocked else "NEEDS_CAPABILITY_OR_TOOL_DISCOVERY" if missing else "READY",
-        "capabilities": capabilities,
-        "permission_scopes": scopes,
-        "domain_permissions": domain_permissions,
-        "host_tools": tools,
-        "policy": "Capability declarations do not prove tool installation and never grant permission.",
-    }
+    # MCP Server returns source facts only. Intelligent Agent evaluates the task-specific preflight;
+    # Monitor independently validates the resulting evidence.
     required_manifest = {
         "capabilities": list(required_capabilities),
         "permission_scopes": list(required_scopes),
-        "domain_permissions": list(actions),
+        "domain_permissions": list(required_actions or []),
         "host_tools": list(required_tools),
     }
     if any(not values or len(values) != len(set(values)) for values in required_manifest.values()):
@@ -533,9 +493,13 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
         "engineer": engineer_name,
         "validated_lessons": lessons,
         "experience_store_status": "LOADED",
-        "preflight": preflight,
+        "capability_registry": capability_registry,
+        "declared_permissions": permission_registry.get("allow", []),
+        "granted_scopes": sorted(granted_scopes),
+        "available_tools": sorted(available_tools),
         "required_manifest": required_manifest,
-        "execution_allowed": preflight["status"] == "READY",
+        "preflight_owner": "Intelligent Agent",
+        "independent_validator": "Monitor",
     }
 
 @mcp.tool()
