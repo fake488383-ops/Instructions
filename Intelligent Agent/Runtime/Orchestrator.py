@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from Workflow_Integrity import validate_dispatch_attestation, validate_preflight_evidence
+
 ENGINEERS = (
     "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
     "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
@@ -24,10 +26,12 @@ DOMAIN_ENGINEERS = ENGINEERS[:23]
 DECISIONS = {"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
 
 
-def validate_parallel_capability_evidence(evidence: dict[str, Any] | None) -> tuple[bool, str]:
+def validate_parallel_capability_evidence(evidence: dict[str, Any] | None, verifier: Any = None) -> tuple[bool, str]:
     """Accept only an explicit, current-client capability attestation; a CLI flag is not proof."""
     if not isinstance(evidence, dict):
         return False, "No structured parallel-subagent capability evidence was supplied."
+    if not callable(verifier) or verifier(evidence) is not True:
+        return False, "No trusted IDE/provider capability-attestation verifier accepted this evidence; self-asserted probe fields are not proof."
     required = ("client", "version", "dispatch_method", "independent_workers", "verified", "probe_id", "verified_by", "evidence_ref", "observed_at")
     missing = [key for key in required if key not in evidence]
     if missing:
@@ -48,7 +52,8 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None) -> tu
 
 
 def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_available: bool,
-                              parallel_capability_evidence: dict[str, Any] | None = None) -> dict[str, Any]:
+                              parallel_capability_evidence: dict[str, Any] | None = None,
+                              capability_verifier: Any = None) -> dict[str, Any]:
     """Create one dispatch manifest for all 25 independent assessments."""
     if not task_id.strip() or not prompt.strip():
         raise ValueError("task_id and prompt are required.")
@@ -65,7 +70,8 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
         for role in ENGINEERS
     ]
     capability_verified, capability_reason = validate_parallel_capability_evidence(
-        parallel_capability_evidence if parallel_subagents_available else None
+        parallel_capability_evidence if parallel_subagents_available else None,
+        verifier=capability_verifier,
     )
     if not capability_verified:
         return {
@@ -91,7 +97,7 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
     }
 
 
-def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], preflight_results: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], preflight_results: dict[str, dict[str, Any]] | None = None, *, dispatch_receipt_verifier: Any = None) -> dict[str, Any]:
     """Validate all 25 independent results and derive the only permitted owners."""
     if not task_id.strip():
         raise ValueError("task_id is required.")
@@ -142,6 +148,10 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
         if not worker_id or not execution_id or not session_id or not evidence_ref:
             invalid.append({"engineer": role, "reason": "Dispatch receipt requires worker_id, execution_id, session ID and evidence_ref."})
             continue
+        attested, attestation_reason = validate_dispatch_attestation(receipt, dispatch_receipt_verifier)
+        if not attested:
+            invalid.append({"engineer": role, "reason": attestation_reason})
+            continue
         if worker_id in worker_ids or execution_id in execution_ids:
             invalid.append({"engineer": role, "reason": "Worker IDs and execution IDs must be unique."})
             continue
@@ -162,7 +172,21 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
     owners = [role for role in DOMAIN_ENGINEERS if role in by_role and by_role[role]["decision"] == "IMPLEMENT"]
     preflight_results = preflight_results or {}
     missing_preflight = [role for role in owners if not isinstance(preflight_results.get(role), dict)]
-    blocked_preflight = [role for role in owners if isinstance(preflight_results.get(role), dict) and preflight_results[role].get("status") != "READY"]
+    blocked_preflight = []
+    for role in owners:
+        item = preflight_results.get(role)
+        if not isinstance(item, dict):
+            continue
+        valid, errors = validate_preflight_evidence(
+            status=str(item.get("status", "")),
+            capabilities=item.get("capabilities", {}),
+            permission_scopes=item.get("permission_scopes", {}),
+            domain_permissions=item.get("domain_permissions", {}),
+            host_tools=item.get("host_tools", {}),
+            expected=item.get("required_manifest"),
+        )
+        if not valid or str(item.get("status", "")).upper() != "READY":
+            blocked_preflight.append({"engineer": role, "errors": errors or ["Preflight status is not READY."]})
     complete = not missing and not invalid and not blocked and not missing_preflight and not blocked_preflight
     return {
         "status": "READY_FOR_IMPLEMENTATION_ASSIGNMENT" if complete else
