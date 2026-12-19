@@ -29,10 +29,11 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(created["implementation_assignment_status"], "PENDING_ASSESSMENTS")
         self.assertEqual(created["required_engineer_assessments"], 25)
         for role in server.ENGINEER_NAMES:
-            server.record_agent_activity("IS-UNIT-001", "assessment", role, "PASS",
-                f"{role} domain assessed", f"Evidence from {role} domain review")
+            decision = "IMPLEMENT" if role == "Frontend Engineer" else "NO_ACTION_REQUIRED"
+            server.record_agent_activity("IS-UNIT-001", "assessment", role, decision,
+                f"{role} domain assessed: {decision}", f"Evidence from {role} domain review")
         with self.assertRaises(ValueError):
-            server.assign_implementation_engineers("IS-UNIT-001", ["Frontend Engineer"])
+            server.assign_implementation_engineers("IS-UNIT-001", ["Backend Engineer"])
         assigned = server.assign_implementation_engineers("IS-UNIT-001", ["Frontend Engineer"])
         self.assertEqual(assigned["selected_engineers"], ["Frontend Engineer"])
         server.record_agent_activity("IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
@@ -47,19 +48,19 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_unselected_engineer_can_submit_assessment(self):
         server.start_task("IS-UNIT-002", "Implement a frontend component")
-        result = server.record_agent_activity("IS-UNIT-002", "assessment", "Architecture Engineer", "NO_CHANGE",
-            "No backend impact", "Reviewed API and backend boundaries; no change needed")
+        result = server.record_agent_activity("IS-UNIT-002", "assessment", "Architecture Engineer", "NO_ACTION_REQUIRED",
+            "No architecture changes required", "Reviewed architecture boundaries; no change needed")
         self.assertTrue(result["recorded"])
 
     def test_assessments_must_follow_canonical_order_and_be_unique(self):
         server.start_task("IS-UNIT-003", "Inspect a task")
         with self.assertRaises(ValueError):
-            server.record_agent_activity("IS-UNIT-003", "assessment", "Backend Engineer", "PASS",
+            server.record_agent_activity("IS-UNIT-003", "assessment", "Backend Engineer", "IMPLEMENT",
                 "Out of order", "Role-specific evidence")
-        server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "PASS",
+        server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "NO_ACTION_REQUIRED",
             "Architecture assessed", "Architecture evidence")
         with self.assertRaises(ValueError):
-            server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "PASS",
+            server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "NO_ACTION_REQUIRED",
                 "Duplicate", "Duplicate evidence")
 
     def test_implementation_assignment_is_blocked_until_all_25_assessments(self):
