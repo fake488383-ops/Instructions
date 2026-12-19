@@ -314,7 +314,7 @@ def _main() -> None:
     prepare.add_argument("--parallel-subagents", action="store_true",
                          help="Client claims parallel support; not sufficient without structured evidence.")
     prepare.add_argument("--parallel-capability-evidence",
-                         help="Path to JSON evidence inside Intelligent Agent/runtime/tasks/ proving 25 independent workers.")
+                         help="Path to JSON evidence inside Intelligent Agent/Runtime/tasks/ proving 25 independent workers.")
     validate = sub.add_parser("validate")
     validate.add_argument("--task-id", required=True)
     validate.add_argument("--reports-file", required=True)
@@ -325,7 +325,7 @@ def _main() -> None:
             evidence_path = Path(args.parallel_capability_evidence).resolve()
             tasks_root = (Path(__file__).resolve().parents[1] / "Runtime" / "tasks").resolve()
             if not evidence_path.is_relative_to(tasks_root) or not evidence_path.is_file():
-                raise ValueError("Parallel capability evidence must be an existing JSON file inside Intelligent Agent/runtime/tasks/.")
+                raise ValueError("Parallel capability evidence must be an existing JSON file inside Intelligent Agent/Runtime/tasks/.")
             evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
         result = prepare_assessment_cohort(
             args.task_id, args.prompt,
@@ -337,9 +337,9 @@ def _main() -> None:
             raise SystemExit(2)
     elif args.command == "validate":
         reports_path = Path(args.reports_file).resolve()
-        tasks_root = (Path(__file__).resolve().parents[1] / "runtime" / "tasks").resolve()
+        tasks_root = (Path(__file__).resolve().parents[1] / "Runtime" / "tasks").resolve()
         if not reports_path.is_relative_to(tasks_root) or not reports_path.is_file():
-            raise ValueError("Assessment report JSON must be an existing file inside Intelligent Agent/runtime/tasks/.")
+            raise ValueError("Assessment report JSON must be an existing file inside Intelligent Agent/Runtime/tasks/.")
         payload = json.loads(reports_path.read_text(encoding="utf-8"))
         reports = payload.get("reports") if isinstance(payload, dict) else payload
         if not isinstance(reports, list):
