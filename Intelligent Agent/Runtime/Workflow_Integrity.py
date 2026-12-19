@@ -68,19 +68,22 @@ def validate_preflight_evidence(
     if status.upper() == "READY" and not isinstance(expected, dict):
         errors.append("READY requires an immutable task-derived requirement manifest.")
     if expected is not None:
-        if set(expected) != set(groups):
-            errors.append("Requirement manifest must define exactly the four required categories.")
-        for name, values in groups.items():
-            required = expected.get(name) if isinstance(expected, dict) else None
-            if (not isinstance(required, list) or not required
-                    or not all(isinstance(value, str) and value.strip() for value in required)):
-                errors.append(f"Task requirement manifest is missing a non-empty {name} list.")
-                continue
-            if not isinstance(values, dict):
-                errors.append(f"{name} evidence must be a structured object.")
-                continue
-            if set(values) != set(required):
-                errors.append(f"{name} keys must exactly match the immutable task requirement manifest.")
+        if not isinstance(expected, dict):
+            errors.append("Requirement manifest must be a structured object.")
+        else:
+            if set(expected) != set(groups):
+                errors.append("Requirement manifest must define exactly the four required categories.")
+            for name, values in groups.items():
+                required = expected.get(name)
+                if (not isinstance(required, list) or not required
+                        or not all(isinstance(value, str) and value.strip() for value in required)):
+                    errors.append(f"Task requirement manifest is missing a non-empty {name} list.")
+                    continue
+                if not isinstance(values, dict):
+                    errors.append(f"{name} evidence must be a structured object.")
+                    continue
+                if set(values) != set(required):
+                    errors.append(f"{name} keys must exactly match the immutable task requirement manifest.")
     if status.upper() == "READY":
         for name, values in groups.items():
             if not isinstance(values, dict) or any(str(v).upper() != "AVAILABLE" for v in values.values()):
