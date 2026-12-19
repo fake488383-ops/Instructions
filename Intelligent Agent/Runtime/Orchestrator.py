@@ -139,6 +139,36 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]]) -> d
     }
 
 
+def evaluate_domain_preflight(*, required_capabilities: list[str], capability_registry: dict[str, Any],
+                             required_scopes: list[str], granted_scopes: list[str],
+                             required_tools: list[str], available_tools: list[str]) -> dict[str, Any]:
+    """Compare task needs with declared/verified skills, granted scopes, and real host tools."""
+    records = capability_registry.get("domain_capabilities", {}).get("discovered_capabilities", [])
+    verified = {
+        str(item.get("name", item.get("capability", "")))
+        for item in records if isinstance(item, dict) and str(item.get("status", "")).upper() == "VERIFIED"
+    }
+    declared_categories = capability_registry.get("domain_capabilities", {}).get("starter_capability_categories", {})
+    declared = {str(name) for values in declared_categories.values() if isinstance(values, list) for name in values}
+    capabilities = {
+        name: ("AVAILABLE" if name in verified else "UNVERIFIED" if name in declared else "MISSING")
+        for name in required_capabilities
+    }
+    scopes = {name: ("AVAILABLE" if name in granted_scopes else "BLOCKED") for name in required_scopes}
+    tools = {name: ("AVAILABLE" if name in available_tools else "MISSING") for name in required_tools}
+    blocked = any(value == "BLOCKED" for value in scopes.values())
+    missing = any(value != "AVAILABLE" for value in tools.values()) or any(
+        value in {"MISSING", "UNVERIFIED"} for value in capabilities.values()
+    )
+    return {
+        "status": "BLOCKED" if blocked else "NEEDS_CAPABILITY_OR_TOOL_DISCOVERY" if missing else "READY",
+        "capabilities": capabilities,
+        "permission_scopes": scopes,
+        "host_tools": tools,
+        "policy": "Capability declarations do not prove tool installation and never grant permission.",
+    }
+
+
 def route_qa_findings(findings: list[dict[str, Any]]) -> dict[str, Any]:
     """Route evidence-backed QA defects to their domain owners without cross-domain assignment."""
     assignments: list[dict[str, str]] = []
