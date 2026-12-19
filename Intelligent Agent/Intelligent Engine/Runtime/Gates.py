@@ -114,6 +114,9 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
                 or any(not str(item.get("evidence_ref", "")).strip() for item in receipt_values)
                 or any(item.get("verification_status") != "VERIFIED_BY_TRUSTED_ADAPTER" for item in receipt_values)):
             invalid_dispatch_receipts.append("25 unique workers/executions, one session, overlapping timestamps, evidence references, and trusted IDE/provider attestation for every receipt are required. Caller-supplied IDs/timestamps are not proof.")
+        # This Engine build has no trusted provider verifier wired in. A status
+        # string inside mutable JSON cannot substitute for provider verification.
+        invalid_dispatch_receipts.append("Trusted IDE/provider dispatch verifier is not integrated; the 25-worker gate remains BLOCKED.")
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_dispatch_receipts or invalid_dispatch_receipts):
         return {"status": "DISPATCH_RECEIPTS_REQUIRED" if missing_dispatch_receipts else "DISPATCH_RECEIPTS_INVALID",
                 "passed": False, "selected": selected, "expected_owners": expected_owners,
@@ -138,6 +141,7 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
                 or not all(isinstance(value, str) and value.strip()
                            for value in domain_preflight[role]["required_manifest"][key])
                 or set(domain_preflight[role][key]) != set(domain_preflight[role]["required_manifest"][key])
+                or any(str(value).upper() != "AVAILABLE" for value in domain_preflight[role][key].values())
                 for key in ("capabilities", "permission_scopes", "domain_permissions", "host_tools")
             )
         )
