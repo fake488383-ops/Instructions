@@ -313,7 +313,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                             requirements.write(f"{package_name}=={package_version} --hash=sha256:{digest}\\n")
                     completed = subprocess.run(
                         [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-                         "--require-hashes", "--no-deps", "--requirement", requirements_path,
+                         "--require-hashes", "--no-deps", "--index-url", "https://pypi.org/simple",
+                         "--requirement", requirements_path,
                          "--target", str(staging)],
                         cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
                         timeout=300, shell=False, check=False,
@@ -529,6 +530,14 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "required_registry": relative_name(consumer_registry_path),
                 "required_fields": ["schema_version=1", "observed_at (<=10 minutes old)", *required_registry_fields],
             }
+        # A JSON file and timestamp are still caller-editable. No trusted registry
+        # attestation provider is integrated yet, so destructive cleanup stays off.
+        return {
+            "status": "BLOCKED", "retention_days": 30, "results": [],
+            "reason": "Trusted active-consumer registry attestation is not implemented; package deletion is disabled fail-closed.",
+            "required_registry": relative_name(consumer_registry_path),
+            "required_capability": "trusted runtime consumer-registry verifier",
+        }
 
         usage = load_tool_usage()
         now = datetime.now(timezone.utc)
