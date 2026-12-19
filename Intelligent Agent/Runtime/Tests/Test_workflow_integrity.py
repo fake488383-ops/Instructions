@@ -99,6 +99,24 @@ class WorkflowIntegrityTests(unittest.TestCase):
                 list(pool.map(write, range(32)))
             self.assertEqual(validate_store(store)["lesson_count"], 32)
 
+    def test_task_journal_serializes_concurrent_checkpoint_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            journal = TaskJournal(Path(directory) / "shared.events.jsonl")
+            def write(index):
+                return journal.append(
+                    task_id=f"task-{index}", state="RECEIVED",
+                    summary="Task accepted", evidence_ref=f"evidence:{index}",
+                    idempotency_key=f"initial-{index}",
+                )
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(write, range(24)))
+            self.assertTrue(all(result["status"] == "RECORDED" for result in results))
+            all_events = [
+                json.loads(line)
+                for line in journal.path.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(len(all_events), 24)
+
     def test_atomic_json_writes_never_leave_partial_json(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "state.json"
