@@ -119,7 +119,7 @@ DOMAIN_ENGINEERS = (
 QA_ROLES = ("QA Automation Engineer", "QA Testing Engineer")
 ALL_ENGINEERS = DOMAIN_ENGINEERS + QA_ROLES
 ASSESSMENT_DECISIONS = {"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
-VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}
+VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS"}
 
 
 def validate_engineer_report(report: dict[str, Any], *, task_id: str,
@@ -135,12 +135,9 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
     status = str(report.get("status", "")).upper()
     if status not in VALID_STATUSES:
         errors.append("Report status is invalid.")
-    if status == "NO_CHANGE":
-        if not str(report.get("rationale", "")).strip():
-            errors.append("NO_CHANGE requires a written rationale.")
-    else:
-        if not str(report.get("completed_work", "")).strip() and status == "PASS":
-            errors.append("PASS requires a completed_work summary.")
+    if status == "PASS" and not str(report.get("completed_work", "")).strip():
+        errors.append("PASS requires a completed_work summary.")
+    if status != "IN_PROGRESS":
         evidence = report.get("evidence")
         if not isinstance(evidence, list) or not evidence or not all(str(x).strip() for x in evidence):
             errors.append("Report requires non-empty evidence.")
@@ -205,7 +202,7 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
                                           selected_engineers=selected)
         if errors:
             unresolved.append({"engineer": role, "errors": errors})
-        elif str(report.get("status", "")).upper() in {"PASS", "NO_CHANGE"}:
+        elif str(report.get("status", "")).upper() == "PASS":
             accepted.append(role)
         else:
             unresolved.append({"engineer": role, "status": report.get("status"),
