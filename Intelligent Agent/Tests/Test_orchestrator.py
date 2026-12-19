@@ -175,7 +175,6 @@ class OrchestratorTests(unittest.TestCase):
         reports[1]["execution_id"] = reports[0]["execution_id"]
         result = orchestrator.validate_assessment_cohort(
             "task-1", reports, self._preflight(),
-            dispatch_receipt_verifier=self._verifier,
         )
         self.assertFalse(result["implementation_allowed"])
         self.assertTrue(result["invalid_assessments"])
