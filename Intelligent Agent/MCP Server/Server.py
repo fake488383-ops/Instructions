@@ -237,6 +237,11 @@ def get_engineer_instructions(engineer_name: str) -> str:
     if not path.is_file():
         return f"Instruction file not found for {engineer_name}: {path}"
     profile = path.read_text(encoding="utf-8")
+    assessment_contract = """
+## Mandatory 25-Engineer assessment gate
+For every task, Intelligent Agent dispatches all 25 Engineers together as one independent parallel assessment cohort. Do not implement, edit, create, delete, or otherwise change project files during assessment. Return exactly one evidence-backed decision: IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED, with a domain-specific summary and evidence. Wait until all 25 decisions are collected and validated (25/25). Only then may Intelligent Agent assign implementation, and only Engineers whose decision is IMPLEMENT may implement within their own domain. NO_ACTION_REQUIRED means no file changes. BLOCKED prevents implementation until resolved. The connected IDE client must use verified parallel subagent capability; if unavailable, report BLOCKED rather than silently running a serial cohort. Results may be recorded in canonical Engineer order after the parallel cohort has returned.
+"""
+    profile = profile.rstrip() + "\n\n" + assessment_contract
     if engineer_name in ENGINEER_NAMES[:23]:
         reporting = """
 ## Mandatory reporting contract (Intelligent Agent)
