@@ -58,6 +58,35 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(result["missing_reports"], ["Frontend Engineer"])
 
+    def test_engineering_gate_requires_all_25_assessment_decisions(self):
+        result = evaluate_engineering_gate({
+            "task_id": "t1", "selected_engineers": [], "assessment_decisions": {}
+        })
+        self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
+        self.assertEqual(len(result["missing_assessments"]), 25)
+        self.assertFalse(result["passed"])
+
+    def test_engineering_gate_rejects_owners_not_matching_implement_decisions(self):
+        result = evaluate_engineering_gate({
+            "task_id": "t1",
+            "assessment_decisions": _assessment_decisions(["Backend Engineer"]),
+            "selected_engineers": [],
+            "engineer_reports": {},
+        })
+        self.assertEqual(result["status"], "ASSESSMENT_INVALID")
+        self.assertEqual(result["assignment_errors"][0]["expected"], ["Backend Engineer"])
+
+    def test_final_report_lists_all_25_assessments_and_separate_owners(self):
+        report = Engine.render_final_report_markdown({
+            "task_id": "t1", "status": "NOT_COMPLETED",
+            "assessment_decisions": _assessment_decisions(["Backend Engineer"]),
+            "selected_engineers": ["Backend Engineer"],
+        })
+        for role in ALL_ENGINEERS:
+            self.assertIn(role, report)
+        self.assertIn("## Implementation Contributors", report)
+        self.assertIn("Backend Engineer", report)
+
     def test_host_problem_routes_to_connected_ai_agent(self):
         self.assertEqual(classify_issue(None)["owner"], "Connected AI Agent")
         self.assertEqual(classify_issue("Backend Engineer")["owner"], "Backend Engineer")
