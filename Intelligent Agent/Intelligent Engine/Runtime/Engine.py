@@ -170,11 +170,17 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
             blocked_assessments.append({"engineer": role, "reason": item.get("summary"),
                                         "evidence": item.get("evidence")})
     decision_map = decisions if isinstance(decisions, dict) else {}
+    unexpected_assessments = [role for role in decision_map if role not in ALL_ENGINEERS]
     expected_owners = [role for role in DOMAIN_ENGINEERS
                        if isinstance(decision_map.get(role), dict)
                        and str(decision_map[role].get("decision", "")).upper() == "IMPLEMENT"]
     assignment_errors = []
-    if not missing_assessments and not invalid_assessments and not blocked_assessments and selected != expected_owners:
+    if unexpected_assessments:
+        invalid_assessments.extend({"engineer": str(role), "reason": "Unexpected Engineer assessment role."}
+                                   for role in unexpected_assessments)
+    if not isinstance(selected, list):
+        assignment_errors.append({"reason": "selected_engineers must be a list."})
+    if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and selected != expected_owners:
         assignment_errors.append({"reason": "Implementation owners must exactly match the 25 assessment IMPLEMENT decisions.",
                                   "expected": expected_owners, "selected": selected})
     if missing_assessments or invalid_assessments or blocked_assessments or assignment_errors:
