@@ -97,7 +97,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return rel
 
     tool_root = resolve_path("Intelligent Agent/Tool Manager")
-    usage_path = resolve_path("Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json")
+    usage_path = resolve_path("Intelligent Agent/Monitor/Runtime/tool_usage.json")
     if tool_root.is_dir() and str(tool_root) not in sys.path:
         sys.path.insert(0, str(tool_root))
 
@@ -574,7 +574,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
 
         # Caller-supplied lists are advisory only. Deletion is disabled unless a
         # fresh authoritative consumer registry is present inside Intelligent Agent.
-        consumer_registry_path = resolve_path("Intelligent Agent/Intelligent Engine/Runtime/tool_consumers.json")
+        consumer_registry_path = resolve_path("Intelligent Agent/Monitor/Runtime/tool_consumers.json")
         required_registry_fields = (
             "active_task_tool_names", "active_consumer_tool_names",
             "rollback_required_tool_names", "task_required_tool_names",
@@ -805,7 +805,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             if len(argv) >= 5 and argv[:3] == ["-m", "unittest", "discover"] and "-s" in argv:
                 pos = argv.index("-s")
                 allowed = pos + 1 < len(argv) and safe_relative_argument(argv[pos + 1])
-            if len(argv) >= 2 and argv[0] == "Intelligent Agent/Intelligent Engine/Runtime/Engine.py" and safe_relative_argument(argv[0]):
+            if len(argv) >= 2 and argv[0] == "Intelligent Agent/Monitor/Runtime/Engine.py" and safe_relative_argument(argv[0]):
                 allowed = (argv[1] == "--readiness-status"
                            or argv[1] == "--task-status" and len(argv) == 3
                            or argv[1] == "Follow AGENTS.md" and len(argv) == 2)
