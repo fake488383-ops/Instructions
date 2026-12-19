@@ -170,7 +170,7 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertIn("registry", result["reason"].lower())
         self.assertTrue(usage.exists())
 
-    def test_cleanup_removes_only_verified_unused_tool_manager_distribution(self):
+    def test_cleanup_fails_closed_without_trusted_consumer_registry(self):
         tool_root = self.root / "Intelligent Agent" / "Tool Manager"
         package = tool_root / "sample_pkg"
         dist_info = tool_root / "sample_pkg-1.0.dist-info"
