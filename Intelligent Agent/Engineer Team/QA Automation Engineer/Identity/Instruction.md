@@ -35,7 +35,7 @@ Do not wait for the user or IDE Agent to name individual tests. After QA Automat
 
 1. Discover test files automatically inside this Engineer's own `Tests/` directory.
 2. Select the complete discovered QA Automation test suite. Runtime, configuration, permission and capability contracts are interdependent; do not skip tests based only on changed filenames.
-3. Execute the suite through the configured Python/pytest runner using the Runtime test interface and the authorized `run_domain_checks` permission.
+3. Execute the suite through the authorized MCP `run_project_command` tool using its supported Python unittest/pytest command profile and the actual `command.execute` permission scope. For this Engineer's own suite, use `python -m unittest discover -s Tests -v` from this Engineer's directory. Do not call or claim a nonexistent `run_domain_checks` tool.
 4. Inspect the actual exit code, test summary, stdout and stderr. A missing test suite, unavailable pytest, timeout or failed test is not a PASS.
 5. For failures, diagnose the root cause, correct only authorized QA Automation-owned issues, and rerun the complete suite. Stop and report a blocker when a correction needs approval, crosses domain ownership, or cannot safely be completed.
 6. Include discovered test files, command, outcome and execution evidence in the task report. Never fabricate results or claim tests ran when only discovered or planned.
