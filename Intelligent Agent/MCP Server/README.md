@@ -20,7 +20,7 @@ MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur 
 - Workspace-contained read/write and discovery.
 - Bounded project test/build commands (Python unittest/pytest, CMake build, .NET build, npm test) through `run_project_command`.
 - `launch_project_application` launches an existing workspace-contained EXE and returns its process ID. This proves process launch only; QA Testing must separately interact with the GUI.
-- `install_python_packages` installs task-required Python packages directly inside the flat `Intelligent Agent/Tool Manager/` root, never the global Python environment. Its Tool Manager path is exposed in the MCP response and injected as `PYTHONPATH` for `run_project_command`, so commands executed through that capability can import the managed packages. Existing compatible versions are reused; version conflicts are reported instead of silently overwritten.
+- `install_python_packages` requires exact package versions and SHA-256 hashes for the complete dependency closure, uses HTTPS PyPI and pip hash enforcement, and installs directly inside the flat `Intelligent Agent/Tool Manager/` root. Global Python is not modified; existing compatible versions are reused and conflicting versions are not overwritten.
 - Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses.
 - `record_managed_tool_usage` records a real invocation's Engineer, task, evidence and `last_used_at`; the connected AI Agent must call it after each actual use of a managed tool.
 - cleanup_unused_managed_tools currently returns BLOCKED and deletes nothing until trusted active-consumer registry attestation is integrated.
