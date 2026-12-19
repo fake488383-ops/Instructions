@@ -55,6 +55,11 @@ Intelligent Agent Runtime integrity tests (repository root se run karein):
 python -m unittest discover -s "Intelligent Agent/Runtime/Tests" -v
 ```
 
+Intelligent Agent Orchestrator tests (repository root se run karein):
+```powershell
+python -m unittest discover -s "Intelligent Agent/Tests" -v
+```
+
 Passing unit tests alone do not prove live IDE connectivity, 25 Engineer activations, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host.
 
 
