@@ -148,7 +148,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         ],
         "required_engine_checks": [
             "Run the real Intelligent Engine CLI and capture its exit code/output.",
-            "Assess and activate all 25 Engineer roles individually; require distinct role-specific evidence.",
+            "Use Intelligent Agent Runtime to prepare and dispatch one parallel cohort of all 25 independent Engineer assessments. Require 25 distinct evidence-backed decisions, collect all results, then record them in canonical order. If the IDE client lacks verified parallel subagent dispatch, record BLOCKED instead of serial fallback.",
             "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
             "Run actual automated tests through QA Automation Engineer.",
             "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
@@ -380,7 +380,7 @@ def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": [],
             "required_engineer_assessments": len(ENGINEER_NAMES),
             "implementation_assignment_status": "PENDING_ASSESSMENTS",
-            "next_step": "Collect all 25 assessments in canonical order, then call assign_implementation_engineers.",
+            "next_step": "Dispatch all 25 assessments together through verified parallel subagents, collect all results, record them in canonical order, then assign only IMPLEMENT decisions after the validated 25/25 gate.",
             "note": "No implementation owner is assigned before all 25 role assessments. Intelligent Agent coordinates; Engine audits; MCP stores evidence only."}
 
 
@@ -394,6 +394,13 @@ def assign_implementation_engineers(task_id: str, selected_engineers: list[str])
     decisions = task.get("assessment_decisions", {})
     if set(decisions) != set(ENGINEER_NAMES):
         raise ValueError("All 25 structured assessment decisions are required before implementation assignment.")
+    malformed = [role for role in ENGINEER_NAMES
+                 if not isinstance(decisions.get(role), dict)
+                 or decisions[role].get("decision") not in {"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
+                 or not str(decisions[role].get("summary", "")).strip()
+                 or not str(decisions[role].get("evidence", "")).strip()]
+    if malformed:
+        raise ValueError("Invalid or incomplete assessment decision records: " + ", ".join(malformed))
     blocked = [role for role in ENGINEER_NAMES if decisions[role].get("decision") == "BLOCKED"]
     if blocked:
         raise ValueError("Implementation is blocked by unresolved assessments: " + ", ".join(blocked))
