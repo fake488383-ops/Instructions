@@ -125,6 +125,9 @@ def _main() -> None:
     prepare.add_argument("--task-id", required=True)
     prepare.add_argument("--prompt", required=True)
     prepare.add_argument("--parallel-subagents", action="store_true")
+    validate = sub.add_parser("validate")
+    validate.add_argument("--task-id", required=True)
+    validate.add_argument("--reports-file", required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         result = prepare_assessment_cohort(
@@ -133,6 +136,19 @@ def _main() -> None:
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if result["status"] == "BLOCKED":
+            raise SystemExit(2)
+    elif args.command == "validate":
+        reports_path = Path(args.reports_file).resolve()
+        tasks_root = (Path(__file__).resolve().parents[1] / "runtime" / "tasks").resolve()
+        if not reports_path.is_relative_to(tasks_root) or not reports_path.is_file():
+            raise ValueError("Assessment report JSON must be an existing file inside Intelligent Agent/runtime/tasks/.")
+        payload = json.loads(reports_path.read_text(encoding="utf-8"))
+        reports = payload.get("reports") if isinstance(payload, dict) else payload
+        if not isinstance(reports, list):
+            raise ValueError("Assessment report file must contain a JSON list or an object with a reports list.")
+        result = validate_assessment_cohort(args.task_id, reports)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if not result["implementation_allowed"]:
             raise SystemExit(2)
 
 
