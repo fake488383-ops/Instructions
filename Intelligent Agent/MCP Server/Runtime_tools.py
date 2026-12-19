@@ -122,6 +122,12 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             from packaging.requirements import Requirement
             from packaging.version import Version
         except ImportError:
+            has_declared_dependencies = any(
+                distributions.get(name) is not None and distributions[name].requires
+                for name in requested_names
+            )
+            if not has_declared_dependencies:
+                return []
             return [{"package": name, "dependency": "packaging",
                      "reason": "Cannot validate dependency constraints because packaging is unavailable."}
                     for name in sorted(requested_names)]
