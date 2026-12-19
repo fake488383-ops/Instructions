@@ -1,8 +1,10 @@
-"""Intelligent Agent's operational cohort coordinator.
+"""Internal orchestration runtime owned by Intelligent Agent.
 
-This module prepares and validates task dispatch. It does not spawn AI models:
-the connected IDE client must provide independent parallel subagents. If that
-capability is absent, the cohort is BLOCKED rather than silently serialized.
+This is an implementation module, not a separate agent or authority. Intelligent
+Agent owns task lifecycle and uses this module for cohort preparation, report
+validation, owner derivation, QA routing, and checkpoint/recovery. The connected
+IDE client launches independent parallel subagents; the Intelligent Agent must
+verify that capability before dispatch and block when it is not evidenced.
 """
 from __future__ import annotations
 
@@ -40,7 +42,7 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None, verif
     separately. Never manufacture receipts or claim provider attestation.
     """
     if evidence is None:
-        return True, "Native parallel-subagent dispatch was requested; actual 25 role-specific results and unique execution IDs remain mandatory."
+        return False, "Parallel capability has not been evidenced by the current connected IDE client; --parallel-subagents alone is only a request, not proof."
     if not isinstance(evidence, dict):
         return False, "Parallel capability evidence must be an object when supplied."
     required = ("client", "version", "dispatch_method", "independent_workers", "verified",
@@ -438,9 +440,9 @@ def _main() -> None:
     prepare.add_argument("--task-id", required=True)
     prepare.add_argument("--prompt", required=True)
     prepare.add_argument("--parallel-subagents", action="store_true",
-                         help="Client claims parallel support; not sufficient without structured evidence.")
+                         help="Request parallel dispatch; this flag alone does not prove current-client capability.")
     prepare.add_argument("--parallel-capability-evidence",
-                         help="Path to JSON evidence inside Intelligent Agent/Runtime/tasks/ proving 25 independent workers.")
+                         help="Path to current-client capability evidence JSON inside Intelligent Agent/Runtime/tasks/ (25 independent workers).")
     validate = sub.add_parser("validate")
     validate.add_argument("--task-id", required=True)
     validate.add_argument("--reports-file", required=True)
