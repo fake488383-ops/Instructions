@@ -50,6 +50,30 @@ class EngineGateHardeningTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertIn("verifier is not integrated", result["invalid_dispatch_receipts"][0])
 
+    def test_engine_gate_rejects_empty_or_manifestless_ready_preflight(self):
+        task = {
+            "task_id": "task-preflight",
+            "assessment_decisions": {
+                **_decisions(),
+                "Backend Engineer": {
+                    "decision": "IMPLEMENT",
+                    "summary": "Backend implementation is required.",
+                    "evidence": "Backend task evidence.",
+                },
+            },
+            "requested_implementation_engineers": ["Backend Engineer"],
+            "dispatch_receipts": _receipts(attested=True),
+            "domain_preflight": {
+                "Backend Engineer": {
+                    "status": "READY", "capabilities": {},
+                    "permission_scopes": {}, "domain_permissions": {}, "host_tools": {},
+                }
+            },
+        }
+        result = evaluate_engineering_gate(task, dispatch_receipt_verifier=lambda _: True)
+        self.assertEqual(result["status"], "PREFLIGHT_BLOCKED")
+        self.assertFalse(result["passed"])
+
     def test_agent_assignment_request_is_the_input_to_independent_gate(self):
         result = evaluate_engineering_gate({
             "task_id": "task-2",
