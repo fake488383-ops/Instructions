@@ -88,7 +88,7 @@ class RuntimeToolsTests(unittest.TestCase):
         entry = self.root / "Intelligent Agent" / "Runtime" / "Orchestrator.py"
         entry.parent.mkdir(parents=True)
         entry.write_text("print('validate')", encoding="utf-8")
-        reports = self.root / "Intelligent Agent" / "runtime" / "tasks" / "reports.json"
+        reports = self.root / "Intelligent Agent" / "Runtime" / "tasks" / "reports.json"
         reports.parent.mkdir(parents=True)
         reports.write_text("[]", encoding="utf-8")
         with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout='{"status":"WAITING_FOR_ASSESSMENTS"}', stderr="")):
@@ -140,7 +140,7 @@ class RuntimeToolsTests(unittest.TestCase):
             self.tools["install_python_packages"](["https://example.invalid/package.whl"], "Backend Engineer", "IS-TOOLS-001")
 
     def test_real_managed_tool_use_updates_usage_timestamp_and_count(self):
-        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "tool_usage.json"
         usage.parent.mkdir(parents=True)
         usage.write_text(json.dumps({
             "pytest": {"tool_name": "pytest", "last_used_at": "2000-01-01T00:00:00+00:00",
@@ -156,7 +156,7 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertIn("QA Automation Engineer", saved["consumers"])
 
     def test_cleanup_retains_old_tool_when_active_task_reports_use(self):
-        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "tool_usage.json"
         usage.parent.mkdir(parents=True)
         usage.write_text(json.dumps({
             "pytest": {"tool_name": "pytest", "last_used_at": "2000-01-01T00:00:00+00:00"}
@@ -181,7 +181,7 @@ class RuntimeToolsTests(unittest.TestCase):
             "sample_pkg/__init__.py,,\nsample_pkg-1.0.dist-info/METADATA,,\nsample_pkg-1.0.dist-info/RECORD,,\n",
             encoding="utf-8",
         )
-        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "tool_usage.json"
         usage.parent.mkdir(parents=True)
         usage.write_text(json.dumps({
             "sample-pkg": {"tool_name": "sample-pkg", "last_used_at": "2000-01-01T00:00:00+00:00"}
