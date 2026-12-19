@@ -73,6 +73,19 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "preflight"):
             server.assign_implementation_engineers("IS-UNIT-006", ["Backend Engineer"])
 
+    def test_engineer_context_loads_experience_and_computes_preflight(self):
+        result = server.get_engineer_execution_context(
+            "Backend Engineer", ["api-design"],
+            {"domain_capabilities": {"discovered_capabilities": [
+                {"name": "api-design", "status": "VERIFIED"}
+            ], "starter_capability_categories": {}}},
+            ["workspace.write"], ["workspace.write"],
+            ["python"], ["python"], "Backend"
+        )
+        self.assertEqual(result["experience_store_status"], "LOADED")
+        self.assertEqual(result["preflight"]["status"], "READY")
+        self.assertTrue(result["execution_allowed"])
+
     def test_unselected_engineer_can_submit_assessment(self):
         server.start_task("IS-UNIT-002", "Implement a frontend component")
         result = server.record_agent_activity("IS-UNIT-002", "assessment", "Architecture Engineer", "NO_ACTION_REQUIRED",
