@@ -1544,7 +1544,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
             "Dispatch all 25 Engineers exactly once together as one parallel cohort using verified independent subagents; each returns an evidence-backed IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED decision with role-specific findings. Collect all responses before recording them in canonical order. If parallel dispatch is unavailable, stop at BLOCKED; never silently serialize.",
             "Create the MCP task with start_task and no implementation owners. Collect and record every one of the 25 Engineer assessments in canonical order. Only after 25/25, call assign_implementation_engineers with relevant first-23 Domain Engineers. Missing, generic, duplicated, or unsupported reports are not activation PASS.",
-            "After all 25 assessments, assign implementation only to the domain Engineers whose findings show justified task work; do not force unrelated implementation or file changes.",
+            "After all 25 valid assessments, assign implementation only to first-23 Domain Engineers with an explicit IMPLEMENT decision; NO_ACTION_REQUIRED roles never receive implementation assignments.",
             "Batch independent MCP tool calls and independent read-only checks instead of waiting between each call.",
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
             "Reuse compatible installed tools and existing host tools and Intelligent Agent/Tool Manager resources; install a tool only when the actual task requires it.",
@@ -1561,7 +1561,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Never parallelize dependent work.",
             "Never allow concurrent writes to the same file or conflicting shared resources.",
             "Respect host CPU, memory, process, and tool concurrency limits.",
-            "If safe parallel execution is unavailable, use the shortest dependency-respecting sequence."
+            "If safe parallel execution is unavailable for implementation batches, use the shortest dependency-respecting sequence. Assessment dispatch is different: if independent parallel subagents are unavailable, report BLOCKED and never serialize the 25-role cohort."
         ],
         "efficiency_rules": [
             "Avoid redundant planning, repeated context loading, duplicate tool discovery, unnecessary approvals, and per-step MCP round trips.",
