@@ -89,14 +89,14 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(result["missing_reports"], ["Frontend Engineer"])
 
-    def test_engineering_gate_requires_parallel_dispatch_receipts(self):
+    def test_engineering_gate_does_not_require_unavailable_dispatch_metadata(self):
         result = evaluate_engineering_gate({
             "task_id": "t1",
             "assessment_decisions": _assessment_decisions(["Backend Engineer"]),
             "selected_engineers": ["Backend Engineer"],
             "domain_preflight": {"Backend Engineer": {"status": "READY"}},
         })
-        self.assertEqual(result["status"], "DISPATCH_RECEIPTS_REQUIRED")
+        self.assertEqual(result["status"], "PREFLIGHT_BLOCKED")
         self.assertFalse(result["passed"])
 
     def test_engineering_gate_blocks_implementation_without_preflight(self):
