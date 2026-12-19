@@ -28,6 +28,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
 | Intelligent Engine ki governance, decision-making, verification aur recovery boundaries | `Intelligent Engine/Identity/Instruction.md` aur `Identity/Capabilities.json` |
+| 25-role parallel cohort manifest, assessment validation, implementation owner selection, QA defect routing aur report assembly | `Runtime/Orchestrator.py` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/` (25 role folders; each role's `Identity/Instruction.md`) |
