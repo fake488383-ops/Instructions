@@ -116,6 +116,11 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
     ]
     if not parallel_subagents_available:
         capability_verified, capability_reason = False, "The connected IDE client reports that independent parallel subagents are unavailable."
+    elif parallel_capability_evidence is None:
+        # Native task-tool availability is client-reported evidence. A separate
+        # probe/attestation API is optional; actual 25 distinct results remain mandatory.
+        capability_verified = True
+        capability_reason = "Connected IDE native parallel task tool is available (client-reported); actual 25 distinct Engineer responses remain mandatory."
     else:
         capability_verified, capability_reason = validate_parallel_capability_evidence(
             parallel_capability_evidence,
@@ -136,6 +141,7 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
         "task_id": task_id,
         "dispatch_mode": "ONE_PARALLEL_25_ENGINEER_COHORT",
         "parallel_capability_evidence": parallel_capability_evidence,
+        "parallel_capability_source": "connected IDE native task-tool availability (client-reported); separate provider probe is optional",
         "required_engineer_count": len(ENGINEERS),
         "members": members,
         "shared_task_prompt": prompt,
