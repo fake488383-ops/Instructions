@@ -44,9 +44,6 @@ class OrchestratorTests(unittest.TestCase):
             }
         }
 
-    def _verifier(self, receipt):
-        return bool(receipt.get("worker_id") and receipt.get("execution_id"))
-
     def test_prepare_creates_native_parallel_cohort_without_provider_adapter(self):
         evidence = {
             "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
@@ -155,8 +152,7 @@ class OrchestratorTests(unittest.TestCase):
 
     def test_all_25_actual_subagent_reports_select_only_implement_domain_owner(self):
         result = orchestrator.validate_assessment_cohort(
-            "task-1", self._reports(), self._preflight(),
-            dispatch_receipt_verifier=self._verifier,
+            "task-1", self._reports(), self._preflight()
         )
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertEqual(result["assessment_count"], 25)
@@ -169,7 +165,7 @@ class OrchestratorTests(unittest.TestCase):
 
     def test_implementation_waits_for_domain_preflight(self):
         result = orchestrator.validate_assessment_cohort(
-            "task-1", self._reports(), dispatch_receipt_verifier=self._verifier
+            "task-1", self._reports()
         )
         self.assertEqual(result["status"], "PREFLIGHT_REQUIRED")
         self.assertFalse(result["implementation_allowed"])
