@@ -74,6 +74,8 @@ class OrchestratorTests(unittest.TestCase):
             self.assertIn(member["engineer"], task_args["prompt"])
             self.assertTrue(task_args["background"])
             self.assertIn(member["instruction_path"], task_args["prompt"])
+            self.assertIn("unique execution_id", task_args["prompt"])
+            self.assertIn("Assessment phase only", task_args["prompt"])
 
     def test_missing_parallel_subagent_capability_blocks_instead_of_serializing(self):
         result = orchestrator.prepare_assessment_cohort(
