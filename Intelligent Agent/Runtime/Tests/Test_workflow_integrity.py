@@ -71,11 +71,11 @@ class WorkflowIntegrityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             journal = TaskJournal(Path(directory) / "task.events.jsonl")
             first = journal.append(
-                task_id="task-1", state="ASSESSING", summary="Cohort prepared",
+                task_id="task-1", state="RECEIVED", summary="Task received",
                 evidence_ref="evidence:1", idempotency_key="checkpoint-1",
             )
             duplicate = journal.append(
-                task_id="task-1", state="ASSESSING", summary="Cohort prepared",
+                task_id="task-1", state="RECEIVED", summary="Task received",
                 evidence_ref="evidence:1", idempotency_key="checkpoint-1",
             )
             self.assertEqual(first["status"], "RECORDED")
