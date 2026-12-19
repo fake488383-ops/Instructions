@@ -190,7 +190,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "required_engine_checks": [
             "Run the real Monitor CLI and capture its exit code/output.",
             "Run the Monitor entry point with the exact readiness trigger: the connected host executes its configured Python interpreter on Intelligent Agent/Monitor/Runtime/Engine.py with the argument 'Follow AGENTS.md'. Consume the returned READINESS_ONLY execution_directive; do not stop after printing it.",
-            "Use Intelligent Agent Execution Engine to prepare one cohort and dispatch all 25 readiness assessments through the connected IDE's actual task tool. For Kilo Code, every task call MUST include subagent_type='general', a role-specific description, a role-specific prompt containing that Engineer's Identity/Instruction.md path, and background=true; issue all 25 calls together in one assistant message. Engineer role names belong in the prompt, not in subagent_type unless an identically named custom Kilo subagent is confirmed configured. If the host rejects arguments, inspect the live schema and repair only the failed calls instead of repeating malformed calls. Collect 25 distinct actual reports before recording them in canonical order. A separate capability-probe or provider-attestation API is not a prerequisite. Preserve each actual role response, unique execution ID and evidence reference. Native task results may omit worker IDs, shared session IDs and timestamps; do not require or fabricate them. If the host supplies genuine dispatch metadata, retain it as optional client-reported evidence. If the host has no task/subagent tool, record BLOCKED rather than serializing.",
+            Intelligent Agent directly prepares 25 role-specific assessment prompts and dispatches them through the connected IDE's actual task tool. For Kilo Code, every task call MUST include subagent_type='general', a role-specific description, a role-specific prompt containing that Engineer's Identity/Instruction.md path, and background=true; issue all 25 calls together in one assistant message. Engineer role names belong in the prompt, not in subagent_type unless an identically named custom Kilo subagent is confirmed configured. If the host rejects arguments, inspect the live schema and repair only the failed calls instead of repeating malformed calls. Collect 25 distinct actual reports before recording them in canonical order. A separate capability-probe or provider-attestation API is not a prerequisite. Preserve each actual role response, unique execution ID and evidence reference. Native task results may omit worker IDs, shared session IDs and timestamps; do not require or fabricate them. If the host supplies genuine dispatch metadata, retain it as optional client-reported evidence. If the host has no task/subagent tool, record BLOCKED rather than serializing.",
             "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
             "Run actual automated tests through QA Automation Engineer.",
             "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
@@ -472,20 +472,71 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
     for tool_name in required_tools:
         if shutil.which(tool_name) or importlib.util.find_spec(tool_name.replace("-", "_")):
             available_tools.add(tool_name)
-    orchestrator_path = agent_root / "Execution Engine" / "Orchestrator.py"
-    spec = importlib.util.spec_from_file_location("intelligent_agent_orchestrator_runtime", orchestrator_path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError("Intelligent Agent Orchestrator could not be loaded.")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.prepare_engineer_execution_context(
-        engineer_name, required_capabilities=required_capabilities,
-        capability_registry=capability_registry, required_scopes=required_scopes,
-        granted_scopes=sorted(granted_scopes), required_tools=required_tools,
-        available_tools=sorted(available_tools), required_actions=required_actions or [],
-        declared_permissions=permission_registry.get("allow", []),
-        domain=domain or permission_registry.get("domain"),
+    # Intelligent Agent performs the task-specific preflight directly; no separate Orchestrator module.
+    discovered = capability_registry.get("domain_capabilities", {}).get("discovered_capabilities", [])
+    verified = {
+        str(item.get("name", item.get("capability", "")))
+        for item in discovered
+        if isinstance(item, dict) and str(item.get("status", "")).upper() == "VERIFIED"
+    }
+    declared_categories = capability_registry.get("domain_capabilities", {}).get("starter_capability_categories", {})
+    declared = set()
+    if isinstance(declared_categories, dict):
+        declared.update(str(name) for name in declared_categories)
+        for values in declared_categories.values():
+            if isinstance(values, list):
+                declared.update(str(name) for name in values)
+    elif isinstance(declared_categories, list):
+        declared.update(str(name) for name in declared_categories)
+    capabilities = {
+        name: "AVAILABLE" if name in verified else "UNVERIFIED" if name in declared else "MISSING"
+        for name in required_capabilities
+    }
+    scopes = {name: "AVAILABLE" if name in granted_scopes else "BLOCKED" for name in required_scopes}
+    tools = {name: "AVAILABLE" if name in available_tools else "MISSING" for name in required_tools}
+    actions = required_actions or []
+    declared_permissions = permission_registry.get("allow", [])
+    domain_permissions = {
+        name: "AVAILABLE" if name in declared_permissions else "BLOCKED"
+        for name in actions
+    }
+    blocked = any(value == "BLOCKED" for value in scopes.values()) or any(
+        value == "BLOCKED" for value in domain_permissions.values()
     )
+    missing = any(value != "AVAILABLE" for value in tools.values()) or any(
+        value in {"MISSING", "UNVERIFIED"} for value in capabilities.values()
+    )
+    preflight = {
+        "status": "BLOCKED" if blocked else "NEEDS_CAPABILITY_OR_TOOL_DISCOVERY" if missing else "READY",
+        "capabilities": capabilities,
+        "permission_scopes": scopes,
+        "domain_permissions": domain_permissions,
+        "host_tools": tools,
+        "policy": "Capability declarations do not prove tool installation and never grant permission.",
+    }
+    required_manifest = {
+        "capabilities": list(required_capabilities),
+        "permission_scopes": list(required_scopes),
+        "domain_permissions": list(actions),
+        "host_tools": list(required_tools),
+    }
+    if any(not values or len(values) != len(set(values)) for values in required_manifest.values()):
+        raise ValueError("Every Engineer preflight category needs a non-empty, duplicate-free task-derived requirement list.")
+    store_path = agent_root / "Execution Engine" / "Experience_Store.py"
+    store_spec = importlib.util.spec_from_file_location("intelligent_agent_experience_store_runtime", store_path)
+    if store_spec is None or store_spec.loader is None:
+        raise RuntimeError("Experience Store could not be loaded.")
+    store_module = importlib.util.module_from_spec(store_spec)
+    store_spec.loader.exec_module(store_module)
+    lessons = store_module.retrieve_lessons(engineer_name, domain=domain or permission_registry.get("domain"))
+    return {
+        "engineer": engineer_name,
+        "validated_lessons": lessons,
+        "experience_store_status": "LOADED",
+        "preflight": preflight,
+        "required_manifest": required_manifest,
+        "execution_allowed": preflight["status"] == "READY",
+    }
 
 @mcp.tool()
 @_session_serialized
