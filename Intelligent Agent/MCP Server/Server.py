@@ -502,7 +502,8 @@ def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, executi
 @mcp.tool()
 def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
                               capabilities: dict[str, str], permission_scopes: dict[str, str],
-                              host_tools: dict[str, str], evidence_ref: str) -> dict[str, Any]:
+                              domain_permissions: dict[str, str], host_tools: dict[str, str],
+                              evidence_ref: str) -> dict[str, Any]:
     """Persist capability, permission and real host-tool preflight before implementation."""
     task = _task(task_id)
     if task.get("engineer_assessments") != ENGINEER_NAMES:
@@ -515,15 +516,16 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
     normalized = status.strip().upper()
     if normalized not in {"READY", "BLOCKED", "NEEDS_CAPABILITY_OR_TOOL_DISCOVERY"}:
         raise ValueError("Invalid preflight status.")
-    if not isinstance(capabilities, dict) or not isinstance(permission_scopes, dict) or not isinstance(host_tools, dict):
-        raise ValueError("Capabilities, permission_scopes and host_tools must be structured objects.")
+    if (not isinstance(capabilities, dict) or not isinstance(permission_scopes, dict)
+            or not isinstance(domain_permissions, dict) or not isinstance(host_tools, dict)):
+        raise ValueError("Capabilities, permission_scopes, domain_permissions and host_tools must be structured objects.")
     if not evidence_ref.strip():
         raise ValueError("Preflight evidence_ref is required.")
-    all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(host_tools.values())
+    all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(domain_permissions.values()) + list(host_tools.values())
     if normalized == "READY" and any(str(value).upper() != "AVAILABLE" for value in all_values):
         raise ValueError("READY requires every capability, permission scope and required host tool to be AVAILABLE.")
     record = {"status": normalized, "capabilities": capabilities,
-              "permission_scopes": permission_scopes, "host_tools": host_tools,
+              "permission_scopes": permission_scopes, "domain_permissions": domain_permissions, "host_tools": host_tools,
               "evidence_ref": evidence_ref.strip(), "recorded_at": _now()}
     task.setdefault("domain_preflight", {})[engineer_name] = record
     _save_session()
