@@ -34,6 +34,19 @@ def _dispatch_receipts():
     }
 
 
+def _ready_preflight():
+    categories = {
+        "capabilities": {"backend": "AVAILABLE"},
+        "permission_scopes": {"workspace.write": "AVAILABLE"},
+        "domain_permissions": {"write_backend": "AVAILABLE"},
+        "host_tools": {"python": "AVAILABLE"},
+    }
+    return {
+        "status": "READY", **categories,
+        "required_manifest": {key: list(value) for key, value in categories.items()},
+    }
+
+
 def _assessment_decisions(implement=()):
     implement = set(implement)
     return {
@@ -67,11 +80,12 @@ class CoordinationManagerTests(unittest.TestCase):
             "assessment_decisions": _assessment_decisions(["Backend Engineer", "Frontend Engineer"]),
             "selected_engineers": ["Backend Engineer", "Frontend Engineer"],
             "dispatch_receipts": _dispatch_receipts(),
-            "domain_preflight": {"Backend Engineer": {"status": "READY"}, "Frontend Engineer": {"status": "READY"}},
+            "domain_preflight": {"Backend Engineer": _ready_preflight(), "Frontend Engineer": _ready_preflight()},
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "status": "PASS", "completed_work": "Backend contribution completed.",
                 "evidence": ["backend evidence"],
-                "self_test": {"outcome": "PASS", "checks": ["backend test"], "evidence": ["exit 0"]}}}})
+                "self_test": {"outcome": "PASS", "checks": ["backend test"], "evidence": ["exit 0"]}}}},
+            dispatch_receipt_verifier=lambda receipt: True)
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(result["missing_reports"], ["Frontend Engineer"])
 
@@ -86,7 +100,7 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertFalse(result["passed"])
 
     def test_engineering_gate_blocks_implementation_without_preflight(self):
-        result = evaluate_engineering_gate({"task_id": "t1", "assessment_decisions": _assessment_decisions(["Backend Engineer"]), "selected_engineers": ["Backend Engineer"], "dispatch_receipts": _dispatch_receipts(), "engineer_reports": {}})
+        result = evaluate_engineering_gate({"task_id": "t1", "assessment_decisions": _assessment_decisions(["Backend Engineer"]), "selected_engineers": ["Backend Engineer"], "dispatch_receipts": _dispatch_receipts(), "engineer_reports": {}}, dispatch_receipt_verifier=lambda receipt: True)
         self.assertEqual(result["status"], "PREFLIGHT_REQUIRED")
         self.assertFalse(result["passed"])
 
@@ -138,8 +152,9 @@ class CoordinationManagerTests(unittest.TestCase):
                     "summary": "Fix API response", "evidence": "failing assertion"}]},
                 "manual": {"status": "PASS", "evidence": "E2E passed"}}}
         decision = build_next_action(task)
-        self.assertEqual(decision["status"], "REPAIR_REQUIRED")
-        self.assertEqual(decision["repair_assignments"][0]["engineer"], "Backend Engineer")
+        self.assertEqual(decision["status"], "DISPATCH_RECEIPTS_INVALID")
+        self.assertEqual(decision["next_owner"], "Intelligent Agent")
+        self.assertFalse(decision["engineering_gate"]["passed"])
 
 
     def test_qa_gate_rejects_pass_labels_without_execution_evidence(self):
