@@ -388,15 +388,38 @@ def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
 
 @mcp.tool()
 def get_engineer_execution_context(engineer_name: str, required_capabilities: list[str],
-                                   capability_registry: dict[str, Any],
-                                   required_scopes: list[str], granted_scopes: list[str],
-                                   required_tools: list[str], available_tools: list[str],
+                                   required_scopes: list[str], required_tools: list[str],
+                                   required_actions: list[str] | None = None,
                                    domain: str = "") -> dict[str, Any]:
-    """Load validated lessons and compute an evidence-backed Engineer capability preflight."""
+    """Load actual Engineer identity/governance files, live host tools and granted MCP scopes."""
     if engineer_name not in ENGINEER_NAMES:
         raise ValueError("Unknown Engineer role.")
     import importlib.util
+    import shutil
     agent_root = Path(__file__).resolve().parents[1]
+    engineer_root = agent_root / "Engineer Team" / engineer_name
+    capability_path = engineer_root / "Identity" / "Capabilities.json"
+    permission_path = engineer_root / "Governance" / "Permissions.json"
+    if not capability_path.is_file() or not permission_path.is_file():
+        raise FileNotFoundError("Engineer Identity/Capabilities.json or Governance/Permissions.json is missing.")
+    capability_registry = json.loads(capability_path.read_text(encoding="utf-8"))
+    permission_registry = json.loads(permission_path.read_text(encoding="utf-8"))
+    if capability_registry.get("role") != engineer_name or permission_registry.get("role") != engineer_name:
+        raise ValueError("Engineer identity or permission file role does not match the requested Engineer.")
+    try:
+        from .Runtime_tools import AUTO_GRANTED
+    except ImportError:
+        from Runtime_tools import AUTO_GRANTED
+    policy_path = RUNTIME_DIR / "permissions.json"
+    try:
+        policy = json.loads(policy_path.read_text(encoding="utf-8"))
+        granted_scopes = set(policy.get("grants", [])) | set(AUTO_GRANTED)
+    except (OSError, ValueError, TypeError):
+        granted_scopes = set(AUTO_GRANTED)
+    available_tools = set(get_system_capabilities().get("available_tools", []))
+    for tool_name in required_tools:
+        if shutil.which(tool_name) or importlib.util.find_spec(tool_name.replace("-", "_")):
+            available_tools.add(tool_name)
     orchestrator_path = agent_root / "Runtime" / "Orchestrator.py"
     spec = importlib.util.spec_from_file_location("intelligent_agent_orchestrator_runtime", orchestrator_path)
     if spec is None or spec.loader is None:
@@ -406,10 +429,11 @@ def get_engineer_execution_context(engineer_name: str, required_capabilities: li
     return module.prepare_engineer_execution_context(
         engineer_name, required_capabilities=required_capabilities,
         capability_registry=capability_registry, required_scopes=required_scopes,
-        granted_scopes=granted_scopes, required_tools=required_tools,
-        available_tools=available_tools, domain=domain or None,
+        granted_scopes=sorted(granted_scopes), required_tools=required_tools,
+        available_tools=sorted(available_tools), required_actions=required_actions or [],
+        declared_permissions=permission_registry.get("allow", []),
+        domain=domain or permission_registry.get("domain"),
     )
-
 
 @mcp.tool()
 def record_engineer_experience(task_id: str, engineer_name: str, domain: str,
