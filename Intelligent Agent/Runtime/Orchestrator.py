@@ -414,6 +414,14 @@ def _main() -> None:
     validate = sub.add_parser("validate")
     validate.add_argument("--task-id", required=True)
     validate.add_argument("--reports-file", required=True)
+    checkpoint = sub.add_parser("checkpoint")
+    checkpoint.add_argument("--task-id", required=True)
+    checkpoint.add_argument("--state", required=True)
+    checkpoint.add_argument("--summary", required=True)
+    checkpoint.add_argument("--evidence-ref", required=True)
+    checkpoint.add_argument("--idempotency-key", required=True)
+    resume = sub.add_parser("resume")
+    resume.add_argument("--task-id", required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         evidence = None
@@ -431,6 +439,15 @@ def _main() -> None:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if result["status"] == "BLOCKED":
             raise SystemExit(2)
+    elif args.command == "checkpoint":
+        result = record_task_checkpoint(
+            args.task_id, args.state, args.summary,
+            args.evidence_ref, args.idempotency_key,
+        )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "resume":
+        result = resume_task_checkpoints(args.task_id)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.command == "validate":
         reports_path = Path(args.reports_file).resolve()
         tasks_root = (Path(__file__).resolve().parents[1] / "Runtime" / "tasks").resolve()
