@@ -372,7 +372,7 @@ def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
         "task_id": normalized, "user_prompt": user_prompt.strip(),
         "created_at": _now(), "selected_engineers": [], "implementation_assignment_status": "PENDING_ASSESSMENTS",
         "assessment_roles_required": list(ENGINEER_NAMES), "activities": [],
-        "engineer_assessments": [], "assessment_decisions": {}, "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
+        "engineer_assessments": [], "assessment_decisions": {}, "dispatch_receipts": {}, "domain_preflight": {}, "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
@@ -382,6 +382,75 @@ def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
             "implementation_assignment_status": "PENDING_ASSESSMENTS",
             "next_step": "Dispatch all 25 assessments together through verified parallel subagents, collect all results, record them in canonical order, then assign only IMPLEMENT decisions after the validated 25/25 gate.",
             "note": "No implementation owner is assigned before all 25 role assessments. Intelligent Agent coordinates; Engine audits; MCP stores evidence only."}
+
+
+
+@mcp.tool()
+def record_assessment_dispatch_receipt(task_id: str, engineer_name: str, execution_id: str,
+                                       worker_id: str, dispatch_session_id: str,
+                                       started_at: str, completed_at: str,
+                                       evidence_ref: str) -> dict[str, Any]:
+    """Persist auditable proof that a distinct worker executed this Engineer assessment."""
+    task = _task(task_id)
+    if engineer_name not in ENGINEER_NAMES:
+        raise ValueError("Unknown Engineer role.")
+    if task.get("engineer_assessments") != ENGINEER_NAMES:
+        raise ValueError("Dispatch receipts are recorded after the complete canonical 25-role assessment cohort.")
+    values = (execution_id, worker_id, dispatch_session_id, started_at, completed_at, evidence_ref)
+    if not all(isinstance(value, str) and value.strip() for value in values):
+        raise ValueError("All dispatch receipt fields are required.")
+    try:
+        start = datetime.fromisoformat(started_at)
+        finish = datetime.fromisoformat(completed_at)
+    except ValueError as exc:
+        raise ValueError("Dispatch timestamps must be ISO-8601.") from exc
+    if finish <= start:
+        raise ValueError("completed_at must be later than started_at.")
+    receipts = task.setdefault("dispatch_receipts", {})
+    if engineer_name in receipts:
+        raise ValueError("A dispatch receipt already exists for this Engineer.")
+    if any(item["worker_id"] == worker_id or item["execution_id"] == execution_id for item in receipts.values()):
+        raise ValueError("Worker IDs and execution IDs must be unique across the cohort.")
+    receipts[engineer_name] = {
+        "execution_id": execution_id, "worker_id": worker_id,
+        "dispatch_session_id": dispatch_session_id, "started_at": started_at,
+        "completed_at": completed_at, "evidence_ref": evidence_ref,
+    }
+    _save_session()
+    return {"status": "RECEIPT_RECORDED", "task_id": task_id, "engineer": engineer_name,
+            "receipt_count": len(receipts), "required_receipts": len(ENGINEER_NAMES)}
+
+
+@mcp.tool()
+def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
+                              capabilities: dict[str, str], permission_scopes: dict[str, str],
+                              host_tools: dict[str, str], evidence_ref: str) -> dict[str, Any]:
+    """Persist capability, permission and real host-tool preflight before implementation."""
+    task = _task(task_id)
+    if task.get("engineer_assessments") != ENGINEER_NAMES:
+        raise ValueError("Preflight cannot be recorded before all 25 assessments.")
+    decisions = task.get("assessment_decisions", {})
+    expected = [role for role in ENGINEER_NAMES[:23]
+                if decisions.get(role, {}).get("decision") == "IMPLEMENT"]
+    if engineer_name not in expected:
+        raise ValueError("Preflight is only required for a Domain Engineer with an IMPLEMENT decision.")
+    normalized = status.strip().upper()
+    if normalized not in {"READY", "BLOCKED", "NEEDS_CAPABILITY_OR_TOOL_DISCOVERY"}:
+        raise ValueError("Invalid preflight status.")
+    if not isinstance(capabilities, dict) or not isinstance(permission_scopes, dict) or not isinstance(host_tools, dict):
+        raise ValueError("Capabilities, permission_scopes and host_tools must be structured objects.")
+    if not evidence_ref.strip():
+        raise ValueError("Preflight evidence_ref is required.")
+    all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(host_tools.values())
+    if normalized == "READY" and (not all_values or any(str(value).upper() != "AVAILABLE" for value in all_values)):
+        raise ValueError("READY requires every capability, permission scope and required host tool to be AVAILABLE.")
+    record = {"status": normalized, "capabilities": capabilities,
+              "permission_scopes": permission_scopes, "host_tools": host_tools,
+              "evidence_ref": evidence_ref.strip(), "recorded_at": _now()}
+    task.setdefault("domain_preflight", {})[engineer_name] = record
+    _save_session()
+    return {"status": "PREFLIGHT_RECORDED", "task_id": task_id, "engineer": engineer_name,
+            "preflight_status": normalized}
 
 
 @mcp.tool()
@@ -406,6 +475,22 @@ def assign_implementation_engineers(task_id: str, selected_engineers: list[str])
         raise ValueError("Implementation is blocked by unresolved assessments: " + ", ".join(blocked))
     expected_owners = [role for role in ENGINEER_NAMES[:23]
                        if decisions[role].get("decision") == "IMPLEMENT"]
+    receipts = task.get("dispatch_receipts", {})
+    if set(receipts) != set(ENGINEER_NAMES):
+        raise ValueError("All 25 independent dispatch receipts are required before implementation assignment.")
+    if len({item.get("dispatch_session_id") for item in receipts.values()}) != 1:
+        raise ValueError("All 25 dispatch receipts must belong to one parallel dispatch session.")
+    if len({item.get("worker_id") for item in receipts.values()}) != 25 or len({item.get("execution_id") for item in receipts.values()}) != 25:
+        raise ValueError("All 25 dispatch receipts must have unique worker and execution IDs.")
+    starts = [datetime.fromisoformat(item["started_at"]) for item in receipts.values()]
+    finishes = [datetime.fromisoformat(item["completed_at"]) for item in receipts.values()]
+    if max(starts) >= min(finishes):
+        raise ValueError("Dispatch receipts do not prove overlapping parallel execution.")
+    preflight = task.get("domain_preflight", {})
+    missing_preflight = [role for role in expected_owners if not isinstance(preflight.get(role), dict)]
+    blocked_preflight = [role for role in expected_owners if isinstance(preflight.get(role), dict) and preflight[role].get("status") != "READY"]
+    if missing_preflight or blocked_preflight:
+        raise ValueError("Implementation preflight is incomplete or blocked. Missing: " + ", ".join(missing_preflight) + "; blocked: " + ", ".join(blocked_preflight))
     if selected_engineers != expected_owners:
         raise ValueError("selected_engineers must exactly match canonical IMPLEMENT decisions: " + ", ".join(expected_owners))
     if task.get("implementation_assignment_status") == "ASSIGNED":
@@ -446,6 +531,10 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         raise ValueError("Both summary and evidence are required.")
     selected = task.get("selected_engineers", [])
     if stage in {"execution", "self_test"}:
+        if engineer_name in task.get("selected_engineers", []):
+            preflight = task.get("domain_preflight", {}).get(engineer_name)
+            if not isinstance(preflight, dict) or preflight.get("status") != "READY":
+                raise ValueError("Engineer execution is blocked until its capability/permission/host-tool preflight is READY.")
         if task.get("engineer_assessments") != ENGINEER_NAMES:
             raise ValueError("Implementation cannot start before all 25 canonical assessments are complete.")
         if task.get("implementation_assignment_status") != "ASSIGNED":
