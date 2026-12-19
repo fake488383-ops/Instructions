@@ -54,6 +54,16 @@ class EngineGateHardeningTests(unittest.TestCase):
         self.assertEqual(result["status"], "PREFLIGHT_BLOCKED")
         self.assertFalse(result["passed"])
 
+    def test_malformed_implementation_selection_fails_closed_without_exception(self):
+        result = evaluate_engineering_gate({
+            "task_id": "task-malformed-selection",
+            "assessment_decisions": _decisions(),
+            "requested_implementation_engineers": None,
+        })
+        self.assertEqual(result["status"], "ASSESSMENT_INVALID")
+        self.assertFalse(result["passed"])
+        self.assertTrue(any("must be a list" in item["reason"] for item in result["assignment_errors"]))
+
     def test_agent_assignment_request_is_the_input_to_independent_gate(self):
         result = evaluate_engineering_gate({
             "task_id": "task-2",
