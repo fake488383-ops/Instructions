@@ -35,8 +35,14 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None, verif
     """Accept only an explicit, current-client capability attestation; a CLI flag is not proof."""
     if not isinstance(evidence, dict):
         return False, "No structured parallel-subagent capability evidence was supplied."
-    if not callable(verifier) or verifier(evidence) is not True:
-        return False, "No trusted IDE/provider capability-attestation verifier accepted this evidence; self-asserted probe fields are not proof."
+    if not callable(verifier):
+        return False, "No trusted IDE/provider capability-attestation verifier is configured; self-asserted probe fields are not proof."
+    try:
+        verified = verifier(evidence)
+    except Exception as exc:
+        return False, f"Trusted capability verifier failed: {type(exc).__name__}."
+    if verified is not True:
+        return False, "Trusted IDE/provider capability-attestation verifier did not authenticate this evidence."
     required = ("client", "version", "dispatch_method", "independent_workers", "verified", "probe_id", "verified_by", "evidence_ref", "observed_at")
     missing = [key for key in required if key not in evidence]
     if missing:
