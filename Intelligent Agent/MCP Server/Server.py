@@ -4,7 +4,7 @@ This process is the MCP connection and controlled-capability gateway. It exposes
 workspace capabilities and stores raw readiness/task evidence supplied by the
 connected IDE AI Agent. Intelligent Agent owns task planning, Engineer routing,
 workflow sequencing, progress and recovery coordination. Monitor independently
-monitors, audits evidence, enforces governance and validates QA/readiness gates.
+audits evidence, enforces governance and validates QA/readiness gates.
 The server never creates Task Final Report files.
 """
 from __future__ import annotations
