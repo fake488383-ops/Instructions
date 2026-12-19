@@ -332,7 +332,7 @@ class LifecycleDueCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=TEST_ROOT) as directory:
             base = Path(directory)
             engine_root = base / "Intelligent Agent" / "Intelligent Engine"
-            runtime = engine_root / "runtime"
+            runtime = engine_root / "Runtime"
             reports = runtime / "reports"
             tasks = runtime / "tasks"
             temporary = runtime / "temp"
