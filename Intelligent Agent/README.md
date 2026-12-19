@@ -9,8 +9,8 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Agent | Operational workflow owner: task intake, planning, Engineer dispatch, execution coordination and recovery |
-| Intelligent Agent Runtime | Executable cohort coordinator at `Runtime/Orchestrator.py`: prepares the 25-role dispatch manifest, validates decisions and derives implementation owners |
-| Intelligent Engine | Central governance and verification authority: monitoring, audit, evidence and quality gates |
+| Intelligent Agent Runtime | `Runtime/Orchestrator.py` owns cohort preparation, report validation, owner derivation and checkpoint/recovery APIs; `Runtime/Workflow_Integrity.py` provides shared evidence and atomic-persistence primitives |
+| Intelligent Engine | Central governance and verification authority: monitoring, audit, evidence and quality gates; `Intelligent Engine/Runtime/Gates.py` owns independent assessment/implementation gates while `Engine.py` remains the CLI facade |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; discover project-relevant baseline and task-required tools, reuse compatible host tools, and install only through supported authorized installers |
 
@@ -28,11 +28,11 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
 | Intelligent Engine ki governance, decision-making, verification aur recovery boundaries | `Intelligent Engine/Identity/Instruction.md` aur `Identity/Capabilities.json` |
-| 25-role parallel cohort manifest, assessment validation, implementation owner selection, QA defect routing aur report assembly | `Runtime/Orchestrator.py` |
+| 25-role parallel cohort manifest, assessment validation, implementation owner selection, QA defect routing, checkpoint/recovery aur report assembly | `Runtime/Orchestrator.py` and `Runtime/Workflow_Integrity.py` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/` (25 role folders; each role's `Identity/Instruction.md`) |
-| Shared tool storage aur usage policy | `Tool Manager/` |
+| Shared tool storage, hashed package installation aur fail-closed cleanup policy | `Tool Manager/` and `MCP Server/Runtime_tools.py` |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
 
 ## Startup and execution ownership
@@ -283,3 +283,15 @@ Cleanup har Engine startup/workflow entry par check hoti hai; yeh background Win
 ## Enforced cohort, experience and preflight gates
 
 Operational lifecycle mein 25 assessments ke saath MCP `record_assessment_dispatch_receipt` se 25 distinct worker/execution receipts bhi persist hon. Receipts ek dispatch session, unique IDs, timezone-aware overlapping execution intervals aur evidence references prove karne ka auditable record hain. Har `IMPLEMENT` Domain Engineer ke liye `get_engineer_execution_context` se validated Experience Store lessons aur capability/permission/host-tool preflight load karo; phir `record_engineer_preflight` se result persist karo. Orchestrator aur Intelligent Engine independently receipts aur preflight validate karte hain; MCP assignment aur execution bhi missing/blocked evidence par reject hoti hai. Completed work ke baad `record_engineer_experience` se sirf task-linked reusable lessons save karo. Runtime paths exact-case `Intelligent Agent/Runtime/` aur `Intelligent Agent/Intelligent Engine/Runtime/` hain.
+
+
+## Workflow integrity and current fail-closed boundaries
+
+- MCP Server raw evidence store hai. Woh workflow order, Engineer assignment, next stage ya gate PASS decide nahi karta. Assignment request ko UNVERIFIED store karta hai; Intelligent Agent orchestration ka owner hai aur Intelligent Engine independent acceptance gate hai.
+- 25/25 cohort ki independent parallel execution tabhi verified hogi jab trusted IDE/provider attestation verifier actual dispatch receipts authenticate kare. Caller-supplied worker IDs, execution IDs, timestamps ya evidence references proof nahi hain. Aisa verifier available na ho to cohort BLOCKED rahega; serial fallback allowed nahi.
+- IMPLEMENT Engineer ka preflight task-specific manifest ke against validate hoga. Capabilities, permission scopes, domain permissions aur host tools ki empty/incomplete evidence category READY nahi ho sakti.
+- Runtime/Workflow_Integrity.py atomic JSON writes, evidence validation, legal task transitions, package lock validation aur idempotent task journaling provide karta hai. Runtime/Orchestrator.py ke checkpoint/resume functions journals ko Intelligent Agent/Runtime/tasks/ ke andar rakhte hain.
+- Experience Store cross-process lock aur unique atomic temp-file replace use karta hai. MCP session aur Tool Manager mutation single MCP server process mein serialize hoti hain; same JSON state ko multiple MCP server processes se concurrently use karna supported nahi.
+- Engine ke independent gates Runtime/Gates.py mein separate hain; Engine.py stable CLI/facade entry point hai. Is se ek huge Engine module ke critical gate logic ko focused module mein isolate kiya gaya hai, bina separate Evaluation Engine introduce kiye.
+- Tool Manager installer exact version + SHA-256 hash ke sath complete dependency closure require karta hai, HTTPS PyPI index aur pip hash enforcement use karta hai. Tool cleanup abhi BLOCKED hai kyun ke trusted active-consumer registry verifier available nahi; caller lists ya manually authored registry deletion authorize nahi kar sakte.
+- Tests add kiye gaye hain, lekin GitHub connector se repository ke Python tests execute nahi kiye ja sakte. Test files ka hona execution PASS ka proof nahi.
