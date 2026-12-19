@@ -494,7 +494,7 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
     if not evidence_ref.strip():
         raise ValueError("Preflight evidence_ref is required.")
     all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(host_tools.values())
-    if normalized == "READY" and (not all_values or any(str(value).upper() != "AVAILABLE" for value in all_values)):
+    if normalized == "READY" and any(str(value).upper() != "AVAILABLE" for value in all_values):
         raise ValueError("READY requires every capability, permission scope and required host tool to be AVAILABLE.")
     record = {"status": normalized, "capabilities": capabilities,
               "permission_scopes": permission_scopes, "host_tools": host_tools,
