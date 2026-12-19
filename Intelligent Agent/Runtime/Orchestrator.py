@@ -78,6 +78,23 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
             "file_changes_allowed": False,
             "experience_retrieval_required_before_substantial_work": True,
             "capability_permission_preflight_required_before_execution": True,
+            "native_task_tool": {
+                "tool": "task",
+                "arguments": {
+                    "subagent_type": "general",
+                    "description": f"{role} readiness assessment",
+                    "prompt": (
+                        f"You are acting as the {role} for task {task_id}. Read and follow "
+                        f"{'Intelligent Agent/Engineer Team/' + role + '/Identity/Instruction.md'}. "
+                        f"Assess this task only from your domain: {prompt}. Do not edit or create files. "
+                        "Return one JSON readiness report with engineer, task_id, decision "
+                        "(IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED), domain-specific summary, "
+                        "evidence, risks, missing requirements, required checks, and a reason "
+                        "for any BLOCKED decision. Do not claim tests or actions you did not perform."
+                    ),
+                    "background": True,
+                },
+            },
         }
         for role in ENGINEERS
     ]
@@ -106,7 +123,7 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
         "required_engineer_count": len(ENGINEERS),
         "members": members,
         "shared_task_prompt": prompt,
-        "dispatch_instruction": "Dispatch all 25 members together as independent subagents. Collect all results before recording them in canonical order.",
+        "dispatch_instruction": "For Kilo Code, issue 25 task tool calls in one assistant message using each member.native_task_tool.arguments exactly (including required subagent_type='general', description, prompt, and background=true). The built-in general subagent is the execution type; the Engineer role is supplied in its prompt and Identity/Instruction.md, not as subagent_type. Collect all 25 actual results before recording them in canonical order. If a task call schema differs on another host, inspect that host's live schema and map the same role prompt to its required fields; never omit required arguments or blindly retry malformed calls.",
         "implementation_allowed": False,
         "implementation_gate": "25/25 valid decisions, with no BLOCKED decision",
     }
