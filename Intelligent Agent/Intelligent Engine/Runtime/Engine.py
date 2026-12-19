@@ -337,7 +337,7 @@ def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
     if engineering["status"] != "PASS":
         return {"status": engineering["status"], "engineering_gate": engineering,
                 "next_owner": "Intelligent Agent",
-                "next_action": "Collect missing Engineer reports or assign evidence-backed repairs to the responsible Domain Engineer."}
+                "next_action": "Collect missing 25-role assessments or dispatch receipts, complete each IMPLEMENT owner's capability/permission/host-tool preflight, or assign evidence-backed repairs to the responsible Domain Engineer. Do not permit implementation while any gate is missing or blocked."}
     qa = evaluate_qa_gate(task)
     if qa["status"] != "PASS":
         if qa["status"] == "REPAIR_REQUIRED":
