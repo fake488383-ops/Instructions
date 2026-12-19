@@ -117,6 +117,8 @@ DOMAIN_ENGINEERS = (
     "Reliability Engineer", "Robotics Engineer", "Security Engineer", "Sustaining Engineer",
 )
 QA_ROLES = ("QA Automation Engineer", "QA Testing Engineer")
+ALL_ENGINEERS = DOMAIN_ENGINEERS + QA_ROLES
+ASSESSMENT_DECISIONS = {"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}
 
 
@@ -156,6 +158,42 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
 def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     selected = task.get("selected_engineers", [])
     reports = task.get("engineer_reports", {})
+    decisions = task.get("assessment_decisions", {})
+    missing_assessments, invalid_assessments, blocked_assessments = [], [], []
+    for role in ALL_ENGINEERS:
+        item = decisions.get(role) if isinstance(decisions, dict) else None
+        if not isinstance(item, dict):
+            missing_assessments.append(role)
+            continue
+        decision = str(item.get("decision", "")).upper()
+        if decision not in ASSESSMENT_DECISIONS or not str(item.get("summary", "")).strip() or not str(item.get("evidence", "")).strip():
+            invalid_assessments.append({"engineer": role, "decision": decision or "MISSING",
+                                        "reason": "A valid decision, domain finding, and evidence are required."})
+        elif decision == "BLOCKED":
+            blocked_assessments.append({"engineer": role, "reason": item.get("summary"),
+                                        "evidence": item.get("evidence")})
+    expected_owners = [role for role in DOMAIN_ENGINEERS
+                       if isinstance(decisions.get(role), dict)
+                       and str(decisions[role].get("decision", "")).upper() == "IMPLEMENT"]
+    assignment_errors = []
+    if not missing_assessments and not invalid_assessments and not blocked_assessments and selected != expected_owners:
+        assignment_errors.append({"reason": "Implementation owners must exactly match the 25 assessment IMPLEMENT decisions.",
+                                  "expected": expected_owners, "selected": selected})
+    if missing_assessments or invalid_assessments or blocked_assessments or assignment_errors:
+        if missing_assessments:
+            status = "WAITING_FOR_ASSESSMENTS"
+        elif blocked_assessments:
+            status = "ASSESSMENT_BLOCKED"
+        else:
+            status = "ASSESSMENT_INVALID"
+        return {
+            "status": status, "passed": False, "selected": selected, "expected_owners": expected_owners,
+            "assessment_count": len(decisions) if isinstance(decisions, dict) else 0,
+            "missing_assessments": missing_assessments, "invalid_assessments": invalid_assessments,
+            "blocked_assessments": blocked_assessments, "assignment_errors": assignment_errors,
+            "missing_reports": [], "unresolved_reports": [], "accepted": [],
+            "reporting_owner": "Intelligent Agent",
+        }
     missing, unresolved, accepted = [], [], []
     for role in selected:
         report = reports.get(role) if isinstance(reports, dict) else None
@@ -175,7 +213,8 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     return {
         "status": "PASS" if passed else "WAITING_FOR_ENGINEERS" if missing else "REPAIR_REQUIRED",
         "passed": passed, "selected": selected, "accepted": accepted,
-        "missing_reports": missing, "unresolved_reports": unresolved,
+        "assessment_count": len(ALL_ENGINEERS), "assessment_decisions": decisions,
+        "missing_assessments": [], "missing_reports": missing, "unresolved_reports": unresolved,
         "reporting_owner": "Intelligent Agent",
     }
 
@@ -1166,6 +1205,8 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
             "generated_at": report.get("generated_at"),
         }),
         ("Before / After Comparison", report.get("before_after", "Not supplied")),
+        ("All 25 Engineer Assessment Decisions", report.get("assessment_decisions", {})),
+        ("Implementation Contributors", report.get("selected_engineers", [])),
         ("Engineering Work Summary", report.get("engineering_summary", report.get("evidence", []))),
         ("QA Testing & Verification", qa_details),
         ("Improvement Suggestions", report.get("suggestions", "Not supplied")),
@@ -1177,6 +1218,17 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
         "|---|---|",
     ]
     lines.extend(f"| {name} | {_cell(value)} |" for name, value in rows)
+    lines.extend(["", "## All 25 Engineer Assessment Decisions", "",
+                  "| Engineer | Decision | Findings |", "|---|---|---|"])
+    decisions = report.get("assessment_decisions", {})
+    for role in ALL_ENGINEERS:
+        item = decisions.get(role, {}) if isinstance(decisions, dict) else {}
+        decision = item.get("decision", "NOT_REPORTED") if isinstance(item, dict) else "NOT_REPORTED"
+        finding = item.get("summary", "") if isinstance(item, dict) else ""
+        lines.append(f"| {role} | {decision} | {_cell(finding)} |")
+    lines.extend(["", "## Implementation Contributors", ""])
+    owners = report.get("selected_engineers", [])
+    lines.extend([f"- {name}" for name in owners] if owners else ["- None"])
     return "\n".join(lines) + "\n"
 
 def build_final_report(task: dict[str, Any], execution: dict[str, Any],
@@ -1202,6 +1254,8 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "status": "COMPLETED" if complete else "NOT_COMPLETED",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "before_after": task.get("before_after", "Not supplied"),
+        "assessment_decisions": task.get("assessment_decisions", {}),
+        "selected_engineers": task.get("selected_engineers", []),
         "engineering_summary": task.get("engineering_summary", evidence),
         "execution": execution,
         "qa": qa,
