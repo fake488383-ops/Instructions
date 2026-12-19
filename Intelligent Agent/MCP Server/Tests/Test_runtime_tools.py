@@ -167,7 +167,7 @@ class RuntimeToolsTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "BLOCKED")
         self.assertEqual(result["results"], [])
-        self.assertIn("trusted", result["reason"].lower())
+        self.assertIn("registry", result["reason"].lower())
         self.assertTrue(usage.exists())
 
     def test_cleanup_removes_only_verified_unused_tool_manager_distribution(self):
