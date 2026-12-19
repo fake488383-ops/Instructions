@@ -531,6 +531,43 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
         raise ValueError("Capabilities, permission_scopes, domain_permissions and host_tools must be structured objects.")
     if not evidence_ref.strip():
         raise ValueError("Preflight evidence_ref is required.")
+    capability_path = AGENT_ROOT / "Engineer Team" / engineer_name / "Identity" / "Capabilities.json"
+    permission_path = AGENT_ROOT / "Engineer Team" / engineer_name / "Governance" / "Permissions.json"
+    capability_registry = json.loads(capability_path.read_text(encoding="utf-8"))
+    permission_registry = json.loads(permission_path.read_text(encoding="utf-8"))
+    verified_capabilities = {
+        str(item.get("name", item.get("capability", "")))
+        for item in capability_registry.get("domain_capabilities", {}).get("discovered_capabilities", [])
+        if isinstance(item, dict) and str(item.get("status", "")).upper() == "VERIFIED"
+    }
+    allowed_actions = set(permission_registry.get("allow", []))
+    try:
+        from .Runtime_tools import AUTO_GRANTED
+    except ImportError:
+        from Runtime_tools import AUTO_GRANTED
+    try:
+        current_policy = json.loads((RUNTIME_DIR / "permissions.json").read_text(encoding="utf-8"))
+        granted_scopes = set(current_policy.get("grants", [])) | set(AUTO_GRANTED)
+    except (OSError, ValueError, TypeError):
+        granted_scopes = set(AUTO_GRANTED)
+    import importlib.util
+    import shutil
+    available_tools = set(get_system_capabilities().get("available_tools", []))
+    for name in host_tools:
+        if shutil.which(name) or importlib.util.find_spec(name.replace("-", "_")):
+            available_tools.add(name)
+    false_capabilities = [name for name, value in capabilities.items()
+                          if str(value).upper() == "AVAILABLE" and name not in verified_capabilities]
+    false_scopes = [name for name, value in permission_scopes.items()
+                    if str(value).upper() == "AVAILABLE" and name not in granted_scopes]
+    false_actions = [name for name, value in domain_permissions.items()
+                     if str(value).upper() == "AVAILABLE" and name not in allowed_actions]
+    false_tools = [name for name, value in host_tools.items()
+                   if str(value).upper() == "AVAILABLE" and name not in available_tools]
+    if false_capabilities or false_scopes or false_actions or false_tools:
+        raise ValueError("Preflight claims availability without matching live evidence. "
+                         f"Capabilities={false_capabilities}; scopes={false_scopes}; "
+                         f"domain_permissions={false_actions}; host_tools={false_tools}.")
     all_values = list(capabilities.values()) + list(permission_scopes.values()) + list(domain_permissions.values()) + list(host_tools.values())
     if normalized == "READY" and any(str(value).upper() != "AVAILABLE" for value in all_values):
         raise ValueError("READY requires every capability, permission scope and required host tool to be AVAILABLE.")
