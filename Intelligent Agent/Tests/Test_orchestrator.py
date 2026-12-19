@@ -32,25 +32,46 @@ class OrchestratorTests(unittest.TestCase):
             })
         return reports
 
-    def test_prepare_creates_one_parallel_cohort_of_25(self):
-        result = orchestrator.prepare_assessment_cohort(
-            "task-1", "Implement feature", parallel_subagents_available=True,
-            parallel_capability_evidence={
-                "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
-                "independent_workers": 25, "verified": True, "probe_id": "probe-1", "verified_by": "host-probe", "evidence_ref": "probe-log:1", "observed_at": "2026-12-19T10:00:00+00:00",
+    def _preflight(self):
+        return {
+            "Backend Engineer": {
+                "status": "READY",
+                "capabilities": {"api_design": "AVAILABLE"},
+                "permission_scopes": {"workspace.write": "AVAILABLE"},
+                "domain_permissions": {"write_backend": "AVAILABLE"},
+                "host_tools": {"python": "AVAILABLE"},
+                "required_manifest": {
+                    "capabilities": ["api_design"],
+                    "permission_scopes": ["workspace.write"],
+                    "domain_permissions": ["write_backend"],
+                    "host_tools": ["python"],
+                },
             }
-        )
-        self.assertEqual(result["status"], "READY_TO_DISPATCH")
-        self.assertEqual(result["dispatch_mode"], "ONE_PARALLEL_25_ENGINEER_COHORT")
-        self.assertEqual(len(result["members"]), 25)
-        self.assertFalse(result["implementation_allowed"])
+        }
 
-    def test_unverified_parallel_capability_evidence_blocks(self):
-        result = orchestrator.prepare_assessment_cohort(
-            "task-1", "Implement feature", parallel_subagents_available=True
+    def _verifier(self, receipt):
+        return bool(receipt.get("worker_id") and receipt.get("execution_id"))
+
+    def test_prepare_creates_one_parallel_cohort_only_with_trusted_verifier(self):
+        evidence = {
+            "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
+            "independent_workers": 25, "verified": True, "probe_id": "probe-1",
+            "verified_by": "host-probe", "evidence_ref": "probe-log:1",
+            "observed_at": "2026-12-19T10:00:00+00:00",
+        }
+        blocked = orchestrator.prepare_assessment_cohort(
+            "task-1", "Implement feature", parallel_subagents_available=True,
+            parallel_capability_evidence=evidence,
         )
-        self.assertEqual(result["status"], "BLOCKED")
-        self.assertFalse(result["implementation_allowed"])
+        self.assertEqual(blocked["status"], "BLOCKED")
+        ready = orchestrator.prepare_assessment_cohort(
+            "task-1", "Implement feature", parallel_subagents_available=True,
+            parallel_capability_evidence=evidence, capability_verifier=lambda _: True,
+        )
+        self.assertEqual(ready["status"], "READY_TO_DISPATCH")
+        self.assertEqual(ready["dispatch_mode"], "ONE_PARALLEL_25_ENGINEER_COHORT")
+        self.assertEqual(len(ready["members"]), 25)
+        self.assertFalse(ready["implementation_allowed"])
 
     def test_missing_parallel_subagent_capability_blocks_instead_of_serializing(self):
         result = orchestrator.prepare_assessment_cohort(
@@ -59,12 +80,14 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertFalse(result["implementation_allowed"])
 
-    def test_parallel_capability_evidence_requires_25_workers(self):
-        ok, _ = orchestrator.validate_parallel_capability_evidence({
+    def test_parallel_capability_evidence_requires_25_workers_and_trusted_verifier(self):
+        evidence = {
             "client": "IDE", "version": "1", "dispatch_method": "subagents",
-            "independent_workers": 24, "verified": True,
-        })
-        self.assertFalse(ok)
+            "independent_workers": 24, "verified": True, "probe_id": "p",
+            "verified_by": "host", "evidence_ref": "probe", "observed_at": "2026-12-19T10:00:00+00:00",
+        }
+        self.assertFalse(orchestrator.validate_parallel_capability_evidence(evidence)[0])
+        self.assertFalse(orchestrator.validate_parallel_capability_evidence(evidence, lambda _: True)[0])
 
     def test_domain_preflight_distinguishes_skill_tool_and_permission_gaps(self):
         result = orchestrator.evaluate_domain_preflight(
@@ -83,7 +106,7 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["host_tools"]["missing-cli"], "MISSING")
         self.assertEqual(result["permission_scopes"]["production.write"], "BLOCKED")
 
-    def test_execution_context_retrieves_persistent_lessons_and_preflight(self):
+    def test_execution_context_returns_task_derived_preflight_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             store_path = Path(directory) / "lessons.json"
             orchestrator.record_engineer_experience(
@@ -92,39 +115,57 @@ class OrchestratorTests(unittest.TestCase):
                 store_path=store_path,
             )
             context = orchestrator.prepare_engineer_execution_context(
-                "Backend Engineer", required_capabilities=["api-design"],
+                "Backend Engineer", required_capabilities=["api_design"],
                 capability_registry={"domain_capabilities": {
-                    "discovered_capabilities": [{"name": "api-design", "status": "VERIFIED"}],
+                    "discovered_capabilities": [{"name": "api_design", "status": "VERIFIED"}],
                     "starter_capability_categories": {},
                 }},
                 required_scopes=["workspace.write"], granted_scopes=["workspace.write"],
                 required_tools=["python"], available_tools=["python"],
+                required_actions=["write_backend"], declared_permissions=["write_backend"],
                 domain="Backend", store_path=store_path,
             )
             self.assertEqual(len(context["validated_lessons"]), 1)
+            self.assertEqual(context["required_manifest"]["capabilities"], ["api_design"])
             self.assertEqual(context["preflight"]["status"], "READY")
             self.assertTrue(context["execution_allowed"])
 
-    def test_all_25_decisions_select_only_implement_domain_owner(self):
-        result = orchestrator.validate_assessment_cohort("task-1", self._reports(), {"Backend Engineer": {"status": "READY"}})
+    def test_all_25_decisions_select_only_implement_domain_owner_with_verified_receipts(self):
+        result = orchestrator.validate_assessment_cohort(
+            "task-1", self._reports(), self._preflight(),
+            dispatch_receipt_verifier=self._verifier,
+        )
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertEqual(result["assessment_count"], 25)
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
 
+    def test_caller_supplied_receipts_without_verifier_are_rejected(self):
+        result = orchestrator.validate_assessment_cohort("task-1", self._reports(), self._preflight())
+        self.assertEqual(result["status"], "ASSESSMENT_INVALID")
+        self.assertFalse(result["implementation_allowed"])
+
     def test_implementation_waits_for_domain_preflight(self):
-        result = orchestrator.validate_assessment_cohort("task-1", self._reports())
+        result = orchestrator.validate_assessment_cohort(
+            "task-1", self._reports(), dispatch_receipt_verifier=self._verifier
+        )
         self.assertEqual(result["status"], "PREFLIGHT_REQUIRED")
         self.assertFalse(result["implementation_allowed"])
 
     def test_parallel_receipts_must_be_unique(self):
         reports = self._reports()
         reports[1]["dispatch_receipt"]["worker_id"] = reports[0]["dispatch_receipt"]["worker_id"]
-        result = orchestrator.validate_assessment_cohort("task-1", reports, {"Backend Engineer": {"status": "READY"}})
+        result = orchestrator.validate_assessment_cohort(
+            "task-1", reports, self._preflight(),
+            dispatch_receipt_verifier=self._verifier,
+        )
         self.assertFalse(result["implementation_allowed"])
         self.assertTrue(result["invalid_assessments"])
 
     def test_missing_report_blocks_implementation(self):
-        result = orchestrator.validate_assessment_cohort("task-1", self._reports()[:-1], {"Backend Engineer": {"status": "READY"}})
+        result = orchestrator.validate_assessment_cohort(
+            "task-1", self._reports()[:-1], self._preflight(),
+            dispatch_receipt_verifier=self._verifier,
+        )
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
         self.assertFalse(result["implementation_allowed"])
         self.assertEqual(result["missing_assessments"], ["QA Testing Engineer"])
@@ -132,7 +173,10 @@ class OrchestratorTests(unittest.TestCase):
     def test_blocked_assessment_blocks_implementation(self):
         reports = self._reports()
         reports[3]["decision"] = "BLOCKED"
-        result = orchestrator.validate_assessment_cohort("task-1", reports, {"Backend Engineer": {"status": "READY"}})
+        result = orchestrator.validate_assessment_cohort(
+            "task-1", reports, self._preflight(),
+            dispatch_receipt_verifier=self._verifier,
+        )
         self.assertEqual(result["status"], "ASSESSMENT_BLOCKED")
         self.assertEqual(result["implementation_owners"], [])
 
@@ -140,7 +184,10 @@ class OrchestratorTests(unittest.TestCase):
         reports = self._reports()
         reports[-2]["decision"] = "IMPLEMENT"
         reports[-1]["decision"] = "IMPLEMENT"
-        result = orchestrator.validate_assessment_cohort("task-1", reports, {"Backend Engineer": {"status": "READY"}})
+        result = orchestrator.validate_assessment_cohort(
+            "task-1", reports, self._preflight(),
+            dispatch_receipt_verifier=self._verifier,
+        )
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
 
@@ -153,9 +200,13 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(len(result["unresolved_findings"]), 1)
 
     def test_final_report_payload_contains_all_25_and_separate_contributors(self):
-        validation = orchestrator.validate_assessment_cohort("task-1", self._reports(), {"Backend Engineer": {"status": "READY"}})
+        validation = orchestrator.validate_assessment_cohort(
+            "task-1", self._reports(), self._preflight(),
+            dispatch_receipt_verifier=self._verifier,
+        )
         payload = orchestrator.build_final_report_payload(
-            "task-1", "Implement feature", validation, [{"engineer": "Backend Engineer", "status": "PASS"}], {}
+            "task-1", "Implement feature", validation,
+            [{"engineer": "Backend Engineer", "status": "PASS"}], {},
         )
         self.assertEqual(len(payload["assessments"]), 25)
         self.assertEqual(payload["implementation_contributors"], ["Backend Engineer"])
