@@ -132,3 +132,71 @@ def evidence_digest(payload: dict[str, Any]) -> str:
     """Stable SHA-256 digest for an evidence payload."""
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+class TaskJournal:
+    """Append-only, idempotent task checkpoints for restart/recovery workflows."""
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+
+    def append(self, *, task_id: str, state: str, summary: str,
+               evidence_ref: str, idempotency_key: str) -> dict[str, Any]:
+        from datetime import datetime, timezone
+        values = (task_id, state, summary, evidence_ref, idempotency_key)
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError("Task checkpoint requires task_id, state, summary, evidence_ref and idempotency_key.")
+        if state.upper() not in TASK_STATES:
+            raise ValueError(f"Unknown task state: {state}.")
+        lock_path = self.path.with_name(self.path.name + ".lock")
+        with lock_path.open("a+b") as lock_handle:
+            if os.name == "nt":
+                import msvcrt
+                lock_handle.seek(0)
+                if lock_handle.read(1) == b"":
+                    lock_handle.write(b"0")
+                    lock_handle.flush()
+                lock_handle.seek(0)
+                msvcrt.locking(lock_handle.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+            try:
+                events = []
+                if self.path.exists():
+                    for line in self.path.read_text(encoding="utf-8").splitlines():
+                        if line.strip():
+                            events.append(json.loads(line))
+                existing = next((event for event in events
+                                 if event.get("idempotency_key") == idempotency_key), None)
+                if existing:
+                    return {"status": "DUPLICATE", "event": existing}
+                previous = next((event for event in reversed(events)
+                                 if event.get("task_id") == task_id), None)
+                if previous:
+                    transition_task(previous["state"], state)
+                event = {
+                    "task_id": task_id, "state": state.upper(), "summary": summary.strip(),
+                    "evidence_ref": evidence_ref.strip(), "idempotency_key": idempotency_key,
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
+                }
+                with self.path.open("a", encoding="utf-8", newline="\\n") as output:
+                    output.write(json.dumps(event, ensure_ascii=False) + "\\n")
+                    output.flush()
+                    os.fsync(output.fileno())
+                return {"status": "RECORDED", "event": event}
+            finally:
+                if os.name == "nt":
+                    lock_handle.seek(0)
+                    msvcrt.locking(lock_handle.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
+
+    def events(self, task_id: str) -> list[dict[str, Any]]:
+        if not self.path.exists():
+            return []
+        return [event for event in (
+            json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ) if event.get("task_id") == task_id]
