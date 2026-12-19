@@ -10,7 +10,7 @@ Yeh tamam 25 Engineers ke liye single centralized shared tools location hai. Too
 4. Intelligent Agent task need, compatibility, dependencies, security, licensing aur permissions verify karke installation coordinate karega.
 5. Connected IDE AI Agent authorized MCP `install_python_packages` capability se task-required Python packages directly isi Tool Manager root mein install karega.
 6. Existing package/version ko reuse kiya jayega; conflicting version ko silently overwrite nahi kiya jayega.
-7. Installation ke baad package metadata aur verification evidence `Intelligent Agent/Intelligent Engine/runtime/tool_usage.json` mein record hoga.
+7. Installation ke baad package metadata aur verification evidence `Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json` mein record hoga.
 
 ## Supported Installation Scope
 
@@ -18,6 +18,10 @@ Yeh tamam 25 Engineers ke liye single centralized shared tools location hai. Too
 - Python package distribution files/folders Tool Manager root mein directly install hote hain; `run_project_command` is location ko `PYTHONPATH` mein add karta hai, aur global Python environment modify nahi hota.
 - Existing system/host CLI tools discover aur reuse kiye ja sakte hain.
 - Arbitrary desktop applications, global CLI installers aur non-Python installers is MCP package installer ke scope mein nahi hain. Unhein installed/managed claim nahi kiya jayega jab tak unke liye separate authorized installer capability aur live evidence na ho.
+
+## Canonical Runtime Path
+
+Usage metadata ka exact path `Intelligent Agent/Intelligent Engine/Runtime/tool_usage.json` hai. Tamam code aur documentation references isi casing ko use karte hain; case-sensitive filesystems par `Runtime` aur `runtime` mukhtalif paths hain.
 
 ## Actual Usage Tracking
 
