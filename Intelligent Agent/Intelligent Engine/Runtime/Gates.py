@@ -135,6 +135,8 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
             or any(
                 not isinstance(domain_preflight[role].get("required_manifest", {}).get(key), list)
                 or not domain_preflight[role]["required_manifest"][key]
+                or not all(isinstance(value, str) and value.strip()
+                           for value in domain_preflight[role]["required_manifest"][key])
                 or set(domain_preflight[role][key]) != set(domain_preflight[role]["required_manifest"][key])
                 for key in ("capabilities", "permission_scopes", "domain_permissions", "host_tools")
             )
