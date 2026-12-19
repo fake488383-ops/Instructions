@@ -113,12 +113,12 @@ def _save_session() -> None:
     temporary_name = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\\n",
+            mode="w", encoding="utf-8", newline="\n",
             prefix=".session.", suffix=".tmp", dir=RUNTIME_DIR, delete=False,
         ) as handle:
             temporary_name = handle.name
             json.dump(SESSION, handle, ensure_ascii=False, indent=2)
-            handle.write("\\n")
+            handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary_name, SESSION_PATH)
