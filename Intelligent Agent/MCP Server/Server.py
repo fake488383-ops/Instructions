@@ -798,11 +798,14 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
     """Return raw task evidence; Intelligent Engine interprets workflow state."""
     task = _task(task_id)
     selected = task.get("selected_engineers", [])
+    requested = task.get("requested_implementation_engineers", [])
     return {
         "task_id": task_id,
         "selected_engineers": selected,
+        "requested_implementation_engineers": requested,
         "implementation_assignment_status": task.get("implementation_assignment_status", "PENDING_ASSESSMENTS"),
         "implementation_assigned_at": task.get("implementation_assigned_at"),
+        "assignment_submitted_at": task.get("assignment_submitted_at"),
         "assessment_roles_required": list(ENGINEER_NAMES),
         "engineers_assessed": len(task["engineer_assessments"]),
         "assessment_roles_assessed": list(task["engineer_assessments"]),
@@ -813,6 +816,7 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "assessments_complete": len(task["engineer_assessments"]) == len(ENGINEER_NAMES),
         "engineers_required": len(ENGINEER_NAMES),
         "implementation_engineers_required": len(selected),
+        "implementation_engineers_requested": len(requested),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
         "engineer_reports": task.get("engineer_reports", {}),
         "host_operations": task.get("host_operations", []),
