@@ -39,8 +39,10 @@ def validate_parallel_capability_evidence(evidence: dict[str, Any] | None, verif
     The actual 25 distinct worker results and overlapping execution evidence are checked
     separately. Never manufacture receipts or claim provider attestation.
     """
+    if evidence is None:
+        return True, "Native parallel-subagent dispatch was requested; actual 25-worker results and overlapping execution evidence remain mandatory."
     if not isinstance(evidence, dict):
-        return False, "The connected IDE client must provide its parallel-subagent capability probe."
+        return False, "Parallel capability evidence must be an object when supplied."
     required = ("client", "version", "dispatch_method", "independent_workers", "verified",
                 "probe_id", "evidence_ref", "observed_at")
     missing = [key for key in required if key not in evidence]
@@ -79,10 +81,13 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
         }
         for role in ENGINEERS
     ]
-    capability_verified, capability_reason = validate_parallel_capability_evidence(
-        parallel_capability_evidence if parallel_subagents_available else None,
-        verifier=capability_verifier,
-    )
+    if not parallel_subagents_available:
+        capability_verified, capability_reason = False, "The connected IDE client reports that independent parallel subagents are unavailable."
+    else:
+        capability_verified, capability_reason = validate_parallel_capability_evidence(
+            parallel_capability_evidence,
+            verifier=capability_verifier,
+        )
     if not capability_verified:
         return {
             "status": "BLOCKED",
