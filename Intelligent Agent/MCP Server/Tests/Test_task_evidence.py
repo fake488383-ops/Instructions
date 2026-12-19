@@ -44,6 +44,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         status = server.get_workflow_status("IS-UNIT-001")
         self.assertEqual(status["engineers_required"], 25)
         self.assertEqual(status["engineers_assessed"], 25)
+        self.assertEqual(status["assessment_decisions"]["Frontend Engineer"]["decision"], "IMPLEMENT")
         self.assertEqual(status["implementation_engineers_required"], 1)
 
     def test_unselected_engineer_can_submit_assessment(self):
@@ -76,6 +77,15 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             server.submit_engineer_report("IS-UNIT-004", "Backend Engineer", "PASS",
                 "Premature implementation", [], "PASS", ["unit test"], ["test output"], ["change evidence"])
+
+    def test_blocked_assessment_prevents_implementation_assignment(self):
+        server.start_task("IS-UNIT-005", "Implement a backend change")
+        for role in server.ENGINEER_NAMES:
+            decision = "BLOCKED" if role == "Security Engineer" else "NO_ACTION_REQUIRED"
+            server.record_agent_activity("IS-UNIT-005", "assessment", role, decision,
+                f"{role} assessment decision", f"{role} evidence")
+        with self.assertRaises(ValueError):
+            server.assign_implementation_engineers("IS-UNIT-005", [])
 
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
