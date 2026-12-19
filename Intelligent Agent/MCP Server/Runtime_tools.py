@@ -809,7 +809,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 allowed = (argv[1] == "--readiness-status"
                            or argv[1] == "--task-status" and len(argv) == 3
                            or argv[1] == "Follow AGENTS.md" and len(argv) == 2)
-            orchestrator_script = "Intelligent Agent/Runtime/Orchestrator.py"
+            orchestrator_script = "Intelligent Agent/Execution Engine/Orchestrator.py"
             if argv and argv[0] == orchestrator_script and safe_relative_argument(argv[0]):
                 prepare_base_ok = (
                     len(argv) >= 6 and argv[1] == "prepare"
@@ -823,7 +823,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                     and argv[7] == "--parallel-capability-evidence"
                     and safe_relative_argument(argv[8])
                     and (working_dir / argv[8]).resolve().is_relative_to(
-                        (root / "Intelligent Agent" / "Runtime" / "tasks").resolve()
+                        (root / "Intelligent Agent" / "Execution Engine" / "tasks").resolve()
                     )
                 )
                 validate_ok = (
