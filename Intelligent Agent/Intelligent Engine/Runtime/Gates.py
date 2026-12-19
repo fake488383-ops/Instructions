@@ -56,7 +56,7 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
     return errors
 
 
-def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
+def evaluate_engineering_gate(task: dict[str, Any], *, dispatch_receipt_verifier: Any = None) -> dict[str, Any]:
     selected = task.get("requested_implementation_engineers", task.get("selected_engineers", []))
     reports = task.get("engineer_reports", {})
     decisions = task.get("assessment_decisions", {})
@@ -111,12 +111,19 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
                 or len(sessions) != 1 or not next(iter(sessions), None)
                 or not overlapping
                 or any(stamp.tzinfo is None for stamp in starts + finishes)
-                or any(not str(item.get("evidence_ref", "")).strip() for item in receipt_values)
-                or any(item.get("verification_status") != "VERIFIED_BY_TRUSTED_ADAPTER" for item in receipt_values)):
-            invalid_dispatch_receipts.append("25 unique workers/executions, one session, overlapping timestamps, evidence references, and trusted IDE/provider attestation for every receipt are required. Caller-supplied IDs/timestamps are not proof.")
-        # This Engine build has no trusted provider verifier wired in. A status
-        # string inside mutable JSON cannot substitute for provider verification.
-        invalid_dispatch_receipts.append("Trusted IDE/provider dispatch verifier is not integrated; the 25-worker gate remains BLOCKED.")
+                or any(not str(item.get("evidence_ref", "")).strip() for item in receipt_values)):
+            invalid_dispatch_receipts.append("25 unique workers/executions, one session, overlapping timestamps and evidence references are required.")
+        if not callable(dispatch_receipt_verifier):
+            invalid_dispatch_receipts.append("Trusted IDE/provider dispatch verifier is not integrated; the 25-worker gate remains BLOCKED.")
+        else:
+            for index, receipt in enumerate(receipt_values):
+                try:
+                    verified = dispatch_receipt_verifier(receipt)
+                except Exception as exc:
+                    verified = False
+                    invalid_dispatch_receipts.append(f"Trusted dispatch verifier failed for {ALL_ENGINEERS[index]}: {type(exc).__name__}.")
+                if verified is not True:
+                    invalid_dispatch_receipts.append(f"Trusted IDE/provider attestation rejected for {ALL_ENGINEERS[index]}.")
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_dispatch_receipts or invalid_dispatch_receipts):
         return {"status": "DISPATCH_RECEIPTS_REQUIRED" if missing_dispatch_receipts else "DISPATCH_RECEIPTS_INVALID",
                 "passed": False, "selected": selected, "expected_owners": expected_owners,
