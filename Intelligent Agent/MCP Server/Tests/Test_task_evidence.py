@@ -120,7 +120,11 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(result["experience_store_status"], "LOADED")
         self.assertEqual(result["required_manifest"]["capabilities"], ["api_design"])
         self.assertEqual(result["required_manifest"]["domain_permissions"], ["read_project_files"])
-        self.assertFalse(result["execution_allowed"])
+        self.assertIn("domain_capabilities", result["capability_registry"])
+        self.assertIn("workspace.write", result["granted_scopes"])
+        self.assertEqual(result["preflight_owner"], "Intelligent Agent")
+        self.assertEqual(result["independent_validator"], "Monitor")
+        self.assertNotIn("execution_allowed", result)
 
     def test_mcp_records_execution_activity_without_claiming_gate_acceptance(self):
         task_id = "IS-UNIT-006"
