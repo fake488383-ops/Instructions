@@ -66,6 +66,27 @@ class RuntimeToolsTests(unittest.TestCase):
                 "python", ["Intelligent Agent/Runtime/Orchestrator.py", "anything", "--unsafe"]
             )
 
+    def test_orchestrator_validation_requires_reports_inside_agent_runtime(self):
+        entry = self.root / "Intelligent Agent" / "Runtime" / "Orchestrator.py"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("print('validate')", encoding="utf-8")
+        reports = self.root / "Intelligent Agent" / "runtime" / "tasks" / "reports.json"
+        reports.parent.mkdir(parents=True)
+        reports.write_text("[]", encoding="utf-8")
+        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout='{"status":"WAITING_FOR_ASSESSMENTS"}', stderr="")):
+            result = self.tools["run_project_command"](
+                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "validate",
+                           "--task-id", "TASK-1", "--reports-file",
+                           "Intelligent Agent/runtime/tasks/reports.json"]
+            )
+        self.assertEqual(result["status"], "PASS")
+        self.assertIn("WAITING_FOR_ASSESSMENTS", result["stdout"])
+        with self.assertRaises(PermissionError):
+            self.tools["run_project_command"](
+                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "validate",
+                           "--task-id", "TASK-1", "--reports-file", "readme.txt"]
+            )
+
     def test_arbitrary_code_and_installs_rejected(self):
         cases = (("python", ["-c", "print(1)"]), ("node", ["-e", "process.exit(0)"]),
                  ("npm", ["install"]), ("git", ["push"]), ("git", ["reset", "--hard"]))
