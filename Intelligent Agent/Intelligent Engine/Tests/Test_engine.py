@@ -16,9 +16,21 @@ import Engine
 import unittest
 
 from Engine import (
-    build_next_action, classify_issue, evaluate_engineering_gate, evaluate_qa_gate,
+    ALL_ENGINEERS, build_next_action, classify_issue, evaluate_engineering_gate, evaluate_qa_gate,
     validate_engineer_report,
 )
+
+
+def _assessment_decisions(implement=()):
+    implement = set(implement)
+    return {
+        role: {
+            "decision": "IMPLEMENT" if role in implement else "NO_ACTION_REQUIRED",
+            "summary": f"{role} independently assessed the task.",
+            "evidence": f"{role} assessment evidence.",
+        }
+        for role in ALL_ENGINEERS
+    }
 
 
 class CoordinationManagerTests(unittest.TestCase):
@@ -39,6 +51,7 @@ class CoordinationManagerTests(unittest.TestCase):
 
     def test_engineering_gate_waits_for_every_selected_report(self):
         result = evaluate_engineering_gate({"task_id": "t1",
+            "assessment_decisions": _assessment_decisions(["Backend Engineer", "Frontend Engineer"]),
             "selected_engineers": ["Backend Engineer", "Frontend Engineer"],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "status": "NO_CHANGE", "rationale": "No backend work required."}}})
@@ -50,9 +63,13 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertEqual(classify_issue("Backend Engineer")["owner"], "Backend Engineer")
 
     def test_qa_failure_creates_engine_owned_repair_assignment(self):
-        task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
+        task = {"task_id": "t1",
+            "assessment_decisions": _assessment_decisions(["Backend Engineer"]),
+            "selected_engineers": ["Backend Engineer"],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
-                "status": "NO_CHANGE", "rationale": "No backend work required."}},
+                "status": "PASS", "completed_work": "Backend implementation completed.",
+                "evidence": ["implementation evidence"],
+                "self_test": {"outcome": "PASS", "checks": ["backend tests"], "evidence": ["exit code 0"]}},
             "qa": {"automation": {"status": "FAIL", "evidence": "test output",
                 "findings": [{"responsible_engineer": "Backend Engineer",
                     "summary": "Fix API response", "evidence": "failing assertion"}]},
@@ -101,8 +118,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertEqual(result["mode"], "DEVELOPMENT")
         self.assertEqual(result["status"], "EXECUTION_CONTRACT_READY")
         contract = result["execution_contract"]
-        self.assertEqual(contract["profile"], "FAST_SELECTIVE_PARALLEL")
-        self.assertIn("minimum relevant Domain Engineers", contract["engineer_selection"])
+        self.assertEqual(contract["profile"], "ALL_25_ASSESS_CANONICAL_ORDER")
+        self.assertIn("all 25 Engineers", contract["engineer_selection"])
         self.assertTrue(any("parallel" in rule.lower() for rule in contract["execution_rules"]))
         self.assertTrue(any("QA Automation Engineer" in rule and "QA Testing Engineer" in rule
                             for rule in contract["execution_rules"]))
