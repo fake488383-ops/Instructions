@@ -72,7 +72,7 @@ def prepare_assessment_cohort(task_id: str, prompt: str, *, parallel_subagents_a
     readiness_mode = any(marker in prompt.casefold() for marker in ("follow agents.md", "readiness_only", "readiness verification"))
     readiness_report_contract = (
         "This is the initial READINESS_ONLY run: do not implement product features or edit application source. "
-        "Return top-level status='PASS' only if you actually activated and inspected your role; include the same unique execution_id "
+        "Return top-level engineer (exact Engineer name), task_id, status='PASS' only if you actually activated and inspected your role, decision (IMPLEMENT/NO_ACTION_REQUIRED/BLOCKED), summary, and the same unique execution_id "
         "at top level and inside evidence. The evidence field MUST be a string containing valid JSON with: role (exact Engineer name), "
         "result='PASS', execution_id, activation (what you actually did), implementation_status (PRESENT/NOT_PRESENT/PARTIAL), "
         "domain_readiness (READY/READY_WITH_CONDITIONS/NOT_READY), domain_test_status (PASS/NOT_APPLICABLE/FAIL/BLOCKED/NOT_TESTED), "
