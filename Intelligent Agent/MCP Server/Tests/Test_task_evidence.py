@@ -23,106 +23,125 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.save_patch.stop()
         self.session_patch.stop()
 
-    def test_all_25_assess_but_only_selected_domain_engineers_implement(self):
-        created = server.start_task("IS-UNIT-001", "Implement a frontend component")
-        self.assertEqual(created["selected_engineers"], [])
-        self.assertEqual(created["implementation_assignment_status"], "PENDING_ASSESSMENTS")
-        self.assertEqual(created["required_engineer_assessments"], 25)
+    def _task_with_assessments(self, task_id="IS-UNIT-001"):
+        server.start_task(task_id, "Review a bounded project change")
         for role in server.ENGINEER_NAMES:
             decision = "IMPLEMENT" if role == "Frontend Engineer" else "NO_ACTION_REQUIRED"
-            server.record_agent_activity("IS-UNIT-001", "assessment", role, decision,
-                f"{role} domain assessed: {decision}", f"Evidence from {role} domain review")
-        with self.assertRaises(ValueError):
-            server.assign_implementation_engineers("IS-UNIT-001", ["Backend Engineer"])
-        for index, role in enumerate(server.ENGINEER_NAMES):
-            server.record_assessment_dispatch_receipt(
-                "IS-UNIT-001", role, f"exec-{index}", f"worker-{index}", "parallel-session-1",
-                "2026-12-19T10:00:00+00:00", "2026-12-19T10:05:00+00:00", f"dispatch-log:{index}"
+            server.record_agent_activity(
+                task_id, "assessment", role, decision,
+                f"{role} domain assessed: {decision}",
+                f"Evidence from {role} domain review",
             )
-        server.record_engineer_preflight(
-            "IS-UNIT-001", "Frontend Engineer", "READY",
-            {}, {"workspace.write": "AVAILABLE"},
-            {"create_domain_files": "AVAILABLE"}, {"run_project_command": "AVAILABLE"}, "preflight-log:frontend"
+        return task_id
+
+    def test_mcp_stores_all_25_assessments_without_owning_workflow_order(self):
+        task_id = "IS-UNIT-001"
+        server.start_task(task_id, "Review a bounded project change")
+        # MCP stores arrival evidence; Intelligent Agent owns cohort sequencing.
+        server.record_agent_activity(
+            task_id, "assessment", "Backend Engineer", "NO_ACTION_REQUIRED",
+            "Backend reviewed the task", "Backend assessment evidence",
         )
-        assigned = server.assign_implementation_engineers("IS-UNIT-001", ["Frontend Engineer"])
-        self.assertEqual(assigned["selected_engineers"], ["Frontend Engineer"])
-        server.record_agent_activity("IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
-            "Focused checks passed", "Frontend lint and component test passed")
-        with self.assertRaises(ValueError):
-            server.record_agent_activity("IS-UNIT-001", "self_test", "Backend Engineer", "PASS",
-                "Not assigned", "No implementation assignment")
-        status = server.get_workflow_status("IS-UNIT-001")
+        for role in server.ENGINEER_NAMES:
+            if role == "Backend Engineer":
+                continue
+            server.record_agent_activity(
+                task_id, "assessment", role, "NO_ACTION_REQUIRED",
+                f"{role} reviewed the task", f"{role} assessment evidence",
+            )
+        status = server.get_workflow_status(task_id)
         self.assertEqual(status["engineers_required"], 25)
         self.assertEqual(status["engineers_assessed"], 25)
-        self.assertEqual(status["assessment_decisions"]["Frontend Engineer"]["decision"], "IMPLEMENT")
-        self.assertEqual(len(status["dispatch_receipts"]), 25)
-        self.assertEqual(status["domain_preflight"]["Frontend Engineer"]["status"], "READY")
-        self.assertEqual(status["implementation_engineers_required"], 1)
+        self.assertEqual(status["assessment_decisions"]["Backend Engineer"]["decision"], "NO_ACTION_REQUIRED")
 
-    def test_implementation_requires_real_dispatch_receipts_and_preflight(self):
-        server.start_task("IS-UNIT-006", "Implement a backend change")
-        for role in server.ENGINEER_NAMES:
-            decision = "IMPLEMENT" if role == "Backend Engineer" else "NO_ACTION_REQUIRED"
-            server.record_agent_activity("IS-UNIT-006", "assessment", role, decision,
-                f"{role} reviewed task", f"{role} evidence")
-        with self.assertRaisesRegex(ValueError, "dispatch receipts"):
-            server.assign_implementation_engineers("IS-UNIT-006", ["Backend Engineer"])
-        for index, role in enumerate(server.ENGINEER_NAMES):
-            server.record_assessment_dispatch_receipt(
-                "IS-UNIT-006", role, f"exec-{index}", f"worker-{index}", "parallel-session-2",
-                "2026-12-19T10:00:00+00:00", "2026-12-19T10:05:00+00:00", f"dispatch-log:{index}"
+    def test_duplicate_assessment_is_rejected_but_canonical_arrival_order_is_not_enforced(self):
+        task_id = "IS-UNIT-002"
+        server.start_task(task_id, "Inspect a task")
+        server.record_agent_activity(
+            task_id, "assessment", "Security Engineer", "NO_ACTION_REQUIRED",
+            "Security reviewed", "Security evidence",
+        )
+        with self.assertRaises(ValueError):
+            server.record_agent_activity(
+                task_id, "assessment", "Security Engineer", "NO_ACTION_REQUIRED",
+                "Duplicate", "Duplicate evidence",
             )
-        with self.assertRaisesRegex(ValueError, "preflight"):
-            server.assign_implementation_engineers("IS-UNIT-006", ["Backend Engineer"])
 
-    def test_engineer_context_loads_experience_and_computes_preflight(self):
+    def test_assignment_tool_only_stores_unverified_agent_request(self):
+        task_id = "IS-UNIT-003"
+        server.start_task(task_id, "Implement a frontend component")
+        result = server.assign_implementation_engineers(task_id, ["Frontend Engineer"])
+        self.assertEqual(result["status"], "SUBMITTED_UNVERIFIED")
+        self.assertEqual(result["requested_implementation_engineers"], ["Frontend Engineer"])
+        self.assertEqual(self.session["tasks"][task_id]["selected_engineers"], [])
+        self.assertEqual(self.session["tasks"][task_id]["implementation_assignment_status"], "SUBMITTED_UNVERIFIED")
+
+    def test_caller_supplied_dispatch_receipt_is_never_treated_as_proof(self):
+        task_id = "IS-UNIT-004"
+        server.start_task(task_id, "Assess parallel dispatch")
+        result = server.record_assessment_dispatch_receipt(
+            task_id, "Backend Engineer", "fake-exec", "fake-worker", "fake-session",
+            "2026-12-19T10:00:00+00:00", "2026-12-19T10:05:00+00:00", "made-up-log",
+        )
+        self.assertEqual(result["status"], "UNVERIFIED_RECEIPT_RECORDED")
+        saved = self.session["tasks"][task_id]["dispatch_receipts"]["Backend Engineer"]
+        self.assertEqual(saved["verification_status"], "UNVERIFIED")
+
+    def test_ready_preflight_rejects_empty_categories_and_requires_exact_manifest(self):
+        task_id = self._task_with_assessments("IS-UNIT-005")
+        with self.assertRaises(ValueError):
+            server.record_engineer_preflight(
+                task_id, "Frontend Engineer", "READY", {}, {}, {}, {},
+                "preflight-log:empty",
+                {"capabilities": ["frontend"], "permission_scopes": ["workspace.write"],
+                 "domain_permissions": ["write_frontend"], "host_tools": ["python"]},
+            )
+        with self.assertRaises(ValueError):
+            server.record_engineer_preflight(
+                task_id, "Frontend Engineer", "READY",
+                {"frontend": "AVAILABLE", "extra": "AVAILABLE"},
+                {"workspace.write": "AVAILABLE"},
+                {"write_frontend": "AVAILABLE"}, {"python": "AVAILABLE"},
+                "preflight-log:mismatch",
+                {"capabilities": ["frontend"], "permission_scopes": ["workspace.write"],
+                 "domain_permissions": ["write_frontend"], "host_tools": ["python"]},
+            )
+
+    def test_engineer_context_requires_explicit_task_requirements(self):
+        with self.assertRaises(ValueError):
+            server.get_engineer_execution_context(
+                "Backend Engineer", [], ["workspace.write"], ["python"],
+                ["read_project_files"], "Backend",
+            )
         result = server.get_engineer_execution_context(
-            "Backend Engineer", [], ["workspace.write"],
-            ["run_project_command"], ["read_project_files"], "Backend"
+            "Backend Engineer", ["api_design"], ["workspace.write"],
+            ["python"], ["read_project_files"], "Backend",
         )
         self.assertEqual(result["experience_store_status"], "LOADED")
-        self.assertEqual(result["preflight"]["status"], "READY")
-        self.assertTrue(result["execution_allowed"])
+        self.assertEqual(result["required_manifest"]["capabilities"], ["api_design"])
+        self.assertEqual(result["required_manifest"]["domain_permissions"], ["read_project_files"])
+        self.assertFalse(result["execution_allowed"])
 
-    def test_unselected_engineer_can_submit_assessment(self):
-        server.start_task("IS-UNIT-002", "Implement a frontend component")
-        result = server.record_agent_activity("IS-UNIT-002", "assessment", "Architecture Engineer", "NO_ACTION_REQUIRED",
-            "No architecture changes required", "Reviewed architecture boundaries; no change needed")
+    def test_mcp_records_execution_activity_without_claiming_gate_acceptance(self):
+        task_id = "IS-UNIT-006"
+        server.start_task(task_id, "Test passive activity storage")
+        result = server.record_agent_activity(
+            task_id, "execution", "Backend Engineer", "IN_PROGRESS",
+            "Raw activity received", "Activity evidence",
+        )
         self.assertTrue(result["recorded"])
+        self.assertIn("passive evidence storage", result["note"].lower())
 
-    def test_assessments_must_follow_canonical_order_and_be_unique(self):
-        server.start_task("IS-UNIT-003", "Inspect a task")
-        with self.assertRaises(ValueError):
-            server.record_agent_activity("IS-UNIT-003", "assessment", "Backend Engineer", "IMPLEMENT",
-                "Out of order", "Role-specific evidence")
-        server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "NO_ACTION_REQUIRED",
-            "Architecture assessed", "Architecture evidence")
-        with self.assertRaises(ValueError):
-            server.record_agent_activity("IS-UNIT-003", "assessment", "Architecture Engineer", "NO_ACTION_REQUIRED",
-                "Duplicate", "Duplicate evidence")
-
-    def test_implementation_assignment_is_blocked_until_all_25_assessments(self):
-        server.start_task("IS-UNIT-004", "Implement a backend change")
-        with self.assertRaises(ValueError):
-            server.assign_implementation_engineers("IS-UNIT-004", ["Backend Engineer"])
-        with self.assertRaises(ValueError):
-            server.record_agent_activity("IS-UNIT-004", "self_test", "Backend Engineer", "PASS",
-                "Premature test", "No assessment completion")
-        with self.assertRaises(ValueError):
-            server.record_agent_activity("IS-UNIT-004", "execution", "AI Agent", "IN_PROGRESS",
-                "Premature execution", "Assessment incomplete")
-        with self.assertRaises(ValueError):
-            server.submit_engineer_report("IS-UNIT-004", "Backend Engineer", "PASS",
-                "Premature implementation", [], "PASS", ["unit test"], ["test output"], ["change evidence"])
-
-    def test_blocked_assessment_prevents_implementation_assignment(self):
-        server.start_task("IS-UNIT-005", "Implement a backend change")
-        for role in server.ENGINEER_NAMES:
-            decision = "BLOCKED" if role == "Security Engineer" else "NO_ACTION_REQUIRED"
-            server.record_agent_activity("IS-UNIT-005", "assessment", role, decision,
-                f"{role} assessment decision", f"{role} evidence")
-        with self.assertRaises(ValueError):
-            server.assign_implementation_engineers("IS-UNIT-005", [])
+    def test_engineer_report_is_raw_evidence_not_an_assignment_gate(self):
+        task_id = "IS-UNIT-007"
+        server.start_task(task_id, "Record a report")
+        result = server.submit_engineer_report(
+            task_id, "Backend Engineer", "PASS", "Completed bounded work",
+            ["src/api.py"], "PASS", ["python -m unittest"], ["exit code 0"],
+            ["test output", "diff evidence"],
+        )
+        self.assertTrue(result["stored"])
+        self.assertEqual(self.session["tasks"][task_id]["engineer_reports"]["Backend Engineer"]["status"], "PASS")
 
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
