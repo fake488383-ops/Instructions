@@ -180,7 +180,7 @@ class TaskJournal:
                         if line.strip():
                             events.append(json.loads(line))
                 existing = next((event for event in events
-                                 if event.get("idempotency_key") == idempotency_key), None)
+                                 if event.get("task_id") == task_id and event.get("idempotency_key") == idempotency_key), None)
                 if existing:
                     return {"status": "DUPLICATE", "event": existing}
                 previous = next((event for event in reversed(events)
