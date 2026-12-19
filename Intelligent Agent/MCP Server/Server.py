@@ -367,7 +367,7 @@ def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
         "task_id": normalized, "user_prompt": user_prompt.strip(),
         "created_at": _now(), "selected_engineers": [], "implementation_assignment_status": "PENDING_ASSESSMENTS",
         "assessment_roles_required": list(ENGINEER_NAMES), "activities": [],
-        "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
+        "engineer_assessments": [], "assessment_decisions": {}, "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
@@ -386,6 +386,16 @@ def assign_implementation_engineers(task_id: str, selected_engineers: list[str])
     if task.get("engineer_assessments") != ENGINEER_NAMES:
         missing = [role for role in ENGINEER_NAMES if role not in task.get("engineer_assessments", [])]
         raise ValueError("All 25 canonical assessments must be completed before implementation assignment. Missing: " + ", ".join(missing))
+    decisions = task.get("assessment_decisions", {})
+    if set(decisions) != set(ENGINEER_NAMES):
+        raise ValueError("All 25 structured assessment decisions are required before implementation assignment.")
+    blocked = [role for role in ENGINEER_NAMES if decisions[role].get("decision") == "BLOCKED"]
+    if blocked:
+        raise ValueError("Implementation is blocked by unresolved assessments: " + ", ".join(blocked))
+    expected_owners = [role for role in ENGINEER_NAMES[:23]
+                       if decisions[role].get("decision") == "IMPLEMENT"]
+    if selected_engineers != expected_owners:
+        raise ValueError("selected_engineers must exactly match canonical IMPLEMENT decisions: " + ", ".join(expected_owners))
     if task.get("implementation_assignment_status") == "ASSIGNED":
         raise ValueError("Implementation owners have already been assigned for this task.")
     if not isinstance(selected_engineers, list):
@@ -415,8 +425,11 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Agent", "Intelligent Engine"}:
         raise ValueError("Unknown Engineer role or actor.")
     normalized = status.strip().upper()
-    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
-        raise ValueError("Invalid activity status.")
+    allowed_statuses = ({"IMPLEMENT", "NO_ACTION_REQUIRED", "BLOCKED"}
+                        if stage == "assessment"
+                        else {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"})
+    if normalized not in allowed_statuses:
+        raise ValueError("Invalid activity status for the requested stage.")
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
     selected = task.get("selected_engineers", [])
@@ -436,8 +449,14 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         expected_index = len(task["engineer_assessments"])
         expected_role = ENGINEER_NAMES[expected_index] if expected_index < len(ENGINEER_NAMES) else None
         if engineer_name != expected_role:
-            raise ValueError(f"Assessment order violation: expected {expected_role}, received {engineer_name}.")
+            raise ValueError(f"Assessment recording order violation: expected {expected_role}, received {engineer_name}.")
         task["engineer_assessments"].append(engineer_name)
+        task.setdefault("assessment_decisions", {})[engineer_name] = {
+            "decision": normalized,
+            "summary": summary.strip(),
+            "evidence": evidence.strip(),
+            "recorded_at": _now(),
+        }
     if stage == "self_test" and engineer_name not in selected:
         raise ValueError(f"{engineer_name} is not selected for implementation/self-test.")
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
@@ -555,6 +574,7 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "assessment_roles_required": list(ENGINEER_NAMES),
         "engineers_assessed": len(task["engineer_assessments"]),
         "assessment_roles_assessed": list(task["engineer_assessments"]),
+        "assessment_decisions": task.get("assessment_decisions", {}),
         "assessment_roles_missing": [role for role in ENGINEER_NAMES if role not in task["engineer_assessments"]],
         "assessments_complete": len(task["engineer_assessments"]) == len(ENGINEER_NAMES),
         "engineers_required": len(ENGINEER_NAMES),
