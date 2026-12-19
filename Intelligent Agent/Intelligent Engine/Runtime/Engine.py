@@ -199,10 +199,14 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
             overlapping = max(starts) < min(finishes)
         except (TypeError, ValueError):
             overlapping = False
-        if (len(set(worker_ids)) != len(ALL_ENGINEERS)
+        unexpected_receipts = [role for role in dispatch_receipts if role not in ALL_ENGINEERS]
+        if (unexpected_receipts
+                or len(set(worker_ids)) != len(ALL_ENGINEERS)
+                or any(not str(value or "").strip() for value in worker_ids + execution_ids)
                 or len(set(execution_ids)) != len(ALL_ENGINEERS)
                 or len(sessions) != 1 or not next(iter(sessions), None)
                 or not overlapping
+                or any(stamp.tzinfo is None for stamp in starts + finishes)
                 or any(not str(item.get("evidence_ref", "")).strip() for item in receipt_values)):
             invalid_dispatch_receipts.append("25 unique workers/executions, one session, overlapping timestamps and evidence references are required.")
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_dispatch_receipts or invalid_dispatch_receipts):
