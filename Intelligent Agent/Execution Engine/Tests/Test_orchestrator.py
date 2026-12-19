@@ -44,7 +44,7 @@ class OrchestratorTests(unittest.TestCase):
             }
         }
 
-    def test_prepare_requires_current_client_capability_evidence(self):
+    def test_prepare_accepts_native_parallel_task_tool_without_separate_probe(self):
         evidence = {
             "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
             "independent_workers": 25, "verified": True, "probe_id": "probe-1",
@@ -54,8 +54,9 @@ class OrchestratorTests(unittest.TestCase):
         blocked_without_probe = orchestrator.prepare_assessment_cohort(
             "task-1", "Implement feature", parallel_subagents_available=True,
         )
-        self.assertEqual(blocked_without_probe["status"], "BLOCKED")
+        self.assertEqual(blocked_without_probe["status"], "READY_TO_DISPATCH")
         self.assertFalse(blocked_without_probe["implementation_allowed"])
+        self.assertIn("client-reported", blocked_without_probe["parallel_capability_source"])
         ready = orchestrator.prepare_assessment_cohort(
             "task-1", "Implement feature", parallel_subagents_available=True,
             parallel_capability_evidence=evidence,
@@ -79,11 +80,6 @@ class OrchestratorTests(unittest.TestCase):
         result = orchestrator.prepare_assessment_cohort(
             "readiness-1", "Follow AGENTS.md readiness verification",
             parallel_subagents_available=True,
-            parallel_capability_evidence={
-                "client": "Test IDE", "version": "1.0", "dispatch_method": "parallel_subagent",
-                "independent_workers": 25, "verified": True, "probe_id": "readiness-probe",
-                "evidence_ref": "probe-log:readiness", "observed_at": "2026-12-19T10:00:00+00:00",
-            },
         )
         self.assertEqual(result["status"], "READY_TO_DISPATCH")
         self.assertEqual(len(result["members"]), 25)
