@@ -19,12 +19,7 @@ class OrchestratorTests(unittest.TestCase):
             reports.append({
                 "task_id": "task-1",
                 "execution_id": f"exec-{index}",
-                "dispatch_receipt": {
-                    "worker_id": f"worker-{index}", "dispatch_session_id": "session-1",
-                    "started_at": "2026-12-19T10:00:00+00:00",
-                    "completed_at": "2026-12-19T10:05:00+00:00",
-                    "evidence_ref": f"dispatch-log:{index}",
-                },
+                "dispatch_method": "native_task_subagent",
                 "engineer": role,
                 "decision": "IMPLEMENT" if role == "Backend Engineer" else "NO_ACTION_REQUIRED",
                 "summary": f"{role} reviewed the task.",
@@ -142,7 +137,7 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(context["preflight"]["status"], "READY")
             self.assertTrue(context["execution_allowed"])
 
-    def test_all_25_decisions_select_only_implement_domain_owner_with_verified_receipts(self):
+    def test_all_25_actual_subagent_reports_select_only_implement_domain_owner(self):
         result = orchestrator.validate_assessment_cohort(
             "task-1", self._reports(), self._preflight(),
             dispatch_receipt_verifier=self._verifier,
@@ -151,7 +146,7 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["assessment_count"], 25)
         self.assertEqual(result["implementation_owners"], ["Backend Engineer"])
 
-    def test_client_reported_receipts_are_accepted_when_structurally_valid(self):
+    def test_native_task_results_do_not_require_unavailable_receipt_metadata(self):
         result = orchestrator.validate_assessment_cohort("task-1", self._reports(), self._preflight())
         self.assertEqual(result["status"], "READY_FOR_IMPLEMENTATION_ASSIGNMENT")
         self.assertTrue(result["implementation_allowed"])
@@ -163,9 +158,9 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["status"], "PREFLIGHT_REQUIRED")
         self.assertFalse(result["implementation_allowed"])
 
-    def test_parallel_receipts_must_be_unique(self):
+    def test_execution_ids_must_be_unique(self):
         reports = self._reports()
-        reports[1]["dispatch_receipt"]["worker_id"] = reports[0]["dispatch_receipt"]["worker_id"]
+        reports[1]["execution_id"] = reports[0]["execution_id"]
         result = orchestrator.validate_assessment_cohort(
             "task-1", reports, self._preflight(),
             dispatch_receipt_verifier=self._verifier,
