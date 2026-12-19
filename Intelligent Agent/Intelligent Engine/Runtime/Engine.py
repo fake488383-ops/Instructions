@@ -1532,10 +1532,9 @@ def _fast_execution_contract() -> dict[str, Any]:
         "coordination_owner": "Intelligent Agent",
         "mcp_role": "Connection and authorized host-capability gateway only",
         "engineer_selection": (
-            "Activate all 25 Engineers in canonical order for every DO Task. "
-            "Every Engineer must perform and report an independent, meaningful assessment "
-            "from its own domain. Select only domain-relevant Engineers for implementation; "
-            "assessment by all 25 does not require unrelated Engineers to modify files."
+            "Dispatch all 25 Engineers together as one independent parallel assessment cohort through the connected IDE client's verified subagent capability. "
+            "Collect all distinct role-specific results, then record them in canonical order. If parallel subagent dispatch is unavailable, report BLOCKED; do not silently serialize the cohort. "
+            "Select only first-23 domain Engineers with an IMPLEMENT decision for implementation; assessment by all 25 does not require unrelated Engineers to modify files."
         ),
         "execution_rules": [
             "Inspect the relevant project areas once; avoid repeated whole-project scans.",
@@ -1543,7 +1542,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Build a dependency graph before execution.",
             "Run independent Engineer work in parallel when file ownership, dependencies, and host capacity allow.",
             "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
-            "Activate all 25 Engineers exactly once for the task assessment, in canonical order, with concise task context; each must return role-specific findings, risks, defects, improvement opportunities, or an evidence-backed NO_CHANGE rationale. Share relevant findings and interfaces.",
+            "Dispatch all 25 Engineers exactly once together as one parallel cohort using verified independent subagents; each returns an evidence-backed IMPLEMENT, NO_ACTION_REQUIRED, or BLOCKED decision with role-specific findings. Collect all responses before recording them in canonical order. If parallel dispatch is unavailable, stop at BLOCKED; never silently serialize.",
             "Create the MCP task with start_task and no implementation owners. Collect and record every one of the 25 Engineer assessments in canonical order. Only after 25/25, call assign_implementation_engineers with relevant first-23 Domain Engineers. Missing, generic, duplicated, or unsupported reports are not activation PASS.",
             "After all 25 assessments, assign implementation only to the domain Engineers whose findings show justified task work; do not force unrelated implementation or file changes.",
             "Batch independent MCP tool calls and independent read-only checks instead of waiting between each call.",
