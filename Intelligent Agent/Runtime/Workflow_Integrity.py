@@ -207,9 +207,29 @@ class TaskJournal:
                     fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
 
     def events(self, task_id: str) -> list[dict[str, Any]]:
-        if not self.path.exists():
-            return []
-        return [event for event in (
-            json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ) if event.get("task_id") == task_id]
+        lock_path = self.path.with_name(self.path.name + ".lock")
+        with lock_path.open("a+b") as lock_handle:
+            if os.name == "nt":
+                import msvcrt
+                lock_handle.seek(0)
+                if lock_handle.read(1) == b"":
+                    lock_handle.write(b"0")
+                    lock_handle.flush()
+                lock_handle.seek(0)
+                msvcrt.locking(lock_handle.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+            try:
+                if not self.path.exists():
+                    return []
+                return [event for event in (
+                    json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ) if event.get("task_id") == task_id]
+            finally:
+                if os.name == "nt":
+                    lock_handle.seek(0)
+                    msvcrt.locking(lock_handle.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
