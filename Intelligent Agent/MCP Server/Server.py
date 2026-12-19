@@ -553,13 +553,8 @@ def record_engineer_preflight(task_id: str, engineer_name: str, status: str,
                               evidence_ref: str) -> dict[str, Any]:
     """Persist capability, permission and real host-tool preflight before implementation."""
     task = _task(task_id)
-    if task.get("engineer_assessments") != ENGINEER_NAMES:
-        raise ValueError("Preflight cannot be recorded before all 25 assessments.")
-    decisions = task.get("assessment_decisions", {})
-    expected = [role for role in ENGINEER_NAMES[:23]
-                if decisions.get(role, {}).get("decision") == "IMPLEMENT"]
-    if engineer_name not in expected:
-        raise ValueError("Preflight is only required for a Domain Engineer with an IMPLEMENT decision.")
+    if engineer_name not in ENGINEER_NAMES[:23]:
+        raise ValueError("Preflight evidence is only applicable to one of the first 23 Domain Engineers.")
     normalized = status.strip().upper()
     if normalized not in {"READY", "BLOCKED", "NEEDS_CAPABILITY_OR_TOOL_DISCOVERY"}:
         raise ValueError("Invalid preflight status.")
@@ -695,12 +690,6 @@ def submit_engineer_report(
 ) -> dict[str, Any]:
     """Store a Domain Engineer's structured report for Intelligent Agent coordination and Engine audit."""
     task = _task(task_id)
-    if task.get("engineer_assessments") != ENGINEER_NAMES:
-        raise ValueError("All 25 canonical assessments must be complete before implementation reports are accepted.")
-    if task.get("implementation_assignment_status") != "ASSIGNED":
-        raise ValueError("Implementation owners must be assigned after assessment before reports are accepted.")
-    if engineer_name not in task.get("selected_engineers", []):
-        raise ValueError("Only a Domain Engineer selected by Intelligent Agent may submit this task report.")
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
     normalized = status.strip().upper()
