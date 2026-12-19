@@ -349,6 +349,40 @@ def build_final_report_payload(
     }
 
 
+
+def record_task_checkpoint(task_id: str, state: str, summary: str,
+                           evidence_ref: str, idempotency_key: str) -> dict[str, Any]:
+    """Persist a durable, idempotent checkpoint under Intelligent Agent/Runtime/tasks/."""
+    from Workflow_Integrity import TaskJournal
+    runtime_root = Path(__file__).resolve().parent / "tasks"
+    runtime_root.mkdir(parents=True, exist_ok=True)
+    journal_path = (runtime_root / f"{task_id}.events.jsonl").resolve()
+    if not journal_path.is_relative_to(runtime_root.resolve()):
+        raise ValueError("Task journal path escaped Intelligent Agent/Runtime/tasks/.")
+    journal = TaskJournal(journal_path)
+    return journal.append(
+        task_id=task_id, state=state, summary=summary,
+        evidence_ref=evidence_ref, idempotency_key=idempotency_key,
+    )
+
+
+def resume_task_checkpoints(task_id: str) -> dict[str, Any]:
+    """Return the last durable checkpoint so Intelligent Agent can resume safely."""
+    from Workflow_Integrity import TaskJournal
+    runtime_root = Path(__file__).resolve().parent / "tasks"
+    journal_path = (runtime_root / f"{task_id}.events.jsonl").resolve()
+    if not journal_path.is_relative_to(runtime_root.resolve()):
+        raise ValueError("Task journal path escaped Intelligent Agent/Runtime/tasks/.")
+    events = TaskJournal(journal_path).events(task_id)
+    return {
+        "task_id": task_id,
+        "status": "RECOVERABLE" if events else "NO_CHECKPOINT",
+        "last_checkpoint": events[-1] if events else None,
+        "event_count": len(events),
+        "resume_rule": "Resume from the last verified checkpoint; replay only idempotent actions and never repeat an unchanged failed action.",
+    }
+
+
 def _main() -> None:
     parser = argparse.ArgumentParser(description="Prepare the Intelligent Agent 25-Engineer assessment cohort.")
     sub = parser.add_subparsers(dest="command", required=True)
