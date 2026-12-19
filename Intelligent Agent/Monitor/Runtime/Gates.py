@@ -58,7 +58,10 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
 
 def evaluate_engineering_gate(task: dict[str, Any], *, dispatch_receipt_verifier: Any = None) -> dict[str, Any]:
     selected_value = task.get("requested_implementation_engineers", task.get("selected_engineers", []))
-    selected = selected_value if isinstance(selected_value, list) else []
+    selected_is_valid = isinstance(selected_value, list) and all(
+        isinstance(role, str) and role in DOMAIN_ENGINEERS for role in selected_value
+    )
+    selected = selected_value if selected_is_valid else []
     reports = task.get("engineer_reports", {})
     decisions = task.get("assessment_decisions", {})
     missing_assessments, invalid_assessments, blocked_assessments = [], [], []
@@ -82,6 +85,8 @@ def evaluate_engineering_gate(task: dict[str, Any], *, dispatch_receipt_verifier
     assignment_errors = []
     if not isinstance(selected_value, list):
         assignment_errors.append({"reason": "selected_engineers must be a list."})
+    elif not selected_is_valid:
+        assignment_errors.append({"reason": "selected_engineers must contain only valid Domain Engineer role names."})
     if unexpected_assessments:
         invalid_assessments.extend({"engineer": str(role), "reason": "Unexpected Engineer assessment role."}
                                    for role in unexpected_assessments)
