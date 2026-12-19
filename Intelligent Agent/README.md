@@ -9,6 +9,7 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Agent | Operational workflow owner: task intake, planning, Engineer dispatch, execution coordination and recovery |
+| Intelligent Agent Runtime | Executable cohort coordinator at `Runtime/Orchestrator.py`: prepares the 25-role dispatch manifest, validates decisions and derives implementation owners |
 | Intelligent Engine | Central governance and verification authority: monitoring, audit, evidence and quality gates |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; discover project-relevant baseline and task-required tools, reuse compatible host tools, and install only through supported authorized installers |
@@ -35,13 +36,13 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 
 ## Startup and execution ownership
 
-The consolidated Engine runtime entry point is `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`. Do not create a duplicate root launcher.
+The consolidated Engine runtime entry point is `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`. The separate operational coordinator is `Intelligent Agent/Runtime/Orchestrator.py`; it prepares and validates Engineer cohorts but does not spawn AI models. Do not create duplicate root launchers.
 
 The protected project-root `AGENTS.md` is the discovery entry point and must never be changed without explicit owner permission. The connected IDE AI Agent connects through the single MCP Server. Intelligent Agent owns task planning, Engineer selection/dispatch, execution coordination and recovery. Intelligent Engine independently validates decisions, evidence, permissions and QA gates. The client follows this protocol and continues the same task until completion or a genuine blocker.
 
 `Runtime/Engine.py` is the Engine runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Agent manages the operational workflow. Engine recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
-For the first connected run, perform readiness verification only. Do not begin product development until the MCP connection, Engine startup, all 25 individual Engineer readiness reports, applicable runtime checks and QA workflow have been verified with actual evidence. Every Engineer must report its own domain's present/missing components, implementation status, readiness, test applicability/status, blockers and evidence. If a component, test suite or runnable application is absent, state that explicitly with discovery evidence and use NOT_APPLICABLE for that test; do not treat absence as a failed Engineer activation or invent a PASS. If a target exists, run it, diagnose failures, repair through the responsible owner and rerun until verified or genuinely blocked. Activation, implementation presence, readiness and test status must remain separate.
+For the first connected run, perform readiness verification only. Do not begin product development until the MCP connection, Engine startup, all 25 individual Engineer readiness reports, applicable runtime checks and QA workflow have been verified with actual evidence. Dispatch all 25 readiness assessments together as one independent parallel cohort, collect every result, and record the results in canonical order. The connected IDE client must have verified parallel subagent capability; otherwise record BLOCKED and do not silently serialize the cohort. Every Engineer must report its own domain's present/missing components, implementation status, readiness, test applicability/status, blockers and evidence. If a component, test suite or runnable application is absent, state that explicitly with discovery evidence and use NOT_APPLICABLE for that test; do not treat absence as a failed Engineer activation or invent a PASS. If a target exists, run it, diagnose failures, repair through the responsible owner and rerun until verified or genuinely blocked. Activation, implementation presence, readiness and test status must remain separate.
 
 ## Required reading order
 
