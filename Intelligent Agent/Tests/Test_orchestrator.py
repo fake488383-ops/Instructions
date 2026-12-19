@@ -77,6 +77,20 @@ class OrchestratorTests(unittest.TestCase):
             self.assertIn("unique execution_id", task_args["prompt"])
             self.assertIn("Assessment phase only", task_args["prompt"])
 
+    def test_follow_agents_readiness_prompt_matches_engine_activation_schema(self):
+        result = orchestrator.prepare_assessment_cohort(
+            "readiness-1", "Follow AGENTS.md readiness verification",
+            parallel_subagents_available=True,
+        )
+        self.assertEqual(result["status"], "READY_TO_DISPATCH")
+        self.assertEqual(len(result["members"]), 25)
+        for member in result["members"]:
+            prompt = member["native_task_tool"]["arguments"]["prompt"]
+            for field in ("activation", "implementation_status", "domain_readiness",
+                          "domain_test_status", "domain_state", "actions", "checks"):
+                self.assertIn(field, prompt)
+            self.assertIn("string containing valid JSON", prompt)
+
     def test_missing_parallel_subagent_capability_blocks_instead_of_serializing(self):
         result = orchestrator.prepare_assessment_cohort(
             "task-1", "Implement feature", parallel_subagents_available=False
