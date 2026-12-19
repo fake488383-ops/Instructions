@@ -59,11 +59,10 @@ class OrchestratorTests(unittest.TestCase):
             "verified_by": "host-probe", "evidence_ref": "probe-log:1",
             "observed_at": "2026-12-19T10:00:00+00:00",
         }
-        blocked = orchestrator.prepare_assessment_cohort(
+        ready_without_probe = orchestrator.prepare_assessment_cohort(
             "task-1", "Implement feature", parallel_subagents_available=True,
-            parallel_capability_evidence=evidence,
         )
-        self.assertEqual(blocked["status"], "READY_TO_DISPATCH")
+        self.assertEqual(ready_without_probe["status"], "READY_TO_DISPATCH")
         ready = orchestrator.prepare_assessment_cohort(
             "task-1", "Implement feature", parallel_subagents_available=True,
             parallel_capability_evidence=evidence,
@@ -79,6 +78,12 @@ class OrchestratorTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "BLOCKED")
         self.assertFalse(result["implementation_allowed"])
+
+    def test_explicitly_unavailable_parallel_subagents_blocks(self):
+        result = orchestrator.prepare_assessment_cohort(
+            "task-1", "Implement feature", parallel_subagents_available=False
+        )
+        self.assertEqual(result["status"], "BLOCKED")
 
     def test_parallel_capability_evidence_requires_capacity_for_25_workers(self):
         evidence = {
