@@ -195,6 +195,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
 
 
 @mcp.tool()
+@_session_serialized
 def system_status() -> dict[str, Any]:
     """Return the current MCP process, profile inventory and live handshake status."""
     present = [name for name in ENGINEER_NAMES if _engineer_instruction_path(name).is_file()]
@@ -373,6 +374,7 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
 
 
 @mcp.tool()
+@_session_serialized
 def get_readiness_report() -> dict[str, Any]:
     """Return raw readiness evidence; Intelligent Engine makes the readiness decision."""
     return {
@@ -786,6 +788,7 @@ def record_manual_qa(task_id: str, status: str, evidence: str, findings: list[di
 
 
 @mcp.tool()
+@_session_serialized
 def get_workflow_status(task_id: str) -> dict[str, Any]:
     """Return raw task evidence; Intelligent Engine interprets workflow state."""
     task = _task(task_id)
