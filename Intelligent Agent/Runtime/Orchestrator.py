@@ -276,7 +276,20 @@ def prepare_engineer_execution_context(engineer: str, *, required_capabilities: 
         kwargs["store_path"] = store_path
     lessons = module.retrieve_lessons(engineer, **kwargs)
     preflight = evaluate_domain_preflight(required_capabilities=required_capabilities, capability_registry=capability_registry, required_scopes=required_scopes, granted_scopes=granted_scopes, required_tools=required_tools, available_tools=available_tools, required_actions=required_actions, declared_permissions=declared_permissions)
-    return {"engineer": engineer, "validated_lessons": lessons, "experience_store_status": "LOADED", "preflight": preflight, "execution_allowed": preflight["status"] == "READY"}
+    required_manifest = {
+        "capabilities": list(required_capabilities),
+        "permission_scopes": list(required_scopes),
+        "domain_permissions": list(required_actions or []),
+        "host_tools": list(required_tools),
+    }
+    if any(not values or len(values) != len(set(values)) for values in required_manifest.values()):
+        raise ValueError("Every Engineer preflight category needs a non-empty, duplicate-free task-derived requirement list.")
+    return {
+        "engineer": engineer, "validated_lessons": lessons,
+        "experience_store_status": "LOADED", "preflight": preflight,
+        "required_manifest": required_manifest,
+        "execution_allowed": preflight["status"] == "READY",
+    }
 
 
 def record_engineer_experience(*, task_id: str, engineer: str, domain: str, lesson: str, evidence_ref: str, validation_status: str = "VALIDATED", store_path: str | Path | None = None) -> dict[str, Any]:
