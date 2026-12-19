@@ -207,8 +207,9 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
                 or len(sessions) != 1 or not next(iter(sessions), None)
                 or not overlapping
                 or any(stamp.tzinfo is None for stamp in starts + finishes)
-                or any(not str(item.get("evidence_ref", "")).strip() for item in receipt_values)):
-            invalid_dispatch_receipts.append("25 unique workers/executions, one session, overlapping timestamps and evidence references are required.")
+                or any(not str(item.get("evidence_ref", "")).strip() for item in receipt_values)
+                or any(item.get("verification_status") != "VERIFIED_BY_TRUSTED_ADAPTER" for item in receipt_values)):
+            invalid_dispatch_receipts.append("25 unique workers/executions, one session, overlapping timestamps, evidence references, and trusted IDE/provider attestation for every receipt are required. Caller-supplied IDs/timestamps are not proof.")
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_dispatch_receipts or invalid_dispatch_receipts):
         return {"status": "DISPATCH_RECEIPTS_REQUIRED" if missing_dispatch_receipts else "DISPATCH_RECEIPTS_INVALID",
                 "passed": False, "selected": selected, "expected_owners": expected_owners,
@@ -220,6 +221,13 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     domain_preflight = task.get("domain_preflight", {})
     missing_preflight = [role for role in selected if not isinstance(domain_preflight, dict) or not isinstance(domain_preflight.get(role), dict)]
     blocked_preflight = [role for role in selected if isinstance(domain_preflight, dict) and isinstance(domain_preflight.get(role), dict) and str(domain_preflight[role].get("status", "")).upper() != "READY"]
+    incomplete_preflight = [
+        role for role in selected
+        if isinstance(domain_preflight, dict) and isinstance(domain_preflight.get(role), dict)
+        and any(not isinstance(domain_preflight[role].get(key), dict) or not domain_preflight[role].get(key)
+                for key in ("capabilities", "permission_scopes", "domain_permissions", "host_tools"))
+    ]
+    blocked_preflight = sorted(set(blocked_preflight + incomplete_preflight))
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_preflight or blocked_preflight):
         return {"status": "PREFLIGHT_REQUIRED" if missing_preflight else "PREFLIGHT_BLOCKED", "passed": False, "selected": selected, "expected_owners": expected_owners, "assessment_count": len(decisions), "missing_assessments": [], "invalid_assessments": [], "blocked_assessments": [], "assignment_errors": [], "missing_preflight": missing_preflight, "blocked_preflight": blocked_preflight, "missing_reports": [], "unresolved_reports": [], "accepted": [], "reporting_owner": "Intelligent Agent"}
     if missing_assessments or invalid_assessments or blocked_assessments or assignment_errors:
