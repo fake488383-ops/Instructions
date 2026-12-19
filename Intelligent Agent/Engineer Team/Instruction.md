@@ -66,3 +66,15 @@ The shared Tool Manager exists at `Intelligent Agent/Tool Manager/`. Each Engine
 ## Verification and generated files
 
 All Intelligent Agent-owned tests, logs, evidence, and generated artifacts stay inside Intelligent Agent/, never the project root. Product files stay in their designated product directories. Documentation is not proof of runtime capability: verify live activation, execution, permissions, and results before claiming PASS.
+
+
+## Runtime capability, parallel dispatch, and persistent experience contract
+
+### Parallel cohort capability proof
+The connected IDE AI Agent is the only component that can launch model/subagent instances. Before dispatch, it must positively verify that its current client/runtime supports independent parallel subagents and provide auditable capability evidence (client name/version or capability response, supported dispatch method, and confirmation that 25 independent workers can be launched). A configuration flag, prompt, MCP tool list, or Orchestrator manifest alone is not proof. If evidence is absent, ambiguous, or capacity is below 25, report BLOCKED with the exact limitation; do not claim activation, simulate 25 workers in one response, or silently serialize. After dispatch, collect 25 distinct role-attributed outputs and validate task IDs and uniqueness.
+
+### Persistent learning and experience
+Use the shared persistent store at `Intelligent Agent/Runtime/experience/engineer_lessons.json` through `Intelligent Agent/Runtime/Experience_Store.py`. Before substantial domain work, retrieve relevant lessons for that Engineer; after completion, submit only reusable, evidence-backed lessons with task ID, Engineer, domain, concise lesson, source/evidence reference, validation status, and timestamp. Do not store credentials, personal data, secrets, unverified assumptions, or whole task transcripts. Mark unverified proposals as proposals, not lessons. Deduplicate entries and preserve history. If the store cannot be read or written, report the limitation; do not claim persistent learning. Lessons inform decisions but never override current project evidence, permissions, protected-file rules, or Owner instructions.
+
+### Capability and permission preflight
+Before claiming a domain action is executable, compare the task's required capabilities against that Engineer's `Identity/Capabilities.json`, its `Governance/Permissions.json`, available MCP/host tools, and actual tool availability. A capability declaration is a skill description, not proof that a tool exists and not an authorization grant. Permission files govern authorization; host/MCP permissions remain authoritative. Record each required capability as AVAILABLE, MISSING, or BLOCKED with evidence. Reuse compatible tools first; route missing tool requests through Intelligent Agent and Tool Manager. Never invent a tool name or claim an unsupported command ran. The supported project command execution interface is `run_project_command`; do not reference the nonexistent `run_domain_checks` tool. Use only a command profile actually exposed by the current MCP Server and verify its result.
