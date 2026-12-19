@@ -42,7 +42,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         server.record_engineer_preflight(
             "IS-UNIT-001", "Frontend Engineer", "READY",
             {"frontend-build": "AVAILABLE"}, {"workspace.write": "AVAILABLE"},
-            {"node": "AVAILABLE"}, "preflight-log:frontend"
+            {"create_domain_files": "AVAILABLE"}, {"node": "AVAILABLE"}, "preflight-log:frontend"
         )
         assigned = server.assign_implementation_engineers("IS-UNIT-001", ["Frontend Engineer"])
         self.assertEqual(assigned["selected_engineers"], ["Frontend Engineer"])
