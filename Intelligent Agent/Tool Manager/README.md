@@ -50,3 +50,28 @@ Cleanup Engine/connected workflow ke invoke hone par run hoti hai. Yeh backgroun
 - Python packages ke apne import folders aur `.dist-info` metadata isi root ke direct entries ho sakte hain; yeh package ki installation structure hai, category folders nahi.
 - Usage metadata Tool Manager ke bahar Intelligent Engine runtime mein rahega.
 - Har Engineer shared installation use karega; separate Engineer-local tool copies maintain nahi hongi.
+
+
+## Package integrity and installation security
+
+- Har Python distribution ko exact version aur SHA-256 digest ke sath specify karna lazmi hai: name==version#sha256=<64-hex-digest>.
+- Dependency closure ke tamam packages aur hashes ek hi install request mein dena zaroori hai. Installer pip --require-hashes --no-deps use karta hai; unresolved, unpinned ya unhashed transitive dependencies par installation fail honi chahiye.
+- Existing package versions silently overwrite nahi hotin. Version conflict ya hash mismatch par install stop hota hai aur existing Tool Manager state preserve hoti hai.
+- Sirf HTTPS package index allowed hai. Native SDKs, compilers, desktop applications aur global host tools is Python installer ka scope nahi.
+- Package installation aur usage-state writes ek MCP server process mein serialized aur unique temporary files ke zariye atomically replace hote hain.
+
+## Cleanup safety and rollback
+
+Cleanup caller ke diye huay active-task/consumer lists ko akelay deletion authorization nahi maanta. Removal tab tak BLOCKED rahegi jab tak Intelligent Agent/Intelligent Engine/Runtime/tool_consumers.json available na ho aur us mein:
+- schema_version: 1
+- observed_at ka timezone-aware timestamp (10 minutes se purana na ho)
+- active_task_tool_names
+- active_consumer_tool_names
+- rollback_required_tool_names
+- task_required_tool_names
+
+Har list mein valid tool-name strings hon. Registry missing, stale, malformed ya incomplete ho to kisi package ki deletion nahi hogi. Cleanup eligible package files ko pehle temporary quarantine/backup mein move karta hai; operation ya metadata save fail ho to rollback attempt hota hai. Rollback failure ko PARTIAL evidence ke sath report kiya jata hai. Jab tak authoritative consumer registry writer/refresh workflow available nahi hota, cleanup intentionally fail-closed rahegi.
+
+## Important capability boundary
+
+Yeh security rules implementation contract hain. Package installer ka successful invocation, installed metadata aur import/CLI verification alag evidence items hain. Hash verification ke baghair package install ko PASS nahi maana jayega. Cleanup registry ko generate karne wala trusted runtime evidence absent ho to deletion allowed nahi.
