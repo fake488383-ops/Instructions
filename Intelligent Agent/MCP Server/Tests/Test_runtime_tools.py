@@ -50,6 +50,22 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertEqual(result["status"], "PASS")
         self.assertIn("VERIFICATION_INCOMPLETE", result["stdout"])
 
+    def test_intelligent_agent_orchestrator_cli_is_a_bounded_command_profile(self):
+        entry = self.root / "Intelligent Agent" / "Runtime" / "Orchestrator.py"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("print('cohort')", encoding="utf-8")
+        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout='{"status":"READY_TO_DISPATCH"}', stderr="")):
+            result = self.tools["run_project_command"](
+                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "prepare",
+                           "--task-id", "TASK-1", "--prompt", "Assess project", "--parallel-subagents"]
+            )
+        self.assertEqual(result["status"], "PASS")
+        self.assertIn("READY_TO_DISPATCH", result["stdout"])
+        with self.assertRaises(PermissionError):
+            self.tools["run_project_command"](
+                "python", ["Intelligent Agent/Runtime/Orchestrator.py", "anything", "--unsafe"]
+            )
+
     def test_arbitrary_code_and_installs_rejected(self):
         cases = (("python", ["-c", "print(1)"]), ("node", ["-e", "process.exit(0)"]),
                  ("npm", ["install"]), ("git", ["push"]), ("git", ["reset", "--hard"]))
