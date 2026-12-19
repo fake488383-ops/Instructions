@@ -160,7 +160,8 @@ def validate_assessment_cohort(task_id: str, reports: list[dict[str, Any]], pref
         if not worker_id or not execution_id or not session_id or not evidence_ref:
             invalid.append({"engineer": role, "reason": "Dispatch receipt requires worker_id, execution_id, session ID and evidence_ref."})
             continue
-        attested, attestation_reason = validate_dispatch_attestation(receipt, dispatch_receipt_verifier)
+        attestation_payload = {**receipt, "execution_id": execution_id, "engineer": role, "task_id": task_id}
+        attested, attestation_reason = validate_dispatch_attestation(attestation_payload, dispatch_receipt_verifier)
         if not attested:
             invalid.append({"engineer": role, "reason": attestation_reason})
             continue
