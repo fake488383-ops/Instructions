@@ -6,11 +6,11 @@ Yeh Intelligent Agent ka single MCP connection gateway hai. Kilo Code, Cline aur
 
 - **MCP Server:** MCP handshake, tool discovery, authorized workspace/host capabilities aur raw evidence persistence. Yeh task planning, Engineer selection, orchestration ya quality-gate decisions nahi karta.
 - **Intelligent Agent:** Task intake, project discovery, planning, tamam 25 Engineers ka assessment dispatch, implementation coordination, defect routing aur recovery.
-- **Execution Engine:** Intelligent Agent ke internal runtime modules. Orchestrator.py cohort preparation/validation, owner derivation aur checkpoint/recovery APIs deta hai; yeh separate agent ya brain nahi.
+- **Execution Engine:** Sirf shared Engineer experience storage aur autonomous execution protocol rakhta hai; workflow decisions aur coordination Intelligent Agent khud karta hai.
 - **Monitor:** Governance, permissions, evidence audit aur independent quality gates. Runtime entry point Monitor/Runtime/Engine.py; gate implementation Monitor/Runtime/Gates.py.
 - **Connected IDE AI client:** Apni native subagent capability se actual AI workers dispatch karta hai aur authorized host actions perform karta hai.
 
-System-wide ownership aur Golden Rules ke liye Intelligent Agent/README.md authoritative hai. Complete readiness aur development lifecycle ke liye Intelligent Agent/Execution Engine/Autonomous Execution Protocol.md authoritative hai. Is file mein sirf MCP aur client-integration details rakhi jati hain.
+System-wide ownership aur Golden Rules ke liye Intelligent Agent/README.md authoritative hai. Complete readiness aur development lifecycle ke liye Intelligent Agent/Execution Engine/Autonomous Execution Protocol.md authoritative hai. Intelligent Agent khud 25 Engineer prompts banata, parallel task calls dispatch karta, reports collect karta aur implementation/QA/recovery coordinate karta hai; koi Orchestrator script ya CLI nahi. Is file mein sirf MCP aur client-integration details rakhi jati hain.
 
 ## Client subagent dispatch
 
