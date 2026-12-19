@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import sys
 import unittest
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 RUNTIME_ROOT = Path(__file__).resolve().parents[1] / "Runtime"
@@ -22,29 +21,12 @@ def _decisions():
     }
 
 
-def _receipts(attested=False):
-    now = datetime.now(timezone.utc)
-    return {
-        role: {
-            "worker_id": f"worker-{index}",
-            "execution_id": f"execution-{index}",
-            "dispatch_session_id": "cohort-session",
-            "started_at": (now - timedelta(minutes=5)).isoformat(),
-            "completed_at": now.isoformat(),
-            "evidence_ref": f"receipt:{index}",
-            **({"verification_status": "VERIFIED_BY_TRUSTED_ADAPTER"} if attested else {}),
-        }
-        for index, role in enumerate(ALL_ENGINEERS)
-    }
-
-
 class EngineGateHardeningTests(unittest.TestCase):
-    def test_structurally_valid_client_reported_cohort_does_not_require_provider_adapter(self):
+    def test_native_subagent_assessments_pass_without_unavailable_dispatch_metadata(self):
         result = evaluate_engineering_gate({
             "task_id": "task-1",
             "assessment_decisions": _decisions(),
             "requested_implementation_engineers": [],
-            "dispatch_receipts": _receipts(attested=False),
         })
         self.assertEqual(result["status"], "PASS")
         self.assertTrue(result["passed"])
@@ -61,7 +43,6 @@ class EngineGateHardeningTests(unittest.TestCase):
                 },
             },
             "requested_implementation_engineers": ["Backend Engineer"],
-            "dispatch_receipts": _receipts(attested=True),
             "domain_preflight": {
                 "Backend Engineer": {
                     "status": "READY", "capabilities": {},
@@ -69,7 +50,7 @@ class EngineGateHardeningTests(unittest.TestCase):
                 }
             },
         }
-        result = evaluate_engineering_gate(task, dispatch_receipt_verifier=lambda _: True)
+        result = evaluate_engineering_gate(task)
         self.assertEqual(result["status"], "PREFLIGHT_BLOCKED")
         self.assertFalse(result["passed"])
 
@@ -78,7 +59,6 @@ class EngineGateHardeningTests(unittest.TestCase):
             "task_id": "task-2",
             "assessment_decisions": _decisions(),
             "requested_implementation_engineers": ["Backend Engineer"],
-            "dispatch_receipts": {},
         })
         self.assertEqual(result["status"], "ASSESSMENT_INVALID")
         self.assertFalse(result["passed"])
