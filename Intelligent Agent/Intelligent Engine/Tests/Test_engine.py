@@ -86,7 +86,7 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertFalse(result["passed"])
 
     def test_engineering_gate_blocks_implementation_without_preflight(self):
-        result = evaluate_engineering_gate({"task_id": "t1", "assessment_decisions": _assessment_decisions(["Backend Engineer"]), "selected_engineers": ["Backend Engineer"], "engineer_reports": {}})
+        result = evaluate_engineering_gate({"task_id": "t1", "assessment_decisions": _assessment_decisions(["Backend Engineer"]), "selected_engineers": ["Backend Engineer"], "dispatch_receipts": _dispatch_receipts(), "engineer_reports": {}})
         self.assertEqual(result["status"], "PREFLIGHT_REQUIRED")
         self.assertFalse(result["passed"])
 
