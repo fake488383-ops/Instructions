@@ -54,7 +54,9 @@ class CoordinationManagerTests(unittest.TestCase):
             "assessment_decisions": _assessment_decisions(["Backend Engineer", "Frontend Engineer"]),
             "selected_engineers": ["Backend Engineer", "Frontend Engineer"],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
-                "status": "NO_CHANGE", "rationale": "No backend work required."}}})
+                "status": "PASS", "completed_work": "Backend contribution completed.",
+                "evidence": ["backend evidence"],
+                "self_test": {"outcome": "PASS", "checks": ["backend test"], "evidence": ["exit 0"]}}}})
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(result["missing_reports"], ["Frontend Engineer"])
 
