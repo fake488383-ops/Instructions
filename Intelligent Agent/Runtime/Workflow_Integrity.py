@@ -76,6 +76,9 @@ def validate_preflight_evidence(
                     or not all(isinstance(value, str) and value.strip() for value in required)):
                 errors.append(f"Task requirement manifest is missing a non-empty {name} list.")
                 continue
+            if not isinstance(values, dict):
+                errors.append(f"{name} evidence must be a structured object.")
+                continue
             if set(values) != set(required):
                 errors.append(f"{name} keys must exactly match the immutable task requirement manifest.")
     if status.upper() == "READY":
