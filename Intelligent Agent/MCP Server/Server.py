@@ -445,6 +445,16 @@ def record_engineer_experience(task_id: str, engineer_name: str, domain: str,
         raise ValueError("Unknown Engineer role.")
     if engineer_name not in task.get("engineer_assessments", []):
         raise ValueError("Only an Engineer who participated in this task may record task experience.")
+    if validation_status.strip().upper() == "VALIDATED":
+        activities = task.get("activities", [])
+        has_verified_work = any(
+            item.get("actor") == engineer_name and item.get("stage") in {"execution", "self_test"}
+            and item.get("status") == "PASS" for item in activities
+        )
+        report = task.get("engineer_reports", {}).get(engineer_name, {})
+        has_verified_report = isinstance(report, dict) and str(report.get("status", "")).upper() == "PASS"
+        if not has_verified_work and not has_verified_report:
+            raise ValueError("VALIDATED experience requires a PASS implementation/self-test activity or a passing Engineer report; use PROPOSAL for unverified learning.")
     import importlib.util
     agent_root = Path(__file__).resolve().parents[1]
     store_path = agent_root / "Runtime" / "Experience_Store.py"
