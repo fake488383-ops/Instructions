@@ -57,7 +57,7 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
 
 
 def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
-    selected = task.get("selected_engineers", [])
+    selected = task.get("requested_implementation_engineers", task.get("selected_engineers", []))
     reports = task.get("engineer_reports", {})
     decisions = task.get("assessment_decisions", {})
     missing_assessments, invalid_assessments, blocked_assessments = [], [], []
@@ -128,8 +128,17 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     incomplete_preflight = [
         role for role in selected
         if isinstance(domain_preflight, dict) and isinstance(domain_preflight.get(role), dict)
-        and any(not isinstance(domain_preflight[role].get(key), dict) or not domain_preflight[role].get(key)
+        and (
+            any(not isinstance(domain_preflight[role].get(key), dict) or not domain_preflight[role].get(key)
                 for key in ("capabilities", "permission_scopes", "domain_permissions", "host_tools"))
+            or not isinstance(domain_preflight[role].get("required_manifest"), dict)
+            or any(
+                not isinstance(domain_preflight[role].get("required_manifest", {}).get(key), list)
+                or not domain_preflight[role]["required_manifest"][key]
+                or set(domain_preflight[role][key]) != set(domain_preflight[role]["required_manifest"][key])
+                for key in ("capabilities", "permission_scopes", "domain_permissions", "host_tools")
+            )
+        )
     ]
     blocked_preflight = sorted(set(blocked_preflight + incomplete_preflight))
     if not missing_assessments and not invalid_assessments and not blocked_assessments and not assignment_errors and (missing_preflight or blocked_preflight):
