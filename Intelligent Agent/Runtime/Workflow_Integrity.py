@@ -65,10 +65,15 @@ def validate_preflight_evidence(
     }
     if not all(isinstance(value, dict) and value for value in groups.values()):
         errors.append("READY preflight requires non-empty evidence in all four categories.")
+    if status.upper() == "READY" and not isinstance(expected, dict):
+        errors.append("READY requires an immutable task-derived requirement manifest.")
     if expected is not None:
+        if set(expected) != set(groups):
+            errors.append("Requirement manifest must define exactly the four required categories.")
         for name, values in groups.items():
-            required = expected.get(name)
-            if not isinstance(required, list) or not required:
+            required = expected.get(name) if isinstance(expected, dict) else None
+            if (not isinstance(required, list) or not required
+                    or not all(isinstance(value, str) and value.strip() for value in required)):
                 errors.append(f"Task requirement manifest is missing a non-empty {name} list.")
                 continue
             if set(values) != set(required):
@@ -176,6 +181,8 @@ class TaskJournal:
                                  if event.get("task_id") == task_id), None)
                 if previous:
                     transition_task(previous["state"], state)
+                elif state.upper() != "RECEIVED":
+                    raise ValueError("The first task checkpoint must use RECEIVED state.")
                 event = {
                     "task_id": task_id, "state": state.upper(), "summary": summary.strip(),
                     "evidence_ref": evidence_ref.strip(), "idempotency_key": idempotency_key,
