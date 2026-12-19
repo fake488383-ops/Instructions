@@ -196,7 +196,7 @@ def get_system_capabilities() -> dict[str, Any]:
         "available_tools": [
             "system_status", "get_system_capabilities", "list_engineers", "get_engineer_instructions",
             "verify_agent_connection", "run_readiness_audit", "record_engineer_readiness",
-            "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity", "record_assessment_dispatch_receipt", "record_engineer_preflight",
+            "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity", "record_assessment_dispatch_receipt", "record_engineer_preflight", "get_engineer_execution_context", "record_engineer_experience",
             "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
             "workspace_overview", "workspace_list_files", "workspace_read_file",
             "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application",
@@ -383,6 +383,58 @@ def start_task(task_id: str, user_prompt: str) -> dict[str, Any]:
             "next_step": "Dispatch all 25 assessments together through verified parallel subagents, collect all results, record them in canonical order, then assign only IMPLEMENT decisions after the validated 25/25 gate.",
             "note": "No implementation owner is assigned before all 25 role assessments. Intelligent Agent coordinates; Engine audits; MCP stores evidence only."}
 
+
+
+
+@mcp.tool()
+def get_engineer_execution_context(engineer_name: str, required_capabilities: list[str],
+                                   capability_registry: dict[str, Any],
+                                   required_scopes: list[str], granted_scopes: list[str],
+                                   required_tools: list[str], available_tools: list[str],
+                                   domain: str = "") -> dict[str, Any]:
+    """Load validated lessons and compute an evidence-backed Engineer capability preflight."""
+    if engineer_name not in ENGINEER_NAMES:
+        raise ValueError("Unknown Engineer role.")
+    import importlib.util
+    agent_root = Path(__file__).resolve().parents[1]
+    orchestrator_path = agent_root / "Runtime" / "Orchestrator.py"
+    spec = importlib.util.spec_from_file_location("intelligent_agent_orchestrator_runtime", orchestrator_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Intelligent Agent Orchestrator could not be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.prepare_engineer_execution_context(
+        engineer_name, required_capabilities=required_capabilities,
+        capability_registry=capability_registry, required_scopes=required_scopes,
+        granted_scopes=granted_scopes, required_tools=required_tools,
+        available_tools=available_tools, domain=domain or None,
+    )
+
+
+@mcp.tool()
+def record_engineer_experience(task_id: str, engineer_name: str, domain: str,
+                               lesson: str, evidence_ref: str,
+                               validation_status: str = "VALIDATED") -> dict[str, Any]:
+    """Persist a concise reusable lesson only when tied to a real task and evidence."""
+    task = _task(task_id)
+    if engineer_name not in ENGINEER_NAMES:
+        raise ValueError("Unknown Engineer role.")
+    if engineer_name not in task.get("engineer_assessments", []):
+        raise ValueError("Only an Engineer who participated in this task may record task experience.")
+    import importlib.util
+    agent_root = Path(__file__).resolve().parents[1]
+    store_path = agent_root / "Runtime" / "Experience_Store.py"
+    spec = importlib.util.spec_from_file_location("intelligent_agent_experience_store_runtime", store_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Experience Store could not be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    result = module.record_lesson(
+        task_id=task_id, engineer=engineer_name, domain=domain,
+        lesson=lesson, evidence_ref=evidence_ref,
+        validation_status=validation_status,
+    )
+    return {"task_id": task_id, "engineer": engineer_name, **result}
 
 
 @mcp.tool()
