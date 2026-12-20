@@ -1347,37 +1347,36 @@ import json
 
 
 def _readiness_recovery_contract() -> dict[str, Any]:
-    """Define the Engine-owned repair/retest loop for initial readiness failures."""
+    """Define recovery for initial readiness without starting product development."""
     return {
         "recovery_owner": "Intelligent Agent",
-        "execution_owner": "Connected IDE AI Agent through existing MCP host capabilities",
-        "qa_reporting_owner": "QA Automation and QA Testing report findings to Intelligent Agent; Intelligent Engine audits their evidence",
+        "verification_authority": "Intelligent Engine",
+        "execution_owner": "Connected IDE AI Agent through authorized MCP host capabilities",
+        "qa_reporting_owner": "QA Automation and QA Testing Engineers report findings to Intelligent Agent; Intelligent Engine audits evidence",
         "policy": [
-            "Do not stop at the first fixable build, EXE launch, startup, GUI, or E2E failure.",
-            "Capture the exact command, build configuration, artifact path, exit code, error output, and reproducible steps before changing anything.",
-            "Classify the cause and route the repair to the responsible Domain Engineer; use the narrowest owner and do not make QA Engineers repair product code outside their domains.",
-            "For application build or EXE launch defects, assign the responsible product Engineer (for example Backend, Frontend, Cross-Platform, Release, or Architecture) based on evidence; do not assume the owner before diagnosis.",
-            "The assigned Engineer fixes the defect, rebuilds the affected Debug or Release target when applicable, and performs a domain self-test.",
-            "QA Testing Engineer independently repeats the failed launch and affected manual/E2E checks after the repair.",
-            "If a retest exposes another fixable defect, create a new evidence-backed assignment and repeat the repair/retest cycle.",
-            "Run relevant QA Automation regression checks after each repair; repeat both QA tracks for the affected acceptance criteria before closing the defect.",
-            "Do not repeat an unchanged failed command. Diagnose first, then change code, configuration, build settings, or the test environment as justified by evidence.",
-            "Continue until every mandatory applicable check passes. If progress genuinely requires unavailable hardware, credentials, permission, external service, or user-only action, record the exact blocker and continue all independent checks.",
-            "Never mark a fixable software/build/launch defect as BLOCKED merely because the first attempt failed. Use FAIL for a reproduced defect under repair; reserve BLOCKED for a genuine external limitation.",
-            "Never claim Development Ready while any required check is FAIL, BLOCKED, missing, stale, or lacks evidence.",
-            "Engineers and both QA roles submit structured evidence-backed reports to Intelligent Agent through the connected workflow. Intelligent Engine independently evaluates the evidence and owns governance/readiness decisions.",
-            "Host and Intelligent Agent infrastructure issues are diagnosed and coordinated by Intelligent Agent; the connected AI Agent performs authorized host operations through MCP; Intelligent Engine verifies the resulting evidence. Do not assign host-only work to a Domain Engineer.",
-            "Do not create a development task, modify product/application source code, or add product features during Follow AGENTS.md readiness-only verification. Only repairs to Intelligent Agent, Intelligent Engine, MCP Server, Tool Manager, verification configuration/scripts/tests and QA setup are permitted.",
-            "At each pause or yield, print the Task Final Report table in the connected AI Agent conversation; do not create a report file."
+            "Keep the entire Follow AGENTS.md run in READINESS_ONLY mode. Never create or execute a product development task.",
+            "Generate and execute a verification checklist only: connection, runtime, Engineer activations, tools, persistence, permissions, QA and reporting.",
+            "Capture exact command, working directory, target, exit code, output, artifact path and reproducible steps for every failure.",
+            "If an Intelligent Agent/Engine/MCP/Tool Manager/verification component fails, Intelligent Agent diagnoses the cause and coordinates a narrowly scoped framework-only repair through the connected AI Agent.",
+            "If an existing product build/application fails, activate the responsible Domain Engineer in DIAGNOSTIC_ONLY mode to inspect and report the root cause and proposed fix; do not modify product/application source code.",
+            "QA Engineers never implement product repairs. They submit evidence and findings to Intelligent Agent.",
+            "After every permitted framework repair, rerun the failed check and relevant framework regressions; do not repeat an unchanged failing action.",
+            "Keep project source, AGENTS.md and unrelated files unchanged. Only framework/runtime/verification infrastructure and its tests/configuration may be repaired.",
+            "If the project is empty or has no runnable target, QA Testing records discovery evidence and NOT_APPLICABLE rather than inventing a build.",
+            "If the project is empty, report three next-step choices: provide existing project files, separately authorize a new development task, or leave the project empty. Do not choose or start one automatically.",
+            "Use bounded retries and checkpoints. If a genuine external blocker remains, record exact evidence and preserve NOT READY.",
+            "Never claim READY while any required check is failed, blocked, missing, stale or unsupported by evidence.",
+            "After all verification gates pass, stop and wait for a separate user-authorized development task."
         ],
         "retry_policy": {
             "unbounded_identical_retries": False,
-            "required_before_retry": "New diagnosis and a meaningful corrective change or a documented environmental change",
-            "completion_condition": "All mandatory applicable checks have fresh evidence-backed PASS; justified NOT_APPLICABLE is accepted only where the readiness gate permits it.",
-            "hard_blocker_behavior": "Report the exact blocker and unperformed checks, preserve Not Ready, and resume when the missing capability becomes available."
+            "required_before_retry": "New diagnosis and a meaningful framework-only corrective change or documented environment change",
+            "completion_condition": "All mandatory applicable readiness checks have fresh evidence-backed PASS; only genuinely inapplicable application checks may be NOT_APPLICABLE with discovery evidence.",
+            "hard_blocker_behavior": "Report exact blocker and unperformed checks, preserve NOT READY, and resume when the missing capability becomes available."
         },
-        "boundary": "Intelligent Agent owns diagnosis coordination, Engineer assignment, progress and repair/retest orchestration. Intelligent Engine independently monitors and validates evidence, permissions, governance and readiness decisions. The connected IDE AI Agent performs authorized host operations. MCP Server remains a connection/capability gateway and passive evidence store only."
+        "boundary": "Intelligent Agent coordinates readiness diagnosis and recovery. Intelligent Engine independently audits evidence, permissions and readiness decisions. Connected IDE AI Agent performs authorized host operations. MCP Server remains a connection/capability gateway and passive evidence store."
     }
+
 
 
 def _fast_execution_contract() -> dict[str, Any]:
