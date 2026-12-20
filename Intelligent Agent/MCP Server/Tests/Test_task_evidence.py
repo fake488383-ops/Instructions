@@ -41,6 +41,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
                        "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": []}
             if decision == "APPLICABLE":
                 payload["technical_plan"] = ["Review and plan domain-owned work"]
+                payload["planned_files"] = ["Frontend/button.tsx"] if role in {"Frontend Engineer", "UI-UX Engineer"} else []
             server.record_agent_activity(task_id, "assessment", role, "PASS",
                 f"{role} assessment submitted", __import__("json").dumps(payload))
 
@@ -59,7 +60,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         server.record_agent_activity(
             "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
             "Frontend Engineer independently assessed the component",
-            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": [], "technical_plan": ["Plan frontend-owned component work"]}),
+            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": [], "planned_files": ["src/button.py"], "technical_plan": ["Plan frontend-owned component work"]}),
         )
         with self.assertRaises(PermissionError):
             server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "missing execution clearance")
