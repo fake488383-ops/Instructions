@@ -137,35 +137,35 @@ Is scope mein project assets create, edit, overwrite, move, rename, refactor, re
 
 Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur service ki actual permissions authoritative hain. System-wide changes, external-account actions, production-impacting changes aur sensitive credential use default scope se bahar hain jab tak alag authorization na ho. Authorization documentation mein likha hona live enforcement ka proof nahi; actual host enforcement verify karo.
 
-## Fast development execution policy
+## Full-team independent parallel execution policy
 
-Har normal development task mein Intelligent Agent ki `FAST_SELECTIVE_PARALLEL` policy follow hogi:
+Har normal development task mein Intelligent Agent ki `FULL_TEAM_INDEPENDENT_PARALLEL` policy follow hogi:
 
-- Sirf minimum relevant Domain Engineers select karo; ordinary task ke liye tamam 23 Domain Engineers activate na karo.
-- Project ko baar baar full scan na karo. Relevant inspection ek dafa karo aur findings current task mein reuse karo.
-- Task ko clear ownership, acceptance criteria aur file scope wale deliverables mein divide karo.
-- Dependencies aur shared-file conflicts identify karke independent work parallel chalao. Dependent ya conflicting work ko required order mein rakho.
-- Independent MCP calls ko batch karo; har chhoti action ke baad status polling aur repeated context loading se bacho.
-- Selected Engineers apna basic self-test karein. Uske baad QA Automation Engineer aur QA Testing Engineer apni independent final-QA activities parallel chala sakte hain jab unke operations conflict na karte hon.
-- Defect milne par sirf responsible Engineer ko fix do. Unrelated Engineers ko dobara activate na karo. Fix ke baad affected QA checks retest karo; broader regression sirf justified risk par.
+- Intelligent Agent tamam 25 roles ko same task brief aur relevant project context ke saath parallel activate karega.
+- 23 Domain Engineers independently decide karenge ke unke apne domain mein kya improvement ya implementation justified hai. Relevant Engineer usi activation mein kaam aur basic testing karega; irrelevant Engineer `NOT_APPLICABLE` reason ke saath report karega.
+- QA Automation aur QA Testing initial activation acknowledge karenge, product code implement nahi karenge, aur Domain Engineers ke kaam ke baad independent final QA karenge.
+- Koi Engineer doosre Engineer ka specialist domain, design, implementation ya repair take over nahi karega.
+- Project ko baar baar full scan na karo. Relevant inspection ek dafa karo aur findings reuse karo.
+- File write se pehle `claim_task_file` use karo aur kaam ke baad `release_task_file`; ek file par ek waqt mein sirf ek active Engineer writer hoga.
+- Engineers apne domain ki dependencies identify karenge. Intelligent Agent sirf real file collision, dependency blocker aur QA defect coordination karega; technical decisions Engineers ke paas rahenge.
+- Independent files par parallel work allowed hai. Same file ya dependent work ko safe order mein execute karo.
+- Har Domain Engineer actual work/self-test evidence ya reasoned `NOT_APPLICABLE` report dega. Missing reports completion gate ko block karengi.
+- QA defect par Intelligent Agent sirf responsible Engineer ko reactivate karega; Engineer fix aur self-test karega, phir QA retest karega.
 - Failure ko diagnose kiye baghair same action repeat na karo. Hard blocker ko evidence ke saath report karo.
-- Parallel work host resources, permissions, dependencies aur file ownership ke rules ke andar hi hoga. Speed ke liye required testing ya evidence skip nahi hoga.
 
-Yeh policy execution ka required behavior define karti hai. Actual Engineer dispatch, parallel execution aur QA tabhi completed count honge jab connected IDE AI Agent unhein perform karke evidence de.
+Yeh policy execution ka required behavior define karti hai. Actual activation, implementation, file claims aur QA tabhi completed count honge jab connected IDE AI Agent unhein perform karke evidence de.
 
 ## System task lifecycle
 
-1. **Understand:** User ka goal, constraints aur acceptance criteria samjho.
-2. **Inspect:** Relevant project state, architecture, dependencies aur existing behavior inspect karo.
-3. **Assess:** Initial readiness mein tamam 25 Engineers ko canonical order mein individually activate karke profile-read aur role-response evidence lo; normal development task mein sirf relevant Engineers assess aur activate karein.
-4. **Plan:** Intelligent Agent dependencies, ownership, risks aur execution sequence coordinate kare; Intelligent Engine plan aur policy compliance audit kare.
-5. **Execute:** Relevant Engineers apne domains mein kaam karein; independent work sirf dependency/conflict checks ke baad parallel ho sakta hai.
-6. **Verify:** Engineers apna work self-check karein; final QA apne respective Engineer instructions ke mutabiq ho.
-7. **Repair:** QA findings Intelligent Agent ko report hon; Agent responsible Domain Engineer ko fix assign kare. Intelligent Engine self-test aur QA retest evidence audit kare.
-8. **Deliver:** Evidence-based report, unresolved blockers aur next steps present hon.
+1. **Receive:** User ka goal, constraints aur acceptance criteria samjho.
+2. **Broadcast:** Tamam 25 Engineers ko same task context ke saath parallel activate karo.
+3. **Independent decide-and-do:** 23 Domain Engineers apne domain mein khud decide karke implement/self-test karein ya `NOT_APPLICABLE` report dein. QA Engineers activation acknowledge karein.
+4. **Final QA:** QA Automation aur QA Testing independent testing karein.
+5. **Repair:** QA findings Intelligent Agent ko report hon; Agent responsible Domain Engineer ko reactivate kare. Fix, self-test aur QA retest repeat hon.
+6. **Verify and deliver:** Intelligent Engine tamam 25 activation responses, 23 domain reports, evidence, scope aur QA gates validate kare. Intelligent Agent Task Final Report present kare.
 
 ### System completion rule
-Completion tabhi hai jab requested work implement ho, relevant verification evidence available ho aur unresolved failures/blockers honestly report hon. Kisi required QA stage ka `FAIL` ya `BLOCKED` result overall success ke taur par present nahi kiya ja sakta. QA ki exact procedures QA Engineer documents mein authoritative hain.
+Completion tabhi hai jab tamam 25 activation responses mil jayein, 23 Domain Engineer reports valid hon, implementation self-tests pass hon, aur dono independent QA stages evidence ke saath PASS ya justified NOT_APPLICABLE hon. Unresolved failures/blockers ko success ke taur par present nahi kiya ja sakta.
 
 ## Project-wide artifact boundary
 
