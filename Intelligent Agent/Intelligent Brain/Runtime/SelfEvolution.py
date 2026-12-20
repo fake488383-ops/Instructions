@@ -83,14 +83,3 @@ def evaluate_promotion(proposal_result: dict[str, Any], evidence: dict[str, Any]
             return {"status": "PROMOTION_BLOCKED", "reason": key + " requires PASS with inspectable evidence."}
     return {"status": "PROMOTION_APPROVED", "learning_eligible": True,
             "rollback_reference": evidence["rollback_reference"], "evidence": evidence}
-
-
-def record_verified_learning(promotion: dict[str, Any], lesson: str) -> dict[str, Any]:
-    if not isinstance(promotion, dict) or promotion.get("status") != "PROMOTION_APPROVED":
-        raise ValueError("Only a fully verified and promoted change can become reusable learning.")
-    clean = str(lesson).strip()
-    if not clean:
-        raise ValueError("A non-empty lesson is required.")
-    return {"status": "VERIFIED_LEARNING_RECORDED", "lesson": clean,
-            "source": "QA-verified promoted evolution",
-            "rollback_reference": promotion["rollback_reference"]}
