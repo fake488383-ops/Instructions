@@ -9,7 +9,7 @@ Yeh document Intelligent Agent domain ka **single system-wide authority** hai. I
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Agent | Main domain/container for the system's operational components |
-| Intelligent Brain | Operational orchestrator: task lifecycle, all-25 activation, report collection, execution routing, recovery and completion coordination |
+| Intelligent Brain | Single central brain: task lifecycle, all-25 activation, planning, orchestration, monitoring, governance, verification, QA gates, recovery and reporting |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; tools discover/install hon jab kisi Engineer ki real task need ho |
 
@@ -25,7 +25,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
 | Intelligent Brain ki orchestration, activation, report handling aur recovery | `Intelligent Brain/README.md` aur `Intelligent Brain/Identity/Instruction.md` |
-| Intelligent Brain ki monitoring, governance, verification aur audit boundaries | `Intelligent Brain/Identity/Instruction.md` aur `Intelligent Brain/Identity/Capabilities.json` |
+| Intelligent Brain ki central orchestration, monitoring, governance, verification aur audit responsibilities | `Intelligent Brain/Identity/Instruction.md` aur `Intelligent Brain/Identity/Capabilities.json` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/Instruction.md` |
@@ -34,18 +34,18 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 
 ## Startup and execution ownership
 
-The Intelligent Brain runtime entry point is `Intelligent Agent/Intelligent Brain/Runtime/Intelligent Brain.py`. The operational orchestration entry point is `Intelligent Agent/Intelligent Brain/Runtime/Brain.py`.
+The single Intelligent Brain runtime entry point is `Intelligent Agent/Intelligent Brain/Runtime/Brain.py`.
 
 The protected project-root `AGENTS.md` is the discovery entry point and must never be changed without explicit owner permission. The connected IDE AI Agent connects through the single MCP Server. Intelligent Brain owns task intake, broadcast activation of all 25 Engineers, report collection, execution coordination and recovery. Intelligent Brain internally validates decisions, evidence, permissions and QA gates. The client follows this protocol and continues the same task until completion or a genuine blocker.
 
-`Intelligent Brain/Runtime/Intelligent Brain.py` is the Intelligent Brain runtime; `Intelligent Brain/Runtime/Brain.py` is the operational orchestration runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Brain manages the operational workflow. Intelligent Brain recommendations/contracts are not proof of execution; only captured operation evidence counts.
+`Intelligent Brain/Runtime/Brain.py` is the single runtime for orchestration and internal verification. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Brain manages the operational workflow. Intelligent Brain recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
 For the first connected run, perform READINESS_ONLY verification. This is a framework-and-environment readiness check, not a development task. Verify these ten areas with fresh, inspectable evidence:
 
 1. **MCP connection:** confirm the server starts, the live handshake succeeds, tools are discovered, and at least the required tools are actually invoked successfully.
 2. **Project environment:** confirm the connected workspace identity and project root, workspace read/write permissions, path resolution, runtime locations and applicable host permission boundaries.
-3. **Intelligent Brain:** verify its startup/discovery, task intake, readiness-mode control, orchestration boundaries, progress/state handling and reporting path without creating a development task.
-4. **Intelligent Brain:** start/check `Intelligent Agent/Intelligent Brain/Runtime/Intelligent Brain.py`; verify imports, configuration, persistent state, governance rules and evidence validation. Invoke the real Intelligent Brain readiness entry point and capture its structured READINESS_ONLY verification plan, including checks, owners, dependencies, evidence requirements and repair/retest order. A function definition, suggested plan or import PASS is not proof that plan generation ran. Intelligent Brain validates and audits the verification plan; Intelligent Brain owns dispatch and execution.
+3. **Intelligent Brain startup:** verify runtime discovery, task intake, readiness-mode control, progress/state handling and reporting path without creating a development task.
+4. **Internal verification:** through the same Brain runtime, verify imports, configuration, persistent state, governance rules and evidence validation. Invoke its real readiness entry point and capture the structured READINESS_ONLY verification plan, including checks, owners, dependencies, evidence requirements and repair/retest order. A function definition, suggested plan or import PASS is not proof that plan generation ran. Intelligent Brain owns planning, dispatch and verification.
 5. **All 25 Engineers:** verify every profile exists, then activate each Engineer individually in canonical order for a bounded readiness self-check. Require a real response, correct domain identity/boundaries, permission awareness and inspectable activation evidence. Do not assign product implementation during this initial inventory.
 6. **Tool Management:** discover existing tools, identify only genuinely required missing tools, install only those within authorized managed scope, verify version and real invocation, and perform the cleanup/dependency-safety audit. Do not install an arbitrary baseline or delete anything merely because it is unused.
 7. **File ownership and project cleanliness:** verify single-writer file claims, claim/release behavior, workspace containment, approved artifact locations, clean project root and unchanged protected `AGENTS.md`.
