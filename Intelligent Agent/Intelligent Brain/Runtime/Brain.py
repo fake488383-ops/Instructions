@@ -6,7 +6,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
-from SelfEvolution import analyze_signal, create_evolution_proposal, evaluate_promotion
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
@@ -1869,31 +1868,6 @@ def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
     decision["final_report_status"] = final_report["status"]
     decision["task_id"] = task_id
     decision["evidence_source"] = "MCP Server raw task evidence; decisions owned by Intelligent Brain"
-    evolution_evidence = [
-        json.dumps({"source": item.get("source"), "status": item.get("status"),
-                    "evidence": item.get("evidence", [])}, ensure_ascii=False)
-        for item in evidence
-    ]
-    if not evolution_evidence:
-        evolution_evidence = [json.dumps({"task_id": task_id, "decision": decision.get("status")})]
-    decision["self_evolution_review"] = {
-        "component": "Autonomous Self-Evolution Engine",
-        "required": True,
-        "decision_owner": "Intelligent Brain",
-        "execution_owner": "Connected IDE AI Agent through authorized MCP capabilities",
-        "signal": {
-            "source": "task_workflow",
-            "observation": "Task workflow reached " + str(decision.get("status")),
-            "evidence": evolution_evidence,
-            "verified": decision.get("status") == "COMPLETED" and qa_status == "PASS"
-                         and engineering_gate.get("status") == "PASS",
-        },
-        "next_action": (
-            "Analyze this outcome for evidence-backed process improvements. Treat failures as diagnostic signals, not verified learning. "
-            "For a supported improvement, create a scoped proposal, execute through the authorized host actor, run regression and both QA tracks, "
-            "then promote only with fresh evidence and rollback reference."
-        ),
-    }
     return decision
 
 
@@ -2165,63 +2139,6 @@ class IntelligentBrain:
         }
 
 
-
-
-# --- Autonomous Self-Evolution Engine: Brain-owned decision interface ---
-def prepare_self_evolution(signal: dict[str, Any], proposal: dict[str, Any]) -> dict[str, Any]:
-    """Analyze a signal and persist a bounded proposal in Brain's existing improvement store."""
-    finding = analyze_signal(signal)
-    gated = create_evolution_proposal(finding, proposal)
-    if gated.get("status") != "PROPOSAL_READY_FOR_GATED_EXECUTION":
-        return gated
-    proposal_id = str(proposal.get("proposal_id") or ("EV-" + uuid4().hex[:12].upper()))
-    persisted = propose_improvement(
-        proposal_id=proposal_id,
-        component="Autonomous Self-Evolution Engine",
-        change_summary=str(proposal["proposed_change"]),
-        rationale=str(proposal["problem"]) + "; root-cause evidence: " + "; ".join(map(str, proposal["root_cause_evidence"])),
-        evidence=finding["evidence"],
-        regression_plan=[str(item) for item in proposal["verification_plan"]],
-        rollback_ref=str(proposal["rollback_plan"]),
-    )
-    return {**gated, "proposal_record": persisted}
-
-
-def finalize_self_evolution(proposal_result: dict[str, Any], evidence: dict[str, Any],
-                            lesson: str, task_id: str, issue_signature: str) -> dict[str, Any]:
-    """Promote and persist learning only after tests, both QA roles and rollback evidence pass."""
-    promotion = evaluate_promotion(proposal_result, evidence)
-    if promotion.get("status") != "PROMOTION_APPROVED":
-        return promotion
-    proposal_record = proposal_result.get("proposal_record", {}).get("proposal", {})
-    proposal_id = proposal_record.get("proposal_id")
-    if not proposal_id:
-        return {"status": "PROMOTION_BLOCKED", "reason": "Persisted proposal identity is missing."}
-    promoted = promote_improvement(proposal_id, evidence["tests"])
-    checks = [
-        {"name": str(item.get("command", "Regression test")),
-         "result": "PASS",
-         "evidence": (
-             str(item.get("working_directory", "")) + "; exit_code="
-             + str(item.get("exit_code")) + "; passed=" + str(item.get("passed"))
-             + "; failed=" + str(item.get("failed"))
-         )}
-        for item in evidence["tests"].get("checks", [])
-    ]
-    checks.extend([
-        {"name": "QA Automation Engineer", "result": "PASS",
-         "evidence": "; ".join(map(str, evidence["qa_automation"]["evidence"]))},
-        {"name": "QA Testing Engineer", "result": "PASS",
-         "evidence": "; ".join(map(str, evidence["qa_testing"]["evidence"]))},
-    ])
-    learning = record_verified_lesson(
-        task_id=task_id,
-        issue_signature=issue_signature,
-        lesson=lesson,
-        evidence=[str(item) for item in evidence["before_after_evidence"]],
-        verification={"status": "PASS", "checks": checks},
-    )
-    return {"status": "PROMOTION_APPROVED", "promotion": promoted, "learning": learning}
 
 
 if __name__ == "__main__":
