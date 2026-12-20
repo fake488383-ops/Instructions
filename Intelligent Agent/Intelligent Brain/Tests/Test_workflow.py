@@ -796,5 +796,30 @@ class ReadinessDispatcherTests(unittest.TestCase):
         self.assertIn("QA targeted and regression retest", result["required_sequence"])
 
 
+    def test_operational_connection_and_activation_failures_are_brain_owned(self):
+        for area in ("connection", "engineer_activation", "evidence_schema", "dispatcher"):
+            result = Brain.classify_issue(None, area)
+            self.assertEqual(result["owner_type"], "INTELLIGENT_AGENT_OPERATIONAL")
+            self.assertEqual(result["repair_owner"], "Intelligent Brain")
+            self.assertEqual(result["execution_actor"], "Connected IDE AI Agent")
+
+    def test_product_domain_defect_stays_with_owning_engineer(self):
+        result = Brain.classify_issue("Backend Engineer", "application_code")
+        self.assertEqual(result["owner_type"], "DOMAIN_ENGINEER")
+        self.assertEqual(result["repair_owner"], "Backend Engineer")
+
+    def test_dispatcher_never_returns_complete_when_development_ready_is_false(self):
+        result = Brain.dispatch_next_readiness_action(
+            readiness={"status": "VERIFICATION_INCOMPLETE", "local_audit_status": "PASS",
+                       "engineer_profiles": {"missing_or_failed": []},
+                       "runtime_checks": {"missing_or_failed": []}, "development_ready": False},
+            session={"agent_connection": {"verified_at": "2026-12-20T00:00:00+00:00"},
+                     "local_audit": {"status": "PASS"}, "runtime_checks": {}, "engineer_checks": {}},
+        )
+        self.assertEqual(result["state"], "RECOVERY_REQUIRED")
+        self.assertEqual(result["operation"], "DIAGNOSE_UNRESOLVED_READINESS_GATE")
+        self.assertFalse(result["development_ready"] if "development_ready" in result else False)
+
+
 if __name__ == '__main__':
     unittest.main()
