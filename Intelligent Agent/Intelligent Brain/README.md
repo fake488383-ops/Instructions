@@ -23,6 +23,7 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 
 ## Layout
 - Runtime/Brain.py — single runtime entry point and workflow implementation.
+- Runtime/SelfEvolution.py and Self-Evolution Engine/ — Brain-owned evidence, proposal and promotion gates for autonomous self-evolution.
 - Identity/ — identity, instructions and capabilities.
 - Governance/ — configuration and permission boundaries.
 - Knowledge/ — verified reusable system-level lessons.
