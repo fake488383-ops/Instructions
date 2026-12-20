@@ -141,7 +141,7 @@ class FastWorkflowTests(unittest.TestCase):
             "workflow.evaluate_readiness_from_file",
             return_value={
                 "status": "VERIFICATION_INCOMPLETE", "development_ready": False,
-                "engineers": {"missing_or_failed": ["Architecture Engineer"]},
+                "engineer_profiles": {"missing_or_failed": ["Architecture Engineer"]},
                 "runtime_checks": {"missing_or_failed": ["qa_testing"]},
             },
         ):
@@ -149,11 +149,12 @@ class FastWorkflowTests(unittest.TestCase):
         directive = result["execution_directive"]
         self.assertTrue(directive["automatic_execution_required"])
         self.assertEqual(directive["protected_files"], ["AGENTS.md"])
-        self.assertEqual(directive["roles_to_process_now"], [])
+        self.assertEqual(directive["roles_to_process_now"], ["Architecture Engineer"])
         self.assertEqual(directive["runtime_checks_to_process_now"], ["qa_testing"])
         self.assertEqual(len(directive["engineer_roster"]), 25)
         self.assertIn("Do not ask the user to run a second prompt", directive["must_not"][0])
-        self.assertIn("only relevant Engineers", directive["sequence"][2]["action"])
+        self.assertIn("all 25 Engineers one by one", directive["sequence"][2]["action"])
+        self.assertIn("Generate a verification plan only", directive["sequence"][1]["action"])
 
     def test_empty_prompt_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -370,16 +371,33 @@ class ReadinessGateTests(unittest.TestCase):
                             "engineer_profiles_present": len(readiness_manager.ENGINEER_NAMES), "failures": []},
             "agent_connection": {"status": "PASS", "client_name": "Kilo Code",
                                  "verified_at": "2026-12-16T10:00:00+00:00"},
+            "engineer_checks": {
+                role: {"status": "PASS", "recorded_at": "2026-12-16T10:02:00+00:00",
+                    "evidence": __import__("json").dumps({"role": role, "result": "PASS",
+                        "execution_id": f"verify-{index}", "activation": f"{role} activated and responded",
+                        "actions": ["load role instructions", "perform readiness self-check"],
+                        "checks": [{"name": "profile_read", "result": "PASS", "evidence": "Instruction file loaded"},
+                                   {"name": "role_response", "result": "PASS", "evidence": "Role-specific response received"}],
+                        "mode": "READINESS_ONLY", "development_work_performed": False})}
+                for index, role in enumerate(readiness_manager.ENGINEER_NAMES)
+            },
             "runtime_checks": {
                 name: {
                     "status": "PASS",
                     "evidence": __import__("json").dumps(
-                        {"commands": [{"command": "pytest tests", "working_directory": ".",
+                        {"commands": [{"command": "python -m unittest discover", "working_directory": ".",
                                        "exit_code": 0, "passed": 3, "failed": 0}]}
                         if name == "qa_automation" else
-                        {"launch": {"artifact_path": "app.exe", "attempted": True, "result": "PASS", "pid": 1234},
-                         "interactions": [{"action": "Open main window", "result": "PASS", "evidence": "Window visible"}]}
+                        {"not_applicable": True, "discovery_evidence": "No runnable targets found",
+                         "runnable_targets_found": 0}
                         if name in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"} else
+                        {"verification_plan_generated": True, "mode": "READINESS_ONLY",
+                         "development_task_created": False, "product_source_files_modified": []}
+                        if name == "engine_plan_generation_no_execution" else
+                        {"discovery_completed": True, "required_tools": [], "installation_results": [],
+                         "cleanup_audit_completed": True, "cleanup_safety_review_completed": True,
+                         "cleanup_candidates": []}
+                        if name == "tool_manager_installation_and_cleanup" else
                         {"action": f"Executed {name}", "result": "PASS", "evidence": f"Captured result for {name}"}
                     ),
                     "recorded_at": "2026-12-16T10:03:00+00:00",
@@ -388,19 +406,20 @@ class ReadinessGateTests(unittest.TestCase):
             },
         }
 
-    def test_ready_requires_profile_inventory_and_runtime_checks_not_25_activations(self):
+    def test_ready_requires_all_25_individual_activations_and_verification_only_gates(self):
         session = self._complete_session()
         session["runtime_checks"]["desktop_application_launch_and_gui_smoke_test"] = {
             "status": "NOT_APPLICABLE",
             "evidence": __import__("json").dumps({"not_applicable": True,
-                "discovery_evidence": "No desktop target found in the inspected project."}),
+                "discovery_evidence": "No desktop target found in the inspected project.", "runnable_targets_found": 0}),
             "recorded_at": "2026-12-16T10:03:00+00:00"
         }
         result = readiness_manager.evaluate_readiness(session)
         self.assertTrue(result["development_ready"])
         self.assertEqual(result["engineer_profiles"]["present"], 25)
+        self.assertEqual(result["engineer_profiles"]["activated_and_responded"], 25)
         self.assertEqual(result["engineer_profiles"]["activation_policy"],
-                         "Only task-relevant Engineers are activated; no all-25 activation gate.")
+                         "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate only relevant Engineers.")
 
     def test_missing_engineer_profile_blocks_readiness(self):
         session = self._complete_session()
