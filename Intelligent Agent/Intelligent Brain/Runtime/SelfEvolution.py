@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import PurePosixPath
 from typing import Any
 
-PROTECTED_PATHS = {"AGENTS.md"}
+PROTECTED_PATHS = {"AGENTS.md", "Intelligent Agent/README.md", "Intelligent Agent/Engineer Team/Instruction.md"}
 PROTECTED_PREFIXES = (
     ".git/",
     "Intelligent Agent/Intelligent Brain/Governance/",
