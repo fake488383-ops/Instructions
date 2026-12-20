@@ -53,7 +53,7 @@ Each Engineer owns only its assigned domain and authorized workspace. Full domai
 ## D. Evidence contracts
 
 - Engineer PASS report: matching `task_id`, exact selected Engineer identity, completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence.
-- QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, and inspectable output.
+- QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, inspectable output, and a read-only project inventory record stating whether product source/build assets exist.
 - QA Testing PASS: applicable application artifact path, launch attempted, successful result, positive process ID, and non-empty real interactions with PASS results and evidence.
 - NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable runnable target/check exists.
 - Host/runtime PASS: actual operation and inspectable result, not a plan or generated workflow contract.
