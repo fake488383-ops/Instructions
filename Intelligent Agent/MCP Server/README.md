@@ -5,13 +5,13 @@ Yeh single universal MCP Server hai. MCP-compatible IDE AI clients isi server se
 ## Responsibilities
 
 - MCP communication, tool discovery, workspace access, scoped host operations aur raw evidence persistence.
-- Intelligent Engine ek hi central brain hai: diagnosis, planning, Engineer routing, monitoring, repair/retest, readiness aur self-improvement policy.
+- Intelligent Agent task intake, all-23 Engineer activation, execution coordination aur defect routing own karta hai. Intelligent Engine governance, evidence validation, QA gates aur readiness/completion verification own karta hai.
 - Connected IDE AI Agent host par commands, builds, installs, application launch aur GUI interaction karta hai.
 - Fixed team mein exactly 25 Engineers hain: 23 domain owners aur 2 independent QA owners.
 
 ## Autonomous workflow
 
-Client `autonomous_workflow_contract` discover/call kare aur `Intelligent Agent/Autonomous Execution Protocol.md` follow kare. `Follow AGENTS.md` ka matlab sirf plan print karna nahi: live connection, real Engine startup, 25 distinct Engineer assessments, runtime checks, automated tests, current EXE/application launch aur real GUI interactions verify karna hai. Engine evidence evaluate karta hai aur defect ke mutabiq Domain Engineer ya host execution ko assign karta hai. Repair, self-test aur QA retest repeat hon jab tak tamam mandatory applicable checks pass na hon.
+Client `autonomous_workflow_contract` discover/call kare aur `Intelligent Agent/Autonomous Execution Protocol.md` follow kare. Har normal task mein `start_task` all 23 Domain Engineers ko activate karta hai; har Engineer khud decide karta hai ke uske domain mein kya implement karna hai. QA Engineers final independent testing karte hain. `Follow AGENTS.md` ka matlab sirf plan print karna nahi: live connection, real Engine startup, 25 distinct Engineer assessments, runtime checks, automated tests, current EXE/application launch aur real GUI interactions verify karna hai. Engine evidence evaluate karta hai aur defect ke mutabiq Domain Engineer ya host execution ko assign karta hai. Repair, self-test aur QA retest repeat hon jab tak tamam mandatory applicable checks pass na hon.
 
 MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur host-capability layer hai. MCP protocol kisi external AI client ko force nahi kar sakta; client ko tool results consume karke same task mein execution continue karna hota hai. GUI checks ke liye connected client mein desktop/UI interaction capability zaroori hai.
 
@@ -53,4 +53,4 @@ Every profile returned by `get_engineer_instructions` is dynamically appended wi
 - `cross_domain_changes`: must be an empty list;
 - `scope_violation`: must be `false`.
 
-The MCP reporting tool rejects missing or invalid scope declarations and rejects any reported cross-domain implementation. The Intelligent Engine independently validates the same scope evidence before accepting the Engineer report. Architecture decisions belong to Architecture Engineer; performance profiling, benchmarking and optimization belong to Performance Engineer. Other Engineers may report out-of-domain findings to Intelligent Agent but must not implement them. QA roles remain independent verification owners and do not take over product fixes.
+The MCP reporting tool rejects missing or invalid scope declarations and rejects any reported cross-domain implementation. The Intelligent Engine independently validates the same scope evidence before accepting the Engineer report. Architecture decisions belong to Architecture Engineer; performance profiling, benchmarking and optimization belong to Performance Engineer. Other Engineers may report out-of-domain findings to Intelligent Agent but must not implement them. QA roles final independent verification owners hain aur product fixes nahi karte. QA findings Intelligent Agent ko report hoti hain; Intelligent Agent responsible Domain Engineer ko reactivate karta hai.
