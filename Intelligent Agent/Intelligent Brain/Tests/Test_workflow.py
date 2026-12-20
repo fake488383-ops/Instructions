@@ -110,7 +110,7 @@ class CoordinationManagerTests(unittest.TestCase):
                  + [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({
                      "decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
                      "missing_requirements": [], "improvement_proposals": [],
-                     **({"technical_plan": ["Review and plan domain-owned work"]} if role not in Brain.QA_ROLES else {})
+                     **({"technical_plan": ["Review and plan domain-owned work"], "execution_dependencies": []} if role not in Brain.QA_ROLES else {})
                  })} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]
              )},
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
