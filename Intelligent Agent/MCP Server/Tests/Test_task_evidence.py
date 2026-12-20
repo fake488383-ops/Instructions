@@ -24,6 +24,12 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.save_patch.stop()
         self.session_patch.stop()
 
+    def clear_for(self, task_id, engineer, file_path):
+        payload = {"decision": "READY_TO_START", "engineer": engineer,
+                   "approved_files": [file_path], "execution_dependencies": []}
+        return server.record_agent_activity(task_id, "coordination", "Intelligent Brain", "PASS",
+            f"{engineer} deliverable cleared after dependency review", __import__("json").dumps(payload))
+
     def assess_all(self, task_id, decisions=None):
         decisions = decisions or {}
         for role in server.ENGINEER_NAMES:
@@ -32,7 +38,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         for role in server.ENGINEER_NAMES:
             decision = decisions.get(role, "APPLICABLE")
             payload = {"decision": decision, "findings": ["independent domain review"],
-                       "risks": [], "missing_requirements": [], "improvement_proposals": []}
+                       "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": []}
             if decision == "APPLICABLE":
                 payload["technical_plan"] = ["Review and plan domain-owned work"]
             server.record_agent_activity(task_id, "assessment", role, "PASS",
@@ -53,9 +59,12 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         server.record_agent_activity(
             "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
             "Frontend Engineer independently assessed the component",
-            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Plan frontend-owned component work"]}),
+            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": [], "technical_plan": ["Plan frontend-owned component work"]}),
         )
-        claim = server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "own assessment and plan are ready")
+        with self.assertRaises(PermissionError):
+            server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "missing execution clearance")
+        self.clear_for("IS-UNIT-001", "Frontend Engineer", "src/button.py")
+        claim = server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "dependency clearance granted")
         self.assertTrue(claim["claimed"])
         server.record_agent_activity(
             "IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
@@ -96,6 +105,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
     def test_file_claim_prevents_concurrent_cross_engineer_writes(self):
         server.start_task("IS-FILE-001", "Implement a navigation button")
         self.assess_all("IS-FILE-001")
+        self.clear_for("IS-FILE-001", "Frontend Engineer", "Frontend/button.tsx")
+        self.clear_for("IS-FILE-001", "UI-UX Engineer", "Frontend/button.tsx")
         first = server.claim_task_file("IS-FILE-001", "Frontend/button.tsx",
                                        "Frontend Engineer", "Own button component")
         self.assertTrue(first["claimed"])
