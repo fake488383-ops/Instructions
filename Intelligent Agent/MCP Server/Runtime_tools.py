@@ -178,6 +178,46 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return {"status": "WRITTEN", "path": rel, "bytes": target.stat().st_size}
 
     @mcp.tool()
+    def tool_manager_cleanup_audit() -> dict[str, Any]:
+        """Audit managed Tool Manager usage and identify safe-review candidates; never deletes tools."""
+        usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+        managed_root = resolve_path("Intelligent Agent/Tool Manager/python-packages")
+        try:
+            usage = json.loads(usage_path.read_text(encoding="utf-8"))
+            if not isinstance(usage, dict):
+                usage = {}
+        except (OSError, ValueError, TypeError):
+            usage = {}
+        now = datetime.now(timezone.utc)
+        candidates = []
+        for name, item in usage.items():
+            try:
+                last_used = datetime.fromisoformat(item["last_used_at"])
+                if last_used.tzinfo is None:
+                    last_used = last_used.replace(tzinfo=timezone.utc)
+                days_unused = (now - last_used).total_seconds() / 86400
+            except (KeyError, TypeError, ValueError):
+                continue
+            if days_unused >= 30:
+                candidates.append({"tool_name": name, "days_unused": round(days_unused, 2),
+                    "install_path": item.get("install_path"), "consumers": item.get("consumers", []),
+                    "dependencies": item.get("dependencies", []), "candidate_for_review": True})
+        installed = []
+        if managed_root.is_dir():
+            installed = sorted(p.name for p in managed_root.iterdir())
+        return {
+            "status": "PASS",
+            "audit_completed": True,
+            "managed_root": relative_name(managed_root),
+            "usage_records": len(usage),
+            "managed_entries": installed,
+            "cleanup_candidates": candidates,
+            "safety_review_required": True,
+            "deletion_performed": False,
+            "rule": "Never remove a tool until active consumers, tasks, dependencies, project references, rollback needs and current task requirements have all been checked. This audit is non-destructive."
+        }
+
+    @mcp.tool()
     def discover_tools(names: list[str] | None = None) -> dict[str, Any]:
         """Discover available CLI tools and selected Python modules."""
         requested = names or sorted(DEFAULT_COMMANDS)
