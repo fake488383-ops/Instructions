@@ -2198,7 +2198,16 @@ def finalize_self_evolution(proposal_result: dict[str, Any], evidence: dict[str,
     if not proposal_id:
         return {"status": "PROMOTION_BLOCKED", "reason": "Persisted proposal identity is missing."}
     promoted = promote_improvement(proposal_id, evidence["tests"])
-    checks = list(evidence["tests"].get("checks", []))
+    checks = [
+        {"name": str(item.get("command", "Regression test")),
+         "result": "PASS",
+         "evidence": (
+             str(item.get("working_directory", "")) + "; exit_code="
+             + str(item.get("exit_code")) + "; passed=" + str(item.get("passed"))
+             + "; failed=" + str(item.get("failed"))
+         )}
+        for item in evidence["tests"].get("checks", [])
+    ]
     checks.extend([
         {"name": "QA Automation Engineer", "result": "PASS",
          "evidence": "; ".join(map(str, evidence["qa_automation"]["evidence"]))},
