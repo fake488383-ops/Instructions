@@ -393,6 +393,28 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
             raise RuntimeError("ENGINEER_ACTIVATION_REQUIRED: acknowledge your role activation before self-testing.")
         if not isinstance(own_assessment, dict) or own_assessment.get("decision") != "APPLICABLE" or not own_assessment.get("technical_plan"):
             raise RuntimeError("ENGINEER_START_BLOCKED: this Engineer needs its own valid APPLICABLE assessment and non-empty technical_plan before self-testing.")
+    if stage == "coordination":
+        if engineer_name != "Intelligent Brain":
+            raise PermissionError("Only Intelligent Brain may record execution-clearance decisions.")
+        try:
+            clearance = json.loads(evidence)
+        except (TypeError, ValueError):
+            raise ValueError("Coordination evidence must be a structured JSON object.")
+        if not isinstance(clearance, dict) or clearance.get("decision") not in {
+                "READY_TO_START", "WAITING_FOR_DEPENDENCIES", "BLOCKED"}:
+            raise ValueError("Coordination evidence must declare READY_TO_START, WAITING_FOR_DEPENDENCIES, or BLOCKED.")
+        target = clearance.get("engineer")
+        approved_files = clearance.get("approved_files", [])
+        dependencies = clearance.get("execution_dependencies")
+        if target not in selected or not isinstance(approved_files, list) or not all(
+                isinstance(item, str) and item.strip() for item in approved_files):
+            raise ValueError("Execution clearance must identify a selected Domain Engineer and safe approved_files list.")
+        if not isinstance(dependencies, list):
+            raise ValueError("Execution clearance must preserve the Engineer's explicit execution_dependencies list.")
+        if clearance.get("decision") == "READY_TO_START" and normalized != "PASS":
+            raise ValueError("READY_TO_START clearance must be recorded with PASS status.")
+        if clearance.get("decision") != "READY_TO_START" and normalized == "PASS":
+            raise ValueError("Waiting or blocked coordination cannot be recorded as PASS.")
     if stage == "assessment":
         try:
             assessment = json.loads(evidence)
@@ -507,6 +529,23 @@ def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: s
         raise PermissionError("Only an Engineer with its own valid APPLICABLE assessment may claim a project file.")
     if not isinstance(own_assessment.get("technical_plan"), list) or not own_assessment.get("technical_plan"):
         raise RuntimeError("ENGINEER_START_BLOCKED: submit your own non-empty technical_plan before claiming a file.")
+    normalized_candidate = "/".join(part for part in file_path.replace("\\\\", "/").strip().split("/") if part not in {"", "."})
+    clearance_found = False
+    for activity in task.get("activities", []):
+        if activity.get("stage") != "coordination" or activity.get("actor") != "Intelligent Brain":
+            continue
+        try:
+            clearance = json.loads(activity.get("evidence", "{}"))
+        except (TypeError, ValueError):
+            continue
+        if (activity.get("status") == "PASS"
+                and clearance.get("decision") == "READY_TO_START"
+                and clearance.get("engineer") == engineer_name
+                and normalized_candidate in clearance.get("approved_files", [])
+                and isinstance(clearance.get("execution_dependencies"), list)):
+            clearance_found = True
+    if not clearance_found:
+        raise PermissionError("EXECUTION_CLEARANCE_REQUIRED: Intelligent Brain must issue READY_TO_START clearance for this Engineer and exact file before it can be claimed.")
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only a Domain Engineer may claim a product file.")
     normalized = file_path.replace("\\", "/").strip()
