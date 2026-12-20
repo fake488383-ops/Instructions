@@ -125,7 +125,7 @@ def _task(task_id: str) -> dict[str, Any]:
 
 @mcp.tool()
 def autonomous_workflow_contract() -> dict[str, Any]:
-    """Start the universal Engine-owned autonomous workflow. The connected AI client MUST execute the returned sequence and continue calling MCP/host tools until READY or a genuine external blocker; merely printing this contract is not completion."""
+    """Start the Intelligent Agent-coordinated readiness workflow. The connected AI client MUST execute the verification sequence and continue until READY or a genuine external blocker; merely printing this contract is not completion."""
     protocol_path = AGENT_ROOT / "Autonomous Execution Protocol.md"
     protocol = protocol_path.read_text(encoding="utf-8") if protocol_path.is_file() else ""
     return {
@@ -158,7 +158,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "repair_loop": {
             "owner": "Intelligent Agent",
             "domain_defects": "During initial readiness, do not repair product/domain defects or modify product source. Only framework/runtime/verification defects may be repaired; product defects are reported for a later user-authorized development task.",
-            "host_defects": "Engine diagnoses and directs the connected IDE AI Agent to repair through authorized MCP host capabilities.",
+            "host_defects": "Intelligent Agent diagnoses and coordinates; connected IDE AI Agent performs authorized host operations; Intelligent Engine audits the evidence.",
             "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
             "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
             "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
