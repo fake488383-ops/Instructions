@@ -104,7 +104,15 @@ class CoordinationManagerTests(unittest.TestCase):
     def test_qa_failure_creates_engine_owned_repair_assignment(self):
         task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
             "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-            "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)],
+             "activities": (
+                 [{"stage": "activation", "actor": role, "status": "PASS", "evidence": "Role activated"}
+                  for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]
+                 + [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({
+                     "decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
+                     "missing_requirements": [], "improvement_proposals": [],
+                     **({"technical_plan": ["Review and plan domain-owned work"]} if role not in Brain.QA_ROLES else {})
+                 })} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]
+             )},
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"],
                     "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False},
