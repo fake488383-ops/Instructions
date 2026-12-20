@@ -24,7 +24,7 @@ from Brain import (
 class CoordinationManagerTests(unittest.TestCase):
     def test_activation_gate_requires_all_25_role_acknowledgements(self):
         task = {"activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})} for role in ["Frontend Engineer", "QA Testing Engineer"]]}
+                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in ["Frontend Engineer", "QA Testing Engineer"]]}
         result = evaluate_activation_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(len(result["missing"]), 23)
