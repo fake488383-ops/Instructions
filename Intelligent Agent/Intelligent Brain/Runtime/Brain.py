@@ -197,9 +197,9 @@ def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
     failed = [
         {"engineer": item.get("actor"), "status": item.get("status"), "evidence": item.get("evidence")}
         for item in activities if isinstance(item, dict) and item.get("stage") == "assessment"
-        and str(item.get("status", "")).upper() != "PASS"
+        and (str(item.get("status", "")).upper() != "PASS" or not valid_assessment(item))
     ]
-    return {"status": "PASS" if not missing else "WAITING_FOR_ENGINEERS", "required": required,
+    return {"status": "PASS" if not missing and not failed else "WAITING_FOR_ENGINEERS", "required": required,
             "acknowledged": [role for role in required if role in responses],
             "missing": missing, "failed_acknowledgements": failed}
 
