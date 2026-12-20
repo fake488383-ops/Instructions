@@ -122,8 +122,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertEqual(recovery["execution_owner"], "Connected IDE AI Agent through existing MCP host capabilities")
         self.assertTrue(any("repair" in rule.lower() and "retest" in rule.lower()
                             for rule in recovery["policy"]))
-        self.assertIn("Do not repeat an unchanged failed command.", recovery["policy"])
-        self.assertIn("Development Ready", recovery["policy"][-2])
+        self.assertTrue(any("unchanged failing action" in rule.lower() for rule in recovery["policy"]))
+        self.assertTrue(any("Never claim READY" in rule for rule in recovery["policy"]))
 
     @patch("Engine.run_due_cleanup", return_value={"status": "SKIPPED"})
     @patch("Engine.evaluate_readiness_from_file",
