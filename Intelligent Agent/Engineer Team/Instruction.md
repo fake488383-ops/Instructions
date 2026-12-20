@@ -67,7 +67,7 @@ The final result is issued only after the selected Engineer self-tests and both 
 
 Whenever the Intelligent Agent finishes a work segment and pauses, stops, or yields control—including after Follow Agent verification, development work, QA, a failed/blocked attempt, or an interrupted task—it must render a **Task Final Report** Markdown table directly in the connected AI Agent's CLI/conversation output. This is mandatory every time; never omit it because work is incomplete or blocked, and never substitute a prose-only summary. This is display-only: do not create or save a report file unless the user explicitly requests one.
 
-The table must include the task/verification identity, overall status, work performed and responsible Engineer(s), actual checks and evidence, separate QA Automation and QA Testing outcomes (or NOT RUN / NOT APPLICABLE with a reason), blockers, remaining work, and the next concrete action/owner. Render it in the CLI before yielding control; do not write `TASK_FINAL_REPORT.md` or any report file by default. Use evidence-based statuses such as COMPLETED, PARTIALLY COMPLETED, BLOCKED, FAILED, or IN PROGRESS / PAUSED. The report heading must be exactly **Task Final Report**, and the table must be presented before yielding control. During initial Follow Agent verification, include live MCP/Engine/25-Engineer checks. Do not install or report a predefined QA tool baseline. Do not claim PASS or completion without evidence.
+The table must include the task/verification identity, overall status, work performed and responsible Engineer(s), actual checks and evidence, separate QA Automation and QA Testing outcomes (or NOT RUN / NOT APPLICABLE with a reason), blockers, remaining work, and the next concrete action/owner. Render it in the CLI before yielding control; do not write `TASK_FINAL_REPORT.md` or any report file by default. Use evidence-based statuses such as COMPLETED, PARTIALLY COMPLETED, BLOCKED, FAILED, or IN PROGRESS / PAUSED. The report heading must be exactly **Task Final Report**, and the table must be presented before yielding control. During initial Follow Agent verification, include live MCP/Engine/profile-inventory and routing checks. Do not install or report a predefined QA tool baseline. Do not claim PASS or completion without evidence.
 
 ## Test and artifact location rule
 
@@ -115,7 +115,7 @@ Intelligent Engine reviews tool usage. A tool unused for 30 consecutive days may
 
 ## Coordinated workflow
 
-1. On initial Follow Agent verification, the Intelligent Agent verifies MCP, Engine, and all 25 Engineer activation/communication paths. It does not install a predefined basic QA toolset.
+1. On initial Follow Agent verification, the Intelligent Agent verifies MCP, Engine, all Engineer profile paths, and relevant-role routing capability. It does not activate all Engineers. It does not install a predefined basic QA toolset.
 2. The Intelligent Agent analyzes the development task and selects only the relevant domain Engineers.
 3. The Intelligent Agent coordinates dependencies, shared-file ownership, and execution order; independent work may run in parallel where safe.
 4. Each assigned Engineer autonomously performs its domain work and its own basic testing, fixes issues, and submits evidence.
