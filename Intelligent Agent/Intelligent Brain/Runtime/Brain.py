@@ -529,13 +529,31 @@ def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
             "next_action": "Generate and display the Task Final Report from the collected evidence."}
 
 
-def classify_issue(owner: str | None) -> dict[str, str]:
-    """Keep host/infrastructure work with the connected AI Agent, not a Domain Engineer."""
+def classify_issue(owner: str | None, failure_area: str | None = None) -> dict[str, str]:
+    """Route product defects to their Domain Engineer and system-operation defects to Brain."""
+    operational_areas = {
+        "mcp", "connection", "handshake", "tool_discovery", "engineer_discovery",
+        "engineer_activation", "activation", "brain_runtime", "dispatcher",
+        "workflow", "evidence_schema", "evidence_validation", "readiness_gate",
+        "runtime_state", "session_state", "reporting", "tool_manager_coordination",
+        "intelligent_agent_framework", "internal_test", "internal_configuration",
+    }
     if owner in DOMAIN_ENGINEERS:
-        return {"owner_type": "DOMAIN_ENGINEER", "owner": owner}
-    return {"owner_type": "CONNECTED_AI_AGENT", "owner": "Connected AI Agent",
-            "coordinator": "Intelligent Brain",
-            "rule": "Intelligent Brain diagnoses and directs authorized host operations through the connected AI Agent."}
+        return {"owner_type": "DOMAIN_ENGINEER", "owner": owner,
+                "repair_owner": owner, "execution_actor": "Connected IDE AI Agent",
+                "rule": "The owning Domain Engineer repairs and self-tests only its project-domain deliverable; QA independently retests."}
+    if str(failure_area or "").strip().lower() in operational_areas or owner in {
+        None, "", "Intelligent Brain", "Intelligent Agent", "MCP Server",
+        "Connected AI Agent", "Tool Manager"
+    }:
+        return {"owner_type": "INTELLIGENT_AGENT_OPERATIONAL",
+                "owner": "Intelligent Brain", "repair_owner": "Intelligent Brain",
+                "execution_actor": "Connected IDE AI Agent",
+                "rule": "Intelligent Brain owns diagnosis, repair decisions, orchestration and re-audit; the connected IDE AI Agent executes authorized host operations; MCP remains a passive gateway."}
+    return {"owner_type": "UNCLASSIFIED_BLOCKED", "owner": "Intelligent Brain",
+            "repair_owner": "Intelligent Brain",
+            "execution_actor": "Connected IDE AI Agent",
+            "rule": "Do not guess an Engineer. Brain must establish root cause and exact ownership before repair."}
 
 # --- Intelligent Brain internal: decision policy ---
 """Evidence-based workflow gate decisions."""
@@ -1985,13 +2003,14 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                 "state": "RECOVERY_REQUIRED", "action_id": "readiness:recover:" + check_name,
                 "owner": "Intelligent Brain", "operation": "DIAGNOSE_REPAIR_SELF_TEST_QA_RETEST_REAUDIT",
                 "failed_check": check_name, "failure_evidence": existing.get("evidence", ""),
+                "ownership_policy": classify_issue(None, "intelligent_agent_framework"),
                 "required_sequence": [
-                    "Diagnose actual failure from command output/logs.",
-                    "Assign the narrowest owning Engineer; connected IDE AI Agent performs authorized host operations.",
-                    "Repair only within the owning domain and READINESS_ONLY scope.",
-                    "Run Engineer self-test, targeted QA retest and relevant regression tests.",
-                    "Record fresh evidence; never replace a failure with unsupported PASS.",
-                    "Run a fresh Brain audit and request the next action."
+                    "Diagnose actual failure from command output/logs and classify the root cause as project-domain or Intelligent Agent operational.",
+                    "If the defect is in Intelligent Agent/MCP/activation/dispatcher/evidence/state/readiness infrastructure, Intelligent Brain owns and drives the repair; do not route it to an unrelated Domain Engineer.",
+                    "If evidence proves an existing product/application defect, identify its exact Domain Engineer for DIAGNOSTIC_ONLY analysis; product source repair is forbidden during READINESS_ONLY.",
+                    "Connected IDE AI Agent executes only the authorized host/file/command operations dispatched by Brain; MCP Server remains a passive gateway.",
+                    "Run owner self-test, targeted QA retest and relevant regression tests within READINESS_ONLY scope.",
+                    "Persist fresh execution evidence, run a fresh Brain audit and request the next action."
                 ],
                 "product_source_changes_forbidden": True
             }
@@ -2007,12 +2026,20 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
             "guard": "Do not record PASS until the complete evidence contract is satisfied. Record FAIL with exact output otherwise."
         }
 
+    if current.get("development_ready") is not True:
+        return {
+            "state": "RECOVERY_REQUIRED", "action_id": "readiness:unresolved-gate",
+            "owner": "Intelligent Brain", "operation": "DIAGNOSE_UNRESOLVED_READINESS_GATE",
+            "readiness_snapshot": current,
+            "rule": "Do not return COMPLETE because missing-check lists are empty. Brain must identify the unresolved gate, create a recovery action, collect fresh evidence and re-audit.",
+            "next": "Resolve the exact blocker or prove a genuine external hard blocker; then call Brain.py --readiness-next again."
+        }
     return {
         "state": "COMPLETE", "action_id": "readiness:final-audit",
         "owner": "Intelligent Brain", "operation": "FINAL_FRESH_READINESS_AUDIT",
         "result": current.get("status", "UNKNOWN"),
-        "development_ready": bool(current.get("development_ready")),
-        "next": "Render the evidence-backed final report; development remains paused unless development_ready is true."
+        "development_ready": True,
+        "next": "All mandatory readiness gates passed with fresh evidence. Render the final report; development remains paused until a separate development task is authorized."
     }
 
 
