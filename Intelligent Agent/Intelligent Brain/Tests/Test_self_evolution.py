@@ -1,11 +1,14 @@
 """Regression tests for the Autonomous Self-Evolution Engine."""
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 RUNTIME = Path(__file__).resolve().parents[1] / "Runtime"
 sys.path.insert(0, str(RUNTIME))
 from SelfEvolution import analyze_signal, create_evolution_proposal, evaluate_promotion
+import Brain
 
 
 class SelfEvolutionTests(unittest.TestCase):
@@ -61,6 +64,34 @@ class SelfEvolutionTests(unittest.TestCase):
         result = evaluate_promotion(proposal, evidence)
         self.assertEqual(result["status"], "PROMOTION_APPROVED")
         self.assertTrue(result["learning_eligible"])
+
+    def test_brain_persists_proposal_and_verified_learning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(Brain, "PROPOSALS_PATH", root / "proposals.json"), \
+                 patch.object(Brain, "LESSONS_PATH", root / "lessons.json"):
+                signal = {"source": "qa", "observation": "Repeated regression failure",
+                          "evidence": ["trace and failing test"], "verified": True}
+                proposal = dict(self.proposal, proposal_id="EV-TEST-001")
+                prepared = Brain.prepare_self_evolution(signal, proposal)
+                self.assertEqual(prepared["status"], "PROPOSAL_READY_FOR_GATED_EXECUTION")
+                self.assertTrue((root / "proposals.json").exists())
+                evidence = {
+                    "change_scope_verified": True,
+                    "tests": {"status": "PASS", "evidence": ["pytest output"],
+                              "checks": [{"command": "python -m pytest", "working_directory": ".",
+                                          "exit_code": 0, "passed": 5, "failed": 0}]},
+                    "qa_automation": {"status": "PASS", "evidence": ["QA automation report"]},
+                    "qa_testing": {"status": "PASS", "evidence": ["QA testing report"]},
+                    "rollback_reference": "commit:abc123",
+                    "before_after_evidence": ["diff captured"],
+                }
+                result = Brain.finalize_self_evolution(
+                    prepared, evidence, "Verified improvement", "task-1", "issue-1"
+                )
+                self.assertEqual(result["status"], "PROMOTION_APPROVED")
+                self.assertEqual(result["learning"]["status"], "RECORDED")
+                self.assertTrue((root / "lessons.json").exists())
 
     def test_failed_qa_prevents_promotion(self):
         proposal = create_evolution_proposal(self.finding, self.proposal)
