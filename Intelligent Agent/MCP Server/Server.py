@@ -155,7 +155,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "Verify task persistence, tool discovery/invocation, permission enforcement and root cleanliness."
         ],
         "repair_loop": {
-            "owner": "Intelligent Engine",
+            "owner": "Intelligent Agent",
             "domain_defects": "Assign to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest.",
             "host_defects": "Engine diagnoses and directs the connected IDE AI Agent to repair through authorized MCP host capabilities.",
             "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
@@ -199,7 +199,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
             "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
             "workspace_overview", "workspace_list_files", "workspace_read_file",
-            "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application", "install_python_packages", "tool_manager_cleanup_audit",
+            "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application", "install_python_packages", "tool_manager_cleanup_audit", "tool_manager_cleanup_plan",
             "autonomous_workflow_contract",
             "permission_status", "request_permission",
         ],
