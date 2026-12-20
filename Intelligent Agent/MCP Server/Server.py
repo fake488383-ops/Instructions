@@ -340,7 +340,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     domain_engineers = ENGINEER_NAMES[:23]
     selected = list(domain_engineers)
     if selected_engineers is not None and selected_engineers != selected:
-        raise ValueError("Every normal development task must activate all 23 Domain Engineers in canonical order; do not preselect relevant Engineers.")
+        raise ValueError("Every normal development task must retain all 23 Domain Engineers in canonical order as possible domain contributors; do not preselect relevant Engineers.")
     if normalized in SESSION["tasks"]:
         raise ValueError("Task already exists; use get_workflow_status to inspect it.")
     item = {
