@@ -390,14 +390,26 @@ class ReadinessGateTests(unittest.TestCase):
                         if name == "qa_automation" else
                         {"not_applicable": True, "discovery_evidence": "No runnable targets found",
                          "runnable_targets_found": 0}
-                        if name in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"} else
+                        if name == "qa_testing" else
+                        {"not_applicable": True, "discovery_evidence": "No launchable desktop application found",
+                         "launchable_application_found": False}
+                        if name == "desktop_application_launch_and_gui_smoke_test" else
                         {"verification_plan_generated": True, "mode": "READINESS_ONLY",
-                         "development_task_created": False, "product_source_files_modified": []}
+                         "development_task_created": False, "product_source_files_modified": [],
+                         "verification_plan": {"checks": ["MCP", "Engine", "Engineers", "Tools", "QA"],
+                             "owners": ["Intelligent Agent", "Intelligent Engine", "QA Engineers"],
+                             "evidence_requirements": ["live tool response", "test output", "activation evidence"],
+                             "repair_retest_order": ["diagnose", "framework repair", "retest"]}}
                         if name == "engine_plan_generation_no_execution" else
                         {"discovery_completed": True, "required_tools": [], "installation_results": [],
-                         "cleanup_audit_completed": True, "cleanup_safety_review_completed": True,
-                         "cleanup_candidates": []}
+                         "tool_verification_results": [], "cleanup_audit_completed": True,
+                         "cleanup_safety_review_completed": True, "cleanup_candidates": []}
                         if name == "tool_manager_installation_and_cleanup" else
+                        {"fault_injected": True, "failure_detected": True, "root_cause_identified": True,
+                         "repair_applied": True, "retest_passed": True, "repair_scope": "Intelligent Agent/Tests/fixtures",
+                         "product_source_files_modified": [], "diagnosis_evidence": "Controlled fault identified",
+                         "repair_evidence": "Fixture-only repair applied", "retest_evidence": "Fixture retest passed"}
+                        if name == "framework_failure_diagnosis_and_repair" else
                         {"action": f"Executed {name}", "result": "PASS", "evidence": f"Captured result for {name}"}
                     ),
                     "recorded_at": "2026-12-16T10:03:00+00:00",
