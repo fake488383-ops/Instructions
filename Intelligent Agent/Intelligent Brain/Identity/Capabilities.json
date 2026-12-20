@@ -2,9 +2,11 @@
   "schema_version": "2.0",
   "identity": "Intelligent Brain",
   "autonomy": "FULL_OPERATIONAL_ORCHESTRATION_MONITORING_GOVERNANCE_AND_VERIFICATION_AUTONOMY",
-  "purpose": "Own task orchestration, Engineer coordination, monitoring, governance, evidence verification, audit, QA gates and recovery.",
+  "purpose": "Own task orchestration, Engineer-plan coordination, dependency graph evaluation, per-deliverable execution clearance, monitoring, governance, evidence verification, audit, QA gates and recovery.",
   "capabilities": [
     "Task and Engineer execution evidence analysis",
+    "Dependency graph evaluation and per-deliverable READY_TO_START clearance",
+    "Architecture, interface, shared-resource prerequisite and circular-dependency validation",
     "Governance and authorization validation",
     "Engineer activation and report gate verification",
     "QA evidence validation",
