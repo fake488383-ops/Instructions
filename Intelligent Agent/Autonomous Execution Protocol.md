@@ -1,4 +1,4 @@
-# Intelligent Brain — Autonomous Execution Protocol
+# Intelligent Agent — Autonomous Execution Protocol
 
 ## Purpose and responsibility split
 
@@ -9,7 +9,7 @@ This protocol defines the operational lifecycle for a connected MCP-compatible I
 - **Connected IDE AI Agent — Execution Actor:** performs authorized workspace operations, code edits, terminal commands, builds, tests and application/GUI interactions through available MCP capabilities.
 - **MCP Server — Connection Gateway:** exposes the authorized connection and host capabilities. It does not plan tasks, select Engineers or orchestrate work.
 
-These are complementary responsibilities, not competing brains. Do not move operational orchestration into the Engine or treat the MCP Server as an orchestrator.
+These are complementary responsibilities, not competing brains. Do not move operational orchestration into Monitor or treat the MCP Server as an orchestrator.
 
 ## A. One-time startup and readiness
 
@@ -17,10 +17,10 @@ When the user says `Follow AGENTS.md` (or the client's equivalent), enter `READI
 
 1. **Project environment and protected entry point:** read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`. Confirm the connected workspace identity, exact project root, path resolution, workspace access, runtime locations and actual host permission boundaries.
 2. **MCP connection:** discover the configured MCP server and verify that it starts, completes a live handshake, exposes the expected tools, and successfully performs real tool discovery and invocation. A saved config or green status alone is not sufficient evidence.
-3. **Intelligent Agent:** verify discovery/startup, task intake, readiness-mode control, orchestration boundaries, progress/state handling and reporting. Do not create a development task.
+3. **Intelligent Brain:** verify discovery/startup, task intake, readiness-mode control, orchestration boundaries, progress/state handling and reporting. Do not create a development task.
 4. **Monitor:** start/check `Intelligent Agent/Monitor/Runtime/Monitor.py`; verify imports, configuration, persistent task-state paths, governance rules and evidence validation. Invoke the real readiness entry point and capture the structured READINESS_ONLY verification plan with checks, owners, dependencies, evidence requirements and repair/retest order. A callable function, import PASS or proposed contract is not proof of generated plan output. Monitor generates and audits the verification criteria; Intelligent Brain owns dispatch and execution.
 5. **All 25 Engineers:** verify all profiles, then activate every Engineer individually in canonical order for a bounded readiness self-check. Each must load its own instructions, return a real response, confirm its own domain identity/boundaries and permission awareness, and provide inspectable activation evidence. Do not assign product implementation during this initial inventory or treat file presence as activation proof.
-6. **Tool Management:** discover existing tools; identify only genuinely required missing tools from Engine, Engineer and QA runtime needs; install only those within authorized managed scope; verify versions and real invocation; then perform the cleanup audit and consumer/dependency safety checks. Do not install an arbitrary baseline or automatically delete candidates.
+6. **Tool Management:** discover existing tools; identify only genuinely required missing tools from Monitor, Engineer and QA runtime needs; install only those within authorized managed scope; verify versions and real invocation; then perform the cleanup audit and consumer/dependency safety checks. Do not install an arbitrary baseline or automatically delete candidates.
 7. **File ownership and project cleanliness:** verify task-scoped single-writer file claims and release behavior, workspace containment, approved locations for tests/logs/state/artifacts, clean project-root state and unchanged `AGENTS.md`. No product/application source edits are permitted during READINESS_ONLY.
 8. **QA Automation:** run the Intelligent Agent framework's actual automated tests and record exact commands, working directories, exit codes, pass/fail/error counts and inspectable output. For each failure/error, diagnose implementation-vs-test-fixture/import/assertion mismatch with evidence. QA does not silently rewrite tests or own product repairs; Intelligent Brain routes the diagnosed issue to the owning Engineer, who repairs within domain and self-tests. Rerun targeted tests and the relevant regression suite; stale-test claims without a passing retest remain FAIL.
 9. **QA Testing:** independently inspect the project, enumerate existing build targets and determine the applicable application/UI verification requirements. Record artifact identity, launch state and actual interaction evidence. If launch fails, report the launch blocker to Intelligent Brain; GUI interactions are dependent on a successful stable launch and must not be claimed before it.
