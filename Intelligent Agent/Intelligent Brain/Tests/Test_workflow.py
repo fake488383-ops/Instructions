@@ -335,6 +335,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertEqual(directive["roles_to_process_now"], ["Architecture Engineer"])
         self.assertEqual(directive["runtime_checks_to_process_now"], ["qa_testing"])
         self.assertEqual(len(directive["engineer_roster"]), 25)
+        self.assertIn("dispatch", result)
+        self.assertEqual(result["dispatch"]["operation"], "VERIFY_LIVE_MCP_CONNECTION")
         self.assertIn("Do not create or execute a product development task", directive["must_not"][0])
         self.assertIn("all 25 Engineers one by one", directive["sequence"][2]["action"])
         self.assertIn("generate a verification plan only", directive["sequence"][1]["action"].lower())
