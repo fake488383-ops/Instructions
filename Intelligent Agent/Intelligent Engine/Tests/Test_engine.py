@@ -383,7 +383,7 @@ class ReadinessGateTests(unittest.TestCase):
             },
             "runtime_checks": {
                 name: {
-                    "status": "PASS",
+                    "status": "NOT_APPLICABLE" if name in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"} else "PASS",
                     "evidence": __import__("json").dumps(
                         {"commands": [{"command": "python -m unittest discover", "working_directory": ".",
                                        "exit_code": 0, "passed": 3, "failed": 0}]}
