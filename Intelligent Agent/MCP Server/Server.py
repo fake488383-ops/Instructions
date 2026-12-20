@@ -131,7 +131,7 @@ def _task(task_id: str) -> dict[str, Any]:
 @mcp.tool()
 def autonomous_workflow_contract() -> dict[str, Any]:
     """Start the Intelligent Agent-coordinated readiness workflow. The connected AI client MUST execute the verification sequence and continue until READY or a genuine external blocker; merely printing this contract is not completion."""
-    protocol_path = AGENT_ROOT / "Autonomous Execution Protocol.md"
+    protocol_path = AGENT_ROOT / "Configuration" / "Autonomous Execution Protocol.md"
     protocol = protocol_path.read_text(encoding="utf-8") if protocol_path.is_file() else ""
     return {
         "status": "GATEWAY_METADATA",
