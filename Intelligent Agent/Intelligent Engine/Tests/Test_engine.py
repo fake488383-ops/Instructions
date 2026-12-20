@@ -379,7 +379,9 @@ class QAGateAndReportTests(unittest.TestCase):
     def test_final_report_is_markdown_output_not_a_file(self):
         qa = {"status": "PASS", "results": {"QA Automation Engineer": {"status": "PASS"}, "QA Testing Engineer": {"status": "PASS"}}}
         report = report_manager.build_final_report(
-            {"task_id": "IS-TEST", "prompt": "Test task"},
+            {"task_id": "IS-TEST", "prompt": "Test task",
+             "activated_engineers": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
+             "engineer_assessments": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES)},
             {"status": "PASS"}, qa, [{"evidence": "checks passed"}],
         )
         self.assertEqual(report["status"], "COMPLETED")
@@ -387,7 +389,9 @@ class QAGateAndReportTests(unittest.TestCase):
         self.assertIn("| Section | Details |", report["markdown"])
         self.assertFalse(report["suggestions"]["valid"])
         complete_report = report_manager.build_final_report(
-            {"task_id": "IS-TEST-2", "prompt": "Test task", "suggestions": [f"Suggestion {i}" for i in range(7)]},
+            {"task_id": "IS-TEST-2", "prompt": "Test task", "suggestions": [f"Suggestion {i}" for i in range(7)],
+             "activated_engineers": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
+             "engineer_assessments": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES)},
             {"status": "PASS"}, qa, [],
         )
         self.assertTrue(complete_report["suggestions"]["valid"])
