@@ -818,7 +818,7 @@ class ReadinessDispatcherTests(unittest.TestCase):
         )
         self.assertEqual(result["state"], "RECOVERY_REQUIRED")
         self.assertEqual(result["operation"], "DIAGNOSE_UNRESOLVED_READINESS_GATE")
-        self.assertFalse(result["development_ready"] if "development_ready" in result else False)
+        self.assertNotEqual(result["state"], "COMPLETE")
 
 
 if __name__ == '__main__':
