@@ -74,6 +74,31 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
                 "Out of scope", "Not selected by Intelligent Engine",
             )
 
+    def test_file_claim_prevents_concurrent_cross_engineer_writes(self):
+        server.start_task("IS-FILE-001", "Implement a navigation button")
+        first = server.claim_task_file("IS-FILE-001", "Frontend/button.tsx",
+                                       "Frontend Engineer", "Own button component")
+        self.assertTrue(first["claimed"])
+        second = server.claim_task_file("IS-FILE-001", "Frontend/button.tsx",
+                                        "UI-UX Engineer", "Adjust button animation")
+        self.assertFalse(second["claimed"])
+        self.assertEqual(second["owner"]["engineer"], "Frontend Engineer")
+        with self.assertRaises(ValueError):
+            server.release_task_file("IS-FILE-001", "Frontend/button.tsx", "UI-UX Engineer")
+        released = server.release_task_file("IS-FILE-001", "Frontend/button.tsx",
+                                            "Frontend Engineer")
+        self.assertTrue(released["released"])
+
+    def test_qa_engineers_can_record_initial_activation_response(self):
+        server.start_task("IS-QA-ACT-001", "Implement a navigation button")
+        result = server.record_agent_activity(
+            "IS-QA-ACT-001", "assessment", "QA Testing Engineer", "PASS",
+            "QA role activated; final manual verification will follow implementation",
+            "QA profile loaded and QA responsibility acknowledged",
+        )
+        self.assertTrue(result["recorded"])
+        self.assertEqual(result["selected_engineers_required"], 23)
+
     def test_mcp_server_does_not_expose_report_file_generator(self):
         self.assertFalse(hasattr(server, "generate_task_final_report"))
         self.assertNotIn("generate_task_final_report", server.get_system_capabilities()["available_tools"])
