@@ -35,7 +35,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 
 The consolidated Engine runtime entry point is `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`. Do not refer to a missing `agent.py` or create a duplicate root launcher.
 
-The protected project-root `AGENTS.md` is the discovery entry point and must never be changed without explicit owner permission. The connected IDE AI Agent connects through the single MCP Server. Intelligent Agent owns task intake, broadcast activation of all 23 Domain Engineers, execution coordination and recovery. Intelligent Engine independently validates decisions, evidence, permissions and QA gates. The client follows this protocol and continues the same task until completion or a genuine blocker.
+The protected project-root `AGENTS.md` is the discovery entry point and must never be changed without explicit owner permission. The connected IDE AI Agent connects through the single MCP Server. Intelligent Agent owns task intake, broadcast activation of all 25 Engineers, execution coordination and recovery. Intelligent Engine independently validates decisions, evidence, permissions and QA gates. The client follows this protocol and continues the same task until completion or a genuine blocker.
 
 `Runtime/Engine.py` is the Engine runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Agent manages the operational workflow. Engine recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
