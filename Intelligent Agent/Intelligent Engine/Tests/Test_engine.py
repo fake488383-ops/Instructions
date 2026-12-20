@@ -439,6 +439,25 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertFalse(result["development_ready"])
         self.assertIn("Backend Engineer", result["engineer_profiles"]["missing_or_failed"])
 
+    def test_qa_testing_not_applicable_is_accepted_only_with_empty_target_evidence(self):
+        session = self._complete_session()
+        session["runtime_checks"]["qa_testing"] = {
+            "status": "NOT_APPLICABLE", "recorded_at": "2026-12-16T10:03:00+00:00",
+            "evidence": __import__("json").dumps({"not_applicable": True,
+                "discovery_evidence": "Inspected project root and found no runnable targets.",
+                "runnable_targets_found": 0})}
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertTrue(result["development_ready"])
+
+    def test_qa_testing_not_applicable_without_discovery_evidence_blocks(self):
+        session = self._complete_session()
+        session["runtime_checks"]["qa_testing"] = {
+            "status": "NOT_APPLICABLE", "recorded_at": "2026-12-16T10:03:00+00:00",
+            "evidence": __import__("json").dumps({"not_applicable": True,
+                "discovery_evidence": "", "runnable_targets_found": 0})}
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+
     def test_missing_engineer_profile_blocks_readiness(self):
         session = self._complete_session()
         session["local_audit"]["engineer_profiles_present"] = 24
