@@ -1445,7 +1445,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
         "qa_reporting_owner": "QA Automation and QA Testing Engineers report findings to Intelligent Agent; Intelligent Engine audits evidence",
         "policy": [
             "Keep the entire Follow AGENTS.md run in READINESS_ONLY mode. Never create or execute a product development task.",
-            "Generate and execute a verification checklist only: connection, runtime, Engineer activations, tools, persistence, permissions, QA and reporting.",
+            "Generate and execute a verification checklist only: connection, runtime, read-only Engineer profile inventory (no activation), tools, persistence, permissions, framework tests, project checks and reporting.",
             "Capture exact command, working directory, target, exit code, output, artifact path and reproducible steps for every failure.",
             "Intelligent Agent owns readiness recovery end to end: detect every failed check, gather diagnostics, classify the issue, identify root cause, select a safe authorized correction, and coordinate its execution through the connected IDE AI Agent's live MCP host capabilities.",
             "Continue diagnosing and repairing all independent recoverable failures in the same readiness run; never stop merely because several errors (including four or more) were found.",
