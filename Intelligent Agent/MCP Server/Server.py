@@ -46,6 +46,8 @@ REQUIRED_RUNTIME_CHECKS = (
     "live_agent_task_round_trip",
     "tool_discovery_and_invocation",
     "engineer_profile_discovery_and_routing",
+    "engine_plan_generation_no_execution",
+    "tool_manager_installation_and_cleanup",
     "qa_automation",
     "qa_testing",
     "task_state_persistence",
@@ -129,7 +131,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
     return {
         "status": "EXECUTION_REQUIRED",
         "trigger": "Follow AGENTS.md",
-        "coordination_owner": "Intelligent Engine",
+        "coordination_owner": "Intelligent Agent",
         "host_execution_owner": "Connected MCP-compatible IDE AI Agent",
         "mcp_server_role": "Universal connection, permission-governed host capabilities, and raw evidence gateway only",
         "agent_adapter_required": False,
