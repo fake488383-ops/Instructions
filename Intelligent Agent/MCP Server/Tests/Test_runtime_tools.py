@@ -65,6 +65,13 @@ class RuntimeToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.tools["install_python_packages"](["https://example.invalid/package.whl"])
 
+    def test_tool_manager_cleanup_audit_is_non_destructive_and_reports_candidates(self):
+        result = self.tools["tool_manager_cleanup_audit"]()
+        self.assertEqual(result["status"], "PASS")
+        self.assertTrue(result["audit_completed"])
+        self.assertFalse(result["deletion_performed"])
+        self.assertIn("cleanup_candidates", result)
+
     def test_project_exe_launch_is_workspace_scoped(self):
         artifact = self.root / "build" / "sample.exe"
         artifact.parent.mkdir()
