@@ -10,6 +10,18 @@ This protocol defines the operational lifecycle for a connected MCP-compatible I
 
 Intelligent Brain is the single central brain. Monitoring, governance, evidence verification, audit and quality gates are internal Brain responsibilities; no separate Monitor component exists. MCP Server remains a connection gateway only.
 
+### Mandatory Brain dispatcher loop
+
+A readiness plan or `VERIFICATION_INCOMPLETE` status is a work queue, not a terminal result. The connected IDE AI Agent MUST:
+
+- Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-plan` and persist the actual structured plan using `record_runtime_check`.
+- Repeatedly run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-next`, execute exactly the returned next action through the named MCP capability or authorized host operation, and persist its actual result.
+- Re-evaluate with `--readiness-status` at checkpoints. Continue until the dispatcher reports `COMPLETE` and the fresh readiness gate reports READY, or an evidenced external hard blocker prevents further authorized work.
+- Treat `RECOVERY_REQUIRED` as an instruction to diagnose, assign the narrowest owning Engineer, repair within scope, self-test, request QA targeted/regression retests, persist evidence and re-audit. Never convert a failure to PASS without successful retest evidence.
+
+Do not stop after reading documentation, generating the plan, printing a directive, discovering tools or running a status-only command. The dispatcher owns sequencing; the connected IDE AI Agent executes host work; MCP only exposes capabilities and stores raw evidence. READINESS_ONLY never authorizes product/application source changes, and `AGENTS.md` remains protected.
+
+
 ## A. One-time startup and readiness
 
 When the user says `Follow AGENTS.md` (or the client's equivalent), enter `READINESS_ONLY` mode. This is a one-time framework-and-environment verification, not a product development task.
