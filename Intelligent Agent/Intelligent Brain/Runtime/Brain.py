@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
-from SelfEvolution import analyze_signal, create_evolution_proposal, evaluate_promotion, record_verified_learning
+from SelfEvolution import analyze_signal, create_evolution_proposal, evaluate_promotion
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
