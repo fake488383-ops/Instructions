@@ -176,10 +176,21 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
 def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
     """Require an activation acknowledgement from all 25 roles before task completion."""
     required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
-    responses = set(task.get("engineer_assessments", []))
+    activities = task.get("activities", [])
+    responses = {
+        item.get("actor") for item in activities
+        if isinstance(item, dict) and item.get("stage") == "assessment"
+        and str(item.get("status", "")).upper() == "PASS"
+    }
     missing = [role for role in required if role not in responses]
+    failed = [
+        {"engineer": item.get("actor"), "status": item.get("status"), "evidence": item.get("evidence")}
+        for item in activities if isinstance(item, dict) and item.get("stage") == "assessment"
+        and str(item.get("status", "")).upper() != "PASS"
+    ]
     return {"status": "PASS" if not missing else "WAITING_FOR_ENGINEERS", "required": required,
-            "acknowledged": [role for role in required if role in responses], "missing": missing}
+            "acknowledged": [role for role in required if role in responses],
+            "missing": missing, "failed_acknowledgements": failed}
 
 
 def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
