@@ -8,7 +8,7 @@ This protocol defines the operational lifecycle for a connected MCP-compatible I
 - **Connected IDE AI Agent — Execution Actor:** performs authorized workspace operations, code edits, terminal commands, builds, tests and application/GUI interactions through available MCP capabilities.
 - **MCP Server — Connection Gateway:** exposes the authorized connection and host capabilities. It does not plan tasks, select Engineers or orchestrate work.
 
-Intelligent Brain is the single central brain. Monitoring, governance, evidence verification, audit and quality gates are internal Brain responsibilities; no separate Monitor component exists. MCP Server remains a connection gateway only.
+Intelligent Brain is the single central brain. Monitoring, governance, evidence verification, audit, quality gates and the Autonomous Self-Evolution capability are Brain-owned responsibilities; no separate Monitor or Evaluation Engine exists. Self-Evolution is not a second brain. MCP Server remains a connection gateway only.
 
 ### Mandatory Brain dispatcher loop
 
@@ -129,3 +129,12 @@ Development Ready requires fresh evidence for:
 For a normal task, completion requires all 23 Domain Engineer reports, passing self-tests for implemented work, reasoned NOT_APPLICABLE reports for irrelevant domains, both independent QA gates, Intelligent Brain governance approval and acceptance criteria PASS.
 
 The Task Final Report is an in-conversation Markdown table, not a generated file by default. Separate completed, pending, blocked and unverified items. Never claim readiness or successful execution without evidence.
+
+
+## Autonomous Self-Evolution Engine
+
+Intelligent Brain owns one integrated Autonomous Self-Evolution capability documented in `../Intelligent Brain/Self-Evolution Engine/README.md`. It covers self-thinking/reasoning, self-analysis, self-discovery, self-learning, self-improvement, self-optimization, self-adaptation, self-repair/healing, self-testing, self-verification, self-reflection and continuous evolution.
+
+The lifecycle is OBSERVE → ANALYZE → LEARN FROM VERIFIED OUTCOMES → DISCOVER → PLAN → DISPATCH → EXECUTE → SELF-TEST → QA-VERIFY → REFLECT → PROMOTE → CONTINUE. Brain decides and validates; the connected IDE AI Agent executes authorized host operations; the owning Domain Engineer repairs product-domain defects; QA Automation and QA Testing independently verify; MCP remains passive.
+
+Routine reversible in-scope improvements may proceed autonomously under existing authorization. Every change requires exact scope, before/after evidence, targeted and regression tests, independent QA evidence and rollback reference. Self-Evolution must never alter `AGENTS.md`, identity, governance, permission/security boundaries, MCP responsibilities or system-wide authority policy, and it cannot grant itself permissions. Destructive, irreversible, externally visible, credential-dependent or out-of-scope actions require the applicable authorization or stop at a proven hard blocker. Only fully verified and promoted outcomes become reusable learning.
