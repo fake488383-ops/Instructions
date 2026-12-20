@@ -260,7 +260,11 @@ Submit your independent manual launch/UI/E2E QA result only to Intelligent Agent
 ## Initial Follow AGENTS.md activation — READINESS_ONLY
 When this profile is loaded during initial readiness, activate only for a bounded self-check: confirm this role identity, read these instructions, inspect the role's declared capabilities and verify that the role can produce a meaningful response. Do not create a development task, implement features, or modify product/application source code. Return role-specific actions and evidence, including checks named `profile_read` and `role_response`, then record the result through MCP tool `record_engineer_activation`. Use `PASS` only when the profile was read and a real role-specific response was produced; otherwise use `FAIL` or `BLOCKED`. Intelligent Agent coordinates the sequence; Intelligent Engine audits the recorded evidence.
 """
-    return profile + "\n" + readiness_activation + "\n" + reporting
+    domain_boundary = """
+## STRICT EXCLUSIVE DOMAIN OWNERSHIP — MANDATORY
+You are autonomous ONLY inside your own role-defined specialist domain. Before acting, declare your assigned domain, in-scope deliverables, out-of-scope domains, an empty cross_domain_changes list, and scope_violation=false. Do not perform another Engineer's specialist analysis, design, implementation, optimization, approval or repair. Architecture Engineer alone owns system architecture; Performance Engineer alone owns profiling, benchmarking, bottleneck diagnosis and performance optimization; every other specialist discipline belongs to its correspondingly named Engineer. You may make routine local implementation choices and test your own deliverable, but this does not grant cross-domain ownership. If you discover an out-of-domain issue, record evidence and report it to Intelligent Agent for routing to the responsible Engineer; do not fix it yourself. Follow approved architecture. Cross-domain changes are a governance violation and must not be submitted as completed work.
+"""
+    return profile + "\n" + domain_boundary + "\n" + readiness_activation + "\n" + reporting
 
 
 @mcp.tool()
@@ -443,8 +447,8 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
 def submit_engineer_report(
     task_id: str, engineer_name: str, status: str, completed_work: str,
     files_changed: list[str], self_test_outcome: str, self_test_checks: list[str],
-    self_test_evidence: list[str], evidence: list[str], issues: list[str] | None = None,
-    rationale: str = "",
+    self_test_evidence: list[str], evidence: list[str], domain_scope: dict[str, Any],
+    issues: list[str] | None = None, rationale: str = "",
 ) -> dict[str, Any]:
     """Submit a Domain Engineer's structured work report to Intelligent Engine via MCP."""
     task = _task(task_id)
@@ -464,8 +468,21 @@ def submit_engineer_report(
             raise ValueError("PASS requires executed self-test checks and evidence.")
     if normalized == "NO_CHANGE" and not rationale.strip():
         raise ValueError("NO_CHANGE requires a rationale.")
+    if not isinstance(domain_scope, dict):
+        raise ValueError("domain_scope must be an explicit object.")
+    if domain_scope.get("assigned_domain") != engineer_name:
+        raise ValueError("domain_scope.assigned_domain must match engineer_name.")
+    if not isinstance(domain_scope.get("in_scope_deliverables"), list) or not domain_scope["in_scope_deliverables"]:
+        raise ValueError("domain_scope.in_scope_deliverables must be a non-empty list.")
+    if not isinstance(domain_scope.get("out_of_scope_domains"), list):
+        raise ValueError("domain_scope.out_of_scope_domains must be an explicit list.")
+    if not isinstance(domain_scope.get("cross_domain_changes"), list) or domain_scope["cross_domain_changes"]:
+        raise ValueError("Cross-domain changes are prohibited; route them to the owning Engineer.")
+    if domain_scope.get("scope_violation") is not False:
+        raise ValueError("domain_scope.scope_violation must explicitly be false.")
     report = {
         "task_id": task_id, "engineer": engineer_name, "status": normalized,
+        "domain_scope": domain_scope,
         "completed_work": completed_work.strip(), "files_changed": files_changed or [],
         "self_test": {"outcome": self_test_outcome.strip().upper(),
                       "checks": self_test_checks or [], "evidence": self_test_evidence or []},
