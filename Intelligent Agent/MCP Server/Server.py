@@ -206,46 +206,11 @@ def list_engineers() -> dict[str, Any]:
 
 @mcp.tool()
 def get_engineer_instructions(engineer_name: str) -> str:
-    """Return a role profile plus the mandatory Intelligent Brain reporting contract."""
+    """Return only the selected Engineer's authoritative profile; no workflow policy is injected by MCP."""
     path = _engineer_instruction_path(engineer_name)
     if not path.is_file():
         return f"Instruction file not found for {engineer_name}: {path}"
-    profile = path.read_text(encoding="utf-8")
-    return profile
-
-    if engineer_name in ENGINEER_NAMES[:23]:
-        reporting = """
-## Independent decide-and-do contract
-You are activated with the same task brief as every other Domain Engineer. Independently inspect the task and relevant project context, decide whether your own domain has justified work, and immediately implement and self-test that work during this activation. Do not wait for a separate assessment phase or for Intelligent Agent to tell you what to implement. If no work in your domain is justified, submit NOT_APPLICABLE with a clear rationale. Never implement another Engineer’s specialist work. Do not modify a shared file while another Engineer owns an active write to it; coordinate through Intelligent Agent.
-
-## Mandatory reporting contract (Intelligent Agent)
-Submit one structured report only to Intelligent Agent through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, and mandatory domain_scope with assigned_domain, non-empty in_scope_deliverables, out_of_scope_domains, empty cross_domain_changes, and scope_violation=false; include issues and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NOT_APPLICABLE (or legacy NO_CHANGE) only with a clear reason. Do not report to QA or another Engineer and do not assign other Engineers. Intelligent Agent coordinates task work and host/runtime recovery; Intelligent Brain independently audits evidence, permissions and readiness.
-"""
-    elif engineer_name == "QA Automation Engineer":
-        reporting = """
-## QA activation rule
-You are activated with the full 25-Engineer task broadcast. Immediately acknowledge your task activation using MCP `record_agent_activity` with stage `assessment`, your exact Engineer name, status `PASS`, and evidence that your QA profile was loaded and QA scope was acknowledged. Do not implement product code. After Domain Engineer work is reported, perform independent final QA checks and report actual results. Do not perform another Engineer’s domain work.
-
-## Mandatory reporting contract (Intelligent Agent)
-Submit your independent automated QA result only to Intelligent Agent through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Brain audits the evidence.
-"""
-    else:
-        reporting = """
-## QA activation rule
-You are activated with the full 25-Engineer task broadcast and acknowledge the task from your QA domain. Do not implement product code. After Domain Engineer work is reported, perform independent final QA checks and report actual results. Do not perform another Engineer’s domain work.
-
-## Mandatory reporting contract (Intelligent Agent)
-Submit your independent manual launch/UI/E2E QA result only to Intelligent Agent through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Brain audits the evidence.
-"""
-    readiness_activation = """
-## Initial Follow AGENTS.md activation — READINESS_ONLY
-When this profile is loaded during initial readiness, activate only for a bounded self-check: confirm this role identity, read these instructions, inspect the role's declared capabilities and verify that the role can produce a meaningful response. Do not create a development task, implement features, or modify product/application source code. Return role-specific actions and evidence, including checks named `profile_read` and `role_response`, then record the result through MCP tool `record_engineer_activation`. Use `PASS` only when the profile was read and a real role-specific response was produced; otherwise use `FAIL` or `BLOCKED`. Intelligent Agent coordinates the sequence; Intelligent Brain audits the recorded evidence.
-"""
-    domain_boundary = """
-## STRICT EXCLUSIVE DOMAIN OWNERSHIP — MANDATORY
-You are autonomous ONLY inside your own role-defined specialist domain. Before acting, declare your assigned domain, in-scope deliverables, out-of-scope domains, an empty cross_domain_changes list, and scope_violation=false. Do not perform another Engineer's specialist analysis, design, implementation, optimization, approval or repair. Architecture Engineer alone owns system architecture; Performance Engineer alone owns profiling, benchmarking, bottleneck diagnosis and performance optimization; every other specialist discipline belongs to its correspondingly named Engineer. You may make routine local implementation choices and test your own deliverable, but this does not grant cross-domain ownership. If you discover an out-of-domain issue, record evidence and report it to Intelligent Agent for routing to the responsible Engineer; do not fix it yourself. Follow approved architecture. Cross-domain changes are a governance violation and must not be submitted as completed work.
-"""
-    return profile + "\n" + domain_boundary + "\n" + readiness_activation + "\n" + reporting
+    return path.read_text(encoding="utf-8")
 
 
 @mcp.tool()
@@ -411,10 +376,19 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         raise ValueError(f"{engineer_name} is not activated for this task.")
     if stage == "self_test" and engineer_name not in selected:
         raise ValueError(f"{engineer_name} is not an implementation-domain Engineer for this task.")
-    if stage == "assessment" and engineer_name not in task["engineer_assessments"]:
+    if stage == "assessment":
+        try:
+            assessment = json.loads(evidence)
+        except (TypeError, ValueError):
+            raise ValueError("Assessment evidence must be a structured JSON object.")
+        if (not isinstance(assessment, dict)
+                or assessment.get("decision") not in {"APPLICABLE", "NOT_APPLICABLE"}
+                or not all(isinstance(assessment.get(key), list) for key in ("findings", "risks", "missing_requirements", "improvement_proposals"))):
+            raise ValueError("Assessment must include decision, findings, risks, missing_requirements and improvement_proposals.")
         if normalized != "PASS":
-            raise ValueError("Assessment acknowledgement must PASS before the 25/25 gate can open.")
-        task["engineer_assessments"].append(engineer_name)
+            raise ValueError("An assessment only counts toward 25/25 when status is PASS.")
+        if engineer_name not in task["engineer_assessments"]:
+            task["engineer_assessments"].append(engineer_name)
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
     task["activities"].append(record)
     if stage == "self_test":
@@ -436,12 +410,21 @@ def submit_engineer_report(
     task = _task(task_id)
     assessment_acks = {item.get("actor") for item in task.get("activities", []) if item.get("stage") == "assessment" and item.get("status") == "PASS" and item.get("evidence")}
     missing_assessments = [role for role in ENGINEER_NAMES if role not in assessment_acks]
+    decisions = {}
+    for item in task.get("activities", []):
+        if item.get("stage") == "assessment" and item.get("actor") in ENGINEER_NAMES:
+            try: decisions[item["actor"]] = json.loads(item.get("evidence", "{}")).get("decision")
+            except (TypeError, ValueError, AttributeError): pass
     if missing_assessments:
         raise RuntimeError("ASSESSMENT_GATE_BLOCKED: no implementation before all 25 valid assessments; missing: " + ", ".join(missing_assessments))
     if engineer_name not in task.get("selected_engineers", []):
         raise ValueError("Only an activated Domain Engineer may submit this task report.")
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
+    if decisions.get(engineer_name) == "NOT_APPLICABLE" and status.strip().upper() not in {"NOT_APPLICABLE", "NO_CHANGE"}:
+        raise ValueError("NOT_APPLICABLE assessment forbids implementation or a PASS implementation report.")
+    if decisions.get(engineer_name) == "APPLICABLE" and status.strip().upper() in {"NOT_APPLICABLE", "NO_CHANGE"}:
+        raise ValueError("APPLICABLE assessment requires implementation or a concrete BLOCKED/FAIL report, not NOT_APPLICABLE.")
     normalized = status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE", "NOT_APPLICABLE"}:
         raise ValueError("Invalid Engineer report status.")
