@@ -864,7 +864,7 @@ ENGINEER_NAMES = [
 
 REQUIRED_RUNTIME_CHECKS = (
     "intelligent_engine_startup",
-    "live_agent_task_round_trip",
+    "live_agent_verification_round_trip",
     "tool_discovery_and_invocation",
     "engineer_profile_discovery_and_routing",
     "engine_plan_generation_no_execution",
@@ -872,7 +872,7 @@ REQUIRED_RUNTIME_CHECKS = (
     "tool_manager_installation_and_cleanup",
     "qa_automation",
     "qa_testing",
-    "task_state_persistence",
+    "verification_state_persistence",
     "host_permission_enforcement",
     "project_root_cleanliness_and_path_containment",
     "desktop_application_launch_and_gui_smoke_test",
@@ -1391,7 +1391,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "If an Intelligent Agent/Engine/MCP/Tool Manager/verification component fails, Intelligent Agent diagnoses the cause and coordinates a narrowly scoped framework-only repair through the connected AI Agent.",
             "If an existing product build/application fails, activate the responsible Domain Engineer in DIAGNOSTIC_ONLY mode to inspect and report the root cause and proposed fix; do not modify product/application source code.",
             "QA Engineers never implement product repairs. They submit evidence and findings to Intelligent Agent.",
-            "After every permitted framework repair, rerun the failed check and relevant framework regressions; do not repeat an unchanged failing action.",
+            "After every permitted framework repair, retest the failed check and relevant framework regressions; do not repeat an unchanged failing action.",
             "Keep project source, AGENTS.md and unrelated files unchanged. Only framework/runtime/verification infrastructure and its tests/configuration may be repaired.",
             "If the project is empty or has no runnable target, QA Testing records discovery evidence and NOT_APPLICABLE rather than inventing a build.",
             "If the project is empty, report three next-step choices: provide existing project files, separately authorize a new development task, or leave the project empty. Do not choose or start one automatically.",
@@ -1595,7 +1595,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "runtime_checks_to_process_now": [name for name in REQUIRED_RUNTIME_CHECKS if name in runtime],
         "runtime_check_definitions": {
             "intelligent_engine_startup": "Run the real Intelligent Engine CLI entry point and capture exit code and output.",
-            "live_agent_task_round_trip": "Use a verification-only record/round-trip; do not create a product development task.",
+            "live_agent_verification_round_trip": "Use a verification-only record/round-trip; do not create a product development task.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke a relevant available tool; capture exact output.",
             "engineer_profile_discovery_and_routing": "Verify all 25 profiles are present, readable, and match the canonical roster.",
             "engine_plan_generation_no_execution": "Generate a structured verification plan with checks, owners, evidence requirements and repair/retest order only; prove no development task was created and no product source file changed.",
@@ -1603,7 +1603,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
             "qa_automation": "Run actual Intelligent Agent framework automated tests; do not run product development.",
             "qa_testing": "Inspect project and run every discovered existing build target; capture each command/exit code/evidence and launch/interact with any runnable app. If no runnable target exists, provide discovery-backed NOT_APPLICABLE.",
-            "task_state_persistence": "Persist and reload verification evidence without creating a development task.",
+            "verification_state_persistence": "Persist and reload verification evidence without creating a development task.",
             "host_permission_enforcement": "Verify allowed/denied workspace boundaries through actual MCP operations.",
             "project_root_cleanliness_and_path_containment": "Confirm AGENTS.md unchanged, no product source changes, and no generated Intelligent Agent files outside its folder.",
             "desktop_application_launch_and_gui_smoke_test": "Launch applicable existing application and interact; otherwise provide discovery-backed NOT_APPLICABLE."
