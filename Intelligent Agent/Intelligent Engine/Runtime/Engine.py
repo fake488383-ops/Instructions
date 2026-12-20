@@ -117,7 +117,7 @@ DOMAIN_ENGINEERS = (
     "Reliability Engineer", "Robotics Engineer", "Security Engineer", "Sustaining Engineer",
 )
 QA_ROLES = ("QA Automation Engineer", "QA Testing Engineer")
-VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}
+VALID_STATUSES = {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE", "NOT_APPLICABLE"}
 
 
 def validate_engineer_report(report: dict[str, Any], *, task_id: str,
@@ -153,9 +153,9 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
     status = str(report.get("status", "")).upper()
     if status not in VALID_STATUSES:
         errors.append("Report status is invalid.")
-    if status == "NO_CHANGE":
+    if status in {"NO_CHANGE", "NOT_APPLICABLE"}:
         if not str(report.get("rationale", "")).strip():
-            errors.append("NO_CHANGE requires a written rationale.")
+            errors.append(f"{status} requires a written domain-applicability rationale.")
     else:
         if not str(report.get("completed_work", "")).strip() and status == "PASS":
             errors.append("PASS requires a completed_work summary.")
@@ -186,7 +186,7 @@ def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
                                           selected_engineers=selected)
         if errors:
             unresolved.append({"engineer": role, "errors": errors})
-        elif str(report.get("status", "")).upper() in {"PASS", "NO_CHANGE"}:
+        elif str(report.get("status", "")).upper() in {"PASS", "NO_CHANGE", "NOT_APPLICABLE"}:
             accepted.append(role)
         else:
             unresolved.append({"engineer": role, "status": report.get("status"),
@@ -628,7 +628,7 @@ def create_plan(prompt: str) -> dict[str, Any]:
         "required_decisions": [
             "Analyze the existing project and user acceptance criteria",
             "Choose architecture and exact file locations before editing",
-            "Select only relevant Engineer profiles",
+            "Activate all 23 Domain Engineers; each independently decides applicability and immediately performs justified in-domain work",
             "Identify required tools and verify them before installation",
             "Define automated and practical QA acceptance checks",
             "Define completion evidence and final report contents",
