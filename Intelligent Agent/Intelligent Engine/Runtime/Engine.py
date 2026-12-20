@@ -982,6 +982,15 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                     and isinstance(interactions, list) and bool(interactions)
                     and all(isinstance(x, dict) and str(x.get("action", "")).strip()
                         and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
+        if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS" and valid:
+            launch = details.get("launch") if isinstance(details, dict) else None
+            interactions = details.get("interactions") if isinstance(details, dict) else None
+            valid = (isinstance(launch, dict) and launch.get("attempted") is True
+                and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
+                and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
+                and isinstance(interactions, list) and bool(interactions)
+                and all(isinstance(x, dict) and str(x.get("action", "")).strip()
+                    and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE":
             try: details = json.loads(evidence)
             except (TypeError, ValueError): details = {}
