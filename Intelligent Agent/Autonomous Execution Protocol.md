@@ -18,9 +18,12 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 1. Read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`.
 2. Discover the connected MCP server and verify live handshake, tool discovery/invocation, workspace identity and actual permission boundaries.
 3. Start/check `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`; verify runtime imports, configuration and persistent task-state paths.
-4. Verify that all fixed Engineer profiles are discoverable and readable. Do not activate Engineers during readiness merely because they exist; task execution selects only relevant roles.
-5. Run mandatory runtime, persistence, tool-discovery/invocation and permission-boundary checks. QA Automation must execute real automated tests and capture commands, working directory, exit code, test counts and output. QA Testing must discover runnable application targets, launch applicable current EXE/application artifacts and perform real UI/workflow interactions. A directory listing is not an application launch.
-6. Intelligent Engine audits the captured evidence. Do not mark Development Ready until every mandatory applicable check has fresh evidence-backed PASS. Keep product development paused during the initial readiness-only run.
+4. Verify all 25 Engineer profiles, then activate every Engineer individually in canonical order for a readiness-only self-check. Each must load its own instructions, respond to a bounded verification prompt, report its activation result and provide inspectable evidence. This is not a development task and does not authorize product implementation.
+5. Intelligent Engine must generate a verification plan only: checks, owners, evidence requirements and repair/retest order. The plan must not create a product task, dispatch implementation work or execute a development task. Do not edit product/application source code or add product features.
+6. Verify Tool Manager: discover existing tools, identify only genuinely required missing baseline/runtime tools from actual Engine and QA needs, install only those within authorized managed scope, verify versions and real invocation, then run the cleanup audit and safe-removal candidate/dependency checks. Do not install an arbitrary tool baseline.
+7. QA Automation Engineer runs the Intelligent Agent framework's actual automated tests. QA Testing Engineer inspects the project; if runnable build/application targets exist, execute each applicable existing build/launch target and report exact results. If the project is empty or has no runnable target, report evidence-backed NOT_APPLICABLE and state that the project is empty/no runnable target; do not invent a build.
+8. If a check fails, Intelligent Agent diagnoses and assigns a narrowly scoped framework/runtime repair; Intelligent Engine audits the diagnosis and evidence. The connected IDE AI Agent may repair Intelligent Agent/MCP/Engine/Tool Manager verification infrastructure only. Never modify product/application source code during this initial run. Retest every repaired check.
+9. Intelligent Engine audits the captured evidence. Do not mark Development Ready until all 25 Engineer activations, the verification-only planning check and every other mandatory applicable check have fresh evidence-backed PASS. Keep product development paused throughout this run.
 
 ## B. Normal task workflow
 
@@ -75,13 +78,13 @@ Never bypass host permissions, authentication, sandboxing or security controls. 
 
 Development Ready requires fresh evidence for:
 - live MCP handshake and actual tool invocation;
-- current Engine startup and runtime checks;
-- discovery of all fixed Engineer profiles and successful relevant-role routing capability;
-- task-state persistence and recovery checks;
-- tool discovery/invocation and permission-boundary enforcement;
-- actual automated QA execution;
-- actual application/EXE launch and UI interaction when a runnable target exists, otherwise evidence-backed NOT_APPLICABLE;
-- clean project-root state and no unresolved FAIL, BLOCKED, missing or stale mandatory evidence.
+- current Intelligent Engine startup and a generated verification plan that remains READINESS_ONLY and creates/executes no development task;
+- discovery and individual successful activation/response evidence for all 25 Engineers, one by one in canonical order;
+- task-state persistence and recovery checks using verification-only data;
+- Tool Manager discovery, installation/invocation of only genuinely required missing tools, and cleanup audit with consumer/dependency safety checks;
+- actual automated QA execution against the Intelligent Agent framework;
+- actual existing application/build target execution and UI interaction when targets exist, otherwise evidence-backed NOT_APPLICABLE with project discovery evidence;
+- clean project-root state, unchanged AGENTS.md, no product/application source edits, and no unresolved FAIL, BLOCKED, missing or stale mandatory evidence.
 
 For a normal task, completion requires all selected Engineer deliverables and self-tests, relevant regressions, both independent QA gates, Engine governance approval and acceptance criteria PASS.
 
