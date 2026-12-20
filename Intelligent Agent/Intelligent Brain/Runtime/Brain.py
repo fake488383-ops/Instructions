@@ -706,7 +706,7 @@ def analyze_task(prompt: str) -> dict[str, Any]:
             "Broadcast the same task brief and relevant project context to all 25 Engineers. "
             "Each Engineer independently determines APPLICABLE or NOT_APPLICABLE for its own "
             "domain. Every APPLICABLE Domain Engineer creates its own non-empty domain-specific "
-            "technical plan and may begin its own work immediately after that plan is valid; "
+            "technical plan and explicit execution_dependencies; it may start only after Intelligent Agent issues per-deliverable READY_TO_START clearance; "
             "it does not wait for other assessments. QA Engineers assess QA scope but do not "
             "create product implementation plans. NOT_APPLICABLE Engineers provide a reason "
             "and perform no implementation. Collect all 25 assessments before final QA/completion."
@@ -1556,7 +1556,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Broadcast the task brief and acceptance criteria without preselecting domain contributors or dictating their technical deliverables.",
             "Require each Engineer to declare dependencies in its plan. Intelligent Agent builds the dependency graph before implementation, checks architecture decisions, interfaces, shared resources and cycles, then issues per-deliverable execution clearance.",
             "All 25 roles activate and assess independently. A Domain Engineer may claim files and implement only after its APPLICABLE assessment, technical plan, explicit execution_dependencies and Intelligent Agent READY_TO_START clearance.",
-            "Collect all 25 valid assessments before final QA/completion. This is a final readiness gate only, not a global implementation-start gate.",
+            "Collect all 25 valid assessments before final QA/completion. Assessment count is not the per-deliverable start gate; dependency-based READY_TO_START clearance is.",
             "QA Engineers acknowledge activation and assess QA scope early, but begin independent final QA only after all applicable Domain Engineer reports and self-tests are complete.",
             "Run only READY_TO_START independent deliverables in parallel; dependent deliverables wait for their named prerequisites to reach the required completed/approved state.",
             "Serialize dependent tasks and overlapping/conflicting files/resources; pause only the affected deliverable when a new dependency appears.",
