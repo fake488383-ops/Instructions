@@ -30,7 +30,9 @@ AGENT_ROOT = Path(
 REPOSITORY_ROOT = AGENT_ROOT.parent
 ENGINEERS_DIR = (AGENT_ROOT / "Engineer Team").resolve()
 RUNTIME_DIR = (MCP_SERVER_DIR / "runtime").resolve()
-SESSION_PATH = RUNTIME_DIR / "session.json"
+BRAIN_RUNTIME_DIR = (AGENT_ROOT / "Intelligent Brain" / "runtime").resolve()
+SESSION_PATH = BRAIN_RUNTIME_DIR / "state" / "mcp_evidence.json"
+LEGACY_SESSION_PATH = RUNTIME_DIR / "session.json"
 
 ENGINEER_NAMES = [
     "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
@@ -77,7 +79,8 @@ def _empty_session() -> dict[str, Any]:
 
 def _load_session() -> dict[str, Any]:
     try:
-        value = json.loads(SESSION_PATH.read_text(encoding="utf-8"))
+        source = SESSION_PATH if SESSION_PATH.is_file() else LEGACY_SESSION_PATH
+        value = json.loads(source.read_text(encoding="utf-8"))
         if not isinstance(value, dict):
             return _empty_session()
         defaults = _empty_session()
@@ -95,7 +98,7 @@ SESSION = _load_session()
 
 
 def _save_session() -> None:
-    RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
+    SESSION_PATH.parent.mkdir(parents=True, exist_ok=True)
     temporary = SESSION_PATH.with_suffix(".tmp")
     temporary.write_text(json.dumps(SESSION, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.replace(temporary, SESSION_PATH)
@@ -131,58 +134,12 @@ def autonomous_workflow_contract() -> dict[str, Any]:
     protocol_path = AGENT_ROOT / "Autonomous Execution Protocol.md"
     protocol = protocol_path.read_text(encoding="utf-8") if protocol_path.is_file() else ""
     return {
-        "status": "EXECUTION_REQUIRED",
-        "trigger": "Follow AGENTS.md",
-        "coordination_owner": "Intelligent Agent",
-        "host_execution_owner": "Connected MCP-compatible IDE AI Agent",
-        "mcp_server_role": "Universal connection, permission-governed host capabilities, and raw evidence gateway only",
-        "agent_adapter_required": False,
-        "engineer_count": len(ENGINEER_NAMES),
-        "normal_task_activation_policy": "Activate all 25 roles; 23 Domain Engineers independently decide and execute only their own domain work, while 2 QA Engineers acknowledge activation and run independent final QA after implementation.",
-        "engineer_order": ENGINEER_NAMES,
-        "qa_owners": ["QA Automation Engineer", "QA Testing Engineer"],
-        "required_mcp_sequence": [
-            "verify_agent_connection", "system_status", "get_system_capabilities",
-            "list_engineers", "get_engineer_instructions", "run_readiness_audit",
-            "record_engineer_activation", "record_runtime_check", "get_readiness_report",
-            "permission_status", "workspace_overview", "discover_tools",
-            "tool_manager_cleanup_audit", "tool_manager_cleanup_plan", "install_python_packages"
-        ],
-        "normal_task_sequence": [
-            "start_task with the full 23 Domain Engineer roster; the task record activates all 25 roles including QA",
-            "Load and broadcast the same task brief to all 25 profiles through get_engineer_instructions",
-            "Collect an initial activation acknowledgement from every role through record_agent_activity(stage=assessment)",
-            "Each of the 23 Domain Engineers independently decides applicability, implements only its own domain work, self-tests, and submits PASS or NOT_APPLICABLE through submit_engineer_report",
-            "Before each file write, claim_task_file; release_task_file after the write/test cycle",
-            "After all Domain Engineer reports, collect independent QA evidence through record_automation_qa and record_manual_qa",
-            "On a QA defect, Intelligent Agent reactivates only the responsible Engineer; collect repair report and QA retest evidence",
-            "Call get_workflow_status; Intelligent Brain evaluates all-25 activation, 23 Engineer reports, QA gates and completion evidence"
-        ],
-        "required_engine_checks": [
-            "Remain in READINESS_ONLY: generate a verification plan but create/execute no product development task and modify no product/application source code.",
-            "Run the real Intelligent Brain CLI and capture its exit code/output.",
-            "For initial readiness only, activate all 25 Engineers one by one for bounded role self-checks and record role-specific evidence; do not assign product implementation.",
-            "Generate a verification plan only; do not create or execute a development task or modify product/application source code.",
-            "Run a controlled framework-only fault injection, diagnose, repair and retest inside a disposable Intelligent Agent fixture.",
-            "Verify Tool Manager required-tool discovery/install/invocation and cleanup audit.",
-            "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
-            "Run actual Intelligent Agent framework tests and read-only project inventory through QA Automation Engineer.",
-            "QA Testing Engineer independently inspects and runs all discovered existing build targets and launches/interacts with runnable applications; if no runnable target exists, records evidence-backed NOT_APPLICABLE.",
-            "Never modify product/application source code during readiness; repair only framework/runtime/verification infrastructure.",
-            "Verify task persistence, tool discovery/invocation, permission enforcement and root cleanliness."
-        ],
-        "repair_loop": {
-            "owner": "Intelligent Agent",
-            "domain_defects": "During initial readiness, do not repair product/domain defects or modify product source. Only framework/runtime/verification defects may be repaired; product defects are reported for a later user-authorized development task.",
-            "host_defects": "Intelligent Agent diagnoses and coordinates; connected IDE AI Agent performs authorized host operations; Intelligent Brain audits the evidence.",
-            "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
-            "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
-            "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
-        },
-        "self_improvement": "Collect verified lessons; propose changes; regression-test and QA before promotion; preserve rollback; never modify AGENTS.md or security policy.",
-        "client_instruction": "Do not stop after returning this contract or a plan. Execute the sequence in this same task, consume Intelligent Brain decisions, perform authorized host actions, and continue the repair/retest cycle. Do not ask the user for a second prompt for routine project-scoped work.",
-        "protocol": protocol,
-        "limitation": "MCP cannot force an external AI client to continue if that client ignores tool instructions. The connected client must support MCP tool execution; GUI verification additionally requires desktop/UI interaction capability."
+        "status": "GATEWAY_METADATA",
+        "mcp_server_role": "MCP connection and authorized host-capability gateway only",
+        "orchestration_owner": "Intelligent Brain",
+        "policy_source": "Intelligent Agent/Intelligent Brain/README.md",
+        "workflow_policy_embedded": False,
+        "note": "Gateway metadata only. Intelligent Brain owns planning, 25/25 assessment gate, Engineer dispatch, task-state decisions, QA, recovery and completion."
     }
 
 
@@ -254,6 +211,8 @@ def get_engineer_instructions(engineer_name: str) -> str:
     if not path.is_file():
         return f"Instruction file not found for {engineer_name}: {path}"
     profile = path.read_text(encoding="utf-8")
+    return profile
+
     if engineer_name in ENGINEER_NAMES[:23]:
         reporting = """
 ## Independent decide-and-do contract
@@ -430,7 +389,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
             "activated_domain_engineers": selected, "qa_engineers_for_final_verification": ENGINEER_NAMES[23:],
             "activated_engineer_count": len(ENGINEER_NAMES), "required_activation_responses": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
-            "note": "All 23 Domain Engineers independently decide and execute justified in-domain work in the same task pass; irrelevant domains report NOT_APPLICABLE. QA Engineers acknowledge the broadcast, then perform independent final QA after implementation. MCP stores evidence only."}
+            "note": "All 25 Engineers assess first. The Brain opens implementation only after 25/25 valid assessments; only APPLICABLE Domain Engineers then implement. QA Engineers acknowledge the broadcast, then perform independent final QA after implementation. MCP stores evidence only."}
 
 
 @mcp.tool()
@@ -453,6 +412,8 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if stage == "self_test" and engineer_name not in selected:
         raise ValueError(f"{engineer_name} is not an implementation-domain Engineer for this task.")
     if stage == "assessment" and engineer_name not in task["engineer_assessments"]:
+        if normalized != "PASS":
+            raise ValueError("Assessment acknowledgement must PASS before the 25/25 gate can open.")
         task["engineer_assessments"].append(engineer_name)
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
     task["activities"].append(record)
@@ -473,6 +434,10 @@ def submit_engineer_report(
 ) -> dict[str, Any]:
     """Submit a Domain Engineer structured work report to Intelligent Agent via MCP."""
     task = _task(task_id)
+    assessment_acks = {item.get("actor") for item in task.get("activities", []) if item.get("stage") == "assessment" and item.get("status") == "PASS" and item.get("evidence")}
+    missing_assessments = [role for role in ENGINEER_NAMES if role not in assessment_acks]
+    if missing_assessments:
+        raise RuntimeError("ASSESSMENT_GATE_BLOCKED: no implementation before all 25 valid assessments; missing: " + ", ".join(missing_assessments))
     if engineer_name not in task.get("selected_engineers", []):
         raise ValueError("Only an activated Domain Engineer may submit this task report.")
     if engineer_name not in ENGINEER_NAMES[:23]:
