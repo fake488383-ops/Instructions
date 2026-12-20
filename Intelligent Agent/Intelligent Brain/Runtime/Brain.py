@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-# --- Config.py ---
+# --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
 from pathlib import Path
 import os
@@ -31,7 +31,7 @@ LOGS_ROOT = RUNTIME_ROOT / "logs"
 ARTIFACTS_ROOT = RUNTIME_ROOT / "artifacts"
 # REPORTS_ROOT and TASKS_ROOT above are also subject to the 30-day policy.
 
-# --- Core/Task_manager.py ---
+# --- Intelligent Brain internal: task state ---
 """Small persistent task identity/state primitives."""
 
 from datetime import datetime, timezone
@@ -50,7 +50,7 @@ def create_task(prompt: str) -> dict[str, Any]:
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-# --- Architecture_manager.py ---
+# --- Intelligent Brain internal: architecture policy ---
 """Project architecture and file-placement policy helpers."""
 
 from pathlib import Path
@@ -77,7 +77,7 @@ def validate_destination(project_root: str | Path, destination: str | Path) -> P
         raise ValueError("Destination escapes the authorized project root.")
     return target
 
-# --- Executor.py ---
+# --- Intelligent Brain internal: execution evidence ---
 """Evidence boundary for the connected IDE AI Agent's direct MCP execution."""
 
 from typing import Any
@@ -194,6 +194,12 @@ def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
 
 
 def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
+    activation = evaluate_activation_gate(task)
+    if activation.get("status") != "PASS":
+        return {"status": "WAITING_FOR_ASSESSMENTS", "passed": False, "assessment_gate": activation,
+                "selected": task.get("selected_engineers", []), "accepted": [],
+                "missing_reports": task.get("selected_engineers", []), "unresolved_reports": [],
+                "reporting_owner": "Intelligent Brain"}
     selected = task.get("selected_engineers", [])
     reports = task.get("engineer_reports", {})
     missing, unresolved, accepted = [], [], []
@@ -495,7 +501,7 @@ def promote_improvement(proposal_id: str, regression_result: dict[str, Any]) -> 
     return {"status": "PROMOTED", "proposal": item}
 
 
-# --- Lifecycle_manager.py ---
+# --- Intelligent Brain internal: lifecycle ---
 """Safe 30-day cleanup for Intelligent Agent-managed runtime data.
 
 This module deliberately refuses paths outside the configured runtime root and
@@ -908,11 +914,11 @@ ENGINEER_NAMES = [
 ]
 
 REQUIRED_RUNTIME_CHECKS = (
-    "intelligent_engine_startup",
+    "intelligent_brain_startup",
     "live_agent_verification_round_trip",
     "tool_discovery_and_invocation",
     "engineer_profile_discovery_and_routing",
-    "engine_plan_generation_no_execution",
+    "brain_plan_generation_no_execution",
     "framework_failure_diagnosis_and_repair",
     "tool_manager_installation_and_cleanup",
     "qa_automation",
@@ -993,7 +999,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         if valid:
             try: details = json.loads(evidence)
             except (TypeError, ValueError): details = {}
-        if name == "engine_plan_generation_no_execution" and valid:
+        if name == "brain_plan_generation_no_execution" and valid:
             plan = details.get("verification_plan") if isinstance(details, dict) else None
             valid = (isinstance(details, dict) and details.get("mode") == "READINESS_ONLY"
                 and details.get("verification_plan_generated") is True
@@ -1079,7 +1085,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             valid = (isinstance(details, dict) and details.get("not_applicable") is True
                 and bool(details.get("discovery_evidence")) and details.get("launchable_application_found") is False
                 and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at))
-        elif name not in {"engine_plan_generation_no_execution", "tool_manager_installation_and_cleanup",
+        elif name not in {"brain_plan_generation_no_execution", "tool_manager_installation_and_cleanup",
                           "qa_automation", "qa_testing", "desktop_application_launch_and_gui_smoke_test"} and valid:
             valid = (isinstance(details, dict) and str(details.get("action", "")).strip()
                 and details.get("result") == "PASS" and str(details.get("evidence", "")).strip())
@@ -1189,7 +1195,13 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
     qa_valid = qa_status == "PASS" or (
         qa_status == "NOT_APPLICABLE" and isinstance(qa_reason, str) and bool(qa_reason.strip())
     )
-    complete = execution_status == "PASS" and qa_valid and activation["status"] == "PASS"
+    host_operations = task.get("host_operations", [])
+    host_operations_valid = all(isinstance(item, dict) and str(item.get("status", "")).upper() in {"PASS", "NOT_APPLICABLE"} and (str(item.get("status", "")).upper() != "NOT_APPLICABLE" or bool(item.get("reason"))) for item in host_operations)
+    acceptance = task.get("acceptance_criteria", [])
+    acceptance_valid = isinstance(acceptance, list) and bool(acceptance) and all(isinstance(item, dict) and str(item.get("status", "")).upper() == "PASS" and str(item.get("evidence", "")).strip() for item in acceptance)
+    governance = task.get("governance_gate", {})
+    governance_valid = isinstance(governance, dict) and governance.get("status") == "PASS"
+    complete = execution_status == "PASS" and qa_valid and activation["status"] == "PASS" and host_operations_valid and acceptance_valid and governance_valid
     suggestions = task.get("suggestions", [])
     suggestions_valid = isinstance(suggestions, list) and len(suggestions) == 7
     suggestions_payload = {
@@ -1213,12 +1225,15 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "remaining_work": task.get("remaining_work", "NONE"),
         "next_action": task.get("next_action", "NONE"),
         "suggestions": suggestions_payload,
-        "completion_rule": "All 25 roles must acknowledge activation; all 23 Domain Engineer reports and self-tests must be valid; execution must be evidence-backed PASS; each QA stage must be PASS or justified NOT_APPLICABLE.",
+        "host_operations_gate": {"status": "PASS" if host_operations_valid else "BLOCKED", "operations": host_operations},
+        "acceptance_criteria_gate": {"status": "PASS" if acceptance_valid else "BLOCKED", "criteria": acceptance},
+        "governance_gate": governance,
+        "completion_rule": "Completion requires all 25 assessments, all applicable Domain Engineer reports and self-tests, both QA gates, all host operations PASS or evidenced NOT_APPLICABLE, all acceptance criteria PASS with evidence, and Intelligent Brain governance PASS.",
     }
     report["markdown"] = render_final_report_markdown(report)
     return report
 
-# --- Tool_manager.py ---
+# --- Intelligent Brain internal: tool governance ---
 """Intelligent Brain-side policy and usage metadata for managed tools.
 
 Tool Manager is a passive shared folder/reference. This module does not install,
@@ -1583,7 +1598,7 @@ def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
 
     if not task_id or not task_id.strip():
         raise ValueError("task_id must not be empty.")
-    session_path = MCP_SERVER_ROOT / "runtime" / "session.json"
+    session_path = BRAIN_ROOT / "runtime" / "state" / "mcp_evidence.json"
     try:
         session = json.loads(session_path.read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
@@ -1654,11 +1669,11 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "roles_to_process_now": missing_roles,
         "runtime_checks_to_process_now": [name for name in REQUIRED_RUNTIME_CHECKS if name in runtime],
         "runtime_check_definitions": {
-            "intelligent_engine_startup": "Run the real Intelligent Brain CLI entry point and capture exit code and output.",
+            "intelligent_brain_startup": "Run the real Intelligent Brain CLI entry point and capture exit code and output.",
             "live_agent_verification_round_trip": "Use a verification-only record/round-trip; do not create a product development task.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke a relevant available tool; capture exact output.",
             "engineer_profile_discovery_and_routing": "Verify all 25 profiles are present, readable, and match the canonical roster.",
-            "engine_plan_generation_no_execution": "Invoke the real Intelligent Brain readiness entry point; capture and persist its structured plan with checks, owners, dependencies, evidence requirements and repair/retest order; prove no development task was created and no product source file changed. A declared function or unexecuted contract is not evidence.",
+            "brain_plan_generation_no_execution": "Invoke the real Intelligent Brain readiness entry point; capture and persist its structured plan with checks, owners, dependencies, evidence requirements and repair/retest order; prove no development task was created and no product source file changed. A declared function or unexecuted contract is not evidence.",
             "framework_failure_diagnosis_and_repair": "Use a disposable fault in Intelligent Agent test/runtime fixtures and persist the full loop: failure detection, root-cause diagnosis, owning Engineer activation, framework-only repair, Engineer self-test, QA retest, fresh Intelligent Brain audit and fixture cleanup; never edit product source.",
             "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
             "qa_automation": "Run actual Intelligent Agent framework automated tests and read-only project inventory; capture whether product source/build assets exist. Do not run product development.",
@@ -1687,7 +1702,7 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
         "execution_directive": directive,
     }
 
-# --- Agent.py ---
+# --- Intelligent Brain internal: CLI entry point ---
 """Intelligent Brain CLI entry point for readiness and evidence evaluation."""
 import argparse
 import json
