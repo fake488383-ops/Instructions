@@ -39,7 +39,7 @@ The protected project-root `AGENTS.md` is the discovery entry point and must nev
 
 `Runtime/Engine.py` is the Engine runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Agent manages the operational workflow. Engine recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
-For the first connected run, perform readiness verification only. Do not begin product development until the MCP connection, Engine startup, Engineer activation, and required QA workflow have been verified with actual evidence.
+For the first connected run, perform readiness verification only. Do not begin product development until the live MCP connection, Engine startup, Engineer profile discovery and relevant-role routing, and required QA workflow have been verified with actual evidence. Do not activate every Engineer during readiness.
 
 ## Required reading order
 
@@ -97,7 +97,7 @@ Yeh requirements Intelligent Agent ki authoritative system-wide policy hain. Roo
 
 ## Fixed Engineer Team
 
-Team mein exactly 25 roles hain. Workflow order Architecture Engineer, UI-UX Engineer, domain Engineers, QA Automation Engineer aur aakhir mein QA Testing Engineer hai. Existing folder aur role names preserve kiye gaye hain.
+Team mein exactly 25 fixed roles hain. Yeh roster inventory hai, activation sequence nahi. Har task mein sirf relevant Domain Engineers activate honge; QA Automation aur QA Testing implementation ke baad apni applicable final-QA responsibilities perform karenge. Existing folder aur role names preserve kiye gaye hain.
 
 | # | Engineer | Domain |
 |---:|---|---|
