@@ -128,8 +128,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertEqual(result["mode"], "DEVELOPMENT")
         self.assertEqual(result["status"], "EXECUTION_CONTRACT_READY")
         contract = result["execution_contract"]
-        self.assertEqual(contract["profile"], "FAST_SELECTIVE_PARALLEL")
-        self.assertIn("minimum relevant Domain Engineers", contract["engineer_selection"])
+        self.assertEqual(contract["profile"], "FULL_TEAM_INDEPENDENT_PARALLEL")
+        self.assertIn("Activate all 25 roles", contract["engineer_selection"])
         self.assertTrue(any("parallel" in rule.lower() for rule in contract["execution_rules"]))
         self.assertTrue(any("QA Automation Engineer" in rule and "QA Testing Engineer" in rule
                             for rule in contract["execution_rules"]))
@@ -463,7 +463,7 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertEqual(result["engineer_profiles"]["present"], 25)
         self.assertEqual(result["engineer_profiles"]["activated_and_responded"], 25)
         self.assertEqual(result["engineer_profiles"]["activation_policy"],
-                         "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate only relevant Engineers.")
+                         "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate all 25 roles; 23 Domain Engineers self-select their own domain work and 2 QA Engineers perform final QA.")
 
     def test_missing_individual_engineer_activation_blocks_readiness(self):
         session = self._complete_session()
