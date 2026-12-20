@@ -868,6 +868,7 @@ REQUIRED_RUNTIME_CHECKS = (
     "tool_discovery_and_invocation",
     "engineer_profile_discovery_and_routing",
     "engine_plan_generation_no_execution",
+    "framework_failure_diagnosis_and_repair",
     "tool_manager_installation_and_cleanup",
     "qa_automation",
     "qa_testing",
@@ -948,10 +949,24 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             try: details = json.loads(evidence)
             except (TypeError, ValueError): details = {}
         if name == "engine_plan_generation_no_execution" and valid:
+            plan = details.get("verification_plan") if isinstance(details, dict) else None
             valid = (isinstance(details, dict) and details.get("mode") == "READINESS_ONLY"
                 and details.get("verification_plan_generated") is True
                 and details.get("development_task_created") is False
-                and details.get("product_source_files_modified") == [])
+                and details.get("product_source_files_modified") == []
+                and isinstance(plan, dict)
+                and isinstance(plan.get("checks"), list) and bool(plan["checks"])
+                and isinstance(plan.get("owners"), list) and bool(plan["owners"])
+                and isinstance(plan.get("evidence_requirements"), list) and bool(plan["evidence_requirements"])
+                and isinstance(plan.get("repair_retest_order"), list) and bool(plan["repair_retest_order"]))
+        if name == "framework_failure_diagnosis_and_repair" and valid:
+            valid = (isinstance(details, dict) and details.get("fault_injected") is True
+                and details.get("failure_detected") is True and details.get("root_cause_identified") is True
+                and details.get("repair_applied") is True and details.get("retest_passed") is True
+                and str(details.get("repair_scope", "")).startswith("Intelligent Agent/")
+                and details.get("product_source_files_modified") == []
+                and bool(details.get("diagnosis_evidence")) and bool(details.get("repair_evidence"))
+                and bool(details.get("retest_evidence")))
         if name == "tool_manager_installation_and_cleanup" and valid:
             installs = details.get("installation_results") if isinstance(details, dict) else None
             valid = (isinstance(details, dict) and details.get("discovery_completed") is True
@@ -959,7 +974,12 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 and isinstance(installs, list)
                 and all(isinstance(x, dict) and x.get("status") == "PASS"
                     and str(x.get("tool", "")).strip() and str(x.get("version", "")).strip()
-                    and str(x.get("invocation_evidence", "")).strip() for x in installs)
+                    for x in installs)
+                and isinstance(details.get("tool_verification_results"), list)
+                and {x.get("tool") for x in details["tool_verification_results"] if isinstance(x, dict)} == set(details["required_tools"])
+                and all(isinstance(x, dict) and x.get("status") == "PASS"
+                    and str(x.get("version", "")).strip() and str(x.get("invocation_evidence", "")).strip()
+                    for x in details["tool_verification_results"])
                 and details.get("cleanup_audit_completed") is True
                 and details.get("cleanup_safety_review_completed") is True
                 and isinstance(details.get("cleanup_candidates"), list))
@@ -974,14 +994,25 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             if isinstance(details, dict) and details.get("not_applicable") is True:
                 valid = bool(details.get("discovery_evidence")) and details.get("runnable_targets_found") == 0
             else:
+                targets = details.get("build_targets") if isinstance(details, dict) else None
+                builds = details.get("build_results") if isinstance(details, dict) else None
                 launch = details.get("launch") if isinstance(details, dict) else None
                 interactions = details.get("interactions") if isinstance(details, dict) else None
-                valid = (isinstance(launch, dict) and launch.get("attempted") is True
+                builds_valid = (isinstance(targets, list) and isinstance(builds, list)
+                    and len(targets) == len(builds)
+                    and all(isinstance(x, dict) and str(x.get("target", "")).strip()
+                        and str(x.get("command", "")).strip() and x.get("exit_code") == 0
+                        and str(x.get("evidence", "")).strip() for x in builds))
+                launch_valid = ((isinstance(launch, dict) and launch.get("attempted") is True
                     and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
                     and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
                     and isinstance(interactions, list) and bool(interactions)
                     and all(isinstance(x, dict) and str(x.get("action", "")).strip()
                         and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
+                    or (details.get("launch_not_applicable") is True and bool(details.get("launch_discovery_evidence"))))
+                valid = (isinstance(details, dict) and bool(details.get("discovery_evidence"))
+                    and isinstance(details.get("runnable_targets_found"), int) and details["runnable_targets_found"] > 0
+                    and builds_valid and launch_valid)
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS" and valid:
             launch = details.get("launch") if isinstance(details, dict) else None
             interactions = details.get("interactions") if isinstance(details, dict) else None
@@ -995,7 +1026,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             try: details = json.loads(evidence)
             except (TypeError, ValueError): details = {}
             valid = (isinstance(details, dict) and details.get("not_applicable") is True
-                and bool(details.get("discovery_evidence")) and details.get("runnable_targets_found") == 0
+                and bool(details.get("discovery_evidence")) and details.get("launchable_application_found") is False
                 and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at))
         elif name not in {"engine_plan_generation_no_execution", "tool_manager_installation_and_cleanup",
                           "qa_automation", "qa_testing", "desktop_application_launch_and_gui_smoke_test"} and valid:
@@ -1567,10 +1598,11 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "live_agent_task_round_trip": "Use a verification-only record/round-trip; do not create a product development task.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke a relevant available tool; capture exact output.",
             "engineer_profile_discovery_and_routing": "Verify all 25 profiles are present, readable, and match the canonical roster.",
-            "engine_plan_generation_no_execution": "Generate a verification checklist/plan only; prove no development task was created and no product source file changed.",
+            "engine_plan_generation_no_execution": "Generate a structured verification plan with checks, owners, evidence requirements and repair/retest order only; prove no development task was created and no product source file changed.",
+            "framework_failure_diagnosis_and_repair": "Use a disposable fault in Intelligent Agent test/runtime fixtures, prove failure detection, root-cause diagnosis, framework-only repair and passing retest; never edit product source.",
             "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
             "qa_automation": "Run actual Intelligent Agent framework automated tests; do not run product development.",
-            "qa_testing": "Inspect project and run each existing applicable build/application target; if none exist, provide discovery-backed NOT_APPLICABLE.",
+            "qa_testing": "Inspect project and run every discovered existing build target; capture each command/exit code/evidence and launch/interact with any runnable app. If no runnable target exists, provide discovery-backed NOT_APPLICABLE.",
             "task_state_persistence": "Persist and reload verification evidence without creating a development task.",
             "host_permission_enforcement": "Verify allowed/denied workspace boundaries through actual MCP operations.",
             "project_root_cleanliness_and_path_containment": "Confirm AGENTS.md unchanged, no product source changes, and no generated Intelligent Agent files outside its folder.",
