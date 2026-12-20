@@ -197,7 +197,7 @@ def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
 
 
 def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
-    """Validate all 25 independent assessments as a final QA/completion prerequisite, not a start gate."""
+    """Validate all 25 assessments; APPLICABLE Domain Engineer plans must declare explicit execution_dependencies."""
     required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
     activities = task.get("activities", [])
     latest_by_role = {}
@@ -218,7 +218,8 @@ def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
             and all(isinstance(payload.get(key), list) for key in
                     ("findings", "risks", "missing_requirements", "improvement_proposals"))
             and (is_qa or payload.get("decision") != "APPLICABLE"
-                 or (isinstance(payload.get("technical_plan"), list) and bool(payload.get("technical_plan"))))
+                 or (isinstance(payload.get("technical_plan"), list) and bool(payload.get("technical_plan"))
+                   and isinstance(payload.get("execution_dependencies"), list)))
         )
         if valid:
             valid_by_role[role] = payload
