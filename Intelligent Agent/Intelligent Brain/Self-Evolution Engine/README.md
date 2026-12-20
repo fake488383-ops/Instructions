@@ -39,7 +39,7 @@ Autonomous Self-Evolution Engine is one integrated capability owned and controll
 
 ## Runtime contract
 
-Runtime/SelfEvolution.py provides evidence-based finding, proposal, promotion and verified-learning gates. It does not edit files or execute host operations. The connected IDE AI Agent remains the execution actor. Intelligent Brain integrates these decisions into its existing task/recovery lifecycle; this is not a second brain or independent orchestration loop.
+Runtime/SelfEvolution.py provides evidence-based finding, proposal and promotion gates. Brain.py invokes this capability from task-outcome review checkpoints and persists proposals/verified lessons through the Brain's existing improvement and learning stores under Runtime/learning/. It does not create a competing memory store, edit files or execute host operations. The connected IDE AI Agent remains the execution actor. This is not a second brain or independent orchestration loop.
 
 ## Verification
 
