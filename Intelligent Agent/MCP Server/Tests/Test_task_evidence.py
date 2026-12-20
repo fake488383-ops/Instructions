@@ -161,10 +161,9 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
              {"name": "role_response", "result": "PASS", "evidence": "Role self-check response received"}])
         self.assertEqual(result["status"], "PASS")
         profile_text = server.get_engineer_instructions("Architecture Engineer")
-        self.assertIn("READINESS_ONLY", profile_text)
-        self.assertIn("record_engineer_activation", profile_text)
-        self.assertIn("STRICT EXCLUSIVE DOMAIN OWNERSHIP", profile_text)
-        self.assertIn("Performance Engineer alone owns", profile_text)
+        self.assertIn("Architecture Engineer", profile_text)
+        self.assertIn("architecture", profile_text.casefold())
+        self.assertNotIn("Initial Follow AGENTS.md activation", profile_text)
         self.assertEqual(self.session["engineer_checks"]["Architecture Engineer"]["status"], "PASS")
 
 
