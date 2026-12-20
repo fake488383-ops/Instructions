@@ -66,13 +66,9 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         )
         self.assertEqual(result["report"]["status"], "NOT_APPLICABLE")
 
-    def test_unselected_engineer_cannot_record_task_assessment(self):
-        server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
+    def test_unselected_subset_is_rejected_before_task_creation(self):
         with self.assertRaises(ValueError):
-            server.record_agent_activity(
-                "IS-UNIT-002", "assessment", "Backend Engineer", "PASS",
-                "Out of scope", "Not selected by Intelligent Engine",
-            )
+            server.start_task("IS-UNIT-004", "Implement a frontend component", ["Frontend Engineer"])
 
     def test_file_claim_prevents_concurrent_cross_engineer_writes(self):
         server.start_task("IS-FILE-001", "Implement a navigation button")
