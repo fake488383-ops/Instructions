@@ -144,7 +144,7 @@ Team mein exactly 25 fixed roles hain. Har normal development task mein Intellig
 | 24 | QA Automation Engineer | Automated test strategy aur machine-verifiable quality |
 | 25 | QA Testing Engineer | Independent manual, application, GUI aur real-workflow verification |
 
-Initial `Follow AGENTS.md` readiness mein tamam 25 Engineer profiles pehle read honge aur phir har Engineer ko canonical order mein individually activate karke bounded self-check aur evidence record hoga. Yeh sirf framework verification hai, development assignment nahi. Agar existing project build fail ho to relevant Engineer sirf DIAGNOSTIC_ONLY mode mein root cause report karega; product code modify nahi karega. Empty project par QA Testing discovery evidence ke saath NOT_APPLICABLE report karega. Normal development task mein Intelligent Brain tamam 25 roles ko parallel activate karega; 23 Domain Engineers khud apne domain ki applicability decide karke implementation aur basic testing karenge ya NOT_APPLICABLE report denge. QA Automation aur QA Testing initial activation acknowledge karke implementation ke baad independent final QA karenge. Nayi dependency ya out-of-domain defect milne par Intelligent Agent exact responsible Engineer ko follow-up ke liye reactivate karega.
+Initial `Follow AGENTS.md` readiness mein tamam 25 Engineer profiles pehle read honge aur phir har Engineer ko canonical order mein individually activate karke bounded self-check aur evidence record hoga. Yeh sirf framework verification hai, development assignment nahi. Agar existing project build fail ho to relevant Engineer sirf DIAGNOSTIC_ONLY mode mein root cause report karega; product code modify nahi karega. Empty project par QA Testing discovery evidence ke saath NOT_APPLICABLE report karega. Normal development task mein Intelligent Brain tamam 25 roles ki independent assessments collect karega; 25/25 gate PASS hone ke baad sirf APPLICABLE Domain Engineers implementation aur basic testing karenge. QA Automation aur QA Testing initial activation acknowledge karke implementation ke baad independent final QA karenge. Nayi dependency ya out-of-domain defect milne par Intelligent Agent exact responsible Engineer ko follow-up ke liye reactivate karega.
 
 ## Owner's standing project authorization
 
@@ -184,7 +184,7 @@ Yeh policy execution ka required behavior define karti hai. Actual activation, i
 6. **Verify and deliver:** Intelligent Brain tamam 25 activation responses, 23 domain reports, evidence, scope aur QA gates validate kare. Intelligent Brain Task Final Report present kare.
 
 ### System completion rule
-Completion tabhi hai jab tamam 25 activation responses mil jayein, 23 Domain Engineer reports valid hon, implementation self-tests pass hon, aur dono independent QA stages evidence ke saath PASS ya justified NOT_APPLICABLE hon. Unresolved failures/blockers ko success ke taur par present nahi kiya ja sakta.
+Completion tabhi hai jab tamam 25 valid assessments implementation se pehle mil chuki hon, tamam APPLICABLE Domain Engineer reports/self-tests valid hon, har host operation PASS ya evidenced NOT_APPLICABLE ho, acceptance criteria PASS hon, Brain governance PASS ho, aur dono independent QA stages evidence ke saath PASS ya justified NOT_APPLICABLE hon. Unresolved failures/blockers ko success ke taur par present nahi kiya ja sakta.
 
 ## Project-wide artifact boundary
 
