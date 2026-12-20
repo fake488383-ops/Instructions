@@ -104,6 +104,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         contract = server.autonomous_workflow_contract()
         self.assertEqual(contract["status"], "EXECUTION_REQUIRED")
         self.assertEqual(contract["engineer_count"], 25)
+        self.assertTrue(any("all 25" in step for step in contract["normal_task_sequence"]))
         self.assertFalse(contract["agent_adapter_required"])
         self.assertEqual(contract["coordination_owner"], "Intelligent Agent")
         self.assertIn("record_engineer_activation", contract["required_mcp_sequence"])
