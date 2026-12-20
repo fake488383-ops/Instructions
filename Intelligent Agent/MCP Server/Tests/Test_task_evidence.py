@@ -8,7 +8,7 @@ from unittest.mock import patch
 SERVER_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVER_DIR))
 
-import server
+import Server as server
 
 
 class TaskEvidenceGatewayTests(unittest.TestCase):
