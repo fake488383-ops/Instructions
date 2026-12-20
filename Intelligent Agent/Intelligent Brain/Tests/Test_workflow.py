@@ -16,30 +16,45 @@ import Brain
 import unittest
 
 from Brain import (
-    build_next_action, classify_issue, evaluate_activation_gate, evaluate_engineering_gate, evaluate_qa_gate,
+    build_next_action, classify_issue, evaluate_activation_gate, evaluate_assessment_gate, evaluate_engineering_gate, evaluate_qa_gate,
     validate_engineer_report,
 )
 
 
 class CoordinationManagerTests(unittest.TestCase):
-    def test_activation_gate_requires_all_25_role_acknowledgements(self):
+    def test_activation_gate_requires_all_25_activation_acknowledgements(self):
         task = {"activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in ["Frontend Engineer", "QA Testing Engineer"]]}
+                "activities": [{"stage": "activation", "actor": role, "status": "PASS", "evidence": "Role activated"} for role in ["Frontend Engineer", "QA Testing Engineer"]]}
         result = evaluate_activation_gate(task)
-        self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
+        self.assertEqual(result["status"], "WAITING_FOR_ACTIVATION")
         self.assertEqual(len(result["missing"]), 23)
-        task["activities"] = [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in task["activated_engineers"]]
+        task["activities"] = [{"stage": "activation", "actor": role, "status": "PASS", "evidence": "Role activated"} for role in task["activated_engineers"]]
         self.assertEqual(evaluate_activation_gate(task)["status"], "PASS")
 
-    def test_engineering_gate_blocks_until_all_25_assessments(self):
-        task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
-                "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in Brain.ENGINEER_NAMES[:-1]],
-                "engineer_reports": {}}
-        result = evaluate_engineering_gate(task)
+    def test_engineering_gate_does_not_wait_for_unrelated_assessments(self):
+        report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
+                  "completed_work": "Implemented backend deliverable", "evidence": ["diff inspected"],
+                  "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend deliverable"],
+                      "out_of_scope_domains": ["Frontend Engineer"], "cross_domain_changes": [], "scope_violation": False},
+                  "self_test": {"outcome": "PASS", "checks": ["unit tests"], "evidence": ["exit 0"]}}
+        result = evaluate_engineering_gate({"task_id": "t1", "selected_engineers": ["Backend Engineer"],
+            "engineer_reports": {"Backend Engineer": report}})
+        self.assertEqual(result["status"], "PASS")
+
+    def test_assessment_gate_collects_all_25_but_is_separate_from_engineering_start(self):
+        roles = list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)
+        task = {"activated_engineers": roles, "activities": [
+            {"stage": "assessment", "actor": role, "status": "PASS",
+             "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
+                 "missing_requirements": [], "improvement_proposals": [],
+                 **({"technical_plan": ["Domain plan"]} if role not in Brain.QA_ROLES else {})})}
+            for role in roles[:-1]]}
+        result = evaluate_assessment_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
-        task["activities"].append({"stage": "assessment", "actor": Brain.ENGINEER_NAMES[-1], "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})})
-        self.assertEqual(evaluate_engineering_gate(task)["status"], "WAITING_FOR_ENGINEERS")
+        task["activities"].append({"stage": "assessment", "actor": roles[-1], "status": "PASS",
+            "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["QA scope"], "risks": [],
+                "missing_requirements": [], "improvement_proposals": []})})
+        self.assertEqual(evaluate_assessment_gate(task)["status"], "PASS")
 
     def test_domain_engineer_report_requires_self_test_and_evidence(self):
         report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
