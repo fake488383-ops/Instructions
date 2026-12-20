@@ -8,7 +8,7 @@ Yeh document Intelligent Agent ka **single system-wide authority** hai. Is mein 
 |---|---|
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
-| Intelligent Agent | Operational workflow owner: task intake, all-23 Engineer activation, execution coordination and recovery |
+| Intelligent Agent | Operational workflow owner: task intake, all-25 role activation, execution coordination and recovery |
 | Intelligent Engine | Central governance and verification authority: monitoring, audit, evidence and quality gates |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; tools discover/install hon jab kisi Engineer ki real task need ho |
