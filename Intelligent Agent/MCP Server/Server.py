@@ -605,6 +605,7 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "task_id": task_id,
         "selected_engineers": selected,
         "activated_engineers": task.get("activated_engineers", selected),
+        "engineer_assessments": task.get("engineer_assessments", []),
         "activated_engineer_count": len(task.get("activated_engineers", selected)),
         "activation_responses_required": len(task.get("activated_engineers", selected)),
         "engineers_assessed": len(task["engineer_assessments"]),
