@@ -969,6 +969,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 isinstance(details, dict)
                 and isinstance(names, list)
                 and len(names) == len(ENGINEER_NAMES)
+                and all(isinstance(name, str) and name.strip() for name in names)
                 and set(names) == set(ENGINEER_NAMES)
                 and details.get("profiles_read") == len(ENGINEER_NAMES)
                 and details.get("activation_performed") is False
