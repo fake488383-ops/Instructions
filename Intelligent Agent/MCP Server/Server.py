@@ -148,6 +148,16 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "permission_status", "workspace_overview", "discover_tools",
             "tool_manager_cleanup_audit", "tool_manager_cleanup_plan", "install_python_packages"
         ],
+        "normal_task_sequence": [
+            "start_task with the full 23 Domain Engineer roster; the task record activates all 25 roles including QA",
+            "Load and broadcast the same task brief to all 25 profiles through get_engineer_instructions",
+            "Collect an initial activation acknowledgement from every role through record_agent_activity(stage=assessment)",
+            "Each of the 23 Domain Engineers independently decides applicability, implements only its own domain work, self-tests, and submits PASS or NOT_APPLICABLE through submit_engineer_report",
+            "Before each file write, claim_task_file; release_task_file after the write/test cycle",
+            "After all Domain Engineer reports, collect independent QA evidence through record_automation_qa and record_manual_qa",
+            "On a QA defect, Intelligent Agent reactivates only the responsible Engineer; collect repair report and QA retest evidence",
+            "Call get_workflow_status; Intelligent Engine evaluates all-25 activation, 23 Engineer reports, QA gates and completion evidence"
+        ],
         "required_engine_checks": [
             "Remain in READINESS_ONLY: generate a verification plan but create/execute no product development task and modify no product/application source code.",
             "Run the real Intelligent Engine CLI and capture its exit code/output.",
