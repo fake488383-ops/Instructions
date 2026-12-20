@@ -32,6 +32,18 @@ class SelfEvolutionTests(unittest.TestCase):
         result = create_evolution_proposal(self.finding, dict(self.proposal, affected_files=["AGENTS.md"]))
         self.assertEqual(result["status"], "REJECTED_PROTECTED_SCOPE")
 
+    def test_path_traversal_and_nested_agents_file_are_rejected(self):
+        traversal = create_evolution_proposal(
+            self.finding,
+            dict(self.proposal, affected_files=["safe/../../AGENTS.md"]),
+        )
+        nested = create_evolution_proposal(
+            self.finding,
+            dict(self.proposal, affected_files=["project/config/AGENTS.md"]),
+        )
+        self.assertEqual(traversal["status"], "REJECTED_PROTECTED_SCOPE")
+        self.assertEqual(nested["status"], "REJECTED_PROTECTED_SCOPE")
+
     def test_promotion_requires_all_evidence(self):
         proposal = create_evolution_proposal(self.finding, self.proposal)
         result = evaluate_promotion(proposal, {"change_scope_verified": True})
