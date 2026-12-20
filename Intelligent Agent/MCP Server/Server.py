@@ -426,17 +426,20 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
             raise ValueError("Execution clearance must identify a selected Domain Engineer and safe approved_files list.")
         if not isinstance(dependencies, list):
             raise ValueError("Execution clearance must preserve the Engineer's explicit execution_dependencies list.")
-        if clearance.get("decision") == "READY_TO_START":
-            target_assessment = None
-            for activity in task.get("activities", []):
-                if activity.get("stage") == "assessment" and activity.get("actor") == target and activity.get("status") == "PASS":
-                    try:
-                        target_assessment = json.loads(activity.get("evidence", "{}"))
-                    except (TypeError, ValueError):
-                        target_assessment = None
-            planned_files = target_assessment.get("planned_files", []) if isinstance(target_assessment, dict) else []
-            if not isinstance(planned_files, list) or not set(approved_files).issubset(set(planned_files)):
-                raise PermissionError("Execution clearance cannot approve files outside the Engineer's declared planned_files.")
+        target_assessment = None
+        for activity in task.get("activities", []):
+            if activity.get("stage") == "assessment" and activity.get("actor") == target and activity.get("status") == "PASS":
+                try:
+                    target_assessment = json.loads(activity.get("evidence", "{}"))
+                except (TypeError, ValueError):
+                    target_assessment = None
+        declared_dependencies = target_assessment.get("execution_dependencies", []) if isinstance(target_assessment, dict) else []
+        planned_files = target_assessment.get("planned_files", []) if isinstance(target_assessment, dict) else []
+        if (not isinstance(declared_dependencies, list)
+                or not all(dependency in dependencies for dependency in declared_dependencies)):
+            raise PermissionError("Execution clearance cannot omit or rewrite the Engineer's declared execution_dependencies.")
+        if not isinstance(planned_files, list) or not set(approved_files).issubset(set(planned_files)):
+            raise PermissionError("Execution clearance cannot approve files outside the Engineer's declared planned_files.")
 
         if clearance.get("decision") == "READY_TO_START" and normalized != "PASS":
             raise ValueError("READY_TO_START clearance must be recorded with PASS status.")
