@@ -351,10 +351,10 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     }
     SESSION["tasks"][normalized] = item
     _save_session()
-    return {"status": "ACTIVATION_REQUIRED", "phase": "FULL_TEAM_ACTIVATION_AND_INDEPENDENT_ASSESSMENT", "assessment_policy": "PER_ENGINEER_START; FINAL_25_OF_25_REQUIRED", "task_id": normalized, "selected_engineers": selected,
+    return {"status": "ACTIVATION_REQUIRED", "phase": "FULL_TEAM_ACTIVATION_AND_INDEPENDENT_ASSESSMENT", "assessment_policy": "DEPENDENCY_CLEARANCE_PER_DELIVERABLE; FINAL_25_OF_25_REQUIRED", "task_id": normalized, "selected_engineers": selected,
             "activated_domain_engineers": selected, "qa_engineers_for_final_verification": ENGINEER_NAMES[23:],
             "activated_engineer_count": len(ENGINEER_NAMES), "required_activation_responses": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
-            "note": "All 25 Engineers receive the same brief and activate. Each APPLICABLE Domain Engineer may start its own work after its own valid assessment and non-empty technical_plan; it must not wait for unrelated assessments. All 25 assessments are required before final QA/completion. QA Engineers assess scope during activation and perform independent final QA after domain work. MCP stores evidence only."}
+            "note": "All 25 Engineers receive the same brief and activate. Each APPLICABLE Domain Engineer must provide its own technical_plan and explicit execution_dependencies. Intelligent Agent coordinates plans and issues per-deliverable READY_TO_START clearance before implementation; independent deliverables may run in parallel and dependent deliverables wait for named prerequisites. All 25 assessments are required before final QA/completion. QA Engineers assess scope during activation and perform independent final QA after domain work. MCP stores evidence only."}
 
 
 @mcp.tool()
