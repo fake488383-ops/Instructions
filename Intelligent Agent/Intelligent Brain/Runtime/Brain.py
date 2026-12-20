@@ -261,8 +261,10 @@ def evaluate_execution_clearances(
             continue
         plan = payload.get("technical_plan")
         dependencies = payload.get("execution_dependencies")
-        if not isinstance(plan, list) or not plan or not isinstance(dependencies, list):
-            waiting.append({"engineer": role, "state": "WAITING_FOR_PLAN", "reason": "A non-empty technical_plan and explicit execution_dependencies list are required."})
+        if (not isinstance(plan, list) or not plan or not isinstance(dependencies, list)
+                or not isinstance(payload.get("planned_files"), list)
+                or not all(isinstance(item, str) and item.strip() for item in payload.get("planned_files", []))):
+            waiting.append({"engineer": role, "state": "WAITING_FOR_PLAN", "reason": "A non-empty technical_plan, planned_files list and explicit execution_dependencies list are required."})
             continue
         malformed = [
             dep for dep in dependencies
