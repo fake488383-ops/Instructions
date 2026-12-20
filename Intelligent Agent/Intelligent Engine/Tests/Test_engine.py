@@ -423,7 +423,8 @@ class ReadinessGateTests(unittest.TestCase):
         session["runtime_checks"]["desktop_application_launch_and_gui_smoke_test"] = {
             "status": "NOT_APPLICABLE",
             "evidence": __import__("json").dumps({"not_applicable": True,
-                "discovery_evidence": "No desktop target found in the inspected project.", "runnable_targets_found": 0}),
+                "discovery_evidence": "No launchable desktop application found in the inspected project.",
+                "launchable_application_found": False}),
             "recorded_at": "2026-12-16T10:03:00+00:00"
         }
         result = readiness_manager.evaluate_readiness(session)
