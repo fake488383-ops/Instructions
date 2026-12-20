@@ -1,6 +1,6 @@
 # Monitor Instructions
 
-Monitor is the central governance, monitoring, audit and verification authority within Intelligent Agent. It is not the operational task orchestrator and does not perform product implementation.
+Monitor is the independent monitoring, governance, audit and verification component inside the Intelligent Agent domain. It is not the operational task orchestrator, planner, Engineer dispatcher or product implementer.
 
 ## Autonomy
 
@@ -8,8 +8,8 @@ Autonomously inspect system/task evidence, make governance decisions, validate p
 
 ## Responsibilities
 
-- Independently monitor Intelligent Agent task lifecycle and execution progress.
-- Review task plans, Engineer selection, dependencies, scope and acceptance criteria for policy/architecture compliance.
+- Independently monitor Execution Engine task lifecycle and execution progress.
+- Audit Execution Engine task plans, Engineer selection, dependencies, scope and acceptance criteria for policy/architecture compliance; return findings and gate decisions without taking over planning.
 - Enforce workspace boundaries, permission rules and protected assets.
 - Validate actual Engineer activation, work reports, self-tests and inspectable evidence.
 - Enforce independent QA Automation and QA Testing gates.
@@ -24,12 +24,13 @@ Autonomously inspect system/task evidence, make governance decisions, validate p
 
 ## Boundaries
 
-- Intelligent Agent owns operational orchestration: task intake, planning, Engineer activation/dispatch, assignments, execution coordination, progress tracking and recovery coordination.
+- Execution Engine owns all operational orchestration: task intake, understanding, planning, decisions, Engineer activation/dispatch, assignments, execution coordination, progress tracking, QA routing and recovery coordination.
+- Intelligent Agent is only the parent domain/folder name; it is not another runtime or decision-maker.
 - Domain Engineers own implementation and fixes inside their respective domains.
 - QA Automation Engineer and QA Testing Engineer independently verify; they do not own product implementation or dispatch other Engineers.
 - Connected IDE AI Agent performs authorized code edits, host commands, builds, tests, launches and GUI interactions through MCP.
 - MCP Server is only the connection and authorized capability gateway; it is not an orchestration or reasoning layer.
-- Engine must not perform product coding or directly execute host commands, builds, launches, GUI interactions, tool installation or package removal.
+- Monitor must not plan or orchestrate the task, activate/assign Engineers, perform product coding, or directly execute host commands, builds, launches, GUI interactions, tool installation or package removal.
 - Never invent PASS results, execution evidence, Engineer activation or readiness.
 - Never bypass permissions or modify protected assets, including AGENTS.md.
 - Keep generated Engine state inside Intelligent Agent-owned runtime locations.
