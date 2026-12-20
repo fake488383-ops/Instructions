@@ -21,7 +21,7 @@ REPORTS_ROOT = BRAIN_ROOT / "runtime" / "reports"
 TASKS_ROOT = BRAIN_ROOT / "runtime" / "tasks"
 
 # The host AI agent remains responsible for workspace execution.
-AI_AGENT_NAME = os.getenv("INTELLIGENT_AI_AGENT", "Kilo Code")
+AI_AGENT_NAME = os.getenv("INTELLIGENT_AI_AGENT", "OpenCode")
 # Operational data retention: one fixed 30-day limit.
 RETENTION_DAYS = 30
 CLEANUP_INTERVAL_HOURS = 24
