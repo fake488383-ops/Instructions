@@ -41,3 +41,16 @@ python -m unittest discover -s tests -v
 ```
 
 Passing unit tests alone do not prove live IDE connectivity, individual activation/response of all 25 Engineers, verification-only plan generation, Tool Manager installation/invocation/cleanup audit, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host. During initial `Follow AGENTS.md`, no product development task may be created or executed and no product/application source code may be modified.
+
+
+## Strict Engineer domain ownership
+
+Every profile returned by `get_engineer_instructions` is dynamically appended with a mandatory strict domain-boundary instruction. The 23 Domain Engineers must submit an explicit `domain_scope` object with their report:
+
+- `assigned_domain`: exact Engineer role name;
+- `in_scope_deliverables`: non-empty list of work owned by that Engineer;
+- `out_of_scope_domains`: explicit list of domains not owned by this assignment;
+- `cross_domain_changes`: must be an empty list;
+- `scope_violation`: must be `false`.
+
+The MCP reporting tool rejects missing or invalid scope declarations and rejects any reported cross-domain implementation. The Intelligent Engine independently validates the same scope evidence before accepting the Engineer report. Architecture decisions belong to Architecture Engineer; performance profiling, benchmarking and optimization belong to Performance Engineer. Other Engineers may report out-of-domain findings to Intelligent Agent but must not implement them. QA roles remain independent verification owners and do not take over product fixes.
