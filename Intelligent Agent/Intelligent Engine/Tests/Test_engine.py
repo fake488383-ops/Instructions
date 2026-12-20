@@ -149,11 +149,11 @@ class FastWorkflowTests(unittest.TestCase):
         directive = result["execution_directive"]
         self.assertTrue(directive["automatic_execution_required"])
         self.assertEqual(directive["protected_files"], ["AGENTS.md"])
-        self.assertEqual(directive["roles_to_process_now"], ["Architecture Engineer"])
+        self.assertEqual(directive["roles_to_process_now"], [])
         self.assertEqual(directive["runtime_checks_to_process_now"], ["qa_testing"])
-        self.assertEqual(len(directive["engineer_order"]), 25)
+        self.assertEqual(len(directive["engineer_roster"]), 25)
         self.assertIn("Do not ask the user to run a second prompt", directive["must_not"][0])
-        self.assertIn("record_engineer_readiness", directive["sequence"][2]["action"])
+        self.assertIn("only relevant Engineers", directive["sequence"][2]["action"])
 
     def test_empty_prompt_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -366,23 +366,10 @@ class QAGateAndReportTests(unittest.TestCase):
 class ReadinessGateTests(unittest.TestCase):
     def _complete_session(self):
         return {
-            "local_audit": {"status": "PASS", "checked_at": "2026-12-16T10:01:00+00:00"},
-            "agent_connection": {"status": "PASS", "client_name": "Kilo Code", "verified_at": "2026-12-16T10:00:00+00:00"},
-            "engineer_checks": {
-                role: {
-                    "status": "PASS",
-                    "evidence": __import__("json").dumps({
-                        "role": role, "execution_id": f"activation-{index}",
-                        "activation": f"Distinct {role} assessment response",
-                        "actions": [f"Read {role} domain profile", f"Performed {role} scoped assessment"],
-                        "checks": [{"name": f"{role} domain check", "result": "PASS",
-                                    "evidence": f"Observed role-specific result for {role}"}],
-                        "result": "PASS",
-                    }),
-                    "recorded_at": "2026-12-16T10:02:00+00:00",
-                }
-                for index, role in enumerate(readiness_manager.ENGINEER_NAMES)
-            },
+            "local_audit": {"status": "PASS", "checked_at": "2026-12-16T10:01:00+00:00",
+                            "engineer_profiles_present": len(readiness_manager.ENGINEER_NAMES), "failures": []},
+            "agent_connection": {"status": "PASS", "client_name": "Kilo Code",
+                                 "verified_at": "2026-12-16T10:00:00+00:00"},
             "runtime_checks": {
                 name: {
                     "status": "PASS",
@@ -401,56 +388,40 @@ class ReadinessGateTests(unittest.TestCase):
             },
         }
 
-    def test_ready_requires_all_25_and_all_runtime_checks(self):
+    def test_ready_requires_profile_inventory_and_runtime_checks_not_25_activations(self):
         session = self._complete_session()
         session["runtime_checks"]["desktop_application_launch_and_gui_smoke_test"] = {
             "status": "NOT_APPLICABLE",
-            "evidence": __import__("json").dumps({"not_applicable": True, "discovery_evidence": "No desktop target found in the inspected project."}),
+            "evidence": __import__("json").dumps({"not_applicable": True,
+                "discovery_evidence": "No desktop target found in the inspected project."}),
             "recorded_at": "2026-12-16T10:03:00+00:00"
         }
         result = readiness_manager.evaluate_readiness(session)
         self.assertTrue(result["development_ready"])
-        self.assertEqual(result["engineers"]["passed"], 25)
+        self.assertEqual(result["engineer_profiles"]["present"], 25)
+        self.assertEqual(result["engineer_profiles"]["activation_policy"],
+                         "Only task-relevant Engineers are activated; no all-25 activation gate.")
 
-    def test_engineer_activation_requires_unique_role_specific_evidence(self):
-        import json
+    def test_missing_engineer_profile_blocks_readiness(self):
         session = self._complete_session()
-        frontend = json.loads(session["engineer_checks"]["Frontend Engineer"]["evidence"])
-        backend = json.loads(session["engineer_checks"]["Backend Engineer"]["evidence"])
-        frontend["execution_id"] = backend["execution_id"]
-        session["engineer_checks"]["Frontend Engineer"]["evidence"] = json.dumps(frontend)
+        session["local_audit"]["engineer_profiles_present"] = 24
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
-        self.assertEqual(result["engineers"]["passed"], 0)
+        self.assertEqual(result["engineer_profiles"]["present"], 24)
 
-    def test_prose_only_engineer_pass_is_rejected(self):
+    def test_stale_runtime_evidence_blocks_readiness(self):
         session = self._complete_session()
-        session["engineer_checks"]["Robotics Engineer"]["evidence"] = "Engineer activated successfully"
+        session["runtime_checks"]["tool_discovery_and_invocation"]["recorded_at"] = "2026-12-16T09:59:00+00:00"
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
-        self.assertIn("Robotics Engineer", result["engineers"]["missing_or_failed"])
+        self.assertIn("tool_discovery_and_invocation", result["runtime_checks"]["missing_or_failed"])
 
-    def test_no_change_or_missing_engineer_activation_blocks_ready(self):
+    def test_missing_runtime_evidence_blocks_readiness(self):
         session = self._complete_session()
-        session["engineer_checks"]["Robotics Engineer"]["status"] = "NO_CHANGE"
+        del session["runtime_checks"]["task_state_persistence"]
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
-        self.assertIn("Robotics Engineer", result["engineers"]["missing_or_failed"])
-
-    def test_engineer_activation_must_follow_canonical_order(self):
-        session = self._complete_session()
-        session["engineer_checks"] = dict(reversed(list(session["engineer_checks"].items())))
-        result = readiness_manager.evaluate_readiness(session)
-        self.assertFalse(result["development_ready"])
-        self.assertFalse(result["engineers"]["order_valid"])
-
-    def test_old_engineer_evidence_before_latest_handshake_is_stale(self):
-        session = self._complete_session()
-        session["engineer_checks"]["Frontend Engineer"]["recorded_at"] = "2026-12-16T09:59:00+00:00"
-        result = readiness_manager.evaluate_readiness(session)
-        self.assertFalse(result["development_ready"])
-        self.assertIn("Frontend Engineer", result["engineers"]["missing_or_failed"])
-
+        self.assertIn("task_state_persistence", result["runtime_checks"]["missing_or_failed"])
 
 class WorkflowRoutingTests(unittest.TestCase):
     def test_follow_agents_command_runs_readiness_only(self):
