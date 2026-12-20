@@ -71,7 +71,11 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertTrue(errors)
 
     def test_engineering_gate_waits_for_every_selected_report(self):
-        result = evaluate_engineering_gate({"task_id": "t1",
+        assessments = [{"stage": "assessment", "actor": role, "status": "PASS",
+                        "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})}
+                       for role in Brain.ENGINEER_NAMES]
+        result = evaluate_engineering_gate({"task_id": "t1", "activities": assessments,
+            "activated_engineers": list(Brain.ENGINEER_NAMES),
             "selected_engineers": ["Backend Engineer", "Frontend Engineer"],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"], "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False}, "status": "NO_CHANGE", "rationale": "No backend work required."}}})
