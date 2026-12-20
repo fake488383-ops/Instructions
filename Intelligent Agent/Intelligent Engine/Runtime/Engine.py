@@ -991,7 +991,9 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 and isinstance(c.get("passed"), int) and c.get("passed") > 0 and c.get("failed") == 0
                 for c in commands)
         if name == "qa_testing" and valid:
-            if isinstance(details, dict) and details.get("not_applicable") is True:
+            if not isinstance(details, dict):
+                valid = False
+            elif details.get("not_applicable") is True:
                 valid = bool(details.get("discovery_evidence")) and details.get("runnable_targets_found") == 0
             else:
                 targets = details.get("build_targets") if isinstance(details, dict) else None
