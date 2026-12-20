@@ -135,8 +135,8 @@ from unittest.mock import patch
 import Brain as workflow
 class FastWorkflowTests(unittest.TestCase):
     @patch("Brain.run_due_cleanup", return_value={"status": "SKIPPED"})
-    @patch("Brain.create_plan", return_value={"task": {"task_id": "test-1"}})
-    def test_development_returns_fast_parallel_contract(self, _plan, _cleanup):
+    @patch("Brain.analyze_task", return_value={"task": {"task_id": "test-1"}})
+    def test_development_returns_fast_parallel_contract(self, _task_analysis, _cleanup):
         result = workflow.prepare_workflow("Build a small feature")
 
         self.assertEqual(result["mode"], "DEVELOPMENT")
