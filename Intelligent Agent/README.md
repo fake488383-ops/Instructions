@@ -219,7 +219,7 @@ Completed development task ki report connected AI Agent ke CLI/conversation outp
 3. **QA Testing & Verification** — actual QA commands/results, application launch/workflow evidence, failures, fixes, retests aur BLOCKED/NOT_APPLICABLE details.
 4. **Improvement Suggestions** — only relevant, evidence-grounded suggestions. In suggestions ko current task mein implement na karo jab tak task/authorization unhein cover na kare.
 
-Readiness-only report mein MCP connection proof, 25 individual Engineer activation results, verification-only plan evidence, Tool Manager installation/invocation/cleanup audit, QA Automation tests, QA Testing build/launch or NOT_APPLICABLE evidence, framework-only repairs/retests, confirmation of no product source changes, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
+Readiness-only report mein MCP connection proof, 25 individual Engineer activation results, verification-only plan evidence, Tool Manager installation/invocation, unused-tool cleanup audit aur safe-removal planning, QA Automation tests, QA Testing build/launch or NOT_APPLICABLE evidence, framework-only repairs/retests, confirmation of no product source changes, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
 
 
 ## Execution ownership and autonomous verification
