@@ -204,7 +204,7 @@ def get_system_capabilities() -> dict[str, Any]:
             "system_status", "get_system_capabilities", "list_engineers", "get_engineer_instructions",
             "verify_agent_connection", "run_readiness_audit", "record_engineer_activation",
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
-            "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
+            "record_automation_qa", "record_manual_qa", "submit_engineer_report", "claim_task_file", "release_task_file", "record_host_operation", "get_workflow_status",
             "workspace_overview", "workspace_list_files", "workspace_read_file",
             "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application", "install_python_packages", "tool_manager_cleanup_audit", "tool_manager_cleanup_plan",
             "autonomous_workflow_contract",
