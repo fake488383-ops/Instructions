@@ -463,10 +463,10 @@ def submit_engineer_report(
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
     normalized = status.strip().upper()
-    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE", "NOT_APPLICABLE"}:
         raise ValueError("Invalid Engineer report status.")
-    if normalized != "NO_CHANGE" and not evidence:
-        raise ValueError("Every Engineer report other than NO_CHANGE requires evidence.")
+    if normalized not in {"NO_CHANGE", "NOT_APPLICABLE"} and not evidence:
+        raise ValueError("Every implementation or failure report requires evidence.")
     if normalized == "PASS":
         if not completed_work.strip() or self_test_outcome.strip().upper() != "PASS":
             raise ValueError("PASS requires completed_work and a passing self-test.")
@@ -493,7 +493,7 @@ def submit_engineer_report(
         "self_test": {"outcome": self_test_outcome.strip().upper(),
                       "checks": self_test_checks or [], "evidence": self_test_evidence or []},
         "evidence": evidence or [], "issues": issues or [], "rationale": rationale.strip(),
-        "reported_at": _now(), "reported_to": "Intelligent Engine",
+        "reported_at": _now(), "reported_to": "Intelligent Agent",
     }
     task.setdefault("engineer_reports", {})[engineer_name] = report
     _save_session()
@@ -558,6 +558,8 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
     return {
         "task_id": task_id,
         "selected_engineers": selected,
+        "activated_engineers": task.get("activated_engineers", selected),
+        "activated_engineer_count": len(task.get("activated_engineers", selected)),
         "engineers_assessed": len(task["engineer_assessments"]),
         "engineers_required": len(selected),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
