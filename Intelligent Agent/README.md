@@ -47,6 +47,18 @@ The protected project-root `AGENTS.md` is the discovery entry point and must nev
 
 `Intelligent Brain/Runtime/Brain.py` is the single runtime for orchestration and internal verification. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Brain manages the operational workflow. Intelligent Brain recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
+### Mandatory execution-dispatch loop
+
+The first `Follow AGENTS.md` response is not complete when it only prints a readiness status or execution contract. The connected IDE AI Agent MUST execute the Brain dispatcher as a checkpoint loop:
+
+1. Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-plan` and capture the returned structured plan. Record the actual output with `record_runtime_check` under `brain_plan_generation_no_execution`; never submit a template as evidence.
+2. Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-next`. Execute the single returned action using the named MCP tool(s) or authorized host operation.
+3. Persist the real result through the specified MCP evidence tool. Then run `--readiness-next` again. Repeat until the dispatcher returns `COMPLETE` or a genuine external hard blocker is proven.
+4. For `RECOVERY_REQUIRED`, follow diagnosis → narrowest owning Engineer → authorized repair → Engineer self-test → QA targeted/regression retest → evidence persistence → fresh Brain audit. Change strategy after an unsuccessful attempt; do not replay the same failed action blindly.
+5. After each checkpoint, use `--readiness-status` to verify the gate. Missing action results, missing MCP records, stale evidence or unexecuted recommendations are not completion.
+
+The Brain dispatcher chooses and sequences actions; it does not impersonate the connected IDE agent or directly edit files. The IDE agent performs host operations and invokes MCP. MCP remains a passive connection/capability/evidence gateway. Keep READINESS_ONLY product-source restrictions and protected `AGENTS.md` intact.
+
 For the first connected run, perform READINESS_ONLY verification. This is a framework-and-environment readiness check, not a development task. Verify these ten areas with fresh, inspectable evidence:
 
 1. **MCP connection:** confirm the server starts, the live handshake succeeds, tools are discovered, and at least the required tools are actually invoked successfully.
