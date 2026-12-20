@@ -424,8 +424,9 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
                 or assessment.get("decision") not in {"APPLICABLE", "NOT_APPLICABLE"}
                 or not all(isinstance(assessment.get(key), list) for key in ("findings", "risks", "missing_requirements", "improvement_proposals"))
                 or (engineer_name not in ENGINEER_NAMES[23:] and assessment.get("decision") == "APPLICABLE"
-                    and (not isinstance(assessment.get("technical_plan"), list) or not assessment.get("technical_plan")))):
-            raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and a non-empty technical_plan for APPLICABLE Domain Engineers.")
+                    and (not isinstance(assessment.get("technical_plan"), list) or not assessment.get("technical_plan")
+                         or not isinstance(assessment.get("execution_dependencies"), list)))):
+            raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and for APPLICABLE Domain Engineers a non-empty technical_plan plus explicit execution_dependencies list.")
         if normalized != "PASS":
             raise ValueError("An assessment only counts toward the final 25/25 assessment gate when status is PASS.")
         if engineer_name not in task["engineer_assessments"]:
@@ -529,7 +530,7 @@ def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: s
         raise PermissionError("Only an Engineer with its own valid APPLICABLE assessment may claim a project file.")
     if not isinstance(own_assessment.get("technical_plan"), list) or not own_assessment.get("technical_plan"):
         raise RuntimeError("ENGINEER_START_BLOCKED: submit your own non-empty technical_plan before claiming a file.")
-    normalized_candidate = "/".join(part for part in file_path.replace("\\\\", "/").strip().split("/") if part not in {"", "."})
+    normalized_candidate = "/".join(part for part in file_path.replace("\\", "/").strip().split("/") if part not in {"", "."})
     clearance_found = False
     for activity in task.get("activities", []):
         if activity.get("stage") != "coordination" or activity.get("actor") != "Intelligent Brain":
