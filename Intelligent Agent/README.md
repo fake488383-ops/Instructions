@@ -1,6 +1,6 @@
 # Intelligent Agent
 
-Yeh document Intelligent Brain ka **single system-wide authority** hai. Is mein sirf woh policies aur information hain jo poore system, tamam components aur tamam Engineers par apply hoti hain. Kisi component ki internal implementation ya operational details us component ke apne README mein rahengi.
+Yeh document Intelligent Agent domain ka **single system-wide authority** hai. Is mein sirf woh policies aur information hain jo poore system, tamam components aur tamam Engineers par apply hoti hain. Kisi component ki internal implementation ya operational details us component ke apne README mein rahengi.
 
 ## System architecture
 
@@ -8,8 +8,9 @@ Yeh document Intelligent Brain ka **single system-wide authority** hai. Is mein 
 |---|---|
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
-| Intelligent Agent | Operational workflow owner: task intake, all-25 role activation, execution coordination and recovery |
-| Intelligent Brain | Operational orchestrator: task lifecycle, all-25 activation, report collection, execution routing, recovery and completion coordination |\n| Monitor | Independent monitoring, governance, evidence verification, audit and quality gates |
+| Intelligent Agent | Main domain/container for the system's operational components |
+| Intelligent Brain | Operational orchestrator: task lifecycle, all-25 activation, report collection, execution routing, recovery and completion coordination |
+| Monitor | Independent monitoring, governance, evidence verification, audit and quality gates |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; tools discover/install hon jab kisi Engineer ki real task need ho |
 
@@ -24,7 +25,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Topic | Authoritative location |
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
-| Monitor ki governance, decision-making, verification aur recovery boundaries | `Monitor/Identity/Instruction.md` aur `Identity/Capabilities.json` |
+| Intelligent Brain ki orchestration, activation, report handling aur recovery | `Intelligent Brain/README.md` aur `Intelligent Brain/Identity/Instruction.md` |\n| Monitor ki monitoring, governance, verification aur audit boundaries | `Monitor/Identity/Instruction.md` aur `Monitor/Identity/Capabilities.json` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/Instruction.md` |
@@ -33,18 +34,18 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 
 ## Startup and execution ownership
 
-The consolidated Engine runtime entry point is `Intelligent Agent/Monitor/Runtime/Engine.py`. Do not refer to a missing `agent.py` or create a duplicate root launcher.
+The Monitor runtime entry point is `Intelligent Agent/Monitor/Runtime/Monitor.py`. The operational orchestration entry point is `Intelligent Agent/Intelligent Brain/Runtime/Brain.py`.
 
 The protected project-root `AGENTS.md` is the discovery entry point and must never be changed without explicit owner permission. The connected IDE AI Agent connects through the single MCP Server. Intelligent Brain owns task intake, broadcast activation of all 25 Engineers, report collection, execution coordination and recovery. Monitor independently validates decisions, evidence, permissions and QA gates. The client follows this protocol and continues the same task until completion or a genuine blocker.
 
-`Monitor/Runtime/Engine.py` is the Monitor runtime; `Intelligent Brain/Runtime/Brain.py` is the operational orchestration runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Brain manages the operational workflow. Engine recommendations/contracts are not proof of execution; only captured operation evidence counts.
+`Monitor/Runtime/Monitor.py` is the Monitor runtime; `Intelligent Brain/Runtime/Brain.py` is the operational orchestration runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Brain manages the operational workflow. Monitor recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
 For the first connected run, perform READINESS_ONLY verification. This is a framework-and-environment readiness check, not a development task. Verify these ten areas with fresh, inspectable evidence:
 
 1. **MCP connection:** confirm the server starts, the live handshake succeeds, tools are discovered, and at least the required tools are actually invoked successfully.
 2. **Project environment:** confirm the connected workspace identity and project root, workspace read/write permissions, path resolution, runtime locations and applicable host permission boundaries.
 3. **Intelligent Agent:** verify its startup/discovery, task intake, readiness-mode control, orchestration boundaries, progress/state handling and reporting path without creating a development task.
-4. **Monitor:** start/check `Intelligent Agent/Monitor/Runtime/Engine.py`; verify imports, configuration, persistent state, governance rules and evidence validation. Invoke the real Engine readiness entry point and capture its structured READINESS_ONLY verification plan, including checks, owners, dependencies, evidence requirements and repair/retest order. A function definition, suggested plan or import PASS is not proof that plan generation ran. The Engine generates and audits the plan; Intelligent Brain owns dispatch and execution.
+4. **Monitor:** start/check `Intelligent Agent/Monitor/Runtime/Monitor.py`; verify imports, configuration, persistent state, governance rules and evidence validation. Invoke the real Engine readiness entry point and capture its structured READINESS_ONLY verification plan, including checks, owners, dependencies, evidence requirements and repair/retest order. A function definition, suggested plan or import PASS is not proof that plan generation ran. The Engine generates and audits the plan; Intelligent Brain owns dispatch and execution.
 5. **All 25 Engineers:** verify every profile exists, then activate each Engineer individually in canonical order for a bounded readiness self-check. Require a real response, correct domain identity/boundaries, permission awareness and inspectable activation evidence. Do not assign product implementation during this initial inventory.
 6. **Tool Management:** discover existing tools, identify only genuinely required missing tools, install only those within authorized managed scope, verify version and real invocation, and perform the cleanup/dependency-safety audit. Do not install an arbitrary baseline or delete anything merely because it is unused.
 7. **File ownership and project cleanliness:** verify single-writer file claims, claim/release behavior, workspace containment, approved artifact locations, clean project root and unchanged protected `AGENTS.md`.
@@ -52,7 +53,7 @@ For the first connected run, perform READINESS_ONLY verification. This is a fram
 9. **QA Testing:** independently inspect the project, identify existing build targets and application test requirements, and determine whether a real application/UI test is applicable. Record the exact artifact, launch result and interaction evidence. A failed launch must be sent to Intelligent Agent as a dependency blocker; GUI interaction is attempted only after the correct application is demonstrably running.
 10. **Build and application:** execute every discovered applicable existing build target; if a runnable application exists, launch the correct existing artifact and perform real GUI/workflow interactions. If the project is empty or has no runnable target, record evidence-backed `NOT_APPLICABLE`; never invent a build or claim an application launch.
 
-**Failure and final-gate rules:** Intelligent Brain owns the recovery workflow; Monitor does not perform repairs or host operations. For framework/test/MCP/verification failures, Agent must collect the failing evidence, diagnose the root cause, activate the narrowest owning Engineer, obtain an authorized repair and Engineer self-test, rerun targeted and regression checks, then request a fresh Engine audit. A stale-test hypothesis is not a fix until the mismatch is demonstrated and tests pass after correction. Prove the self-healing mechanism with a controlled fault in a disposable Intelligent Agent test/runtime fixture: failure detection → root-cause diagnosis → Engineer/host-owner assignment → repair → self-test → QA retest → Engine re-audit, with persisted evidence and safe fixture cleanup. For an existing product/application build or EXE failure during READINESS_ONLY, diagnose and route the issue, but do not modify product/application source; only framework, launch harness, packaging/test configuration or environment repairs within authorized scope are allowed. If the product itself needs code changes, record the exact blocker and wait for a separately authorized development task. A GUI test is dependent on a successful stable launch, so do not mark GUI PASS or claim an interaction test occurred when launch is blocked. Monitor independently audits all evidence. Any mandatory check that is FAIL, BLOCKED, missing, stale or unverifiable keeps the result NOT READY. A check may be NOT_APPLICABLE only with concrete discovery evidence. Keep product development paused throughout readiness verification.
+**Failure and final-gate rules:** Intelligent Brain owns the recovery workflow; Monitor does not perform repairs or host operations. For framework/test/MCP/verification failures, Agent must collect the failing evidence, diagnose the root cause, activate the narrowest owning Engineer, obtain an authorized repair and Engineer self-test, rerun targeted and regression checks, then request a fresh Monitor audit. A stale-test hypothesis is not a fix until the mismatch is demonstrated and tests pass after correction. Prove the self-healing mechanism with a controlled fault in a disposable Intelligent Agent test/runtime fixture: failure detection → root-cause diagnosis → Engineer/host-owner assignment → repair → self-test → QA retest → Monitor re-audit, with persisted evidence and safe fixture cleanup. For an existing product/application build or EXE failure during READINESS_ONLY, diagnose and route the issue, but do not modify product/application source; only framework, launch harness, packaging/test configuration or environment repairs within authorized scope are allowed. If the product itself needs code changes, record the exact blocker and wait for a separately authorized development task. A GUI test is dependent on a successful stable launch, so do not mark GUI PASS or claim an interaction test occurred when launch is blocked. Monitor independently audits all evidence. Any mandatory check that is FAIL, BLOCKED, missing, stale or unverifiable keeps the result NOT READY. A check may be NOT_APPLICABLE only with concrete discovery evidence. Keep product development paused throughout readiness verification.
 
 If the project is empty, report the applicable build/application checks as NOT_APPLICABLE and offer the owner the choices to provide existing project files, separately authorize a new development task, or leave the project empty. Never choose automatically.
 
@@ -71,7 +72,7 @@ Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component
 
 ### System autonomy requirements
 
-Yeh requirements Intelligent Brain ki authoritative system-wide policy hain. Root `AGENTS.md` mein baqi engineering instructions jaisi hain waisi hi rahengi; sirf autonomy requirements yahan own hongi.
+Yeh requirements Intelligent Agent ki authoritative system-wide policy hain. Root `AGENTS.md` mein baqi engineering instructions jaisi hain waisi hi rahengi; sirf autonomy requirements yahan own hongi.
 
 - **AUDIT & IMPROVE:** Actual implementation pehle inspect karo. Working capabilities preserve karo, partial capabilities improve karo aur missing capabilities implement karo. Existing features duplicate na karo.
 - **AUTONOMY:** Planning, decisions, execution, tool discovery/installation/configuration aur end-to-end task completion autonomously handle karo, user intervention minimum rakho.
