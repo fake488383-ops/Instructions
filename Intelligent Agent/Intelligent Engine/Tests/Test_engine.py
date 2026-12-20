@@ -55,7 +55,7 @@ class CoordinationManagerTests(unittest.TestCase):
         result = evaluate_engineering_gate({"task_id": "t1",
             "selected_engineers": ["Backend Engineer", "Frontend Engineer"],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
-                "status": "NO_CHANGE", "rationale": "No backend work required."}}})
+                "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"], "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False}, "status": "NO_CHANGE", "rationale": "No backend work required."}}})
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(result["missing_reports"], ["Frontend Engineer"])
 
