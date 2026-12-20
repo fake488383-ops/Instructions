@@ -160,8 +160,8 @@ Har normal development task mein Intelligent Brain ki `FULL_TEAM_INDEPENDENT_PAR
 
 - Intelligent Brain tamam 25 roles ko same task brief aur relevant project context ke saath parallel activate karega.
 - Sab 25 Engineers ki independent assessment lazmi hai, lekin yeh implementation ka global start gate nahi. Har APPLICABLE Engineer apna valid assessment aur non-empty technical plan submit karte hi apne domain ka kaam shuru kar sakta hai. Baqi Engineers ke assessments ka wait nahi karega. Brain 25/25 assessments ko final QA/completion se pehle validate karega; Brain technical plans khud nahi banata.
-- Gate ke baad sirf APPLICABLE Domain Engineers apne domain mein implementation aur basic testing karenge; NOT_APPLICABLE Engineers koi changes nahi karenge.
-- QA Automation aur QA Testing initial activation acknowledge karenge, product code implement nahi karenge, aur Domain Engineers ke kaam ke baad independent final QA karenge.
+- Sirf APPLICABLE Domain Engineers apne domain mein implementation aur basic testing karenge; NOT_APPLICABLE Engineers koi changes nahi karenge.
+- QA Automation aur QA Testing activation acknowledge karke apna QA-scope assessment submit karenge. Woh product code implement nahi karenge aur all domain reports/self-tests plus 25/25 assessments ke baad independent final QA karenge.
 - Koi Engineer doosre Engineer ka specialist domain, design, implementation ya repair take over nahi karega.
 - Project ko baar baar full scan na karo. Relevant inspection ek dafa karo aur findings reuse karo.
 - File write se pehle `claim_task_file` use karo aur kaam ke baad `release_task_file`; ek file par ek waqt mein sirf ek active Engineer writer hoga.
@@ -178,10 +178,10 @@ Yeh policy execution ka required behavior define karti hai. Actual activation, i
 1. **Receive:** User ka goal, constraints aur acceptance criteria samjho.
 2. **Broadcast and assess:** Intelligent Brain task brief analyze karke tamam 25 Engineers ko same context dega. Har Engineer khud applicability decide karega aur APPLICABLE hone par apna domain-specific technical plan banayega.
 3. **Per-Engineer start gate:** kisi Domain Engineer ko apna valid `APPLICABLE` assessment aur non-empty `technical_plan` submit karne ke baad hi apne domain mein file claim/implementation ki ijazat hai. Is ke liye baqi 24 assessments ka wait nahi. 25/25 assessment collection final QA/completion gate hai.
-4. **Domain execution:** Gate ke baad sirf APPLICABLE Domain Engineers apne banaye hue plans follow karke implement/self-test karein; baqi `NOT_APPLICABLE` assessment par rukain. QA Engineers baad mein independent final QA karein.
-4. **Final QA:** QA Automation aur QA Testing independent testing karein.
-5. **Repair:** QA findings Intelligent Agent ko report hon; Agent responsible Domain Engineer ko reactivate kare. Fix, self-test aur QA retest repeat hon.
-6. **Verify and deliver:** Intelligent Brain tamam 25 activation responses, 23 domain reports, evidence, scope aur QA gates validate kare. Intelligent Brain Task Final Report present kare.
+4. **Domain execution:** Sirf APPLICABLE Domain Engineers apne banaye hue plans follow karke implement/self-test karein; baqi `NOT_APPLICABLE` assessment par rukain.
+5. **Final QA:** All 25 valid assessments aur tamam applicable Domain Engineer reports/self-tests ke baad QA Automation aur QA Testing independent testing karein.
+6. **Repair:** QA findings Intelligent Agent ko report hon; Agent responsible Domain Engineer ko reactivate kare. Fix, self-test aur QA retest repeat hon.
+7. **Verify and deliver:** Intelligent Brain tamam 25 activation responses, 25 assessments, 23 domain reports, evidence, scope aur QA gates validate kare. Intelligent Brain Task Final Report present kare.
 
 ### System completion rule
 Completion tabhi hai jab tamam 25 valid assessments implementation se pehle mil chuki hon, tamam APPLICABLE Domain Engineer reports/self-tests valid hon, har host operation PASS ya evidenced NOT_APPLICABLE ho, acceptance criteria PASS hon, Brain governance PASS ho, aur dono independent QA stages evidence ke saath PASS ya justified NOT_APPLICABLE hon. Unresolved failures/blockers ko success ke taur par present nahi kiya ja sakta.
