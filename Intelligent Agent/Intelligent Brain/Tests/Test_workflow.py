@@ -69,6 +69,26 @@ class DependencyExecutionClearanceTests(unittest.TestCase):
         self.assertEqual(states["Architecture Engineer"], "BLOCKED")
         self.assertEqual(states["Backend Engineer"], "BLOCKED")
 
+    def test_intelligent_agent_can_add_an_inferred_architecture_dependency(self):
+        task = {"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
+                "activities": [
+                    self._assessment("Architecture Engineer", []),
+                    self._assessment("Backend Engineer", []),
+                ]}
+        inferred = [{
+            "engineer": "Backend Engineer",
+            "prerequisite_engineer": "Architecture Engineer",
+            "deliverable": "Approved system architecture",
+            "required_state": "APPROVED",
+            "reason": "Backend API boundaries depend on the system architecture.",
+            "evidence": "Backend plan references the architecture-owned API boundary.",
+        }]
+        waiting = Brain.evaluate_execution_clearances(task, coordination_dependencies=inferred)
+        states = {item["engineer"]: item["state"] for item in waiting["clearances"]}
+        self.assertEqual(states["Architecture Engineer"], "READY_TO_START")
+        self.assertEqual(states["Backend Engineer"], "WAITING_FOR_DEPENDENCIES")
+
+
 
 
 class CoordinationManagerTests(unittest.TestCase):
