@@ -1460,8 +1460,8 @@ def _fast_execution_contract() -> dict[str, Any]:
         "coordination_owner": "Intelligent Agent",
         "mcp_role": "Connection and authorized host-capability gateway only",
         "engineer_selection": (
-            "Select only the minimum relevant Domain Engineers for this task. "
-            "Do not activate all 23 Domain Engineers for ordinary development."
+            "Activate all 25 roles with the same task brief. All 23 Domain Engineers independently decide and perform only their own domain work; QA Engineers acknowledge activation and perform final independent QA. "
+            "Do not preselect relevant domains or prescribe Engineer solutions."
         ),
         "execution_rules": [
             "Inspect the relevant project areas once; avoid repeated whole-project scans.",
@@ -1469,11 +1469,11 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Let each Engineer identify dependencies in its own domain; Intelligent Agent coordinates only concrete collisions or blockers discovered during execution.",
             "Run independent Engineer work in parallel when file ownership, dependencies, and host capacity allow.",
             "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
-            "Activate each selected Engineer once with concise task context; share only relevant findings and interfaces.",
-            "Before acting, every selected Engineer must declare its exact role-owned domain, in-scope deliverables, out-of-scope domains, an empty cross_domain_changes list, and scope_violation=false.",
+            "Activate all 25 roles with concise task context; share the same task and project context with every role.",
+            "Before acting, every Domain Engineer must declare its exact role-owned domain, in-scope deliverables, out-of-scope domains, an empty cross_domain_changes list, and scope_violation=false.",
             "Engineers have exclusive domain ownership: Architecture Engineer owns architecture; Performance Engineer owns profiling, benchmarking, bottleneck diagnosis and performance optimization; every other specialist discipline belongs to its correspondingly named Engineer.",
             "No Engineer may perform another Engineer's specialist analysis, design, implementation, optimization, approval or repair. Local implementation choices and self-tests are allowed only as part of the Engineer's own deliverable.",
-            "Route every out-of-domain finding with evidence to Intelligent Agent; only Intelligent Agent may activate the responsible additional Engineer. Follow Architecture Engineer's approved architecture.",
+            "Route every out-of-domain finding with evidence to Intelligent Agent. Since all 23 Domain Engineers are already activated, Intelligent Agent reactivates the responsible owner only when a concrete follow-up or repair is required. Follow Architecture Engineer's approved architecture.",
             "Every Domain Engineer report must include domain_scope with assigned_domain, non-empty in_scope_deliverables, out_of_scope_domains, empty cross_domain_changes, and scope_violation=false. Reject missing declarations or cross-domain changes.",
             "Batch independent MCP tool calls and independent read-only checks instead of waiting between each call.",
             "Do not poll or request status after every small action; collect evidence at meaningful checkpoints.",
