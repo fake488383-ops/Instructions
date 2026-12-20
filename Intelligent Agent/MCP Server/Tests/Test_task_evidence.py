@@ -78,6 +78,25 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertNotIn("development_ready", report)
         self.assertEqual(report["engineer_profiles_required"], 25)
 
+    def test_engineer_report_requires_exclusive_domain_scope(self):
+        server.start_task("IS-SCOPE-001", "Backend task", ["Backend Engineer"])
+        with self.assertRaises(ValueError):
+            server.submit_engineer_report(
+                "IS-SCOPE-001", "Backend Engineer", "NO_CHANGE", "", [], "NOT_RUN", [], [], [],
+                domain_scope={"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend API"],
+                              "out_of_scope_domains": ["Performance Engineer"],
+                              "cross_domain_changes": ["Performance optimization"], "scope_violation": False},
+                rationale="No change needed",
+            )
+        result = server.submit_engineer_report(
+            "IS-SCOPE-001", "Backend Engineer", "NO_CHANGE", "", [], "NOT_RUN", [], [], [],
+            domain_scope={"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend API"],
+                          "out_of_scope_domains": ["Performance Engineer"],
+                          "cross_domain_changes": [], "scope_violation": False},
+            rationale="No backend change required",
+        )
+        self.assertEqual(result["report"]["domain_scope"]["cross_domain_changes"], [])
+
     def test_readiness_exposes_individual_engineer_activation_evidence(self):
         self.assertTrue(hasattr(server, "record_engineer_activation"))
         self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
@@ -89,6 +108,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         profile_text = server.get_engineer_instructions("Architecture Engineer")
         self.assertIn("READINESS_ONLY", profile_text)
         self.assertIn("record_engineer_activation", profile_text)
+        self.assertIn("STRICT EXCLUSIVE DOMAIN OWNERSHIP", profile_text)
+        self.assertIn("Performance Engineer alone owns", profile_text)
         self.assertEqual(self.session["engineer_checks"]["Architecture Engineer"]["status"], "PASS")
 
 
