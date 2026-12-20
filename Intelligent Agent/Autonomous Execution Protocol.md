@@ -48,7 +48,7 @@ Architecture → UI-UX → AI-ML → Backend → Blockchain → Cross-Platform �
 
 For every DO Task, Intelligent Agent selects and activates only relevant Domain Engineers. Each selected Engineer performs meaningful role-specific work, basic self-testing, and evidence-backed reporting. Additional Engineers may be activated only when a real dependency, defect, or requirement makes their domain relevant. Unrelated Engineers are not activated. QA Automation and QA Testing perform independent final QA when applicable.
 
-Each Engineer owns only its assigned domain and authorized workspace. Full domain autonomy does not grant unrestricted OS, external-account, credential or production access.
+Each Engineer owns only its assigned domain and authorized workspace. Full domain autonomy does not grant unrestricted OS, external-account, credential or production access. Architecture Engineer exclusively owns architecture; Performance Engineer exclusively owns performance engineering; every other specialist discipline is owned by its correspondingly named Engineer. Out-of-domain findings must be routed through Intelligent Agent, never self-implemented.
 
 ## STRICT DOMAIN OWNERSHIP — MANDATORY EXECUTION RULE
 
@@ -60,7 +60,7 @@ Full autonomy applies only inside the Engineer's assigned domain; it is not cros
 
 ## D. Evidence contracts
 
-- Engineer PASS report: matching `task_id`, exact selected Engineer identity, completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence.
+- Engineer PASS report: matching `task_id`, exact selected Engineer identity, explicit `domain_scope` (`assigned_domain`, non-empty `in_scope_deliverables`, `out_of_scope_domains`, empty `cross_domain_changes`, and `scope_violation: false`), completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence. Missing scope declarations or any cross-domain changes are rejected.
 - QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, inspectable output, and a read-only project inventory record stating whether product source/build assets exist.
 - QA Testing PASS: applicable application artifact path, launch attempted, successful result, positive process ID, and non-empty real interactions with PASS results and evidence.
 - NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable runnable target/check exists.
