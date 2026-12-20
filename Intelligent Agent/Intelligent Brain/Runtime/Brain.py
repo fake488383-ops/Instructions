@@ -365,13 +365,13 @@ def evaluate_execution_clearances(
             if actual not in accepted:
                 unmet.append({"engineer": owner, "deliverable": deliverable, "required_state": required_state, "actual_state": actual or "NOT_RECORDED"})
         if unmet:
-            clearances.append({"engineer": role, "state": "WAITING_FOR_DEPENDENCIES", "decision": "WAITING_FOR_DEPENDENCIES", "approved_files": [], "execution_dependencies": payload["execution_dependencies"], "unmet_dependencies": unmet})
+            clearances.append({"engineer": role, "state": "WAITING_FOR_DEPENDENCIES", "decision": "WAITING_FOR_DEPENDENCIES", "approved_files": [], "execution_dependencies": dependencies_by_role[role], "unmet_dependencies": unmet})
         else:
             clearances.append({
                 "engineer": role,
                 "state": "READY_TO_START",
                 "decision": "READY_TO_START",
-                "execution_dependencies": payload["execution_dependencies"],
+                "execution_dependencies": dependencies_by_role[role],
                 "approved_files": payload.get("planned_files", []),
             })
 
