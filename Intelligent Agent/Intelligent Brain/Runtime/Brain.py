@@ -2094,6 +2094,10 @@ class IntelligentBrain:
         return prepare_workflow(prompt)
     def evaluate_readiness(self) -> dict[str, Any]:
         return evaluate_readiness_workflow()
+    def next_readiness_action(self) -> dict[str, Any]:
+        return dispatch_next_readiness_action()
+    def readiness_plan(self) -> dict[str, Any]:
+        return build_readiness_plan()
     def evaluate_task(self, task_id: str) -> dict[str, Any]:
         return evaluate_task_workflow(task_id)
     def audit_evidence(self, task: dict[str, Any]) -> dict[str, Any]:
