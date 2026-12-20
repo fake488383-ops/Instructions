@@ -177,10 +177,21 @@ def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
     """Require an activation acknowledgement from all 25 roles before task completion."""
     required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
     activities = task.get("activities", [])
+    def valid_assessment(item: dict[str, Any]) -> bool:
+        try:
+            payload = json.loads(item.get("evidence", ""))
+        except (TypeError, ValueError):
+            return False
+        return (isinstance(payload, dict)
+            and payload.get("decision") in {"APPLICABLE", "NOT_APPLICABLE"}
+            and isinstance(payload.get("findings"), list)
+            and isinstance(payload.get("risks"), list)
+            and isinstance(payload.get("missing_requirements"), list)
+            and isinstance(payload.get("improvement_proposals"), list))
     responses = {
         item.get("actor") for item in activities
         if isinstance(item, dict) and item.get("stage") == "assessment"
-        and str(item.get("status", "")).upper() == "PASS"
+        and str(item.get("status", "")).upper() == "PASS" and valid_assessment(item)
     }
     missing = [role for role in required if role not in responses]
     failed = [
