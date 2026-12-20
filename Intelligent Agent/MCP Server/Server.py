@@ -137,6 +137,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "mcp_server_role": "Universal connection, permission-governed host capabilities, and raw evidence gateway only",
         "agent_adapter_required": False,
         "engineer_count": len(ENGINEER_NAMES),
+        "normal_task_activation_policy": "Activate all 23 Domain Engineers; each independently decides and executes only its own domain work in one pass. QA Automation and QA Testing run independent final QA after implementation.",
         "engineer_order": ENGINEER_NAMES,
         "qa_owners": ["QA Automation Engineer", "QA Testing Engineer"],
         "required_mcp_sequence": [
@@ -243,16 +244,25 @@ def get_engineer_instructions(engineer_name: str) -> str:
     profile = path.read_text(encoding="utf-8")
     if engineer_name in ENGINEER_NAMES[:23]:
         reporting = """
+## Independent decide-and-do contract
+You are activated with the same task brief as every other Domain Engineer. Independently inspect the task and relevant project context, decide whether your own domain has justified work, and immediately implement and self-test that work during this activation. Do not wait for a separate assessment phase or for Intelligent Agent to tell you what to implement. If no work in your domain is justified, submit NOT_APPLICABLE with a clear rationale. Never implement another Engineer’s specialist work. Do not modify a shared file while another Engineer owns an active write to it; coordinate through Intelligent Agent.
+
 ## Mandatory reporting contract (Intelligent Agent)
-Submit one structured report only to Intelligent Agent through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, and mandatory domain_scope with assigned_domain, non-empty in_scope_deliverables, out_of_scope_domains, empty cross_domain_changes, and scope_violation=false; include issues and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NO_CHANGE only with a reason. Do not report to QA or another Engineer and do not assign other Engineers. Intelligent Agent coordinates task work and host/runtime recovery; Intelligent Engine independently audits evidence, permissions and readiness.
+Submit one structured report only to Intelligent Agent through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, and mandatory domain_scope with assigned_domain, non-empty in_scope_deliverables, out_of_scope_domains, empty cross_domain_changes, and scope_violation=false; include issues and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NOT_APPLICABLE (or legacy NO_CHANGE) only with a clear reason. Do not report to QA or another Engineer and do not assign other Engineers. Intelligent Agent coordinates task work and host/runtime recovery; Intelligent Engine independently audits evidence, permissions and readiness.
 """
     elif engineer_name == "QA Automation Engineer":
         reporting = """
+## QA activation rule
+You are activated for independent final QA after Domain Engineer implementation reports are complete. Do not implement product code or perform another Engineer’s domain work.
+
 ## Mandatory reporting contract (Intelligent Agent)
 Submit your independent automated QA result only to Intelligent Agent through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine audits the evidence.
 """
     else:
         reporting = """
+## QA activation rule
+You are activated for independent final QA after Domain Engineer implementation reports are complete. Do not implement product code or perform another Engineer’s domain work.
+
 ## Mandatory reporting contract (Intelligent Agent)
 Submit your independent manual launch/UI/E2E QA result only to Intelligent Agent through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine audits the evidence.
 """
