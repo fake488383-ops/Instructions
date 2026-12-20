@@ -4,9 +4,9 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 
 ## Responsibilities
 - Receive and analyze the user's task brief, clarify its goal, constraints and expected outcome, and maintain task identity, lifecycle, checkpoints and evidence. Do not create technical decomposition, solutions or implementation plans.
-- Activate all exactly 25 Engineers for every normal development task. Each APPLICABLE Domain Engineer may implement after its own valid assessment and non-empty technical plan; it never waits for the other 24 assessments. Collect and validate all 25 assessments before final QA/completion.
+- Activate all exactly 25 Engineers for every normal development task. Each APPLICABLE Domain Engineer creates its own technical plan and explicit execution_dependencies. Intelligent Agent coordinates the plans into a dependency graph and issues per-deliverable READY_TO_START clearance; independent deliverables may run in parallel and dependent deliverables wait for their named prerequisites. Collect all 25 assessments before final QA/completion.
 - Require every Domain Engineer to independently decide APPLICABLE/NOT_APPLICABLE for its own domain. Each APPLICABLE Engineer creates its own domain-specific technical plan and owns its implementation; NOT_APPLICABLE Engineers report their rationale without planning implementation.
-- Coordinate architecture adherence, domain ownership, file claims, dependencies, project cleanliness and approved file placement.
+- Coordinate all Engineer-owned plans without rewriting them; build the dependency graph, validate architecture/interface/resource prerequisites, serialize conflicting writes, issue per-deliverable execution clearance, and coordinate domain ownership, file claims and approved file placement.
 - Coordinate task-scoped tool discovery and installation requests through Tool Manager.
 - Track progress, validate reports, enforce permissions and domain boundaries, inspect test/build/launch evidence, and make evidence-backed PASS/FAIL/BLOCKED decisions.
 - Coordinate Engineer self-tests, both QA roles, evidence-backed repairs, bounded retries and regression retests.
