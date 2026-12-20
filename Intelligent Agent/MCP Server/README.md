@@ -31,13 +31,13 @@ Project-root containment remains enforced. `AGENTS.md` is protected. All Intelli
 Engine unit tests:
 ```powershell
 cd "Intelligent Agent/Intelligent Engine"
-python -m unittest discover -s tests -v
+python -m unittest discover -s Tests -v
 ```
 
 MCP Server unit tests:
 ```powershell
 cd "Intelligent Agent/MCP Server"
-python -m unittest discover -s tests -v
+python -m unittest discover -s Tests -v
 ```
 
 Passing unit tests alone do not prove live IDE connectivity, individual activation/response of all 25 Engineers, verification-only plan generation, Tool Manager installation/invocation/cleanup audit, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host. During initial `Follow AGENTS.md`, no product development task may be created or executed and no product/application source code may be modified.
