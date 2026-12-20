@@ -138,7 +138,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "mcp_server_role": "Universal connection, permission-governed host capabilities, and raw evidence gateway only",
         "agent_adapter_required": False,
         "engineer_count": len(ENGINEER_NAMES),
-        "normal_task_activation_policy": "Activate all 23 Domain Engineers; each independently decides and executes only its own domain work in one pass. QA Automation and QA Testing run independent final QA after implementation.",
+        "normal_task_activation_policy": "Activate all 25 roles; 23 Domain Engineers independently decide and execute only their own domain work, while 2 QA Engineers acknowledge activation and run independent final QA after implementation.",
         "engineer_order": ENGINEER_NAMES,
         "qa_owners": ["QA Automation Engineer", "QA Testing Engineer"],
         "required_mcp_sequence": [
