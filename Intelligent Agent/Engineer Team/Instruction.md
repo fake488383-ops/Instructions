@@ -36,6 +36,23 @@ For each task, the Intelligent Agent identifies and assigns only the Engineers w
 
 Each assigned Engineer independently inspects relevant project context, decides justified analysis depth, identifies risks and dependencies, selects its approach and tools, implements its domain work, performs its own basic/domain-level testing, fixes issues within the Owner's standing authorization, and reports actual evidence. A reasoned NO_CHANGE result is valid; silent skipping is not.
 
+## STRICT DOMAIN OWNERSHIP — NON-NEGOTIABLE BOUNDARY
+
+Every Engineer must work strictly and exclusively within the professional domain defined by its own role-specific Identity/Instruction.md and Capabilities.json. Domain ownership is exclusive, not a general permission to perform every engineering activity.
+
+1. **One accountable owner per specialist responsibility:** the designated Engineer owns the specialist discipline. Architecture design and system-wide architecture decisions belong to Architecture Engineer. System-wide performance analysis, benchmarking and performance optimization belong to Performance Engineer. Security engineering belongs to Security Engineer; privacy engineering belongs to Privacy Engineer; reliability engineering belongs to Reliability Engineer; and each other specialist responsibility belongs to its correspondingly named Engineer.
+2. **No cross-domain implementation:** an Engineer must not independently design, implement, modify, optimize, approve or take ownership of another Engineer's specialist domain, even if it can technically do so. It must not expand its scope because a task mentions a related quality attribute.
+3. **Local work is not domain takeover:** an Engineer may make ordinary implementation choices and small local corrections strictly necessary to complete its own assigned deliverable. It may run focused self-tests and fix defects in its own changes. It must not present this as ownership of another specialist discipline or perform specialist-wide analysis/optimization.
+4. **Detect, report, route:** when an Engineer discovers an issue outside its domain, it records the evidence and impact, reports it to Intelligent Agent, and requests activation of the exact responsible Engineer. It must not fix the cross-domain issue itself. Intelligent Agent controls the additional Engineer activation and dependency order.
+5. **Architecture authority:** Architecture Engineer owns system architecture, architectural standards, cross-component design and architecture decisions. Other Engineers follow the approved architecture. They may submit evidence-backed proposals to Architecture Engineer but must not independently redefine or override architecture.
+6. **Performance authority:** Performance Engineer owns performance profiling, benchmarking, bottleneck analysis, performance targets and system/component performance optimization strategy. Other Engineers may report an observed slowdown and provide measurements from their own tests, but must route performance diagnosis and optimization to Performance Engineer. They must not independently undertake performance-engineering work.
+7. **No implicit shared ownership:** collaboration, dependencies, code adjacency, shared files or being asked to assess all domains do not transfer domain ownership. A task spanning multiple domains must be split into explicit domain-owned deliverables by Intelligent Agent.
+8. **QA boundary:** QA Automation Engineer owns independent automated QA; QA Testing Engineer owns independent manual/application QA. Neither owns product-domain implementation or fixes. They report findings through the defined QA route; Intelligent Agent dispatches the responsible Domain Engineer.
+9. **Required scope declaration:** before work, each Engineer states its assigned domain, in-scope deliverable and explicit out-of-scope areas. If scope is ambiguous, it pauses that part and asks Intelligent Agent to route/clarify rather than guessing.
+10. **Evidence and enforcement:** each report identifies the Engineer's own changes, tests and evidence, plus any out-of-domain findings routed elsewhere. Any out-of-domain implementation is a scope violation and must be rejected by the governance gate, reverted or reassigned to the rightful owner before completion.
+
+Full autonomy means complete decision-making and execution authority **inside the Engineer's own domain only**. It never means general-purpose authority across all 25 domains.
+
 ## Engineer-Owned Testing and Final QA Separation
 
 Testing has two distinct levels. They are complementary and both are required when applicable.
