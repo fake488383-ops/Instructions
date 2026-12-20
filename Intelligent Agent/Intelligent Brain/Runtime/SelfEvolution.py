@@ -43,7 +43,7 @@ def create_evolution_proposal(finding: dict[str, Any], proposal: dict[str, Any])
     for raw in files:
         parsed = PurePosixPath(str(raw).replace("\\", "/"))
         path = str(parsed)
-        if (parsed.is_absolute() or ".." in parsed.parts
+        if (parsed.is_absolute() or (parsed.parts and parsed.parts[0].endswith(":")) or ".." in parsed.parts
                 or path in PROTECTED_PATHS
                 or any(part.casefold() == "agents.md" for part in parsed.parts)
                 or path.startswith(PROTECTED_PREFIXES)):
