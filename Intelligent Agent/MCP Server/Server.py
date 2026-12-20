@@ -139,7 +139,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "orchestration_owner": "Intelligent Brain",
         "policy_source": "Intelligent Agent/Intelligent Brain/README.md",
         "workflow_policy_embedded": False,
-        "note": "Gateway metadata only. Intelligent Brain owns task-brief analysis, 25/25 assessment gate, Engineer dispatch and coordination; each APPLICABLE Engineer owns its technical plan. Brain owns task-state decisions, QA, recovery and completion."
+        "note": "Gateway metadata only. Intelligent Brain owns task-brief analysis, all-25 activation, per-Engineer assessment readiness, final 25/25 assessment gate, Engineer dispatch and coordination; each APPLICABLE Engineer owns its technical plan. Brain owns task-state decisions, QA, recovery and completion."
     }
 
 
