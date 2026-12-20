@@ -154,8 +154,8 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "Run a controlled framework-only fault injection, diagnose, repair and retest inside a disposable Intelligent Agent fixture.",
             "Verify Tool Manager required-tool discovery/install/invocation and cleanup audit.",
             "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
-            "Run actual Intelligent Agent framework tests through QA Automation Engineer.",
-            "QA Testing Engineer inspects and runs all applicable existing build/application targets; if none exist, records evidence-backed NOT_APPLICABLE.",
+            "Run actual Intelligent Agent framework tests and read-only project inventory through QA Automation Engineer.",
+            "QA Testing Engineer independently inspects and runs all discovered existing build targets and launches/interacts with runnable applications; if no runnable target exists, records evidence-backed NOT_APPLICABLE.",
             "Never modify product/application source code during readiness; repair only framework/runtime/verification infrastructure.",
             "Verify task persistence, tool discovery/invocation, permission enforcement and root cleanliness."
         ],
