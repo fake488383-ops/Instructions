@@ -317,7 +317,7 @@ def evaluate_execution_clearances(
     clearances = []
     for role, payload in plans.items():
         if role in cyclic:
-            clearances.append({"engineer": role, "state": "BLOCKED", "reason": "Circular Engineer dependency detected."})
+            clearances.append({"engineer": role, "state": "BLOCKED", "decision": "BLOCKED", "approved_files": [], "execution_dependencies": payload["execution_dependencies"], "reason": "Circular Engineer dependency detected."})
             continue
         unmet = []
         for dep in payload["execution_dependencies"]:
@@ -328,7 +328,7 @@ def evaluate_execution_clearances(
             if actual not in accepted:
                 unmet.append({"engineer": owner, "deliverable": deliverable, "required_state": required_state, "actual_state": actual or "NOT_RECORDED"})
         if unmet:
-            clearances.append({"engineer": role, "state": "WAITING_FOR_DEPENDENCIES", "unmet_dependencies": unmet})
+            clearances.append({"engineer": role, "state": "WAITING_FOR_DEPENDENCIES", "decision": "WAITING_FOR_DEPENDENCIES", "approved_files": [], "execution_dependencies": payload["execution_dependencies"], "unmet_dependencies": unmet})
         else:
             clearances.append({
                 "engineer": role,
