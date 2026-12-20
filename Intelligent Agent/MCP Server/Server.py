@@ -144,6 +144,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "workspace_overview", "discover_tools"
         ],
         "required_engine_checks": [
+            "Remain in READINESS_ONLY: generate a verification plan but create/execute no product development task and modify no product/application source code.",
             "Run the real Intelligent Engine CLI and capture its exit code/output.",
             "For initial readiness only, activate all 25 Engineers one by one for bounded role self-checks and record role-specific evidence; do not assign product implementation.",
             "Generate a verification plan only; do not create or execute a development task or modify product/application source code.",
@@ -156,7 +157,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         ],
         "repair_loop": {
             "owner": "Intelligent Agent",
-            "domain_defects": "Assign to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest.",
+            "domain_defects": "During initial readiness, do not repair product/domain defects or modify product source. Only framework/runtime/verification defects may be repaired; product defects are reported for a later user-authorized development task.",
             "host_defects": "Engine diagnoses and directs the connected IDE AI Agent to repair through authorized MCP host capabilities.",
             "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
             "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
