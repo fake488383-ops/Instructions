@@ -158,7 +158,7 @@ Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur
 
 - Intelligent Brain tamam 25 Engineers ko same task brief deta hai; tamam 25 independent assessments final QA/completion se pehle required hain.
 - Har APPLICABLE Engineer apna domain-specific technical plan khud banata hai. Plan mein deliverables, implementation steps, expected files/resources, tests/expected results aur explicit `execution_dependencies` list lazmi hai. Empty list ka matlab assessed independent work hai.
-- Intelligent Agent tamam Engineer plans ko coordinate karta hai; technical plans ko rewrite ya replace nahi karta.
+- Intelligent Agent tamam Engineer plans ko coordinate karta hai; technical plans ko rewrite ya replace nahi karta. Cross-plan evidence se missing dependency samne aaye to reason aur evidence ke sath coordination-only dependency edge add kar sakta hai.
 - Intelligent Agent dependency graph banata hai, architecture decisions/interfaces, prerequisite deliverables, APIs/schemas, shared files/resources, conflicts aur circular dependencies check karta hai.
 - Har deliverable ko alag execution state milti hai: `WAITING_FOR_PLAN`, `WAITING_FOR_DEPENDENCIES`, `READY_TO_START`, `IN_PROGRESS`, `COMPLETED`, ya `BLOCKED`.
 - Sirf `READY_TO_START` deliverable implement ho sakta hai. Architecture Engineer ka approved architecture deliverable us ka dependent implementation shuru hone se pehle complete hona chahiye; unrelated independent work ko architecture ki wajah se hold nahi kiya jayega.
