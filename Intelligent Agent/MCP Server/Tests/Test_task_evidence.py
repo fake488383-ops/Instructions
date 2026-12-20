@@ -24,14 +24,17 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.save_patch.stop()
         self.session_patch.stop()
 
-    def test_task_uses_only_engine_selected_domain_engineers(self):
-        created = server.start_task("IS-UNIT-001", "Implement a frontend component", ["Frontend Engineer"])
-        self.assertEqual(created["selected_engineers"], ["Frontend Engineer"])
-        self.assertEqual(created["required_engineer_assessments"], 1)
+    def test_task_activates_all_domain_engineers_without_preselection(self):
+        created = server.start_task("IS-UNIT-001", "Implement a frontend component")
+        self.assertEqual(created["selected_engineers"], server.ENGINEER_NAMES[:23])
+        self.assertEqual(created["activated_engineer_count"], 25)
+        self.assertEqual(created["required_engineer_reports"], 23)
+        self.assertEqual(created["qa_engineers_for_final_verification"], server.ENGINEER_NAMES[23:])
 
         server.record_agent_activity(
             "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
-            "Frontend scope assessed", "Reviewed existing frontend structure",
+            "Frontend Engineer independently decided to implement the component",
+            "Reviewed existing frontend structure and implemented the component",
         )
         server.record_agent_activity(
             "IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
@@ -41,10 +44,27 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         server.record_manual_qa("IS-UNIT-001", "PASS", "Manual UI evidence")
 
         status = server.get_workflow_status("IS-UNIT-001")
-        self.assertEqual(status["engineers_required"], 1)
+        self.assertEqual(status["engineers_required"], 23)
+        self.assertEqual(status["activated_engineer_count"], 25)
         self.assertEqual(status["engineers_assessed"], 1)
         self.assertEqual(status["qa"]["automation"]["status"], "PASS")
         self.assertEqual(status["qa"]["manual"]["status"], "PASS")
+
+    def test_start_task_rejects_preselected_subset(self):
+        with self.assertRaises(ValueError):
+            server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
+
+    def test_engineer_can_report_not_applicable_for_its_domain(self):
+        server.start_task("IS-UNIT-003", "Add a simple navigation button")
+        result = server.submit_engineer_report(
+            "IS-UNIT-003", "Blockchain Engineer", "NOT_APPLICABLE", "", [], "NOT_RUN", [], [], [],
+            domain_scope={"assigned_domain": "Blockchain Engineer",
+                          "in_scope_deliverables": ["Task applicability review"],
+                          "out_of_scope_domains": ["Frontend Engineer"],
+                          "cross_domain_changes": [], "scope_violation": False},
+            rationale="No blockchain deliverable is justified for a simple navigation button.",
+        )
+        self.assertEqual(result["report"]["status"], "NOT_APPLICABLE")
 
     def test_unselected_engineer_cannot_record_task_assessment(self):
         server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
