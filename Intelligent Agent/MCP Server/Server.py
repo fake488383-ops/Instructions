@@ -256,7 +256,7 @@ Submit your independent manual launch/UI/E2E QA result only to Intelligent Agent
 ## Initial Follow AGENTS.md activation — READINESS_ONLY
 When this profile is loaded during initial readiness, activate only for a bounded self-check: confirm this role identity, read these instructions, inspect the role's declared capabilities and verify that the role can produce a meaningful response. Do not create a development task, implement features, or modify product/application source code. Return role-specific actions and evidence, including checks named `profile_read` and `role_response`, then record the result through MCP tool `record_engineer_activation`. Use `PASS` only when the profile was read and a real role-specific response was produced; otherwise use `FAIL` or `BLOCKED`. Intelligent Agent coordinates the sequence; Intelligent Engine audits the recorded evidence.
 """
-    return profile + "\\n" + readiness_activation + "\\n" + reporting
+    return profile + "\n" + readiness_activation + "\n" + reporting
 
 
 @mcp.tool()
