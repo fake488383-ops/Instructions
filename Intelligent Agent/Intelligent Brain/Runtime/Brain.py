@@ -705,8 +705,11 @@ def analyze_task(prompt: str) -> dict[str, Any]:
         "engineer_directive": (
             "Broadcast the same task brief and relevant project context to all 25 Engineers. "
             "Each Engineer independently determines APPLICABLE or NOT_APPLICABLE for its own "
-            "domain. Every APPLICABLE Engineer creates its own domain-specific technical plan; "
-            "NOT_APPLICABLE Engineers provide a reason and no implementation plan."
+            "domain. Every APPLICABLE Domain Engineer creates its own non-empty domain-specific "
+            "technical plan and may begin its own work immediately after that plan is valid; "
+            "it does not wait for other assessments. QA Engineers assess QA scope but do not "
+            "create product implementation plans. NOT_APPLICABLE Engineers provide a reason "
+            "and perform no implementation. Collect all 25 assessments before final QA/completion."
         ),
         "required_coordination": [
             "Activate all 25 Engineers with the same analyzed task brief",
