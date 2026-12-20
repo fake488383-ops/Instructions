@@ -43,7 +43,7 @@ ENGINEER_NAMES = [
 
 REQUIRED_RUNTIME_CHECKS = (
     "intelligent_engine_startup",
-    "live_agent_task_round_trip",
+    "live_agent_verification_round_trip",
     "tool_discovery_and_invocation",
     "engineer_profile_discovery_and_routing",
     "engine_plan_generation_no_execution",
@@ -51,7 +51,7 @@ REQUIRED_RUNTIME_CHECKS = (
     "tool_manager_installation_and_cleanup",
     "qa_automation",
     "qa_testing",
-    "task_state_persistence",
+    "verification_state_persistence",
     "host_permission_enforcement",
     "project_root_cleanliness_and_path_containment",
     "desktop_application_launch_and_gui_smoke_test",
