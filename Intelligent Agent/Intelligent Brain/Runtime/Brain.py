@@ -231,6 +231,123 @@ def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
             "missing": missing, "failed_assessments": failed}
 
 
+def evaluate_execution_clearances(
+    task: dict[str, Any],
+    completed_deliverables: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Coordinate Engineer-owned plans and return dependency-based per-role execution clearance."""
+    required = task.get("selected_engineers", list(DOMAIN_ENGINEERS))
+    latest = {}
+    for item in task.get("activities", []):
+        if isinstance(item, dict) and item.get("stage") == "assessment" and item.get("actor") in required:
+            latest[item.get("actor")] = item
+
+    plans: dict[str, dict[str, Any]] = {}
+    waiting: list[dict[str, Any]] = []
+    for role in required:
+        activity = latest.get(role)
+        if not activity or str(activity.get("status", "")).upper() != "PASS":
+            waiting.append({"engineer": role, "state": "WAITING_FOR_ASSESSMENT"})
+            continue
+        try:
+            payload = json.loads(activity.get("evidence", ""))
+        except (TypeError, ValueError):
+            payload = None
+        if not isinstance(payload, dict) or payload.get("decision") not in {"APPLICABLE", "NOT_APPLICABLE"}:
+            waiting.append({"engineer": role, "state": "WAITING_FOR_PLAN", "reason": "Assessment evidence is invalid."})
+            continue
+        if payload.get("decision") == "NOT_APPLICABLE":
+            waiting.append({"engineer": role, "state": "NOT_APPLICABLE"})
+            continue
+        plan = payload.get("technical_plan")
+        dependencies = payload.get("execution_dependencies")
+        if not isinstance(plan, list) or not plan or not isinstance(dependencies, list):
+            waiting.append({"engineer": role, "state": "WAITING_FOR_PLAN", "reason": "A non-empty technical_plan and explicit execution_dependencies list are required."})
+            continue
+        malformed = [
+            dep for dep in dependencies
+            if not isinstance(dep, dict)
+            or not str(dep.get("engineer", "")).strip()
+            or not str(dep.get("deliverable", "")).strip()
+            or str(dep.get("required_state", "COMPLETED")).upper() not in {"COMPLETED", "APPROVED"}
+        ]
+        if malformed:
+            waiting.append({"engineer": role, "state": "BLOCKED", "reason": "One or more execution_dependencies are malformed."})
+            continue
+        plans[role] = payload
+
+    graph = {
+        role: {str(dep["engineer"]) for dep in payload["execution_dependencies"]
+               if dep["engineer"] in plans}
+        for role, payload in plans.items()
+    }
+    visiting: set[str] = set()
+    visited: set[str] = set()
+    cyclic: set[str] = set()
+
+    def visit(node: str, trail: list[str]) -> None:
+        if node in visiting:
+            if node in trail:
+                cyclic.update(trail[trail.index(node):])
+            return
+        if node in visited:
+            return
+        visiting.add(node)
+        trail.append(node)
+        for prerequisite in graph.get(node, set()):
+            visit(prerequisite, trail)
+        trail.pop()
+        visiting.remove(node)
+        visited.add(node)
+
+    for role in graph:
+        visit(role, [])
+
+    completed = {}
+    for item in completed_deliverables if completed_deliverables is not None else task.get("completed_deliverables", []):
+        if not isinstance(item, dict):
+            continue
+        owner, deliverable = item.get("engineer"), item.get("deliverable")
+        state, evidence = str(item.get("status", "")).upper(), item.get("evidence")
+        if owner and deliverable and evidence:
+            completed[(owner, deliverable)] = state
+
+    clearances = []
+    for role, payload in plans.items():
+        if role in cyclic:
+            clearances.append({"engineer": role, "state": "BLOCKED", "reason": "Circular Engineer dependency detected."})
+            continue
+        unmet = []
+        for dep in payload["execution_dependencies"]:
+            owner, deliverable = dep["engineer"], dep["deliverable"]
+            required_state = str(dep.get("required_state", "COMPLETED")).upper()
+            actual = completed.get((owner, deliverable))
+            accepted = {"COMPLETED", "APPROVED"} if required_state == "COMPLETED" else {"APPROVED"}
+            if actual not in accepted:
+                unmet.append({"engineer": owner, "deliverable": deliverable, "required_state": required_state, "actual_state": actual or "NOT_RECORDED"})
+        if unmet:
+            clearances.append({"engineer": role, "state": "WAITING_FOR_DEPENDENCIES", "unmet_dependencies": unmet})
+        else:
+            clearances.append({
+                "engineer": role,
+                "state": "READY_TO_START",
+                "decision": "READY_TO_START",
+                "execution_dependencies": payload["execution_dependencies"],
+                "approved_files": payload.get("planned_files", []),
+            })
+
+    clearances.extend(waiting)
+    ready = [item["engineer"] for item in clearances if item.get("state") == "READY_TO_START"]
+    return {
+        "status": "PASS" if not waiting and not cyclic and all(item.get("state") in {"READY_TO_START", "NOT_APPLICABLE"} for item in clearances) else "COORDINATION_PENDING",
+        "clearances": clearances,
+        "ready_to_start": ready,
+        "blocked_or_waiting": [item for item in clearances if item.get("state") not in {"READY_TO_START", "NOT_APPLICABLE"}],
+        "coordination_owner": "Intelligent Agent",
+        "technical_plan_owner": "Each APPLICABLE Domain Engineer",
+    }
+
+
 def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     """Final domain-report gate; each Engineer's own assessment is enforced at its execution boundary."""
     selected = task.get("selected_engineers", [])
