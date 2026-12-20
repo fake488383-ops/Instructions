@@ -39,7 +39,7 @@ The protected project-root `AGENTS.md` is the discovery entry point and must nev
 
 `Runtime/Engine.py` is the Engine runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Agent manages the operational workflow. Engine recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
-For the first connected run, perform readiness verification only. Do not begin product development until the live MCP connection, Engine startup, Engineer profile discovery and relevant-role routing, and required QA workflow have been verified with actual evidence. Do not activate every Engineer during readiness.
+For the first connected run, perform READINESS_ONLY verification. Activate all 25 Engineers individually in canonical order for bounded readiness self-checks; do not assign product implementation. Intelligent Engine may generate a verification plan only; it must not create or execute a development task. Verify Tool Manager required-tool discovery/install/invocation and cleanup audit, QA Automation framework tests, and QA Testing inspection/build/launch of existing targets (or evidence-backed NOT_APPLICABLE for an empty project). Repair only Intelligent Agent/Engine/MCP/Tool Manager/verification infrastructure; never modify product/application source code during readiness.
 
 ## Required reading order
 
@@ -127,7 +127,7 @@ Team mein exactly 25 fixed roles hain. Yeh roster inventory hai, activation sequ
 | 24 | QA Automation Engineer | Automated test strategy aur machine-verifiable quality |
 | 25 | QA Testing Engineer | Independent manual, application, GUI aur real-workflow verification |
 
-Initial `Follow AGENTS.md` readiness audit mein tamam Engineer profiles ki presence aur routing discoverability verify hogi; kisi Engineer ko bina task ke activate nahi kiya jayega. Har development task mein Intelligent Agent sirf relevant domain Engineers activate karega. Nayi dependency ya defect milne par additional relevant Engineer dynamically activate hoga. QA Automation aur QA Testing implementation ke baad applicable final-QA responsibilities ke mutabiq activate honge.
+Initial `Follow AGENTS.md` readiness mein tamam 25 Engineer profiles pehle read honge aur phir har Engineer ko canonical order mein individually activate karke bounded self-check aur evidence record hoga. Yeh sirf framework verification hai, development assignment nahi. Normal development task mein Intelligent Agent sirf relevant domain Engineers activate karega. Nayi dependency ya defect milne par additional relevant Engineer dynamically activate hoga. QA Automation aur QA Testing implementation ke baad applicable final-QA responsibilities ke mutabiq activate honge.
 
 ## Owner's standing project authorization
 
@@ -200,10 +200,10 @@ The system may make routine, reversible decisions and changes within the assigne
 - When the user says `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, or `follow agile roadmap`, discover and activate the workflow documented here.
 - If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Autonomous Execution Protocol.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
 - Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
-- Initial readiness verification mein koi default/baseline tool install nahi hoga. Tool discovery aur installation sirf actual task requirement par hogi; requesting Engineer ya Intelligent Engine action perform karega, aur actual host evidence record karega.
+- Initial readiness mein har Engine/Engineer/QA profile ki documented basic runtime needs discover hongi. Sirf genuinely required aur missing tools managed Tool Manager scope mein install honge, phir version/invocation verify hogi. Cleanup audit unused candidates aur consumers/dependencies check karega; removal tabhi jab safety evidence complete ho. Koi arbitrary tool baseline install nahi hoga.
 - Normal task sequence: User Prompt → Intelligent Engine analysis/planning → relevant domain Engineers ki implementation aur self-tests → QA Automation Engineer aur QA Testing Engineer ki independent final QA → defects ki Engineer-owned repair aur QA retesting → CLI mein evidence-based Task Final Report. Sirf relevant implementation Engineers task work karenge.
 - Intelligent Agent coordinates implementation workflow and Engineer dispatch; connected IDE AI Agent performs authorized host-side operations; MCP Server provides the connection; Intelligent Engine audits and verifies. Do not assume a specific vendor or IDE. If MCP or host capability is unavailable, report the exact blocker and do not claim a successful connection.
-- Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, Engineer/QA resources, required tools, self-tests, project/build environment and evidence/reporting. After recovery, rerun failed checks and relevant regressions. Base every result on actual evidence.
+- Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, individual activation/response of all 25 Engineers, verification-only plan generation, required Tool Manager installation/invocation and cleanup audit, QA Automation framework tests, QA Testing inspection and applicable existing build/launch checks, plus evidence/reporting. If no runnable project target exists, record discovery-backed NOT_APPLICABLE. Only framework/runtime/verification infrastructure may be repaired; never modify product/application source code during this run. After recovery, rerun failed checks. Base every result on actual evidence.
 - Detailed component procedures remain authoritative in their respective README/configuration files. Follow the documentation map and do not create conflicting duplicate policies.
 
 ## OmniXX application technology baseline
@@ -219,7 +219,7 @@ Completed development task ki report connected AI Agent ke CLI/conversation outp
 3. **QA Testing & Verification** — actual QA commands/results, application launch/workflow evidence, failures, fixes, retests aur BLOCKED/NOT_APPLICABLE details.
 4. **Improvement Suggestions** — only relevant, evidence-grounded suggestions. In suggestions ko current task mein implement na karo jab tak task/authorization unhein cover na kare.
 
-Readiness-only report mein MCP connection proof, actual readiness checks, Engineer profile inventory/routing, runtime checks, repairs/retests, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
+Readiness-only report mein MCP connection proof, 25 individual Engineer activation results, verification-only plan evidence, Tool Manager installation/invocation/cleanup audit, QA Automation tests, QA Testing build/launch or NOT_APPLICABLE evidence, framework-only repairs/retests, confirmation of no product source changes, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
 
 
 ## Execution ownership and autonomous verification
