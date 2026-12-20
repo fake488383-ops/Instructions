@@ -395,7 +395,7 @@ def get_readiness_report() -> dict[str, Any]:
 
 @mcp.tool()
 def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | None = None) -> dict[str, Any]:
-    """Create task evidence for the complete 23-Engineer autonomous domain team."""
+    """Create task evidence for all 25 activated roles and the 23 autonomous implementation-domain Engineers."""
     normalized = task_id.strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized):
         raise ValueError("Invalid task_id.")
@@ -420,12 +420,12 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
             "activated_domain_engineers": selected, "qa_engineers_for_final_verification": ENGINEER_NAMES[23:],
             "activated_engineer_count": len(ENGINEER_NAMES), "required_activation_responses": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
-            "note": "All 23 Domain Engineers independently decide and execute justified in-domain work in the same task pass; irrelevant domains report NOT_APPLICABLE. QA Engineers perform independent final QA after implementation. MCP stores evidence only."}
+            "note": "All 23 Domain Engineers independently decide and execute justified in-domain work in the same task pass; irrelevant domains report NOT_APPLICABLE. QA Engineers acknowledge the broadcast, then perform independent final QA after implementation. MCP stores evidence only."}
 
 
 @mcp.tool()
 def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: str, summary: str, evidence: str) -> dict[str, Any]:
-    """Store raw task activity; Intelligent Engine decides sequencing and acceptance."""
+    """Store raw task activity; Intelligent Agent orchestrates and Intelligent Engine audits evidence."""
     task = _task(task_id)
     if stage not in {"assessment", "execution", "self_test", "coordination"}:
         raise ValueError("stage must be assessment, execution, self_test, or coordination.")
@@ -451,7 +451,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     _save_session()
     return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]),
             "selected_engineers_required": len(selected), "activity": record,
-            "note": "Evidence storage only; Intelligent Engine owns workflow decisions."}
+            "note": "Evidence storage only; Intelligent Agent owns orchestration and Intelligent Engine owns governance decisions."}
 
 
 @mcp.tool()
@@ -461,7 +461,7 @@ def submit_engineer_report(
     self_test_evidence: list[str], evidence: list[str], domain_scope: dict[str, Any],
     issues: list[str] | None = None, rationale: str = "",
 ) -> dict[str, Any]:
-    """Submit a Domain Engineer's structured work report to Intelligent Engine via MCP."""
+    """Submit a Domain Engineer structured work report to Intelligent Agent via MCP."""
     task = _task(task_id)
     if engineer_name not in task.get("selected_engineers", []):
         raise ValueError("Only a Domain Engineer selected by Intelligent Engine may submit this task report.")
