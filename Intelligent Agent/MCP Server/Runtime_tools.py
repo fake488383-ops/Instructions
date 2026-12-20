@@ -33,7 +33,8 @@ AUTO_GRANTED = {"workspace.read", "workspace.write", "command.execute", "tools.d
 DESTRUCTIVE_SCOPES = {"dependencies.install", "git.write", "process.manage", "environment.read", "browser.automation"}
 
 
-def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | None = None) -> None:
+def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | None = None,
+                           workflow_state_path: Path | None = None) -> None:
     """Register universal MCP tools with explicit, auditable permission grants."""
     root = repository_root.resolve()
     policy_file = policy_path or (root / "Intelligent Agent" / "MCP Server" / "runtime" / "permissions.json")
@@ -84,6 +85,45 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         if ".git" in parts or any(part in SENSITIVE_NAMES or part.endswith((".pem", ".key")) for part in parts):
             raise PermissionError("Git internals and sensitive credential files are not accessible through MCP workspace tools.")
         return rel
+
+    def require_assessment_gate() -> None:
+        """Block task-mutating host capabilities until Brain has 25 structured assessments."""
+        if workflow_state_path is None or not workflow_state_path.is_file():
+            return
+        try:
+            state = json.loads(workflow_state_path.read_text(encoding="utf-8"))
+            tasks = state.get("tasks", {}) if isinstance(state, dict) else {}
+            if not tasks:
+                return
+            task = max(tasks.values(), key=lambda item: str(item.get("created_at", "")))
+            activities = task.get("activities", [])
+            valid = set()
+            for item in activities:
+                if not isinstance(item, dict) or item.get("stage") != "assessment" or item.get("status") != "PASS":
+                    continue
+                try:
+                    assessment = json.loads(item.get("evidence", ""))
+                except (TypeError, ValueError):
+                    continue
+                if (isinstance(assessment, dict)
+                        and assessment.get("decision") in {"APPLICABLE", "NOT_APPLICABLE"}
+                        and all(isinstance(assessment.get(key), list) for key in
+                                ("findings", "risks", "missing_requirements", "improvement_proposals"))):
+                    valid.add(item.get("actor"))
+        except (OSError, ValueError, TypeError, AttributeError):
+            raise PermissionError("Intelligent Brain assessment state is unavailable; task mutation is blocked.")
+        required = {
+            "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
+            "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
+            "Digital Twin Engineer", "Frontend Engineer", "Geospatial Systems Engineer", "Governance Engineer",
+            "Knowledge Engineer", "Networking Engineer", "Observability Engineer", "Performance Engineer",
+            "Privacy Engineer", "Quantum Computing Engineer", "Release Engineer", "Reliability Engineer",
+            "Robotics Engineer", "Security Engineer", "Sustaining Engineer", "QA Automation Engineer",
+            "QA Testing Engineer",
+        }
+        missing = sorted(required - valid)
+        if missing:
+            raise PermissionError("ASSESSMENT_GATE_BLOCKED: no task mutation before 25/25 valid assessments. Missing: " + ", ".join(missing))
 
     def require(scope: str, details: str) -> dict[str, Any] | None:
         refresh_policy()
@@ -164,6 +204,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
     @mcp.tool()
     def workspace_write_file(path: str, content: str) -> dict[str, Any]:
         """Write a repository file only after workspace.write is granted."""
+        require_assessment_gate()
         target = resolve_path(path)
         rel = ensure_non_sensitive(target)
         if rel in PROTECTED_RELATIVE_PATHS:
@@ -290,6 +331,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         for package in packages:
             if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}(?:==[A-Za-z0-9][A-Za-z0-9_.+-]{0,39})?", package):
                 raise ValueError(f"Unsafe package specification: {package!r}. Use a package name or exact == version pin.")
+        require_assessment_gate()
         target = resolve_path("Intelligent Agent/Tool Manager/python-packages")
         approval = require("dependencies.install", "Install task-required Python packages into the Intelligent Agent Tool Manager managed directory")
         if approval:
@@ -337,6 +379,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
     @mcp.tool()
     def launch_project_application(path: str, args: list[str] | None = None, cwd: str = ".") -> dict[str, Any]:
         """Launch a real workspace-contained EXE and return its process ID; the connected AI client must perform GUI interactions."""
+        require_assessment_gate()
         target = resolve_path(path)
         if not target.is_file() or target.suffix.lower() != ".exe":
             raise ValueError("Only an existing workspace-contained .exe artifact can be launched.")
@@ -366,6 +409,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             raise ValueError("Command arguments cannot contain NUL bytes.")
         if timeout_seconds < 1 or timeout_seconds > 600:
             raise ValueError("timeout_seconds must be between 1 and 600.")
+        require_assessment_gate()
         working_dir = resolve_path(cwd)
         if not working_dir.is_dir():
             raise NotADirectoryError(cwd)
