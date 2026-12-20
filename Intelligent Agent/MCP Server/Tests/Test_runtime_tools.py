@@ -40,7 +40,7 @@ class RuntimeToolsTests(unittest.TestCase):
         result = self.tools["run_project_command"]("python", ["--version"])
         self.assertEqual(result["status"], "PASS")
     def test_engine_readiness_cli_is_an_explicit_safe_command_profile(self):
-        entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "agent.py"
+        entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "Engine.py"
         entry.parent.mkdir(parents=True)
         entry.write_text("print('readiness')", encoding="utf-8")
         with patch("runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
