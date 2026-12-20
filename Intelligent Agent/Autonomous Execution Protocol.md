@@ -18,7 +18,7 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 1. Read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`.
 2. Discover the connected MCP server and verify live handshake, tool discovery/invocation, workspace identity and actual permission boundaries.
 3. Start/check `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`; verify runtime imports, configuration and persistent task-state paths.
-4. Verify all 25 Engineer profiles in canonical order. For the first readiness run, perform a distinct bounded role-specific activation/assessment for every Engineer. A folder or instruction file existing is not proof of activation.
+4. Verify that all fixed Engineer profiles are discoverable and readable. Do not activate Engineers during readiness merely because they exist; task execution selects only relevant roles.
 5. Run mandatory runtime, persistence, tool-discovery/invocation and permission-boundary checks. QA Automation must execute real automated tests and capture commands, working directory, exit code, test counts and output. QA Testing must discover runnable application targets, launch applicable current EXE/application artifacts and perform real UI/workflow interactions. A directory listing is not an application launch.
 6. Intelligent Engine audits the captured evidence. Do not mark Development Ready until every mandatory applicable check has fresh evidence-backed PASS. Keep product development paused during the initial readiness-only run.
 
@@ -28,7 +28,7 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 2. **Inspect:** inspect the relevant project architecture, existing implementation, conventions, dependencies and current state before changing files. Reuse findings; avoid repeated full scans.
 3. **Plan:** decompose the task into deliverables, acceptance criteria, file ownership, dependencies, risks and verification steps. Keep project root clean.
 4. **Governance check:** Intelligent Engine validates scope, permissions, architecture constraints, risk and plan quality. It returns approval to proceed, required corrections or BLOCKED with evidence.
-5. **Activate all 25 Engineers:** For every DO Task, Intelligent Agent activates all 25 Engineers. Each independently assesses, monitors and proactively improves its own domain, then reports issues and improvement opportunities. Only Engineers whose domains require changes execute them; all changes stay within domain ownership and task scope. Intelligent Agent coordinates dependencies and collaboration.
+5. **Select relevant Engineers:** For every DO Task, Intelligent Agent analyzes requirements and activates only Engineers whose domains are relevant. Each selected Engineer independently assesses and executes its domain work, performs basic self-tests, and reports evidence. If a new dependency or defect crosses into another domain, Intelligent Agent activates that additional relevant Engineer. Unrelated Engineers are not activated.
 6. **Execute:** selected Engineers perform their own domain implementation. The connected IDE AI Agent carries out authorized host operations through MCP. Each Engineer reports changed files, decisions, completed work, risks and inspectable evidence.
 7. **Engineer self-test:** each implementing Engineer performs and records basic domain-specific tests, fixes its own defects and verifies the fixes.
 8. **Independent final QA:** QA Automation Engineer runs relevant automated tests/regressions. QA Testing Engineer performs independent manual, application, GUI and acceptance workflow checks where applicable. Both report evidence; neither takes ownership of product-code repairs.
@@ -43,7 +43,7 @@ The team contains exactly 25 roles in this canonical order:
 
 Architecture → UI-UX → AI-ML → Backend → Blockchain → Cross-Platform → Database → DevOps → Digital Twin → Frontend → Geospatial → Governance → Knowledge → Networking → Observability → Performance → Privacy → Quantum Computing → Release → Reliability → Robotics → Security → Sustaining → QA Automation → QA Testing.
 
-For every DO Task, all 25 Engineers must be activated in canonical order and perform a meaningful, independent domain assessment. Each activation record must contain a unique `execution_id`, exact role, role-specific actions and checks, and inspectable evidence; do not reuse generic or identical evidence. Engineers proactively identify defects, risks and improvement opportunities in their domains. Only the responsible/relevant Engineers implement changes; other Engineers report findings to Intelligent Agent. QA Automation and QA Testing remain responsible for independent final QA.
+For every DO Task, Intelligent Agent selects and activates only relevant Domain Engineers. Each selected Engineer performs meaningful role-specific work, basic self-testing, and evidence-backed reporting. Additional Engineers may be activated only when a real dependency, defect, or requirement makes their domain relevant. Unrelated Engineers are not activated. QA Automation and QA Testing perform independent final QA when applicable.
 
 Each Engineer owns only its assigned domain and authorized workspace. Full domain autonomy does not grant unrestricted OS, external-account, credential or production access.
 
@@ -76,7 +76,7 @@ Never bypass host permissions, authentication, sandboxing or security controls. 
 Development Ready requires fresh evidence for:
 - live MCP handshake and actual tool invocation;
 - current Engine startup and runtime checks;
-- all 25 distinct role-specific readiness activations in canonical order;
+- discovery of all fixed Engineer profiles and successful relevant-role routing capability;
 - task-state persistence and recovery checks;
 - tool discovery/invocation and permission-boundary enforcement;
 - actual automated QA execution;
