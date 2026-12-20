@@ -16,12 +16,21 @@ import Engine
 import unittest
 
 from Engine import (
-    build_next_action, classify_issue, evaluate_engineering_gate, evaluate_qa_gate,
+    build_next_action, classify_issue, evaluate_activation_gate, evaluate_engineering_gate, evaluate_qa_gate,
     validate_engineer_report,
 )
 
 
 class CoordinationManagerTests(unittest.TestCase):
+    def test_activation_gate_requires_all_25_role_acknowledgements(self):
+        task = {"activated_engineers": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
+                "engineer_assessments": ["Frontend Engineer", "QA Testing Engineer"]}
+        result = evaluate_activation_gate(task)
+        self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
+        self.assertEqual(len(result["missing"]), 23)
+        task["engineer_assessments"] = task["activated_engineers"]
+        self.assertEqual(evaluate_activation_gate(task)["status"], "PASS")
+
     def test_domain_engineer_report_requires_self_test_and_evidence(self):
         report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
                   "completed_work": "Fixed API", "evidence": ["api test output"],
