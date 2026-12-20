@@ -139,7 +139,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "orchestration_owner": "Intelligent Brain",
         "policy_source": "Intelligent Agent/Intelligent Brain/README.md",
         "workflow_policy_embedded": False,
-        "note": "Gateway metadata only. Intelligent Brain owns planning, 25/25 assessment gate, Engineer dispatch, task-state decisions, QA, recovery and completion."
+        "note": "Gateway metadata only. Intelligent Brain owns task-brief analysis, 25/25 assessment gate, Engineer dispatch and coordination; each APPLICABLE Engineer owns its technical plan. Brain owns task-state decisions, QA, recovery and completion."
     }
 
 
@@ -387,8 +387,10 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
             raise ValueError("Assessment evidence must be a structured JSON object.")
         if (not isinstance(assessment, dict)
                 or assessment.get("decision") not in {"APPLICABLE", "NOT_APPLICABLE"}
-                or not all(isinstance(assessment.get(key), list) for key in ("findings", "risks", "missing_requirements", "improvement_proposals"))):
-            raise ValueError("Assessment must include decision, findings, risks, missing_requirements and improvement_proposals.")
+                or not all(isinstance(assessment.get(key), list) for key in ("findings", "risks", "missing_requirements", "improvement_proposals"))
+                or (assessment.get("decision") == "APPLICABLE"
+                    and (not isinstance(assessment.get("technical_plan"), list) or not assessment.get("technical_plan")))): 
+            raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and a non-empty technical_plan when APPLICABLE.")
         if normalized != "PASS":
             raise ValueError("An assessment only counts toward 25/25 when status is PASS.")
         if engineer_name not in task["engineer_assessments"]:
