@@ -255,7 +255,7 @@ Submit one structured report only to Intelligent Agent through MCP tool submit_e
     elif engineer_name == "QA Automation Engineer":
         reporting = """
 ## QA activation rule
-You are activated with the full 25-Engineer task broadcast and acknowledge the task from your QA domain. Do not implement product code. After Domain Engineer work is reported, perform independent final QA checks and report actual results. Do not perform another Engineer’s domain work.
+You are activated with the full 25-Engineer task broadcast. Immediately acknowledge your task activation using MCP `record_agent_activity` with stage `assessment`, your exact Engineer name, status `PASS`, and evidence that your QA profile was loaded and QA scope was acknowledged. Do not implement product code. After Domain Engineer work is reported, perform independent final QA checks and report actual results. Do not perform another Engineer’s domain work.
 
 ## Mandatory reporting contract (Intelligent Agent)
 Submit your independent automated QA result only to Intelligent Agent through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine audits the evidence.
@@ -464,7 +464,7 @@ def submit_engineer_report(
     """Submit a Domain Engineer structured work report to Intelligent Agent via MCP."""
     task = _task(task_id)
     if engineer_name not in task.get("selected_engineers", []):
-        raise ValueError("Only a Domain Engineer selected by Intelligent Engine may submit this task report.")
+        raise ValueError("Only an activated Domain Engineer may submit this task report.")
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
     normalized = status.strip().upper()
@@ -503,7 +503,7 @@ def submit_engineer_report(
     task.setdefault("engineer_reports", {})[engineer_name] = report
     _save_session()
     return {"stored": True, "report": report,
-            "report_destination": "Intelligent Engine via MCP; MCP retains raw evidence only."}
+            "report_destination": "Intelligent Agent via MCP; MCP retains raw evidence only."}
 
 
 @mcp.tool()
@@ -610,7 +610,6 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "activation_responses_required": len(task.get("activated_engineers", selected)),
         "engineers_assessed": len(task["engineer_assessments"]),
         "engineers_required": len(selected),
-        "activation_responses_required": len(task.get("activated_engineers", selected)),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
         "engineer_reports": task.get("engineer_reports", {}),
         "file_ownership": task.get("file_ownership", {}),
