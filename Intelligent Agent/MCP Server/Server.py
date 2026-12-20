@@ -417,7 +417,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     _save_session()
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
             "activated_domain_engineers": selected, "qa_engineers_for_final_verification": ENGINEER_NAMES[23:],
-            "activated_engineer_count": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
+            "activated_engineer_count": len(ENGINEER_NAMES), "required_activation_responses": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
             "note": "All 23 Domain Engineers independently decide and execute justified in-domain work in the same task pass; irrelevant domains report NOT_APPLICABLE. QA Engineers perform independent final QA after implementation. MCP stores evidence only."}
 
 
@@ -434,9 +434,12 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         raise ValueError("Invalid activity status.")
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
-    selected = task.get("selected_engineers", ENGINEER_NAMES)
-    if stage in {"assessment", "self_test"} and engineer_name not in selected:
-        raise ValueError(f"{engineer_name} is not selected for this task.")
+    selected = task.get("selected_engineers", ENGINEER_NAMES[:23])
+    activated = task.get("activated_engineers", selected)
+    if stage == "assessment" and engineer_name not in activated:
+        raise ValueError(f"{engineer_name} is not activated for this task.")
+    if stage == "self_test" and engineer_name not in selected:
+        raise ValueError(f"{engineer_name} is not an implementation-domain Engineer for this task.")
     if stage == "assessment" and engineer_name not in task["engineer_assessments"]:
         task["engineer_assessments"].append(engineer_name)
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
@@ -560,8 +563,10 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "selected_engineers": selected,
         "activated_engineers": task.get("activated_engineers", selected),
         "activated_engineer_count": len(task.get("activated_engineers", selected)),
+        "activation_responses_required": len(task.get("activated_engineers", selected)),
         "engineers_assessed": len(task["engineer_assessments"]),
         "engineers_required": len(selected),
+        "activation_responses_required": len(task.get("activated_engineers", selected)),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
         "engineer_reports": task.get("engineer_reports", {}),
         "host_operations": task.get("host_operations", []),
