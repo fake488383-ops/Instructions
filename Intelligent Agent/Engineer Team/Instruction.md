@@ -130,7 +130,7 @@ Intelligent Engine reviews tool usage. A tool unused for 30 consecutive days may
 
 ## Coordinated workflow
 
-1. On initial Follow Agent verification, the Intelligent Agent verifies MCP, Engine, all Engineer profile paths, and relevant-role routing capability. It does not activate all Engineers. It does not install a predefined basic QA toolset.
+1. On initial Follow Agent verification, the Intelligent Agent enters READINESS_ONLY mode, verifies the ten readiness areas in the Autonomous Execution Protocol, and activates all 25 Engineers individually in canonical order for bounded self-checks only. No product implementation is assigned. It installs only genuinely required missing tools and does not install a predefined QA toolset.
 2. Intelligent Agent broadcasts the same task brief and relevant project context to all 25 Engineers. All 23 Domain Engineers independently decide their own domain contribution; QA Engineers acknowledge the task and reserve independent QA execution for after implementation.
 3. Each Domain Engineer independently determines its own domain contribution. Relevant Engineers immediately implement and self-test their own work; irrelevant Engineers submit a reasoned NOT_APPLICABLE report. No Engineer may modify another domain's specialist work.
 4. Engineers may work in parallel only when their actual file sets do not overlap. A shared-file edit requires an explicit single writer/owner; other Engineers provide findings or wait for that owner. This is a file-write safety rule, not a separate planning phase.
