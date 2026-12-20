@@ -1908,6 +1908,136 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "execution_claim": "This is an executable verification handoff, not evidence that checks have already passed. Product development is explicitly prohibited during this sequence."
     }
 
+def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
+                                    session: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Return one evidence-driven next action; the connected IDE agent executes it."""
+    current_session = session if session is not None else load_readiness_evidence()
+    current = readiness if readiness is not None else evaluate_readiness(current_session)
+    connection = current_session.get("agent_connection")
+    if not isinstance(connection, dict) or not connection.get("verified_at"):
+        return {
+            "state": "ACTION_REQUIRED", "action_id": "readiness:connect",
+            "owner": "Connected IDE AI Agent", "operation": "VERIFY_LIVE_MCP_CONNECTION",
+            "mcp_calls": [{"tool": "verify_agent_connection", "arguments": {"client_name": AI_AGENT_NAME}}],
+            "then": "Call Brain.py --readiness-next again."
+        }
+    if current.get("local_audit_status") != "PASS":
+        return {
+            "state": "ACTION_REQUIRED", "action_id": "readiness:local-audit",
+            "owner": "Connected IDE AI Agent", "operation": "RUN_LOCAL_READINESS_AUDIT",
+            "mcp_calls": [
+                {"tool": "system_status", "arguments": {}},
+                {"tool": "get_system_capabilities", "arguments": {}},
+                {"tool": "list_engineers", "arguments": {}},
+                {"tool": "run_readiness_audit", "arguments": {}}
+            ],
+            "then": "Call Brain.py --readiness-next again."
+        }
+
+    runtime_records = current_session.get("runtime_checks") or {}
+    missing_runtime = current.get("runtime_checks", {}).get("missing_or_failed", [])
+    plan_name = "brain_plan_generation_no_execution"
+    if plan_name in missing_runtime:
+        return {
+            "state": "ACTION_REQUIRED", "action_id": "readiness:plan",
+            "owner": "Intelligent Brain", "operation": "GENERATE_AND_RECORD_READINESS_PLAN",
+            "command": "python \"Intelligent Agent/Intelligent Brain/Runtime/Brain.py\" --readiness-plan",
+            "record_tool": "record_runtime_check",
+            "record_arguments": {"check_name": plan_name, "status": "PASS",
+                "evidence": "<JSON containing actual command output and verification_plan>"},
+            "evidence_contract": {
+                "mode": "READINESS_ONLY", "verification_plan_generated": True,
+                "development_task_created": False, "product_source_files_modified": [],
+                "verification_plan_required_fields": ["checks", "owners", "evidence_requirements", "repair_retest_order"]
+            },
+            "guard": "Run the command first. Record PASS only after capturing its actual structured output."
+        }
+
+    missing_roles = current.get("engineer_profiles", {}).get("missing_or_failed", [])
+    if missing_roles:
+        role = missing_roles[0]
+        return {
+            "state": "ACTION_REQUIRED", "action_id": "readiness:activate:" + role,
+            "owner": role, "operation": "ACTIVATE_ONE_ENGINEER_FOR_READINESS_ONLY",
+            "engineer": role,
+            "mcp_sequence": [
+                {"tool": "get_engineer_instructions", "arguments": {"engineer_name": role}},
+                {"tool": "record_engineer_activation", "arguments": {
+                    "engineer_name": role, "execution_id": "GENERATE_UNIQUE_EXECUTION_ID",
+                    "activation": "Actual role-specific readiness response after instruction review",
+                    "actions": ["Load and review own instructions", "Perform bounded domain readiness self-check"],
+                    "checks": [
+                        {"name": "profile_read", "result": "PASS", "evidence": "Actual instruction content loaded and reviewed"},
+                        {"name": "role_response", "result": "PASS", "evidence": "Actual role-specific response and self-check captured"}
+                    ], "status": "PASS"
+                }}
+            ],
+            "guard": "Do not submit the activation record until both checks actually pass; otherwise record truthful FAIL or BLOCKED.",
+            "then": "Call Brain.py --readiness-next again and process the next role in canonical order."
+        }
+
+    if missing_runtime:
+        check_name = missing_runtime[0]
+        existing = runtime_records.get(check_name, {})
+        if isinstance(existing, dict) and str(existing.get("status", "")).upper() in {"FAIL", "BLOCKED"}:
+            return {
+                "state": "RECOVERY_REQUIRED", "action_id": "readiness:recover:" + check_name,
+                "owner": "Intelligent Brain", "operation": "DIAGNOSE_REPAIR_SELF_TEST_QA_RETEST_REAUDIT",
+                "failed_check": check_name, "failure_evidence": existing.get("evidence", ""),
+                "required_sequence": [
+                    "Diagnose actual failure from command output/logs.",
+                    "Assign the narrowest owning Engineer; connected IDE AI Agent performs authorized host operations.",
+                    "Repair only within the owning domain and READINESS_ONLY scope.",
+                    "Run Engineer self-test, targeted QA retest and relevant regression tests.",
+                    "Record fresh evidence; never replace a failure with unsupported PASS.",
+                    "Run a fresh Brain audit and request the next action."
+                ],
+                "product_source_changes_forbidden": True
+            }
+        return {
+            "state": "ACTION_REQUIRED", "action_id": "readiness:check:" + check_name,
+            "owner": "Connected IDE AI Agent with Intelligent Brain coordination",
+            "operation": "EXECUTE_RUNTIME_CHECK_AND_RECORD_EVIDENCE",
+            "check_name": check_name,
+            "check_definition": build_readiness_execution_directive(current).get("runtime_check_definitions", {}).get(check_name, ""),
+            "record_tool": "record_runtime_check",
+            "record_arguments": {"check_name": check_name, "status": "PASS",
+                "evidence": "<JSON evidence from the actual executed check>"},
+            "guard": "Do not record PASS until the complete evidence contract is satisfied. Record FAIL with exact output otherwise."
+        }
+
+    return {
+        "state": "COMPLETE", "action_id": "readiness:final-audit",
+        "owner": "Intelligent Brain", "operation": "FINAL_FRESH_READINESS_AUDIT",
+        "result": current.get("status", "UNKNOWN"),
+        "development_ready": bool(current.get("development_ready")),
+        "next": "Render the evidence-backed final report; development remains paused unless development_ready is true."
+    }
+
+
+def build_readiness_plan() -> dict[str, Any]:
+    """Generate the structured READINESS_ONLY plan from the current Brain policy."""
+    readiness = evaluate_readiness_from_file()
+    directive = build_readiness_execution_directive(readiness)
+    return {
+        "mode": "READINESS_ONLY", "verification_plan_generated": True,
+        "development_task_created": False, "product_source_files_modified": [],
+        "verification_plan": {
+            "checks": directive["runtime_check_definitions"],
+            "owners": ["Intelligent Brain", "Connected IDE AI Agent", "All 25 Engineers",
+                       "QA Automation Engineer", "QA Testing Engineer"],
+            "evidence_requirements": ["Fresh MCP handshake and local profile audit",
+                "25 role-specific activation records", "Actual command/tool output and exit codes",
+                "Engineer self-test, QA retest and fresh Brain audit evidence"],
+            "repair_retest_order": ["Capture failure evidence", "Diagnose root cause",
+                "Assign narrowest owning Engineer", "Repair within READINESS_ONLY scope",
+                "Engineer self-test", "QA targeted and regression retest",
+                "Persist evidence", "Fresh Intelligent Brain audit"]
+        },
+        "next_action": dispatch_next_readiness_action(readiness)
+    }
+
+
 def evaluate_readiness_workflow() -> dict[str, Any]:
     """Evaluate the latest evidence and return the next automatic readiness actions."""
     readiness = evaluate_readiness_from_file()
@@ -1922,6 +2052,7 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
         "next_action": ("All readiness gates passed. Verification is complete; wait for a separate user development task."
             if ready else "Continue READINESS_ONLY: complete missing checks; route every framework/test/MCP/verification failure through Intelligent Agent to its owning Engineer; require repair, self-test, QA retest and fresh Intelligent Brain audit; prove plan generation and the controlled self-healing loop. Never modify product/application source or start development."),
         "execution_directive": directive,
+        "dispatch": dispatch_next_readiness_action(readiness),
     }
 
 # --- Intelligent Brain internal: CLI entry point ---
@@ -1935,17 +2066,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Intelligent Brain readiness and task workflow")
     parser.add_argument("prompt", nargs="?", help="Development task or Follow AGENTS.md readiness request")
     parser.add_argument("--task-status", dest="task_id", help="Evaluate stored MCP evidence for an existing task")
-    parser.add_argument("--readiness-status", action="store_true", help="Evaluate readiness evidence and return the next automatic checks")
+    parser.add_argument("--readiness-status", action="store_true", help="Evaluate persisted readiness evidence")
+    parser.add_argument("--readiness-next", action="store_true", help="Return the single next evidence-driven readiness action")
+    parser.add_argument("--readiness-plan", action="store_true", help="Generate the structured READINESS_ONLY verification plan")
     args = parser.parse_args()
 
-    if args.readiness_status:
+    if args.readiness_plan:
+        result = build_readiness_plan()
+    elif args.readiness_next:
+        result = dispatch_next_readiness_action()
+    elif args.readiness_status:
         result = evaluate_readiness_workflow()
     elif args.task_id:
         result = evaluate_task_workflow(args.task_id)
     elif args.prompt:
         result = prepare_workflow(args.prompt)
     else:
-        parser.error("Provide a prompt or --task-status TASK_ID.")
+        parser.error("Provide a prompt, --task-status TASK_ID, --readiness-plan, --readiness-next, or --readiness-status.")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
