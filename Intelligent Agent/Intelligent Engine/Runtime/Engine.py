@@ -1155,7 +1155,6 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
             "generated_at": report.get("generated_at"),
         }),
         ("Engineer Activation (25/25)", report.get("activation_gate", {})),
-        ("Engineer Activation (25/25)", report.get("activation_gate", {})),
         ("Before / After Comparison", report.get("before_after", "Not supplied")),
         ("Engineering Work Summary", report.get("engineering_summary", report.get("evidence", []))),
         ("QA Testing & Verification", qa_details),
