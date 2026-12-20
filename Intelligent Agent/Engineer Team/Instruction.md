@@ -32,9 +32,7 @@ The team has exactly 25 roles. Existing Engineer folder names and files are pres
 
 Every Engineer is the independent owner of its title-defined professional domain. Its title and domain definition establish its responsibilities; the user and IDE AI Agent must not enumerate routine duties, steps, architecture, files, folders, tools, or technical choices.
 
-For each task, the Intelligent Agent identifies and assigns only the Engineers whose domains are relevant. An Engineer may identify an additional necessary domain dependency and request/trigger coordination through the Intelligent Agent. Unrelated Engineers must not be invoked merely to follow the roster order.
-
-Each assigned Engineer independently inspects relevant project context, decides justified analysis depth, identifies risks and dependencies, selects its approach and tools, implements its domain work, performs its own basic/domain-level testing, fixes issues within the Owner's standing authorization, and reports actual evidence. A reasoned NO_CHANGE result is valid; silent skipping is not.
+ For every normal development task, Intelligent Agent activates all 23 Domain Engineers together with the same task brief and relevant project context; it does not preselect which domains are relevant or prescribe each Engineer's solution. Each Domain Engineer independently inspects the task and project, decides whether its own domain has useful work or improvement to contribute, and immediately performs any justified implementation strictly within that domain. If no domain work is justified, it submits NO_CHANGE with a clear NOT_APPLICABLE rationale; it must not invent work. Each Engineer performs its own basic tests and reports actual changes/evidence. The two QA Engineers are activated for independent final QA after domain implementation; they never implement product code.
 
 ## STRICT DOMAIN OWNERSHIP — NON-NEGOTIABLE BOUNDARY
 
@@ -78,7 +76,7 @@ After relevant implementation Engineers finish their work and report self-test e
 
 QA Automation Engineer and QA Testing Engineer are the designated owners of final QA. Other Engineers must not transfer their own basic testing responsibility to QA, and must not claim that their own checks constitute final independent QA.
 
-The final result is issued only after the selected Engineer self-tests and both relevant final QA stages have reported their outcomes. If one QA stage is not applicable, the reason and evidence must be explicitly recorded. QA Engineers report findings only to Intelligent Engine; Intelligent Engine analyzes each defect, assigns the fix to the responsible Domain Engineer, verifies the Engineer's self-check evidence, and reactivates the relevant QA Engineer(s) for retesting. QA Engineers must not directly assign development fixes to Domain Engineers.
+The final result is issued only after all 23 Domain Engineers have submitted valid reports (PASS for completed domain work or NO_CHANGE with a NOT_APPLICABLE rationale), all required self-tests pass, and both independent QA stages have reported their outcomes. If one QA stage is not applicable, the reason and evidence must be explicitly recorded. QA Engineers report findings only to Intelligent Engine; Intelligent Engine analyzes each defect, assigns the fix to the responsible Domain Engineer, verifies the Engineer's self-check evidence, and reactivates the relevant QA Engineer(s) for retesting. QA Engineers must not directly assign development fixes to Domain Engineers.
 
 ## Mandatory Task Final Report after every pause or stop
 
@@ -133,13 +131,13 @@ Intelligent Engine reviews tool usage. A tool unused for 30 consecutive days may
 ## Coordinated workflow
 
 1. On initial Follow Agent verification, the Intelligent Agent verifies MCP, Engine, all Engineer profile paths, and relevant-role routing capability. It does not activate all Engineers. It does not install a predefined basic QA toolset.
-2. The Intelligent Agent analyzes the development task and selects only the relevant domain Engineers.
-3. The Intelligent Agent coordinates dependencies, shared-file ownership, and execution order; independent work may run in parallel where safe.
-4. Each assigned Engineer autonomously performs its domain work and its own basic testing, fixes issues, and submits evidence.
-5. QA Automation Engineer selects and performs final independent end-to-end automated testing using tools required by the actual project/task.
-6. QA Testing Engineer selects and performs final independent end-to-end manual/application testing using tools required by the actual project/task.
-7. Both QA Engineers are final-testing owners when their testing modes apply. They may work in parallel or in a coordinated sequence; neither replaces the other's responsibility. QA failures are routed to the responsible Engineer for correction, self-retesting, and QA retesting.
-8. The Intelligent Agent issues the final evidence-based result after required QA outcomes, clearly separating Engineer self-test results and QA Automation/QA Testing results.
+2. Intelligent Agent sends the same task brief and relevant project context to all 23 Domain Engineers and activates them for independent domain decisions; it does not decide which domains should contribute.
+3. Each Domain Engineer independently determines its own domain contribution. Relevant Engineers immediately implement and self-test their own work; irrelevant Engineers submit a reasoned NO_CHANGE / NOT_APPLICABLE report. No Engineer may modify another domain's specialist work.
+4. Engineers may work in parallel only when their actual file sets do not overlap. A shared-file edit requires an explicit single writer/owner; other Engineers provide findings or wait for that owner. This is a file-write safety rule, not a separate planning phase.
+5. Intelligent Agent coordinates only concrete collisions or dependencies discovered during work; it does not combine or rewrite Engineers' independent technical decisions.
+6. After Domain Engineer reports are submitted, QA Automation Engineer performs independent automated QA and QA Testing Engineer performs independent manual/application QA. Neither implements product fixes.
+7. QA defects are reported to Intelligent Agent, which reactivates only the responsible Domain Engineer. The Engineer fixes and self-tests; QA retests. Repeat until resolved or genuinely blocked.
+8. Intelligent Engine validates scope, reports, evidence, self-tests and QA gates; Intelligent Agent presents the final evidence-based Task Final Report.
 
 No Engineer may claim completion without evidence. Documentation alone does not make a capability operational; the connected IDE AI Agent execution adapter, tool access, and runtime permission enforcement must exist and work.
 
