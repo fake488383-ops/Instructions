@@ -97,6 +97,32 @@ class RuntimeToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.tools["launch_project_application"]("../outside.exe")
 
+    def test_workspace_mutation_is_blocked_until_all_25_assessments(self):
+        state_path = self.root / "Intelligent Agent" / "Intelligent Brain" / "runtime" / "state" / "mcp_evidence.json"
+        state_path.parent.mkdir(parents=True)
+        task = {"created_at": "2026-12-20T12:00:00+00:00", "activities": []}
+        state_path.write_text(json.dumps({"tasks": {"T-GATE": task}}), encoding="utf-8")
+        gated = FakeMCP()
+        gated_policy = self.root / "runtime" / "gated_permissions.json"
+        register_runtime_tools(gated, self.root, gated_policy, state_path)
+        with self.assertRaises(PermissionError):
+            gated.tools["workspace_write_file"]("src/blocked.txt", "no write before 25/25")
+        roles = [
+            "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
+            "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
+            "Digital Twin Engineer", "Frontend Engineer", "Geospatial Systems Engineer",
+            "Governance Engineer", "Knowledge Engineer", "Networking Engineer", "Observability Engineer",
+            "Performance Engineer", "Privacy Engineer", "Quantum Computing Engineer", "Release Engineer",
+            "Reliability Engineer", "Robotics Engineer", "Security Engineer", "Sustaining Engineer",
+            "QA Automation Engineer", "QA Testing Engineer",
+        ]
+        for role in roles:
+            evidence = json.dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
+                                   "missing_requirements": [], "improvement_proposals": []})
+            task["activities"].append({"stage": "assessment", "actor": role, "status": "PASS", "evidence": evidence})
+        state_path.write_text(json.dumps({"tasks": {"T-GATE": task}}), encoding="utf-8")
+        self.assertEqual(gated.tools["workspace_write_file"]("src/allowed.txt", "after 25/25")["status"], "WRITTEN")
+
     def test_denied_permission_stays_denied(self):
         result = self.tools["request_permission"]("browser.automation", "Need browser test")
         denied = review_request(self.policy, result["request"]["request_id"], "DENY", "Not approved")
