@@ -234,6 +234,7 @@ def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
 def evaluate_execution_clearances(
     task: dict[str, Any],
     completed_deliverables: list[dict[str, Any]] | None = None,
+    coordination_dependencies: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Coordinate Engineer-owned plans and return dependency-based per-role execution clearance."""
     required = task.get("selected_engineers", list(DOMAIN_ENGINEERS))
@@ -278,10 +279,33 @@ def evaluate_execution_clearances(
             continue
         plans[role] = payload
 
-    graph = {
-        role: {str(dep["engineer"]) for dep in payload["execution_dependencies"]
-               if dep["engineer"] in plans}
+    dependencies_by_role = {
+        role: list(payload["execution_dependencies"])
         for role, payload in plans.items()
+    }
+    inferred_edges = coordination_dependencies if coordination_dependencies is not None else task.get("coordination_dependencies", [])
+    for edge in inferred_edges:
+        if not isinstance(edge, dict):
+            continue
+        dependent = edge.get("engineer")
+        prerequisite = edge.get("prerequisite_engineer")
+        deliverable = edge.get("deliverable")
+        reason, evidence = edge.get("reason"), edge.get("evidence")
+        if (dependent in dependencies_by_role and isinstance(prerequisite, str) and prerequisite.strip()
+                and isinstance(deliverable, str) and deliverable.strip()
+                and isinstance(reason, str) and reason.strip()
+                and isinstance(evidence, str) and evidence.strip()
+                and str(edge.get("required_state", "COMPLETED")).upper() in {"COMPLETED", "APPROVED"}):
+            dependencies_by_role[dependent].append({
+                "engineer": prerequisite, "deliverable": deliverable,
+                "required_state": str(edge.get("required_state", "COMPLETED")).upper(),
+                "coordination_reason": reason, "coordination_evidence": evidence,
+            })
+
+    graph = {
+        role: {str(dep["engineer"]) for dep in dependencies_by_role[role]
+               if dep["engineer"] in plans}
+        for role in plans
     }
     visiting: set[str] = set()
     visited: set[str] = set()
@@ -317,10 +341,10 @@ def evaluate_execution_clearances(
     clearances = []
     for role, payload in plans.items():
         if role in cyclic:
-            clearances.append({"engineer": role, "state": "BLOCKED", "decision": "BLOCKED", "approved_files": [], "execution_dependencies": payload["execution_dependencies"], "reason": "Circular Engineer dependency detected."})
+            clearances.append({"engineer": role, "state": "BLOCKED", "decision": "BLOCKED", "approved_files": [], "execution_dependencies": dependencies_by_role[role], "reason": "Circular Engineer dependency detected."})
             continue
         unmet = []
-        for dep in payload["execution_dependencies"]:
+        for dep in dependencies_by_role[role]:
             owner, deliverable = dep["engineer"], dep["deliverable"]
             required_state = str(dep.get("required_state", "COMPLETED")).upper()
             actual = completed.get((owner, deliverable))
@@ -348,6 +372,8 @@ def evaluate_execution_clearances(
         "blocked_or_waiting": pending,
         "coordination_owner": "Intelligent Agent",
         "technical_plan_owner": "Each APPLICABLE Domain Engineer",
+        "coordination_dependencies_owner": "Intelligent Agent; inferred edges require reason and evidence",
+        "global_coordination_status_does_not_block_ready_deliverables": True,
     }
 
 
