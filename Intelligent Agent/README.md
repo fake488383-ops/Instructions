@@ -39,7 +39,22 @@ The protected project-root `AGENTS.md` is the discovery entry point and must nev
 
 `Runtime/Engine.py` is the Engine runtime. The connected IDE AI Agent performs authorized host actions through MCP, while Intelligent Agent manages the operational workflow. Engine recommendations/contracts are not proof of execution; only captured operation evidence counts.
 
-For the first connected run, perform READINESS_ONLY verification. Activate all 25 Engineers individually in canonical order for bounded readiness self-checks; do not assign product implementation. Intelligent Engine may generate a verification plan only; it must not create or execute a development task. Verify Tool Manager required-tool discovery/install/invocation and cleanup audit, QA Automation framework tests plus read-only project inventory, and QA Testing inspection/build/launch of existing targets (or evidence-backed NOT_APPLICABLE for an empty project). Repair only Intelligent Agent/Engine/MCP/Tool Manager/verification infrastructure; never modify product/application source code during readiness.
+For the first connected run, perform READINESS_ONLY verification. This is a framework-and-environment readiness check, not a development task. Verify these ten areas with fresh, inspectable evidence:
+
+1. **MCP connection:** confirm the server starts, the live handshake succeeds, tools are discovered, and at least the required tools are actually invoked successfully.
+2. **Project environment:** confirm the connected workspace identity and project root, workspace read/write permissions, path resolution, runtime locations and applicable host permission boundaries.
+3. **Intelligent Agent:** verify its startup/discovery, task intake, readiness-mode control, orchestration boundaries, progress/state handling and reporting path without creating a development task.
+4. **Intelligent Engine:** start/check `Intelligent Agent/Intelligent Engine/Runtime/Engine.py`; verify imports, configuration, persistent state, governance rules, evidence validation and readiness gates. The Engine may produce a verification plan only; it must not execute product work.
+5. **All 25 Engineers:** verify every profile exists, then activate each Engineer individually in canonical order for a bounded readiness self-check. Require a real response, correct domain identity/boundaries, permission awareness and inspectable activation evidence. Do not assign implementation.
+6. **Tool Management:** discover existing tools, identify only genuinely required missing tools, install only those within authorized managed scope, verify version and real invocation, and perform the cleanup/dependency-safety audit. Do not install an arbitrary baseline or delete anything merely because it is unused.
+7. **File ownership and project cleanliness:** verify single-writer file claims, claim/release behavior, workspace containment, approved artifact locations, clean project root and unchanged protected `AGENTS.md`.
+8. **QA Automation:** execute the Intelligent Agent framework's actual automated tests, record commands, working directories, exit codes, pass/fail counts and inspectable output; also perform a read-only inventory of existing project assets.
+9. **QA Testing:** independently inspect the project, identify existing build targets and application test requirements, and determine whether a real application/UI test is applicable. Do not modify product code.
+10. **Build and application:** execute every discovered applicable existing build target; if a runnable application exists, launch the correct existing artifact and perform real GUI/workflow interactions. If the project is empty or has no runnable target, record evidence-backed `NOT_APPLICABLE`; never invent a build or claim an application launch.
+
+**Failure and final-gate rules:** Diagnose failures before retrying. Prove recovery only with a controlled fault in a disposable Intelligent Agent test/runtime fixture; repair and retest framework infrastructure only. If an existing product build fails, use `DIAGNOSTIC_ONLY` reporting and do not modify product/application source. Intelligent Engine must independently audit all evidence. Any mandatory check that is FAIL, BLOCKED, missing, stale or unverifiable keeps the result NOT READY. A check may be NOT_APPLICABLE only with concrete discovery evidence. Keep product development paused throughout readiness verification.
+
+If the project is empty, report the applicable build/application checks as NOT_APPLICABLE and offer the owner the choices to provide existing project files, separately authorize a new development task, or leave the project empty. Never choose automatically.
 
 ## Required reading order
 
