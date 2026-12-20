@@ -166,8 +166,8 @@ class FastWorkflowTests(unittest.TestCase):
 
 
     def test_follow_agents_returns_executable_sequence_for_connected_agent(self):
-        with patch("Engine.run_due_cleanup", return_value={"status": "SKIPPED"}), patch(
-            "Engine.evaluate_readiness_from_file",
+        with patch.object(workflow, "run_due_cleanup", return_value={"status": "SKIPPED"}), patch.object(
+            workflow, "evaluate_readiness_from_file",
             return_value={
                 "status": "VERIFICATION_INCOMPLETE", "development_ready": False,
                 "engineer_profiles": {"missing_or_failed": ["Architecture Engineer"]},
