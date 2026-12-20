@@ -1,6 +1,6 @@
 # Engineer Reporting Contract
 
-All 25 Engineer roles report to **Intelligent Engine only**. No Domain Engineer reports to another Engineer, QA Engineer, or the connected AI Agent as their manager.
+Only task-selected Engineers submit reports to Intelligent Engine for evidence validation. Intelligent Agent owns task coordination and repair dispatch. No Engineer reports to another Engineer or takes cross-domain ownership.
 
 ## Domain Engineer reports
 Each selected Domain Engineer submits a structured report through MCP tool `submit_engineer_report`:
