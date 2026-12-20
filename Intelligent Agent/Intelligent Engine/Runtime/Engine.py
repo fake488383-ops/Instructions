@@ -627,7 +627,7 @@ def create_plan(prompt: str) -> dict[str, Any]:
         "planning_status": "REQUESTED",
         "required_decisions": [
             "Analyze the existing project and user acceptance criteria",
-            "Choose architecture and exact file locations before editing",
+            "Architecture Engineer independently decides architecture and structural file ownership within its domain",
             "Activate all 23 Domain Engineers; each independently decides applicability and immediately performs justified in-domain work",
             "Identify required tools and verify them before installation",
             "Define automated and practical QA acceptance checks",
@@ -646,7 +646,7 @@ QA_ROLES = ("QA Automation Engineer", "QA Testing Engineer")
 
 
 def engineer_self_test_gate(engineer_results):
-    """Gate final QA on only the domain Engineers selected for this task."""
+    """Gate final QA after all 23 Domain Engineers have submitted their domain reports."""
     if not isinstance(engineer_results, list) or not engineer_results:
         return {
             "status": "BLOCKED",
