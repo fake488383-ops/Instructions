@@ -26,7 +26,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **ENGINEER SUMMARY:** Har active Engineer ka naam aur bohat mukhtasar contribution do; sirf kaam/feature ka naam likho, tafseel nahi.
 - **TESTING SUMMARY:** Har test ki row mein actual testing tool, testing type, child feature, latency with unit, test count aur actual PASS/FAIL status show karo.
 - **EXECUTION SUMMARY:** Har launched EXE (Debug/Release) ki separate row banao; `Execution Type` mein actual EXE name aur `MATRIX` mein Startup, CPU, RAM, GPU aur Disk I/O ki values unki headings ke saamne show karo; `Status` mein actual PASS/FAIL do.
-- **PROBLEM & SOLUTION:** Har problem aur uska short solution same numbering (`1.`, `2.`...) ke saath likho. Koi problem na ho to dono fields mein `None` likho. Unresolved problem ko solved na dikhao.
+- **PROBLEM & SOLUTION:** List each problem and its short solution using matching numbers (`1.`, `2.`...). If there are no problems, write `None` in both fields. Never mark an unresolved problem as solved.
 - **SUGGESTION SUMMARY:** 7 suggestions do; `Feature Name` aur `Feature Description` placeholders ko actual feature name aur 1–1.5 line ki Roman Urdu benefit description se replace karo; number 8 hamesha `Apply All` ho.
 
 
