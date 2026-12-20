@@ -5,7 +5,7 @@ Yeh single universal MCP Server hai. MCP-compatible IDE AI clients isi server se
 ## Responsibilities
 
 - MCP communication, tool discovery, workspace access, scoped host operations aur raw evidence persistence.
-- Intelligent Agent task intake, all-23 Engineer activation, execution coordination aur defect routing own karta hai. Intelligent Engine governance, evidence validation, QA gates aur readiness/completion verification own karta hai.
+- Intelligent Agent task intake, all-25 role activation, execution coordination aur defect routing own karta hai. Intelligent Engine governance, evidence validation, QA gates aur readiness/completion verification own karta hai.
 - Connected IDE AI Agent host par commands, builds, installs, application launch aur GUI interaction karta hai.
 - Fixed team mein exactly 25 Engineers hain: 23 domain owners aur 2 independent QA owners.
 
