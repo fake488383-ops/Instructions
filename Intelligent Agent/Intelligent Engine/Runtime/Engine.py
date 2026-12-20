@@ -694,7 +694,7 @@ def engineer_self_test_gate(engineer_results):
             )
             if not valid:
                 failures.append(f"{role}: PASS missing valid self_test checks/evidence")
-        elif status == "NO_CHANGE" and isinstance(item.get("rationale"), str) and item["rationale"].strip():
+        elif status in {"NO_CHANGE", "NOT_APPLICABLE"} and isinstance(item.get("rationale"), str) and item["rationale"].strip():
             pass
         else:
             failures.append(f"{role}: self-test status is {status}")
@@ -706,7 +706,7 @@ def engineer_self_test_gate(engineer_results):
         "ready_for_final_qa": not failures,
         "results": normalized,
         "failures": failures,
-        "reason": "All selected Engineers passed self-verification or recorded justified NO_CHANGE."
+        "reason": "All 23 Domain Engineers passed self-verification or recorded justified NOT_APPLICABLE."
         if not failures else "Final QA must not start until every selected Engineer self-test is resolved.",
     }
 
@@ -845,7 +845,7 @@ def qa_gate(engineer_results, automation_result, manual_result):
                 "QA Automation Engineer": automation_result,
                 "QA Testing Engineer": manual_result,
             },
-            "rule": "Final QA is gated until every selected domain Engineer provides passing self-tests or justified NO_CHANGE.",
+            "rule": "Final QA is gated until all 23 Domain Engineers provide passing self-tests or justified NOT_APPLICABLE reports.",
         }
 
     results = {
@@ -1555,7 +1555,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
         "execution_contract": _fast_execution_contract(),
         "lifecycle_maintenance": maintenance,
         "next_step": (
-            "The connected IDE AI Agent must consume this contract, select only relevant Engineers, "
+            "The connected IDE AI Agent must consume this contract, activate all 23 Domain Engineers and allow each to decide its own applicability, "
             "dispatch independent work in parallel, respect dependencies/conflicting file ownership, "
             "complete Engineer self-tests, then run both final-QA tracks and report evidence. "
             "This preparation response does not claim that execution has started or completed."
