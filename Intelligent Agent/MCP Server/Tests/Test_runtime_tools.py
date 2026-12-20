@@ -45,7 +45,7 @@ class RuntimeToolsTests(unittest.TestCase):
         entry.write_text("print('readiness')", encoding="utf-8")
         with patch("runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
             result = self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Intelligent Engine/agent.py", "--readiness-status"]
+                "python", ["Intelligent Agent/Intelligent Engine/Runtime/Engine.py", "--readiness-status"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("VERIFICATION_INCOMPLETE", result["stdout"])
