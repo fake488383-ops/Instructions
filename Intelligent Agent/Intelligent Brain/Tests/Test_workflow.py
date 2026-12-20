@@ -172,29 +172,73 @@ class CoordinationManagerTests(unittest.TestCase):
         self.assertEqual(classify_issue("Backend Engineer")["owner"], "Backend Engineer")
 
     def test_qa_failure_creates_engine_owned_repair_assignment(self):
-        task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
+        activation_activities = [
+            {
+                "stage": "activation",
+                "actor": role,
+                "status": "PASS",
+                "evidence": "Role activated",
+            }
+            for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)
+        ]
+        assessment_activities = []
+        for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES):
+            payload = {
+                "decision": "APPLICABLE",
+                "findings": ["reviewed"],
+                "risks": [],
+                "missing_requirements": [],
+                "improvement_proposals": [],
+            }
+            if role not in Brain.QA_ROLES:
+                payload.update({
+                    "technical_plan": ["Review and plan domain-owned work"],
+                    "execution_dependencies": [],
+                    "planned_files": [],
+                })
+            assessment_activities.append({
+                "stage": "assessment",
+                "actor": role,
+                "status": "PASS",
+                "evidence": __import__("json").dumps(payload),
+            })
+
+        task = {
+            "task_id": "t1",
+            "selected_engineers": ["Backend Engineer"],
             "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-             "activities": (
-                 [{"stage": "activation", "actor": role, "status": "PASS", "evidence": "Role activated"}
-                  for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]
-                 + [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({
-                     "decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
-                     "missing_requirements": [], "improvement_proposals": [],
-                     **({"technical_plan": ["Review and plan domain-owned work"], "execution_dependencies": [], "planned_files": []} if role not in Brain.QA_ROLES else {})
-                 })} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]
-             )},
-            "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
-                "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"],
-                    "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False},
-                "status": "NO_CHANGE", "rationale": "No backend work required."}},
-            "qa": {"automation": {"status": "FAIL", "evidence": "test output",
-                "findings": [{"responsible_engineer": "Backend Engineer",
-                    "summary": "Fix API response", "evidence": "failing assertion"}]},
-                "manual": {"status": "PASS", "evidence": "E2E passed"}}}
+            "activities": activation_activities + assessment_activities,
+            "engineer_reports": {
+                "Backend Engineer": {
+                    "task_id": "t1",
+                    "engineer": "Backend Engineer",
+                    "domain_scope": {
+                        "assigned_domain": "Backend Engineer",
+                        "in_scope_deliverables": ["Backend task assessment"],
+                        "out_of_scope_domains": ["Performance Engineer"],
+                        "cross_domain_changes": [],
+                        "scope_violation": False,
+                    },
+                    "status": "NO_CHANGE",
+                    "rationale": "No backend work required.",
+                }
+            },
+            "qa": {
+                "automation": {
+                    "status": "FAIL",
+                    "evidence": "test output",
+                    "findings": [{
+                        "responsible_engineer": "Backend Engineer",
+                        "summary": "Fix API response",
+                        "evidence": "failing assertion",
+                    }],
+                },
+                "manual": {"status": "PASS", "evidence": "E2E passed"},
+            },
+        }
         decision = build_next_action(task)
         self.assertEqual(decision["status"], "REPAIR_REQUIRED")
         self.assertEqual(decision["repair_assignments"][0]["engineer"], "Backend Engineer")
-
 
     def test_qa_gate_rejects_pass_labels_without_execution_evidence(self):
         task = {"qa": {
