@@ -1092,7 +1092,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             "required": profiles_required, "present": profiles_present,
             "activated_and_responded": len(activated_roles), "activated_roles": activated_roles,
             "missing_or_failed": missing_roles,
-            "activation_policy": "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate only relevant Engineers."
+            "activation_policy": "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate all 25 roles, with 23 Domain Engineers independently deciding implementation and 2 QA Engineers performing final QA."
         },
         "runtime_checks": {"required": len(REQUIRED_RUNTIME_CHECKS), "passed": len(passed_runtime),
             "missing_or_failed": missing_runtime,
@@ -1453,7 +1453,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
 def _fast_execution_contract() -> dict[str, Any]:
     """Return the execution policy consumed by the connected IDE AI Agent."""
     return {
-        "profile": "FAST_SELECTIVE_PARALLEL",
+        "profile": "FULL_TEAM_INDEPENDENT_PARALLEL",
         "execution_owner": "Connected IDE AI Agent",
         "reporting_owner": "Intelligent Agent",
         "report_transport": "Structured Engineer and QA reports are submitted through MCP evidence tools; MCP stores raw evidence only.",
@@ -1465,8 +1465,8 @@ def _fast_execution_contract() -> dict[str, Any]:
         ),
         "execution_rules": [
             "Inspect the relevant project areas once; avoid repeated whole-project scans.",
-            "Decompose the task into small deliverables with explicit owners, acceptance criteria, and file scopes.",
-            "Build a dependency graph before execution.",
+            "Broadcast the task brief and acceptance criteria without preselecting domain contributors or dictating their technical deliverables.",
+            "Let each Engineer identify dependencies in its own domain; Intelligent Agent coordinates only concrete collisions or blockers discovered during execution.",
             "Run independent Engineer work in parallel when file ownership, dependencies, and host capacity allow.",
             "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
             "Activate each selected Engineer once with concise task context; share only relevant findings and interfaces.",
