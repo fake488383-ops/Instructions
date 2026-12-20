@@ -985,11 +985,15 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 and isinstance(details.get("cleanup_candidates"), list))
         if name == "qa_automation" and valid:
             commands = details.get("commands") if isinstance(details, dict) else None
-            valid = isinstance(commands, list) and bool(commands) and all(
+            inventory = details.get("project_inventory") if isinstance(details, dict) else None
+            valid = (isinstance(commands, list) and bool(commands) and all(
                 isinstance(c, dict) and str(c.get("command", "")).strip()
                 and str(c.get("working_directory", "")).strip() and c.get("exit_code") == 0
                 and isinstance(c.get("passed"), int) and c.get("passed") > 0 and c.get("failed") == 0
                 for c in commands)
+                and isinstance(inventory, dict) and inventory.get("inspected") is True
+                and isinstance(inventory.get("project_empty"), bool)
+                and bool(inventory.get("evidence")))
         if name == "qa_testing" and valid:
             if not isinstance(details, dict):
                 valid = False
