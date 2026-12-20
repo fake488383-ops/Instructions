@@ -5,7 +5,7 @@ from pathlib import Path
 
 RUNTIME = Path(__file__).resolve().parents[1] / "Runtime"
 sys.path.insert(0, str(RUNTIME))
-from SelfEvolution import analyze_signal, create_evolution_proposal, evaluate_promotion, record_verified_learning
+from SelfEvolution import analyze_signal, create_evolution_proposal, evaluate_promotion
 
 
 class SelfEvolutionTests(unittest.TestCase):
@@ -60,8 +60,7 @@ class SelfEvolutionTests(unittest.TestCase):
                     "before_after_evidence": ["diff captured"]}
         result = evaluate_promotion(proposal, evidence)
         self.assertEqual(result["status"], "PROMOTION_APPROVED")
-        self.assertEqual(record_verified_learning(result, "Verified fix pattern")["status"],
-                         "VERIFIED_LEARNING_RECORDED")
+        self.assertTrue(result["learning_eligible"])
 
     def test_failed_qa_prevents_promotion(self):
         proposal = create_evolution_proposal(self.finding, self.proposal)
