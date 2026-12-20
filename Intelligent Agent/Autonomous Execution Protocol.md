@@ -35,7 +35,7 @@ If the project is empty, report applicable build/application checks as evidence-
 
 1. **Receive and analyze:** Intelligent Brain records the user's goal, constraints, expected outcome and acceptance criteria. It may clarify essential ambiguity, but does not decide domain applicability or create specialist technical plans.
 2. **Inspect and broadcast:** inspect relevant project context once, then broadcast the same task brief to all 25 Engineers. Do not preselect domains or prescribe technical solutions.
-3. **Independent assessment and planning:** all 25 Engineers independently decide APPLICABLE/NOT_APPLICABLE. Each APPLICABLE Domain Engineer creates its own domain-specific technical plan. Each plan must identify deliverables, implementation steps, files/resources it expects to change, tests/expected results, and an explicit `execution_dependencies` list. An empty list means the Engineer has assessed its deliverable as independent. NOT_APPLICABLE Engineers provide rationale and do not create implementation plans. QA Engineers assess QA scope but do not implement product code.
+3. **Independent assessment and planning:** all 25 Engineers independently decide APPLICABLE/NOT_APPLICABLE. Each APPLICABLE Domain Engineer creates its own domain-specific technical plan. Each plan must identify deliverables, implementation steps, a `planned_files` list (empty only when no project files will change), tests/expected results, and an explicit `execution_dependencies` list. An empty list means the Engineer has assessed its deliverable as independent. NOT_APPLICABLE Engineers provide rationale and do not create implementation plans. QA Engineers assess QA scope but do not implement product code.
 4. **Plan coordination and dependency graph:** after plans arrive, Intelligent Agent coordinates them without rewriting or replacing them. It checks:
    - required architecture decisions and approved interfaces;
    - prerequisite deliverables and their owning Engineers;
@@ -52,7 +52,7 @@ If the project is empty, report applicable build/application checks as evidence-
 
 ### Dependency declaration and clearance contract
 
-Every APPLICABLE Engineer must explicitly declare `execution_dependencies` in its assessment/technical plan. Each dependency identifies the prerequisite Engineer (or external/project prerequisite), exact deliverable/resource, and required state (for example `COMPLETED` or `APPROVED`). Do not silently assume a dependency is absent. Missing, ambiguous or circular dependencies keep the affected deliverable in `WAITING_FOR_COORDINATION` or `BLOCKED`; they do not authorize implementation.
+Every APPLICABLE Engineer must explicitly declare `planned_files` and `execution_dependencies` in its assessment/technical plan. Each dependency identifies the prerequisite Engineer (or external/project prerequisite), exact deliverable/resource, and required state (for example `COMPLETED` or `APPROVED`). Do not silently assume a dependency is absent. Missing, ambiguous or circular dependencies keep the affected deliverable in `WAITING_FOR_COORDINATION` or `BLOCKED`; they do not authorize implementation.
 
 Intelligent Agent coordinates the dependency graph and publishes per-deliverable states: `WAITING_FOR_PLAN`, `WAITING_FOR_DEPENDENCIES`, `READY_TO_START`, `IN_PROGRESS`, `COMPLETED`, or `BLOCKED`. Only `READY_TO_START` authorizes implementation/file claims for that deliverable. A completion/approval state must be supported by the owning Engineer's evidence, not a verbal assumption.
 
@@ -76,7 +76,7 @@ Full autonomy applies only inside the Engineer's assigned domain; it is not cros
 
 ## D. Evidence contracts
 
-- All 25 roles must provide structured independent assessments before final QA/completion. Each assessment must contain `decision` (APPLICABLE/NOT_APPLICABLE), `findings`, `risks`, `missing_requirements`, and `improvement_proposals`; APPLICABLE Domain Engineers also provide a non-empty `technical_plan`. A Domain Engineer may claim files, implement and self-test only after its valid plan has an explicit dependency declaration and Intelligent Agent has issued READY_TO_START clearance. QA roles later submit independent final-QA evidence. The Brain validates the complete 25/25 assessment set before final QA/completion.
+- All 25 roles must provide structured independent assessments before final QA/completion. Each assessment must contain `decision` (APPLICABLE/NOT_APPLICABLE), `findings`, `risks`, `missing_requirements`, and `improvement_proposals`; APPLICABLE Domain Engineers also provide a non-empty `technical_plan`, a `planned_files` list and an `execution_dependencies` list. A Domain Engineer may claim files, implement and self-test only after its valid plan has an explicit dependency declaration and Intelligent Agent has issued READY_TO_START clearance. QA roles later submit independent final-QA evidence. The Brain validates the complete 25/25 assessment set before final QA/completion.
 - Before writing a project file, a Domain Engineer must claim it using MCP `claim_task_file`; release the claim using `release_task_file` after the write/test cycle. A file may have only one active Engineer writer. A failed claim means do not edit that file. Claims are task-scoped and recorded as evidence.
 
 
