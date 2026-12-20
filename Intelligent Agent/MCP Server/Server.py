@@ -465,7 +465,7 @@ def submit_engineer_report(
     task.setdefault("engineer_reports", {})[engineer_name] = report
     _save_session()
     return {"stored": True, "report": report,
-            "report_destination": "Intelligent Agent via MCP; MCP retains raw evidence only."}
+            "report_destination": "Intelligent Brain via MCP; MCP retains raw evidence only."}
 
 
 @mcp.tool()
