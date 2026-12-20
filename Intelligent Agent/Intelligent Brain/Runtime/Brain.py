@@ -1554,7 +1554,7 @@ def _fast_execution_contract() -> dict[str, Any]:
         "execution_rules": [
             "Inspect the relevant project areas once; avoid repeated whole-project scans.",
             "Broadcast the task brief and acceptance criteria without preselecting domain contributors or dictating their technical deliverables.",
-            "Require each Engineer to declare dependencies in its plan. Intelligent Agent builds the dependency graph before implementation, checks architecture decisions, interfaces, shared resources and cycles, then issues per-deliverable execution clearance.",
+            "Require each APPLICABLE Engineer to declare an explicit `execution_dependencies` list in its plan (empty only when genuinely independent). Intelligent Agent builds the dependency graph before implementation, checks architecture decisions, interfaces, shared resources and cycles, then issues per-deliverable `READY_TO_START` execution clearance.",
             "All 25 roles activate and assess independently. A Domain Engineer may claim files and implement only after its APPLICABLE assessment, technical plan, explicit execution_dependencies and Intelligent Agent READY_TO_START clearance.",
             "Collect all 25 valid assessments before final QA/completion. Assessment count is not the per-deliverable start gate; dependency-based READY_TO_START clearance is.",
             "QA Engineers acknowledge activation and assess QA scope early, but begin independent final QA only after all applicable Domain Engineer reports and self-tests are complete.",
