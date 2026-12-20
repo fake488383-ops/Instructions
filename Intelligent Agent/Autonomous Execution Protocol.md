@@ -80,7 +80,7 @@ Development Ready requires fresh evidence for:
 - live MCP handshake and actual tool invocation;
 - current Intelligent Engine startup and a generated verification plan that remains READINESS_ONLY and creates/executes no development task;
 - discovery and individual successful activation/response evidence for all 25 Engineers, one by one in canonical order;
-- task-state persistence and recovery checks using verification-only data;
+- verification-state persistence and recovery checks using verification-only data;
 - Tool Manager discovery, installation/invocation of only genuinely required missing tools, and cleanup audit with consumer/dependency safety checks;
 - actual automated QA execution against the Intelligent Agent framework;
 - actual existing application/build target execution and UI interaction when targets exist, otherwise evidence-backed NOT_APPLICABLE with project discovery evidence;
