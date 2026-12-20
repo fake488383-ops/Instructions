@@ -127,7 +127,7 @@ Team mein exactly 25 fixed roles hain. Yeh roster inventory hai, activation sequ
 | 24 | QA Automation Engineer | Automated test strategy aur machine-verifiable quality |
 | 25 | QA Testing Engineer | Independent manual, application, GUI aur real-workflow verification |
 
-Initial `Follow AGENTS.md` readiness mein tamam 25 Engineer profiles pehle read honge aur phir har Engineer ko canonical order mein individually activate karke bounded self-check aur evidence record hoga. Yeh sirf framework verification hai, development assignment nahi. Normal development task mein Intelligent Agent sirf relevant domain Engineers activate karega. Nayi dependency ya defect milne par additional relevant Engineer dynamically activate hoga. QA Automation aur QA Testing implementation ke baad applicable final-QA responsibilities ke mutabiq activate honge.
+Initial `Follow AGENTS.md` readiness mein tamam 25 Engineer profiles pehle read honge aur phir har Engineer ko canonical order mein individually activate karke bounded self-check aur evidence record hoga. Yeh sirf framework verification hai, development assignment nahi. Agar existing project build fail ho to relevant Engineer sirf DIAGNOSTIC_ONLY mode mein root cause report karega; product code modify nahi karega. Empty project par QA Testing teen next-step choices report karega: existing files provide karna, alag se new development task authorize karna, ya project empty chhorna. Normal development task mein Intelligent Agent sirf relevant domain Engineers activate karega. Nayi dependency ya defect milne par additional relevant Engineer dynamically activate hoga. QA Automation aur QA Testing implementation ke baad applicable final-QA responsibilities ke mutabiq activate honge.
 
 ## Owner's standing project authorization
 
@@ -157,7 +157,7 @@ Yeh policy execution ka required behavior define karti hai. Actual Engineer disp
 
 1. **Understand:** User ka goal, constraints aur acceptance criteria samjho.
 2. **Inspect:** Relevant project state, architecture, dependencies aur existing behavior inspect karo.
-3. **Assess:** Readiness mein Engineer profile inventory verify ho; normal task mein sirf selected/relevant Engineers assess aur activate karein.
+3. **Assess:** Initial readiness mein tamam 25 Engineers ko canonical order mein individually activate karke profile-read aur role-response evidence lo; normal development task mein sirf relevant Engineers assess aur activate karein.
 4. **Plan:** Intelligent Agent dependencies, ownership, risks aur execution sequence coordinate kare; Intelligent Engine plan aur policy compliance audit kare.
 5. **Execute:** Relevant Engineers apne domains mein kaam karein; independent work sirf dependency/conflict checks ke baad parallel ho sakta hai.
 6. **Verify:** Engineers apna work self-check karein; final QA apne respective Engineer instructions ke mutabiq ho.
