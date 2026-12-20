@@ -386,7 +386,9 @@ class ReadinessGateTests(unittest.TestCase):
                     "status": "NOT_APPLICABLE" if name in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"} else "PASS",
                     "evidence": __import__("json").dumps(
                         {"commands": [{"command": "python -m unittest discover", "working_directory": ".",
-                                       "exit_code": 0, "passed": 3, "failed": 0}]}
+                                       "exit_code": 0, "passed": 3, "failed": 0}],
+                         "project_inventory": {"inspected": True, "project_empty": True,
+                             "evidence": "Read-only inventory found no product source/build assets."}}
                         if name == "qa_automation" else
                         {"not_applicable": True, "discovery_evidence": "No runnable targets found",
                          "runnable_targets_found": 0}
