@@ -28,17 +28,17 @@ class CoordinationManagerTests(unittest.TestCase):
         result = evaluate_activation_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(len(result["missing"]), 23)
-        task["activities"] = [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})} for role in task["activated_engineers"]]
+        task["activities"] = [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in task["activated_engineers"]]
         self.assertEqual(evaluate_activation_gate(task)["status"], "PASS")
 
     def test_engineering_gate_blocks_until_all_25_assessments(self):
         task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
                 "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})} for role in Brain.ENGINEER_NAMES[:-1]],
+                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in Brain.ENGINEER_NAMES[:-1]],
                 "engineer_reports": {}}
         result = evaluate_engineering_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
-        task["activities"].append({"stage": "assessment", "actor": Brain.ENGINEER_NAMES[-1], "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})})
+        task["activities"].append({"stage": "assessment", "actor": Brain.ENGINEER_NAMES[-1], "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})})
         self.assertEqual(evaluate_engineering_gate(task)["status"], "WAITING_FOR_ENGINEERS")
 
     def test_domain_engineer_report_requires_self_test_and_evidence(self):
@@ -72,7 +72,7 @@ class CoordinationManagerTests(unittest.TestCase):
 
     def test_engineering_gate_waits_for_every_selected_report(self):
         assessments = [{"stage": "assessment", "actor": role, "status": "PASS",
-                        "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})}
+                        "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})}
                        for role in Brain.ENGINEER_NAMES]
         result = evaluate_engineering_gate({"task_id": "t1", "activities": assessments,
             "activated_engineers": list(Brain.ENGINEER_NAMES),
@@ -89,7 +89,7 @@ class CoordinationManagerTests(unittest.TestCase):
     def test_qa_failure_creates_engine_owned_repair_assignment(self):
         task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
             "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-            "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)],
+            "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"],
                     "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False},
@@ -395,7 +395,7 @@ class QAGateAndReportTests(unittest.TestCase):
         report = report_manager.build_final_report(
             {"task_id": "IS-TEST", "prompt": "Test task",
              "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]},
+             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]},
             {"status": "PASS"}, qa, [{"evidence": "checks passed"}],
         )
         self.assertEqual(report["status"], "COMPLETED")
@@ -406,7 +406,7 @@ class QAGateAndReportTests(unittest.TestCase):
         complete_report = report_manager.build_final_report(
             {"task_id": "IS-TEST-2", "prompt": "Test task", "suggestions": [f"Suggestion {i}" for i in range(7)],
              "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
-             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []})} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]},
+             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]},
             {"status": "PASS"}, qa, [],
         )
         self.assertTrue(complete_report["suggestions"]["valid"])
