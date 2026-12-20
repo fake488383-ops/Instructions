@@ -1,10 +1,11 @@
 """Intelligent Agent MCP Server.
 
 This process is the MCP connection and controlled-capability gateway. It exposes
-workspace capabilities and stores raw readiness/task evidence supplied by the
-connected IDE AI Agent. Intelligent Engine owns all planning, Engineer routing,
-workflow sequencing, QA gates, recovery decisions and final completion decisions.
-The server never creates Task Final Report files.
+workspace capabilities, atomic task-file ownership claims and raw evidence supplied
+by the connected IDE AI Agent. Intelligent Agent owns task orchestration and Engineer
+activation; Intelligent Engine owns governance and evidence gates. The server never
+plans, routes Engineers, sequences work or decides task completion, and never creates
+Task Final Report files.
 """
 from __future__ import annotations
 
@@ -410,7 +411,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     item = {
         "task_id": normalized, "user_prompt": user_prompt.strip(),
         "created_at": _now(), "selected_engineers": selected, "activated_engineers": list(ENGINEER_NAMES), "activities": [],
-        "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
+        "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "file_ownership": {}, "host_operations": [],
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
@@ -505,6 +506,47 @@ def submit_engineer_report(
 
 
 @mcp.tool()
+def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: str) -> dict[str, Any]:
+    """Atomically claim one project-relative file for a single Engineer writer."""
+    task = _task(task_id)
+    if engineer_name not in ENGINEER_NAMES[:23]:
+        raise ValueError("Only a Domain Engineer may claim a product file.")
+    normalized = file_path.replace("\\", "/").strip()
+    parts = [part for part in normalized.split("/") if part not in {"", "."}]
+    if not normalized or normalized.startswith("/") or re.match(r"^[A-Za-z]:", normalized) or ".." in parts:
+        raise ValueError("file_path must be a safe project-relative path.")
+    if not purpose.strip():
+        raise ValueError("purpose is required.")
+    key = "/".join(parts)
+    claims = task.setdefault("file_ownership", {})
+    current = claims.get(key)
+    if current and current.get("engineer") != engineer_name:
+        return {"claimed": False, "file_path": key, "owner": current,
+                "reason": "FILE_ALREADY_OWNED; do not modify this file concurrently."}
+    claim = {"file_path": key, "engineer": engineer_name, "purpose": purpose.strip(),
+             "claimed_at": _now(), "status": "ACTIVE"}
+    claims[key] = claim
+    _save_session()
+    return {"claimed": True, "claim": claim}
+
+
+@mcp.tool()
+def release_task_file(task_id: str, file_path: str, engineer_name: str) -> dict[str, Any]:
+    """Release a file claim after the Engineer has completed or abandoned its write."""
+    task = _task(task_id)
+    key = "/".join(part for part in file_path.replace("\\", "/").strip().split("/") if part not in {"", "."})
+    claims = task.setdefault("file_ownership", {})
+    current = claims.get(key)
+    if not current:
+        return {"released": False, "file_path": key, "reason": "NO_ACTIVE_CLAIM"}
+    if current.get("engineer") != engineer_name:
+        raise ValueError("Only the Engineer holding the file claim may release it.")
+    del claims[key]
+    _save_session()
+    return {"released": True, "file_path": key, "released_by": engineer_name}
+
+
+@mcp.tool()
 def record_host_operation(
     task_id: str, operation: str, status: str, command_or_action: str,
     result_summary: str, evidence: str,
@@ -569,6 +611,7 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
         "activation_responses_required": len(task.get("activated_engineers", selected)),
         "engineer_self_tests": task.get("engineer_self_tests", {}),
         "engineer_reports": task.get("engineer_reports", {}),
+        "file_ownership": task.get("file_ownership", {}),
         "host_operations": task.get("host_operations", []),
         "activities": task["activities"],
         "qa": task["qa"],
