@@ -4,7 +4,7 @@
 
 This protocol defines the operational lifecycle for a connected MCP-compatible IDE AI Agent.
 
-- **Intelligent Agent — Operational Orchestrator:** owns task intake, understanding, project inspection, broadcast activation of all 23 Domain Engineers, progress tracking, concrete file-collision/dependency coordination, defect routing, recovery and delivery coordination. It does not preselect which domains are relevant or prescribe Engineer solutions.
+- **Intelligent Agent — Operational Orchestrator:** owns task intake, understanding, project inspection, broadcast activation of all 25 Engineers, progress tracking, concrete file-collision/dependency coordination, defect routing, recovery and delivery coordination. It does not preselect which domains are relevant or prescribe Engineer solutions.
 - **Intelligent Engine — Governance & Verification Authority:** independently monitors the workflow, enforces permissions and architecture constraints, validates Engineer reports/evidence, checks QA gates, audits recovery and decides whether a stage may pass.
 - **Connected IDE AI Agent — Execution Actor:** performs authorized workspace operations, code edits, terminal commands, builds, tests and application/GUI interactions through available MCP capabilities.
 - **MCP Server — Connection Gateway:** exposes the authorized connection and host capabilities. It does not plan tasks, select Engineers or orchestrate work.
