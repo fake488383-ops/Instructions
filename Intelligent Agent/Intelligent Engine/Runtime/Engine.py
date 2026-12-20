@@ -963,11 +963,10 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
 
 
 def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate fresh live connection, all Engineer activations and verification-only evidence."""
+    """Evaluate live connection, read-only Engineer inventory and verification-only evidence."""
     audit = session.get("local_audit")
     connection = session.get("agent_connection")
     runtime_checks = session.get("runtime_checks") or {}
-    engineer_checks = session.get("engineer_checks") or {}
     try:
         handshake_at = datetime.fromisoformat(connection["verified_at"])
         if handshake_at.tzinfo is None:
@@ -1453,6 +1452,8 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Do not activate Engineers or QA roles during READINESS_ONLY. Intelligent Agent performs framework, MCP, Engine, Tool Manager, project inventory, build and launch verification itself through the connected execution actor.",
             "Never modify product/application source during readiness. Existing product build failures are diagnostic-only; report the exact failing command/output and keep product files unchanged.",
             "After each framework repair, rerun the failed check and relevant regressions, record before/after evidence, and continue to the next unresolved check. Do not repeat an unchanged failing action.",
+            "SELF-EVOLUTION: after a fix is independently verified, Intelligent Agent records the root cause and reusable lesson, identifies recurring failure patterns, and may improve its own framework diagnosis/repair methods or verification assets. Run regression checks and keep rollback evidence; never self-modify AGENTS.md, security boundaries, permissions or protected policy.",
+            "Intelligent Engine may store verified lessons and audit improvement proposals/promotions, but Intelligent Agent owns improvement decisions and coordinates implementation through the connected IDE AI Agent. Engine does not own operational evolution or execute host changes.",
             "Intelligent Engine is an independent audit authority only: it validates evidence, permissions and readiness gates; it does not diagnose, dispatch, coordinate or execute recovery.",
             "Stop only for a genuine external dependency, unavailable credential/service/hardware, or denied host permission. Preserve NOT_READY and report exact blocker evidence; do not stop on an ordinary repairable error.",
             "Keep project source, AGENTS.md and unrelated files unchanged. Only framework/runtime/verification infrastructure and its tests/configuration may be repaired.",
