@@ -487,10 +487,10 @@ class ReadinessGateTests(unittest.TestCase):
 
     def test_missing_runtime_evidence_blocks_readiness(self):
         session = self._complete_session()
-        del session["runtime_checks"]["task_state_persistence"]
+        del session["runtime_checks"]["verification_state_persistence"]
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
-        self.assertIn("task_state_persistence", result["runtime_checks"]["missing_or_failed"])
+        self.assertIn("verification_state_persistence", result["runtime_checks"]["missing_or_failed"])
 
 class WorkflowRoutingTests(unittest.TestCase):
     def test_follow_agents_command_runs_readiness_only(self):
