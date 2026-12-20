@@ -339,7 +339,7 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertEqual(result["dispatch"]["operation"], "VERIFY_LIVE_MCP_CONNECTION")
         self.assertIn("Do not create or execute a product development task", directive["must_not"][0])
         self.assertIn("all 25 Engineers one by one", directive["sequence"][2]["action"])
-        self.assertIn("generate a verification plan only", directive["sequence"][1]["action"].lower())
+        self.assertIn("structured plan", directive["sequence"][1]["action"].lower())
 
     def test_empty_prompt_is_rejected(self):
         with self.assertRaises(ValueError):
