@@ -17,6 +17,13 @@ Yeh document Intelligent Agent domain ka **single system-wide authority** hai. I
 
 Connected IDE AI Agent model/host execution actor hai jo MCP tools invoke karta hai. Intelligent Brain task lifecycle aur Engineer orchestration manage karta hai. Intelligent Brain decisions, evidence, permissions aur quality gates verify karta hai. MCP Server sirf connection aur authorized host capabilities deta hai. Documentation live capability ka proof nahi; runtime evidence zaroori hai.
 
+## Configuration and project tooling
+
+System-wide execution configuration and test-runner settings are grouped under `Configuration/`:
+
+- `Configuration/Autonomous Execution Protocol.md` — authoritative autonomous execution, dependency coordination, repair/retest and readiness protocol.
+- `Configuration/pyproject.toml` — pytest configuration for the Intelligent Agent test suites. Run tests from `Intelligent Agent/` with `pytest -c Configuration/pyproject.toml` so configured paths resolve correctly.
+
 ## Authoritative documentation map
 
 Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosri files sirf is map ka reference dein gi; poori policy dobara copy nahi karengi.
@@ -27,7 +34,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Intelligent Brain ki orchestration, activation, report handling aur recovery | `Intelligent Brain/README.md` aur `Intelligent Brain/Identity/Instruction.md` |
 | Intelligent Brain ki central orchestration, monitoring, governance, verification aur audit responsibilities | `Intelligent Brain/Identity/Instruction.md` aur `Intelligent Brain/Identity/Capabilities.json` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
-| Universal autonomous execution, repair/retest aur readiness protocol | `Autonomous Execution Protocol.md` |
+| Universal autonomous execution, repair/retest aur readiness protocol | `Configuration/Autonomous Execution Protocol.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/Instruction.md` |
 | Shared tool storage aur usage policy | `Tool Manager/` aur is README ka Tool Manager section |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
@@ -210,7 +217,7 @@ The system may make routine, reversible decisions and changes within the assigne
 
 - Root `AGENTS.md` is only the short entry point. This README and its authoritative documentation map define the system-wide instructions.
 - When the user says `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, or `follow agile roadmap`, discover and activate the workflow documented here.
-- If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Autonomous Execution Protocol.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
+- If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Configuration/Autonomous Execution Protocol.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
 - Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
 - Initial readiness mein har Engine/Engineer/QA profile ki documented basic runtime needs discover hongi. Sirf genuinely required aur missing tools managed Tool Manager scope mein install honge, phir version/invocation verify hogi. Cleanup audit unused candidates aur consumers/dependencies check karega; removal tabhi jab safety evidence complete ho. Koi arbitrary tool baseline install nahi hoga.
 - Normal task sequence: User Prompt → Intelligent Brain analyzes and broadcasts the same brief to all 25 Engineers → independent assessments and Engineer-owned technical plans with explicit execution_dependencies → Intelligent Agent coordinates plans, builds dependency graph and issues per-deliverable READY_TO_START clearance → independent deliverables execute in parallel and dependent deliverables wait for prerequisites → Engineer self-tests and evidence → all 25 assessments validated → QA Automation + QA Testing independently verify → responsible Engineer repair and QA retest loop → Intelligent Brain evidence gate → CLI Task Final Report.
