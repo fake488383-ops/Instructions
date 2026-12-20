@@ -1789,11 +1789,12 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
             "readiness": readiness,
             "recovery_contract": _readiness_recovery_contract(),
             "execution_directive": build_readiness_execution_directive(readiness),
+            "dispatch": dispatch_next_readiness_action(readiness),
             "lifecycle_maintenance": maintenance,
             "next_step": (
                 "All mandatory readiness gates have evidence-backed PASS. Development may begin."
                 if ready
-                else "Execute the READINESS_ONLY verification and recovery contract: generate and capture the real verification plan; diagnose each failure; have Intelligent Agent activate the owning Engineer for framework/test/MCP/verification repairs; run Engineer self-tests, QA retests and a fresh Intelligent Brain audit. Keep product/application source unchanged and do not create a development task."
+                else "Do not stop at discovery. Run --readiness-plan, then repeatedly run --readiness-next, execute its single returned MCP/host action, persist actual evidence, and re-evaluate with --readiness-status. For failures, complete diagnosis, owning-Engineer repair, self-test, QA retest and fresh Brain audit. Keep product/application source unchanged and do not create a development task."
             ),
         }
 
