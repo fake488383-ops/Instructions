@@ -239,3 +239,16 @@ Readiness-only report mein MCP connection proof, 25 individual Engineer activati
 `Tool Manager/` shared folder hai, autonomous service nahi. Tamam 25 Engineers relevant shared tools use kar sakte hain. Har Engineer pehle existing shared/host installations check karega; missing aur genuinely required tool ko responsible Engineer apni permissions ke andar install kar sakta hai. Intelligent Agent tool discovery aur installation coordination karta hai; Intelligent Engine policy compliance, usage evidence aur safe-removal decisions verify karta hai. MCP Server connection aur authorized capability gateway hi rahega.
 
 QA Automation aur QA Testing ki responsibilities alag hain, lekin dono same flat Tool Manager folder aur compatible host installations use karte hain; koi Engineer-local `Tools/` folder ya Tool Manager subfolder nahi hoga. Koi mandatory QA tool baseline nahi. 30 din unused rehne wala managed tool sirf candidate hoga; Intelligent Agent responsible Engineer ke saath consumers, active tasks, dependencies aur project references check karke removal coordinate karega; Intelligent Engine decision aur evidence audit karega. Desktop applications apni supported host locations mein install rahengi.
+
+## Strict Engineer domain ownership — mandatory
+
+All 25 Engineers have exclusive ownership of their own role-defined specialist domain. Full autonomy means authority to analyze, plan, decide, implement, test, debug and improve only that domain. It does not make any Engineer a general-purpose engineer.
+
+- Architecture Engineer alone owns system architecture and cross-component architecture decisions. Other Engineers follow approved architecture and send proposals to Architecture Engineer; they do not independently redefine it.
+- Performance Engineer alone owns performance profiling, benchmarking, bottleneck diagnosis, performance targets and performance optimization strategy. Other Engineers may report measured symptoms but route performance work to Performance Engineer.
+- Security, Privacy, Reliability and every other specialist discipline are owned by their correspondingly named Engineer.
+- An Engineer may make ordinary local implementation decisions and self-test its own deliverable. It may not take over another Engineer's specialist analysis, design, implementation, optimization, approval or repair.
+- Out-of-domain findings must be evidenced and reported to Intelligent Agent for routing to the responsible Engineer. No self-assigned cross-domain fixes are allowed.
+- Every assignment/report must declare the Engineer identity, assigned domain, in-scope deliverables, out-of-scope domains, and confirm that no cross-domain changes were made. Intelligent Engine must reject missing scope declarations or any out-of-domain implementation.
+
+This boundary is mandatory for readiness checks, development, maintenance, diagnosis and repair. No task wording, shared file, dependency or technical capability overrides it.
