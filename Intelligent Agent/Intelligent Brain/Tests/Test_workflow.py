@@ -47,7 +47,7 @@ class CoordinationManagerTests(unittest.TestCase):
             {"stage": "assessment", "actor": role, "status": "PASS",
              "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
                  "missing_requirements": [], "improvement_proposals": [],
-                 **({"technical_plan": ["Domain plan"]} if role not in Brain.QA_ROLES else {})})}
+                 **({"technical_plan": ["Domain plan"], "execution_dependencies": []} if role not in Brain.QA_ROLES else {})})}
             for role in roles[:-1]]}
         result = evaluate_assessment_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
@@ -87,7 +87,7 @@ class CoordinationManagerTests(unittest.TestCase):
 
     def test_engineering_gate_waits_for_every_selected_report(self):
         assessments = [{"stage": "assessment", "actor": role, "status": "PASS",
-                        "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"]})}
+                        "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Review and plan domain-owned work"], "execution_dependencies": []})}
                        for role in Brain.ENGINEER_NAMES]
         result = evaluate_engineering_gate({"task_id": "t1", "activities": assessments,
             "activated_engineers": list(Brain.ENGINEER_NAMES),
