@@ -1154,6 +1154,7 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
             "overall_status": report.get("status"),
             "generated_at": report.get("generated_at"),
         }),
+        ("Engineer Activation (25/25)", report.get("activation_gate", {})),
         ("Before / After Comparison", report.get("before_after", "Not supplied")),
         ("Engineering Work Summary", report.get("engineering_summary", report.get("evidence", []))),
         ("QA Testing & Verification", qa_details),
@@ -1171,12 +1172,13 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
 def build_final_report(task: dict[str, Any], execution: dict[str, Any],
                        qa: dict[str, Any], evidence: list[dict[str, Any]]) -> dict[str, Any]:
     execution_status = str(execution.get("status", "NOT_REPORTED")).upper()
+    activation = evaluate_activation_gate(task)
     qa_status = str(qa.get("status", "NOT_REPORTED")).upper()
     qa_reason = qa.get("reason")
     qa_valid = qa_status == "PASS" or (
         qa_status == "NOT_APPLICABLE" and isinstance(qa_reason, str) and bool(qa_reason.strip())
     )
-    complete = execution_status == "PASS" and qa_valid
+    complete = execution_status == "PASS" and qa_valid and activation["status"] == "PASS"
     suggestions = task.get("suggestions", [])
     suggestions_valid = isinstance(suggestions, list) and len(suggestions) == 7
     suggestions_payload = {
@@ -1192,6 +1194,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "before_after": task.get("before_after", "Not supplied"),
         "engineering_summary": task.get("engineering_summary", evidence),
+        "activation_gate": activation,
         "execution": execution,
         "qa": qa,
         "evidence": evidence,
@@ -1199,7 +1202,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "remaining_work": task.get("remaining_work", "NONE"),
         "next_action": task.get("next_action", "NONE"),
         "suggestions": suggestions_payload,
-        "completion_rule": "Execution must be evidence-backed PASS; each QA stage must be PASS or justified NOT_APPLICABLE.",
+        "completion_rule": "All 25 roles must acknowledge activation; all 23 Domain Engineer reports and self-tests must be valid; execution must be evidence-backed PASS; each QA stage must be PASS or justified NOT_APPLICABLE.",
     }
     report["markdown"] = render_final_report_markdown(report)
     return report
