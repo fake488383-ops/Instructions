@@ -47,9 +47,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
             "Frontend Engineer independently assessed the component",
             __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Plan frontend-owned component work"]}),
         )
-        with self.assertRaises(RuntimeError):
-            server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "premature write")
-        self.assess_all("IS-UNIT-001")
+        claim = server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "own assessment and plan are ready")
+        self.assertTrue(claim["claimed"])
         server.record_agent_activity(
             "IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
             "Focused checks passed", "Frontend lint and component test passed",
@@ -104,10 +103,16 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_qa_engineers_can_record_initial_activation_response(self):
         server.start_task("IS-QA-ACT-001", "Implement a navigation button")
+        activation = server.record_agent_activity(
+            "IS-QA-ACT-001", "activation", "QA Testing Engineer", "PASS",
+            "QA Testing Engineer activated and acknowledged the task",
+            "Role-specific activation response received",
+        )
+        self.assertTrue(activation["recorded"])
         result = server.record_agent_activity(
             "IS-QA-ACT-001", "assessment", "QA Testing Engineer", "PASS",
             "QA role assessed; final manual verification will follow implementation",
-            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["QA scope reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Plan QA-owned verification scope"]}),
+            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["QA scope reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []}),
         )
         self.assertTrue(result["recorded"])
         self.assertEqual(result["selected_engineers_required"], 23)
