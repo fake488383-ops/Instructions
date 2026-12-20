@@ -707,5 +707,48 @@ class QARepairLoopPlanningTests(unittest.TestCase):
         )
         self.assertEqual(missing["status"], "REPAIR_STILL_REQUIRED")
 
+class ReadinessDispatcherTests(unittest.TestCase):
+    def test_dispatcher_requires_fresh_mcp_connection_first(self):
+        result = Brain.dispatch_next_readiness_action(
+            readiness={"local_audit_status": "NOT_RUN", "engineer_profiles": {"missing_or_failed": []},
+                       "runtime_checks": {"missing_or_failed": []}, "development_ready": False},
+            session={"agent_connection": None},
+        )
+        self.assertEqual(result["operation"], "VERIFY_LIVE_MCP_CONNECTION")
+        self.assertEqual(result["mcp_calls"][0]["tool"], "verify_agent_connection")
+
+    def test_dispatcher_generates_plan_before_engineer_activation(self):
+        result = Brain.dispatch_next_readiness_action(
+            readiness={"local_audit_status": "PASS", "engineer_profiles": {"missing_or_failed": ["Architecture Engineer"]},
+                       "runtime_checks": {"missing_or_failed": ["brain_plan_generation_no_execution"]},
+                       "development_ready": False},
+            session={"agent_connection": {"verified_at": "2026-12-20T00:00:00+00:00"},
+                     "local_audit": {"status": "PASS"}, "runtime_checks": {}, "engineer_checks": {}},
+        )
+        self.assertEqual(result["operation"], "GENERATE_AND_RECORD_READINESS_PLAN")
+
+    def test_dispatcher_activates_engineers_one_at_a_time_in_roster_order(self):
+        result = Brain.dispatch_next_readiness_action(
+            readiness={"local_audit_status": "PASS", "engineer_profiles": {"missing_or_failed": ["Architecture Engineer", "UI-UX Engineer"]},
+                       "runtime_checks": {"missing_or_failed": []}, "development_ready": False},
+            session={"agent_connection": {"verified_at": "2026-12-20T00:00:00+00:00"},
+                     "local_audit": {"status": "PASS"}, "runtime_checks": {}, "engineer_checks": {}},
+        )
+        self.assertEqual(result["engineer"], "Architecture Engineer")
+        self.assertEqual(result["mcp_sequence"][0]["tool"], "get_engineer_instructions")
+
+    def test_dispatcher_routes_failed_runtime_check_to_recovery(self):
+        result = Brain.dispatch_next_readiness_action(
+            readiness={"local_audit_status": "PASS", "engineer_profiles": {"missing_or_failed": []},
+                       "runtime_checks": {"missing_or_failed": ["qa_automation"]}, "development_ready": False},
+            session={"agent_connection": {"verified_at": "2026-12-20T00:00:00+00:00"},
+                     "local_audit": {"status": "PASS"},
+                     "runtime_checks": {"qa_automation": {"status": "FAIL", "evidence": "pytest exit 1"}},
+                     "engineer_checks": {}},
+        )
+        self.assertEqual(result["state"], "RECOVERY_REQUIRED")
+        self.assertIn("QA targeted and regression retest", result["required_sequence"])
+
+
 if __name__ == '__main__':
     unittest.main()
