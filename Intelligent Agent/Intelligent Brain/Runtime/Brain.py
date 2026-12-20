@@ -714,9 +714,9 @@ def analyze_task(prompt: str) -> dict[str, Any]:
         "required_coordination": [
             "Activate all 25 Engineers with the same analyzed task brief",
             "Collect each Engineer's independent domain assessment and validate its own decision",
-            "Allow each APPLICABLE Domain Engineer to begin its own work immediately after its own valid assessment and non-empty technical plan; do not wait for unrelated assessments",
+            "Require every APPLICABLE Engineer to declare execution_dependencies; coordinate all plans and issue per-deliverable READY_TO_START clearance only after prerequisites are verified",
             "Collect and validate all 25 assessments before final QA/completion, not before implementation starts",
-            "Coordinate concrete dependencies, file conflicts, evidence, QA and recovery without taking ownership of Engineer plans",
+            "Build and maintain the dependency graph; validate architecture/interface/resource prerequisites, conflicts and cycles; issue per-deliverable execution clearance without authoring or replacing Engineer plans",
         ],
         "note": (
             "This function records the task analysis and Engineer handoff contract. "
@@ -1548,18 +1548,18 @@ def _fast_execution_contract() -> dict[str, Any]:
         "coordination_owner": "Intelligent Agent",
         "mcp_role": "Connection and authorized host-capability gateway only",
         "engineer_selection": (
-            "Activate all 25 roles with the same task brief. Each of the 23 Domain Engineers independently assesses its domain and, if APPLICABLE, starts its own work immediately after its own valid assessment and non-empty technical plan; it does not wait for the other 24 assessments. QA Engineers assess QA scope during activation and perform final independent QA after domain reports. "
+            "Activate all 25 roles with the same task brief. Each of the 23 Domain Engineers independently assesses its domain and creates its own technical plan plus explicit execution_dependencies. Intelligent Agent coordinates plans and issues per-deliverable clearance; only READY_TO_START work may begin. QA Engineers assess QA scope during activation and perform final independent QA after domain reports. "
             "Do not preselect relevant domains or prescribe Engineer solutions."
         ),
         "execution_rules": [
             "Inspect the relevant project areas once; avoid repeated whole-project scans.",
             "Broadcast the task brief and acceptance criteria without preselecting domain contributors or dictating their technical deliverables.",
-            "Let each Engineer identify dependencies in its own domain; Intelligent Agent coordinates only concrete collisions or blockers discovered during execution.",
-            "All 25 roles activate and assess independently. A Domain Engineer may claim files, implement and self-test immediately after its own valid APPLICABLE assessment and non-empty technical_plan; never wait for other Engineers' assessments.",
+            "Require each Engineer to declare dependencies in its plan. Intelligent Agent builds the dependency graph before implementation, checks architecture decisions, interfaces, shared resources and cycles, then issues per-deliverable execution clearance.",
+            "All 25 roles activate and assess independently. A Domain Engineer may claim files and implement only after its APPLICABLE assessment, technical plan, explicit execution_dependencies and Intelligent Agent READY_TO_START clearance.",
             "Collect all 25 valid assessments before final QA/completion. This is a final readiness gate only, not a global implementation-start gate.",
             "QA Engineers acknowledge activation and assess QA scope early, but begin independent final QA only after all applicable Domain Engineer reports and self-tests are complete.",
-            "Run independent Engineer work in parallel when file ownership, dependencies, and host capacity allow.",
-            "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
+            "Run only READY_TO_START independent deliverables in parallel; dependent deliverables wait for their named prerequisites to reach the required completed/approved state.",
+            "Serialize dependent tasks and overlapping/conflicting files/resources; pause only the affected deliverable when a new dependency appears.",
             "Activate all 25 roles with concise task context; share the same task and project context with every role.",
             "Before acting, every Domain Engineer must declare its exact role-owned domain, in-scope deliverables, out-of-scope domains, an empty cross_domain_changes list, and scope_violation=false.",
             "Engineers have exclusive domain ownership: Architecture Engineer owns architecture; Performance Engineer owns profiling, benchmarking, bottleneck diagnosis and performance optimization; every other specialist discipline belongs to its correspondingly named Engineer.",
@@ -1579,7 +1579,7 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Render the required Task Final Report directly in the connected AI Agent conversation whenever work pauses, stops, or yields control; do not create a report file."
         ],
         "parallelism_constraints": [
-            "Never parallelize dependent work.",
+            "Never parallelize dependent work; do not start a dependent deliverable until its declared prerequisite evidence is completed/approved.",
             "Never allow concurrent writes to the same file or conflicting shared resources.",
             "Respect host CPU, memory, process, and tool concurrency limits.",
             "If safe parallel execution is unavailable, use the shortest dependency-respecting sequence."
