@@ -167,7 +167,7 @@ class FastWorkflowTests(unittest.TestCase):
 
     def test_follow_agents_returns_executable_sequence_for_connected_agent(self):
         with patch("Engine.run_due_cleanup", return_value={"status": "SKIPPED"}), patch(
-            "workflow.evaluate_readiness_from_file",
+            "Engine.evaluate_readiness_from_file",
             return_value={
                 "status": "VERIFICATION_INCOMPLETE", "development_ready": False,
                 "engineer_profiles": {"missing_or_failed": ["Architecture Engineer"]},
@@ -183,7 +183,7 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertEqual(len(directive["engineer_roster"]), 25)
         self.assertIn("Do not create or execute a product development task", directive["must_not"][0])
         self.assertIn("all 25 Engineers one by one", directive["sequence"][2]["action"])
-        self.assertIn("Generate a verification plan only", directive["sequence"][1]["action"])
+        self.assertIn("generate a verification plan only", directive["sequence"][1]["action"].lower())
 
     def test_empty_prompt_is_rejected(self):
         with self.assertRaises(ValueError):
