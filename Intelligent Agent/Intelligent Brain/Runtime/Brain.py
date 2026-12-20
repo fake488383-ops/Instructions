@@ -187,7 +187,9 @@ def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
             and isinstance(payload.get("findings"), list)
             and isinstance(payload.get("risks"), list)
             and isinstance(payload.get("missing_requirements"), list)
-            and isinstance(payload.get("improvement_proposals"), list))
+            and isinstance(payload.get("improvement_proposals"), list)
+            and (payload.get("decision") != "APPLICABLE"
+                 or (isinstance(payload.get("technical_plan"), list) and bool(payload.get("technical_plan")))))
     responses = {
         item.get("actor") for item in activities
         if isinstance(item, dict) and item.get("stage") == "assessment"
