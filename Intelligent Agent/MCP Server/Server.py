@@ -141,8 +141,10 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "qa_owners": ["QA Automation Engineer", "QA Testing Engineer"],
         "required_mcp_sequence": [
             "verify_agent_connection", "system_status", "get_system_capabilities",
-            "list_engineers", "run_readiness_audit", "permission_status",
-            "workspace_overview", "discover_tools"
+            "list_engineers", "get_engineer_instructions", "run_readiness_audit",
+            "record_engineer_activation", "record_runtime_check", "get_readiness_report",
+            "permission_status", "workspace_overview", "discover_tools",
+            "tool_manager_cleanup_audit", "tool_manager_cleanup_plan", "install_python_packages"
         ],
         "required_engine_checks": [
             "Remain in READINESS_ONLY: generate a verification plan but create/execute no product development task and modify no product/application source code.",
