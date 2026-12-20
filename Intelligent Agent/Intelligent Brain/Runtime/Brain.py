@@ -174,45 +174,62 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
 
 
 def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
-    """Require an activation acknowledgement from all 25 roles before task completion."""
+    """Require all 25 role-specific activation acknowledgements for final completion."""
     required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
     activities = task.get("activities", [])
-    def valid_assessment(item: dict[str, Any]) -> bool:
-        try:
-            payload = json.loads(item.get("evidence", ""))
-        except (TypeError, ValueError):
-            return False
-        return (isinstance(payload, dict)
-            and payload.get("decision") in {"APPLICABLE", "NOT_APPLICABLE"}
-            and isinstance(payload.get("findings"), list)
-            and isinstance(payload.get("risks"), list)
-            and isinstance(payload.get("missing_requirements"), list)
-            and isinstance(payload.get("improvement_proposals"), list)
-            and (payload.get("decision") != "APPLICABLE"
-                 or (isinstance(payload.get("technical_plan"), list) and bool(payload.get("technical_plan")))))
     responses = {
         item.get("actor") for item in activities
-        if isinstance(item, dict) and item.get("stage") == "assessment"
-        and str(item.get("status", "")).upper() == "PASS" and valid_assessment(item)
+        if isinstance(item, dict) and item.get("stage") == "activation"
+        and str(item.get("status", "")).upper() == "PASS"
+        and str(item.get("evidence", "")).strip()
     }
     missing = [role for role in required if role not in responses]
     failed = [
         {"engineer": item.get("actor"), "status": item.get("status"), "evidence": item.get("evidence")}
-        for item in activities if isinstance(item, dict) and item.get("stage") == "assessment"
-        and (str(item.get("status", "")).upper() != "PASS" or not valid_assessment(item))
+        for item in activities if isinstance(item, dict) and item.get("stage") == "activation"
+        and (str(item.get("status", "")).upper() != "PASS" or not str(item.get("evidence", "")).strip())
     ]
-    return {"status": "PASS" if not missing and not failed else "WAITING_FOR_ENGINEERS", "required": required,
-            "acknowledged": [role for role in required if role in responses],
+    return {"status": "PASS" if not missing and not failed else "WAITING_FOR_ACTIVATION",
+            "required": required, "acknowledged": [role for role in required if role in responses],
             "missing": missing, "failed_acknowledgements": failed}
 
 
+def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
+    """Validate all 25 independent assessments as a final QA/completion prerequisite, not a start gate."""
+    required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
+    activities = task.get("activities", [])
+    valid_by_role = {}
+    failed = []
+    for item in activities:
+        if not isinstance(item, dict) or item.get("stage") != "assessment":
+            continue
+        role = item.get("actor")
+        try:
+            payload = json.loads(item.get("evidence", ""))
+        except (TypeError, ValueError):
+            payload = None
+        is_qa = role in QA_ROLES
+        valid = (
+            str(item.get("status", "")).upper() == "PASS"
+            and isinstance(payload, dict)
+            and payload.get("decision") in {"APPLICABLE", "NOT_APPLICABLE"}
+            and all(isinstance(payload.get(key), list) for key in
+                    ("findings", "risks", "missing_requirements", "improvement_proposals"))
+            and (is_qa or payload.get("decision") != "APPLICABLE"
+                 or (isinstance(payload.get("technical_plan"), list) and bool(payload.get("technical_plan"))))
+        )
+        if role in required and valid:
+            valid_by_role[role] = payload
+        elif role in required:
+            failed.append({"engineer": role, "status": item.get("status"), "evidence": item.get("evidence")})
+    missing = [role for role in required if role not in valid_by_role]
+    return {"status": "PASS" if not missing and not failed else "WAITING_FOR_ASSESSMENTS",
+            "required": required, "assessed": [role for role in required if role in valid_by_role],
+            "missing": missing, "failed_assessments": failed}
+
+
 def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
-    activation = evaluate_activation_gate(task)
-    if activation.get("status") != "PASS":
-        return {"status": "WAITING_FOR_ASSESSMENTS", "passed": False, "assessment_gate": activation,
-                "selected": task.get("selected_engineers", []), "accepted": [],
-                "missing_reports": task.get("selected_engineers", []), "unresolved_reports": [],
-                "reporting_owner": "Intelligent Brain"}
+    """Final domain-report gate; each Engineer's own assessment is enforced at its execution boundary."""
     selected = task.get("selected_engineers", [])
     reports = task.get("engineer_reports", {})
     missing, unresolved, accepted = [], [], []
@@ -305,12 +322,7 @@ def evaluate_qa_gate(task: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
-    """Return the next Intelligent Brain decision; actual activation/execution remains with the connected AI Agent."""
-    activation = evaluate_activation_gate(task)
-    if activation["status"] != "PASS":
-        return {"status": "WAITING_FOR_ENGINEERS", "activation_gate": activation,
-                "next_owner": "Intelligent Agent",
-                "next_action": "Collect activation acknowledgements from every missing Engineer in the 25-role task broadcast."}
+    """Return the next Brain decision; individual domain work is never held for unrelated assessments."""
     host_operations = task.get("host_operations", [])
     failed_host = [item for item in host_operations if str(item.get("status", "")).upper() in {"FAIL", "BLOCKED"}]
     if failed_host:
@@ -323,7 +335,17 @@ def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
     if engineering["status"] != "PASS":
         return {"status": engineering["status"], "engineering_gate": engineering,
                 "next_owner": "Intelligent Agent",
-                "next_action": "Collect missing Engineer reports or assign evidence-backed repairs to the responsible Domain Engineer."}
+                "next_action": "Continue each APPLICABLE Engineer's own work once its own assessment and technical plan are valid; collect remaining domain reports and route only evidenced repairs."}
+    activation = evaluate_activation_gate(task)
+    if activation["status"] != "PASS":
+        return {"status": "WAITING_FOR_ACTIVATION", "activation_gate": activation,
+                "next_owner": "Intelligent Agent",
+                "next_action": "Collect missing role-specific activation acknowledgements; do not mark the task complete."}
+    assessments = evaluate_assessment_gate(task)
+    if assessments["status"] != "PASS":
+        return {"status": "WAITING_FOR_ASSESSMENTS", "assessment_gate": assessments,
+                "next_owner": "Intelligent Agent",
+                "next_action": "Collect and validate the remaining independent Engineer/QA assessments before starting final QA or declaring completion. This does not block already-cleared Domain Engineers."}
     qa = evaluate_qa_gate(task)
     if qa["status"] != "PASS":
         if qa["status"] == "REPAIR_REQUIRED":
@@ -686,9 +708,10 @@ def analyze_task(prompt: str) -> dict[str, Any]:
         ),
         "required_coordination": [
             "Activate all 25 Engineers with the same analyzed task brief",
-            "Collect and validate all 25 independent domain assessments",
-            "Enforce ASSESSMENT_GATE=PASS before implementation",
-            "Coordinate only after Engineers submit their own domain decisions and plans",
+            "Collect each Engineer's independent domain assessment and validate its own decision",
+            "Allow each APPLICABLE Domain Engineer to begin its own work immediately after its own valid assessment and non-empty technical plan; do not wait for unrelated assessments",
+            "Collect and validate all 25 assessments before final QA/completion, not before implementation starts",
+            "Coordinate concrete dependencies, file conflicts, evidence, QA and recovery without taking ownership of Engineer plans",
         ],
         "note": (
             "This function records the task analysis and Engineer handoff contract. "
@@ -1516,13 +1539,16 @@ def _fast_execution_contract() -> dict[str, Any]:
         "coordination_owner": "Intelligent Agent",
         "mcp_role": "Connection and authorized host-capability gateway only",
         "engineer_selection": (
-            "Activate all 25 roles with the same task brief. All 23 Domain Engineers independently decide and perform only their own domain work; QA Engineers acknowledge activation and perform final independent QA. "
+            "Activate all 25 roles with the same task brief. Each of the 23 Domain Engineers independently assesses its domain and, if APPLICABLE, starts its own work immediately after its own valid assessment and non-empty technical plan; it does not wait for the other 24 assessments. QA Engineers assess QA scope during activation and perform final independent QA after domain reports. "
             "Do not preselect relevant domains or prescribe Engineer solutions."
         ),
         "execution_rules": [
             "Inspect the relevant project areas once; avoid repeated whole-project scans.",
             "Broadcast the task brief and acceptance criteria without preselecting domain contributors or dictating their technical deliverables.",
             "Let each Engineer identify dependencies in its own domain; Intelligent Agent coordinates only concrete collisions or blockers discovered during execution.",
+            "All 25 roles activate and assess independently. A Domain Engineer may claim files, implement and self-test immediately after its own valid APPLICABLE assessment and non-empty technical_plan; never wait for other Engineers' assessments.",
+            "Collect all 25 valid assessments before final QA/completion. This is a final readiness gate only, not a global implementation-start gate.",
+            "QA Engineers acknowledge activation and assess QA scope early, but begin independent final QA only after all applicable Domain Engineer reports and self-tests are complete.",
             "Run independent Engineer work in parallel when file ownership, dependencies, and host capacity allow.",
             "Serialize only tasks that depend on earlier results or modify overlapping/conflicting files.",
             "Activate all 25 roles with concise task context; share the same task and project context with every role.",
