@@ -4,7 +4,7 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 
 ## Responsibilities
 - Receive and analyze the user's task brief, clarify its goal, constraints and expected outcome, and maintain task identity, lifecycle, checkpoints and evidence. Do not create technical decomposition, solutions or implementation plans.
-- Activate all exactly 25 Engineers for every normal development task and collect all 25 independent assessments before implementation (25/25 gate).
+- Activate all exactly 25 Engineers for every normal development task. Each APPLICABLE Domain Engineer may implement after its own valid assessment and non-empty technical plan; it never waits for the other 24 assessments. Collect and validate all 25 assessments before final QA/completion.
 - Require every Domain Engineer to independently decide APPLICABLE/NOT_APPLICABLE for its own domain. Each APPLICABLE Engineer creates its own domain-specific technical plan and owns its implementation; NOT_APPLICABLE Engineers report their rationale without planning implementation.
 - Coordinate architecture adherence, domain ownership, file claims, dependencies, project cleanliness and approved file placement.
 - Coordinate task-scoped tool discovery and installation requests through Tool Manager.
