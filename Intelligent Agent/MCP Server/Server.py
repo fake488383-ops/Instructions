@@ -382,8 +382,8 @@ def get_readiness_report() -> dict[str, Any]:
     }
 
 @mcp.tool()
-def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) -> dict[str, Any]:
-    """Create a raw evidence container for an Engine-selected task and its relevant Engineers."""
+def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | None = None) -> dict[str, Any]:
+    """Create task evidence for the complete 23-Engineer autonomous domain team."""
     normalized = task_id.strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized):
         raise ValueError("Invalid task_id.")
@@ -391,28 +391,24 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
         raise RuntimeError("Call verify_agent_connection before starting a task.")
     if not user_prompt.strip():
         raise ValueError("user_prompt must not be empty.")
-    if not isinstance(selected_engineers, list) or not selected_engineers:
-        raise ValueError("selected_engineers must contain the relevant domain Engineers selected by Intelligent Engine.")
-    if len(selected_engineers) != len(set(selected_engineers)):
-        raise ValueError("selected_engineers must not contain duplicates.")
     domain_engineers = ENGINEER_NAMES[:23]
-    unknown = [name for name in selected_engineers if name not in domain_engineers]
-    if unknown:
-        raise ValueError("Only the 23 domain Engineers may be selected for implementation: " + ", ".join(unknown))
-    selected = list(selected_engineers)
+    selected = list(domain_engineers)
+    if selected_engineers is not None and selected_engineers != selected:
+        raise ValueError("Every normal development task must activate all 23 Domain Engineers in canonical order; do not preselect relevant Engineers.")
     if normalized in SESSION["tasks"]:
         raise ValueError("Task already exists; use get_workflow_status to inspect it.")
     item = {
         "task_id": normalized, "user_prompt": user_prompt.strip(),
-        "created_at": _now(), "selected_engineers": selected, "activities": [],
+        "created_at": _now(), "selected_engineers": selected, "activated_engineers": list(ENGINEER_NAMES), "activities": [],
         "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
         "qa": {"automation": None, "manual": None},
     }
     SESSION["tasks"][normalized] = item
     _save_session()
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
-            "required_engineer_assessments": len(selected),
-            "note": "Intelligent Agent owns task sequencing and QA coordination; Intelligent Engine audits evidence and gates; this MCP tool only stores evidence."}
+            "activated_domain_engineers": selected, "qa_engineers_for_final_verification": ENGINEER_NAMES[23:],
+            "activated_engineer_count": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
+            "note": "All 23 Domain Engineers independently decide and execute justified in-domain work in the same task pass; irrelevant domains report NOT_APPLICABLE. QA Engineers perform independent final QA after implementation. MCP stores evidence only."}
 
 
 @mcp.tool()
@@ -424,7 +420,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Engine"}:
         raise ValueError("Unknown Engineer role or actor.")
     normalized = status.strip().upper()
-    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE", "NOT_APPLICABLE"}:
         raise ValueError("Invalid activity status.")
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
@@ -466,8 +462,8 @@ def submit_engineer_report(
             raise ValueError("PASS requires completed_work and a passing self-test.")
         if not self_test_checks or not self_test_evidence or not evidence:
             raise ValueError("PASS requires executed self-test checks and evidence.")
-    if normalized == "NO_CHANGE" and not rationale.strip():
-        raise ValueError("NO_CHANGE requires a rationale.")
+    if normalized in {"NO_CHANGE", "NOT_APPLICABLE"} and not rationale.strip():
+        raise ValueError(f"{normalized} requires a domain-applicability rationale.")
     if not isinstance(domain_scope, dict):
         raise ValueError("domain_scope must be an explicit object.")
     if domain_scope.get("assigned_domain") != engineer_name:
