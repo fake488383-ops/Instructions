@@ -65,7 +65,7 @@ Full autonomy applies only inside the Engineer's assigned domain; it is not cros
 
 ## D. Evidence contracts
 
-- All 25 roles must provide activation acknowledgement. The 23 Domain Engineers must each submit a structured implementation or NOT_APPLICABLE report. QA roles acknowledge the initial task broadcast and later submit independent final-QA evidence.
+- All 25 roles must provide structured independent assessments before implementation. Each assessment must contain `decision` (APPLICABLE/NOT_APPLICABLE), `findings`, `risks`, `missing_requirements`, and `improvement_proposals`. The Brain must validate all 25 and record `ASSESSMENT_GATE=PASS` before any implementation, file claim, self-test or implementation report. After the gate, only APPLICABLE Domain Engineers implement; NOT_APPLICABLE Engineers submit assessment only. QA roles later submit independent final-QA evidence.
 - Before writing a project file, a Domain Engineer must claim it using MCP `claim_task_file`; release the claim using `release_task_file` after the write/test cycle. A file may have only one active Engineer writer. A failed claim means do not edit that file. Claims are task-scoped and recorded as evidence.
 
 
