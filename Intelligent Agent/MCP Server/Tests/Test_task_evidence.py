@@ -67,6 +67,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(contract["coordination_owner"], "Intelligent Agent")
         self.assertIn("launch_project_application", server.get_system_capabilities()["available_tools"])
         self.assertIn("install_python_packages", server.get_system_capabilities()["available_tools"])
+        self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
+        self.assertIn("tool_manager_cleanup_audit", server.get_system_capabilities()["available_tools"])
 
     def test_readiness_tool_returns_evidence_without_declaring_ready(self):
         report = server.get_readiness_report()
