@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+testpaths = [
+  "Intelligent Brain/Tests",
+  "MCP Server/Tests",
+  "Engineer Team",
+]
+python_files = ["test_*.py", "Test_*.py"]
+python_classes = ["Test*"]
+pythonpath = [
+  "Intelligent Brain/Runtime",
+  "MCP Server",
+]
+addopts = ["--import-mode=importlib"]
