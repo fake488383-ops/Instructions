@@ -238,7 +238,7 @@ Completed development task ki report connected AI Agent ke CLI/conversation outp
 3. **QA Testing & Verification** — actual QA commands/results, application launch/workflow evidence, failures, fixes, retests aur BLOCKED/NOT_APPLICABLE details.
 4. **Domain Improvements and Findings** — tamam 23 Domain Engineers ki actual contributions ya reasoned NOT_APPLICABLE decisions, evidence-grounded findings aur out-of-domain issues jo Intelligent Agent ko route kiye gaye.
 
-**Problem Box / Solution Box (mandatory):** Report task ke dauran aane wali har actual problem ko Problem Box mein short numbered point (`1.`, `2.`, `3.` ...) ke taur par likho. Solution Box mein usi number ka saamne direct, concise solution/result likho. Dono boxes ki numbering one-to-one aur bilkul matching ho. Agar koi problem nahi aayi to Problem Box mein `No problems encountered` aur Solution Box mein `No solution required` likho. Sirf actual problems aur kiye gaye solutions report karo; unresolved issue ko solved/PASS na dikhao.
+
 
 Readiness-only report mein MCP connection proof, 25 individual Engineer activation results, verification-only plan evidence, Tool Manager installation/invocation, unused-tool cleanup audit aur safe-removal planning, QA Automation tests, QA Testing build/launch or NOT_APPLICABLE evidence, framework-only repairs/retests, confirmation of no product source changes, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
 
