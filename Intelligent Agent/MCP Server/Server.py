@@ -45,7 +45,7 @@ REQUIRED_RUNTIME_CHECKS = (
     "intelligent_engine_startup",
     "live_agent_task_round_trip",
     "tool_discovery_and_invocation",
-    "all_25_engineer_assessments",
+    "engineer_profile_discovery_and_routing",
     "qa_automation",
     "qa_testing",
     "task_state_persistence",
@@ -108,7 +108,7 @@ def _safe_child(base: Path, *parts: str) -> Path:
 def _engineer_instruction_path(name: str) -> Path:
     if name not in ENGINEER_NAMES:
         raise ValueError(f"Unknown Engineer role: {name}")
-    return _safe_child(ENGINEERS_DIR, name, "instruction.md")
+    return _safe_child(ENGINEERS_DIR, name, "Identity", "Instruction.md")
 
 
 def _task(task_id: str) -> dict[str, Any]:
@@ -143,7 +143,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         ],
         "required_engine_checks": [
             "Run the real Intelligent Engine CLI and capture its exit code/output.",
-            "Assess and activate all 25 Engineer roles individually; require distinct role-specific evidence.",
+            "Verify the Engineer profile inventory; activate only task-relevant Engineers for each task.",
             "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
             "Run actual automated tests through QA Automation Engineer.",
             "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
@@ -190,7 +190,7 @@ def get_system_capabilities() -> dict[str, Any]:
     return {
         "available_tools": [
             "system_status", "get_system_capabilities", "list_engineers", "get_engineer_instructions",
-            "verify_agent_connection", "run_readiness_audit", "record_engineer_readiness",
+            "verify_agent_connection", "run_readiness_audit",
             "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
             "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
             "workspace_overview", "workspace_list_files", "workspace_read_file",
@@ -220,7 +220,7 @@ def list_engineers() -> dict[str, Any]:
         "engineers": ENGINEER_NAMES,
         "profiles_present": present,
         "profiles_missing": [name for name in ENGINEER_NAMES if name not in present],
-        "instruction_filename": "instruction.md",
+        "instruction_path": "Identity/Instruction.md",
     }
 
 
