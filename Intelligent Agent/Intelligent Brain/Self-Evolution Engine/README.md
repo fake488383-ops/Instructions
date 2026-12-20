@@ -29,7 +29,8 @@ Autonomous Self-Evolution Engine is one integrated capability owned and controll
 
 ## Autonomous authority and hard boundaries
 
-- Routine, reversible, in-scope improvements may proceed automatically under existing authorization and complete evidence gates.
+- During initial READINESS_ONLY, analyze/repair only Intelligent Agent framework and readiness infrastructure; never modify product/application source.
+- Outside READINESS_ONLY, routine, reversible, in-scope improvements may proceed automatically under existing authorization and complete evidence gates.
 - Never modify AGENTS.md, identity, governance, permission/security boundaries, MCP Server responsibilities or system-wide authority policy through self-evolution.
 - Never grant itself new permissions, bypass user/host authorization, invent successful tool execution, or rewrite failed tests to manufacture PASS.
 - Product fixes remain owned by the relevant Domain Engineer; framework fixes remain owned by Intelligent Brain. QA never implements product fixes.
