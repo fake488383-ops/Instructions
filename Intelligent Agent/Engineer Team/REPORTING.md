@@ -1,9 +1,9 @@
 # Engineer Reporting Contract
 
-Intelligent Brain is the single operational owner of task intake, orchestration, Engineer activation, assessment collection, implementation routing, recovery and final evidence validation. MCP Server only transports authorized capability requests and stores raw evidence. No Engineer reports to another Engineer or takes cross-domain ownership.
+Intelligent Brain is the single operational owner of task-brief analysis, Engineer activation, assessment collection, coordination, implementation routing, recovery and final evidence validation. It does not decide domain applicability or create/replace technical plans. Each Engineer independently decides its own applicability and creates its own domain-specific technical plan when APPLICABLE. MCP Server only transports authorized capability requests and stores raw evidence. No Engineer reports to another Engineer or takes cross-domain ownership.
 
 ## Mandatory 25/25 assessment gate
-All 25 Engineers first submit independent assessments containing domain findings, risks, missing requirements, improvement proposals and APPLICABLE/NOT_APPLICABLE. No implementation action or project-file write may begin before Intelligent Brain confirms all 25 valid assessments and `ASSESSMENT_GATE=PASS`. Only APPLICABLE Domain Engineers then implement.
+All 25 Engineers first submit independent assessments containing their own APPLICABLE/NOT_APPLICABLE decision, domain findings, risks, missing requirements and improvement proposals. Every APPLICABLE Engineer must include a non-empty `technical_plan` that it created for its own domain; NOT_APPLICABLE Engineers submit a rationale and no implementation plan. Intelligent Brain validates and coordinates these independent decisions/plans but must not author or override them. No implementation action or project-file write may begin before Intelligent Brain confirms all 25 valid assessments and `ASSESSMENT_GATE=PASS`. Only APPLICABLE Domain Engineers then follow their own plans and implement.
 
 ## Domain Engineer reports
 Each selected Domain Engineer submits a structured report through MCP tool `submit_engineer_report`:
