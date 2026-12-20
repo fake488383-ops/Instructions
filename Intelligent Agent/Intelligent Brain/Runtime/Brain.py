@@ -2024,7 +2024,7 @@ def build_readiness_plan() -> dict[str, Any]:
         "mode": "READINESS_ONLY", "verification_plan_generated": True,
         "development_task_created": False, "product_source_files_modified": [],
         "verification_plan": {
-            "checks": directive["runtime_check_definitions"],
+            "checks": [{"name": name, "description": description} for name, description in directive["runtime_check_definitions"].items()],
             "owners": ["Intelligent Brain", "Connected IDE AI Agent", "All 25 Engineers",
                        "QA Automation Engineer", "QA Testing Engineer"],
             "evidence_requirements": ["Fresh MCP handshake and local profile audit",
