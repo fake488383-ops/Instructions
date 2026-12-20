@@ -182,12 +182,15 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         """Audit managed Tool Manager usage and identify safe-review candidates; never deletes tools."""
         usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
         managed_root = resolve_path("Intelligent Agent/Tool Manager/python-packages")
+        registry_readable = not usage_path.exists()
         try:
-            usage = json.loads(usage_path.read_text(encoding="utf-8"))
-            if not isinstance(usage, dict):
+            usage = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {}
+            registry_readable = isinstance(usage, dict)
+            if not registry_readable:
                 usage = {}
         except (OSError, ValueError, TypeError):
             usage = {}
+            registry_readable = False
         now = datetime.now(timezone.utc)
         candidates = []
         for name, item in usage.items():
@@ -206,8 +209,8 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         if managed_root.is_dir():
             installed = sorted(p.name for p in managed_root.iterdir())
         return {
-            "status": "PASS",
-            "audit_completed": True,
+            "status": "PASS" if registry_readable else "FAIL",
+            "audit_completed": registry_readable,
             "managed_root": relative_name(managed_root),
             "usage_records": len(usage),
             "managed_entries": installed,
@@ -215,6 +218,48 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             "safety_review_required": True,
             "deletion_performed": False,
             "rule": "Never remove a tool until active consumers, tasks, dependencies, project references, rollback needs and current task requirements have all been checked. This audit is non-destructive."
+        }
+
+    @mcp.tool()
+    def tool_manager_cleanup_plan(tool_name: str, active_consumers: int,
+                                  active_tasks: int, dependencies_present: bool,
+                                  project_references_present: bool, rollback_required: bool,
+                                  task_requirements_present: bool) -> dict[str, Any]:
+        """Evaluate whether one 30-day-unused managed package is safe to remove; does not uninstall."""
+        usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+        try:
+            usage = json.loads(usage_path.read_text(encoding="utf-8"))
+            if not isinstance(usage, dict):
+                usage = {}
+        except (OSError, ValueError, TypeError):
+            usage = {}
+        item = usage.get(tool_name)
+        if not isinstance(item, dict):
+            return {"status": "NOT_FOUND", "tool_name": tool_name}
+        try:
+            last_used = datetime.fromisoformat(item["last_used_at"])
+            if last_used.tzinfo is None:
+                last_used = last_used.replace(tzinfo=timezone.utc)
+            days_unused = (datetime.now(timezone.utc) - last_used).total_seconds() / 86400
+        except (KeyError, TypeError, ValueError):
+            return {"status": "RETAIN", "tool_name": tool_name, "reason": "Missing or invalid last-used metadata."}
+        checks = {
+            "active_consumers": active_consumers, "active_tasks": active_tasks,
+            "dependencies_present": dependencies_present,
+            "project_references_present": project_references_present,
+            "rollback_required": rollback_required,
+            "task_requirements_present": task_requirements_present
+        }
+        safe = (days_unused >= 30 and active_consumers == 0 and active_tasks == 0
+            and not dependencies_present and not project_references_present
+            and not rollback_required and not task_requirements_present)
+        return {
+            "status": "READY_FOR_HOST_REMOVAL" if safe else "RETAIN",
+            "tool_name": tool_name, "days_unused": round(days_unused, 2),
+            "checks": checks, "metadata": item,
+            "execution_owner": "Connected VS Code AI Agent through authorized host operations",
+            "deletion_performed": False,
+            "rule": "This is a safety decision only. Removal must be a separate authorized host action, followed by verification and usage-record update."
         }
 
     @mcp.tool()
