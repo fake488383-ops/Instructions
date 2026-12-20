@@ -4,7 +4,7 @@
 
 This protocol defines the operational lifecycle for a connected MCP-compatible IDE AI Agent.
 
-- **Intelligent Agent — Operational Orchestrator:** owns task intake, understanding, project inspection, planning, Engineer selection/activation, work assignment, dependency-aware execution coordination, progress tracking, defect routing, recovery and delivery coordination.
+- **Intelligent Agent — Operational Orchestrator:** owns task intake, understanding, project inspection, broadcast activation of all 23 Domain Engineers, progress tracking, concrete file-collision/dependency coordination, defect routing, recovery and delivery coordination. It does not preselect which domains are relevant or prescribe Engineer solutions.
 - **Intelligent Engine — Governance & Verification Authority:** independently monitors the workflow, enforces permissions and architecture constraints, validates Engineer reports/evidence, checks QA gates, audits recovery and decides whether a stage may pass.
 - **Connected IDE AI Agent — Execution Actor:** performs authorized workspace operations, code edits, terminal commands, builds, tests and application/GUI interactions through available MCP capabilities.
 - **MCP Server — Connection Gateway:** exposes the authorized connection and host capabilities. It does not plan tasks, select Engineers or orchestrate work.
@@ -30,7 +30,7 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 1. **Receive and clarify:** Intelligent Agent interprets the user's goal, constraints, expected outcome and acceptance criteria. Ask only for essential missing information.
 2. **Inspect:** inspect the relevant project architecture, existing implementation, conventions, dependencies and current state before changing files. Reuse findings; avoid repeated full scans.
 3. **Prepare task context:** capture the user goal, acceptance criteria and relevant project context; do not pre-decide domain assignments or technical solutions.
-4. **Activate all Domain Engineers:** For every normal DO Task, Intelligent Agent activates all 23 Domain Engineers with the same task brief and relevant project context. It does not preselect relevant domains or prescribe solutions. Each Engineer independently decides what, if anything, its own domain should contribute, then immediately implements and self-tests justified work within that domain. If no work applies, it submits a reasoned NO_CHANGE report explicitly marked NOT_APPLICABLE. All 23 must report. QA Automation and QA Testing are activated after domain implementation for independent final QA and never implement product code.
+4. **Activate all Domain Engineers:** For every normal DO Task, Intelligent Agent activates all 23 Domain Engineers with the same task brief and relevant project context. It does not preselect relevant domains or prescribe solutions. Each Engineer independently decides what, if anything, its own domain should contribute, then immediately implements and self-tests justified work within that domain. If no work applies, it submits NOT_APPLICABLE with a reason. All 23 must report. QA Automation and QA Testing acknowledge the task as part of the 25-role activation, then perform independent final QA after domain implementation; they never implement product code.
 5. **Execute:** each Engineer performs only its own domain implementation. The connected IDE AI Agent carries out authorized host operations through MCP. Each Engineer reports changed files, decisions, completed work, risks and inspectable evidence.
 6. **Engineer self-test:** each implementing Engineer performs and records basic domain-specific tests, fixes its own defects and verifies the fixes.
 7. **Independent final QA:** QA Automation Engineer runs relevant automated tests/regressions. QA Testing Engineer performs independent manual, application, GUI and acceptance workflow checks where applicable. Both report evidence; neither takes ownership of product-code repairs.
@@ -45,7 +45,7 @@ The team contains exactly 25 roles in this canonical order:
 
 Architecture → UI-UX → AI-ML → Backend → Blockchain → Cross-Platform → Database → DevOps → Digital Twin → Frontend → Geospatial → Governance → Knowledge → Networking → Observability → Performance → Privacy → Quantum Computing → Release → Reliability → Robotics → Security → Sustaining → QA Automation → QA Testing.
 
-For every DO Task, Intelligent Agent activates all 23 Domain Engineers with the same task brief and project context. Each Engineer independently decides whether its own domain has justified work and immediately implements and self-tests it during that same activation. If not applicable, it submits NOT_APPLICABLE with a clear reason. All 23 reports are required. QA Automation and QA Testing then perform independent final QA and never implement product code.
+For every DO Task, Intelligent Agent activates all 23 Domain Engineers with the same task brief and project context. Each of all 23 Domain Engineers independently decides whether its own domain has justified work and immediately implements and self-tests it during that same activation. If not applicable, it submits NOT_APPLICABLE with a clear reason. All 23 reports are required. QA Automation and QA Testing are also activated with the task, acknowledge their QA scope, then perform independent final QA after implementation.
 
 Each Engineer independently decides its own domain contribution but owns only its assigned domain. Full autonomy does not grant unrestricted OS, external-account, credential or production access. Architecture Engineer owns architecture; Performance Engineer owns performance engineering; every specialist discipline belongs to its named Engineer. Out-of-domain findings are reported, never self-implemented.
 
@@ -58,6 +58,10 @@ An Engineer may perform routine local implementation choices and self-tests requ
 Full autonomy applies only inside the Engineer's assigned domain; it is not cross-domain authority.
 
 ## D. Evidence contracts
+
+- All 25 roles must provide activation acknowledgement. The 23 Domain Engineers must each submit a structured implementation or NOT_APPLICABLE report. QA roles acknowledge the initial task broadcast and later submit independent final-QA evidence.
+- Before writing a project file, a Domain Engineer must claim it using MCP `claim_task_file`; release the claim using `release_task_file` after the write/test cycle. A file may have only one active Engineer writer. A failed claim means do not edit that file. Claims are task-scoped and recorded as evidence.
+
 
 - Engineer PASS report: matching `task_id`, exact selected Engineer identity, explicit `domain_scope` (`assigned_domain`, non-empty `in_scope_deliverables`, `out_of_scope_domains`, empty `cross_domain_changes`, and `scope_violation: false`), completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence. Missing scope declarations or any cross-domain changes are rejected.
 - QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, inspectable output, and a read-only project inventory record stating whether product source/build assets exist.
