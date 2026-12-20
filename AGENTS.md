@@ -20,7 +20,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 
 ## 5 Task Final Report
 
-- **RENDERING:** Kilo Code mein GFM table aur CLINE mein designated report folder ki `output.md` use karo.
+- **RENDERING:** Kilo Code mein GFM table, OpenCode mein GFM Markdown pipe-table aur CLINE mein designated report folder ki `output.md` use karo.
 - **MANDATORY REPORT:** Har task ke baad complete report actual, verified data ke saath banao; unavailable values ko clearly mark karo.
 - **BEFORE / AFTER:** `Existing Feature` mein pehle se maujood feature ka naam (warna `missing`) aur `Update Feature` mein prompt ka har feature alag row mein dikhao; features ko ek cell mein combine na karo.
 - **ENGINEER SUMMARY:** Har active Engineer ka naam aur bohat mukhtasar contribution do; sirf kaam/feature ka naam likho, tafseel nahi.
