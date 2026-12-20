@@ -177,17 +177,19 @@ def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
     """Require all 25 role-specific activation acknowledgements for final completion."""
     required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
     activities = task.get("activities", [])
+    latest_by_role = {}
+    for item in activities:
+        if isinstance(item, dict) and item.get("stage") == "activation" and item.get("actor") in required:
+            latest_by_role[item.get("actor")] = item
     responses = {
-        item.get("actor") for item in activities
-        if isinstance(item, dict) and item.get("stage") == "activation"
-        and str(item.get("status", "")).upper() == "PASS"
-        and str(item.get("evidence", "")).strip()
+        role for role, item in latest_by_role.items()
+        if str(item.get("status", "")).upper() == "PASS" and str(item.get("evidence", "")).strip()
     }
     missing = [role for role in required if role not in responses]
     failed = [
-        {"engineer": item.get("actor"), "status": item.get("status"), "evidence": item.get("evidence")}
-        for item in activities if isinstance(item, dict) and item.get("stage") == "activation"
-        and (str(item.get("status", "")).upper() != "PASS" or not str(item.get("evidence", "")).strip())
+        {"engineer": role, "status": item.get("status"), "evidence": item.get("evidence")}
+        for role, item in latest_by_role.items()
+        if str(item.get("status", "")).upper() != "PASS" or not str(item.get("evidence", "")).strip()
     ]
     return {"status": "PASS" if not missing and not failed else "WAITING_FOR_ACTIVATION",
             "required": required, "acknowledged": [role for role in required if role in responses],
@@ -198,12 +200,12 @@ def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
     """Validate all 25 independent assessments as a final QA/completion prerequisite, not a start gate."""
     required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
     activities = task.get("activities", [])
-    valid_by_role = {}
-    failed = []
+    latest_by_role = {}
     for item in activities:
-        if not isinstance(item, dict) or item.get("stage") != "assessment":
-            continue
-        role = item.get("actor")
+        if isinstance(item, dict) and item.get("stage") == "assessment" and item.get("actor") in required:
+            latest_by_role[item.get("actor")] = item
+    valid_by_role, failed = {}, []
+    for role, item in latest_by_role.items():
         try:
             payload = json.loads(item.get("evidence", ""))
         except (TypeError, ValueError):
@@ -218,9 +220,9 @@ def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
             and (is_qa or payload.get("decision") != "APPLICABLE"
                  or (isinstance(payload.get("technical_plan"), list) and bool(payload.get("technical_plan"))))
         )
-        if role in required and valid:
+        if valid:
             valid_by_role[role] = payload
-        elif role in required:
+        else:
             failed.append({"engineer": role, "status": item.get("status"), "evidence": item.get("evidence")})
     missing = [role for role in required if role not in valid_by_role]
     return {"status": "PASS" if not missing and not failed else "WAITING_FOR_ASSESSMENTS",
