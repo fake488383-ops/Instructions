@@ -2,8 +2,8 @@
 
 This process is the MCP connection and controlled-capability gateway. It exposes
 workspace capabilities, atomic task-file ownership claims and raw evidence supplied
-by the connected IDE AI Agent. Intelligent Agent owns task orchestration and Engineer
-activation; Intelligent Brain owns governance and evidence gates. The server never
+by the connected IDE AI Agent. Intelligent Brain owns all task orchestration, Engineer
+activation, assessment gates, task state and evidence decisions. The server never
 plans, routes Engineers, sequences work or decides task completion, and never creates
 Task Final Report files.
 """
@@ -351,7 +351,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     }
     SESSION["tasks"][normalized] = item
     _save_session()
-    return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
+    return {"status": "ASSESSMENT_REQUIRED", "phase": "ASSESSMENT_ONLY", "assessment_gate": "WAITING_FOR_25_OF_25", "task_id": normalized, "selected_engineers": selected,
             "activated_domain_engineers": selected, "qa_engineers_for_final_verification": ENGINEER_NAMES[23:],
             "activated_engineer_count": len(ENGINEER_NAMES), "required_activation_responses": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
             "note": "All 25 Engineers assess first. The Brain opens implementation only after 25/25 valid assessments; only APPLICABLE Domain Engineers then implement. QA Engineers acknowledge the broadcast, then perform independent final QA after implementation. MCP stores evidence only."}
@@ -374,8 +374,12 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     activated = task.get("activated_engineers", selected)
     if stage == "assessment" and engineer_name not in activated:
         raise ValueError(f"{engineer_name} is not activated for this task.")
-    if stage == "self_test" and engineer_name not in selected:
-        raise ValueError(f"{engineer_name} is not an implementation-domain Engineer for this task.")
+    if stage == "self_test":
+        assessment_acks = {item.get("actor") for item in task.get("activities", []) if item.get("stage") == "assessment" and item.get("status") == "PASS"}
+        if any(role not in assessment_acks for role in ENGINEER_NAMES):
+            raise RuntimeError("ASSESSMENT_GATE_BLOCKED: self-tests and implementation cannot start before 25/25 assessments.")
+        if engineer_name not in selected:
+            raise ValueError(f"{engineer_name} is not an implementation-domain Engineer for this task.")
     if stage == "assessment":
         try:
             assessment = json.loads(evidence)
@@ -468,6 +472,15 @@ def submit_engineer_report(
 def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: str) -> dict[str, Any]:
     """Atomically claim one project-relative file for a single Engineer writer."""
     task = _task(task_id)
+    assessment_decisions = {}
+    for item in task.get("activities", []):
+        if item.get("stage") == "assessment":
+            try: assessment_decisions[item.get("actor")] = json.loads(item.get("evidence", "{}")).get("decision")
+            except (TypeError, ValueError, AttributeError): pass
+    if any(assessment_decisions.get(role) not in {"APPLICABLE", "NOT_APPLICABLE"} for role in ENGINEER_NAMES):
+        raise RuntimeError("ASSESSMENT_GATE_BLOCKED: file claims are forbidden before all 25 valid assessments.")
+    if assessment_decisions.get(engineer_name) != "APPLICABLE":
+        raise PermissionError("Only an APPLICABLE Domain Engineer may claim a project file.")
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only a Domain Engineer may claim a product file.")
     normalized = file_path.replace("\\", "/").strip()
