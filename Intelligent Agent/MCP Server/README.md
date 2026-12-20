@@ -5,16 +5,17 @@ Yeh Intelligent Agent ka single MCP connection gateway hai. Kilo Code, Cline aur
 ## Responsibility boundaries
 
 - **MCP Server:** MCP handshake, tool discovery, authorized workspace/host capabilities aur raw evidence persistence. Yeh task planning, Engineer selection, orchestration ya quality-gate decisions nahi karta.
-- **Intelligent Agent:** Task intake, project discovery, planning, tamam 25 Engineers ka assessment dispatch, implementation coordination, defect routing aur recovery.
-- **Execution Engine:** Sirf shared Engineer experience storage aur autonomous execution protocol rakhta hai; workflow decisions aur coordination Intelligent Agent khud karta hai.
+- **Intelligent Agent:** Sirf main domain folder ka naam; iska koi separate executable workflow/controller nahi.
+- **Execution Engine:** Task intake, project discovery, planning, decisions, tamam 25 Engineers ka assessment dispatch, implementation coordination, defect routing aur recovery ka sole operational owner.
+- **Execution Engine:** Operational workflow, planning, decisions, Engineer coordination, execution, QA routing aur recovery ka runtime. Shared Engineer experience storage aur execution protocol bhi isi ke andar hain.
 - **Monitor:** Governance, permissions, evidence audit aur independent quality gates. Runtime entry point Monitor/Runtime/Engine.py; gate implementation Monitor/Runtime/Gates.py.
 - **Connected IDE AI client:** Apni native subagent capability se actual AI workers dispatch karta hai aur authorized host actions perform karta hai.
 
-System-wide ownership aur Golden Rules ke liye Intelligent Agent/README.md authoritative hai. Complete readiness aur development lifecycle ke liye Intelligent Agent/Execution Engine/Autonomous Execution Protocol.md authoritative hai. Intelligent Agent khud 25 Engineer prompts banata, parallel task calls dispatch karta, reports collect karta aur implementation/QA/recovery coordinate karta hai. Is file mein sirf MCP aur client-integration details rakhi jati hain.
+System-wide ownership aur Golden Rules ke liye Intelligent Agent/README.md authoritative hai. Complete readiness aur development lifecycle ke liye Intelligent Agent/Execution Engine/Autonomous Execution Protocol.md authoritative hai. Execution Engine 25 Engineer prompts banata, parallel task calls coordinate karta, reports collect karta aur implementation/QA/recovery manage karta hai. Is file mein sirf MCP aur client-integration details rakhi jati hain.
 
 ## Client subagent dispatch
 
-Har task par Intelligent Agent tamam 25 Engineers ka ek assessment cohort mangta hai. Client ko tamam 25 independent subagent calls ek hi assistant message mein dispatch karni hain; har prompt mein exact Engineer role aur uski Engineer Team/<role>/Identity/Instruction.md file ka path dena hai. Tamam 25 distinct role-specific responses milne aur validate hone se pehle implementation shuru na karo. Serial execution, profile-read ko actual activation kehna, ya fabricated receipts allowed nahi.
+Har task par Execution Engine tamam 25 Engineers ka ek assessment cohort mangta hai. Client ko tamam 25 independent subagent calls ek hi assistant message mein dispatch karni hain; har prompt mein exact Engineer role aur uski Engineer Team/<role>/Identity/Instruction.md file ka path dena hai. Tamam 25 distinct role-specific responses milne aur validate hone se pehle implementation shuru na karo. Serial execution, profile-read ko actual activation kehna, ya fabricated receipts allowed nahi.
 
 **Kilo Code:** Native Task tool ka live schema use karo. Har call mein:
 - subagent_type="general"
