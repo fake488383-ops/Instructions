@@ -65,6 +65,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(contract["engineer_count"], 25)
         self.assertFalse(contract["agent_adapter_required"])
         self.assertEqual(contract["coordination_owner"], "Intelligent Agent")
+        self.assertIn("record_engineer_activation", contract["required_mcp_sequence"])
+        self.assertIn("tool_manager_cleanup_audit", contract["required_mcp_sequence"])
         self.assertIn("launch_project_application", server.get_system_capabilities()["available_tools"])
         self.assertIn("install_python_packages", server.get_system_capabilities()["available_tools"])
         self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
@@ -84,6 +86,9 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
             [{"name": "profile_read", "result": "PASS", "evidence": "Instruction loaded"},
              {"name": "role_response", "result": "PASS", "evidence": "Role self-check response received"}])
         self.assertEqual(result["status"], "PASS")
+        profile_text = server.get_engineer_instructions("Architecture Engineer")
+        self.assertIn("READINESS_ONLY", profile_text)
+        self.assertIn("record_engineer_activation", profile_text)
         self.assertEqual(self.session["engineer_checks"]["Architecture Engineer"]["status"], "PASS")
 
 
