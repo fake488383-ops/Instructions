@@ -381,7 +381,7 @@ class QAGateAndReportTests(unittest.TestCase):
         report = report_manager.build_final_report(
             {"task_id": "IS-TEST", "prompt": "Test task",
              "activated_engineers": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
-             "engineer_assessments": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES)},
+             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES)]},
             {"status": "PASS"}, qa, [{"evidence": "checks passed"}],
         )
         self.assertEqual(report["status"], "COMPLETED")
