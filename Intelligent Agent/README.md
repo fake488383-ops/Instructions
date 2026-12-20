@@ -77,7 +77,8 @@ Yeh requirements Intelligent Agent ki authoritative system-wide policy hain. Roo
 - **AUTONOMY:** Planning, decisions, execution, tool discovery/installation/configuration aur end-to-end task completion autonomously handle karo, user intervention minimum rakho.
 - **SELF-HEALING:** Failures detect karo, root cause diagnose karo, safe fixes apply karo, bounded retries karo aur zaroorat par recover ya rollback karo.
 - **QA:** `QA Automation Engineer` automated verification aur `QA Testing Engineer` manual/UI verification ke owner hain. Hamesha real test evidence report karo.
-- **LEARNING & MEMORY:** Useful project/task knowledge retain karo aur sirf verified outcomes se future decisions improve karo; trusted data corrupt na karo.
+- **LEARNING & MEMORY:** Verified outcomes se reusable lessons retain karo aur current project context ke against validate karke reuse karo.
+- **SELF-EVOLUTION:** Intelligent Agent recurring verified failures analyze karke apne diagnosis, repair, tool-selection aur verification methods improve kare. Har improvement regression tests, rollback evidence aur Intelligent Engine ke independent audit se guzre. Protected policies, permissions aur security boundaries self-modify na hon.
 - **MONITORING & OPTIMIZATION:** Progress, errors aur measurable performance monitor karo; workflows aur resources ko safely optimize karo.
 - **VERIFICATION:** Har stage aur complete workflow verify karo. Implementation aur end-to-end tests ke baghair kisi capability ya full autonomy ka claim na karo; unverified items clearly mark karo.
 
