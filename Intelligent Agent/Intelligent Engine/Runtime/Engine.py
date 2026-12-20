@@ -899,16 +899,19 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
         evidence = json.loads(str(item.get("evidence", "")))
     except (TypeError, ValueError):
         return False
-    if not isinstance(evidence, dict) or evidence.get("role") != role or evidence.get("result") != "PASS":
+    if (not isinstance(evidence, dict) or evidence.get("role") != role or evidence.get("result") != "PASS"
+            or evidence.get("mode") != "READINESS_ONLY" or evidence.get("development_work_performed") is not False):
         return False
     if not str(evidence.get("execution_id", "")).strip() or not str(evidence.get("activation", "")).strip():
         return False
     actions, checks = evidence.get("actions"), evidence.get("checks")
+    required_checks = {"profile_read", "role_response"}
+    valid_checks = (isinstance(checks, list) and bool(checks)
+        and all(isinstance(x, dict) and str(x.get("name", "")).strip()
+                and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in checks))
     return (
         isinstance(actions, list) and bool(actions) and all(isinstance(x, str) and x.strip() for x in actions)
-        and isinstance(checks, list) and bool(checks)
-        and all(isinstance(x, dict) and str(x.get("name", "")).strip()
-                and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in checks)
+        and valid_checks and required_checks.issubset({x.get("name") for x in checks if isinstance(x, dict)})
     )
 
 
