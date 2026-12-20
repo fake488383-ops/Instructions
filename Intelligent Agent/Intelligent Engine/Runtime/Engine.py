@@ -1442,7 +1442,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
         "recovery_owner": "Intelligent Agent",
         "verification_authority": "Intelligent Engine",
         "execution_owner": "Connected IDE AI Agent through authorized MCP host capabilities",
-        "qa_reporting_owner": "QA Automation and QA Testing Engineers report findings to Intelligent Agent; Intelligent Engine audits evidence",
+        "qa_reporting_owner": "During READINESS_ONLY, Intelligent Agent performs framework and project verification directly; QA roles are not activated. During development, QA Engineers report independent findings to Intelligent Agent; Intelligent Engine audits evidence.",
         "policy": [
             "Keep the entire Follow AGENTS.md run in READINESS_ONLY mode. Never create or execute a product development task.",
             "Generate and execute a verification checklist only: connection, runtime, read-only Engineer profile inventory (no activation), tools, persistence, permissions, framework tests, project checks and reporting.",
@@ -1457,7 +1457,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Intelligent Engine is an independent audit authority only: it validates evidence, permissions and readiness gates; it does not diagnose, dispatch, coordinate or execute recovery.",
             "Stop only for a genuine external dependency, unavailable credential/service/hardware, or denied host permission. Preserve NOT_READY and report exact blocker evidence; do not stop on an ordinary repairable error.",
             "Keep project source, AGENTS.md and unrelated files unchanged. Only framework/runtime/verification infrastructure and its tests/configuration may be repaired.",
-            "If the project is empty or has no runnable target, QA Testing records discovery evidence and NOT_APPLICABLE rather than inventing a build.",
+            "If the project is empty or has no runnable target, Intelligent Agent records discovery evidence and NOT_APPLICABLE rather than inventing a build; do not activate QA Testing.",
             "If the project is empty, report three next-step choices: provide existing project files, separately authorize a new development task, or leave the project empty. Do not choose or start one automatically.",
             "Use bounded retries and checkpoints. If a genuine external blocker remains, record exact evidence and preserve NOT READY.",
             "Never claim READY while any required check is failed, blocked, missing, stale or unsupported by evidence.",
