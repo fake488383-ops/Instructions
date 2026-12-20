@@ -652,13 +652,13 @@ def run_due_cleanup(now: datetime | None = None, *, force: bool = False) -> dict
         "execution_scope": "Intelligent Brain startup/workflow entry only; no background run while Intelligent Brain is stopped.",
     }
 
-# --- Planner.py ---
-"""Prompt-to-plan boundary; detailed reasoning is supplied by the connected AI agent."""
+# --- Task intake and analysis ---
+"""Record the Brain-owned task analysis brief; technical planning belongs to Engineers."""
 from typing import Any
 
 
 
-def create_plan(prompt: str) -> dict[str, Any]:
+def analyze_task(prompt: str) -> dict[str, Any]:
     clean_prompt = prompt.strip()
     if not clean_prompt:
         raise ValueError("Prompt must not be empty.")
@@ -666,18 +666,31 @@ def create_plan(prompt: str) -> dict[str, Any]:
     task = create_task(clean_prompt)
     return {
         "task": task,
-        "planning_status": "REQUESTED",
-        "required_decisions": [
-            "Analyze the existing project and user acceptance criteria",
-            "Architecture Engineer independently decides architecture and structural file ownership within its domain",
-            "Activate all 23 Domain Engineers; each independently decides applicability and immediately performs justified in-domain work",
-            "Identify required tools and verify them before installation",
-            "Define automated and practical QA acceptance checks",
-            "Define completion evidence and final report contents",
+        "analysis_status": "READY_FOR_ENGINEER_ASSESSMENT",
+        "brain_analysis": {
+            "user_goal": clean_prompt,
+            "scope": "Understand and preserve the user's stated goal, constraints and expected outcome.",
+            "boundary": (
+                "Intelligent Brain analyzes and clarifies the task brief only. It does not select "
+                "eligible domains, decompose technical deliverables, design solutions or create "
+                "implementation plans on behalf of Engineers."
+            ),
+        },
+        "engineer_directive": (
+            "Broadcast the same task brief and relevant project context to all 25 Engineers. "
+            "Each Engineer independently determines APPLICABLE or NOT_APPLICABLE for its own "
+            "domain. Every APPLICABLE Engineer creates its own domain-specific technical plan; "
+            "NOT_APPLICABLE Engineers provide a reason and no implementation plan."
+        ),
+        "required_coordination": [
+            "Activate all 25 Engineers with the same analyzed task brief",
+            "Collect and validate all 25 independent domain assessments",
+            "Enforce ASSESSMENT_GATE=PASS before implementation",
+            "Coordinate only after Engineers submit their own domain decisions and plans",
         ],
         "note": (
-            "This module records the planning request. Full AI reasoning and plan refinement "
-            "must be performed by the connected AI Agent; no model/API is assumed here."
+            "This function records the task analysis and Engineer handoff contract. "
+            "It does not generate technical solutions or Engineer implementation plans."
         ),
     }
 
@@ -1586,13 +1599,13 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
             ),
         }
 
-    plan = create_plan(clean_prompt)
+    task_analysis = analyze_task(clean_prompt)
     return {
         "system": "Intelligent Agent",
         "component": "Intelligent Brain",
         "mode": "DEVELOPMENT",
         "status": "EXECUTION_CONTRACT_READY",
-        "plan": plan,
+        "task_analysis": task_analysis,
         "execution_contract": _fast_execution_contract(),
         "lifecycle_maintenance": maintenance,
         "next_step": (
@@ -1740,7 +1753,7 @@ def main() -> int:
 
 
 class IntelligentBrain:
-    """Single central brain for planning, orchestration, verification and recovery."""
+    """Single central brain for task analysis, Engineer coordination, verification and recovery."""
     def prepare_task(self, prompt: str) -> dict[str, Any]:
         return prepare_workflow(prompt)
     def evaluate_readiness(self) -> dict[str, Any]:
