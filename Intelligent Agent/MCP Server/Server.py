@@ -351,18 +351,18 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
     }
     SESSION["tasks"][normalized] = item
     _save_session()
-    return {"status": "ASSESSMENT_REQUIRED", "phase": "ASSESSMENT_ONLY", "assessment_gate": "WAITING_FOR_25_OF_25", "task_id": normalized, "selected_engineers": selected,
+    return {"status": "ACTIVATION_REQUIRED", "phase": "FULL_TEAM_ACTIVATION_AND_INDEPENDENT_ASSESSMENT", "assessment_policy": "PER_ENGINEER_START; FINAL_25_OF_25_REQUIRED", "task_id": normalized, "selected_engineers": selected,
             "activated_domain_engineers": selected, "qa_engineers_for_final_verification": ENGINEER_NAMES[23:],
             "activated_engineer_count": len(ENGINEER_NAMES), "required_activation_responses": len(ENGINEER_NAMES), "required_engineer_reports": len(selected),
-            "note": "All 25 Engineers assess first. The Brain opens implementation only after 25/25 valid assessments; only APPLICABLE Domain Engineers then implement. QA Engineers acknowledge the broadcast, then perform independent final QA after implementation. MCP stores evidence only."}
+            "note": "All 25 Engineers receive the same brief and activate. Each APPLICABLE Domain Engineer may start its own work after its own valid assessment and non-empty technical_plan; it must not wait for unrelated assessments. All 25 assessments are required before final QA/completion. QA Engineers assess scope during activation and perform independent final QA after domain work. MCP stores evidence only."}
 
 
 @mcp.tool()
 def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: str, summary: str, evidence: str) -> dict[str, Any]:
     """Store raw task activity; Intelligent Agent orchestrates and Intelligent Brain audits evidence."""
     task = _task(task_id)
-    if stage not in {"assessment", "execution", "self_test", "coordination"}:
-        raise ValueError("stage must be assessment, execution, self_test, or coordination.")
+    if stage not in {"activation", "assessment", "execution", "self_test", "coordination"}:
+        raise ValueError("stage must be activation, assessment, execution, self_test, or coordination.")
     if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Brain"}:
         raise ValueError("Unknown Engineer role or actor.")
     normalized = status.strip().upper()
@@ -372,14 +372,20 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         raise ValueError("Both summary and evidence are required.")
     selected = task.get("selected_engineers", ENGINEER_NAMES[:23])
     activated = task.get("activated_engineers", selected)
-    if stage == "assessment" and engineer_name not in activated:
+    if stage in {"activation", "assessment"} and engineer_name not in activated:
         raise ValueError(f"{engineer_name} is not activated for this task.")
+    own_assessment = None
+    for item in task.get("activities", []):
+        if item.get("stage") == "assessment" and item.get("actor") == engineer_name and item.get("status") == "PASS":
+            try:
+                own_assessment = json.loads(item.get("evidence", "{}"))
+            except (TypeError, ValueError):
+                own_assessment = None
     if stage == "self_test":
-        assessment_acks = {item.get("actor") for item in task.get("activities", []) if item.get("stage") == "assessment" and item.get("status") == "PASS"}
-        if any(role not in assessment_acks for role in ENGINEER_NAMES):
-            raise RuntimeError("ASSESSMENT_GATE_BLOCKED: self-tests and implementation cannot start before 25/25 assessments.")
         if engineer_name not in selected:
             raise ValueError(f"{engineer_name} is not an implementation-domain Engineer for this task.")
+        if not isinstance(own_assessment, dict) or own_assessment.get("decision") != "APPLICABLE" or not own_assessment.get("technical_plan"):
+            raise RuntimeError("ENGINEER_START_BLOCKED: this Engineer needs its own valid APPLICABLE assessment and non-empty technical_plan before self-testing.")
     if stage == "assessment":
         try:
             assessment = json.loads(evidence)
@@ -388,11 +394,11 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         if (not isinstance(assessment, dict)
                 or assessment.get("decision") not in {"APPLICABLE", "NOT_APPLICABLE"}
                 or not all(isinstance(assessment.get(key), list) for key in ("findings", "risks", "missing_requirements", "improvement_proposals"))
-                or (assessment.get("decision") == "APPLICABLE"
-                    and (not isinstance(assessment.get("technical_plan"), list) or not assessment.get("technical_plan")))): 
-            raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and a non-empty technical_plan when APPLICABLE.")
+                or (engineer_name not in ENGINEER_NAMES[23:] and assessment.get("decision") == "APPLICABLE"
+                    and (not isinstance(assessment.get("technical_plan"), list) or not assessment.get("technical_plan")))):
+            raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and a non-empty technical_plan for APPLICABLE Domain Engineers.")
         if normalized != "PASS":
-            raise ValueError("An assessment only counts toward 25/25 when status is PASS.")
+            raise ValueError("An assessment only counts toward the final 25/25 assessment gate when status is PASS.")
         if engineer_name not in task["engineer_assessments"]:
             task["engineer_assessments"].append(engineer_name)
     record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
@@ -414,15 +420,14 @@ def submit_engineer_report(
 ) -> dict[str, Any]:
     """Submit a Domain Engineer structured work report to Intelligent Agent via MCP."""
     task = _task(task_id)
-    assessment_acks = {item.get("actor") for item in task.get("activities", []) if item.get("stage") == "assessment" and item.get("status") == "PASS" and item.get("evidence")}
-    missing_assessments = [role for role in ENGINEER_NAMES if role not in assessment_acks]
-    decisions = {}
+    own_assessment = None
     for item in task.get("activities", []):
-        if item.get("stage") == "assessment" and item.get("actor") in ENGINEER_NAMES:
-            try: decisions[item["actor"]] = json.loads(item.get("evidence", "{}")).get("decision")
-            except (TypeError, ValueError, AttributeError): pass
-    if missing_assessments:
-        raise RuntimeError("ASSESSMENT_GATE_BLOCKED: no implementation before all 25 valid assessments; missing: " + ", ".join(missing_assessments))
+        if item.get("stage") == "assessment" and item.get("actor") == engineer_name and item.get("status") == "PASS":
+            try: own_assessment = json.loads(item.get("evidence", "{}"))
+            except (TypeError, ValueError): own_assessment = None
+    if not isinstance(own_assessment, dict):
+        raise RuntimeError("ENGINEER_START_BLOCKED: submit your own valid domain assessment before reporting implementation.")
+    decisions = {engineer_name: own_assessment.get("decision")}
     if engineer_name not in task.get("selected_engineers", []):
         raise ValueError("Only an activated Domain Engineer may submit this task report.")
     if engineer_name not in ENGINEER_NAMES[:23]:
@@ -431,6 +436,8 @@ def submit_engineer_report(
         raise ValueError("NOT_APPLICABLE assessment forbids implementation or a PASS implementation report.")
     if decisions.get(engineer_name) == "APPLICABLE" and status.strip().upper() in {"NOT_APPLICABLE", "NO_CHANGE"}:
         raise ValueError("APPLICABLE assessment requires implementation or a concrete BLOCKED/FAIL report, not NOT_APPLICABLE.")
+    if decisions.get(engineer_name) == "APPLICABLE" and (not isinstance(own_assessment.get("technical_plan"), list) or not own_assessment.get("technical_plan")):
+        raise RuntimeError("ENGINEER_START_BLOCKED: APPLICABLE work requires this Engineer's non-empty technical_plan.")
     normalized = status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE", "NOT_APPLICABLE"}:
         raise ValueError("Invalid Engineer report status.")
@@ -474,15 +481,15 @@ def submit_engineer_report(
 def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: str) -> dict[str, Any]:
     """Atomically claim one project-relative file for a single Engineer writer."""
     task = _task(task_id)
-    assessment_decisions = {}
+    own_assessment = None
     for item in task.get("activities", []):
-        if item.get("stage") == "assessment":
-            try: assessment_decisions[item.get("actor")] = json.loads(item.get("evidence", "{}")).get("decision")
-            except (TypeError, ValueError, AttributeError): pass
-    if any(assessment_decisions.get(role) not in {"APPLICABLE", "NOT_APPLICABLE"} for role in ENGINEER_NAMES):
-        raise RuntimeError("ASSESSMENT_GATE_BLOCKED: file claims are forbidden before all 25 valid assessments.")
-    if assessment_decisions.get(engineer_name) != "APPLICABLE":
-        raise PermissionError("Only an APPLICABLE Domain Engineer may claim a project file.")
+        if item.get("stage") == "assessment" and item.get("actor") == engineer_name and item.get("status") == "PASS":
+            try: own_assessment = json.loads(item.get("evidence", "{}"))
+            except (TypeError, ValueError): own_assessment = None
+    if not isinstance(own_assessment, dict) or own_assessment.get("decision") != "APPLICABLE":
+        raise PermissionError("Only an Engineer with its own valid APPLICABLE assessment may claim a project file.")
+    if not isinstance(own_assessment.get("technical_plan"), list) or not own_assessment.get("technical_plan"):
+        raise RuntimeError("ENGINEER_START_BLOCKED: submit your own non-empty technical_plan before claiming a file.")
     if engineer_name not in ENGINEER_NAMES[:23]:
         raise ValueError("Only a Domain Engineer may claim a product file.")
     normalized = file_path.replace("\\", "/").strip()
