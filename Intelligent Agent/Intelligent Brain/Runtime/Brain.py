@@ -284,14 +284,20 @@ def evaluate_execution_clearances(
         for role, payload in plans.items()
     }
     inferred_edges = coordination_dependencies if coordination_dependencies is not None else task.get("coordination_dependencies", [])
+    invalid_inferred_roles: set[str] = set()
+    if not isinstance(inferred_edges, list):
+        invalid_inferred_roles.update(dependencies_by_role)
+        inferred_edges = []
     for edge in inferred_edges:
         if not isinstance(edge, dict):
             continue
         dependent = edge.get("engineer")
+        if dependent not in dependencies_by_role:
+            continue
         prerequisite = edge.get("prerequisite_engineer")
         deliverable = edge.get("deliverable")
         reason, evidence = edge.get("reason"), edge.get("evidence")
-        if (dependent in dependencies_by_role and isinstance(prerequisite, str) and prerequisite.strip()
+        if (isinstance(prerequisite, str) and prerequisite.strip()
                 and isinstance(deliverable, str) and deliverable.strip()
                 and isinstance(reason, str) and reason.strip()
                 and isinstance(evidence, str) and evidence.strip()
@@ -301,6 +307,8 @@ def evaluate_execution_clearances(
                 "required_state": str(edge.get("required_state", "COMPLETED")).upper(),
                 "coordination_reason": reason, "coordination_evidence": evidence,
             })
+        else:
+            invalid_inferred_roles.add(dependent)
 
     graph = {
         role: {str(dep["engineer"]) for dep in dependencies_by_role[role]
@@ -340,6 +348,11 @@ def evaluate_execution_clearances(
 
     clearances = []
     for role, payload in plans.items():
+        if role in invalid_inferred_roles:
+            clearances.append({"engineer": role, "state": "BLOCKED", "decision": "BLOCKED",
+                               "approved_files": [], "execution_dependencies": dependencies_by_role[role],
+                               "reason": "An inferred dependency edge is missing its prerequisite, reason or evidence."})
+            continue
         if role in cyclic:
             clearances.append({"engineer": role, "state": "BLOCKED", "decision": "BLOCKED", "approved_files": [], "execution_dependencies": dependencies_by_role[role], "reason": "Circular Engineer dependency detected."})
             continue
