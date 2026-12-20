@@ -374,6 +374,11 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     activated = task.get("activated_engineers", selected)
     if stage in {"activation", "assessment"} and engineer_name not in activated:
         raise ValueError(f"{engineer_name} is not activated for this task.")
+    own_activation = any(item.get("stage") == "activation" and item.get("actor") == engineer_name
+                         and item.get("status") == "PASS" and str(item.get("evidence", "")).strip()
+                         for item in task.get("activities", []))
+    if stage == "assessment" and not own_activation:
+        raise RuntimeError("ENGINEER_ACTIVATION_REQUIRED: acknowledge your role activation before submitting an assessment.")
     own_assessment = None
     for item in task.get("activities", []):
         if item.get("stage") == "assessment" and item.get("actor") == engineer_name and item.get("status") == "PASS":
@@ -384,6 +389,8 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if stage == "self_test":
         if engineer_name not in selected:
             raise ValueError(f"{engineer_name} is not an implementation-domain Engineer for this task.")
+        if not own_activation:
+            raise RuntimeError("ENGINEER_ACTIVATION_REQUIRED: acknowledge your role activation before self-testing.")
         if not isinstance(own_assessment, dict) or own_assessment.get("decision") != "APPLICABLE" or not own_assessment.get("technical_plan"):
             raise RuntimeError("ENGINEER_START_BLOCKED: this Engineer needs its own valid APPLICABLE assessment and non-empty technical_plan before self-testing.")
     if stage == "assessment":
@@ -427,6 +434,11 @@ def submit_engineer_report(
             except (TypeError, ValueError): own_assessment = None
     if not isinstance(own_assessment, dict):
         raise RuntimeError("ENGINEER_START_BLOCKED: submit your own valid domain assessment before reporting implementation.")
+    own_activation = any(item.get("stage") == "activation" and item.get("actor") == engineer_name
+                         and item.get("status") == "PASS" and str(item.get("evidence", "")).strip()
+                         for item in task.get("activities", []))
+    if not own_activation:
+        raise RuntimeError("ENGINEER_ACTIVATION_REQUIRED: acknowledge your role activation before reporting implementation.")
     decisions = {engineer_name: own_assessment.get("decision")}
     if engineer_name not in task.get("selected_engineers", []):
         raise ValueError("Only an activated Domain Engineer may submit this task report.")
@@ -486,6 +498,11 @@ def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: s
         if item.get("stage") == "assessment" and item.get("actor") == engineer_name and item.get("status") == "PASS":
             try: own_assessment = json.loads(item.get("evidence", "{}"))
             except (TypeError, ValueError): own_assessment = None
+    own_activation = any(item.get("stage") == "activation" and item.get("actor") == engineer_name
+                         and item.get("status") == "PASS" and str(item.get("evidence", "")).strip()
+                         for item in task.get("activities", []))
+    if not own_activation:
+        raise RuntimeError("ENGINEER_ACTIVATION_REQUIRED: acknowledge your role activation before claiming a project file.")
     if not isinstance(own_assessment, dict) or own_assessment.get("decision") != "APPLICABLE":
         raise PermissionError("Only an Engineer with its own valid APPLICABLE assessment may claim a project file.")
     if not isinstance(own_assessment.get("technical_plan"), list) or not own_assessment.get("technical_plan"):
