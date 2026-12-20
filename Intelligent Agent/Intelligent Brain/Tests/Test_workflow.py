@@ -327,7 +327,7 @@ class FastWorkflowTests(unittest.TestCase):
                 "engineer_profiles": {"missing_or_failed": ["Architecture Engineer"]},
                 "runtime_checks": {"missing_or_failed": ["qa_testing"]},
             },
-        ):
+        ), patch.object(workflow, "load_readiness_evidence", return_value={}):
             result = workflow.prepare_workflow("Follow AGENTS.md")
         directive = result["execution_directive"]
         self.assertTrue(directive["automatic_execution_required"])
