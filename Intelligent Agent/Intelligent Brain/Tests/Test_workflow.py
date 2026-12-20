@@ -21,6 +21,56 @@ from Brain import (
 )
 
 
+
+class DependencyExecutionClearanceTests(unittest.TestCase):
+    def _assessment(self, engineer, dependencies):
+        return {"stage": "assessment", "actor": engineer, "status": "PASS",
+                "evidence": __import__("json").dumps({
+                    "decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
+                    "missing_requirements": [], "improvement_proposals": [],
+                    "technical_plan": ["Implement own domain deliverable"],
+                    "planned_files": [f"{engineer.split()[0].lower()}/owned_file.py"],
+                    "execution_dependencies": dependencies,
+                })}
+
+    def test_dependent_engineer_waits_for_architecture_approval(self):
+        task = {"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
+                "activities": [
+                    self._assessment("Architecture Engineer", []),
+                    self._assessment("Backend Engineer", [{
+                        "engineer": "Architecture Engineer",
+                        "deliverable": "Approved system architecture",
+                        "required_state": "APPROVED",
+                    }]),
+                ]}
+        waiting = Brain.evaluate_execution_clearances(task)
+        states = {item["engineer"]: item["state"] for item in waiting["clearances"]}
+        self.assertEqual(states["Architecture Engineer"], "READY_TO_START")
+        self.assertEqual(states["Backend Engineer"], "WAITING_FOR_DEPENDENCIES")
+        approved = Brain.evaluate_execution_clearances(task, completed_deliverables=[{
+            "engineer": "Architecture Engineer", "deliverable": "Approved system architecture",
+            "status": "APPROVED", "evidence": "Architecture decision record approved",
+        }])
+        states = {item["engineer"]: item["state"] for item in approved["clearances"]}
+        self.assertEqual(states["Backend Engineer"], "READY_TO_START")
+
+    def test_circular_engineer_dependencies_are_blocked(self):
+        task = {"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
+                "activities": [
+                    self._assessment("Architecture Engineer", [{
+                        "engineer": "Backend Engineer", "deliverable": "Backend contract",
+                    }]),
+                    self._assessment("Backend Engineer", [{
+                        "engineer": "Architecture Engineer", "deliverable": "System architecture",
+                    }]),
+                ]}
+        result = Brain.evaluate_execution_clearances(task)
+        states = {item["engineer"]: item["state"] for item in result["clearances"]}
+        self.assertEqual(states["Architecture Engineer"], "BLOCKED")
+        self.assertEqual(states["Backend Engineer"], "BLOCKED")
+
+
+
 class CoordinationManagerTests(unittest.TestCase):
     def test_activation_gate_requires_all_25_activation_acknowledgements(self):
         task = {"activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
