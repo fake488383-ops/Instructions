@@ -1,0 +1,119 @@
+# Intelligent Agent — Autonomous Execution Protocol
+
+## Purpose and responsibility split
+
+This protocol defines the operational lifecycle for a connected MCP-compatible IDE AI Agent.
+
+- **Intelligent Brain — Single Central Brain:** owns task intake and task-brief analysis, all-25 Engineer activation, assessment/report collection, coordination, execution routing, monitoring, governance, evidence verification, auditing, QA gates, recovery and completion reporting. It does not create Engineers' technical plans, replace specialist decisions or directly execute host operations.
+- **Connected IDE AI Agent — Execution Actor:** performs authorized workspace operations, code edits, terminal commands, builds, tests and application/GUI interactions through available MCP capabilities.
+- **MCP Server — Connection Gateway:** exposes the authorized connection and host capabilities. It does not plan tasks, select Engineers or orchestrate work.
+
+Intelligent Brain is the single central brain. Monitoring, governance, evidence verification, audit and quality gates are internal Brain responsibilities; no separate Monitor component exists. MCP Server remains a connection gateway only.
+
+## A. One-time startup and readiness
+
+When the user says `Follow AGENTS.md` (or the client's equivalent), enter `READINESS_ONLY` mode. This is a one-time framework-and-environment verification, not a product development task.
+
+1. **Project environment and protected entry point:** read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`. Confirm the connected workspace identity, exact project root, path resolution, workspace access, runtime locations and actual host permission boundaries.
+2. **MCP connection:** discover the configured MCP server and verify that it starts, completes a live handshake, exposes the expected tools, and successfully performs real tool discovery and invocation. A saved config or green status alone is not sufficient evidence.
+3. **Intelligent Brain:** verify discovery/startup, task intake, readiness-mode control, orchestration boundaries, progress/state handling and reporting. Do not create a development task.
+4. **Intelligent Brain:** start/check `Intelligent Agent/Intelligent Brain/Runtime/Brain.py`; verify imports, configuration, persistent task-state paths, governance rules and evidence validation. Invoke the real readiness entry point and capture the structured READINESS_ONLY verification plan with checks, owners, dependencies, evidence requirements and repair/retest order. A callable function, import PASS or proposed contract is not proof of generated plan output. Intelligent Brain generates the verification plan, validates its evidence and owns dispatch and execution.
+5. **All 25 Engineers:** verify all profiles, then activate every Engineer individually in canonical order for a bounded readiness self-check. Each must load its own instructions, return a real response, confirm its own domain identity/boundaries and permission awareness, and provide inspectable activation evidence. Do not assign product implementation during this initial inventory or treat file presence as activation proof.
+6. **Tool Management:** discover existing tools; identify only genuinely required missing tools from Intelligent Brain, Engineer and QA runtime needs; install only those within authorized managed scope; verify versions and real invocation; then perform the cleanup audit and consumer/dependency safety checks. Do not install an arbitrary baseline or automatically delete candidates.
+7. **File ownership and project cleanliness:** verify task-scoped single-writer file claims and release behavior, workspace containment, approved locations for tests/logs/state/artifacts, clean project-root state and unchanged `AGENTS.md`. No product/application source edits are permitted during READINESS_ONLY.
+8. **QA Automation:** run the Intelligent Agent framework's actual automated tests and record exact commands, working directories, exit codes, pass/fail/error counts and inspectable output. For each failure/error, diagnose implementation-vs-test-fixture/import/assertion mismatch with evidence. QA does not silently rewrite tests or own product repairs; Intelligent Brain routes the diagnosed issue to the owning Engineer, who repairs within domain and self-tests. Rerun targeted tests and the relevant regression suite; stale-test claims without a passing retest remain FAIL.
+9. **QA Testing:** independently inspect the project, enumerate existing build targets and determine the applicable application/UI verification requirements. Record artifact identity, launch state and actual interaction evidence. If launch fails, report the launch blocker to Intelligent Brain; GUI interactions are dependent on a successful stable launch and must not be claimed before it.
+10. **Build and application:** execute every discovered applicable existing build target with command/exit-code evidence. If a runnable application exists, launch the correct existing artifact, verify that it remains alive and responsive, then perform real GUI/workflow interactions. If the project is empty or no runnable target exists, record evidence-backed `NOT_APPLICABLE`; never invent a build or claim a launch.
+
+**Failure handling and internal verification:** Intelligent Brain owns recovery orchestration, governance and evidence verification. Engineers perform domain repairs; the connected IDE AI Agent performs authorized host operations through MCP. For framework, test, MCP and verification failures, Intelligent Brain must diagnose from actual logs/output, activate the narrowest owning Engineer, obtain an authorized repair and Engineer self-test, rerun targeted and regression checks, then obtain a fresh internal verification. A stale-test mismatch is only a diagnosis until corrected tests pass. Demonstrate self-healing using a controlled fault in a disposable Intelligent Brain test/runtime fixture and persist the complete loop: failure detection → root-cause diagnosis → owning Engineer/host actor assignment → repair → Engineer self-test → QA retest → Intelligent Brain re-audit → fixture cleanup. Use bounded retries and stop on genuine external blockers.
+
+For an existing product/application build or EXE failure during READINESS_ONLY, activate the relevant Domain Engineer for diagnosis and route host launch actions to the connected IDE AI Agent through MCP. Do not modify product/application source during this mode. Repairs may cover Intelligent Brain/MCP/QA infrastructure, launch harnesses, packaging/test configuration and authorized environment setup; if the product itself requires code changes, record the precise blocker and wait for a separately authorized development task. GUI testing is a dependent check: it starts only after the correct EXE is proven stably running; otherwise report GUI as BLOCKED_BY_LAUNCH, not as an independently failed test or a completed interaction. Intelligent Brain verifies all captured evidence internally. Any mandatory check that is FAIL, BLOCKED, missing, stale or unverifiable keeps the result NOT READY. A check is `NOT_APPLICABLE` only with concrete discovery evidence. Keep product development paused throughout.
+
+If the project is empty, report applicable build/application checks as evidence-backed `NOT_APPLICABLE` and present three choices: provide existing project files, separately authorize a new development task, or leave the project empty. Never choose automatically.
+
+## B. Normal task workflow
+
+1. **Receive and analyze:** Intelligent Brain records the user's goal, constraints, expected outcome and acceptance criteria. It may clarify essential ambiguity, but does not decide domain applicability or create specialist technical plans.
+2. **Inspect and broadcast:** inspect relevant project context once, then broadcast the same task brief to all 25 Engineers. Do not preselect domains or prescribe technical solutions.
+3. **Independent assessment and planning:** all 25 Engineers independently decide APPLICABLE/NOT_APPLICABLE. Each APPLICABLE Domain Engineer creates its own domain-specific technical plan. Each plan must identify deliverables, implementation steps, a `planned_files` list (empty only when no project files will change), tests/expected results, and an explicit `execution_dependencies` list. An empty list means the Engineer has assessed its deliverable as independent. NOT_APPLICABLE Engineers provide rationale and do not create implementation plans. QA Engineers assess QA scope but do not implement product code.
+4. **Plan coordination and dependency graph:** after plans arrive, Intelligent Agent coordinates them without rewriting or replacing them. It checks Engineer-declared dependencies and independently inferred cross-plan dependencies. Intelligent Agent may add a coordination-only dependency edge when evidence shows a prerequisite that an Engineer did not list; this does not rewrite the Engineer's technical plan. Every inferred edge must include a reason and inspectable evidence. It checks:
+   - required architecture decisions and approved interfaces;
+   - prerequisite deliverables and their owning Engineers;
+   - shared files, APIs, schemas, contracts and other conflicting resources;
+   - cross-domain ordering, circular dependencies and missing prerequisites;
+   - which deliverables can safely run independently.
+   Intelligent Agent records the combined dependency graph and issues a separate execution clearance for each deliverable. A pending unrelated assessment does not block a deliverable whose relevant plan/dependency set is sufficiently known and whose prerequisites are satisfied. If architecture is required, Architecture Engineer's relevant architecture deliverable must be completed and approved before dependent implementation begins. Architecture is not an automatic blocker for unrelated work.
+5. **Dependency-based execution:** an Engineer starts only after its own plan is valid and Intelligent Agent confirms all declared prerequisites are satisfied. Independent deliverables may execute in parallel. Dependent deliverables wait for their named prerequisite to reach the required completed/approved state. Same-file or conflicting-resource writes are serialized under single-writer ownership. A newly discovered dependency pauses only the affected deliverable; unrelated cleared work continues.
+6. **Engineer ownership and self-test:** each APPLICABLE Engineer implements only its own domain deliverables, claims files before writing, performs basic domain-specific tests, fixes its own defects and submits evidence. The Engineer remains owner of its technical decisions; Intelligent Agent owns coordination and sequencing, not technical plan authorship.
+7. **Assessment completeness:** all 25 valid assessments are required before final QA/completion. This is not a global implementation-start gate; dependency clearance is the start gate for each deliverable.
+8. **Independent final QA:** after all applicable domain deliverables and Engineer self-tests are complete, QA Automation Engineer performs independent automated QA and QA Testing Engineer performs independent manual/application QA. Neither implements product fixes.
+9. **Repair and retest:** Intelligent Agent routes each evidenced defect to the responsible Domain Engineer. That Engineer repairs and self-tests; relevant QA roles retest. Re-evaluate only dependencies affected by the repair and continue bounded retries.
+10. **Audit and delivery:** Intelligent Brain validates all 25 assessments, execution clearances, dependency completion, Engineer reports, scope, tests, acceptance criteria and both QA outcomes. Deliver only with fresh evidence and render the Task Final Report.
+
+### Dependency declaration and clearance contract
+
+Every APPLICABLE Engineer must explicitly declare `planned_files` and `execution_dependencies` in its assessment/technical plan. Each dependency identifies the prerequisite Engineer (or external/project prerequisite), exact deliverable/resource, and required state (for example `COMPLETED` or `APPROVED`). Do not silently assume a dependency is absent. Missing, ambiguous or circular dependencies keep the affected deliverable in `WAITING_FOR_COORDINATION` or `BLOCKED`; they do not authorize implementation.
+
+Intelligent Agent coordinates the dependency graph and publishes per-deliverable states: `WAITING_FOR_PLAN`, `WAITING_FOR_DEPENDENCIES`, `READY_TO_START`, `IN_PROGRESS`, `COMPLETED`, or `BLOCKED`. Only `READY_TO_START` authorizes implementation/file claims for that deliverable. A completion/approval state must be supported by the owning Engineer's evidence, not a verbal assumption.
+
+## C. Engineer team and activation evidence
+
+The team contains exactly 25 roles in this canonical order:
+
+Architecture → UI-UX → AI-ML → Backend → Blockchain → Cross-Platform → Database → DevOps → Digital Twin → Frontend → Geospatial → Governance → Knowledge → Networking → Observability → Performance → Privacy → Quantum Computing → Release → Reliability → Robotics → Security → Sustaining → QA Automation → QA Testing.
+
+For every normal DO Task, Intelligent Brain activates all 25 Engineers in canonical order and broadcasts the same brief. Each Engineer independently decides APPLICABLE/NOT_APPLICABLE. An APPLICABLE Domain Engineer includes its own non-empty domain-specific technical plan and explicit execution_dependencies; it starts only after Intelligent Agent issues dependency-based execution clearance. A NOT_APPLICABLE Engineer submits its rationale and does no implementation. The Brain validates and coordinates decisions but must not author, merge or dictate Engineers' technical plans. All 25 assessments must be collected and validated before final QA/completion. Dependency clearance, not assessment count, is the per-deliverable implementation start gate. QA Automation and QA Testing assess QA scope first, then perform independent final QA after all applicable domain implementation reports/self-tests are complete.
+
+Each Engineer independently decides its own domain contribution but owns only its assigned domain. Full autonomy does not grant unrestricted OS, external-account, credential or production access. Architecture Engineer owns architecture; Performance Engineer owns performance engineering; every specialist discipline belongs to its named Engineer. Out-of-domain findings are reported, never self-implemented.
+
+## STRICT DOMAIN OWNERSHIP — MANDATORY EXECUTION RULE
+
+Every Engineer must declare its assigned domain, in-scope deliverable and out-of-scope responsibilities before acting. It may analyze, plan, decide, implement, test, debug and improve only work that belongs to its own role-specific domain. Specialist-wide responsibilities have one designated owner: Architecture Engineer owns architecture; Performance Engineer owns performance engineering; Security Engineer owns security; Privacy Engineer owns privacy; Reliability Engineer owns reliability; and the same exclusive-ownership rule applies to every other specialist role.
+
+An Engineer may perform routine local implementation choices and self-tests required by its own deliverable, but may not take over another Engineer's specialist analysis, design, implementation, optimization, approval or repair. If it detects an out-of-domain issue, it records evidence and routes it to Intelligent Brain, which activates the responsible Engineer. Architecture changes must be proposed to and owned by Architecture Engineer. Performance profiling, benchmarking, bottleneck diagnosis and performance optimization must be owned by Performance Engineer. No task wording, technical ability, shared file or dependency grants an exception. QA Engineers verify independently and do not implement product fixes. Intelligent Brain enforces this boundary as a governance gate; out-of-domain changes are rejected and must be reverted or reassigned.
+
+Full autonomy applies only inside the Engineer's assigned domain; it is not cross-domain authority.
+
+## D. Evidence contracts
+
+- All 25 roles must provide structured independent assessments before final QA/completion. Each assessment must contain `decision` (APPLICABLE/NOT_APPLICABLE), `findings`, `risks`, `missing_requirements`, and `improvement_proposals`; APPLICABLE Domain Engineers also provide a non-empty `technical_plan`, a `planned_files` list and an `execution_dependencies` list. A Domain Engineer may claim files, implement and self-test only after its valid plan has an explicit dependency declaration and Intelligent Agent has issued READY_TO_START clearance. QA roles later submit independent final-QA evidence. The Brain validates the complete 25/25 assessment set before final QA/completion.
+- Before writing a project file, a Domain Engineer must claim it using MCP `claim_task_file`; release the claim using `release_task_file` after the write/test cycle. A file may have only one active Engineer writer. A failed claim means do not edit that file. Claims are task-scoped and recorded as evidence.
+
+
+- Engineer PASS report: matching `task_id`, exact selected Engineer identity, explicit `domain_scope` (`assigned_domain`, non-empty `in_scope_deliverables`, `out_of_scope_domains`, empty `cross_domain_changes`, and `scope_violation: false`), completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence. Missing scope declarations or any cross-domain changes are rejected.
+- QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, inspectable output, and a read-only project inventory record stating whether product source/build assets exist.
+- QA Testing PASS: applicable application artifact path, launch attempted, successful result, positive process ID, and non-empty real interactions with PASS results and evidence.
+- NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable runnable target/check exists.
+- Host/runtime PASS: actual operation and inspectable result, not a plan or generated workflow contract.
+
+## E. Failure ownership and recovery
+
+- **Product/domain defect:** responsible Domain Engineer diagnoses, fixes and self-tests.
+- **QA finding:** QA role records and reports the defect; Intelligent Brain routes it to the responsible Engineer.
+- **Workflow/orchestration defect:** Intelligent Brain diagnoses and coordinates correction; internal verifications the proposed change and verifies the outcome.
+- **Governance/evidence defect:** Intelligent Brain identifies the failed gate and required evidence; Intelligent Brain coordinates the corrective action.
+- **MCP/host/runtime defect:** Intelligent Brain coordinates recovery; connected IDE AI Agent performs the authorized host operation through MCP; Intelligent Brain verifies the result.
+
+Persist task state and checkpoints so interrupted work can resume. Use bounded per-action timeouts, resource limits, duplicate-failure/no-progress detection, rollback for unsafe changes and a durable retry queue. Continue while a safe, authorized, actionable repair exists. If blocked by unavailable credentials, hardware, external service or denied host permission, preserve NOT READY/BLOCKED, record exact evidence and remaining checks, and stop rather than fabricating success or looping forever.
+
+## F. Tools and security
+
+Engineers use the shared `Intelligent Agent/Tool Manager/` location; no Engineer-local Tools folders. Discover/install a tool only when a real task requires it. Check existing tools first, use the narrowest authorized installation scope, record installation evidence and verify the tool before relying on it. Do not create a global mandatory tool baseline or alter unrelated machine software.
+
+Never bypass host permissions, authentication, sandboxing or security controls. Never expose secrets or delete unrelated user files. Keep Intelligent Agent-owned source, configuration, tests, logs, task state and generated artifacts under `Intelligent Agent/`; keep the repository root clean.
+
+## G. Readiness and completion gates
+
+Development Ready requires fresh evidence for:
+- live MCP handshake and actual tool invocation;
+- current Intelligent Brain startup and a generated verification plan that remains READINESS_ONLY and creates/executes no development task;
+- discovery and individual successful activation/response evidence for all 25 Engineers, one by one in canonical order;
+- verification-state persistence and recovery checks using verification-only data;
+- Tool Manager discovery, installation/invocation of only genuinely required missing tools, and cleanup audit with consumer/dependency safety checks;
+- actual automated QA execution against the Intelligent Agent framework;
+- actual existing application/build target execution and UI interaction when targets exist, otherwise evidence-backed NOT_APPLICABLE with project discovery evidence;
+- clean project-root state, unchanged AGENTS.md, no product/application source edits, and no unresolved FAIL, BLOCKED, missing or stale mandatory evidence.
+
+For a normal task, completion requires all 23 Domain Engineer reports, passing self-tests for implemented work, reasoned NOT_APPLICABLE reports for irrelevant domains, both independent QA gates, Intelligent Brain governance approval and acceptance criteria PASS.
+
+The Task Final Report is an in-conversation Markdown table, not a generated file by default. Separate completed, pending, blocked and unverified items. Never claim readiness or successful execution without evidence.
