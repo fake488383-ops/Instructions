@@ -9,11 +9,11 @@ Yeh document Intelligent Agent domain ka **single system-wide authority** hai. I
 | Compatible AI Agent(s) | Vendor-neutral reasoning aur direct MCP tool execution |
 | MCP Server | IDE AI Agent aur Intelligent Agent ke darmiyan MCP connection |
 | Intelligent Agent | Main domain/container for the system's operational components |
-| Intelligent Brain | Single central brain: task analysis, all-25 activation, Engineer-plan coordination, monitoring, governance, verification, QA gates, recovery and reporting |
+| Intelligent Brain | Single central brain: task analysis, all-25 activation, Engineer-plan coordination, monitoring, governance, verification, QA gates, recovery, reporting and Autonomous Self-Evolution |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
 | Shared tools | `Intelligent Agent/Tool Manager/`; tools discover/install hon jab kisi Engineer ki real task need ho |
 
-**Intelligent Agent main domain hai aur Intelligent Brain iska aik hi central brain hai.** Task analysis, Engineer activation, unke independent technical plans ki coordination, monitoring, governance, evidence verification, auditing, QA gates, recovery aur final reporting sab Intelligent Brain ke andar hotay hain. Technical domain planning har relevant Engineer khud karta hai. Koi separate Monitor, Evaluation Engine ya Evolution Engine nahi.
+**Intelligent Agent main domain hai aur Intelligent Brain iska aik hi central brain hai.** Task analysis, Engineer activation, unke independent technical plans ki coordination, monitoring, governance, evidence verification, auditing, QA gates, recovery aur final reporting sab Intelligent Brain ke andar hotay hain. Technical domain planning har relevant Engineer khud karta hai. Koi separate Monitor ya Evaluation Engine nahi. Autonomous Self-Evolution Intelligent Brain ki integrated capability hai, doosra brain ya independent orchestrator nahi.
 
 Connected IDE AI Agent model/host execution actor hai jo MCP tools invoke karta hai. Intelligent Brain task lifecycle aur Engineer orchestration manage karta hai. Intelligent Brain decisions, evidence, permissions aur quality gates verify karta hai. MCP Server sirf connection aur authorized host capabilities deta hai. Documentation live capability ka proof nahi; runtime evidence zaroori hai.
 
