@@ -114,7 +114,7 @@ Yeh requirements Intelligent Agent ki authoritative system-wide policy hain. Roo
 
 ## Fixed Engineer Team
 
-Team mein exactly 25 fixed roles hain. Har normal development task mein Intelligent Brain tamam 25 Engineers ko same brief ke saath activate karta hai. Har Engineer apne domain ka independent assessment deta hai: `APPLICABLE` ya `NOT_APPLICABLE`, findings, risks, missing requirements aur improvement proposals. Har APPLICABLE Domain Engineer apna non-empty domain-specific `technical_plan` submit karta hai. **Koi APPLICABLE Engineer apna valid assessment aur plan submit karne ke baad apna domain work foran shuru kar sakta hai; doosre Engineers ke assessments ka wait nahi karega.** Brain 25/25 assessment collection ko final QA/completion se pehle verify karta hai, implementation ka global start gate nahi banata. NOT_APPLICABLE Engineers implementation nahi karte. QA Engineers scope assess karte hain aur tamam applicable domain work complete hone ke baad independent final QA perform karte hain.
+Team mein exactly 25 fixed roles hain. Har normal development task mein Intelligent Brain tamam 25 Engineers ko same brief ke saath activate karta hai. Har Engineer apne domain ka independent assessment deta hai: `APPLICABLE` ya `NOT_APPLICABLE`, findings, risks, missing requirements aur improvement proposals. Har APPLICABLE Domain Engineer apna non-empty domain-specific `technical_plan` submit karta hai. **Koi APPLICABLE Engineer sirf apna valid plan aur explicit dependencies submit karne ke baad, Intelligent Agent ki `READY_TO_START` clearance milne par implementation shuru karega.** Brain 25/25 assessment collection ko final QA/completion se pehle verify karta hai, implementation ka global start gate nahi banata. NOT_APPLICABLE Engineers implementation nahi karte. QA Engineers scope assess karte hain aur tamam applicable domain work complete hone ke baad independent final QA perform karte hain.
 
 | # | Engineer | Domain |
 |---:|---|---|
@@ -144,7 +144,7 @@ Team mein exactly 25 fixed roles hain. Har normal development task mein Intellig
 | 24 | QA Automation Engineer | Automated test strategy aur machine-verifiable quality |
 | 25 | QA Testing Engineer | Independent manual, application, GUI aur real-workflow verification |
 
-Initial `Follow AGENTS.md` readiness mein tamam 25 Engineer profiles pehle read honge aur phir har Engineer ko canonical order mein individually activate karke bounded self-check aur evidence record hoga. Yeh sirf framework verification hai, development assignment nahi. Agar existing project build fail ho to relevant Engineer sirf DIAGNOSTIC_ONLY mode mein root cause report karega; product code modify nahi karega. Empty project par QA Testing discovery evidence ke saath NOT_APPLICABLE report karega. Normal development task mein tamam 25 roles activate honge. Har APPLICABLE Domain Engineer apna assessment aur technical plan complete karte hi parallel mein implementation aur basic testing shuru kar sakta hai; doosre assessments ka wait nahi. Tamam 25 assessments final QA/completion se pehle collect honge. QA Automation aur QA Testing initial activation acknowledge karke implementation ke baad independent final QA karenge. Nayi dependency ya out-of-domain defect milne par Intelligent Agent exact responsible Engineer ko follow-up ke liye reactivate karega.
+Initial `Follow AGENTS.md` readiness mein tamam 25 Engineer profiles pehle read honge aur phir har Engineer ko canonical order mein individually activate karke bounded self-check aur evidence record hoga. Yeh sirf framework verification hai, development assignment nahi. Agar existing project build fail ho to relevant Engineer sirf DIAGNOSTIC_ONLY mode mein root cause report karega; product code modify nahi karega. Empty project par QA Testing discovery evidence ke saath NOT_APPLICABLE report karega. Normal development task mein tamam 25 roles activate honge. Har APPLICABLE Domain Engineer apna assessment, technical plan aur explicit `execution_dependencies` banata hai. Intelligent Agent plans coordinate karke per-deliverable `READY_TO_START` clearance deta hai; independent work parallel aur dependent work prerequisite complete hone ke baad shuru hota hai. Tamam 25 assessments final QA/completion se pehle collect honge. QA Automation aur QA Testing initial activation acknowledge karke implementation ke baad independent final QA karenge. Nayi dependency ya out-of-domain defect milne par Intelligent Agent exact responsible Engineer ko follow-up ke liye reactivate karega.
 
 ## Owner's standing project authorization
 
@@ -154,37 +154,30 @@ Is scope mein project assets create, edit, overwrite, move, rename, refactor, re
 
 Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur service ki actual permissions authoritative hain. System-wide changes, external-account actions, production-impacting changes aur sensitive credential use default scope se bahar hain jab tak alag authorization na ho. Authorization documentation mein likha hona live enforcement ka proof nahi; actual host enforcement verify karo.
 
-## Full-team independent parallel execution policy
+## Dependency-Based Planning and Execution Policy
 
-Har normal development task mein Intelligent Brain ki `FULL_TEAM_INDEPENDENT_PARALLEL` policy follow hogi:
-
-- Intelligent Brain tamam 25 roles ko same task brief aur relevant project context ke saath parallel activate karega.
-- Sab 25 Engineers ki independent assessment lazmi hai, lekin yeh implementation ka global start gate nahi. Har APPLICABLE Engineer apna valid assessment aur non-empty technical plan submit karte hi apne domain ka kaam shuru kar sakta hai. Baqi Engineers ke assessments ka wait nahi karega. Brain 25/25 assessments ko final QA/completion se pehle validate karega; Brain technical plans khud nahi banata.
-- Sirf APPLICABLE Domain Engineers apne domain mein implementation aur basic testing karenge; NOT_APPLICABLE Engineers koi changes nahi karenge.
-- QA Automation aur QA Testing activation acknowledge karke apna QA-scope assessment submit karenge. Woh product code implement nahi karenge aur all domain reports/self-tests plus 25/25 assessments ke baad independent final QA karenge.
-- Koi Engineer doosre Engineer ka specialist domain, design, implementation ya repair take over nahi karega.
-- Project ko baar baar full scan na karo. Relevant inspection ek dafa karo aur findings reuse karo.
-- File write se pehle `claim_task_file` use karo aur kaam ke baad `release_task_file`; ek file par ek waqt mein sirf ek active Engineer writer hoga.
-- Engineers apne domain ki dependencies identify karenge. Intelligent Agent sirf real file collision, dependency blocker aur QA defect coordination karega; technical decisions Engineers ke paas rahenge.
-- Independent files par parallel work allowed hai. Same file ya dependent work ko safe order mein execute karo.
-- Har Domain Engineer actual work/self-test evidence ya reasoned `NOT_APPLICABLE` report dega. Missing reports completion gate ko block karengi.
-- QA defect par Intelligent Agent sirf responsible Engineer ko reactivate karega; Engineer fix aur self-test karega, phir QA retest karega.
-- Failure ko diagnose kiye baghair same action repeat na karo. Hard blocker ko evidence ke saath report karo.
-
-Yeh policy execution ka required behavior define karti hai. Actual activation, implementation, file claims aur QA tabhi completed count honge jab connected IDE AI Agent unhein perform karke evidence de.
+- Intelligent Brain tamam 25 Engineers ko same task brief deta hai; tamam 25 independent assessments final QA/completion se pehle required hain.
+- Har APPLICABLE Engineer apna domain-specific technical plan khud banata hai. Plan mein deliverables, implementation steps, expected files/resources, tests/expected results aur explicit `execution_dependencies` list lazmi hai. Empty list ka matlab assessed independent work hai.
+- Intelligent Agent tamam Engineer plans ko coordinate karta hai; technical plans ko rewrite ya replace nahi karta.
+- Intelligent Agent dependency graph banata hai, architecture decisions/interfaces, prerequisite deliverables, APIs/schemas, shared files/resources, conflicts aur circular dependencies check karta hai.
+- Har deliverable ko alag execution state milti hai: `WAITING_FOR_PLAN`, `WAITING_FOR_DEPENDENCIES`, `READY_TO_START`, `IN_PROGRESS`, `COMPLETED`, ya `BLOCKED`.
+- Sirf `READY_TO_START` deliverable implement ho sakta hai. Architecture Engineer ka approved architecture deliverable us ka dependent implementation shuru hone se pehle complete hona chahiye; unrelated independent work ko architecture ki wajah se hold nahi kiya jayega.
+- Independent deliverables parallel chal sakte hain. Dependent deliverables required prerequisite ke completed/approved evidence ke baad start honge. Same file ya conflicting shared resource par single-writer serialization lazmi hai.
+- Nayi dependency milne par sirf affected deliverable pause hoga; unrelated cleared work continue karega. Missing, ambiguous ya circular dependency ko assume karke bypass nahi kiya jayega.
+- Har Engineer apna domain implementation aur self-test karega. QA Automation aur QA Testing final independent QA karenge; defects responsible Engineer ko route honge, phir QA retest hoga.
+- 25/25 assessment collection final QA/completion gate hai, global implementation-start gate nahi. Har deliverable ka start gate uski dependency clearance hai.
 
 ## System task lifecycle
 
 1. **Receive:** User ka goal, constraints aur acceptance criteria samjho.
-2. **Broadcast and assess:** Intelligent Brain task brief analyze karke tamam 25 Engineers ko same context dega. Har Engineer khud applicability decide karega aur APPLICABLE hone par apna domain-specific technical plan banayega.
-3. **Per-Engineer start gate:** kisi Domain Engineer ko apna valid `APPLICABLE` assessment aur non-empty `technical_plan` submit karne ke baad hi apne domain mein file claim/implementation ki ijazat hai. Is ke liye baqi 24 assessments ka wait nahi. 25/25 assessment collection final QA/completion gate hai.
-4. **Domain execution:** Sirf APPLICABLE Domain Engineers apne banaye hue plans follow karke implement/self-test karein; baqi `NOT_APPLICABLE` assessment par rukain.
-5. **Final QA:** All 25 valid assessments aur tamam applicable Domain Engineer reports/self-tests ke baad QA Automation aur QA Testing independent testing karein.
-6. **Repair:** QA findings Intelligent Agent ko report hon; Agent responsible Domain Engineer ko reactivate kare. Fix, self-test aur QA retest repeat hon.
-7. **Verify and deliver:** Intelligent Brain tamam 25 activation responses, 25 assessments, 23 domain reports, evidence, scope aur QA gates validate kare. Intelligent Brain Task Final Report present kare.
-
-### System completion rule
-Completion tabhi hai jab tamam 25 valid assessments implementation se pehle mil chuki hon, tamam APPLICABLE Domain Engineer reports/self-tests valid hon, har host operation PASS ya evidenced NOT_APPLICABLE ho, acceptance criteria PASS hon, Brain governance PASS ho, aur dono independent QA stages evidence ke saath PASS ya justified NOT_APPLICABLE hon. Unresolved failures/blockers ko success ke taur par present nahi kiya ja sakta.
+2. **Activate and assess:** Tamam 25 Engineers ko same brief do; har Engineer independently APPLICABLE/NOT_APPLICABLE decide kare.
+3. **Engineer-owned plans:** Har APPLICABLE Engineer apna technical plan aur explicit dependencies declare kare; Brain/Agent Engineer ke technical solutions khud nahi banata.
+4. **Coordinate:** Intelligent Agent dependency graph, architecture prerequisites, interfaces, shared resources, conflicts aur execution sequence coordinate kare.
+5. **Clear and execute:** Per-deliverable `READY_TO_START` clearance ke baad implementation ho. Independent tasks parallel; dependent tasks prerequisite ke baad.
+6. **Self-test:** Har implementing Engineer apna domain work test karke evidence submit kare.
+7. **Final QA:** All 25 assessments aur applicable implementation/self-test reports complete honay ke baad QA Automation aur QA Testing independent verification karein.
+8. **Repair:** Defects responsible Engineer ko route hon; fix/self-test ke baad relevant QA retest kare.
+9. **Audit and deliver:** Intelligent Brain evidence, dependencies, scope, acceptance criteria aur QA validate karke Task Final Report de.
 
 ## Project-wide artifact boundary
 
