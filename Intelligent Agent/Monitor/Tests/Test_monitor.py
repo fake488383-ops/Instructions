@@ -12,10 +12,10 @@ sys.path.insert(0, str(ENGINE_ROOT / "Runtime"))
 import Monitor
 
 # --- Tests/Test_coordination_manager.py ---
-"""Tests for Engine-owned report gates, routing and task recovery decisions."""
+"""Tests for Monitor-owned report gates, routing and task recovery decisions."""
 import unittest
 
-from Engine import (
+from Monitor import (
     build_next_action, classify_issue, evaluate_activation_gate, evaluate_engineering_gate, evaluate_qa_gate,
     validate_engineer_report,
 )
@@ -268,7 +268,7 @@ import Monitor as qa_manager
 import Monitor as report_manager
 import Monitor as readiness_manager
 import Monitor as workflow
-from Engine import may_remove_tool, record_tool_usage, unused_tool_candidates
+from Monitor import may_remove_tool, record_tool_usage, unused_tool_candidates
 
 
 class ToolUsagePolicyTests(unittest.TestCase):
