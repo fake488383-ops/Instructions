@@ -72,6 +72,18 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertFalse(result["deletion_performed"])
         self.assertIn("cleanup_candidates", result)
 
+    def test_tool_manager_cleanup_plan_requires_all_safety_checks(self):
+        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage.parent.mkdir(parents=True)
+        from datetime import datetime, timedelta, timezone
+        usage.write_text(json.dumps({"old-tool": {"tool_name": "old-tool", "last_used_at":
+            (datetime.now(timezone.utc) - timedelta(days=40)).isoformat(), "consumers": [], "dependencies": []}}))
+        safe = self.tools["tool_manager_cleanup_plan"]("old-tool", 0, 0, False, False, False, False)
+        self.assertEqual(safe["status"], "READY_FOR_HOST_REMOVAL")
+        unsafe = self.tools["tool_manager_cleanup_plan"]("old-tool", 1, 0, False, False, False, False)
+        self.assertEqual(unsafe["status"], "RETAIN")
+        self.assertFalse(safe["deletion_performed"])
+
     def test_project_exe_launch_is_workspace_scoped(self):
         artifact = self.root / "build" / "sample.exe"
         artifact.parent.mkdir()
