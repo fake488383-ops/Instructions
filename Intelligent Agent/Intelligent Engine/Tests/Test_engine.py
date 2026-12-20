@@ -25,9 +25,23 @@ class CoordinationManagerTests(unittest.TestCase):
     def test_domain_engineer_report_requires_self_test_and_evidence(self):
         report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
                   "completed_work": "Fixed API", "evidence": ["api test output"],
+                  "domain_scope": {"assigned_domain": "Backend Engineer",
+                      "in_scope_deliverables": ["Backend API fix"],
+                      "out_of_scope_domains": ["Architecture Engineer", "Performance Engineer"],
+                      "cross_domain_changes": [], "scope_violation": False},
                   "self_test": {"outcome": "PASS", "checks": ["pytest"], "evidence": ["exit 0"]}}
         self.assertEqual(validate_engineer_report(report, task_id="t1",
                          selected_engineers=["Backend Engineer"]), [])
+
+    def test_engineering_report_rejects_cross_domain_changes(self):
+        report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
+                  "completed_work": "Changed backend and performance strategy", "evidence": ["diff"],
+                  "domain_scope": {"assigned_domain": "Backend Engineer",
+                      "in_scope_deliverables": ["Backend API"], "out_of_scope_domains": ["Performance Engineer"],
+                      "cross_domain_changes": ["Performance strategy"], "scope_violation": False},
+                  "self_test": {"outcome": "PASS", "checks": ["pytest"], "evidence": ["exit 0"]}}
+        errors = validate_engineer_report(report, task_id="t1", selected_engineers=["Backend Engineer"])
+        self.assertTrue(any("Cross-domain implementation is prohibited" in item for item in errors))
 
     def test_unselected_engineer_cannot_report(self):
         report = {"task_id": "t1", "engineer": "Frontend Engineer", "status": "PASS",
