@@ -393,14 +393,18 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
             raise RuntimeError("ENGINEER_ACTIVATION_REQUIRED: acknowledge your role activation before self-testing.")
         if not isinstance(own_assessment, dict) or own_assessment.get("decision") != "APPLICABLE" or not own_assessment.get("technical_plan"):
             raise RuntimeError("ENGINEER_START_BLOCKED: this Engineer needs its own valid APPLICABLE assessment and non-empty technical_plan before self-testing.")
-        has_execution_clearance = any(
-            item.get("stage") == "coordination" and item.get("actor") == "Intelligent Brain"
-            and item.get("status") == "PASS"
-            and (lambda payload: isinstance(payload, dict)
-                 and payload.get("decision") == "READY_TO_START"
-                 and payload.get("engineer") == engineer_name)(json.loads(item.get("evidence", "{}")))
-            for item in task.get("activities", [])
-        )
+        has_execution_clearance = False
+        for item in task.get("activities", []):
+            if item.get("stage") != "coordination" or item.get("actor") != "Intelligent Brain" or item.get("status") != "PASS":
+                continue
+            try:
+                clearance = json.loads(item.get("evidence", "{}"))
+            except (TypeError, ValueError):
+                continue
+            if (isinstance(clearance, dict) and clearance.get("decision") == "READY_TO_START"
+                    and clearance.get("engineer") == engineer_name):
+                has_execution_clearance = True
+                break
         if not has_execution_clearance:
             raise PermissionError("EXECUTION_CLEARANCE_REQUIRED: Engineer self-testing cannot be recorded before Intelligent Brain grants READY_TO_START clearance.")
 
