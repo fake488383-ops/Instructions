@@ -1442,10 +1442,11 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Keep the entire Follow AGENTS.md run in READINESS_ONLY mode. Never create or execute a product development task.",
             "Generate and execute a verification checklist only: connection, runtime, Engineer activations, tools, persistence, permissions, QA and reporting.",
             "Capture exact command, working directory, target, exit code, output, artifact path and reproducible steps for every failure.",
-            "If an Intelligent Agent/Engine/MCP/Tool Manager/verification component fails, Intelligent Agent diagnoses the cause and coordinates a narrowly scoped framework-only repair through the connected AI Agent.",
-            "If an existing product build/application fails, activate the responsible Domain Engineer in DIAGNOSTIC_ONLY mode to inspect and report the root cause and proposed fix; do not modify product/application source code.",
-            "QA Engineers never implement product repairs. They submit evidence and findings to Intelligent Agent.",
-            "After every permitted framework repair, retest the failed check and relevant framework regressions; do not repeat an unchanged failing action.",
+            "For framework, Engine-test, MCP-test, QA-harness or verification failures, QA records exact failures and evidence; Intelligent Agent diagnoses and activates the narrowest owning Engineer for the repair.",
+            "The owning Engineer repairs only its domain and performs a self-test. The connected IDE AI Agent performs authorized host operations through MCP; Intelligent Agent coordinates, and Intelligent Engine independently audits.",
+            "If an existing product build/application fails, activate the responsible Domain Engineer in DIAGNOSTIC_ONLY mode to inspect and report root cause and proposed fix; do not modify product/application source code during READINESS_ONLY.",
+            "QA Engineers never implement product repairs. They submit evidence and findings to Intelligent Agent, then rerun the affected tests after the owning Engineer's repair.",
+            "After every permitted framework repair, rerun the exact failed check and relevant regressions, persist before/after evidence, and obtain a fresh Engine audit; do not repeat an unchanged failing action.",
             "Keep project source, AGENTS.md and unrelated files unchanged. Only framework/runtime/verification infrastructure and its tests/configuration may be repaired.",
             "If the project is empty or has no runnable target, QA Testing records discovery evidence and NOT_APPLICABLE rather than inventing a build.",
             "If the project is empty, report three next-step choices: provide existing project files, separately authorize a new development task, or leave the project empty. Do not choose or start one automatically.",
@@ -1555,7 +1556,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
             "next_step": (
                 "All mandatory readiness gates have evidence-backed PASS. Development may begin."
                 if ready
-                else "Execute the READINESS_ONLY verification and recovery contract: diagnose failures, repair only Intelligent Agent/Engine/MCP/Tool Manager/verification infrastructure, and retest. Do not create a development task or modify product/application source code."
+                else "Execute the READINESS_ONLY verification and recovery contract: generate and capture the real verification plan; diagnose each failure; have Intelligent Agent activate the owning Engineer for framework/test/MCP/verification repairs; run Engineer self-tests, QA retests and a fresh Engine audit. Keep product/application source unchanged and do not create a development task."
             ),
         }
 
@@ -1639,12 +1640,12 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         ],
         "sequence": [
             {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client; then call system_status, get_system_capabilities, list_engineers and run_readiness_audit. Read AGENTS.md without modifying it."},
-            {"step": 2, "owner": "Intelligent Agent", "action": "Start the real Intelligent Engine and generate a verification plan only. Record mode READINESS_ONLY, verification_plan_generated=true, development_task_created=false and product_source_files_modified=[]. Do not execute a development task."},
+            {"step": 2, "owner": "Intelligent Agent with Intelligent Engine", "action": "Invoke the real Engine readiness entry point and capture its returned structured plan (checks, owners, dependencies, evidence requirements and repair/retest order). Persist plan-generation evidence; record mode READINESS_ONLY, verification_plan_generated=true, development_task_created=false and product_source_files_modified=[]. A function definition or proposed contract without an actual invocation/output is NOT PASS. Do not execute a development task."},
             {"step": 3, "owner": "Connected VS Code AI Agent", "action": "Activate all 25 Engineers one by one in canonical order for a bounded readiness self-check only. Load each role's own instructions, verify it responds, record role-specific actions/checks and submit record_engineer_activation. No product implementation or development assignment is allowed."},
             {"step": 4, "owner": "Connected VS Code AI Agent with Intelligent Agent coordination", "action": "Discover existing tools, identify only genuinely required missing tools from Engine/Engineer/QA runtime needs, install only those within the managed Tool Manager scope, verify version and real invocation, then run tool_manager_cleanup_audit and review consumers/dependencies. Do not install arbitrary baseline tools."},
-            {"step": 5, "owner": "QA Automation Engineer", "action": "Run the actual Intelligent Agent framework test suites and record commands, working directories, exit codes, passed/failed counts and inspectable output. This tests the framework, not product development."},
+            {"step": 5, "owner": "QA Automation Engineer", "action": "Run actual Engine and MCP framework test suites; record exact commands, working directories, exit codes, pass/fail/error counts and output. For each failure/error, provide root-cause evidence to Intelligent Agent. Agent activates the narrowest owning Engineer; Engineer repairs within domain and self-tests; QA reruns targeted tests plus relevant regressions. Never weaken assertions or claim a stale-test mismatch without proof and passing retest."},
             {"step": 6, "owner": "QA Testing Engineer", "action": "Inspect the project and identify every existing runnable build/application target. Run applicable existing targets and perform real launch/interactions. If the project is empty or has no runnable target, record NOT_APPLICABLE with discovery evidence and runnable_targets_found=0."},
-            {"step": 7, "owner": "Intelligent Agent and Connected VS Code AI Agent", "action": "Diagnose failures. Repair only Intelligent Agent, Engine, MCP Server, Tool Manager, verification configuration/scripts/tests or QA setup. Never modify product/application source code. Retest each repair and preserve evidence."},
+            {"step": 7, "owner": "Intelligent Agent", "action": "Own the complete recovery loop: diagnose from captured logs/output; route each framework/test/MCP/verification defect to its narrowest owning Engineer; have that Engineer repair and self-test; use the connected IDE AI Agent for authorized host operations through MCP; request QA targeted/regression retests; then obtain a fresh independent Engine audit. During READINESS_ONLY, do not modify product/application source. For an existing product EXE/build failure, use the responsible Engineer in DIAGNOSTIC_ONLY mode and report the blocker unless the cause is confined to authorized launch harness, packaging/test configuration or environment setup. Persist each stage's evidence and use bounded retries."},
             {"step": 8, "owner": "Intelligent Engine", "action": "Re-evaluate persisted evidence using --readiness-status. Continue remaining verification and repair/retest actions until every mandatory applicable gate passes or a genuine external blocker remains."},
             {"step": 9, "owner": "Connected VS Code AI Agent", "action": "Run one final fresh readiness evaluation and render a truthful verification report in this conversation. Development remains paused until the user separately starts a development task."}
         ],
@@ -1657,8 +1658,8 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "live_agent_verification_round_trip": "Use a verification-only record/round-trip; do not create a product development task.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke a relevant available tool; capture exact output.",
             "engineer_profile_discovery_and_routing": "Verify all 25 profiles are present, readable, and match the canonical roster.",
-            "engine_plan_generation_no_execution": "Generate a structured verification plan with checks, owners, evidence requirements and repair/retest order only; prove no development task was created and no product source file changed.",
-            "framework_failure_diagnosis_and_repair": "Use a disposable fault in Intelligent Agent test/runtime fixtures, prove failure detection, root-cause diagnosis, framework-only repair and passing retest; never edit product source.",
+            "engine_plan_generation_no_execution": "Invoke the real Engine readiness entry point; capture and persist its structured plan with checks, owners, dependencies, evidence requirements and repair/retest order; prove no development task was created and no product source file changed. A declared function or unexecuted contract is not evidence.",
+            "framework_failure_diagnosis_and_repair": "Use a disposable fault in Intelligent Agent test/runtime fixtures and persist the full loop: failure detection, root-cause diagnosis, owning Engineer activation, framework-only repair, Engineer self-test, QA retest, fresh Engine audit and fixture cleanup; never edit product source.",
             "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
             "qa_automation": "Run actual Intelligent Agent framework automated tests and read-only project inventory; capture whether product source/build assets exist. Do not run product development.",
             "qa_testing": "Inspect project and run every discovered existing build target; capture each command/exit code/evidence and launch/interact with any runnable app. If no runnable target exists, provide discovery-backed NOT_APPLICABLE.",
@@ -1682,7 +1683,7 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
         "next_engineer_roles": directive["roles_to_process_now"],
         "next_runtime_checks": directive["runtime_checks_to_process_now"],
         "next_action": ("All readiness gates passed. Verification is complete; wait for a separate user development task."
-            if ready else "Continue the READINESS_ONLY sequence: activate each missing Engineer individually, complete verification-only checks, repair framework/runtime issues only, and retest. Never start product development."),
+            if ready else "Continue READINESS_ONLY: complete missing checks; route every framework/test/MCP/verification failure through Intelligent Agent to its owning Engineer; require repair, self-test, QA retest and fresh Engine audit; prove plan generation and the controlled self-healing loop. Never modify product/application source or start development."),
         "execution_directive": directive,
     }
 
