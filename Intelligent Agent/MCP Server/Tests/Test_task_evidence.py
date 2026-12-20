@@ -64,7 +64,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(contract["status"], "EXECUTION_REQUIRED")
         self.assertEqual(contract["engineer_count"], 25)
         self.assertFalse(contract["agent_adapter_required"])
-        self.assertEqual(contract["coordination_owner"], "Intelligent Engine")
+        self.assertEqual(contract["coordination_owner"], "Intelligent Agent")
         self.assertIn("launch_project_application", server.get_system_capabilities()["available_tools"])
         self.assertIn("install_python_packages", server.get_system_capabilities()["available_tools"])
 
@@ -73,9 +73,14 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertNotIn("development_ready", report)
         self.assertEqual(report["engineer_profiles_required"], 25)
 
-    def test_readiness_does_not_expose_bulk_engineer_activation_endpoint(self):
-        self.assertFalse(hasattr(server, "record_engineer_readiness"))
-        self.assertNotIn("record_engineer_readiness", server.get_system_capabilities()["available_tools"])
+    def test_readiness_exposes_individual_engineer_activation_evidence(self):
+        self.assertTrue(hasattr(server, "record_engineer_activation"))
+        self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
+        result = server.record_engineer_activation("Architecture Engineer", "verify-001",
+            "Architecture Engineer activated and responded", ["read profile", "self-check"],
+            [{"name": "profile_read", "result": "PASS", "evidence": "Instruction loaded"}])
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(self.session["engineer_checks"]["Architecture Engineer"]["status"], "PASS")
 
 
 if __name__ == "__main__":
