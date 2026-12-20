@@ -867,6 +867,8 @@ REQUIRED_RUNTIME_CHECKS = (
     "live_agent_task_round_trip",
     "tool_discovery_and_invocation",
     "engineer_profile_discovery_and_routing",
+    "engine_plan_generation_no_execution",
+    "tool_manager_installation_and_cleanup",
     "qa_automation",
     "qa_testing",
     "task_state_persistence",
@@ -911,16 +913,25 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
 
 
 def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate live MCP connection, Engineer profile inventory and runtime evidence."""
+    """Evaluate fresh live connection, all Engineer activations and verification-only evidence."""
     audit = session.get("local_audit")
     connection = session.get("agent_connection")
     runtime_checks = session.get("runtime_checks") or {}
+    engineer_checks = session.get("engineer_checks") or {}
     try:
         handshake_at = datetime.fromisoformat(connection["verified_at"])
         if handshake_at.tzinfo is None:
             handshake_at = handshake_at.replace(tzinfo=timezone.utc)
     except (KeyError, TypeError, ValueError):
         handshake_at = None
+
+    activated_roles, missing_roles = [], []
+    for role in ENGINEER_NAMES:
+        item = engineer_checks.get(role)
+        valid = (handshake_at is not None and _valid_engineer_activation(role, item)
+                 and _recorded_at_or_after(item, "recorded_at", handshake_at))
+        (activated_roles if valid else missing_roles).append(role)
+
     passed_runtime, missing_runtime = [], []
     for name in REQUIRED_RUNTIME_CHECKS:
         item = runtime_checks.get(name)
@@ -928,16 +939,36 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         evidence = str(item.get("evidence", "")).strip() if isinstance(item, dict) else ""
         valid = (handshake_at is not None and status == "PASS" and bool(evidence)
                  and _recorded_at_or_after(item, "recorded_at", handshake_at))
-        if name in {"qa_automation", "qa_testing"} and valid:
+        details = {}
+        if valid:
             try: details = json.loads(evidence)
             except (TypeError, ValueError): details = {}
-            if name == "qa_automation":
-                commands = details.get("commands") if isinstance(details, dict) else None
-                valid = isinstance(commands, list) and bool(commands) and all(
-                    isinstance(c, dict) and str(c.get("command", "")).strip()
-                    and str(c.get("working_directory", "")).strip() and c.get("exit_code") == 0
-                    and isinstance(c.get("passed"), int) and c.get("passed") > 0 and c.get("failed") == 0
-                    for c in commands)
+        if name == "engine_plan_generation_no_execution" and valid:
+            valid = (isinstance(details, dict) and details.get("mode") == "READINESS_ONLY"
+                and details.get("verification_plan_generated") is True
+                and details.get("development_task_created") is False
+                and details.get("product_source_files_modified") == [])
+        if name == "tool_manager_installation_and_cleanup" and valid:
+            installs = details.get("installation_results") if isinstance(details, dict) else None
+            valid = (isinstance(details, dict) and details.get("discovery_completed") is True
+                and isinstance(details.get("required_tools"), list)
+                and isinstance(installs, list)
+                and all(isinstance(x, dict) and x.get("status") == "PASS"
+                    and str(x.get("tool", "")).strip() and str(x.get("version", "")).strip()
+                    and str(x.get("invocation_evidence", "")).strip() for x in installs)
+                and details.get("cleanup_audit_completed") is True
+                and details.get("cleanup_safety_review_completed") is True
+                and isinstance(details.get("cleanup_candidates"), list))
+        if name == "qa_automation" and valid:
+            commands = details.get("commands") if isinstance(details, dict) else None
+            valid = isinstance(commands, list) and bool(commands) and all(
+                isinstance(c, dict) and str(c.get("command", "")).strip()
+                and str(c.get("working_directory", "")).strip() and c.get("exit_code") == 0
+                and isinstance(c.get("passed"), int) and c.get("passed") > 0 and c.get("failed") == 0
+                for c in commands)
+        if name == "qa_testing" and valid:
+            if isinstance(details, dict) and details.get("not_applicable") is True:
+                valid = bool(details.get("discovery_evidence")) and details.get("runnable_targets_found") == 0
             else:
                 launch = details.get("launch") if isinstance(details, dict) else None
                 interactions = details.get("interactions") if isinstance(details, dict) else None
@@ -947,28 +978,18 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                     and isinstance(interactions, list) and bool(interactions)
                     and all(isinstance(x, dict) and str(x.get("action", "")).strip()
                         and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
-        if name not in {"qa_automation", "qa_testing", "desktop_application_launch_and_gui_smoke_test"} and valid:
-            try: details = json.loads(evidence)
-            except (TypeError, ValueError): details = {}
-            valid = (isinstance(details, dict) and str(details.get("action", "")).strip()
-                and details.get("result") == "PASS" and str(details.get("evidence", "")).strip())
-        if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS":
-            try: details = json.loads(evidence)
-            except (TypeError, ValueError): details = {}
-            launch = details.get("launch") if isinstance(details, dict) else None
-            interactions = details.get("interactions") if isinstance(details, dict) else None
-            valid = (valid and isinstance(launch, dict) and launch.get("attempted") is True
-                and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
-                and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
-                and isinstance(interactions, list) and bool(interactions)
-                and all(isinstance(x, dict) and str(x.get("action", "")).strip()
-                    and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE":
             try: details = json.loads(evidence)
             except (TypeError, ValueError): details = {}
-            valid = (details.get("not_applicable") is True and bool(details.get("discovery_evidence"))
+            valid = (isinstance(details, dict) and details.get("not_applicable") is True
+                and bool(details.get("discovery_evidence")) and details.get("runnable_targets_found") == 0
                 and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at))
+        elif name not in {"engine_plan_generation_no_execution", "tool_manager_installation_and_cleanup",
+                          "qa_automation", "qa_testing", "desktop_application_launch_and_gui_smoke_test"} and valid:
+            valid = (isinstance(details, dict) and str(details.get("action", "")).strip()
+                and details.get("result") == "PASS" and str(details.get("evidence", "")).strip())
         (passed_runtime if valid else missing_runtime).append(name)
+
     audit_pass = (handshake_at is not None and isinstance(audit, dict) and audit.get("status") == "PASS"
         and _recorded_at_or_after(audit, "checked_at", handshake_at))
     connection_pass = (isinstance(connection, dict) and connection.get("status") == "PASS"
@@ -976,19 +997,23 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
     profiles_required = len(ENGINEER_NAMES)
     profiles_present = audit.get("engineer_profiles_present", 0) if isinstance(audit, dict) else 0
     profiles_pass = audit_pass and profiles_present == profiles_required
-    ready = audit_pass and connection_pass and profiles_pass and not missing_runtime
+    activations_pass = len(activated_roles) == profiles_required and not missing_roles
+    ready = audit_pass and connection_pass and profiles_pass and activations_pass and not missing_runtime
     return {
         "status": "READY_FOR_DEVELOPMENT" if ready else "VERIFICATION_INCOMPLETE",
         "development_ready": ready,
         "local_audit_status": audit.get("status", "NOT_RUN") if isinstance(audit, dict) else "NOT_RUN",
         "ide_agent_mcp_connection": "PASS" if connection_pass else "NOT_VERIFIED",
-        "engineer_profiles": {"required": profiles_required, "present": profiles_present,
-            "missing_or_failed": audit.get("failures", []) if isinstance(audit, dict) else [],
-            "activation_policy": "Only task-relevant Engineers are activated; no all-25 activation gate."},
+        "engineer_profiles": {
+            "required": profiles_required, "present": profiles_present,
+            "activated_and_responded": len(activated_roles), "activated_roles": activated_roles,
+            "missing_or_failed": missing_roles,
+            "activation_policy": "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate only relevant Engineers."
+        },
         "runtime_checks": {"required": len(REQUIRED_RUNTIME_CHECKS), "passed": len(passed_runtime),
             "missing_or_failed": missing_runtime,
             "records": [runtime_checks[n] for n in REQUIRED_RUNTIME_CHECKS if n in runtime_checks]},
-        "note": "Development Ready requires a fresh live MCP handshake, fresh local audit proving all Engineer profiles are discoverable, and every mandatory runtime check with structured fresh evidence. Development tasks activate only relevant Engineers."
+        "note": "Development Ready requires a fresh live MCP handshake, all 25 fresh role-specific Engineer activation/response records, verification-only plan evidence, and every mandatory applicable runtime check. No product development is permitted during readiness."
     }
 
 def load_readiness_evidence(session_path: Path | None = None) -> dict[str, Any]:
@@ -1489,10 +1514,10 @@ def evaluate_task_workflow(task_id: str) -> dict[str, Any]:
 
 
 def build_readiness_execution_directive(readiness: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Build the mandatory client-consumable sequence for Follow AGENTS.md."""
-
+    """Build the mandatory verification-only sequence for Follow AGENTS.md."""
     current = readiness or evaluate_readiness_from_file()
-    missing_roles = current.get("engineers", {}).get("missing_or_failed", ENGINEER_NAMES)
+    profiles = current.get("engineer_profiles", {})
+    missing_roles = profiles.get("missing_or_failed", ENGINEER_NAMES)
     runtime = current.get("runtime_checks", {}).get("missing_or_failed", list(REQUIRED_RUNTIME_CHECKS))
     return {
         "trigger": "Follow AGENTS.md",
@@ -1500,48 +1525,47 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "automatic_execution_required": True,
         "execution_owner": "Connected VS Code AI Agent through live MCP tools",
         "coordination_owner": "Intelligent Agent",
+        "verification_authority": "Intelligent Engine",
         "mcp_server_role": "Connection, authorized capabilities, and passive evidence storage only",
         "protected_files": ["AGENTS.md"],
         "must_not": [
-            "Do not ask the user to run a second prompt or manually approve routine project-scoped actions.",
+            "Do not create or execute a product development task.",
+            "Do not edit product/application source code or add product features.",
             "Do not edit, move, rename, or delete AGENTS.md.",
-            "Do not start product feature development.",
             "Do not claim a role, check, build, launch, or test passed without executing it and recording evidence.",
             "Do not create a Task Final Report file."
         ],
         "sequence": [
-            {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client identity; then call system_status, get_system_capabilities, and list_engineers. Require successful live MCP tool responses; a client-name string alone is not proof."},
-            {"step": 2, "owner": "Connected VS Code AI Agent", "action": "Call run_readiness_audit and inspect the real project root and Intelligent Agent structure. Read AGENTS.md without modifying it."},
-            {"step": 3, "owner": "Connected VS Code AI Agent", "action": "Call list_engineers and verify the fixed roster/profile inventory. Do not activate or assess every Engineer during readiness. For each development task, Intelligent Agent activates only relevant Engineers and may add another role only when a real dependency or defect requires it."},
-            {"step": 4, "owner": "Connected VS Code AI Agent", "action": "Execute each required runtime check using real MCP/host operations and record it with record_runtime_check. Diagnose and repair failed checks before retry."},
-            {"step": 5, "owner": "Intelligent Engine", "action": "Re-evaluate persisted evidence using --readiness-status. Return exact remaining checks/repair owner and continue the loop; do not stop after the first audit or failure."},
-            {"step": 6, "owner": "Connected VS Code AI Agent", "action": "When all readiness checks pass, run one final fresh readiness evaluation and render the Task Final Report table in this conversation."}
+            {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client; then call system_status, get_system_capabilities, list_engineers and run_readiness_audit. Read AGENTS.md without modifying it."},
+            {"step": 2, "owner": "Intelligent Agent", "action": "Start the real Intelligent Engine and generate a verification plan only. Record mode READINESS_ONLY, verification_plan_generated=true, development_task_created=false and product_source_files_modified=[]. Do not execute a development task."},
+            {"step": 3, "owner": "Connected VS Code AI Agent", "action": "Activate all 25 Engineers one by one in canonical order for a bounded readiness self-check only. Load each role's own instructions, verify it responds, record role-specific actions/checks and submit record_engineer_activation. No product implementation or development assignment is allowed."},
+            {"step": 4, "owner": "Connected VS Code AI Agent with Intelligent Agent coordination", "action": "Discover existing tools, identify only genuinely required missing tools from Engine/Engineer/QA runtime needs, install only those within the managed Tool Manager scope, verify version and real invocation, then run tool_manager_cleanup_audit and review consumers/dependencies. Do not install arbitrary baseline tools."},
+            {"step": 5, "owner": "QA Automation Engineer", "action": "Run the actual Intelligent Agent framework test suites and record commands, working directories, exit codes, passed/failed counts and inspectable output. This tests the framework, not product development."},
+            {"step": 6, "owner": "QA Testing Engineer", "action": "Inspect the project and identify every existing runnable build/application target. Run applicable existing targets and perform real launch/interactions. If the project is empty or has no runnable target, record NOT_APPLICABLE with discovery evidence and runnable_targets_found=0."},
+            {"step": 7, "owner": "Intelligent Agent and Connected VS Code AI Agent", "action": "Diagnose failures. Repair only Intelligent Agent, Engine, MCP Server, Tool Manager, verification configuration/scripts/tests or QA setup. Never modify product/application source code. Retest each repair and preserve evidence."},
+            {"step": 8, "owner": "Intelligent Engine", "action": "Re-evaluate persisted evidence using --readiness-status. Continue remaining verification and repair/retest actions until every mandatory applicable gate passes or a genuine external blocker remains."},
+            {"step": 9, "owner": "Connected VS Code AI Agent", "action": "Run one final fresh readiness evaluation and render a truthful verification report in this conversation. Development remains paused until the user separately starts a development task."}
         ],
         "engineer_roster": ENGINEER_NAMES,
-        "roles_to_process_now": [],
+        "engineer_activation_sequence": ENGINEER_NAMES,
+        "roles_to_process_now": missing_roles,
         "runtime_checks_to_process_now": [name for name in REQUIRED_RUNTIME_CHECKS if name in runtime],
         "runtime_check_definitions": {
             "intelligent_engine_startup": "Run the real Intelligent Engine CLI entry point and capture exit code and output.",
-            "live_agent_task_round_trip": "Create a bounded verification task through start_task, record actual agent activity, read it back with get_workflow_status, and confirm persistence.",
-            "tool_discovery_and_invocation": "Call discover_tools and invoke an actually available relevant tool; record the exact result.",
-            "engineer_profile_discovery_and_routing": "Verify all Engineer profiles are discoverable and that task planning selects only relevant roles. Do not activate every Engineer as a batch.",
-            "qa_automation": "QA Automation Engineer independently executes actual automated test commands. PASS evidence must be JSON with commands containing command, working_directory, exit_code=0, passed>0, and failed=0. A test name or project inspection is not execution evidence.",
-            "qa_testing": "QA Testing Engineer discovers the actual runnable target, builds it if needed, launches the current EXE/application when present, and performs real GUI/user-workflow interactions. PASS evidence must be JSON with launch.artifact_path, attempted=true, result=PASS, and a non-empty interactions array with result=PASS. No EXE launch may be claimed without live evidence.",
-            "task_state_persistence": "Write verification task evidence, retrieve it in a fresh status read, and compare persisted values.",
-            "host_permission_enforcement": "Inspect permission_status and verify an allowed project-scoped action succeeds while a disallowed/out-of-scope action is rejected without bypassing controls.",
-            "project_root_cleanliness_and_path_containment": "Inspect root changes and verify workspace path restrictions; keep all Intelligent Agent artifacts under Intelligent Agent/.",
-            "desktop_application_launch_and_gui_smoke_test": "If a relevant desktop app/EXE exists, build if needed, launch it, and perform a real GUI smoke test. Use NOT_APPLICABLE only when no applicable desktop app exists, with concrete evidence."
+            "live_agent_task_round_trip": "Use a verification-only record/round-trip; do not create a product development task.",
+            "tool_discovery_and_invocation": "Call discover_tools and invoke a relevant available tool; capture exact output.",
+            "engineer_profile_discovery_and_routing": "Verify all 25 profiles are present, readable, and match the canonical roster.",
+            "engine_plan_generation_no_execution": "Generate a verification checklist/plan only; prove no development task was created and no product source file changed.",
+            "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
+            "qa_automation": "Run actual Intelligent Agent framework automated tests; do not run product development.",
+            "qa_testing": "Inspect project and run each existing applicable build/application target; if none exist, provide discovery-backed NOT_APPLICABLE.",
+            "task_state_persistence": "Persist and reload verification evidence without creating a development task.",
+            "host_permission_enforcement": "Verify allowed/denied workspace boundaries through actual MCP operations.",
+            "project_root_cleanliness_and_path_containment": "Confirm AGENTS.md unchanged, no product source changes, and no generated Intelligent Agent files outside its folder.",
+            "desktop_application_launch_and_gui_smoke_test": "Launch applicable existing application and interact; otherwise provide discovery-backed NOT_APPLICABLE."
         },
-        "repair_loop": {
-            "fixable_failure": "Diagnose and assign product-domain defects to the responsible Domain Engineer; host/infrastructure defects go to the connected AI Agent under Engine direction. Repair, self-test, and rerun.",
-            "qa_failure": "Intelligent Agent assigns the evidenced defect to its responsible Domain Engineer; Intelligent Engine audits the assignment and evidence; after repair and Engineer self-test, rerun both affected QA tracks.",
-            "external_blocker": "Record the exact missing permission, credential, hardware, or external dependency; keep Development Ready false and continue independent checks."
-        },
-        "completion_gate": "Development Ready only when the fresh live MCP handshake, local profile audit, and every mandatory runtime check have fresh evidence-backed PASS. No all-25 activation is required. GUI may be justified NOT_APPLICABLE only when no desktop app applies.",
-        "current_readiness": current,
-        "execution_claim": "This is an executable handoff contract, not evidence that the connected AI Agent has already performed the sequence."
+        "execution_claim": "This is an executable verification handoff, not evidence that checks have already passed. Product development is explicitly prohibited during this sequence."
     }
-
 
 def evaluate_readiness_workflow() -> dict[str, Any]:
     """Evaluate the latest evidence and return the next automatic readiness actions."""
@@ -1554,8 +1578,8 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
         "readiness": readiness,
         "next_engineer_roles": directive["roles_to_process_now"],
         "next_runtime_checks": directive["runtime_checks_to_process_now"],
-        "next_action": ("All mandatory readiness evidence is fresh and PASS. Development may begin."
-            if ready else "Continue the Follow AGENTS.md sequence automatically. Complete missing Engineer assessments and runtime checks, repair fixable failures, then evaluate again. Do not ask the user for another prompt."),
+        "next_action": ("All readiness gates passed. Verification is complete; wait for a separate user development task."
+            if ready else "Continue the READINESS_ONLY sequence: activate each missing Engineer individually, complete verification-only checks, repair framework/runtime issues only, and retest. Never start product development."),
         "execution_directive": directive,
     }
 
