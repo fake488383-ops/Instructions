@@ -103,6 +103,24 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             server.start_task("IS-UNIT-004", "Implement a frontend component", ["Frontend Engineer"])
 
+    def test_new_assessment_invalidates_previous_execution_clearance(self):
+        server.start_task("IS-CLEARANCE-STALE-001", "Implement a navigation button")
+        self.assess_all("IS-CLEARANCE-STALE-001")
+        self.clear_for("IS-CLEARANCE-STALE-001", "Frontend Engineer", "Frontend/button.tsx")
+        server.record_agent_activity(
+            "IS-CLEARANCE-STALE-001", "assessment", "Frontend Engineer", "PASS",
+            "Frontend Engineer refreshed its plan",
+            __import__("json").dumps({
+                "decision": "APPLICABLE", "findings": ["reassessed"], "risks": [],
+                "missing_requirements": [], "improvement_proposals": [],
+                "technical_plan": ["Updated frontend plan"],
+                "planned_files": ["Frontend/button.tsx"], "execution_dependencies": [],
+            }),
+        )
+        with self.assertRaises(PermissionError):
+            server.claim_task_file("IS-CLEARANCE-STALE-001", "Frontend/button.tsx",
+                                   "Frontend Engineer", "old clearance must be invalid")
+
     def test_file_claim_prevents_concurrent_cross_engineer_writes(self):
         server.start_task("IS-FILE-001", "Implement a navigation button")
         self.assess_all("IS-FILE-001")
