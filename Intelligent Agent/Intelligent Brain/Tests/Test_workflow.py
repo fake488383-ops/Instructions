@@ -31,6 +31,16 @@ class CoordinationManagerTests(unittest.TestCase):
         task["activities"] = [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in task["activated_engineers"]]
         self.assertEqual(evaluate_activation_gate(task)["status"], "PASS")
 
+    def test_engineering_gate_blocks_until_all_25_assessments(self):
+        task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
+                "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
+                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "assessment"} for role in Brain.ENGINEER_NAMES[:-1]],
+                "engineer_reports": {}}
+        result = evaluate_engineering_gate(task)
+        self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
+        task["activities"].append({"stage": "assessment", "actor": Brain.ENGINEER_NAMES[-1], "status": "PASS", "evidence": "assessment"})
+        self.assertEqual(evaluate_engineering_gate(task)["status"], "WAITING_FOR_ENGINEERS")
+
     def test_domain_engineer_report_requires_self_test_and_evidence(self):
         report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
                   "completed_work": "Fixed API", "evidence": ["api test output"],
@@ -436,7 +446,7 @@ class ReadinessGateTests(unittest.TestCase):
                              "owners": ["Intelligent Agent", "Brain", "QA Engineers"],
                              "evidence_requirements": ["live tool response", "test output", "activation evidence"],
                              "repair_retest_order": ["diagnose", "framework repair", "retest"]}}
-                        if name == "engine_plan_generation_no_execution" else
+                        if name == "brain_plan_generation_no_execution" else
                         {"discovery_completed": True, "required_tools": [], "installation_results": [],
                          "tool_verification_results": [], "cleanup_audit_completed": True,
                          "cleanup_safety_review_completed": True, "cleanup_candidates": []}
