@@ -1607,7 +1607,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "engine_plan_generation_no_execution": "Generate a structured verification plan with checks, owners, evidence requirements and repair/retest order only; prove no development task was created and no product source file changed.",
             "framework_failure_diagnosis_and_repair": "Use a disposable fault in Intelligent Agent test/runtime fixtures, prove failure detection, root-cause diagnosis, framework-only repair and passing retest; never edit product source.",
             "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
-            "qa_automation": "Run actual Intelligent Agent framework automated tests; do not run product development.",
+            "qa_automation": "Run actual Intelligent Agent framework automated tests and read-only project inventory; capture whether product source/build assets exist. Do not run product development.",
             "qa_testing": "Inspect project and run every discovered existing build target; capture each command/exit code/evidence and launch/interact with any runnable app. If no runnable target exists, provide discovery-backed NOT_APPLICABLE.",
             "verification_state_persistence": "Persist and reload verification evidence without creating a development task.",
             "host_permission_enforcement": "Verify allowed/denied workspace boundaries through actual MCP operations.",
