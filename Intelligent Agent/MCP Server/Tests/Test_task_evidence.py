@@ -24,6 +24,14 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.save_patch.stop()
         self.session_patch.stop()
 
+    def assess_all(self, task_id, decisions=None):
+        decisions = decisions or {}
+        for role in server.ENGINEER_NAMES:
+            payload = {"decision": decisions.get(role, "APPLICABLE"), "findings": ["independent domain review"],
+                       "risks": [], "missing_requirements": [], "improvement_proposals": []}
+            server.record_agent_activity(task_id, "assessment", role, "PASS",
+                f"{role} assessment submitted", __import__("json").dumps(payload))
+
     def test_task_activates_all_domain_engineers_without_preselection(self):
         created = server.start_task("IS-UNIT-001", "Implement a frontend component")
         self.assertEqual(created["selected_engineers"], server.ENGINEER_NAMES[:23])
@@ -34,8 +42,11 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         server.record_agent_activity(
             "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
             "Frontend Engineer independently decided to implement the component",
-            "Reviewed existing frontend structure and implemented the component",
+            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": []}),
         )
+        with self.assertRaises(RuntimeError):
+            server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "premature write")
+        self.assess_all("IS-UNIT-001")
         server.record_agent_activity(
             "IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
             "Focused checks passed", "Frontend lint and component test passed",
@@ -56,6 +67,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_engineer_can_report_not_applicable_for_its_domain(self):
         server.start_task("IS-UNIT-003", "Add a simple navigation button")
+        decisions = {"Blockchain Engineer": "NOT_APPLICABLE"}
+        self.assess_all("IS-UNIT-003", decisions)
         result = server.submit_engineer_report(
             "IS-UNIT-003", "Blockchain Engineer", "NOT_APPLICABLE", "", [], "NOT_RUN", [], [], [],
             domain_scope={"assigned_domain": "Blockchain Engineer",
@@ -89,8 +102,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         server.start_task("IS-QA-ACT-001", "Implement a navigation button")
         result = server.record_agent_activity(
             "IS-QA-ACT-001", "assessment", "QA Testing Engineer", "PASS",
-            "QA role activated; final manual verification will follow implementation",
-            "QA profile loaded and QA responsibility acknowledged",
+            "QA role assessed; final manual verification will follow implementation",
+            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["QA scope reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []}),
         )
         self.assertTrue(result["recorded"])
         self.assertEqual(result["selected_engineers_required"], 23)
@@ -102,12 +115,10 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_autonomous_contract_uses_one_engine_and_no_agent_adapter(self):
         contract = server.autonomous_workflow_contract()
-        self.assertEqual(contract["status"], "EXECUTION_REQUIRED")
-        self.assertEqual(contract["engineer_count"], 25)
-        self.assertTrue(any("all 25" in step for step in contract["normal_task_sequence"]))
-        self.assertFalse(contract["agent_adapter_required"])
-        self.assertEqual(contract["coordination_owner"], "Intelligent Agent")
-        self.assertIn("record_engineer_activation", contract["required_mcp_sequence"])
+        self.assertEqual(contract["status"], "GATEWAY_METADATA")
+        self.assertEqual(contract["orchestration_owner"], "Intelligent Brain")
+        self.assertFalse(contract["workflow_policy_embedded"])
+        self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
         self.assertIn("tool_manager_cleanup_audit", contract["required_mcp_sequence"])
         self.assertIn("launch_project_application", server.get_system_capabilities()["available_tools"])
         self.assertIn("install_python_packages", server.get_system_capabilities()["available_tools"])
@@ -122,6 +133,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_engineer_report_requires_exclusive_domain_scope(self):
         server.start_task("IS-SCOPE-001", "Backend task")
+        self.assess_all("IS-SCOPE-001", {"Backend Engineer": "NOT_APPLICABLE"})
         with self.assertRaises(ValueError):
             server.submit_engineer_report(
                 "IS-SCOPE-001", "Backend Engineer", "NO_CHANGE", "", [], "NOT_RUN", [], [], [],
@@ -131,7 +143,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
                 rationale="No change needed",
             )
         result = server.submit_engineer_report(
-            "IS-SCOPE-001", "Backend Engineer", "NO_CHANGE", "", [], "NOT_RUN", [], [], [],
+            "IS-SCOPE-001", "Backend Engineer", "NOT_APPLICABLE", "", [], "NOT_RUN", [], [], [],
             domain_scope={"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend API"],
                           "out_of_scope_domains": ["Performance Engineer"],
                           "cross_domain_changes": [], "scope_violation": False},
