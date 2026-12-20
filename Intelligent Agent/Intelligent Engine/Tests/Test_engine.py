@@ -24,11 +24,11 @@ from Engine import (
 class CoordinationManagerTests(unittest.TestCase):
     def test_activation_gate_requires_all_25_role_acknowledgements(self):
         task = {"activated_engineers": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
-                "engineer_assessments": ["Frontend Engineer", "QA Testing Engineer"]}
+                "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in ["Frontend Engineer", "QA Testing Engineer"]]}
         result = evaluate_activation_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
         self.assertEqual(len(result["missing"]), 23)
-        task["engineer_assessments"] = task["activated_engineers"]
+        task["activities"] = [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in task["activated_engineers"]]
         self.assertEqual(evaluate_activation_gate(task)["status"], "PASS")
 
     def test_domain_engineer_report_requires_self_test_and_evidence(self):
@@ -75,7 +75,7 @@ class CoordinationManagerTests(unittest.TestCase):
     def test_qa_failure_creates_engine_owned_repair_assignment(self):
         task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
             "activated_engineers": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
-            "engineer_assessments": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
+            "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES)],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"],
                     "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False},
