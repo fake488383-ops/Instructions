@@ -594,7 +594,7 @@ def get_workflow_status(task_id: str) -> dict[str, Any]:
 # Register controlled workspace and host-execution capabilities.
 from Runtime_tools import register_runtime_tools
 
-register_runtime_tools(mcp, REPOSITORY_ROOT, RUNTIME_DIR / "permissions.json")
+register_runtime_tools(mcp, REPOSITORY_ROOT, RUNTIME_DIR / "permissions.json", SESSION_PATH)
 
 
 if __name__ == "__main__":
