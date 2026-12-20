@@ -239,20 +239,24 @@ def get_engineer_instructions(engineer_name: str) -> str:
     profile = path.read_text(encoding="utf-8")
     if engineer_name in ENGINEER_NAMES[:23]:
         reporting = """
-## Mandatory reporting contract (Intelligent Engine)
-Submit one structured report only to Intelligent Engine through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NO_CHANGE only with a reason. Do not report to QA or another Engineer and do not assign other Engineers. Host/OS/CLI/MCP/Intelligent Agent infrastructure problems go to Intelligent Engine for diagnosis and authorized execution by the connected AI Agent.
+## Mandatory reporting contract (Intelligent Agent)
+Submit one structured report only to Intelligent Agent through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NO_CHANGE only with a reason. Do not report to QA or another Engineer and do not assign other Engineers. Intelligent Agent coordinates task work and host/runtime recovery; Intelligent Engine independently audits evidence, permissions and readiness.
 """
     elif engineer_name == "QA Automation Engineer":
         reporting = """
-## Mandatory reporting contract (Intelligent Engine)
-Submit your independent automated QA result only to Intelligent Engine through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Engine owns diagnosis and repair assignment.
+## Mandatory reporting contract (Intelligent Agent)
+Submit your independent automated QA result only to Intelligent Agent through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine audits the evidence.
 """
     else:
         reporting = """
-## Mandatory reporting contract (Intelligent Engine)
-Submit your independent manual launch/UI/E2E QA result only to Intelligent Engine through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Engine owns diagnosis and repair assignment.
+## Mandatory reporting contract (Intelligent Agent)
+Submit your independent manual launch/UI/E2E QA result only to Intelligent Agent through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine audits the evidence.
 """
-    return profile + "\n" + reporting
+    readiness_activation = """
+## Initial Follow AGENTS.md activation — READINESS_ONLY
+When this profile is loaded during initial readiness, activate only for a bounded self-check: confirm this role identity, read these instructions, inspect the role's declared capabilities and verify that the role can produce a meaningful response. Do not create a development task, implement features, or modify product/application source code. Return role-specific actions and evidence, including checks named `profile_read` and `role_response`, then record the result through MCP tool `record_engineer_activation`. Use `PASS` only when the profile was read and a real role-specific response was produced; otherwise use `FAIL` or `BLOCKED`. Intelligent Agent coordinates the sequence; Intelligent Engine audits the recorded evidence.
+"""
+    return profile + "\\n" + readiness_activation + "\\n" + reporting
 
 
 @mcp.tool()
@@ -400,7 +404,7 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) ->
     _save_session()
     return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
             "required_engineer_assessments": len(selected),
-            "note": "Intelligent Engine owns task sequencing and QA gates; this MCP tool only stores evidence."}
+            "note": "Intelligent Agent owns task sequencing and QA coordination; Intelligent Engine audits evidence and gates; this MCP tool only stores evidence."}
 
 
 @mcp.tool()
