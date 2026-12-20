@@ -46,6 +46,11 @@ class SelfEvolutionTests(unittest.TestCase):
         )
         self.assertEqual(traversal["status"], "REJECTED_PROTECTED_SCOPE")
         self.assertEqual(nested["status"], "REJECTED_PROTECTED_SCOPE")
+        authority = create_evolution_proposal(
+            self.finding,
+            dict(self.proposal, affected_files=["Intelligent Agent/README.md"]),
+        )
+        self.assertEqual(authority["status"], "REJECTED_PROTECTED_SCOPE")
 
     def test_promotion_requires_all_evidence(self):
         proposal = create_evolution_proposal(self.finding, self.proposal)
