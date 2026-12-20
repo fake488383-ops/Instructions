@@ -27,8 +27,11 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
     def assess_all(self, task_id, decisions=None):
         decisions = decisions or {}
         for role in server.ENGINEER_NAMES:
-            payload = {"decision": decisions.get(role, "APPLICABLE"), "findings": ["independent domain review"],
+            decision = decisions.get(role, "APPLICABLE")
+            payload = {"decision": decision, "findings": ["independent domain review"],
                        "risks": [], "missing_requirements": [], "improvement_proposals": []}
+            if decision == "APPLICABLE":
+                payload["technical_plan"] = ["Review and plan domain-owned work"]
             server.record_agent_activity(task_id, "assessment", role, "PASS",
                 f"{role} assessment submitted", __import__("json").dumps(payload))
 
@@ -42,7 +45,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         server.record_agent_activity(
             "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
             "Frontend Engineer independently assessed the component",
-            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": []}),
+            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Plan frontend-owned component work"]}),
         )
         with self.assertRaises(RuntimeError):
             server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "premature write")
@@ -104,7 +107,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         result = server.record_agent_activity(
             "IS-QA-ACT-001", "assessment", "QA Testing Engineer", "PASS",
             "QA role assessed; final manual verification will follow implementation",
-            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["QA scope reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": []}),
+            __import__("json").dumps({"decision": "APPLICABLE", "findings": ["QA scope reviewed"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "technical_plan": ["Plan QA-owned verification scope"]}),
         )
         self.assertTrue(result["recorded"])
         self.assertEqual(result["selected_engineers_required"], 23)
