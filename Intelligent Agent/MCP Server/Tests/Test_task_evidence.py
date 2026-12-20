@@ -81,7 +81,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
         result = server.record_engineer_activation("Architecture Engineer", "verify-001",
             "Architecture Engineer activated and responded", ["read profile", "self-check"],
-            [{"name": "profile_read", "result": "PASS", "evidence": "Instruction loaded"}])
+            [{"name": "profile_read", "result": "PASS", "evidence": "Instruction loaded"},
+             {"name": "role_response", "result": "PASS", "evidence": "Role self-check response received"}])
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(self.session["engineer_checks"]["Architecture Engineer"]["status"], "PASS")
 
