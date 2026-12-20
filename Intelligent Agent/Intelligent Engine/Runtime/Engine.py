@@ -130,6 +130,26 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
     engineer = report.get("engineer")
     if engineer not in selected_engineers or engineer not in DOMAIN_ENGINEERS:
         errors.append("Report is not from a Domain Engineer selected for this task.")
+    # Enforce explicit, exclusive ownership of the reporting Engineer's own domain.
+    scope = report.get("domain_scope")
+    if not isinstance(scope, dict):
+        errors.append("Report requires a domain_scope declaration.")
+    else:
+        if scope.get("assigned_domain") != engineer:
+            errors.append("domain_scope.assigned_domain must exactly match the reporting Engineer.")
+        in_scope = scope.get("in_scope_deliverables")
+        if not isinstance(in_scope, list) or not in_scope or not all(str(x).strip() for x in in_scope):
+            errors.append("domain_scope.in_scope_deliverables must be a non-empty list.")
+        out_scope = scope.get("out_of_scope_domains")
+        if not isinstance(out_scope, list):
+            errors.append("domain_scope.out_of_scope_domains must be an explicit list.")
+        cross_changes = scope.get("cross_domain_changes")
+        if not isinstance(cross_changes, list):
+            errors.append("domain_scope.cross_domain_changes must be an explicit list.")
+        elif cross_changes:
+            errors.append("Cross-domain implementation is prohibited; route it to the owning Engineer.")
+        if scope.get("scope_violation") is not False:
+            errors.append("domain_scope.scope_violation must explicitly be false.")
     status = str(report.get("status", "")).upper()
     if status not in VALID_STATUSES:
         errors.append("Report status is invalid.")
