@@ -392,7 +392,7 @@ class QAGateAndReportTests(unittest.TestCase):
         complete_report = report_manager.build_final_report(
             {"task_id": "IS-TEST-2", "prompt": "Test task", "suggestions": [f"Suggestion {i}" for i in range(7)],
              "activated_engineers": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES),
-             "engineer_assessments": list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES)},
+             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Engine.DOMAIN_ENGINEERS + Engine.QA_ROLES)]},
             {"status": "PASS"}, qa, [],
         )
         self.assertTrue(complete_report["suggestions"]["valid"])
