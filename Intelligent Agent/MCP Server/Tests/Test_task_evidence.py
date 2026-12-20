@@ -27,6 +27,9 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
     def assess_all(self, task_id, decisions=None):
         decisions = decisions or {}
         for role in server.ENGINEER_NAMES:
+            server.record_agent_activity(task_id, "activation", role, "PASS",
+                f"{role} activated", "Role-specific activation response received")
+        for role in server.ENGINEER_NAMES:
             decision = decisions.get(role, "APPLICABLE")
             payload = {"decision": decision, "findings": ["independent domain review"],
                        "risks": [], "missing_requirements": [], "improvement_proposals": []}
@@ -42,6 +45,11 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(created["required_engineer_reports"], 23)
         self.assertEqual(created["qa_engineers_for_final_verification"], server.ENGINEER_NAMES[23:])
 
+        server.record_agent_activity(
+            "IS-UNIT-001", "activation", "Frontend Engineer", "PASS",
+            "Frontend Engineer activated and acknowledged the task",
+            "Role-specific activation response received",
+        )
         server.record_agent_activity(
             "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
             "Frontend Engineer independently assessed the component",
