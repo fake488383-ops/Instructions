@@ -393,18 +393,28 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
             raise RuntimeError("ENGINEER_ACTIVATION_REQUIRED: acknowledge your role activation before self-testing.")
         if not isinstance(own_assessment, dict) or own_assessment.get("decision") != "APPLICABLE" or not own_assessment.get("technical_plan"):
             raise RuntimeError("ENGINEER_START_BLOCKED: this Engineer needs its own valid APPLICABLE assessment and non-empty technical_plan before self-testing.")
-        has_execution_clearance = False
-        for item in task.get("activities", []):
-            if item.get("stage") != "coordination" or item.get("actor") != "Intelligent Brain" or item.get("status") != "PASS":
+        activities = task.get("activities", [])
+        latest_assessment_index = max(
+            (index for index, item in enumerate(activities)
+             if item.get("stage") == "assessment" and item.get("actor") == engineer_name),
+            default=-1,
+        )
+        latest_clearance, latest_clearance_index = None, -1
+        for index, item in enumerate(activities):
+            if item.get("stage") != "coordination" or item.get("actor") != "Intelligent Brain":
                 continue
             try:
-                clearance = json.loads(item.get("evidence", "{}"))
+                candidate = json.loads(item.get("evidence", "{}"))
             except (TypeError, ValueError):
                 continue
-            if (isinstance(clearance, dict) and clearance.get("decision") == "READY_TO_START"
-                    and clearance.get("engineer") == engineer_name):
-                has_execution_clearance = True
-                break
+            if isinstance(candidate, dict) and candidate.get("engineer") == engineer_name:
+                latest_clearance, latest_clearance_index = candidate, index
+        has_execution_clearance = (
+            latest_clearance_index > latest_assessment_index
+            and isinstance(latest_clearance, dict)
+            and latest_clearance.get("decision") == "READY_TO_START"
+            and latest_clearance.get("execution_dependencies") is not None
+        )
         if not has_execution_clearance:
             raise PermissionError("EXECUTION_CLEARANCE_REQUIRED: Engineer self-testing cannot be recorded before Intelligent Brain grants READY_TO_START clearance.")
 
@@ -563,20 +573,31 @@ def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: s
     if not isinstance(own_assessment.get("technical_plan"), list) or not own_assessment.get("technical_plan"):
         raise RuntimeError("ENGINEER_START_BLOCKED: submit your own non-empty technical_plan before claiming a file.")
     normalized_candidate = "/".join(part for part in file_path.replace("\\", "/").strip().split("/") if part not in {"", "."})
-    clearance_found = False
-    for activity in task.get("activities", []):
+    activities = task.get("activities", [])
+    latest_assessment_index = max(
+        (index for index, item in enumerate(activities)
+         if item.get("stage") == "assessment" and item.get("actor") == engineer_name),
+        default=-1,
+    )
+    latest_clearance, latest_clearance_index, latest_clearance_status = None, -1, None
+    for index, activity in enumerate(activities):
         if activity.get("stage") != "coordination" or activity.get("actor") != "Intelligent Brain":
             continue
         try:
-            clearance = json.loads(activity.get("evidence", "{}"))
+            candidate = json.loads(activity.get("evidence", "{}"))
         except (TypeError, ValueError):
             continue
-        if (activity.get("status") == "PASS"
-                and clearance.get("decision") == "READY_TO_START"
-                and clearance.get("engineer") == engineer_name
-                and normalized_candidate in clearance.get("approved_files", [])
-                and isinstance(clearance.get("execution_dependencies"), list)):
-            clearance_found = True
+        if isinstance(candidate, dict) and candidate.get("engineer") == engineer_name:
+            latest_clearance, latest_clearance_index = candidate, index
+            latest_clearance_status = activity.get("status")
+    clearance_found = (
+        latest_clearance_index > latest_assessment_index
+        and latest_clearance_status == "PASS"
+        and isinstance(latest_clearance, dict)
+        and latest_clearance.get("decision") == "READY_TO_START"
+        and normalized_candidate in latest_clearance.get("approved_files", [])
+        and isinstance(latest_clearance.get("execution_dependencies"), list)
+    )
     if not clearance_found:
         raise PermissionError("EXECUTION_CLEARANCE_REQUIRED: Intelligent Brain must issue READY_TO_START clearance for this Engineer and exact file before it can be claimed.")
     if engineer_name not in ENGINEER_NAMES[:23]:
