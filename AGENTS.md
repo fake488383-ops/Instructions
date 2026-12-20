@@ -20,14 +20,14 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 
 ## 5 Task Final Report
 
-- **RENDERING:** Kilo Code mein GFM table, OpenCode mein GFM Markdown pipe-table aur CLINE mein designated report folder ki `output.md` use karo.
-- **MANDATORY REPORT:** Har task ke baad complete report actual, verified data ke saath banao; unavailable values ko clearly mark karo.
-- **BEFORE / AFTER:** `Existing Feature` mein pehle se maujood feature ka naam (warna `missing`) aur `Update Feature` mein prompt ka har feature alag row mein dikhao; features ko ek cell mein combine na karo.
-- **ENGINEER SUMMARY:** Har active Engineer ka naam aur bohat mukhtasar contribution do; sirf kaam/feature ka naam likho, tafseel nahi.
-- **TESTING SUMMARY:** Har test ki row mein actual testing tool, testing type, child feature, latency with unit, test count aur actual PASS/FAIL status show karo.
-- **EXECUTION SUMMARY:** Har launched EXE (Debug/Release) ki separate row banao; `Execution Type` mein actual EXE name aur `MATRIX` mein Startup, CPU, RAM, GPU aur Disk I/O ki values unki headings ke saamne show karo; `Status` mein actual PASS/FAIL do.
+- **RENDERING:** Use a GFM table in Kilo Code, a GFM Markdown pipe table in OpenCode, and `output.md` in CLINE's designated report folder.
+- **MANDATORY REPORT:** After every task, produce a complete report using actual, verified data. Clearly mark any unavailable values.
+- **BEFORE / AFTER:** In `Existing Feature`, show the name of each pre-existing feature (or `missing` if absent). In `Update Feature`, show every feature from the task prompt in a separate row. Do not combine multiple features in one cell.
+- **ENGINEER SUMMARY:** List every active Engineer and provide a very brief contribution summary. Include only the work or feature name; omit detailed explanations.
+- **TESTING SUMMARY:** For each test, show the actual testing tool, testing type, child feature, latency with its unit, test count, and actual PASS/FAIL status.
+- **EXECUTION SUMMARY:** Create a separate row for every launched EXE (Debug/Release). In `Execution Type`, show the actual EXE name. In `MATRIX`, show the Startup, CPU, RAM, GPU, and Disk I/O values under their respective headings. In `Status`, show the actual PASS/FAIL result.
 - **PROBLEM & SOLUTION:** List each problem and its short solution using matching numbers (`1.`, `2.`...). If there are no problems, write `None` in both fields. Never mark an unresolved problem as solved.
-- **SUGGESTION SUMMARY:** 7 suggestions do; `Feature Name` aur `Feature Description` placeholders ko actual feature name aur 1–1.5 line ki Roman Urdu benefit description se replace karo; number 8 hamesha `Apply All` ho.
+- **SUGGESTION SUMMARY:** Provide 7 suggestions. Replace the `Feature Name` and `Feature Description` placeholders with actual feature names and benefit descriptions of 1–1.5 lines in English. Number 8 must always be `Apply All`.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
