@@ -173,6 +173,15 @@ def validate_engineer_report(report: dict[str, Any], *, task_id: str,
     return errors
 
 
+def evaluate_activation_gate(task: dict[str, Any]) -> dict[str, Any]:
+    """Require an activation acknowledgement from all 25 roles before task completion."""
+    required = task.get("activated_engineers", list(DOMAIN_ENGINEERS + QA_ROLES))
+    responses = set(task.get("engineer_assessments", []))
+    missing = [role for role in required if role not in responses]
+    return {"status": "PASS" if not missing else "WAITING_FOR_ENGINEERS", "required": required,
+            "acknowledged": [role for role in required if role in responses], "missing": missing}
+
+
 def evaluate_engineering_gate(task: dict[str, Any]) -> dict[str, Any]:
     selected = task.get("selected_engineers", [])
     reports = task.get("engineer_reports", {})
@@ -267,6 +276,11 @@ def evaluate_qa_gate(task: dict[str, Any]) -> dict[str, Any]:
 
 def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
     """Return the next Engine decision; actual activation/execution remains with the connected AI Agent."""
+    activation = evaluate_activation_gate(task)
+    if activation["status"] != "PASS":
+        return {"status": "WAITING_FOR_ENGINEERS", "activation_gate": activation,
+                "next_owner": "Intelligent Agent",
+                "next_action": "Collect activation acknowledgements from every missing Engineer in the 25-role task broadcast."}
     host_operations = task.get("host_operations", [])
     failed_host = [item for item in host_operations if str(item.get("status", "")).upper() in {"FAIL", "BLOCKED"}]
     if failed_host:
