@@ -66,6 +66,8 @@ class CoordinationManagerTests(unittest.TestCase):
     def test_qa_failure_creates_engine_owned_repair_assignment(self):
         task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
+                "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"],
+                    "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False},
                 "status": "NO_CHANGE", "rationale": "No backend work required."}},
             "qa": {"automation": {"status": "FAIL", "evidence": "test output",
                 "findings": [{"responsible_engineer": "Backend Engineer",
