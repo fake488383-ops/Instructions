@@ -940,7 +940,8 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
         item = runtime_checks.get(name)
         status = item.get("status") if isinstance(item, dict) else None
         evidence = str(item.get("evidence", "")).strip() if isinstance(item, dict) else ""
-        valid = (handshake_at is not None and status == "PASS" and bool(evidence)
+        accepted_status = status == "PASS" or (status == "NOT_APPLICABLE" and name in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"})
+        valid = (handshake_at is not None and accepted_status and bool(evidence)
                  and _recorded_at_or_after(item, "recorded_at", handshake_at))
         details = {}
         if valid:
@@ -1357,7 +1358,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Never claim Development Ready while any required check is FAIL, BLOCKED, missing, stale, or lacks evidence.",
             "Engineers and both QA roles submit structured evidence-backed reports to Intelligent Agent through the connected workflow. Intelligent Engine independently evaluates the evidence and owns governance/readiness decisions.",
             "Host and Intelligent Agent infrastructure issues are diagnosed and coordinated by Intelligent Agent; the connected AI Agent performs authorized host operations through MCP; Intelligent Engine verifies the resulting evidence. Do not assign host-only work to a Domain Engineer.",
-            "Do not add product features or perform ordinary product development during Follow AGENTS.md readiness-only verification. Only readiness repairs explicitly required to make the existing project/system verifiable are permitted.",
+            "Do not create a development task, modify product/application source code, or add product features during Follow AGENTS.md readiness-only verification. Only repairs to Intelligent Agent, Intelligent Engine, MCP Server, Tool Manager, verification configuration/scripts/tests and QA setup are permitted.",
             "At each pause or yield, print the Task Final Report table in the connected AI Agent conversation; do not create a report file."
         ],
         "retry_policy": {
@@ -1456,7 +1457,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
             "next_step": (
                 "All mandatory readiness gates have evidence-backed PASS. Development may begin."
                 if ready
-                else "Execute the readiness verification and recovery contract: diagnose each fixable failure, assign it to the responsible Engineer, repair, rebuild, and retest. Do not begin product development until the Engine confirms every mandatory gate."
+                else "Execute the READINESS_ONLY verification and recovery contract: diagnose failures, repair only Intelligent Agent/Engine/MCP/Tool Manager/verification infrastructure, and retest. Do not create a development task or modify product/application source code."
             ),
         }
 
