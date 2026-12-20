@@ -340,11 +340,12 @@ def evaluate_execution_clearances(
 
     clearances.extend(waiting)
     ready = [item["engineer"] for item in clearances if item.get("state") == "READY_TO_START"]
+    pending = [item for item in clearances if item.get("state") not in {"READY_TO_START", "NOT_APPLICABLE"}]
     return {
-        "status": "PASS" if not waiting and not cyclic and all(item.get("state") in {"READY_TO_START", "NOT_APPLICABLE"} for item in clearances) else "COORDINATION_PENDING",
+        "status": "READY" if not pending and not cyclic else "COORDINATION_PENDING",
         "clearances": clearances,
         "ready_to_start": ready,
-        "blocked_or_waiting": [item for item in clearances if item.get("state") not in {"READY_TO_START", "NOT_APPLICABLE"}],
+        "blocked_or_waiting": pending,
         "coordination_owner": "Intelligent Agent",
         "technical_plan_owner": "Each APPLICABLE Domain Engineer",
     }
