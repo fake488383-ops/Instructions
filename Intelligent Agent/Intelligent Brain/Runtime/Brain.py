@@ -351,7 +351,7 @@ def classify_issue(owner: str | None) -> dict[str, str]:
             "coordinator": "Intelligent Brain",
             "rule": "Intelligent Brain diagnoses and directs authorized host operations through the connected AI Agent."}
 
-# --- Core/Decision_engine.py ---
+# --- Intelligent Brain internal: decision policy ---
 """Evidence-based workflow gate decisions."""
 
 
@@ -371,7 +371,7 @@ def decide_next_action(execution_status: str, automation_status: str | None = No
         return "GENERATE_COMPLETION_REPORT"
     return "RESOLVE_BLOCKERS"
 
-# --- Core/Project_analyzer.py ---
+# --- Intelligent Brain internal: project analysis ---
 """Read-only project inventory helpers."""
 
 from pathlib import Path
