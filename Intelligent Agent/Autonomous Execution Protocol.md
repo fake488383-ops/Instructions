@@ -31,7 +31,7 @@ When the user says `Follow AGENTS.md` (or the client's equivalent):
 2. **Inspect:** inspect the relevant project architecture, existing implementation, conventions, dependencies and current state before changing files. Reuse findings; avoid repeated full scans.
 3. **Plan:** decompose the task into deliverables, acceptance criteria, file ownership, dependencies, risks and verification steps. Keep project root clean.
 4. **Governance check:** Intelligent Engine validates scope, permissions, architecture constraints, risk and plan quality. It returns approval to proceed, required corrections or BLOCKED with evidence.
-5. **Select relevant Engineers:** For every DO Task, Intelligent Agent analyzes requirements and activates only Engineers whose domains are relevant. Each selected Engineer independently assesses and executes its domain work, performs basic self-tests, and reports evidence. If a new dependency or defect crosses into another domain, Intelligent Agent activates that additional relevant Engineer. Unrelated Engineers are not activated.
+5. **Select relevant Engineers:** For every normal DO Task, Intelligent Agent activates all 23 Domain Engineers with the same task brief and relevant project context. It does not preselect relevant domains or prescribe solutions. Each Engineer independently decides what, if anything, its own domain should contribute, then immediately implements and self-tests justified work within that domain. If no work applies, it submits a reasoned NO_CHANGE report explicitly marked NOT_APPLICABLE. All 23 must report. QA Automation and QA Testing are activated after domain implementation for independent final QA and never implement product code.
 6. **Execute:** selected Engineers perform their own domain implementation. The connected IDE AI Agent carries out authorized host operations through MCP. Each Engineer reports changed files, decisions, completed work, risks and inspectable evidence.
 7. **Engineer self-test:** each implementing Engineer performs and records basic domain-specific tests, fixes its own defects and verifies the fixes.
 8. **Independent final QA:** QA Automation Engineer runs relevant automated tests/regressions. QA Testing Engineer performs independent manual, application, GUI and acceptance workflow checks where applicable. Both report evidence; neither takes ownership of product-code repairs.
@@ -48,7 +48,7 @@ Architecture → UI-UX → AI-ML → Backend → Blockchain → Cross-Platform �
 
 For every DO Task, Intelligent Agent selects and activates only relevant Domain Engineers. Each selected Engineer performs meaningful role-specific work, basic self-testing, and evidence-backed reporting. Additional Engineers may be activated only when a real dependency, defect, or requirement makes their domain relevant. Unrelated Engineers are not activated. QA Automation and QA Testing perform independent final QA when applicable.
 
-Each Engineer owns only its assigned domain and authorized workspace. Full domain autonomy does not grant unrestricted OS, external-account, credential or production access. Architecture Engineer exclusively owns architecture; Performance Engineer exclusively owns performance engineering; every other specialist discipline is owned by its correspondingly named Engineer. Out-of-domain findings must be routed through Intelligent Agent, never self-implemented.
+Each Engineer independently decides its own domain contribution but owns only its assigned domain. Full autonomy does not grant unrestricted OS, external-account, credential or production access. Architecture Engineer owns architecture; Performance Engineer owns performance engineering; every specialist discipline belongs to its named Engineer. Out-of-domain findings are reported, never self-implemented.
 
 ## STRICT DOMAIN OWNERSHIP — MANDATORY EXECUTION RULE
 
@@ -94,6 +94,6 @@ Development Ready requires fresh evidence for:
 - actual existing application/build target execution and UI interaction when targets exist, otherwise evidence-backed NOT_APPLICABLE with project discovery evidence;
 - clean project-root state, unchanged AGENTS.md, no product/application source edits, and no unresolved FAIL, BLOCKED, missing or stale mandatory evidence.
 
-For a normal task, completion requires all selected Engineer deliverables and self-tests, relevant regressions, both independent QA gates, Engine governance approval and acceptance criteria PASS.
+For a normal task, completion requires all 23 Domain Engineer reports, passing self-tests for implemented work, reasoned NOT_APPLICABLE reports for irrelevant domains, both independent QA gates, Engine governance approval and acceptance criteria PASS.
 
 The Task Final Report is an in-conversation Markdown table, not a generated file by default. Separate completed, pending, blocked and unverified items. Never claim readiness or successful execution without evidence.
