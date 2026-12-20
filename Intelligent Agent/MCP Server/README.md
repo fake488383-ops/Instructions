@@ -1,0 +1,43 @@
+# Intelligent Agent MCP Server
+
+Yeh single universal MCP Server hai. MCP-compatible IDE AI clients isi server se connect karte hain. Har client ya Engineer ke liye alag server ya Agent Adapter required nahi.
+
+## Responsibilities
+
+- MCP communication, tool discovery, workspace access, scoped host operations aur raw evidence persistence.
+- Intelligent Engine ek hi central brain hai: diagnosis, planning, Engineer routing, monitoring, repair/retest, readiness aur self-improvement policy.
+- Connected IDE AI Agent host par commands, builds, installs, application launch aur GUI interaction karta hai.
+- Fixed team mein exactly 25 Engineers hain: 23 domain owners aur 2 independent QA owners.
+
+## Autonomous workflow
+
+Client `autonomous_workflow_contract` discover/call kare aur `Intelligent Agent/Autonomous Execution Protocol.md` follow kare. `Follow AGENTS.md` ka matlab sirf plan print karna nahi: live connection, real Engine startup, 25 distinct Engineer assessments, runtime checks, automated tests, current EXE/application launch aur real GUI interactions verify karna hai. Engine evidence evaluate karta hai aur defect ke mutabiq Domain Engineer ya host execution ko assign karta hai. Repair, self-test aur QA retest repeat hon jab tak tamam mandatory applicable checks pass na hon.
+
+MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur host-capability layer hai. MCP protocol kisi external AI client ko force nahi kar sakta; client ko tool results consume karke same task mein execution continue karna hota hai. GUI checks ke liye connected client mein desktop/UI interaction capability zaroori hai.
+
+## Host capabilities and safety
+
+- Workspace-contained read/write and discovery.
+- Bounded project test/build commands (Python unittest/pytest, CMake build, .NET build, npm test) through `run_project_command`.
+- `launch_project_application` launches an existing workspace-contained EXE and returns its process ID. This proves process launch only; QA Testing must separately interact with the GUI.
+- `install_python_packages` installs explicitly named packages into `Intelligent Agent/Tool Manager/python-packages/`, never the global Python environment.
+- Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses.
+- No arbitrary shell, arbitrary script, destructive Git, global software installation, or out-of-workspace access is enabled.
+
+Project-root containment remains enforced. `AGENTS.md` is protected. All Intelligent Agent runtime state, logs, test data and generated artifacts stay inside `Intelligent Agent/`.
+
+## Verification
+
+Engine unit tests:
+```powershell
+cd "Intelligent Agent/Intelligent Engine"
+python -m unittest discover -s tests -v
+```
+
+MCP Server unit tests:
+```powershell
+cd "Intelligent Agent/MCP Server"
+python -m unittest discover -s tests -v
+```
+
+Passing unit tests alone do not prove live IDE connectivity, 25 Engineer activations, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host.

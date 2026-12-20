@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "default": "DENY_UNLESS_EXPLICITLY_ALLOWED",
+  "allowed": [
+    "Read authorized project and runtime evidence",
+    "Evaluate workflows, readiness, Engineer reports and QA gates",
+    "Create task routing, repair and retest directives",
+    "Write Engine-managed state only under runtime/",
+    "Record verified lessons and improvement proposals"
+  ],
+  "denied": [
+    "Direct product source implementation",
+    "Direct host command execution",
+    "Unrestricted filesystem access",
+    "Global tool installation or removal",
+    "Permission bypass",
+    "Modification of AGENTS.md or protected policy"
+  ],
+  "delegated_host_actions": "Connected IDE AI Agent through authorized MCP capabilities",
+  "self_modification": "No silent source or policy changes; proposals require evidence, regression plan and rollback reference."
+}

@@ -1,0 +1,82 @@
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SERVER_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SERVER_DIR))
+
+import server
+
+
+class TaskEvidenceGatewayTests(unittest.TestCase):
+    def setUp(self):
+        self.session = server._empty_session()
+        self.session_patch = patch.object(server, "SESSION", self.session)
+        self.session_patch.start()
+        self.save_patch = patch.object(server, "_save_session")
+        self.save_patch.start()
+        server.verify_agent_connection("unit-test-client")
+
+    def tearDown(self):
+        self.save_patch.stop()
+        self.session_patch.stop()
+
+    def test_task_uses_only_engine_selected_domain_engineers(self):
+        created = server.start_task("IS-UNIT-001", "Implement a frontend component", ["Frontend Engineer"])
+        self.assertEqual(created["selected_engineers"], ["Frontend Engineer"])
+        self.assertEqual(created["required_engineer_assessments"], 1)
+
+        server.record_agent_activity(
+            "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
+            "Frontend scope assessed", "Reviewed existing frontend structure",
+        )
+        server.record_agent_activity(
+            "IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
+            "Focused checks passed", "Frontend lint and component test passed",
+        )
+        server.record_automation_qa("IS-UNIT-001", "PASS", "Automated test evidence")
+        server.record_manual_qa("IS-UNIT-001", "PASS", "Manual UI evidence")
+
+        status = server.get_workflow_status("IS-UNIT-001")
+        self.assertEqual(status["engineers_required"], 1)
+        self.assertEqual(status["engineers_assessed"], 1)
+        self.assertEqual(status["qa"]["automation"]["status"], "PASS")
+        self.assertEqual(status["qa"]["manual"]["status"], "PASS")
+
+    def test_unselected_engineer_cannot_record_task_assessment(self):
+        server.start_task("IS-UNIT-002", "Implement a frontend component", ["Frontend Engineer"])
+        with self.assertRaises(ValueError):
+            server.record_agent_activity(
+                "IS-UNIT-002", "assessment", "Backend Engineer", "PASS",
+                "Out of scope", "Not selected by Intelligent Engine",
+            )
+
+    def test_mcp_server_does_not_expose_report_file_generator(self):
+        self.assertFalse(hasattr(server, "generate_task_final_report"))
+        self.assertNotIn("generate_task_final_report", server.get_system_capabilities()["available_tools"])
+        self.assertEqual(len(server.ENGINEER_NAMES), 25)
+
+    def test_autonomous_contract_uses_one_engine_and_no_agent_adapter(self):
+        contract = server.autonomous_workflow_contract()
+        self.assertEqual(contract["status"], "EXECUTION_REQUIRED")
+        self.assertEqual(contract["engineer_count"], 25)
+        self.assertFalse(contract["agent_adapter_required"])
+        self.assertEqual(contract["coordination_owner"], "Intelligent Engine")
+        self.assertIn("launch_project_application", server.get_system_capabilities()["available_tools"])
+        self.assertIn("install_python_packages", server.get_system_capabilities()["available_tools"])
+
+    def test_readiness_tool_returns_evidence_without_declaring_ready(self):
+        report = server.get_readiness_report()
+        self.assertNotIn("development_ready", report)
+        self.assertEqual(report["engineer_roles_required"], 25)
+
+    def test_readiness_does_not_accept_no_change_as_activation(self):
+        with self.assertRaises(ValueError):
+            server.record_engineer_readiness("Architecture Engineer", "NO_CHANGE", "No activation performed")
+
+
+if __name__ == "__main__":
+    unittest.main()

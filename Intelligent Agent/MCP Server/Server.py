@@ -1,0 +1,522 @@
+"""Intelligent Agent MCP Server.
+
+This process is the MCP connection and controlled-capability gateway. It exposes
+workspace capabilities and stores raw readiness/task evidence supplied by the
+connected IDE AI Agent. Intelligent Engine owns all planning, Engineer routing,
+workflow sequencing, QA gates, recovery decisions and final completion decisions.
+The server never creates Task Final Report files.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
+
+SERVER_NAME = "Intelligent Agent"
+PROTOCOL_INTERFACE_VERSION = "2.1.0"
+MCP_SERVER_DIR = Path(__file__).resolve().parent
+AGENT_ROOT = Path(
+    os.environ.get(
+        "INTELLIGENT_AGENT_ROOT",
+        os.environ.get("INTELLIGENT_SYSTEM_ROOT", str(MCP_SERVER_DIR.parent)),
+    )
+).expanduser().resolve()
+REPOSITORY_ROOT = AGENT_ROOT.parent
+ENGINEERS_DIR = (AGENT_ROOT / "Engineer Team").resolve()
+RUNTIME_DIR = (MCP_SERVER_DIR / "runtime").resolve()
+SESSION_PATH = RUNTIME_DIR / "session.json"
+
+ENGINEER_NAMES = [
+    "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
+    "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
+    "Digital Twin Engineer", "Frontend Engineer", "Geospatial Systems Engineer",
+    "Governance Engineer", "Knowledge Engineer", "Networking Engineer", "Observability Engineer",
+    "Performance Engineer", "Privacy Engineer", "Quantum Computing Engineer", "Release Engineer",
+    "Reliability Engineer", "Robotics Engineer", "Security Engineer", "Sustaining Engineer",
+    "QA Automation Engineer", "QA Testing Engineer",
+]
+
+REQUIRED_RUNTIME_CHECKS = (
+    "intelligent_engine_startup",
+    "live_agent_task_round_trip",
+    "tool_discovery_and_invocation",
+    "all_25_engineer_assessments",
+    "qa_automation",
+    "qa_testing",
+    "task_state_persistence",
+    "host_permission_enforcement",
+    "project_root_cleanliness_and_path_containment",
+    "desktop_application_launch_and_gui_smoke_test",
+)
+
+mcp = FastMCP(SERVER_NAME)
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _empty_session() -> dict[str, Any]:
+    return {
+        "agent_connection": None,
+        "local_audit": None,
+        "engineer_checks": {},
+        "runtime_checks": {},
+        "tasks": {},
+    }
+
+
+def _load_session() -> dict[str, Any]:
+    try:
+        value = json.loads(SESSION_PATH.read_text(encoding="utf-8"))
+        if not isinstance(value, dict):
+            return _empty_session()
+        defaults = _empty_session()
+        for key, default in defaults.items():
+            if not isinstance(value.get(key), type(default)):
+                value[key] = default
+        # A saved handshake is never proof of a current live MCP client.
+        value["agent_connection"] = None
+        return value
+    except (OSError, ValueError, TypeError):
+        return _empty_session()
+
+
+SESSION = _load_session()
+
+
+def _save_session() -> None:
+    RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = SESSION_PATH.with_suffix(".tmp")
+    temporary.write_text(json.dumps(SESSION, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, SESSION_PATH)
+
+
+def _safe_child(base: Path, *parts: str) -> Path:
+    root = base.resolve()
+    candidate = root.joinpath(*parts).resolve()
+    if not candidate.is_relative_to(root):
+        raise ValueError("Requested path resolves outside its permitted directory.")
+    return candidate
+
+
+def _engineer_instruction_path(name: str) -> Path:
+    if name not in ENGINEER_NAMES:
+        raise ValueError(f"Unknown Engineer role: {name}")
+    return _safe_child(ENGINEERS_DIR, name, "instruction.md")
+
+
+def _task(task_id: str) -> dict[str, Any]:
+    normalized = task_id.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized):
+        raise ValueError("task_id must contain only letters, numbers, dot, underscore, or hyphen.")
+    task = SESSION["tasks"].get(normalized)
+    if task is None:
+        raise KeyError(f"Task not found: {normalized}")
+    return task
+
+
+@mcp.tool()
+def autonomous_workflow_contract() -> dict[str, Any]:
+    """Start the universal Engine-owned autonomous workflow. The connected AI client MUST execute the returned sequence and continue calling MCP/host tools until READY or a genuine external blocker; merely printing this contract is not completion."""
+    protocol_path = AGENT_ROOT / "Autonomous Execution Protocol.md"
+    protocol = protocol_path.read_text(encoding="utf-8") if protocol_path.is_file() else ""
+    return {
+        "status": "EXECUTION_REQUIRED",
+        "trigger": "Follow AGENTS.md",
+        "coordination_owner": "Intelligent Engine",
+        "host_execution_owner": "Connected MCP-compatible IDE AI Agent",
+        "mcp_server_role": "Universal connection, permission-governed host capabilities, and raw evidence gateway only",
+        "agent_adapter_required": False,
+        "engineer_count": len(ENGINEER_NAMES),
+        "engineer_order": ENGINEER_NAMES,
+        "qa_owners": ["QA Automation Engineer", "QA Testing Engineer"],
+        "required_mcp_sequence": [
+            "verify_agent_connection", "system_status", "get_system_capabilities",
+            "list_engineers", "run_readiness_audit", "permission_status",
+            "workspace_overview", "discover_tools"
+        ],
+        "required_engine_checks": [
+            "Run the real Intelligent Engine CLI and capture its exit code/output.",
+            "Assess and activate all 25 Engineer roles individually; require distinct role-specific evidence.",
+            "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
+            "Run actual automated tests through QA Automation Engineer.",
+            "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
+            "Verify task persistence, tool discovery/invocation, permission enforcement and root cleanliness."
+        ],
+        "repair_loop": {
+            "owner": "Intelligent Engine",
+            "domain_defects": "Assign to the responsible one of the first 23 Domain Engineers; require self-test, then independent QA retest.",
+            "host_defects": "Engine diagnoses and directs the connected IDE AI Agent to repair through authorized MCP host capabilities.",
+            "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
+            "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
+            "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
+        },
+        "self_improvement": "Collect verified lessons; propose changes; regression-test and QA before promotion; preserve rollback; never modify AGENTS.md or security policy.",
+        "client_instruction": "Do not stop after returning this contract or a plan. Execute the sequence in this same task, consume Engine decisions, perform authorized host actions, and continue the repair/retest cycle. Do not ask the user for a second prompt for routine project-scoped work.",
+        "protocol": protocol,
+        "limitation": "MCP cannot force an external AI client to continue if that client ignores tool instructions. The connected client must support MCP tool execution; GUI verification additionally requires desktop/UI interaction capability."
+    }
+
+
+@mcp.tool()
+def system_status() -> dict[str, Any]:
+    """Return the current MCP process, profile inventory and live handshake status."""
+    present = [name for name in ENGINEER_NAMES if _engineer_instruction_path(name).is_file()]
+    return {
+        "server": SERVER_NAME,
+        "interface_version": PROTOCOL_INTERFACE_VERSION,
+        "transport": "stdio",
+        "status": "MCP_SERVER_READY",
+        "execution_enabled": True,
+        "permission_model": "project_scoped_standing_grants_with_user_approval_for_restricted_scopes",
+        "agent_connection": "CONNECTED" if SESSION["agent_connection"] else "NOT_VERIFIED",
+        "engineer_roles_defined": len(ENGINEER_NAMES),
+        "engineer_instruction_files_present": len(present),
+        "engineer_instruction_files_missing": [name for name in ENGINEER_NAMES if name not in present],
+        "stored_task_records": len(SESSION["tasks"]),
+        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Engine owns all coordination and workflow decisions.",
+    }
+
+
+@mcp.tool()
+def get_system_capabilities() -> dict[str, Any]:
+    """Describe the actual tools and execution boundary of this MCP server."""
+    return {
+        "available_tools": [
+            "system_status", "get_system_capabilities", "list_engineers", "get_engineer_instructions",
+            "verify_agent_connection", "run_readiness_audit", "record_engineer_readiness",
+            "record_runtime_check", "get_readiness_report", "start_task", "record_agent_activity",
+            "record_automation_qa", "record_manual_qa", "submit_engineer_report", "record_host_operation", "get_workflow_status",
+            "workspace_overview", "workspace_list_files", "workspace_read_file",
+            "workspace_write_file", "discover_tools", "run_project_command", "launch_project_application", "install_python_packages",
+            "autonomous_workflow_contract",
+            "permission_status", "request_permission",
+        ],
+        "engineer_count": len(ENGINEER_NAMES),
+        "qa_roles": ["QA Automation Engineer", "QA Testing Engineer"],
+        "execution_boundary": (
+            "The MCP server is a universal tool and permission gateway. Compatible MCP clients connect directly; "
+            "no per-agent adapter is required. The connected AI Agent provides reasoning. Missing permissions "
+            "use pre-authorized project scopes; other missing scopes create explicit user approval requests. The server never grants access beyond its declared policy."
+        ),
+        "coordination_owner": "Intelligent Engine",
+        "reasoning_and_host_execution_owner": "Connected IDE AI Agent",
+        "server_role": "MCP connection, tool discovery, permission-gated workspace access, and passive raw evidence storage only; no workflow or readiness decisions.",
+    }
+
+
+@mcp.tool()
+def list_engineers() -> dict[str, Any]:
+    """List the fixed 25 Engineer roles and identify available instruction files."""
+    present = [name for name in ENGINEER_NAMES if _engineer_instruction_path(name).is_file()]
+    return {
+        "total": len(ENGINEER_NAMES),
+        "engineers": ENGINEER_NAMES,
+        "profiles_present": present,
+        "profiles_missing": [name for name in ENGINEER_NAMES if name not in present],
+        "instruction_filename": "instruction.md",
+    }
+
+
+@mcp.tool()
+def get_engineer_instructions(engineer_name: str) -> str:
+    """Return a role profile plus the mandatory Engine reporting contract."""
+    path = _engineer_instruction_path(engineer_name)
+    if not path.is_file():
+        return f"Instruction file not found for {engineer_name}: {path}"
+    profile = path.read_text(encoding="utf-8")
+    if engineer_name in ENGINEER_NAMES[:23]:
+        reporting = """
+## Mandatory reporting contract (Intelligent Engine)
+Submit one structured report only to Intelligent Engine through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, issues, and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NO_CHANGE only with a reason. Do not report to QA or another Engineer and do not assign other Engineers. Host/OS/CLI/MCP/Intelligent Agent infrastructure problems go to Intelligent Engine for diagnosis and authorized execution by the connected AI Agent.
+"""
+    elif engineer_name == "QA Automation Engineer":
+        reporting = """
+## Mandatory reporting contract (Intelligent Engine)
+Submit your independent automated QA result only to Intelligent Engine through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Engine owns diagnosis and repair assignment.
+"""
+    else:
+        reporting = """
+## Mandatory reporting contract (Intelligent Engine)
+Submit your independent manual launch/UI/E2E QA result only to Intelligent Engine through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Engine owns diagnosis and repair assignment.
+"""
+    return profile + "\n" + reporting
+
+
+@mcp.tool()
+def verify_agent_connection(client_name: str) -> dict[str, Any]:
+    """Record a successful live MCP request/response from a connected AI Agent."""
+    name = client_name.strip()
+    if not name:
+        raise ValueError("client_name must not be empty.")
+    result = {
+        "status": "PASS", "client_name": name, "server": SERVER_NAME,
+        "interface_version": PROTOCOL_INTERFACE_VERSION,
+        "verified_at": _now(), "proof": "Returned by a live MCP tool invocation.",
+    }
+    SESSION["agent_connection"] = result
+    _save_session()
+    return result
+
+
+@mcp.tool()
+def run_readiness_audit() -> dict[str, Any]:
+    """Check the real standalone MCP and 25-Engineer profile structure."""
+    checks = []
+    checks.append({"check": "intelligent_agent_root_exists", "status": "PASS" if AGENT_ROOT.is_dir() else "FAIL", "evidence": str(AGENT_ROOT)})
+    checks.append({"check": "engineer_team_exists", "status": "PASS" if ENGINEERS_DIR.is_dir() else "FAIL", "evidence": str(ENGINEERS_DIR)})
+    for role in ENGINEER_NAMES:
+        path = _engineer_instruction_path(role)
+        checks.append({"check": f"instruction:{role}", "status": "PASS" if path.is_file() else "FAIL", "evidence": str(path)})
+    missing = [item["check"] for item in checks if item["status"] != "PASS"]
+    result = {
+        "status": "PASS" if not missing else "FAIL",
+        "checked_at": _now(),
+        "engineer_roles_required": len(ENGINEER_NAMES),
+        "engineer_profiles_present": sum(1 for role in ENGINEER_NAMES if _engineer_instruction_path(role).is_file()),
+        "checks_passed": len(checks) - len(missing),
+        "checks_total": len(checks),
+        "failures": missing,
+        "checks": checks,
+        "scope": "Local structure and instruction-file audit only; not a live IDE execution or GUI test.",
+    }
+    SESSION["local_audit"] = result
+    _save_session()
+    return result
+
+
+@mcp.tool()
+def record_engineer_readiness(engineer_name: str, status: str, evidence: str) -> dict[str, Any]:
+    """Store raw Engineer readiness evidence; Intelligent Engine validates order and readiness."""
+    if SESSION["agent_connection"] is None:
+        raise RuntimeError("Call verify_agent_connection before recording readiness.")
+    if engineer_name not in ENGINEER_NAMES:
+        raise ValueError("Unknown Engineer role.")
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("Readiness status must be PASS, FAIL, or BLOCKED; NO_CHANGE cannot prove Engineer activation.")
+    if not evidence.strip():
+        raise ValueError("Evidence is required.")
+    recorded = SESSION["engineer_checks"]
+    item = {"role": engineer_name, "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
+    recorded[engineer_name] = item
+    _save_session()
+    return {**item, "next_expected_engineer": next((r for r in ENGINEER_NAMES if r not in recorded), None)}
+
+
+@mcp.tool()
+def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[str, Any]:
+    """Record evidence for an actual integration/runtime check."""
+    if SESSION["agent_connection"] is None:
+        raise RuntimeError("Call verify_agent_connection before recording runtime checks.")
+    if check_name not in REQUIRED_RUNTIME_CHECKS:
+        raise ValueError("Unknown check. Allowed: " + ", ".join(REQUIRED_RUNTIME_CHECKS))
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"}:
+        raise ValueError("Invalid status.")
+    if not evidence.strip():
+        raise ValueError("Evidence is required.")
+    if normalized == "NOT_APPLICABLE" and check_name != "desktop_application_launch_and_gui_smoke_test":
+        raise ValueError("NOT_APPLICABLE is allowed only for the desktop GUI check.")
+    item = {"name": check_name, "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
+    SESSION["runtime_checks"][check_name] = item
+    _save_session()
+    return item
+
+
+@mcp.tool()
+def get_readiness_report() -> dict[str, Any]:
+    """Return raw readiness evidence; Intelligent Engine makes the readiness decision."""
+    return {
+        "local_audit": SESSION["local_audit"],
+        "agent_connection": SESSION["agent_connection"],
+        "engineer_checks": [SESSION["engineer_checks"][r] for r in ENGINEER_NAMES if r in SESSION["engineer_checks"]],
+        "runtime_checks": [SESSION["runtime_checks"][n] for n in REQUIRED_RUNTIME_CHECKS if n in SESSION["runtime_checks"]],
+        "engineer_roles_required": len(ENGINEER_NAMES),
+        "runtime_checks_required": list(REQUIRED_RUNTIME_CHECKS),
+        "note": "Raw evidence only. Intelligent Engine evaluates the readiness gate; this MCP gateway does not declare Development Ready.",
+    }
+
+@mcp.tool()
+def start_task(task_id: str, user_prompt: str, selected_engineers: list[str]) -> dict[str, Any]:
+    """Create a raw evidence container for an Engine-selected task and its relevant Engineers."""
+    normalized = task_id.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", normalized):
+        raise ValueError("Invalid task_id.")
+    if SESSION["agent_connection"] is None:
+        raise RuntimeError("Call verify_agent_connection before starting a task.")
+    if not user_prompt.strip():
+        raise ValueError("user_prompt must not be empty.")
+    if not isinstance(selected_engineers, list) or not selected_engineers:
+        raise ValueError("selected_engineers must contain the relevant domain Engineers selected by Intelligent Engine.")
+    if len(selected_engineers) != len(set(selected_engineers)):
+        raise ValueError("selected_engineers must not contain duplicates.")
+    domain_engineers = ENGINEER_NAMES[:23]
+    unknown = [name for name in selected_engineers if name not in domain_engineers]
+    if unknown:
+        raise ValueError("Only the 23 domain Engineers may be selected for implementation: " + ", ".join(unknown))
+    selected = list(selected_engineers)
+    if normalized in SESSION["tasks"]:
+        raise ValueError("Task already exists; use get_workflow_status to inspect it.")
+    item = {
+        "task_id": normalized, "user_prompt": user_prompt.strip(),
+        "created_at": _now(), "selected_engineers": selected, "activities": [],
+        "engineer_assessments": [], "engineer_self_tests": {}, "engineer_reports": {}, "host_operations": [],
+        "qa": {"automation": None, "manual": None},
+    }
+    SESSION["tasks"][normalized] = item
+    _save_session()
+    return {"status": "STARTED", "task_id": normalized, "selected_engineers": selected,
+            "required_engineer_assessments": len(selected),
+            "note": "Intelligent Engine owns task sequencing and QA gates; this MCP tool only stores evidence."}
+
+
+@mcp.tool()
+def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: str, summary: str, evidence: str) -> dict[str, Any]:
+    """Store raw task activity; Intelligent Engine decides sequencing and acceptance."""
+    task = _task(task_id)
+    if stage not in {"assessment", "execution", "self_test", "coordination"}:
+        raise ValueError("stage must be assessment, execution, self_test, or coordination.")
+    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Engine"}:
+        raise ValueError("Unknown Engineer role or actor.")
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
+        raise ValueError("Invalid activity status.")
+    if not summary.strip() or not evidence.strip():
+        raise ValueError("Both summary and evidence are required.")
+    selected = task.get("selected_engineers", ENGINEER_NAMES)
+    if stage in {"assessment", "self_test"} and engineer_name not in selected:
+        raise ValueError(f"{engineer_name} is not selected for this task.")
+    if stage == "assessment" and engineer_name not in task["engineer_assessments"]:
+        task["engineer_assessments"].append(engineer_name)
+    record = {"stage": stage, "actor": engineer_name, "status": normalized, "summary": summary.strip(), "evidence": evidence.strip(), "recorded_at": _now()}
+    task["activities"].append(record)
+    if stage == "self_test":
+        task.setdefault("engineer_self_tests", {})[engineer_name] = record
+    _save_session()
+    return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]),
+            "selected_engineers_required": len(selected), "activity": record,
+            "note": "Evidence storage only; Intelligent Engine owns workflow decisions."}
+
+
+@mcp.tool()
+def submit_engineer_report(
+    task_id: str, engineer_name: str, status: str, completed_work: str,
+    files_changed: list[str], self_test_outcome: str, self_test_checks: list[str],
+    self_test_evidence: list[str], evidence: list[str], issues: list[str] | None = None,
+    rationale: str = "",
+) -> dict[str, Any]:
+    """Submit a Domain Engineer's structured work report to Intelligent Engine via MCP."""
+    task = _task(task_id)
+    if engineer_name not in task.get("selected_engineers", []):
+        raise ValueError("Only a Domain Engineer selected by Intelligent Engine may submit this task report.")
+    if engineer_name not in ENGINEER_NAMES[:23]:
+        raise ValueError("Only one of the 23 Domain Engineers may submit an engineering report.")
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE"}:
+        raise ValueError("Invalid Engineer report status.")
+    if normalized != "NO_CHANGE" and not evidence:
+        raise ValueError("Every Engineer report other than NO_CHANGE requires evidence.")
+    if normalized == "PASS":
+        if not completed_work.strip() or self_test_outcome.strip().upper() != "PASS":
+            raise ValueError("PASS requires completed_work and a passing self-test.")
+        if not self_test_checks or not self_test_evidence or not evidence:
+            raise ValueError("PASS requires executed self-test checks and evidence.")
+    if normalized == "NO_CHANGE" and not rationale.strip():
+        raise ValueError("NO_CHANGE requires a rationale.")
+    report = {
+        "task_id": task_id, "engineer": engineer_name, "status": normalized,
+        "completed_work": completed_work.strip(), "files_changed": files_changed or [],
+        "self_test": {"outcome": self_test_outcome.strip().upper(),
+                      "checks": self_test_checks or [], "evidence": self_test_evidence or []},
+        "evidence": evidence or [], "issues": issues or [], "rationale": rationale.strip(),
+        "reported_at": _now(), "reported_to": "Intelligent Engine",
+    }
+    task.setdefault("engineer_reports", {})[engineer_name] = report
+    _save_session()
+    return {"stored": True, "report": report,
+            "report_destination": "Intelligent Engine via MCP; MCP retains raw evidence only."}
+
+
+@mcp.tool()
+def record_host_operation(
+    task_id: str, operation: str, status: str, command_or_action: str,
+    result_summary: str, evidence: str,
+) -> dict[str, Any]:
+    """Store evidence of an authorized host operation actually performed by the connected AI Agent."""
+    task = _task(task_id)
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS"}:
+        raise ValueError("Invalid host operation status.")
+    if not all(value.strip() for value in (operation, command_or_action, result_summary, evidence)):
+        raise ValueError("Operation, action, result summary and evidence are required.")
+    record = {"actor": "Connected AI Agent", "coordinator": "Intelligent Engine",
+              "operation": operation.strip(), "status": normalized,
+              "command_or_action": command_or_action.strip(),
+              "result_summary": result_summary.strip(), "evidence": evidence.strip(),
+              "recorded_at": _now()}
+    task.setdefault("host_operations", []).append(record)
+    _save_session()
+    return {"stored": True, "operation": record,
+            "note": "MCP stores evidence only; Intelligent Engine owns diagnosis and next action."}
+
+
+def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
+    """Store QA evidence without enforcing workflow policy in the MCP gateway."""
+    task = _task(task_id)
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"}:
+        raise ValueError("QA status must be PASS, FAIL, BLOCKED, or NOT_APPLICABLE.")
+    if not evidence.strip():
+        raise ValueError("QA evidence is required.")
+    item = {"role": "QA Automation Engineer" if qa_type == "automation" else "QA Testing Engineer", "status": normalized, "evidence": evidence.strip(), "checks": checks or [], "findings": findings or [], "reason": reason.strip(), "recorded_at": _now()}
+    task["qa"][qa_type] = item
+    _save_session()
+    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Engine owns QA gates and repair decisions."}
+
+
+@mcp.tool()
+def record_automation_qa(task_id: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
+    """Record the independent QA Automation Engineer result."""
+    return _record_qa(task_id, "automation", status, evidence, findings, reason, checks)
+
+
+@mcp.tool()
+def record_manual_qa(task_id: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
+    """Record the independent QA Testing Engineer result."""
+    return _record_qa(task_id, "manual", status, evidence, findings, reason, checks)
+
+
+@mcp.tool()
+def get_workflow_status(task_id: str) -> dict[str, Any]:
+    """Return raw task evidence; Intelligent Engine interprets workflow state."""
+    task = _task(task_id)
+    selected = task.get("selected_engineers", ENGINEER_NAMES)
+    return {
+        "task_id": task_id,
+        "selected_engineers": selected,
+        "engineers_assessed": len(task["engineer_assessments"]),
+        "engineers_required": len(selected),
+        "engineer_self_tests": task.get("engineer_self_tests", {}),
+        "engineer_reports": task.get("engineer_reports", {}),
+        "host_operations": task.get("host_operations", []),
+        "activities": task["activities"],
+        "qa": task["qa"],
+        "note": "This endpoint returns stored evidence only; it does not decide readiness, QA completion, or task success.",
+    }
+
+
+# Register controlled workspace and host-execution capabilities.
+from runtime_tools import register_runtime_tools
+
+register_runtime_tools(mcp, REPOSITORY_ROOT, RUNTIME_DIR / "permissions.json")
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")

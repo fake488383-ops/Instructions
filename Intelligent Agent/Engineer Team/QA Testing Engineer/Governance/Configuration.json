@@ -1,0 +1,134 @@
+{
+  "schema_version": "3.1",
+  "role": "QA Testing Engineer",
+  "enabled": true,
+  "configuration_model": "AUTONOMY_CAPABILITY_PERMISSION_INTEGRATION",
+  "configuration_purpose": "Activate and connect the Engineer's autonomy, discoverable capabilities, operating instructions, and permission policy without duplicating or overriding their definitions.",
+  "source_of_truth": {
+    "autonomy_and_skills": "Identity/Capabilities.json",
+    "authorized_actions_and_boundaries": "Governance/Permissions.json",
+    "operating_instructions": "Identity/Instruction.md",
+    "runtime_contract_and_evidence_gate": "Runtime/Engine.py",
+    "conflict_rule": "Governance/Permissions.json and protected project governance take precedence; configuration.json cannot grant or expand authority."
+  },
+  "autonomy": "FULL_DOMAIN_AUTONOMY",
+  "autonomy_activation": {
+    "enabled": true,
+    "scope": "assigned_domain_and_authorized_project_workspace",
+    "decision_making": "independent_within_domain_and_permission_boundaries",
+    "task_planning": "autonomous",
+    "execution": "autonomous_for_explicitly_allowed_actions",
+    "task_depth": "adaptive_to_task_complexity_and_risk",
+    "repeated_approval_for_routine_allowed_actions": false
+  },
+  "capability_activation": {
+    "source": "Identity/Capabilities.json",
+    "discovery_mode": "SELF_DISCOVERING_AND_EXPANDING",
+    "discover_task_required_skills": true,
+    "discover_knowledge_and_tools": true,
+    "develop_and_improve_domain_skills": true,
+    "validate_before_marking_capability_verified": true,
+    "record_relevant_discovered_capabilities": true,
+    "manual_exhaustive_skill_list_required": false,
+    "capability_expansion_must_remain_within_permissions": true,
+    "capability_expansion_cannot_change_permissions": true,
+    "registry": {
+      "source": "Identity/Capabilities.json:domain_capabilities.discovered_capabilities",
+      "writer": "Runtime/Engine.py:register_discovered_capability",
+      "retrieval": "Runtime/Engine.py:get_verified_capabilities",
+      "persist_discovered_capabilities": true,
+      "reuse_verified_capabilities_in_task_assessment": true,
+      "verified_requires_validation_evidence": true,
+      "unverified_capabilities_must_not_be_treated_as_verified": true,
+      "atomic_write_and_preserve_existing_registry_on_failure": true,
+      "duplicate_detection": true,
+      "permission_action": "record_discovered_capability"
+    }
+  },
+  "permission_enforcement": {
+    "source": "Governance/Permissions.json",
+    "mode": "EXPLICIT_DOMAIN_SCOPED_ALLOWLIST",
+    "allow_only_listed_actions": true,
+    "enforce_deny_list": true,
+    "require_approval_for_approval_required_actions": true,
+    "enforce_domain_ownership": true,
+    "allow_permission_self_escalation": false,
+    "configuration_can_override_permissions": false,
+    "runtime_enforcement_required": true
+  },
+  "operating_workflow": {
+    "source": "Identity/Instruction.md",
+    "lifecycle": [
+      "inspect_project_context",
+      "understand_task_and_domain_scope",
+      "identify_requirements_and_risks",
+      "discover_required_skills_knowledge_and_tools",
+      "make_domain_decisions",
+      "plan_work",
+      "execute_authorized_actions",
+      "self_test_and_validate",
+      "diagnose_and_correct_authorized_domain_issues",
+      "retest",
+      "report_results_and_evidence"
+    ],
+    "self_improvement": {
+      "enabled": true,
+      "targets": [
+        "Identity/Instruction.md",
+        "Identity/Capabilities.json"
+      ],
+      "must_follow_permissions_json": true,
+      "evidence_required": true,
+      "permission_escalation_forbidden": true
+    }
+  },
+  "coordination": {
+    "operational_orchestration": "Intelligent Agent",
+    "monitoring_and_verification": "Intelligent Engine",
+    "agent_connection": "connected IDE AI Agent through configured MCP integration",
+    "execution_provider": "connected_agent_mcp_host_tools",
+    "domain_isolation": true,
+    "cross_domain_changes": "coordinate_with_owning_engineer_before_shared_changes"
+  },
+  "verification": {
+    "runtime_contract": "Runtime/Engine.py",
+    "self_verification": true,
+    "evidence_required": true,
+    "preserve_existing_behavior": true,
+    "completion_requires_executed_checks_and_inspectable_evidence": true,
+    "never_claim_unexecuted_work_or_tests": true
+  },
+  "reporting": {
+    "destination": "central_task_report",
+    "include": [
+      "completion_status",
+      "decisions_and_work_performed",
+      "files_changed",
+      "skills_and_tools_used_or_discovered",
+      "tests_and_validation",
+      "evidence",
+      "unresolved_risks",
+      "domain_capability_categories",
+      "capability_discovery_and_validation_evidence"
+    ]
+  },
+  "safety_and_limits": {
+    "full_domain_autonomy_is_not_unrestricted_system_access": true,
+    "protected_actions_follow_permissions_json": true,
+    "no_unilateral_cross_domain_ownership": true,
+    "no_bypass_of_security_privacy_or_approval_controls": true
+  },
+  "testing": {
+    "enabled": true,
+    "discovery": "AUTO_DISCOVER_ENGINE_OWNED_TESTS",
+    "selection": "FULL_ENGINEER_SUITE",
+    "runner": "PYTHON_PYTEST",
+    "scope": "QA Testing Engineer/Tests only",
+    "execution": "automatic_after_domain_changes_and_before_task_completion",
+    "failure_recovery": "inspect_failure_correct_authorized_architecture_issue_and_rerun",
+    "evidence_required": true,
+    "no_tests_is_pass": false,
+    "final_qa_replacement": false,
+    "note": "Engineer self-testing does not replace independent QA Automation Engineer or QA Testing Engineer final QA."
+  }
+}
