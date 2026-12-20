@@ -143,10 +143,13 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         ],
         "required_engine_checks": [
             "Run the real Intelligent Engine CLI and capture its exit code/output.",
-            "Verify the Engineer profile inventory; activate only task-relevant Engineers for each task.",
+            "For initial readiness only, activate all 25 Engineers one by one for bounded role self-checks and record role-specific evidence; do not assign product implementation.",
+            "Generate a verification plan only; do not create or execute a development task or modify product/application source code.",
+            "Verify Tool Manager required-tool discovery/install/invocation and cleanup audit.",
             "Execute all REQUIRED_RUNTIME_CHECKS and persist actual evidence.",
-            "Run actual automated tests through QA Automation Engineer.",
-            "Discover/build/launch the current EXE or application and perform real interactions through QA Testing Engineer.",
+            "Run actual Intelligent Agent framework tests through QA Automation Engineer.",
+            "QA Testing Engineer inspects and runs all applicable existing build/application targets; if none exist, records evidence-backed NOT_APPLICABLE.",
+            "Never modify product/application source code during readiness; repair only framework/runtime/verification infrastructure.",
             "Verify task persistence, tool discovery/invocation, permission enforcement and root cleanliness."
         ],
         "repair_loop": {
@@ -266,6 +269,40 @@ def verify_agent_connection(client_name: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+def record_engineer_activation(engineer_name: str, execution_id: str, activation: str,
+                               actions: list[str], checks: list[dict[str, Any]],
+                               status: str = "PASS") -> dict[str, Any]:
+    """Record one Engineer's actual readiness-only activation and response; this is not a development assignment."""
+    if engineer_name not in ENGINEER_NAMES:
+        raise ValueError("Unknown Engineer role.")
+    if SESSION["agent_connection"] is None:
+        raise RuntimeError("A live MCP connection must be verified first.")
+    normalized = status.strip().upper()
+    if normalized not in {"PASS", "FAIL", "BLOCKED"}:
+        raise ValueError("status must be PASS, FAIL, or BLOCKED.")
+    if not execution_id.strip() or not activation.strip() or not isinstance(actions, list) or not actions:
+        raise ValueError("A unique execution_id, activation response and non-empty actions are required.")
+    if not isinstance(checks, list) or not checks:
+        raise ValueError("Role-specific checks with evidence are required.")
+    if any(not isinstance(x, dict) or not str(x.get("name", "")).strip()
+           or x.get("result") not in {"PASS", "FAIL", "BLOCKED"}
+           or not str(x.get("evidence", "")).strip() for x in checks):
+        raise ValueError("Each check requires name, PASS/FAIL/BLOCKED result and inspectable evidence.")
+    item = {
+        "status": normalized,
+        "recorded_at": _now(),
+        "evidence": json.dumps({
+            "role": engineer_name, "result": normalized, "execution_id": execution_id.strip(),
+            "activation": activation.strip(), "actions": actions, "checks": checks,
+            "mode": "READINESS_ONLY", "development_work_performed": False
+        }, ensure_ascii=False)
+    }
+    SESSION["engineer_checks"][engineer_name] = item
+    _save_session()
+    return {"engineer": engineer_name, "status": normalized, "recorded_at": item["recorded_at"],
+            "mode": "READINESS_ONLY", "development_work_performed": False}
+
+@mcp.tool()
 def run_readiness_audit() -> dict[str, Any]:
     """Check the real standalone MCP and 25-Engineer profile structure."""
     checks = []
@@ -303,8 +340,8 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
         raise ValueError("Invalid status.")
     if not evidence.strip():
         raise ValueError("Evidence is required.")
-    if normalized == "NOT_APPLICABLE" and check_name != "desktop_application_launch_and_gui_smoke_test":
-        raise ValueError("NOT_APPLICABLE is allowed only for the desktop GUI check.")
+    if normalized == "NOT_APPLICABLE" and check_name not in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"}:
+        raise ValueError("NOT_APPLICABLE is allowed only for QA Testing or desktop GUI checks when discovery proves no runnable target exists.")
     item = {"name": check_name, "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
     SESSION["runtime_checks"][check_name] = item
     _save_session()
@@ -319,6 +356,8 @@ def get_readiness_report() -> dict[str, Any]:
         "agent_connection": SESSION["agent_connection"],
         "runtime_checks": [SESSION["runtime_checks"][n] for n in REQUIRED_RUNTIME_CHECKS if n in SESSION["runtime_checks"]],
         "engineer_roles_required": len(ENGINEER_NAMES),
+        "engineer_activations": SESSION["engineer_checks"],
+        "engineers_activated": sum(1 for role in ENGINEER_NAMES if role in SESSION["engineer_checks"] and SESSION["engineer_checks"][role].get("status") == "PASS"),
         "runtime_checks_required": list(REQUIRED_RUNTIME_CHECKS),
         "note": "Raw evidence only. Intelligent Engine evaluates the readiness gate; this MCP gateway does not declare Development Ready.",
     }
