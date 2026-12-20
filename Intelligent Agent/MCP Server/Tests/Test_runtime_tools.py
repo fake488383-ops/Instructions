@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
 from Permission_admin import review_request
+import Runtime_tools
 from Runtime_tools import register_runtime_tools
 
 class FakeMCP:
@@ -43,7 +44,7 @@ class RuntimeToolsTests(unittest.TestCase):
         entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "Engine.py"
         entry.parent.mkdir(parents=True)
         entry.write_text("print('readiness')", encoding="utf-8")
-        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
+        with patch.object(Runtime_tools.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
             result = self.tools["run_project_command"](
                 "python", ["Intelligent Agent/Intelligent Engine/Runtime/Engine.py", "--readiness-status"]
             )
@@ -57,7 +58,7 @@ class RuntimeToolsTests(unittest.TestCase):
             with self.subTest(command=command, args=args):
                 with self.assertRaises(PermissionError): self.tools["run_project_command"](command, args)
     def test_python_packages_install_only_inside_tool_manager(self):
-        with patch("Runtime_tools.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
+        with patch.object(Runtime_tools.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="installed", stderr="")) as run:
             result = self.tools["install_python_packages"](["sample-package==1.2.3"])
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["install_target"], "Intelligent Agent/Tool Manager/python-packages")
@@ -88,7 +89,7 @@ class RuntimeToolsTests(unittest.TestCase):
         artifact = self.root / "build" / "sample.exe"
         artifact.parent.mkdir()
         artifact.write_bytes(b"test artifact")
-        with patch("Runtime_tools.subprocess.Popen", return_value=SimpleNamespace(pid=4321)):
+        with patch.object(Runtime_tools.subprocess, "Popen", return_value=SimpleNamespace(pid=4321)):
             result = self.tools["launch_project_application"]("build/sample.exe", cwd="build")
         self.assertEqual(result["status"], "STARTED")
         self.assertEqual(result["pid"], 4321)
