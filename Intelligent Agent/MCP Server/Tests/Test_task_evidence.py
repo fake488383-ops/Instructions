@@ -120,7 +120,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertEqual(report["engineer_profiles_required"], 25)
 
     def test_engineer_report_requires_exclusive_domain_scope(self):
-        server.start_task("IS-SCOPE-001", "Backend task", ["Backend Engineer"])
+        server.start_task("IS-SCOPE-001", "Backend task")
         with self.assertRaises(ValueError):
             server.submit_engineer_report(
                 "IS-SCOPE-001", "Backend Engineer", "NO_CHANGE", "", [], "NOT_RUN", [], [], [],
