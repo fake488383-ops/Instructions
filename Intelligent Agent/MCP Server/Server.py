@@ -278,7 +278,7 @@ def run_readiness_audit() -> dict[str, Any]:
     result = {
         "status": "PASS" if not missing else "FAIL",
         "checked_at": _now(),
-        "engineer_roles_required": len(ENGINEER_NAMES),
+        "engineer_profiles_required": len(ENGINEER_NAMES),
         "engineer_profiles_present": sum(1 for role in ENGINEER_NAMES if _engineer_instruction_path(role).is_file()),
         "checks_passed": len(checks) - len(missing),
         "checks_total": len(checks),
@@ -289,25 +289,6 @@ def run_readiness_audit() -> dict[str, Any]:
     SESSION["local_audit"] = result
     _save_session()
     return result
-
-
-@mcp.tool()
-def record_engineer_readiness(engineer_name: str, status: str, evidence: str) -> dict[str, Any]:
-    """Store raw Engineer readiness evidence; Intelligent Engine validates order and readiness."""
-    if SESSION["agent_connection"] is None:
-        raise RuntimeError("Call verify_agent_connection before recording readiness.")
-    if engineer_name not in ENGINEER_NAMES:
-        raise ValueError("Unknown Engineer role.")
-    normalized = status.strip().upper()
-    if normalized not in {"PASS", "FAIL", "BLOCKED"}:
-        raise ValueError("Readiness status must be PASS, FAIL, or BLOCKED; NO_CHANGE cannot prove Engineer activation.")
-    if not evidence.strip():
-        raise ValueError("Evidence is required.")
-    recorded = SESSION["engineer_checks"]
-    item = {"role": engineer_name, "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
-    recorded[engineer_name] = item
-    _save_session()
-    return {**item, "next_expected_engineer": next((r for r in ENGINEER_NAMES if r not in recorded), None)}
 
 
 @mcp.tool()
@@ -336,7 +317,6 @@ def get_readiness_report() -> dict[str, Any]:
     return {
         "local_audit": SESSION["local_audit"],
         "agent_connection": SESSION["agent_connection"],
-        "engineer_checks": [SESSION["engineer_checks"][r] for r in ENGINEER_NAMES if r in SESSION["engineer_checks"]],
         "runtime_checks": [SESSION["runtime_checks"][n] for n in REQUIRED_RUNTIME_CHECKS if n in SESSION["runtime_checks"]],
         "engineer_roles_required": len(ENGINEER_NAMES),
         "runtime_checks_required": list(REQUIRED_RUNTIME_CHECKS),
