@@ -426,6 +426,18 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
             raise ValueError("Execution clearance must identify a selected Domain Engineer and safe approved_files list.")
         if not isinstance(dependencies, list):
             raise ValueError("Execution clearance must preserve the Engineer's explicit execution_dependencies list.")
+        if clearance.get("decision") == "READY_TO_START":
+            target_assessment = None
+            for activity in task.get("activities", []):
+                if activity.get("stage") == "assessment" and activity.get("actor") == target and activity.get("status") == "PASS":
+                    try:
+                        target_assessment = json.loads(activity.get("evidence", "{}"))
+                    except (TypeError, ValueError):
+                        target_assessment = None
+            planned_files = target_assessment.get("planned_files", []) if isinstance(target_assessment, dict) else []
+            if not isinstance(planned_files, list) or not set(approved_files).issubset(set(planned_files)):
+                raise PermissionError("Execution clearance cannot approve files outside the Engineer's declared planned_files.")
+
         if clearance.get("decision") == "READY_TO_START" and normalized != "PASS":
             raise ValueError("READY_TO_START clearance must be recorded with PASS status.")
         if clearance.get("decision") != "READY_TO_START" and normalized == "PASS":
@@ -440,8 +452,10 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
                 or not all(isinstance(assessment.get(key), list) for key in ("findings", "risks", "missing_requirements", "improvement_proposals"))
                 or (engineer_name not in ENGINEER_NAMES[23:] and assessment.get("decision") == "APPLICABLE"
                     and (not isinstance(assessment.get("technical_plan"), list) or not assessment.get("technical_plan")
-                         or not isinstance(assessment.get("execution_dependencies"), list)))):
-            raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and for APPLICABLE Domain Engineers a non-empty technical_plan plus explicit execution_dependencies list.")
+                         or not isinstance(assessment.get("execution_dependencies"), list)
+                         or not isinstance(assessment.get("planned_files"), list)
+                         or not all(isinstance(item, str) and item.strip() for item in assessment.get("planned_files", [])))))
+            raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and for APPLICABLE Domain Engineers a non-empty technical_plan, planned_files list and explicit execution_dependencies list.")
         if normalized != "PASS":
             raise ValueError("An assessment only counts toward the final 25/25 assessment gate when status is PASS.")
         if engineer_name not in task["engineer_assessments"]:
