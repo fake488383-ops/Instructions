@@ -1436,7 +1436,7 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Keep project source, AGENTS.md and unrelated files unchanged. Only framework/runtime/verification infrastructure and its tests/configuration may be repaired.",
             "If the project is empty or has no runnable target, Intelligent Agent records discovery evidence and NOT_APPLICABLE rather than inventing a build; do not activate QA Testing.",
             "If the project is empty, report three next-step choices: provide existing project files, separately authorize a new development task, or leave the project empty. Do not choose or start one automatically.",
-            "Use bounded retries and checkpoints. If a genuine external blocker remains, record exact evidence and preserve NOT READY.",
+            "Use bounded per-check retries, durable checkpoints and no-progress detection. Do not stop because several independent checks failed; continue all safely repairable checks. If one check exhausts its bounded attempts without progress, isolate that blocker, continue other independent repairs, and report it accurately. If a genuine external blocker remains, record exact evidence and preserve NOT READY.",
             "Never claim READY while any required check is failed, blocked, missing, stale or unsupported by evidence.",
             "After all verification gates pass, stop and wait for a separate user-authorized development task."
         ],
