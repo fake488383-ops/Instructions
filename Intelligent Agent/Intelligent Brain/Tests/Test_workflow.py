@@ -41,7 +41,7 @@ class CoordinationManagerTests(unittest.TestCase):
             "engineer_reports": {"Backend Engineer": report}})
         self.assertEqual(result["status"], "PASS")
 
-    def test_assessment_gate_collects_all_25_but_is_separate_from_engineering_start(self):
+    def test_assessment_gate_collects_all_25_before_final_qa_not_before_independent_work(self):
         roles = list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)
         task = {"activated_engineers": roles, "activities": [
             {"stage": "assessment", "actor": role, "status": "PASS",
@@ -168,6 +168,9 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertEqual(contract["profile"], "FULL_TEAM_INDEPENDENT_PARALLEL")
         self.assertIn("Activate all 25 roles", contract["engineer_selection"])
         self.assertTrue(any("parallel" in rule.lower() for rule in contract["execution_rules"]))
+        self.assertTrue(any("execution_dependencies" in rule for rule in contract["execution_rules"]))
+        self.assertTrue(any("READY_TO_START" in rule for rule in contract["execution_rules"]))
+        self.assertTrue(any("prerequisite" in rule.lower() for rule in contract["execution_rules"]))
         self.assertTrue(any("QA Automation Engineer" in rule and "QA Testing Engineer" in rule
                             for rule in contract["execution_rules"]))
         self.assertIn("not proof", contract["execution_claim"])
