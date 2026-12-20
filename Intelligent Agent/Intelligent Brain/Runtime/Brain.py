@@ -1221,6 +1221,7 @@ def render_final_report_markdown(report: dict[str, Any]) -> str:
             "generated_at": report.get("generated_at"),
         }),
         ("Engineer Activation (25/25)", report.get("activation_gate", {})),
+        ("Engineer Assessments (25/25)", report.get("assessment_gate", {})),
         ("Before / After Comparison", report.get("before_after", "Not supplied")),
         ("Engineering Work Summary", report.get("engineering_summary", report.get("evidence", []))),
         ("QA Testing & Verification", qa_details),
@@ -1239,6 +1240,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
                        qa: dict[str, Any], evidence: list[dict[str, Any]]) -> dict[str, Any]:
     execution_status = str(execution.get("status", "NOT_REPORTED")).upper()
     activation = evaluate_activation_gate(task)
+    assessment = evaluate_assessment_gate(task)
     qa_status = str(qa.get("status", "NOT_REPORTED")).upper()
     qa_reason = qa.get("reason")
     qa_valid = qa_status == "PASS" or (
@@ -1250,7 +1252,8 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
     acceptance_valid = isinstance(acceptance, list) and bool(acceptance) and all(isinstance(item, dict) and str(item.get("status", "")).upper() == "PASS" and str(item.get("evidence", "")).strip() for item in acceptance)
     governance = task.get("governance_gate", {})
     governance_valid = isinstance(governance, dict) and governance.get("status") == "PASS"
-    complete = execution_status == "PASS" and qa_valid and activation["status"] == "PASS" and host_operations_valid and acceptance_valid and governance_valid
+    complete = (execution_status == "PASS" and qa_valid and activation["status"] == "PASS"
+                and assessment["status"] == "PASS" and host_operations_valid and acceptance_valid and governance_valid)
     suggestions = task.get("suggestions", [])
     suggestions_valid = isinstance(suggestions, list) and len(suggestions) == 7
     suggestions_payload = {
@@ -1267,6 +1270,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "before_after": task.get("before_after", "Not supplied"),
         "engineering_summary": task.get("engineering_summary", evidence),
         "activation_gate": activation,
+        "assessment_gate": assessment,
         "execution": execution,
         "qa": qa,
         "evidence": evidence,
@@ -1277,7 +1281,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "host_operations_gate": {"status": "PASS" if host_operations_valid else "BLOCKED", "operations": host_operations},
         "acceptance_criteria_gate": {"status": "PASS" if acceptance_valid else "BLOCKED", "criteria": acceptance},
         "governance_gate": governance,
-        "completion_rule": "Completion requires all 25 assessments, all applicable Domain Engineer reports and self-tests, both QA gates, all host operations PASS or evidenced NOT_APPLICABLE, all acceptance criteria PASS with evidence, and Intelligent Brain governance PASS.",
+        "completion_rule": "Completion requires all 25 activation acknowledgements and valid assessments, all applicable Domain Engineer reports and self-tests, both QA gates, all host operations PASS or evidenced NOT_APPLICABLE, all acceptance criteria PASS with evidence, and Intelligent Brain governance PASS. The 25/25 assessment requirement never blocks an APPLICABLE Engineer from starting after its own valid assessment and technical plan.",
     }
     report["markdown"] = render_final_report_markdown(report)
     return report
