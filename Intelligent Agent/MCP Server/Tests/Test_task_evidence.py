@@ -41,7 +41,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
         server.record_agent_activity(
             "IS-UNIT-001", "assessment", "Frontend Engineer", "PASS",
-            "Frontend Engineer independently decided to implement the component",
+            "Frontend Engineer independently assessed the component",
             __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": []}),
         )
         with self.assertRaises(RuntimeError):
