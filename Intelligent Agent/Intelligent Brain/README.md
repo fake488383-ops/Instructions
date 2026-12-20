@@ -3,9 +3,9 @@
 Intelligent Brain is the single central brain of the Intelligent Agent. It owns the complete operational lifecycle and all internal monitoring, governance, verification and quality-control responsibilities. There is no separate Monitor, Evaluation Engine or Evolution Engine.
 
 ## Responsibilities
-- Receive, understand, decompose and plan tasks; maintain task identity, lifecycle, checkpoints and evidence.
+- Receive and analyze the user's task brief, clarify its goal, constraints and expected outcome, and maintain task identity, lifecycle, checkpoints and evidence. Do not create technical decomposition, solutions or implementation plans.
 - Activate all exactly 25 Engineers for every normal development task and collect all 25 independent assessments before implementation (25/25 gate).
-- Let all 23 Domain Engineers independently decide applicability in their own domains; coordinate applicable implementation while QA Engineers acknowledge activation and later perform independent final QA.
+- Require every Domain Engineer to independently decide APPLICABLE/NOT_APPLICABLE for its own domain. Each APPLICABLE Engineer creates its own domain-specific technical plan and owns its implementation; NOT_APPLICABLE Engineers report their rationale without planning implementation.
 - Coordinate architecture adherence, domain ownership, file claims, dependencies, project cleanliness and approved file placement.
 - Coordinate task-scoped tool discovery and installation requests through Tool Manager.
 - Track progress, validate reports, enforce permissions and domain boundaries, inspect test/build/launch evidence, and make evidence-backed PASS/FAIL/BLOCKED decisions.
@@ -15,7 +15,7 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 - Produce a truthful Task Final Report as a Markdown pipe table.
 
 ## Boundaries
-- Connected IDE AI Agent performs authorized host operations, commands, builds, tests and GUI interactions through MCP. Brain plans, coordinates and verifies; it never pretends to have executed host actions.
+- Connected IDE AI Agent performs authorized host operations, commands, builds, tests and GUI interactions through MCP. Brain analyzes the task brief, activates Engineers, coordinates their independent plans and verifies evidence; it never creates their technical plans or pretends to have executed host actions.
 - Engineers perform actual technical work only inside their assigned domains.
 - MCP Server is only the connection, permission-gated capability and passive raw-evidence gateway. It contains no orchestration or business decisions.
 - Tool Manager remains the shared tool-management component.
