@@ -866,7 +866,7 @@ REQUIRED_RUNTIME_CHECKS = (
     "intelligent_engine_startup",
     "live_agent_task_round_trip",
     "tool_discovery_and_invocation",
-    "all_25_engineer_assessments",
+    "engineer_profile_discovery_and_routing",
     "qa_automation",
     "qa_testing",
     "task_state_persistence",
@@ -911,148 +911,85 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
 
 
 def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate raw MCP evidence; missing, NO_CHANGE, stale, or failed checks block Ready."""
+    """Evaluate live MCP connection, Engineer profile inventory and runtime evidence."""
     audit = session.get("local_audit")
     connection = session.get("agent_connection")
-    engineer_checks = session.get("engineer_checks") or {}
     runtime_checks = session.get("runtime_checks") or {}
-    recorded_roles = [role for role in engineer_checks if role in ENGINEER_NAMES]
-    try:
-        recorded_order = sorted(
-            recorded_roles,
-            key=lambda role: datetime.fromisoformat(engineer_checks[role]["recorded_at"]),
-        )
-        engineer_order_valid = (
-            len(recorded_roles) == len(engineer_checks)
-            and recorded_order == [role for role in ENGINEER_NAMES if role in engineer_checks]
-        )
-    except (KeyError, TypeError, ValueError):
-        recorded_order = []
-        engineer_order_valid = False
     try:
         handshake_at = datetime.fromisoformat(connection["verified_at"])
         if handshake_at.tzinfo is None:
             handshake_at = handshake_at.replace(tzinfo=timezone.utc)
     except (KeyError, TypeError, ValueError):
         handshake_at = None
-
-    activation_ids = []
-    for role in ENGINEER_NAMES:
-        item = engineer_checks.get(role)
-        if _valid_engineer_activation(role, item):
-            try:
-                activation_ids.append(json.loads(item["evidence"])["execution_id"])
-            except (TypeError, ValueError, KeyError):
-                pass
-    unique_activation_ids = len(activation_ids) == len(set(activation_ids))
-    passed_engineers = [
-        role for role in ENGINEER_NAMES
-        if handshake_at is not None
-        and _valid_engineer_activation(role, engineer_checks.get(role))
-        and unique_activation_ids
-        and _recorded_at_or_after(engineer_checks[role], "recorded_at", handshake_at)
-    ]
-    missing_engineers = [role for role in ENGINEER_NAMES if role not in passed_engineers]
-
-    passed_runtime = []
-    missing_runtime = []
+    passed_runtime, missing_runtime = [], []
     for name in REQUIRED_RUNTIME_CHECKS:
         item = runtime_checks.get(name)
         status = item.get("status") if isinstance(item, dict) else None
         evidence = str(item.get("evidence", "")).strip() if isinstance(item, dict) else ""
-        valid = handshake_at is not None and status == "PASS" and bool(evidence) and _recorded_at_or_after(item, "recorded_at", handshake_at)
+        valid = (handshake_at is not None and status == "PASS" and bool(evidence)
+                 and _recorded_at_or_after(item, "recorded_at", handshake_at))
         if name in {"qa_automation", "qa_testing"} and valid:
-            try:
-                details = json.loads(evidence)
-            except (TypeError, ValueError):
-                details = {}
+            try: details = json.loads(evidence)
+            except (TypeError, ValueError): details = {}
             if name == "qa_automation":
                 commands = details.get("commands") if isinstance(details, dict) else None
                 valid = isinstance(commands, list) and bool(commands) and all(
-                    isinstance(command, dict) and str(command.get("command", "")).strip()
-                    and str(command.get("working_directory", "")).strip()
-                    and command.get("exit_code") == 0 and isinstance(command.get("passed"), int)
-                    and command.get("passed") > 0 and command.get("failed") == 0
-                    for command in commands
-                )
+                    isinstance(c, dict) and str(c.get("command", "")).strip()
+                    and str(c.get("working_directory", "")).strip() and c.get("exit_code") == 0
+                    and isinstance(c.get("passed"), int) and c.get("passed") > 0 and c.get("failed") == 0
+                    for c in commands)
             else:
                 launch = details.get("launch") if isinstance(details, dict) else None
                 interactions = details.get("interactions") if isinstance(details, dict) else None
                 valid = (isinstance(launch, dict) and launch.get("attempted") is True
-                         and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
-                         and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
-                         and isinstance(interactions, list) and bool(interactions)
-                         and all(isinstance(test, dict) and str(test.get("action", "")).strip()
-                                 and test.get("result") == "PASS" and str(test.get("evidence", "")).strip()
-                                 for test in interactions))
+                    and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
+                    and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
+                    and isinstance(interactions, list) and bool(interactions)
+                    and all(isinstance(x, dict) and str(x.get("action", "")).strip()
+                        and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
         if name not in {"qa_automation", "qa_testing", "desktop_application_launch_and_gui_smoke_test"} and valid:
-            try:
-                details = json.loads(evidence)
-            except (TypeError, ValueError):
-                details = {}
+            try: details = json.loads(evidence)
+            except (TypeError, ValueError): details = {}
             valid = (isinstance(details, dict) and str(details.get("action", "")).strip()
-                     and details.get("result") == "PASS" and str(details.get("evidence", "")).strip())
+                and details.get("result") == "PASS" and str(details.get("evidence", "")).strip())
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS":
-            try:
-                details = json.loads(evidence)
-            except (TypeError, ValueError):
-                details = {}
+            try: details = json.loads(evidence)
+            except (TypeError, ValueError): details = {}
             launch = details.get("launch") if isinstance(details, dict) else None
             interactions = details.get("interactions") if isinstance(details, dict) else None
             valid = (valid and isinstance(launch, dict) and launch.get("attempted") is True
-                     and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
-                     and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
-                     and isinstance(interactions, list) and bool(interactions)
-                     and all(isinstance(test, dict) and str(test.get("action", "")).strip()
-                             and test.get("result") == "PASS" and str(test.get("evidence", "")).strip()
-                             for test in interactions))
+                and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
+                and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
+                and isinstance(interactions, list) and bool(interactions)
+                and all(isinstance(x, dict) and str(x.get("action", "")).strip()
+                    and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "NOT_APPLICABLE":
-            try:
-                details = json.loads(evidence)
-            except (TypeError, ValueError):
-                details = {}
-            valid = bool(details.get("not_applicable") is True and details.get("discovery_evidence")) and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at)
-        if valid:
-            passed_runtime.append(name)
-        else:
-            missing_runtime.append(name)
-
-    audit_pass = (
-        handshake_at is not None
-        and isinstance(audit, dict)
-        and audit.get("status") == "PASS"
-        and _recorded_at_or_after(audit, "checked_at", handshake_at)
-    )
-    connection_pass = (
-        isinstance(connection, dict)
-        and connection.get("status") == "PASS"
-        and bool(str(connection.get("client_name", "")).strip())
-        and handshake_at is not None
-    )
-    ready = audit_pass and connection_pass and engineer_order_valid and len(passed_engineers) == len(ENGINEER_NAMES) and not missing_runtime
-
+            try: details = json.loads(evidence)
+            except (TypeError, ValueError): details = {}
+            valid = (details.get("not_applicable") is True and bool(details.get("discovery_evidence"))
+                and handshake_at is not None and _recorded_at_or_after(item, "recorded_at", handshake_at))
+        (passed_runtime if valid else missing_runtime).append(name)
+    audit_pass = (handshake_at is not None and isinstance(audit, dict) and audit.get("status") == "PASS"
+        and _recorded_at_or_after(audit, "checked_at", handshake_at))
+    connection_pass = (isinstance(connection, dict) and connection.get("status") == "PASS"
+        and bool(str(connection.get("client_name", "")).strip()) and handshake_at is not None)
+    profiles_required = len(ENGINEER_NAMES)
+    profiles_present = audit.get("engineer_profiles_present", 0) if isinstance(audit, dict) else 0
+    profiles_pass = audit_pass and profiles_present == profiles_required
+    ready = audit_pass and connection_pass and profiles_pass and not missing_runtime
     return {
         "status": "READY_FOR_DEVELOPMENT" if ready else "VERIFICATION_INCOMPLETE",
         "development_ready": ready,
         "local_audit_status": audit.get("status", "NOT_RUN") if isinstance(audit, dict) else "NOT_RUN",
         "ide_agent_mcp_connection": "PASS" if connection_pass else "NOT_VERIFIED",
-        "engineers": {
-            "required": len(ENGINEER_NAMES),
-            "passed": len(passed_engineers),
-            "order_valid": engineer_order_valid,
-            "recorded_order": recorded_order,
-            "missing_or_failed": missing_engineers,
-            "records": [engineer_checks[r] for r in ENGINEER_NAMES if r in engineer_checks],
-        },
-        "runtime_checks": {
-            "required": len(REQUIRED_RUNTIME_CHECKS),
-            "passed": len(passed_runtime),
+        "engineer_profiles": {"required": profiles_required, "present": profiles_present,
+            "missing_or_failed": audit.get("failures", []) if isinstance(audit, dict) else [],
+            "activation_policy": "Only task-relevant Engineers are activated; no all-25 activation gate."},
+        "runtime_checks": {"required": len(REQUIRED_RUNTIME_CHECKS), "passed": len(passed_runtime),
             "missing_or_failed": missing_runtime,
-            "records": [runtime_checks[n] for n in REQUIRED_RUNTIME_CHECKS if n in runtime_checks],
-        },
-        "note": "Development Ready requires a live MCP handshake followed by a fresh local audit, all 25 unique role-specific Engineer activation records in canonical order, and every mandatory runtime check with structured execution evidence. Generic PASS labels, duplicate activation IDs, prose-only QA claims and stale records do not count. QA tool installation is task-driven, not a readiness baseline.",
+            "records": [runtime_checks[n] for n in REQUIRED_RUNTIME_CHECKS if n in runtime_checks]},
+        "note": "Development Ready requires a fresh live MCP handshake, fresh local audit proving all Engineer profiles are discoverable, and every mandatory runtime check with structured fresh evidence. Development tasks activate only relevant Engineers."
     }
-
 
 def load_readiness_evidence(session_path: Path | None = None) -> dict[str, Any]:
     """Load the MCP gateway's raw session evidence without modifying it."""
@@ -1575,19 +1512,19 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "sequence": [
             {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client identity; then call system_status, get_system_capabilities, and list_engineers. Require successful live MCP tool responses; a client-name string alone is not proof."},
             {"step": 2, "owner": "Connected VS Code AI Agent", "action": "Call run_readiness_audit and inspect the real project root and Intelligent Agent structure. Read AGENTS.md without modifying it."},
-            {"step": 3, "owner": "Intelligent Engine", "action": "Process every required Engineer role in canonical order. For each role, fetch get_engineer_instructions, invoke that role for an actual bounded readiness assessment, capture its response/evidence, then call record_engineer_readiness. Never fabricate PASS records."},
+            {"step": 3, "owner": "Connected VS Code AI Agent", "action": "Call list_engineers and verify the fixed roster/profile inventory. Do not activate or assess every Engineer during readiness. For each development task, Intelligent Agent activates only relevant Engineers and may add another role only when a real dependency or defect requires it."},
             {"step": 4, "owner": "Connected VS Code AI Agent", "action": "Execute each required runtime check using real MCP/host operations and record it with record_runtime_check. Diagnose and repair failed checks before retry."},
             {"step": 5, "owner": "Intelligent Engine", "action": "Re-evaluate persisted evidence using --readiness-status. Return exact remaining checks/repair owner and continue the loop; do not stop after the first audit or failure."},
             {"step": 6, "owner": "Connected VS Code AI Agent", "action": "When all readiness checks pass, run one final fresh readiness evaluation and render the Task Final Report table in this conversation."}
         ],
-        "engineer_order": ENGINEER_NAMES,
-        "roles_to_process_now": [role for role in ENGINEER_NAMES if role in missing_roles],
+        "engineer_roster": ENGINEER_NAMES,
+        "roles_to_process_now": [],
         "runtime_checks_to_process_now": [name for name in REQUIRED_RUNTIME_CHECKS if name in runtime],
         "runtime_check_definitions": {
             "intelligent_engine_startup": "Run the real Intelligent Engine CLI entry point and capture exit code and output.",
             "live_agent_task_round_trip": "Create a bounded verification task through start_task, record actual agent activity, read it back with get_workflow_status, and confirm persistence.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke an actually available relevant tool; record the exact result.",
-            "all_25_engineer_assessments": "Complete all 25 role assessments in canonical order and store each actual role response through record_engineer_readiness.",
+            "engineer_profile_discovery_and_routing": "Verify all Engineer profiles are discoverable and that task planning selects only relevant roles. Do not activate every Engineer as a batch.",
             "qa_automation": "QA Automation Engineer independently executes actual automated test commands. PASS evidence must be JSON with commands containing command, working_directory, exit_code=0, passed>0, and failed=0. A test name or project inspection is not execution evidence.",
             "qa_testing": "QA Testing Engineer discovers the actual runnable target, builds it if needed, launches the current EXE/application when present, and performs real GUI/user-workflow interactions. PASS evidence must be JSON with launch.artifact_path, attempted=true, result=PASS, and a non-empty interactions array with result=PASS. No EXE launch may be claimed without live evidence.",
             "task_state_persistence": "Write verification task evidence, retrieve it in a fresh status read, and compare persisted values.",
@@ -1600,7 +1537,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "qa_failure": "Intelligent Agent assigns the evidenced defect to its responsible Domain Engineer; Intelligent Engine audits the assignment and evidence; after repair and Engineer self-test, rerun both affected QA tracks.",
             "external_blocker": "Record the exact missing permission, credential, hardware, or external dependency; keep Development Ready false and continue independent checks."
         },
-        "completion_gate": "Development Ready only when the fresh live MCP handshake, local audit, all 25 ordered Engineer assessments, and every mandatory runtime check have fresh evidence-backed PASS. GUI may be justified NOT_APPLICABLE only when no desktop app applies.",
+        "completion_gate": "Development Ready only when the fresh live MCP handshake, local profile audit, and every mandatory runtime check have fresh evidence-backed PASS. No all-25 activation is required. GUI may be justified NOT_APPLICABLE only when no desktop app applies.",
         "current_readiness": current,
         "execution_claim": "This is an executable handoff contract, not evidence that the connected AI Agent has already performed the sequence."
     }
