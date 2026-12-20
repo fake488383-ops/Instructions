@@ -85,6 +85,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def test_file_claim_prevents_concurrent_cross_engineer_writes(self):
         server.start_task("IS-FILE-001", "Implement a navigation button")
+        self.assess_all("IS-FILE-001")
         first = server.claim_task_file("IS-FILE-001", "Frontend/button.tsx",
                                        "Frontend Engineer", "Own button component")
         self.assertTrue(first["claimed"])
