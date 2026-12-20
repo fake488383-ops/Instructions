@@ -283,14 +283,18 @@ def record_engineer_activation(engineer_name: str, execution_id: str, activation
     normalized = status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED"}:
         raise ValueError("status must be PASS, FAIL, or BLOCKED.")
-    if not execution_id.strip() or not activation.strip() or not isinstance(actions, list) or not actions:
-        raise ValueError("A unique execution_id, activation response and non-empty actions are required.")
+    if (not execution_id.strip() or not activation.strip() or not isinstance(actions, list) or not actions
+            or not all(isinstance(x, str) and x.strip() for x in actions)):
+        raise ValueError("A unique execution_id, activation response and non-empty string actions are required.")
     if not isinstance(checks, list) or not checks:
         raise ValueError("Role-specific checks with evidence are required.")
     if any(not isinstance(x, dict) or not str(x.get("name", "")).strip()
            or x.get("result") not in {"PASS", "FAIL", "BLOCKED"}
            or not str(x.get("evidence", "")).strip() for x in checks):
         raise ValueError("Each check requires name, PASS/FAIL/BLOCKED result and inspectable evidence.")
+    required = {"profile_read", "role_response"}
+    if not required.issubset({x["name"] for x in checks if isinstance(x, dict)}):
+        raise ValueError("Each Engineer activation must prove both profile_read and role_response.")
     item = {
         "status": normalized,
         "recorded_at": _now(),
