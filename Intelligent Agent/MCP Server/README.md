@@ -21,7 +21,7 @@ MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur 
 - Bounded project test/build commands (Python unittest/pytest, CMake build, .NET build, npm test) through `run_project_command`.
 - `launch_project_application` launches an existing workspace-contained EXE and returns its process ID. This proves process launch only; QA Testing must separately interact with the GUI.
 - `install_python_packages` installs explicitly named packages into `Intelligent Agent/Tool Manager/python-packages/`, never the global Python environment.
-- Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses.
+- Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses. `tool_manager_cleanup_audit` reports 30-day-unused candidates and managed entries without deleting anything; actual removal requires a separate evidence-backed safety decision and authorized host operation.
 - No arbitrary shell, arbitrary script, destructive Git, global software installation, or out-of-workspace access is enabled.
 
 Project-root containment remains enforced. `AGENTS.md` is protected. All Intelligent Agent runtime state, logs, test data and generated artifacts stay inside `Intelligent Agent/`.
@@ -40,4 +40,4 @@ cd "Intelligent Agent/MCP Server"
 python -m unittest discover -s tests -v
 ```
 
-Passing unit tests alone do not prove live IDE connectivity, 25 Engineer activations, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host.
+Passing unit tests alone do not prove live IDE connectivity, individual activation/response of all 25 Engineers, verification-only plan generation, Tool Manager installation/invocation/cleanup audit, EXE launch, GUI behavior or end-to-end readiness. Those require fresh evidence from the connected host. During initial `Follow AGENTS.md`, no product development task may be created or executed and no product/application source code may be modified.
