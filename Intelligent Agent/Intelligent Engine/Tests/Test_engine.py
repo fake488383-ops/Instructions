@@ -121,6 +121,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertTrue(any("QA Automation Engineer" in rule and "QA Testing Engineer" in rule
                             for rule in contract["execution_rules"]))
         self.assertIn("not proof", contract["execution_claim"])
+        self.assertTrue(any("exclusive domain ownership" in rule.lower() for rule in contract["execution_rules"]))
+        self.assertTrue(any("domain_scope" in rule for rule in contract["execution_rules"]))
 
     @patch("Engine.run_due_cleanup", return_value={"status": "SKIPPED"})
     @patch("Engine.evaluate_readiness_from_file",
