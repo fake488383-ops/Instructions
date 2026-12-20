@@ -86,7 +86,7 @@ The table must include the task/verification identity, overall status, work perf
 
 ## Test and artifact location rule
 
-All Intelligent Brain-owned tests, test scripts, test cases, fixtures, test data, QA evidence, screenshots, recordings, logs, and generated test artifacts must be created only inside `Intelligent Brain/`, within the responsible Engineer's or designated runtime subfolder. Never create these files in the project root. Product source files remain in their existing designated product directories.
+All Intelligent Brain-owned tests, test scripts, test cases, fixtures, test data, QA evidence, screenshots, recordings, logs, and generated test artifacts must be created only inside `Intelligent Agent/`, within the responsible Engineer's or designated runtime subfolder. Never create these files in the project root. Product source files remain in their existing designated product directories.
 
 ## Owner's Standing Authorization — Permanent Project Authorization
 
@@ -104,9 +104,9 @@ The effective permission configuration and runtime authorization adapter must en
 
 ## Centralized Tool Manager — shared tools for all 25 Engineers
 
-All 25 Engineers must use the single central Tool Manager at `Intelligent Brain/Tool Manager/` as the source of shared tools. Every Engineer may use the tools available through Tool Manager when relevant to its assigned domain and task, subject to the applicable security, compatibility, licensing, and permission controls. Each Engineer chooses and uses appropriate basic/domain tools for its own development work and performs its own basic self-testing. Tool Manager is only the shared folder/location and authoritative reference; it does not discover, install, update, track, manage, or remove tools by itself. Every Engineer checks Tool Manager first. If a suitable tool is absent, the responsible Engineer may install it into the flat Tool Manager folder (for portable tools) or its required supported host location (for desktop/system packages), within the applicable permissions and safeguards. Intelligent Brain may also perform or coordinate these actions. No Engineer may create an Engineer-local `Tools/` directory.
+All 25 Engineers must use the single central Tool Manager at `Intelligent Agent/Tool Manager/` as the source of shared tools. Every Engineer may use the tools available through Tool Manager when relevant to its assigned domain and task, subject to the applicable security, compatibility, licensing, and permission controls. Each Engineer chooses and uses appropriate basic/domain tools for its own development work and performs its own basic self-testing. Tool Manager is only the shared folder/location and authoritative reference; it does not discover, install, update, track, manage, or remove tools by itself. Every Engineer checks Tool Manager first. If a suitable tool is absent, the responsible Engineer may install it into the flat Tool Manager folder (for portable tools) or its required supported host location (for desktop/system packages), within the applicable permissions and safeguards. Intelligent Brain may also perform or coordinate these actions. No Engineer may create an Engineer-local `Tools/` directory.
 
-**Required reference for every Engineer:** read and follow `Intelligent Brain/Tool Manager/README.md` before selecting or using tools. Tool Manager is a passive reference/location only. The Engineer or Intelligent Brain that performs tool work is responsible for that action and its verification evidence.
+**Required reference for every Engineer:** read and follow `Intelligent Agent/Tool Manager/README.md` before selecting or using tools. Tool Manager is a passive reference/location only. The Engineer or Intelligent Brain that performs tool work is responsible for that action and its verification evidence.
 
 ### Ownership and permissions
 
@@ -120,7 +120,7 @@ All 25 Engineers must use the single central Tool Manager at `Intelligent Brain/
 
 ### Central storage structure and QA tool ownership
 
-Tool Manager must remain flat: do not create `Tools/`, `Registry/`, `Installation/`, `Configuration/`, domain, category, adapter, verification, or cleanup subfolders inside it. Store supported portable tool payloads and standalone tool files directly under `Intelligent Brain/Tool Manager/`. Desktop applications that require host-level installation remain in their supported host locations. The folder does not own records, access, version evidence, or lifecycle decisions; the Engineer or Intelligent Brain performing the work records metadata in the approved Intelligent Brain runtime mechanism.
+Tool Manager must remain flat: do not create `Tools/`, `Registry/`, `Installation/`, `Configuration/`, domain, category, adapter, verification, or cleanup subfolders inside it. Store supported portable tool payloads and standalone tool files directly under `Intelligent Agent/Tool Manager/`. Desktop applications that require host-level installation remain in their supported host locations. The folder does not own records, access, version evidence, or lifecycle decisions; the Engineer or Intelligent Brain performing the work records metadata in the approved Intelligent Brain runtime mechanism.
 
 All 25 Engineers use Tool Manager for relevant tools. QA Automation and QA Testing use this same shared folder; they do not have separate tool stores or Engineer-local `Tools/` folders. There is no mandatory or automatically installed QA basic-tool list. Each QA Engineer selects tools from the actual project and task requirements, checks existing shared/host installations first, and installs only missing tools that are genuinely needed for applicable testing. Browser DevTools may be used when a supported browser is already available; no browser or desktop utility is installed solely to satisfy a baseline.
 
