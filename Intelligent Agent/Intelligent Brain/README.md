@@ -1,23 +1,32 @@
 # Intelligent Brain
 
-Intelligent Brain is the operational runtime inside the Intelligent Agent domain. It owns task orchestration, Engineer activation, report collection, execution routing, recovery coordination and completion reporting.
+Intelligent Brain is the single central brain of the Intelligent Agent. It owns the complete operational lifecycle and all internal monitoring, governance, verification and quality-control responsibilities. There is no separate Monitor, Evaluation Engine or Evolution Engine.
 
 ## Responsibilities
-1. Receive and track a task from the connected IDE AI Agent.
-2. Activate all exactly 25 Engineers for each normal development task.
-3. Collect all 25 independent assessments before implementation (25/25 gate).
-4. Let the 23 Domain Engineers determine applicability within their own domains; only applicable Engineers implement.
-5. Coordinate domain execution, Engineer self-tests, dependencies and file ownership through the connected host/MCP adapter.
-6. Collect independent QA Automation and QA Testing results after implementation.
-7. Route defects to the owning Engineer, coordinate repair and QA retest, then request a fresh Monitor audit.
-8. Produce a truthful final task report with completed, pending, blocked and unverified items.
+- Receive, understand, decompose and plan tasks; maintain task identity, lifecycle, checkpoints and evidence.
+- Activate all exactly 25 Engineers for every normal development task and collect all 25 independent assessments before implementation (25/25 gate).
+- Let all 23 Domain Engineers independently decide applicability in their own domains; coordinate applicable implementation while QA Engineers acknowledge activation and later perform independent final QA.
+- Coordinate architecture adherence, domain ownership, file claims, dependencies, project cleanliness and approved file placement.
+- Coordinate task-scoped tool discovery and installation requests through Tool Manager.
+- Track progress, validate reports, enforce permissions and domain boundaries, inspect test/build/launch evidence, and make evidence-backed PASS/FAIL/BLOCKED decisions.
+- Coordinate Engineer self-tests, both QA roles, evidence-backed repairs, bounded retries and regression retests.
+- Run Follow AGENTS.md in READINESS_ONLY mode without product development changes.
+- Learn only from verified outcomes; require regression evidence and rollback references before promoting improvements.
+- Produce a truthful Task Final Report as a Markdown pipe table.
 
 ## Boundaries
-- Intelligent Brain is the operational orchestrator; it does not replace the Engineers.
-- Monitor independently handles monitoring, governance, evidence verification, auditing and quality gates. Monitor does not activate Engineers or perform repairs.
-- MCP Server remains a connection and authorized-capability gateway only.
-- Engineer Team, MCP Server and Tool Manager remain independent components.
+- Connected IDE AI Agent performs authorized host operations, commands, builds, tests and GUI interactions through MCP. Brain plans, coordinates and verifies; it never pretends to have executed host actions.
+- Engineers perform actual technical work only inside their assigned domains.
+- MCP Server is only the connection, permission-gated capability and passive raw-evidence gateway. It contains no orchestration or business decisions.
+- Tool Manager remains the shared tool-management component.
+- Monitoring, audit and verification are internal Brain mechanisms, not a separate component or folder.
 
-Actual activation and execution require explicit host adapters. A plan or dispatch request is not proof of execution; every operation must return inspectable evidence.
+## Layout
+- Runtime/Brain.py — single runtime entry point and workflow implementation.
+- Identity/ — identity, instructions and capabilities.
+- Governance/ — configuration and permission boundaries.
+- Knowledge/ — verified reusable system-level lessons.
+- Logs/ and runtime/ — operational records and generated state.
+- Tests/ — Brain and workflow regression suites.
 
-Runtime entry point: Runtime/Brain.py
+Plans, file presence and PASS labels are not proof of execution. Every claimed operation requires fresh, inspectable host/MCP evidence.

@@ -8,4 +8,4 @@ Yeh Intelligent Agent ka managed shared tool area hai, alag service ya orchestra
 - Har installation ka package list, target, exit code aur output MCP response mein milta hai.
 - Versions pin karna preferred hai. Untrusted package names, URLs, shell flags aur arbitrary pip arguments reject hote hain.
 - Unused tool removal se pehle active task, Engineer consumers aur project references verify karna zaroori hai.
-- Tool Manager koi AI agent nahi; decisions Intelligent Engine leta hai, host operation connected AI Agent/MCP capabilities execute karte hain.
+- Tool Manager koi AI agent nahi; decisions Intelligent Brain leta hai, host operation connected AI Agent/MCP capabilities execute karte hain.

@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "component": "Intelligent Engine",
+  "component": "Intelligent Brain",
   "mode": "AUTONOMOUS_SYSTEM_GOVERNANCE",
-  "runtime_entrypoint": "Runtime/Engine.py",
-  "test_entrypoint": "Tests/Test_engine.py",
+  "runtime_entrypoint": "Runtime/Brain.py",
+  "test_entrypoint": "Tests/Test_workflow.py",
   "responsibilities": [
     "Task lifecycle and workflow decisions",
     "Engineer coordination and dispatch policy",
@@ -12,7 +12,7 @@
     "Tool usage and lifecycle governance",
     "Verified learning and completion reporting"
   ],
-  "execution_boundary": "Connected IDE AI Agent performs contextual reasoning and authorized host actions through MCP. Intelligent Engine decides, coordinates and validates; it does not directly perform product coding or host execution.",
+  "execution_boundary": "Connected IDE AI Agent performs contextual reasoning and authorized host actions through MCP. Intelligent Brain decides, coordinates and validates; it does not directly perform product coding or host execution.",
   "retention_days": 30,
   "cleanup_interval_hours": 24,
   "protected_assets": [

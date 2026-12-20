@@ -3,7 +3,7 @@
 This process is the MCP connection and controlled-capability gateway. It exposes
 workspace capabilities, atomic task-file ownership claims and raw evidence supplied
 by the connected IDE AI Agent. Intelligent Agent owns task orchestration and Engineer
-activation; Intelligent Engine owns governance and evidence gates. The server never
+activation; Intelligent Brain owns governance and evidence gates. The server never
 plans, routes Engineers, sequences work or decides task completion, and never creates
 Task Final Report files.
 """
@@ -156,11 +156,11 @@ def autonomous_workflow_contract() -> dict[str, Any]:
             "Before each file write, claim_task_file; release_task_file after the write/test cycle",
             "After all Domain Engineer reports, collect independent QA evidence through record_automation_qa and record_manual_qa",
             "On a QA defect, Intelligent Agent reactivates only the responsible Engineer; collect repair report and QA retest evidence",
-            "Call get_workflow_status; Intelligent Engine evaluates all-25 activation, 23 Engineer reports, QA gates and completion evidence"
+            "Call get_workflow_status; Intelligent Brain evaluates all-25 activation, 23 Engineer reports, QA gates and completion evidence"
         ],
         "required_engine_checks": [
             "Remain in READINESS_ONLY: generate a verification plan but create/execute no product development task and modify no product/application source code.",
-            "Run the real Intelligent Engine CLI and capture its exit code/output.",
+            "Run the real Intelligent Brain CLI and capture its exit code/output.",
             "For initial readiness only, activate all 25 Engineers one by one for bounded role self-checks and record role-specific evidence; do not assign product implementation.",
             "Generate a verification plan only; do not create or execute a development task or modify product/application source code.",
             "Run a controlled framework-only fault injection, diagnose, repair and retest inside a disposable Intelligent Agent fixture.",
@@ -174,13 +174,13 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "repair_loop": {
             "owner": "Intelligent Agent",
             "domain_defects": "During initial readiness, do not repair product/domain defects or modify product source. Only framework/runtime/verification defects may be repaired; product defects are reported for a later user-authorized development task.",
-            "host_defects": "Intelligent Agent diagnoses and coordinates; connected IDE AI Agent performs authorized host operations; Intelligent Engine audits the evidence.",
+            "host_defects": "Intelligent Agent diagnoses and coordinates; connected IDE AI Agent performs authorized host operations; Intelligent Brain audits the evidence.",
             "continue_until": "All mandatory applicable checks have fresh evidence-backed PASS.",
             "retry_rule": "Diagnose and make a meaningful corrective change before retry; persist checkpoints and avoid identical retries.",
             "external_blocker": "Preserve NOT READY, record exact blocker and resume when the dependency is available."
         },
         "self_improvement": "Collect verified lessons; propose changes; regression-test and QA before promotion; preserve rollback; never modify AGENTS.md or security policy.",
-        "client_instruction": "Do not stop after returning this contract or a plan. Execute the sequence in this same task, consume Engine decisions, perform authorized host actions, and continue the repair/retest cycle. Do not ask the user for a second prompt for routine project-scoped work.",
+        "client_instruction": "Do not stop after returning this contract or a plan. Execute the sequence in this same task, consume Intelligent Brain decisions, perform authorized host actions, and continue the repair/retest cycle. Do not ask the user for a second prompt for routine project-scoped work.",
         "protocol": protocol,
         "limitation": "MCP cannot force an external AI client to continue if that client ignores tool instructions. The connected client must support MCP tool execution; GUI verification additionally requires desktop/UI interaction capability."
     }
@@ -202,7 +202,7 @@ def system_status() -> dict[str, Any]:
         "engineer_instruction_files_present": len(present),
         "engineer_instruction_files_missing": [name for name in ENGINEER_NAMES if name not in present],
         "stored_task_records": len(SESSION["tasks"]),
-        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Engine owns all coordination and workflow decisions.",
+        "coordination_model": "MCP provides the connection and controlled workspace capabilities; Intelligent Brain owns all coordination and workflow decisions.",
     }
 
 
@@ -249,7 +249,7 @@ def list_engineers() -> dict[str, Any]:
 
 @mcp.tool()
 def get_engineer_instructions(engineer_name: str) -> str:
-    """Return a role profile plus the mandatory Engine reporting contract."""
+    """Return a role profile plus the mandatory Intelligent Brain reporting contract."""
     path = _engineer_instruction_path(engineer_name)
     if not path.is_file():
         return f"Instruction file not found for {engineer_name}: {path}"
@@ -260,7 +260,7 @@ def get_engineer_instructions(engineer_name: str) -> str:
 You are activated with the same task brief as every other Domain Engineer. Independently inspect the task and relevant project context, decide whether your own domain has justified work, and immediately implement and self-test that work during this activation. Do not wait for a separate assessment phase or for Intelligent Agent to tell you what to implement. If no work in your domain is justified, submit NOT_APPLICABLE with a clear rationale. Never implement another Engineer’s specialist work. Do not modify a shared file while another Engineer owns an active write to it; coordinate through Intelligent Agent.
 
 ## Mandatory reporting contract (Intelligent Agent)
-Submit one structured report only to Intelligent Agent through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, and mandatory domain_scope with assigned_domain, non-empty in_scope_deliverables, out_of_scope_domains, empty cross_domain_changes, and scope_violation=false; include issues and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NOT_APPLICABLE (or legacy NO_CHANGE) only with a clear reason. Do not report to QA or another Engineer and do not assign other Engineers. Intelligent Agent coordinates task work and host/runtime recovery; Intelligent Engine independently audits evidence, permissions and readiness.
+Submit one structured report only to Intelligent Agent through MCP tool submit_engineer_report. Include task_id, engineer_name, status, completed_work, files_changed, self_test_outcome, self_test_checks, self_test_evidence, evidence, and mandatory domain_scope with assigned_domain, non-empty in_scope_deliverables, out_of_scope_domains, empty cross_domain_changes, and scope_violation=false; include issues and rationale when applicable. PASS requires actual work, a passing self-test, executed checks and evidence. Use NOT_APPLICABLE (or legacy NO_CHANGE) only with a clear reason. Do not report to QA or another Engineer and do not assign other Engineers. Intelligent Agent coordinates task work and host/runtime recovery; Intelligent Brain independently audits evidence, permissions and readiness.
 """
     elif engineer_name == "QA Automation Engineer":
         reporting = """
@@ -268,7 +268,7 @@ Submit one structured report only to Intelligent Agent through MCP tool submit_e
 You are activated with the full 25-Engineer task broadcast. Immediately acknowledge your task activation using MCP `record_agent_activity` with stage `assessment`, your exact Engineer name, status `PASS`, and evidence that your QA profile was loaded and QA scope was acknowledged. Do not implement product code. After Domain Engineer work is reported, perform independent final QA checks and report actual results. Do not perform another Engineer’s domain work.
 
 ## Mandatory reporting contract (Intelligent Agent)
-Submit your independent automated QA result only to Intelligent Agent through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine audits the evidence.
+Submit your independent automated QA result only to Intelligent Agent through MCP tool record_automation_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Brain audits the evidence.
 """
     else:
         reporting = """
@@ -276,11 +276,11 @@ Submit your independent automated QA result only to Intelligent Agent through MC
 You are activated with the full 25-Engineer task broadcast and acknowledge the task from your QA domain. Do not implement product code. After Domain Engineer work is reported, perform independent final QA checks and report actual results. Do not perform another Engineer’s domain work.
 
 ## Mandatory reporting contract (Intelligent Agent)
-Submit your independent manual launch/UI/E2E QA result only to Intelligent Agent through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Engine audits the evidence.
+Submit your independent manual launch/UI/E2E QA result only to Intelligent Agent through MCP tool record_manual_qa. Include task_id, status, evidence, executed checks, and structured findings (summary, responsible_engineer when known, evidence). Do not repair product code or assign repairs directly. Intelligent Agent owns diagnosis and repair assignment; Intelligent Brain audits the evidence.
 """
     readiness_activation = """
 ## Initial Follow AGENTS.md activation — READINESS_ONLY
-When this profile is loaded during initial readiness, activate only for a bounded self-check: confirm this role identity, read these instructions, inspect the role's declared capabilities and verify that the role can produce a meaningful response. Do not create a development task, implement features, or modify product/application source code. Return role-specific actions and evidence, including checks named `profile_read` and `role_response`, then record the result through MCP tool `record_engineer_activation`. Use `PASS` only when the profile was read and a real role-specific response was produced; otherwise use `FAIL` or `BLOCKED`. Intelligent Agent coordinates the sequence; Intelligent Engine audits the recorded evidence.
+When this profile is loaded during initial readiness, activate only for a bounded self-check: confirm this role identity, read these instructions, inspect the role's declared capabilities and verify that the role can produce a meaningful response. Do not create a development task, implement features, or modify product/application source code. Return role-specific actions and evidence, including checks named `profile_read` and `role_response`, then record the result through MCP tool `record_engineer_activation`. Use `PASS` only when the profile was read and a real role-specific response was produced; otherwise use `FAIL` or `BLOCKED`. Intelligent Agent coordinates the sequence; Intelligent Brain audits the recorded evidence.
 """
     domain_boundary = """
 ## STRICT EXCLUSIVE DOMAIN OWNERSHIP — MANDATORY
@@ -391,7 +391,7 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
 
 @mcp.tool()
 def get_readiness_report() -> dict[str, Any]:
-    """Return raw readiness evidence; Intelligent Engine makes the readiness decision."""
+    """Return raw readiness evidence; Intelligent Brain makes the readiness decision."""
     return {
         "local_audit": SESSION["local_audit"],
         "agent_connection": SESSION["agent_connection"],
@@ -400,7 +400,7 @@ def get_readiness_report() -> dict[str, Any]:
         "engineer_activations": SESSION["engineer_checks"],
         "engineers_activated": sum(1 for role in ENGINEER_NAMES if role in SESSION["engineer_checks"] and SESSION["engineer_checks"][role].get("status") == "PASS"),
         "runtime_checks_required": list(REQUIRED_RUNTIME_CHECKS),
-        "note": "Raw evidence only. Intelligent Engine evaluates the readiness gate; this MCP gateway does not declare Development Ready.",
+        "note": "Raw evidence only. Intelligent Brain evaluates the readiness gate; this MCP gateway does not declare Development Ready.",
     }
 
 @mcp.tool()
@@ -435,11 +435,11 @@ def start_task(task_id: str, user_prompt: str, selected_engineers: list[str] | N
 
 @mcp.tool()
 def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: str, summary: str, evidence: str) -> dict[str, Any]:
-    """Store raw task activity; Intelligent Agent orchestrates and Intelligent Engine audits evidence."""
+    """Store raw task activity; Intelligent Agent orchestrates and Intelligent Brain audits evidence."""
     task = _task(task_id)
     if stage not in {"assessment", "execution", "self_test", "coordination"}:
         raise ValueError("stage must be assessment, execution, self_test, or coordination.")
-    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Engine"}:
+    if engineer_name not in ENGINEER_NAMES and engineer_name not in {"AI Agent", "Intelligent Brain"}:
         raise ValueError("Unknown Engineer role or actor.")
     normalized = status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED", "IN_PROGRESS", "NO_CHANGE", "NOT_APPLICABLE"}:
@@ -461,7 +461,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     _save_session()
     return {"recorded": True, "task_id": task_id, "assessment_count": len(task["engineer_assessments"]),
             "selected_engineers_required": len(selected), "activity": record,
-            "note": "Evidence storage only; Intelligent Agent owns orchestration and Intelligent Engine owns governance decisions."}
+            "note": "Evidence storage only; Intelligent Agent owns orchestration and Intelligent Brain owns governance decisions."}
 
 
 @mcp.tool()
@@ -569,7 +569,7 @@ def record_host_operation(
         raise ValueError("Invalid host operation status.")
     if not all(value.strip() for value in (operation, command_or_action, result_summary, evidence)):
         raise ValueError("Operation, action, result summary and evidence are required.")
-    record = {"actor": "Connected AI Agent", "coordinator": "Intelligent Engine",
+    record = {"actor": "Connected AI Agent", "coordinator": "Intelligent Brain",
               "operation": operation.strip(), "status": normalized,
               "command_or_action": command_or_action.strip(),
               "result_summary": result_summary.strip(), "evidence": evidence.strip(),
@@ -577,7 +577,7 @@ def record_host_operation(
     task.setdefault("host_operations", []).append(record)
     _save_session()
     return {"stored": True, "operation": record,
-            "note": "MCP stores evidence only; Intelligent Engine owns diagnosis and next action."}
+            "note": "MCP stores evidence only; Intelligent Brain owns diagnosis and next action."}
 
 
 def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings: list[dict[str, Any]] | None = None, reason: str = "", checks: list[str] | None = None) -> dict[str, Any]:
@@ -591,7 +591,7 @@ def _record_qa(task_id: str, qa_type: str, status: str, evidence: str, findings:
     item = {"role": "QA Automation Engineer" if qa_type == "automation" else "QA Testing Engineer", "status": normalized, "evidence": evidence.strip(), "checks": checks or [], "findings": findings or [], "reason": reason.strip(), "recorded_at": _now()}
     task["qa"][qa_type] = item
     _save_session()
-    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Engine owns QA gates and repair decisions."}
+    return {"task_id": task_id, "qa": item, "note": "Raw QA evidence stored; Intelligent Brain owns QA gates and repair decisions."}
 
 
 @mcp.tool()
@@ -608,7 +608,7 @@ def record_manual_qa(task_id: str, status: str, evidence: str, findings: list[di
 
 @mcp.tool()
 def get_workflow_status(task_id: str) -> dict[str, Any]:
-    """Return raw task evidence; Intelligent Engine interprets workflow state."""
+    """Return raw task evidence; Intelligent Brain interprets workflow state."""
     task = _task(task_id)
     selected = task.get("selected_engineers", ENGINEER_NAMES)
     return {

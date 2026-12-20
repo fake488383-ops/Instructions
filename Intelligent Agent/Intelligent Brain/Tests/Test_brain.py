@@ -1,52 +1,34 @@
 import unittest
-from Brain import BrainAdapters, IntelligentBrain, DOMAIN_ENGINEERS, QA_ENGINEERS, ALL_ENGINEERS
+from unittest.mock import patch
+import Brain
 
-class BrainTests(unittest.TestCase):
+class IntelligentBrainTests(unittest.TestCase):
     def setUp(self):
-        self.calls = {"activated": [], "assessed": [], "executed": [], "qa": [], "audited": []}
-        def activate(role, task):
-            self.calls["activated"].append(role)
-            return {"status": "PASS", "activation_id": role}
-        def assess(role, task, activation):
-            self.calls["assessed"].append(role)
-            if role in QA_ENGINEERS:
-                return {"applicability": "NOT_APPLICABLE"}
-            return {"applicability": "APPLICABLE" if role == "Backend Engineer" else "NOT_APPLICABLE"}
-        def execute(role, task, assessment):
-            self.calls["executed"].append(role)
-            return {"status": "PASS", "evidence": ["self-test"]}
-        def qa(role, task, reports):
-            self.calls["qa"].append(role)
-            return {"status": "PASS", "evidence": [role]}
-        def audit(task, evidence):
-            self.calls["audited"].append(True)
-            return {"status": "PASS", "evidence": ["audit"]}
-        self.brain = IntelligentBrain(BrainAdapters(activate, assess, execute, qa, audit))
+        self.brain = Brain.IntelligentBrain()
 
-    def test_all_25_activate_and_assess_before_work(self):
-        result = self.brain.orchestrate_task("Implement backend API")
-        self.assertEqual(len(self.calls["activated"]), 25)
-        self.assertEqual(len(self.calls["assessed"]), 25)
-        self.assertEqual(result["activated_engineers"], list(ALL_ENGINEERS))
-        self.assertEqual(result["status"], "COMPLETED")
+    def test_fixed_team_has_exactly_25_roles(self):
+        self.assertEqual(len(Brain.ENGINEER_NAMES), 25)
+        self.assertEqual(len(Brain.DOMAIN_ENGINEERS), 23)
+        self.assertEqual(len(Brain.QA_ROLES), 2)
 
-    def test_only_applicable_domain_engineer_implements(self):
-        self.brain.orchestrate_task("Implement backend API")
-        self.assertEqual(self.calls["executed"], ["Backend Engineer"])
-        self.assertEqual(set(self.calls["qa"]), set(QA_ENGINEERS))
+    def test_brain_exposes_internal_readiness_evaluation(self):
+        with patch.object(Brain, "evaluate_readiness_workflow", return_value={"status": "VERIFICATION_INCOMPLETE"}) as evaluate:
+            self.assertEqual(self.brain.evaluate_readiness()["status"], "VERIFICATION_INCOMPLETE")
+            evaluate.assert_called_once()
 
-    def test_missing_adapters_are_rejected(self):
-        with self.assertRaises(TypeError):
-            IntelligentBrain(None)
+    def test_brain_prepares_development_task(self):
+        with patch.object(Brain, "run_due_cleanup", return_value={"status": "SKIPPED"}), patch.object(Brain, "create_plan", return_value={"task_id": "T-1"}):
+            result = self.brain.prepare_task("Implement a login API")
+        self.assertEqual(result["component"], "Intelligent Brain")
+        self.assertEqual(result["mode"], "DEVELOPMENT")
 
-    def test_empty_task_is_rejected(self):
-        with self.assertRaises(ValueError):
-            self.brain.orchestrate_task(" ")
-
-    def test_team_size_is_exactly_25(self):
-        self.assertEqual(len(ALL_ENGINEERS), 25)
-        self.assertEqual(len(DOMAIN_ENGINEERS), 23)
-        self.assertEqual(len(QA_ENGINEERS), 2)
+    def test_internal_audit_checks_all_workflow_gates(self):
+        task = {"task_id": "T-1", "activated_engineers": [], "activities": [], "selected_engineers": [], "engineer_reports": {}, "qa": {"automation": None, "manual": None}}
+        result = self.brain.audit_evidence(task)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("activation_gate", result)
+        self.assertIn("engineering_gate", result)
+        self.assertIn("qa_gate", result)
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,7 @@
     "Read authorized project and runtime evidence",
     "Evaluate workflows, readiness, Engineer reports and QA gates",
     "Create task routing, repair and retest directives",
-    "Write Engine-managed state only under runtime/",
+    "Write Brain-managed state only under runtime/",
     "Record verified lessons and improvement proposals"
   ],
   "denied": [

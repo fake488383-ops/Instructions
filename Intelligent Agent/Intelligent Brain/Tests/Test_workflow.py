@@ -1,4 +1,4 @@
-"""Consolidated regression suite for Monitor."""
+"""Consolidated regression suite for Brain."""
 from __future__ import annotations
 import sys
 import tempfile
@@ -9,13 +9,13 @@ from unittest.mock import patch
 
 ENGINE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE_ROOT / "Runtime"))
-import Monitor
+import Brain
 
 # --- Tests/Test_coordination_manager.py ---
-"""Tests for Monitor-owned report gates, routing and task recovery decisions."""
+"""Tests for Brain-owned report gates, routing and task recovery decisions."""
 import unittest
 
-from Monitor import (
+from Brain import (
     build_next_action, classify_issue, evaluate_activation_gate, evaluate_engineering_gate, evaluate_qa_gate,
     validate_engineer_report,
 )
@@ -23,7 +23,7 @@ from Monitor import (
 
 class CoordinationManagerTests(unittest.TestCase):
     def test_activation_gate_requires_all_25_role_acknowledgements(self):
-        task = {"activated_engineers": list(Monitor.DOMAIN_ENGINEERS + Monitor.QA_ROLES),
+        task = {"activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
                 "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in ["Frontend Engineer", "QA Testing Engineer"]]}
         result = evaluate_activation_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ENGINEERS")
@@ -74,8 +74,8 @@ class CoordinationManagerTests(unittest.TestCase):
 
     def test_qa_failure_creates_engine_owned_repair_assignment(self):
         task = {"task_id": "t1", "selected_engineers": ["Backend Engineer"],
-            "activated_engineers": list(Monitor.DOMAIN_ENGINEERS + Monitor.QA_ROLES),
-            "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Monitor.DOMAIN_ENGINEERS + Monitor.QA_ROLES)],
+            "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
+            "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)],
             "engineer_reports": {"Backend Engineer": {"task_id": "t1", "engineer": "Backend Engineer",
                 "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend task assessment"],
                     "out_of_scope_domains": ["Performance Engineer"], "cross_domain_changes": [], "scope_violation": False},
@@ -118,10 +118,10 @@ class CoordinationManagerTests(unittest.TestCase):
 import unittest
 from unittest.mock import patch
 
-import Monitor as workflow
+import Brain as workflow
 class FastWorkflowTests(unittest.TestCase):
-    @patch("Monitor.run_due_cleanup", return_value={"status": "SKIPPED"})
-    @patch("Monitor.create_plan", return_value={"task": {"task_id": "test-1"}})
+    @patch("Brain.run_due_cleanup", return_value={"status": "SKIPPED"})
+    @patch("Brain.create_plan", return_value={"task": {"task_id": "test-1"}})
     def test_development_returns_fast_parallel_contract(self, _plan, _cleanup):
         result = workflow.prepare_workflow("Build a small feature")
 
@@ -137,8 +137,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertTrue(any("exclusive domain ownership" in rule.lower() for rule in contract["execution_rules"]))
         self.assertTrue(any("domain_scope" in rule for rule in contract["execution_rules"]))
 
-    @patch("Monitor.run_due_cleanup", return_value={"status": "SKIPPED"})
-    @patch("Monitor.evaluate_readiness_from_file",
+    @patch("Brain.run_due_cleanup", return_value={"status": "SKIPPED"})
+    @patch("Brain.evaluate_readiness_from_file",
            return_value={"status": "VERIFICATION_INCOMPLETE", "development_ready": False})
     def test_follow_agents_includes_engine_owned_repair_retest_contract(self, _readiness, _cleanup):
         result = workflow.prepare_workflow("Follow AGENTS.md")
@@ -154,8 +154,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertTrue(any("unchanged failing action" in rule.lower() for rule in recovery["policy"]))
         self.assertTrue(any("Never claim READY" in rule for rule in recovery["policy"]))
 
-    @patch("Monitor.run_due_cleanup", return_value={"status": "SKIPPED"})
-    @patch("Monitor.evaluate_readiness_from_file",
+    @patch("Brain.run_due_cleanup", return_value={"status": "SKIPPED"})
+    @patch("Brain.evaluate_readiness_from_file",
            return_value={"status": "READY_FOR_DEVELOPMENT", "development_ready": True})
     def test_follow_agents_keeps_readiness_only_when_ready(self, _readiness, _cleanup):
         result = workflow.prepare_workflow("Follow AGENTS.md")
@@ -198,7 +198,7 @@ from unittest.mock import patch
 import sys
 ENGINE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE_ROOT / "Runtime"))
-import Monitor as learning_manager
+import Brain as learning_manager
 class LearningManagerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent)
@@ -263,12 +263,12 @@ from unittest.mock import patch
 ENGINE_ROOT = Path(__file__).resolve().parents[1]
 TEST_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE_ROOT / "Runtime"))
-import Monitor as lifecycle_manager
-import Monitor as qa_manager
-import Monitor as report_manager
-import Monitor as readiness_manager
-import Monitor as workflow
-from Monitor import may_remove_tool, record_tool_usage, unused_tool_candidates
+import Brain as lifecycle_manager
+import Brain as qa_manager
+import Brain as report_manager
+import Brain as readiness_manager
+import Brain as workflow
+from Brain import may_remove_tool, record_tool_usage, unused_tool_candidates
 
 
 class ToolUsagePolicyTests(unittest.TestCase):
@@ -302,7 +302,7 @@ class LifecycleDueCheckTests(unittest.TestCase):
     def test_due_cleanup_runs_once_per_24_hour_window(self):
         with tempfile.TemporaryDirectory(dir=TEST_ROOT) as directory:
             base = Path(directory)
-            engine_root = base / "Intelligent Agent" / "Monitor"
+            engine_root = base / "Intelligent Agent" / "Brain"
             runtime = engine_root / "runtime"
             reports = runtime / "reports"
             tasks = runtime / "tasks"
@@ -380,8 +380,8 @@ class QAGateAndReportTests(unittest.TestCase):
         qa = {"status": "PASS", "results": {"QA Automation Engineer": {"status": "PASS"}, "QA Testing Engineer": {"status": "PASS"}}}
         report = report_manager.build_final_report(
             {"task_id": "IS-TEST", "prompt": "Test task",
-             "activated_engineers": list(Monitor.DOMAIN_ENGINEERS + Monitor.QA_ROLES),
-             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Monitor.DOMAIN_ENGINEERS + Monitor.QA_ROLES)]},
+             "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
+             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]},
             {"status": "PASS"}, qa, [{"evidence": "checks passed"}],
         )
         self.assertEqual(report["status"], "COMPLETED")
@@ -391,8 +391,8 @@ class QAGateAndReportTests(unittest.TestCase):
         self.assertFalse(report["suggestions"]["valid"])
         complete_report = report_manager.build_final_report(
             {"task_id": "IS-TEST-2", "prompt": "Test task", "suggestions": [f"Suggestion {i}" for i in range(7)],
-             "activated_engineers": list(Monitor.DOMAIN_ENGINEERS + Monitor.QA_ROLES),
-             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Monitor.DOMAIN_ENGINEERS + Monitor.QA_ROLES)]},
+             "activated_engineers": list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES),
+             "activities": [{"stage": "assessment", "actor": role, "status": "PASS", "evidence": "ack"} for role in list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)]},
             {"status": "PASS"}, qa, [],
         )
         self.assertTrue(complete_report["suggestions"]["valid"])
@@ -433,7 +433,7 @@ class ReadinessGateTests(unittest.TestCase):
                         {"verification_plan_generated": True, "mode": "READINESS_ONLY",
                          "development_task_created": False, "product_source_files_modified": [],
                          "verification_plan": {"checks": ["MCP", "Engine", "Engineers", "Tools", "QA"],
-                             "owners": ["Intelligent Agent", "Monitor", "QA Engineers"],
+                             "owners": ["Intelligent Agent", "Brain", "QA Engineers"],
                              "evidence_requirements": ["live tool response", "test output", "activation evidence"],
                              "repair_retest_order": ["diagnose", "framework repair", "retest"]}}
                         if name == "engine_plan_generation_no_execution" else

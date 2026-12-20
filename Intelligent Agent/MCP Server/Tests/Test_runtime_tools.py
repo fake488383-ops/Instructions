@@ -41,12 +41,12 @@ class RuntimeToolsTests(unittest.TestCase):
         result = self.tools["run_project_command"]("python", ["--version"])
         self.assertEqual(result["status"], "PASS")
     def test_engine_readiness_cli_is_an_explicit_safe_command_profile(self):
-        entry = self.root / "Intelligent Agent" / "Intelligent Engine" / "Runtime" / "Engine.py"
+        entry = self.root / "Intelligent Agent" / "Intelligent Brain" / "Runtime" / "Brain.py"
         entry.parent.mkdir(parents=True)
         entry.write_text("print('readiness')", encoding="utf-8")
         with patch.object(Runtime_tools.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="VERIFICATION_INCOMPLETE", stderr="")):
             result = self.tools["run_project_command"](
-                "python", ["Intelligent Agent/Intelligent Engine/Runtime/Engine.py", "--readiness-status"]
+                "python", ["Intelligent Agent/Intelligent Brain/Runtime/Brain.py", "--readiness-status"]
             )
         self.assertEqual(result["status"], "PASS")
         self.assertIn("VERIFICATION_INCOMPLETE", result["stdout"])
@@ -74,7 +74,7 @@ class RuntimeToolsTests(unittest.TestCase):
         self.assertIn("cleanup_candidates", result)
 
     def test_tool_manager_cleanup_plan_requires_all_safety_checks(self):
-        usage = self.root / "Intelligent Agent" / "Intelligent Engine" / "runtime" / "tool_usage.json"
+        usage = self.root / "Intelligent Agent" / "Intelligent Brain" / "runtime" / "tool_usage.json"
         usage.parent.mkdir(parents=True)
         from datetime import datetime, timedelta, timezone
         usage.write_text(json.dumps({"old-tool": {"tool_name": "old-tool", "last_used_at":

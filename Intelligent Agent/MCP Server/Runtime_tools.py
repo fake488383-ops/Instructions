@@ -22,7 +22,7 @@ MAX_WRITE_BYTES = 1_000_000
 MAX_OUTPUT_CHARS = 20_000
 DEFAULT_COMMANDS = {"python", "python3", "pytest", "git", "cmake", "ctest", "dotnet", "node", "npm", "ruff", "pyright"}
 BLOCKED_GIT_ARGS = {"reset", "clean", "push", "filter-branch", "update-ref", "rebase"}
-PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "agent.py", "Intelligent Agent/README.md", "Intelligent Agent/Intelligent Engine/README.md", "Intelligent Agent/MCP Server/README.md"}
+PROTECTED_RELATIVE_PATHS = {"AGENTS.md", "agent.py", "Intelligent Agent/README.md", "Intelligent Agent/Intelligent Brain/README.md", "Intelligent Agent/MCP Server/README.md"}
 SENSITIVE_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519"}
 SCOPES = {
     "workspace.read", "workspace.write", "command.execute", "tools.discover",
@@ -180,7 +180,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
     @mcp.tool()
     def tool_manager_cleanup_audit() -> dict[str, Any]:
         """Audit managed Tool Manager usage and identify safe-review candidates; never deletes tools."""
-        usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+        usage_path = resolve_path("Intelligent Agent/Intelligent Brain/runtime/tool_usage.json")
         managed_root = resolve_path("Intelligent Agent/Tool Manager/python-packages")
         registry_readable = not usage_path.exists()
         try:
@@ -226,7 +226,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                                   project_references_present: bool, rollback_required: bool,
                                   task_requirements_present: bool) -> dict[str, Any]:
         """Evaluate whether one 30-day-unused managed package is safe to remove; does not uninstall."""
-        usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+        usage_path = resolve_path("Intelligent Agent/Intelligent Brain/runtime/tool_usage.json")
         try:
             usage = json.loads(usage_path.read_text(encoding="utf-8"))
             if not isinstance(usage, dict):
@@ -281,7 +281,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return {"commands": commands, "python_modules": modules}
 
     @mcp.tool()
-    def install_python_packages(packages: list[str], engineer_name: str = "Intelligent Engine", task_id: str = "SYSTEM-TOOLS") -> dict[str, Any]:
+    def install_python_packages(packages: list[str], engineer_name: str = "Intelligent Brain", task_id: str = "SYSTEM-TOOLS") -> dict[str, Any]:
         """Install task-required Python packages into Intelligent Agent/Tool Manager/python-packages only; never changes the global Python environment."""
         if not isinstance(packages, list) or not packages or len(packages) > 30:
             raise ValueError("Provide between 1 and 30 package names.")
@@ -303,7 +303,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         if completed.returncode == 0:
             if str(target) not in sys.path:
                 sys.path.insert(0, str(target))
-            usage_path = resolve_path("Intelligent Agent/Intelligent Engine/runtime/tool_usage.json")
+            usage_path = resolve_path("Intelligent Agent/Intelligent Brain/runtime/tool_usage.json")
             try:
                 usage = json.loads(usage_path.read_text(encoding="utf-8"))
                 if not isinstance(usage, dict):
@@ -331,7 +331,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 "packages": packages, "install_target": relative_name(target),
                 "exit_code": completed.returncode, "stdout": completed.stdout[-MAX_OUTPUT_CHARS:],
                 "stderr": completed.stderr[-MAX_OUTPUT_CHARS:],
-                "usage_record": "Intelligent Engine/runtime/tool_usage.json" if completed.returncode == 0 else "NOT_RECORDED",
+                "usage_record": "Intelligent Brain/runtime/tool_usage.json" if completed.returncode == 0 else "NOT_RECORDED",
                 "scope": "Intelligent Agent Tool Manager only; global Python environment unchanged."}
 
     @mcp.tool()
@@ -382,7 +382,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             if len(argv) >= 5 and argv[:3] == ["-m", "unittest", "discover"] and "-s" in argv:
                 pos = argv.index("-s")
                 allowed = pos + 1 < len(argv) and safe_relative_argument(argv[pos + 1])
-            if len(argv) >= 2 and argv[0] == "Intelligent Agent/Intelligent Engine/Runtime/Engine.py" and safe_relative_argument(argv[0]):
+            if len(argv) >= 2 and argv[0] == "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" and safe_relative_argument(argv[0]):
                 allowed = (argv[1] == "--readiness-status"
                            or argv[1] == "--task-status" and len(argv) == 3
                            or argv[1] == "Follow AGENTS.md" and len(argv) == 2)
