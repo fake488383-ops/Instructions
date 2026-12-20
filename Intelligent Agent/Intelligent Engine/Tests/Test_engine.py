@@ -118,7 +118,7 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertFalse(result["development_ready"])
         self.assertNotIn("execution_contract", result)
         recovery = result["recovery_contract"]
-        self.assertEqual(recovery["recovery_owner"], "Intelligent Engine")
+        self.assertEqual(recovery["recovery_owner"], "Intelligent Agent")
         self.assertEqual(recovery["execution_owner"], "Connected IDE AI Agent through existing MCP host capabilities")
         self.assertTrue(any("repair" in rule.lower() and "retest" in rule.lower()
                             for rule in recovery["policy"]))
@@ -420,6 +420,24 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertEqual(result["engineer_profiles"]["activated_and_responded"], 25)
         self.assertEqual(result["engineer_profiles"]["activation_policy"],
                          "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate only relevant Engineers.")
+
+    def test_missing_individual_engineer_activation_blocks_readiness(self):
+        session = self._complete_session()
+        del session["engineer_checks"]["Robotics Engineer"]
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Robotics Engineer", result["engineer_profiles"]["missing_or_failed"])
+
+    def test_engineer_activation_must_be_readiness_only_and_not_development(self):
+        session = self._complete_session()
+        import json
+        item = session["engineer_checks"]["Backend Engineer"]
+        evidence = json.loads(item["evidence"])
+        evidence["development_work_performed"] = True
+        item["evidence"] = json.dumps(evidence)
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Backend Engineer", result["engineer_profiles"]["missing_or_failed"])
 
     def test_missing_engineer_profile_blocks_readiness(self):
         session = self._complete_session()
