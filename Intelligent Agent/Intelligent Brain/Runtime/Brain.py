@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
+from SelfEvolution import analyze_signal, create_evolution_proposal, evaluate_promotion, record_verified_learning
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
@@ -2137,6 +2138,24 @@ class IntelligentBrain:
             "next_action": build_next_action(task),
             "evidence_validation": "All decisions are made inside Intelligent Brain; no separate Monitor component exists.",
         }
+
+
+
+
+# --- Autonomous Self-Evolution Engine: Brain-owned decision interface ---
+def prepare_self_evolution(signal: dict[str, Any], proposal: dict[str, Any]) -> dict[str, Any]:
+    """Analyze an evidenced signal and produce a guarded improvement proposal."""
+    finding = analyze_signal(signal)
+    return create_evolution_proposal(finding, proposal)
+
+
+def finalize_self_evolution(proposal_result: dict[str, Any], evidence: dict[str, Any],
+                            lesson: str) -> dict[str, Any]:
+    """Promote only after scope, tests, both QA roles and rollback evidence pass."""
+    promotion = evaluate_promotion(proposal_result, evidence)
+    if promotion.get("status") != "PROMOTION_APPROVED":
+        return promotion
+    return {**promotion, "learning": record_verified_learning(promotion, lesson)}
 
 
 if __name__ == "__main__":
