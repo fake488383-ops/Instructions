@@ -24,7 +24,7 @@ PASS requires actual completed work, executed self-tests, and evidence. NO_CHANG
 - Intelligent Brain diagnoses reports, selects the responsible Domain Engineer for product/domain defects, and assigns repairs.
 - The assigned Engineer repairs, rebuilds where applicable, self-tests, and submits an updated report.
 - QA independently reruns affected checks and reports again to Intelligent Brain.
-- Host/OS/CLI/process/MCP/Intelligent Agent infrastructure work is coordinated by Intelligent Brain and carried out by the connected AI Agent through authorized MCP capabilities. Do not misroute host-only work to a Domain Engineer.
+- Host/OS/CLI/process/MCP/Intelligent Brain infrastructure work is coordinated by Intelligent Brain and carried out by the connected AI Agent through authorized MCP capabilities. Do not misroute host-only work to a Domain Engineer.
 - MCP stores raw reports and evidence only. It does not orchestrate or decide outcomes.
 
 ## Final report
