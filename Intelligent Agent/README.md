@@ -114,7 +114,7 @@ Yeh requirements Intelligent Agent ki authoritative system-wide policy hain. Roo
 
 ## Fixed Engineer Team
 
-Team mein exactly 25 fixed roles hain. Har normal development task mein Intelligent Brain pehle tamam 25 Engineers se independent assessments collect karta hai. Har Engineer findings, risks, missing requirements, improvement proposals aur APPLICABLE/NOT_APPLICABLE decision deta hai. Implementation tab tak strictly blocked rehti hai jab tak 25/25 valid assessments aur Brain ka `ASSESSMENT_GATE=PASS` na mil jaye. Is gate ke baad sirf APPLICABLE Domain Engineers implementation/self-test karte hain; NOT_APPLICABLE Engineers implementation nahi karte. QA Engineers pehle QA scope assess karte hain aur implementation ke baad independent final QA perform karte hain.
+Team mein exactly 25 fixed roles hain. Har normal development task mein Intelligent Brain pehle tamam 25 Engineers se independent assessments collect karta hai. Har Engineer apne domain ke mutabiq APPLICABLE/NOT_APPLICABLE decide karta hai aur findings, risks, missing requirements, improvement proposals deta hai. APPLICABLE Engineer apna non-empty domain-specific `technical_plan` bhi submit karta hai; NOT_APPLICABLE Engineer implementation plan nahi banata. Implementation tab tak strictly blocked rehti hai jab tak 25/25 valid assessments aur Brain ka `ASSESSMENT_GATE=PASS` na mil jaye. Is gate ke baad sirf APPLICABLE Domain Engineers implementation/self-test karte hain; NOT_APPLICABLE Engineers implementation nahi karte. QA Engineers pehle QA scope assess karte hain aur implementation ke baad independent final QA perform karte hain.
 
 | # | Engineer | Domain |
 |---:|---|---|
@@ -159,7 +159,7 @@ Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur
 Har normal development task mein Intelligent Brain ki `FULL_TEAM_INDEPENDENT_PARALLEL` policy follow hogi:
 
 - Intelligent Brain tamam 25 roles ko same task brief aur relevant project context ke saath parallel activate karega.
-- Implementation se pehle sab 25 Engineers ki independent assessment lazmi hai. Brain `ASSESSMENT_GATE=PASS` tabhi kholta hai jab 25/25 structured assessments mil jayein.
+- Implementation se pehle sab 25 Engineers ki independent assessment lazmi hai. Har APPLICABLE Engineer apna technical plan assessment mein submit karega. Brain `ASSESSMENT_GATE=PASS` tabhi kholta hai jab 25/25 valid structured assessments mil jayein; Brain technical plans khud nahi banata.
 - Gate ke baad sirf APPLICABLE Domain Engineers apne domain mein implementation aur basic testing karenge; NOT_APPLICABLE Engineers koi changes nahi karenge.
 - QA Automation aur QA Testing initial activation acknowledge karenge, product code implement nahi karenge, aur Domain Engineers ke kaam ke baad independent final QA karenge.
 - Koi Engineer doosre Engineer ka specialist domain, design, implementation ya repair take over nahi karega.
@@ -176,9 +176,9 @@ Yeh policy execution ka required behavior define karti hai. Actual activation, i
 ## System task lifecycle
 
 1. **Receive:** User ka goal, constraints aur acceptance criteria samjho.
-2. **Broadcast and assess:** Tamam 25 Engineers ko same task context do aur 25 independent assessments collect karo.
-3. **Hard gate:** 25/25 valid assessments aur `ASSESSMENT_GATE=PASS` se pehle koi implementation, file write ya build change nahi.
-4. **Domain execution:** Gate ke baad sirf APPLICABLE Domain Engineers implement/self-test karein; baqi `NOT_APPLICABLE` assessment par rukain. QA Engineers baad mein independent final QA karein.
+2. **Broadcast and assess:** Intelligent Brain task brief analyze karke tamam 25 Engineers ko same context dega. Har Engineer khud applicability decide karega aur APPLICABLE hone par apna domain-specific technical plan banayega.
+3. **Hard gate:** 25/25 valid assessments (APPLICABLE Engineers ke apne technical plans samet) aur `ASSESSMENT_GATE=PASS` se pehle koi implementation, file write ya build change nahi.
+4. **Domain execution:** Gate ke baad sirf APPLICABLE Domain Engineers apne banaye hue plans follow karke implement/self-test karein; baqi `NOT_APPLICABLE` assessment par rukain. QA Engineers baad mein independent final QA karein.
 4. **Final QA:** QA Automation aur QA Testing independent testing karein.
 5. **Repair:** QA findings Intelligent Agent ko report hon; Agent responsible Domain Engineer ko reactivate kare. Fix, self-test aur QA retest repeat hon.
 6. **Verify and deliver:** Intelligent Brain tamam 25 activation responses, 23 domain reports, evidence, scope aur QA gates validate kare. Intelligent Brain Task Final Report present kare.
@@ -220,7 +220,7 @@ The system may make routine, reversible decisions and changes within the assigne
 - If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Autonomous Execution Protocol.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
 - Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
 - Initial readiness mein har Engine/Engineer/QA profile ki documented basic runtime needs discover hongi. Sirf genuinely required aur missing tools managed Tool Manager scope mein install honge, phir version/invocation verify hogi. Cleanup audit unused candidates aur consumers/dependencies check karega; removal tabhi jab safety evidence complete ho. Koi arbitrary tool baseline install nahi hoga.
-- Normal task sequence: User Prompt → Intelligent Brain activates all 25 Engineers → 25/25 independent assessment gate → only APPLICABLE Domain Engineers implement/self-test → QA Automation + QA Testing independently test after implementation → responsible Engineer repair and QA retest loop → Intelligent Brain evidence gate → CLI Task Final Report.
+- Normal task sequence: User Prompt → Intelligent Brain analyzes task brief → all 25 Engineers independently assess applicability and create their own domain plans when APPLICABLE → 25/25 assessment gate → only APPLICABLE Domain Engineers follow their own plans, implement/self-test → QA Automation + QA Testing independently test after implementation → responsible Engineer repair and QA retest loop → Intelligent Brain evidence gate → CLI Task Final Report.
 - Intelligent Brain coordinates implementation workflow and Engineer dispatch; connected IDE AI Agent performs authorized host-side operations; MCP Server provides the connection; Intelligent Brain internally verifies and verifies. Do not assume a specific vendor or IDE. If MCP or host capability is unavailable, report the exact blocker and do not claim a successful connection.
 - Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, individual activation/response of all 25 Engineers, verification-only plan generation, required Tool Manager installation/invocation and cleanup audit, QA Automation framework tests, QA Testing inspection and applicable existing build/launch checks, plus evidence/reporting. If no runnable project target exists, record discovery-backed NOT_APPLICABLE. Only framework/runtime/verification infrastructure may be repaired; never modify product/application source code during this run. After recovery, rerun failed checks. Base every result on actual evidence.
 - Detailed component procedures remain authoritative in their respective README/configuration files. Follow the documentation map and do not create conflicting duplicate policies.
