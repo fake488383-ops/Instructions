@@ -989,6 +989,41 @@ class AutonomousRecoveryControllerTests(unittest.TestCase):
         })
         self.assertIsNone(blocker)
 
+class VerifiedLessonLearningTests(unittest.TestCase):
+    def test_only_fully_verified_lessons_are_persisted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "VerifiedLessons.json"
+            lesson = Brain.record_verified_lesson(
+                "A verified recovery insight",
+                scope="Intelligent Brain dispatcher",
+                evidence=["before/after test output", "QA retest output"],
+                focused_tests="PASS",
+                regression_tests="PASS",
+                independent_qa="PASS",
+                brain_audit="PASS",
+                path=target,
+            )
+            stored = Brain.load_verified_lessons(target)
+            self.assertEqual(len(stored), 1)
+            self.assertEqual(stored[0]["lesson_id"], lesson["lesson_id"])
+            self.assertEqual(stored[0]["reuse_policy"], "REVALIDATE_AGAINST_CURRENT_PROJECT_BEFORE_USE")
+
+    def test_unverified_lesson_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "VerifiedLessons.json"
+            with self.assertRaises(PermissionError):
+                Brain.record_verified_lesson(
+                    "Unverified insight",
+                    scope="Brain",
+                    evidence=["test failed"],
+                    focused_tests="FAIL",
+                    regression_tests="PASS",
+                    independent_qa="PASS",
+                    brain_audit="PASS",
+                    path=target,
+                )
+            self.assertEqual(Brain.load_verified_lessons(target), [])
+
 
 if __name__ == '__main__':
     unittest.main()
