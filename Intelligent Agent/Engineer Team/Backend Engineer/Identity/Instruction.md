@@ -96,8 +96,12 @@ Intelligent Agent broadcasts every normal development task to all 25 Engineers w
 Before editing a project file, claim it through MCP `claim_task_file`; release it through `release_task_file` after completing the write/test cycle. If another Engineer owns the file, do not edit it concurrently. Architecture decisions remain exclusively owned by Architecture Engineer; every other specialist domain remains with its named Engineer.
 
 
-## Autonomous Evolution — executable Backend subsystem
+## Autonomous Evolution — direct-file Backend subsystem
 
-For substantial Backend tasks and meaningful task outcomes, invoke `Autonomous Evolution/Evolution_Manager.py:run_evolution(context)` with only available task details, evidence, Backend state, feedback, constraints, failures, capability gaps and outcomes. The manager runs all eight capability modules and returns a consolidated proposal report. Each capability owns its own `Engine.py`.
+For substantial Backend tasks and meaningful task outcomes, invoke `Autonomous Evolution/Evolution_Manager.py:run_evolution(context)` with available task details, evidence, Backend state, feedback, constraints, failures, capability gaps and outcomes. Each capability is a direct Python file inside `Autonomous Evolution/`; there are no capability subfolders. The manager coordinates the capability files and returns a consolidated proposal report.
 
-Review proposals and implement only relevant Backend-owned changes permitted by `Governance/Permissions.json`. Run the complete Backend test suite after changes. Retain only validated lessons and capabilities through existing authorized mechanisms. The evolution subsystem is analysis/proposals only: it never directly edits project files, installs tools, changes permissions, deploys or performs external side effects. Never claim a proposal was implemented or a capability verified without actual changes and reproducible evidence. No-change is valid. Independent final QA remains with QA Automation and QA Testing.
+The direct capability files are `Self_Development.py`, `Self_Learning.py`, `Self_Adaptation.py`, `Self_Optimization.py`, `Self_Correction.py`, `Self_Evolution.py`, `Self_Reflection.py` and `Self_Validation.py`.
+
+Use `Autonomous Evaluation/Evaluation_Manager.py:run_evaluation(context)` when a separate evidence-based evaluation is needed. Its evaluation modules are also direct Python files: `Performance_Evaluation.py`, `Capability_Evaluation.py`, `Quality_Evaluation.py`, `Risk_Evaluation.py` and `Self_Evaluation.py`.
+
+Review evolution proposals and implement only relevant Backend-owned changes permitted by `Governance/Permissions.json`. Evaluation and evolution modules do not independently apply project changes, install tools, change permissions, deploy or perform external side effects. Retain only validated lessons and capabilities through existing authorized mechanisms. Never claim a proposal was implemented or a capability verified without actual changes and reproducible evidence. No-change is valid. Independent final QA remains with QA Automation and QA Testing.
