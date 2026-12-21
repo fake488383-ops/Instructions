@@ -124,3 +124,22 @@ python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --approval-resolve
 ```
 
 YES authorizes only the exact recorded action after revalidation and returns a same-task resume instruction. NO rejects that action; Brain must select a permitted alternative and keep the original task active where possible. Requests are durable, expire, cannot be reused, and do not bypass MCP/OS enforcement. The connected IDE client must implement the interaction loop: present the request to the user, submit YES/NO, execute the approved operation, return evidence, and continue the same task. The Brain cannot keep a stopped external IDE process alive by itself.
+
+
+## One-time standing authorization
+
+The Brain initializes a persistent, revocable standing grant in `runtime/approvals/standing_authorization.json`. Covered actions do not interrupt the user for repeated YES/NO prompts:
+
+- Project-scoped development, file operations, refactors, architecture changes and migrations, with checkpoints and rollback evidence.
+- Task-relevant tools/packages installed only into project-local or Intelligent Agent managed tool environments.
+- Project-bound MCP configuration changes in the user's OpenCode/Kilo/VS Code configuration.
+- User-level launch/stop/restart of the connected IDE and user-level environment changes, but only through capabilities actually exposed by the host.
+
+Inspect or revoke the grant:
+
+```powershell
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --standing-authorization-status
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --standing-authorization-revoke
+```
+
+This grant is not Windows administrator permission. A repository cannot silently grant UAC elevation, full-disk access, global software installation, firewall/Defender changes, credential access, or bypass MCP/OS controls. Those boundaries remain enforced by Windows and the connected IDE/MCP client. The Brain must use the granted user-level IDE/MCP scope to repair project-bound configuration or restart the IDE only if the corresponding host capability is actually exposed. If not exposed, it must checkpoint and report the exact host limitation rather than claim success.
