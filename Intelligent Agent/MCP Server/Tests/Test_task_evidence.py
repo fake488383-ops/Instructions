@@ -263,8 +263,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
+
 
 class RuntimeCheckHistoryTests(unittest.TestCase):
     def setUp(self):
@@ -290,3 +289,6 @@ class RuntimeCheckHistoryTests(unittest.TestCase):
         self.assertEqual(self.session["runtime_checks"]["qa_automation"]["evidence"], "revised failure output")
         self.assertNotIn("development_ready", self.session)
 
+
+if __name__ == "__main__":
+    unittest.main()
