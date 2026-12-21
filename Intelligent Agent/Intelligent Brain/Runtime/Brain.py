@@ -2463,7 +2463,7 @@ def get_autonomous_recovery_case(case_id: str) -> dict[str, Any]:
     return AUTONOMOUS_RECOVERY_CONTROLLER.get_case(case_id)
 
 
-# --- Autonomous Cognitive Architecture integration ---
+# --- Meta-Intelligence Domain integration ---
 COGNITIVE_ARCHITECTURE = CognitiveArchitecture()
 META_INTELLIGENCE_DOMAIN = MetaIntelligenceDomain()
 
