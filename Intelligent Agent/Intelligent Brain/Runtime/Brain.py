@@ -1356,7 +1356,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             "required": profiles_required, "present": profiles_present,
             "activated_and_responded": len(activated_roles), "activated_roles": activated_roles,
             "missing_or_failed": missing_roles,
-            "activation_policy": "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate all 25 roles, with 23 Domain Engineers independently deciding implementation and 2 QA Engineers performing final QA."
+            "activation_policy": "Initial Follow AGENTS.md readiness activates all 25 Engineers one by one for read-only domain inspection and explicit applicability/readiness reports; normal development activates all 25 roles together and requires validated 25/25 assessments before any implementation. Only applicable Domain Engineers implement; both QA Engineers perform independent final QA."
         },
         "runtime_checks": {"required": len(REQUIRED_RUNTIME_CHECKS), "passed": len(passed_runtime),
             "missing_or_failed": missing_runtime,
