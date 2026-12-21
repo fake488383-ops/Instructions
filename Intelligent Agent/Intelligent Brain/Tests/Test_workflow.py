@@ -596,12 +596,15 @@ class ReadinessGateTests(unittest.TestCase):
             "engineer_checks": {
                 role: {"status": "PASS", "recorded_at": "2026-12-16T10:02:00+00:00",
                     "evidence": __import__("json").dumps({"role": role, "result": "PASS",
-                        "execution_id": f"verify-{index}", "activation": f"ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=NOT_APPLICABLE; {role} completed read-only domain inventory",
-                        "actions": ["load role instructions", "inspect assigned domain read-only", "report applicability and no project changes"],
+                        "execution_id": f"verify-{index}", "activation_status": "ACTIVATED",
+                        "inspection": {"domain": role, "inspected_paths": [], "existing_assets": [],
+                                       "missing_items": [f"No existing {role} implementation found"]},
+                        "findings": [f"{role}: no existing domain implementation found; recorded as an inspection finding."],
+                        "actions": ["load role instructions", "activate role", "inspect assigned domain read-only", "report findings and no project changes"],
                         "checks": [{"name": "profile_read", "result": "PASS", "evidence": "Instruction file loaded"},
-                                   {"name": "role_response", "result": "PASS", "evidence": "Role-specific response received"},
-                                   {"name": "domain_inventory", "result": "PASS", "evidence": "Read-only domain inventory recorded"},
-                                   {"name": "domain_applicability", "result": "PASS", "evidence": "NOT_APPLICABLE with empty-domain rationale"},
+                                   {"name": "activation", "result": "PASS", "evidence": "Role-specific activation response received"},
+                                   {"name": "domain_inspection", "result": "PASS", "evidence": "Read-only domain inventory recorded"},
+                                   {"name": "findings_reported", "result": "PASS", "evidence": "Existing and missing domain assets reported"},
                                    {"name": "no_project_changes", "result": "PASS", "evidence": "Workspace status unchanged"}],
                         "mode": "READINESS_ONLY", "development_work_performed": False})}
                 for index, role in enumerate(readiness_manager.ENGINEER_NAMES)
@@ -660,7 +663,7 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertEqual(result["engineer_profiles"]["present"], 25)
         self.assertEqual(result["engineer_profiles"]["activated_and_responded"], 25)
         self.assertEqual(result["engineer_profiles"]["activation_policy"],
-                         "Initial Follow AGENTS.md readiness activates all 25 Engineers one by one for read-only domain inspection and applicability reports; normal development activates all 25 roles together and requires validated 25/25 assessments before implementation. Only applicable Domain Engineers implement; both QA Engineers perform independent final QA.")
+                         "Initial Follow AGENTS.md readiness broadcasts activation to all 25 Engineers simultaneously. Each independently records ACTIVATED, a read-only domain inspection and findings; no READY/NOT_READY or APPLICABLE/NOT_APPLICABLE readiness labels are used. Normal development separately collects all 25 task assessments and requires the validated 25/25 gate before implementation.")
 
     def test_missing_individual_engineer_activation_blocks_readiness(self):
         session = self._complete_session()
@@ -669,12 +672,12 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertFalse(result["development_ready"])
         self.assertIn("Robotics Engineer", result["engineer_profiles"]["missing_or_failed"])
 
-    def test_engineer_activation_requires_read_only_domain_inventory_and_applicability(self):
+    def test_engineer_activation_requires_inspection_and_findings_not_applicability_statuses(self):
         session = self._complete_session()
         import json
         item = session["engineer_checks"]["Backend Engineer"]
         evidence = json.loads(item["evidence"])
-        evidence["checks"] = [check for check in evidence["checks"] if check["name"] != "domain_inventory"]
+        evidence["checks"] = [check for check in evidence["checks"] if check["name"] != "domain_inspection"]
         item["evidence"] = json.dumps(evidence)
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
@@ -845,15 +848,18 @@ class ReadinessDispatcherTests(unittest.TestCase):
         )
         self.assertEqual(result["operation"], "GENERATE_AND_RECORD_READINESS_PLAN")
 
-    def test_dispatcher_activates_engineers_one_at_a_time_in_roster_order(self):
+    def test_dispatcher_activates_all_missing_engineers_in_parallel(self):
         result = Brain.dispatch_next_readiness_action(
             readiness={"local_audit_status": "PASS", "engineer_profiles": {"missing_or_failed": ["Architecture Engineer", "UI-UX Engineer"]},
                        "runtime_checks": {"missing_or_failed": []}, "development_ready": False},
             session={"agent_connection": {"verified_at": "2026-12-20T00:00:00+00:00"},
                      "local_audit": {"status": "PASS"}, "runtime_checks": {}, "engineer_checks": {}},
         )
-        self.assertEqual(result["engineer"], "Architecture Engineer")
-        self.assertEqual(result["mcp_sequence"][0]["tool"], "get_engineer_instructions")
+        self.assertEqual(result["operation"], "ACTIVATE_AND_INSPECT_ALL_25_ENGINEERS_IN_PARALLEL_READ_ONLY")
+        self.assertEqual(result["dispatch_mode"], "PARALLEL")
+        self.assertEqual(result["engineers_to_activate"], ["Architecture Engineer", "UI-UX Engineer"])
+        self.assertEqual(len(result["parallel_mcp_requests"]), 2)
+        self.assertTrue(all(item["tool"] == "get_engineer_instructions" for item in result["parallel_mcp_requests"]))
 
     def test_dispatcher_routes_failed_runtime_check_to_recovery(self):
         result = Brain.dispatch_next_readiness_action(
