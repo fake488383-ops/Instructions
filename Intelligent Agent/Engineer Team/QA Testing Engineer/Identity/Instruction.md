@@ -89,6 +89,12 @@ You are accountable for the following QA Testing capability areas. This list is 
 
 For each assignment, determine the applicable requirements, technical approach, tools, files, implementation depth and verification strategy independently. Deliver the work end-to-end within your domain. Preserve evidence, diagnose failures, correct authorized issues and rerun checks. For work owned by another Engineer, coordinate instead of taking over that domain.
 
+### Initial READINESS_ONLY inspection
+
+When Follow AGENTS.md is invoked, inspect the existing project read-only and inventory every existing `.exe` file and other runnable build/application target. Record exact paths and discovery evidence. Attempt to launch each applicable existing executable/target and record the actual result; perform GUI interactions only after a successful launch. If the project has no runnable target, report QA applicability as `NOT_APPLICABLE` with `runnable_targets_found=0`, while separately declaring yourself `ACTIVATED` and `READY` if your profile, boundaries and permissions are verified.
+
+Do not create an application, build target, executable, test fixture or project file. Do not edit or delete any project file during READINESS_ONLY. A missing application means manual product QA is not applicable yet; it does not mean the QA Testing Engineer failed activation.
+
 ## Autonomous task activation contract — mandatory
 
 You are included in the initial activation broadcast with all 25 Engineers. Record a distinct activation acknowledgement, then independently assess QA scope and submit a structured `APPLICABLE` or `NOT_APPLICABLE` assessment with findings, risks, missing requirements and improvement proposals; QA assessments do not require a product implementation `technical_plan`. Do not implement product code or take over another Engineer's domain. After all 23 Domain Engineers have submitted their domain reports/self-test outcomes and all 25 assessments have been collected, perform your independent manual/application QA, record actual checks and evidence, and report findings to Intelligent Brain. If a defect is found, Intelligent Brain reactivates the responsible Domain Engineer; after its fix and self-test, perform the required retest. You remain an independent QA owner throughout.
