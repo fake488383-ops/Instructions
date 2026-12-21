@@ -1,5 +1,6 @@
 """Autonomous Evolution for Cross-Platform Engineer; domain-specific, evidence-gated and non-self-modifying."""
 from pathlib import Path
+import importlib.util
 import json, sqlite3
 
 DOMAIN="Cross-Platform"
@@ -30,15 +31,50 @@ def _memory(context):
         if isinstance(metrics,dict) and metrics: db.execute("INSERT INTO performance(task,metrics) VALUES(?,?)",(task,json.dumps(metrics)))
         return {"saved":True,"experience_id":cur.lastrowid,"verified_lessons_saved":lessons}
 
+
+def run_capability(name, context):
+    """Load and execute one domain-owned capability module by its exact filename."""
+    if name not in CAPABILITIES:
+        raise ValueError(f"Unknown capability: {name}")
+    module_path = Path(__file__).resolve().parent / f"{name}.py"
+    if not module_path.is_file():
+        raise FileNotFoundError(f"Capability module missing: {module_path.name}")
+    spec = importlib.util.spec_from_file_location(f"_evolution_{DOMAIN}_{name}", module_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load capability module: {name}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if getattr(module, "CAPABILITY", None) != name or getattr(module, "DOMAIN", None) != DOMAIN:
+        raise RuntimeError(f"Capability identity/domain validation failed: {name}")
+    return module.analyze(context)
+
 def run_evolution(context):
-    if not isinstance(context,dict): raise TypeError("context must be a dictionary")
-    if context.get("domain",DOMAIN)!=DOMAIN: raise ValueError("Cross-domain Autonomous Evolution request rejected")
-    if not context.get("task") and not context.get("evidence"): raise ValueError("Task or evidence is required")
-    evidence=context.get("evidence",[]); task=context.get("task","")
-    results=[]
-    for name in CAPABILITIES:
-        results.append({"capability":name,"domain":DOMAIN,"guidance":CAPABILITY_GUIDANCE[name],"domain_scope":DOMAIN_PROFILE,"task":task,"evidence_references":evidence,"proposals":[{"type":name,"action":"Assess and propose only","acceptance":"Responsible Engineer implements within authorization and supplies reproducible verification evidence."}]})
-    validation={"valid":all(x.get("domain")==DOMAIN and x.get("capability") in CAPABILITIES for x in results),"evidence_present":bool(evidence),"execution_claimed":False,"errors":[]}
-    saved=_memory(context)
-    proposals=bool(task or evidence)
-    return {"domain":DOMAIN,"status":"PROPOSALS_READY_FOR_ENGINEER_REVIEW" if validation["valid"] and proposals else "REJECTED","modules_executed":CAPABILITIES,"domain_profile":DOMAIN_PROFILE,"results":results,"validation":validation,"memory":saved,"execution_boundary":"Analysis and evidence-backed memory only; connected IDE agent performs authorized implementation and actual tests."}
+    if not isinstance(context, dict):
+        raise TypeError("context must be a dictionary")
+    if context.get("domain", DOMAIN) != DOMAIN:
+        raise ValueError("Cross-domain Autonomous Evolution request rejected")
+    if not context.get("task") and not context.get("evidence"):
+        raise ValueError("Task or evidence is required")
+    selected = context.get("capabilities", CAPABILITIES)
+    if not isinstance(selected, list) or not selected:
+        raise ValueError("capabilities must be a non-empty list")
+    if len(set(selected)) != len(selected) or any(name not in CAPABILITIES for name in selected):
+        raise ValueError("Unknown or duplicate capability requested")
+    results = [run_capability(name, context) for name in selected]
+    valid = all(
+        item.get("domain") == DOMAIN
+        and item.get("capability") in selected
+        and item.get("execution_claimed") is False
+        for item in results
+    )
+    saved = _memory(context)
+    return {
+        "domain": DOMAIN,
+        "status": "MODULES_EXECUTED" if valid else "VALIDATION_FAILED",
+        "modules_executed": [item["capability"] for item in results],
+        "domain_profile": DOMAIN_PROFILE,
+        "results": results,
+        "validation": {"valid": valid, "evidence_present": bool(context.get("evidence")), "execution_claimed": False},
+        "memory": saved,
+        "execution_boundary": "Capability modules perform bounded analysis and planning; connected IDE agent performs authorized implementation and actual tests."
+    }
