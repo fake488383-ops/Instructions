@@ -96,7 +96,7 @@ Routine project-scoped file operations and declared test/build/diagnostic comman
 - `Identity/` — identity, instructions and capability contract.
 - `Governance/` — configuration and permission boundaries.
 - `Knowledge/` — evidence-verified reusable lessons.
-- `Tests/` — Brain, workflow, recovery, cognitive architecture and autonomous execution controller regression suites.
+- `Tests/` — Brain, workflow, recovery, cognitive architecture, autonomous execution controller and approval manager regression suites.
 - `runtime/` — generated operational state, capability registry and checkpoints.
 
 Plans, file presence and PASS labels are not proof of execution. Every claimed operation requires fresh, inspectable host/MCP evidence.
