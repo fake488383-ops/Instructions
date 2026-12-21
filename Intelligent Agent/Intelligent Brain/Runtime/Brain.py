@@ -27,6 +27,8 @@ ENGINEERS = [
 ]
 DOMAIN_ENGINEERS = ENGINEERS[:23]
 QA_AUTO, QA_TEST = ENGINEERS[23], ENGINEERS[24]
+# Preserve the canonical role name while matching the existing repository folder.
+ENGINEER_FOLDER_MAP = {"Geospatial Engineer": "Geospatial Systems Engineer"}
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat()
@@ -57,7 +59,8 @@ def save(db, state):
 def start(task, project_root):
     if not task.strip():
         raise ValueError("Task cannot be empty.")
-    missing = [n for n in ENGINEERS if not (TEAM_DIR / n).is_dir()]
+    missing = [n for n in ENGINEERS
+               if not (TEAM_DIR / ENGINEER_FOLDER_MAP.get(n, n)).is_dir()]
     if missing:
         raise ValueError("25-Engineer inventory mismatch: " + ", ".join(missing))
     tid, now = uuid.uuid4().hex, timestamp()
