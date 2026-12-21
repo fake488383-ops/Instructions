@@ -2434,9 +2434,12 @@ def main() -> int:
     parser.add_argument("--cognitive-status", action="store_true", help="Show Autonomous Cognitive Architecture and registered capabilities")
     parser.add_argument("--autonomy-contract", action="store_true", help="Emit the Brain-owned autonomous execution contract for the connected IDE AI Agent")
     parser.add_argument("--autonomy-mcp-tools", nargs="*", help="Supply the exact MCP tool names exposed in this live IDE session")
+    parser.add_argument("--record-action-result", nargs=4, metavar=("ACTION_ID", "STRATEGY_FINGERPRINT", "STATUS", "EVIDENCE"), help="Persist an actual action result and enforce anti-loop strategy changes")
     args = parser.parse_args()
 
-    if args.autonomy_contract:
+    if args.record_action_result:
+        result = record_autonomous_action_result(*args.record_action_result)
+    elif args.autonomy_contract:
         result = get_autonomous_execution_contract(args.autonomy_mcp_tools)
     elif args.cognitive_status:
         result = get_cognitive_architecture_status()
@@ -2455,7 +2458,7 @@ def main() -> int:
     elif args.prompt:
         result = prepare_workflow(args.prompt)
     else:
-        parser.error("Provide a prompt, --task-status TASK_ID, --cognitive-status, --readiness-plan, --readiness-next, --readiness-status, or a recovery option.")
+        parser.error("Provide a prompt, --task-status TASK_ID, --cognitive-status, --autonomy-contract, --record-action-result, --readiness-plan, --readiness-next, --readiness-status, or a recovery option.")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
