@@ -41,11 +41,15 @@ async def submit_task(task: str, project_root: str = "") -> dict[str, Any]:
 
 @mcp.tool()
 async def submit_engineer_assessment(
-    task_id: str, engineer: str, decision: str, reason: str, scope: str = ""
+    task_id: str, engineer: str, decision: str, reason: str, scope: str = "",
+    findings: list[str] | None = None, risks: list[str] | None = None,
+    dependencies: list[str] | None = None, recommendations: list[str] | None = None
 ) -> dict[str, Any]:
     """Record ACCEPT/REJECT; no implementation until all 25 assessments arrive."""
     return await forward("POST", f"/tasks/{task_id.strip()}/assessments", {
-        "engineer": engineer, "decision": decision, "reason": reason, "scope": scope
+        "engineer": engineer, "decision": decision, "reason": reason, "scope": scope,
+        "findings": findings or [], "risks": risks or [],
+        "dependencies": dependencies or [], "recommendations": recommendations or []
     })
 
 @mcp.tool()
@@ -67,6 +71,13 @@ async def submit_qa_result(
         "engineer": engineer, "result": result, "evidence": evidence,
         "defect_owner": defect_owner
     })
+
+@mcp.tool()
+async def get_task_report(task_id: str) -> dict[str, Any]:
+    """Return the task completion report table and workflow history."""
+    if not task_id.strip():
+        return {"status": "error", "code": "EMPTY_TASK_ID"}
+    return await forward("GET", f"/tasks/{task_id.strip()}/report")
 
 @mcp.tool()
 async def get_task_status(task_id: str) -> dict[str, Any]:

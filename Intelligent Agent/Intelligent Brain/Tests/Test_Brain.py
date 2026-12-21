@@ -109,6 +109,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED_NO_APPLICABLE_ENGINEER")
         self.assertEqual(result["implementation_dispatch"], [])
 
+    def test_assessment_stores_domain_findings(self):
+        brain.assessment(self.task_id, "Backend Engineer", "ACCEPT", "Backend task", "API",
+                         ["API endpoint required"], ["Input validation risk"],
+                         ["Database schema"], ["Add request validation"])
+        stored = brain.status(self.task_id)["assessments"]["Backend Engineer"]
+        self.assertEqual(stored["findings"], ["API endpoint required"])
+        self.assertEqual(stored["risks"], ["Input validation risk"])
+
+    def test_completion_report_is_structured(self):
+        result = brain.report(self.task_id)
+        self.assertEqual(result["completion_table"][0]["result"], "0/25")
+        self.assertEqual(result["status"], "ASSESSMENT_PENDING")
+
     def test_assessment_gate_cannot_be_skipped(self):
         with self.assertRaises(ValueError):
             brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))

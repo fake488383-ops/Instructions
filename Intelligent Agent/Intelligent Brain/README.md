@@ -5,7 +5,7 @@ Intelligent Brain is the single workflow controller inside Intelligent Agent. It
 ## Mandatory workflow
 
 1. Every task is dispatched for independent assessment to exactly 25 Engineers, including both QA Engineers.
-2. Each Engineer submits exactly one ACCEPT/REJECT with a reason. ACCEPT requires exact in-domain scope, risks and dependencies. No implementation before 25/25.
+2. Each Engineer submits exactly one ACCEPT/REJECT with a reason. ACCEPT requires exact in-domain scope; findings, risks, dependencies and recommendations are stored in the assessment. No implementation before 25/25.
 3. If all 25 REJECT, status is BLOCKED_NO_APPLICABLE_ENGINEER.
 4. Only ACCEPTed domain Engineers among the first 23 may implement. REJECTed Engineers and QA Engineers cannot submit implementation results.
 5. Each implementing Engineer owns its domain implementation, tests, correction and evidence-backed PASS.
@@ -35,7 +35,7 @@ Create task: POST /tasks with task and optional project_root.
 Submit assessments: POST /tasks/{task_id}/assessments.
 Submit domain results: POST /tasks/{task_id}/engineer-results.
 Submit QA results: POST /tasks/{task_id}/qa-results.
-Read task state: GET /tasks/{task_id}.
+Read task state: GET /tasks/{task_id}.\nGet the Task Final Report: GET /tasks/{task_id}/report (also exposed as MCP tool get_task_report).
 
 QA Automation must PASS before QA Testing can submit. QA FAIL requires defect_owner to identify an ACCEPTed domain Engineer.
 

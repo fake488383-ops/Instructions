@@ -84,7 +84,7 @@ def validate_evidence(value: Any, label: str):
         isinstance(x, str) and x.strip() for x in commands
     ):
         raise ValueError(label + " evidence requires actual executed commands.")
-    if value.get("exit_code") != 0:
+    if type(value.get("exit_code")) is not int or value.get("exit_code") != 0:
         raise ValueError(label + " evidence requires exit_code=0.")
     checks = value.get("checks")
     if not isinstance(checks, list) or not checks:
@@ -136,7 +136,7 @@ def start(task, project_root=""):
     }
 
 
-def assessment(task_id, engineer, decision, reason, scope=""):
+def assessment(task_id, engineer, decision, reason, scope="", findings=None, risks=None, dependencies=None, recommendations=None):
     decision = decision.upper() if isinstance(decision, str) else ""
     if engineer not in ENGINEERS or decision not in ("ACCEPT", "REJECT"):
         raise ValueError("Invalid Engineer or decision.")
@@ -144,6 +144,9 @@ def assessment(task_id, engineer, decision, reason, scope=""):
         raise ValueError("Assessment reason is required.")
     if decision == "ACCEPT" and (not isinstance(scope, str) or not scope.strip()):
         raise ValueError("ACCEPT requires explicit in-domain scope.")
+    details = {"findings": findings or [], "risks": risks or [], "dependencies": dependencies or [], "recommendations": recommendations or []}
+    if any(not isinstance(v, list) or any(not isinstance(x, str) or not x.strip() for x in v) for v in details.values()):
+        raise ValueError("Findings, risks, dependencies and recommendations must be lists of non-empty strings.")
     with connect() as db:
         s = load(db, task_id)
         if s["status"] != "ASSESSMENT_PENDING":
@@ -152,7 +155,7 @@ def assessment(task_id, engineer, decision, reason, scope=""):
             raise ValueError("Duplicate assessment rejected.")
         s["assessments"][engineer] = {
             "decision": decision, "reason": reason.strip(),
-            "scope": scope.strip() if isinstance(scope, str) else "", "at": now()
+            "scope": scope.strip() if isinstance(scope, str) else "", **details, "at": now()
         }
         count = sum(x["decision"] != "PENDING" for x in s["assessments"].values())
         accepted = [n for n, x in s["assessments"].items() if x["decision"] == "ACCEPT"]
@@ -256,6 +259,25 @@ def status(task_id):
         return load(db, task_id)
 
 
+def report(task_id):
+    state = status(task_id)
+    received = sum(x["decision"] != "PENDING" for x in state["assessments"].values())
+    accepted = [n for n, x in state["assessments"].items() if x["decision"] == "ACCEPT"]
+    rejected = [n for n, x in state["assessments"].items() if x["decision"] == "REJECT"]
+    rows = [
+        {"item": "Assessment gate", "result": f"{received}/25", "status": "PASS" if received == 25 else "PENDING"},
+        {"item": "Accepted domain Engineers", "result": accepted, "status": "RECORDED" if received == 25 else "PENDING"},
+        {"item": "Rejected Engineers", "result": rejected, "status": "RECORDED" if received == 25 else "PENDING"},
+        {"item": "Engineer implementation", "result": state["engineer_results"], "status": "RECORDED"},
+        {"item": "QA Automation", "result": state["qa"][QA_AUTO]["status"], "status": state["qa"][QA_AUTO]["status"]},
+        {"item": "QA Testing", "result": state["qa"][QA_TEST]["status"], "status": state["qa"][QA_TEST]["status"]},
+        {"item": "Repair owner", "result": state["repair_owner"], "status": "OPEN" if state["repair_owner"] else "NONE"},
+        {"item": "Final task", "result": state["status"], "status": "PASS" if state["status"] == "TASK_PASS" else "NOT_PASS"},
+    ]
+    return {"task_id": task_id, "task": state["task"], "status": state["status"],
+            "completion_table": rows, "history": state["history"]}
+
+
 def main():
     p = argparse.ArgumentParser(description="Intelligent Brain workflow controller")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -266,6 +288,8 @@ def main():
     for k in ("task-id", "engineer", "decision", "reason"):
         x.add_argument("--" + k, required=True)
     x.add_argument("--scope", default="")
+    for k in ("findings", "risks", "dependencies", "recommendations"):
+        x.add_argument("--" + k, default="[]")
     x = sub.add_parser("engineer-result")
     for k in ("task-id", "engineer", "result", "evidence"):
         x.add_argument("--" + k, required=True)
@@ -280,7 +304,9 @@ def main():
         if a.cmd == "start":
             out = start(a.task, a.project_root)
         elif a.cmd == "assessment":
-            out = assessment(a.task_id, a.engineer, a.decision, a.reason, a.scope)
+            out = assessment(a.task_id, a.engineer, a.decision, a.reason, a.scope,
+                json.loads(a.findings), json.loads(a.risks), json.loads(a.dependencies),
+                json.loads(a.recommendations))
         elif a.cmd == "engineer-result":
             out = engineer_result(a.task_id, a.engineer, a.result, json.loads(a.evidence))
         elif a.cmd == "qa-result":

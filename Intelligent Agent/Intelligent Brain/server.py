@@ -65,6 +65,11 @@ class Handler(BaseHTTPRequestHandler):
                 "assessment_gate": "25/25", "qa_sequence": [Brain.QA_AUTO, Brain.QA_TEST],
                 "execution_boundary": "connected IDE agent executes; Brain coordinates",
             })
+        elif path.startswith("/tasks/") and path.endswith("/report"):
+            try:
+                self.send_json(200, {"status": "success", "report": Brain.report(path.split("/")[-2])})
+            except ValueError as e:
+                self.send_json(404, {"status": "error", "message": str(e)})
         elif path.startswith("/tasks/"):
             try:
                 self.send_json(200, {"status": "success", "task": Brain.status(path.split("/")[-1])})
@@ -86,7 +91,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = Brain.start(data.get("task", ""), data.get("project_root", ""))
             elif len(parts) == 3 and parts[0] == "tasks" and parts[2] == "assessments":
                 result = Brain.assessment(parts[1], data.get("engineer", ""),
-                    data.get("decision", ""), data.get("reason", ""), data.get("scope", ""))
+                    data.get("decision", ""), data.get("reason", ""), data.get("scope", ""),
+                    data.get("findings"), data.get("risks"), data.get("dependencies"),
+                    data.get("recommendations"))
             elif len(parts) == 3 and parts[0] == "tasks" and parts[2] == "engineer-results":
                 result = Brain.engineer_result(parts[1], data.get("engineer", ""),
                     data.get("result", ""), data.get("evidence"))
