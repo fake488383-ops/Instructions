@@ -1,4 +1,4 @@
-"""Autonomous Cognitive Architecture for the Intelligent Brain.
+"""Meta-Intelligence Domain Architecture for the Intelligent Brain.
 
 This module provides one unified capability model. Built-in cognitive capabilities
 are always part of the architecture; new capabilities move through a proposal,
@@ -19,7 +19,7 @@ COGNITIVE_ROOT = BRAIN_ROOT / "runtime" / "cognitive"
 REGISTRY_PATH = COGNITIVE_ROOT / "capability_registry.json"
 PROPOSALS_PATH = COGNITIVE_ROOT / "capability_proposals.json"
 
-ARCHITECTURE_NAME = "Autonomous Cognitive Architecture"
+ARCHITECTURE_NAME = "Meta-Intelligence Domain"
 
 CORE_CAPABILITIES = (
     {"id": "autonomous_reasoning", "name": "Autonomous Reasoning", "purpose": "Analyze context, evidence and alternatives independently."},
@@ -68,7 +68,7 @@ def _valid_text(value: Any) -> bool:
 
 
 class CognitiveArchitecture:
-    """Single capability architecture and controlled capability lifecycle."""
+    """Meta-Intelligence capability registry with controlled capability lifecycle."""
 
     def __init__(self, root: str | Path | None = None) -> None:
         self.root = Path(root).expanduser().resolve() if root else COGNITIVE_ROOT
@@ -167,3 +167,7 @@ class CognitiveArchitecture:
         _atomic_write(self.registry_path, registry)
         _atomic_write(self.proposals_path, proposals)
         return {"status": "ACTIVATED", "capability": active}
+
+
+# Backward-compatible public name: existing Brain integrations keep working.
+MetaIntelligenceCapabilityArchitecture = CognitiveArchitecture
