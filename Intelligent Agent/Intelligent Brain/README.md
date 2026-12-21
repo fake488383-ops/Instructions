@@ -119,3 +119,14 @@ python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --standing-authori
 ```
 
 This grant is not Windows administrator permission. Repository policy cannot silently grant UAC elevation, full-disk access, global software installation, firewall/Defender changes, credential access, or bypass MCP/OS controls. Windows and the connected IDE/MCP client continue enforcing those boundaries. The Brain must use the standing grant to repair project-bound MCP configuration or restart the IDE only when the corresponding host capability is actually exposed. If not exposed, it must checkpoint and report the precise host limitation rather than claim success.
+
+
+## Brain-owned Autonomous Recovery Lifecycle
+
+The Intelligent Brain owns the complete recovery lifecycle through `Runtime/AutonomousRecoveryController.py`. This is an internal Brain mechanism, not a separate authority and not an MCP Server responsibility.
+
+Lifecycle: `DETECT → DIAGNOSE → PLAN → EXECUTE → FOCUSED/REGRESSION TESTS → INDEPENDENT QA → BRAIN AUDIT → COMPLETE`. Failed actions return to diagnosis and require a materially different strategy; repeated identical failed strategies are rejected. Recovery state is checkpointed under `Intelligent Brain/runtime/recovery/` and can resume by case ID.
+
+The connected IDE AI Agent performs actual host/file/command operations and returns evidence. If its execution capability is unavailable, Brain preserves the case and reports `WAITING_FOR_EXECUTOR_CAPABILITY`; it must not pretend that it can restart an unavailable client. Only a structured, evidence-backed external hard blocker can enter `HARD_BLOCKED`. Recovery attempts are bounded to prevent infinite unsafe loops.
+
+CLI: `--recovery-start "failure description" INTELLIGENT_AGENT_FRAMEWORK`, then `--recovery-case-next CASE_ID`; after the IDE agent executes the directive, submit the actual result with `--recovery-record CASE_ID ACTION STRATEGY STATUS "evidence" "{...details...}"`. Use `--recovery-case-status CASE_ID` to inspect the checkpoint.
