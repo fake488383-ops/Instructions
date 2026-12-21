@@ -900,8 +900,7 @@ class ReadinessDispatcherTests(unittest.TestCase):
         self.assertNotEqual(result["state"], "COMPLETE")
 
 
-if __name__ == '__main__':
-    unittest.main()
+
 
 
 class AutonomousRecoveryControllerTests(unittest.TestCase):
@@ -970,3 +969,6 @@ class AutonomousRecoveryControllerTests(unittest.TestCase):
         history = Brain._readiness_recovery_history(session, "qa_automation")
         self.assertFalse(history["no_progress_detected"])
 
+
+if __name__ == '__main__':
+    unittest.main()
