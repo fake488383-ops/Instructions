@@ -1745,13 +1745,18 @@ def _readiness_recovery_contract() -> dict[str, Any]:
             "Keep project source, AGENTS.md and unrelated files unchanged. Only framework/runtime/verification infrastructure and its tests/configuration may be repaired.",
             "If the project is empty or has no runnable target, QA Testing records discovery evidence and NOT_APPLICABLE rather than inventing a build.",
             "If the project is empty, report three next-step choices: provide existing project files, separately authorize a new development task, or leave the project empty. Do not choose or start one automatically.",
-            "Use bounded retries and checkpoints. If a genuine external blocker remains, record exact evidence and preserve NOT READY.",
+            "Use unbounded evidence-driven recovery for recoverable failures, with a new diagnosis/strategy per attempt, timeouts, backoff, resource limits, durable checkpoints and no-progress detection. Pause only for a proven hard blocker or unsafe action.",
             "Never claim READY while any required check is failed, blocked, missing, stale or unsupported by evidence.",
             "After all verification gates pass, stop and wait for a separate user-authorized development task."
         ],
         "retry_policy": {
+            "mode": "UNBOUNDED_EVIDENCE_DRIVEN_RECOVERY",
+            "fixed_retry_limit": None,
             "unbounded_identical_retries": False,
-            "required_before_retry": "New diagnosis and a meaningful framework-only corrective change or documented environment change",
+            "required_before_retry": "Persist new diagnosis evidence and select a materially different repair/test strategy; never replay an unchanged failed action.",
+            "required_cycle": ["detect_failure", "capture_logs_and_exact_output", "classify_root_cause_and_owner", "plan_repair", "execute_authorized_repair", "owner_self_test", "targeted_retest", "relevant_regression_tests", "independent_QA_retest", "persist_fresh_evidence", "fresh_Brain_reaudit"],
+            "continuation_rule": "The connected IDE AI Agent must keep invoking the next Brain action and executing it without returning control to the user while the Brain state is recoverable and non-terminal.",
+            "terminal_states": ["COMPLETE", "HARD_BLOCKED"],
             "completion_condition": "All mandatory applicable readiness checks have fresh evidence-backed PASS; only genuinely inapplicable application checks may be NOT_APPLICABLE with discovery evidence.",
             "hard_blocker_behavior": "Report exact blocker and unperformed checks, preserve NOT READY, and resume when the missing capability becomes available."
         },
@@ -1972,6 +1977,22 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "execution_claim": "This is an executable verification handoff, not evidence that checks have already passed. Product development is explicitly prohibited during this sequence."
     }
 
+def _readiness_record_requires_recovery(check_name: str, record: Any) -> tuple[bool, str]:
+    """Treat failed, blocked, stale or malformed recorded evidence as a recovery trigger."""
+    if not isinstance(record, dict):
+        return False, ""
+    status = str(record.get("status", "")).upper()
+    if status in {"FAIL", "BLOCKED", "ERROR"}:
+        return True, f"Persisted runtime check status is {status}."
+    if status == "PASS":
+        return True, "A PASS record exists but Brain rejected its freshness or evidence contract."
+    if status == "NOT_APPLICABLE" and check_name not in {
+        "qa_testing", "desktop_application_launch_and_gui_smoke_test"
+    }:
+        return True, "NOT_APPLICABLE is not permitted for this mandatory runtime check."
+    return False, ""
+
+
 def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                                     session: dict[str, Any] | None = None) -> dict[str, Any]:
     """Return one evidence-driven next action; the connected IDE agent executes it."""
@@ -1983,7 +2004,7 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
             "state": "ACTION_REQUIRED", "action_id": "readiness:connect",
             "owner": "Connected IDE AI Agent", "operation": "VERIFY_LIVE_MCP_CONNECTION",
             "mcp_calls": [{"tool": "verify_agent_connection", "arguments": {"client_name": AI_AGENT_NAME}}],
-            "then": "Call Brain.py --readiness-next again."
+            "then": "Execute this action, persist actual evidence, then immediately call Brain.py --readiness-next again. Continue until COMPLETE or a proven HARD_BLOCKED state; do not return control to the user after a recoverable failure."
         }
     if current.get("local_audit_status") != "PASS":
         return {
@@ -2054,20 +2075,37 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
     if missing_runtime:
         check_name = missing_runtime[0]
         existing = runtime_records.get(check_name, {})
-        if isinstance(existing, dict) and str(existing.get("status", "")).upper() in {"FAIL", "BLOCKED"}:
+        recovery_required, recovery_reason = _readiness_record_requires_recovery(check_name, existing)
+        if recovery_required:
             return {
                 "state": "RECOVERY_REQUIRED", "action_id": "readiness:recover:" + check_name,
                 "owner": "Intelligent Brain", "operation": "DIAGNOSE_REPAIR_SELF_TEST_QA_RETEST_REAUDIT",
-                "failed_check": check_name, "failure_evidence": existing.get("evidence", ""),
+                "failed_check": check_name, "failure_evidence": existing.get("evidence", "") if isinstance(existing, dict) else "",
+                "recovery_reason": recovery_reason,
                 "ownership_policy": classify_issue(None, "intelligent_agent_framework"),
+                "retry_policy": {
+                    "fixed_retry_limit": None,
+                    "no_identical_retries": True,
+                    "next_attempt_requires": "Fresh diagnosis evidence and a materially changed repair or verification strategy.",
+                    "continue_until": ["All mandatory checks have fresh PASS evidence", "A genuine external/authority/safety hard blocker is proven"],
+                    "checkpoint_after_each_attempt": True
+                },
                 "required_sequence": [
-                    "Diagnose actual failure from command output/logs and classify the root cause as project-domain or Intelligent Agent operational.",
-                    "If the defect is in Intelligent Agent/MCP/activation/dispatcher/evidence/state/readiness infrastructure, Intelligent Brain owns and drives the repair; do not route it to an unrelated Domain Engineer.",
-                    "If evidence proves an existing product/application defect, identify its exact Domain Engineer for DIAGNOSTIC_ONLY analysis; product source repair is forbidden during READINESS_ONLY.",
-                    "Connected IDE AI Agent executes only the authorized host/file/command operations dispatched by Brain; MCP Server remains a passive gateway.",
-                    "Run owner self-test, targeted QA retest and relevant regression tests within READINESS_ONLY scope.",
-                    "Persist fresh execution evidence, run a fresh Brain audit and request the next action."
+                    "Capture exact failed commands, tracebacks/logs, exit codes, environment and affected files; preserve original failure evidence.",
+                    "Diagnose root cause and classify ownership. Brain/runtime/MCP/dispatcher/evidence/test-harness defects remain owned by Intelligent Brain; product defects go only to their exact Domain Engineer.",
+                    "Create a minimal, reversible repair plan, inspect the current diff and preserve protected files and domain boundaries.",
+                    "Connected IDE AI Agent executes the authorized repair; MCP Server remains a passive connection/capability/evidence gateway.",
+                    "Run the repair owner's self-tests, then targeted tests, relevant regression tests and independent QA retests.",
+                    "If any check still fails, compare new evidence, revise the diagnosis/strategy and continue; do not return control to the user merely because an attempt failed.",
+                    "Persist fresh attempt evidence and invoke a fresh Brain audit, then immediately request and execute the next Brain action."
                 ],
+                "continuation": {
+                    "required": True,
+                    "next_command": "python \"Intelligent Agent/Intelligent Brain/Runtime/Brain.py\" --readiness-next",
+                    "do_not_pause_for": ["FAIL", "ERROR", "recoverable BLOCKED", "test regression", "repair attempt failure"],
+                    "pause_only_for": ["verified missing user/administrator authority", "unavailable credential/permission/host capability/hardware/external service", "unsafe or destructive action requiring intervention"],
+                    "terminal_states": ["COMPLETE", "HARD_BLOCKED"]
+                },
                 "product_source_changes_forbidden": True
             }
         return {
@@ -2111,7 +2149,7 @@ def build_readiness_plan() -> dict[str, Any]:
             "owners": ["Intelligent Brain", "Connected IDE AI Agent", "All 25 Engineers",
                        "QA Automation Engineer", "QA Testing Engineer"],
             "evidence_requirements": ["Fresh MCP handshake and local profile audit",
-                "25 sequential role-specific activation records, each with a read-only domain inspection, applicability rationale and no-change evidence", "Actual command/tool output and exit codes",
+                "25 individually attributable parallel role activation records, each with a read-only domain inspection, findings and no-change evidence", "Actual command/tool output and exit codes",
                 "Engineer self-test, QA retest and fresh Brain audit evidence"],
             "repair_retest_order": ["Capture failure evidence", "Diagnose root cause",
                 "Classify root cause and assign correct owner (Domain Engineer for project defect; Intelligent Brain for internal operational defect)", "Repair within READINESS_ONLY scope",
