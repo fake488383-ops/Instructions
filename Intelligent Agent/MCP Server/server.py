@@ -8,11 +8,13 @@ mcp = FastMCP("intelligent-agent")
 BRAIN_URL = os.environ.get("INTELLIGENT_BRAIN_URL", "http://127.0.0.1:8765").rstrip("/")
 DEFAULT_PROJECT_ROOT = os.environ.get("INTELLIGENT_PROJECT_ROOT", "").strip()
 TIMEOUT = float(os.environ.get("INTELLIGENT_BRAIN_TIMEOUT", "30"))
+BRAIN_TOKEN = os.environ.get("INTELLIGENT_BRAIN_API_TOKEN", "").strip()
 
 async def forward(method: str, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
     try:
+        headers = {"Authorization": "Bearer " + BRAIN_TOKEN} if BRAIN_TOKEN else {}
         async with httpx.AsyncClient(timeout=TIMEOUT) as client:
-            response = await client.request(method, f"{BRAIN_URL}{path}", json=payload)
+            response = await client.request(method, f"{BRAIN_URL}{path}", json=payload, headers=headers)
             response.raise_for_status()
             data = response.json()
             return data if isinstance(data, dict) else {"status": "success", "data": data}
