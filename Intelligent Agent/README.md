@@ -243,7 +243,7 @@ Project root clean rahega; root par sirf `AGENTS.md` aur `Intelligent Agent/` al
 
 ## AI Agent Discovery and Autonomous Engineering Intelligence
 
-The connected AI Agent must discover and operate through this Intelligent Agent. After reading the root `AGENTS.md`, discover this directory, read this README and follow the authoritative documentation map. Use the relevant component instructions rather than relying on duplicated or stale paths.
+The connected AI Agent must discover and operate through this Intelligent Agent. After reading the root `AGENTS.md`, first complete the MCP connection procedure in `Intelligent Agent/CONNECT.md`. Only after live MCP handshake and tool discovery succeed, read this README and follow the authoritative documentation map. Use the relevant component instructions rather than relying on duplicated or stale paths.
 
 ### Autonomous Engineering Intelligence — Governing Principle
 
