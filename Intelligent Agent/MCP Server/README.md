@@ -24,6 +24,8 @@ Client MCP gateway se connect hota hai; workflow policy aur decisions sirf Intel
 5. QA defect report karta hai, product fix nahi karta. Repair ke baad relevant QA retest lazmi hai.
 6. MCP Server passive rahega; is mein retry loops, Engineer routing ya orchestration logic add nahi hoga.
 
+During the initial READINESS_ONLY run, all 25 Engineer roles are activated one by one in canonical order. Each role performs a read-only inspection limited to its own domain and records activation readiness, APPLICABLE/NOT_APPLICABLE rationale, existing/missing assets and no-project-change evidence before the next role is dispatched. The gateway only records these results; it does not sequence or orchestrate the workflow.
+
 Follow AGENTS.md ka matlab sirf plan print karna nahi: live connection, real Brain runtime startup, 25 distinct Engineer assessments, runtime checks, automated tests, applicable build/EXE launch aur real GUI interactions verify karna hai. Intelligent Brain hi defect routing, host recovery coordination, evidence/governance gates aur completion decide karta hai.
 
 MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur host-capability layer hai. MCP protocol kisi external AI client ko force nahi kar sakta; client ko tool results consume karke same task mein execution continue karna hota hai. GUI checks ke liye connected client mein desktop/UI interaction capability zaroori hai.
