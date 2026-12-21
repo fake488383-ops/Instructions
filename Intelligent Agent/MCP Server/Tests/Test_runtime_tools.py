@@ -17,7 +17,32 @@ class RuntimeToolsTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.root = Path(self.temp.name)
         self.policy = self.root / "runtime" / "permissions.json"; self.policy.parent.mkdir()
-        self.server = FakeMCP(); register_runtime_tools(self.server, self.root, self.policy)
+        self.state_path = self.root / "Intelligent Agent" / "Intelligent Brain" / "runtime" / "state" / "mcp_evidence.json"
+        self.state_path.parent.mkdir(parents=True)
+        roles = [
+            "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
+            "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
+            "Digital Twin Engineer", "Frontend Engineer", "Geospatial Systems Engineer",
+            "Governance Engineer", "Knowledge Engineer", "Networking Engineer", "Observability Engineer",
+            "Performance Engineer", "Privacy Engineer", "Quantum Computing Engineer", "Release Engineer",
+            "Reliability Engineer", "Robotics Engineer", "Security Engineer", "Sustaining Engineer",
+            "QA Automation Engineer", "QA Testing Engineer",
+        ]
+        activities = []
+        for role in roles:
+            payload = {"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
+                       "missing_requirements": [], "improvement_proposals": []}
+            if role not in {"QA Automation Engineer", "QA Testing Engineer"}:
+                payload.update({"technical_plan": ["Domain plan"], "planned_files": [],
+                                "execution_dependencies": []})
+            activities.append({"stage": "assessment", "actor": role, "status": "PASS",
+                               "evidence": json.dumps(payload)})
+            activities.append({"stage": "activation", "actor": role, "status": "PASS",
+                               "evidence": "Role activated and ready"})
+        task = {"created_at": "2026-12-20T12:00:00+00:00", "activities": activities}
+        self.state_path.write_text(json.dumps({"tasks": {"TEST-TASK": task}}), encoding="utf-8")
+        self.server = FakeMCP()
+        register_runtime_tools(self.server, self.root, self.policy, self.state_path)
         self.tools = self.server.tools
     def tearDown(self): self.temp.cleanup()
     def approve(self, result):
@@ -26,6 +51,12 @@ class RuntimeToolsTests(unittest.TestCase):
         (self.root / "readme.txt").write_text("hello", encoding="utf-8")
         self.assertEqual(self.tools["workspace_read_file"]("readme.txt")["content"], "hello")
         self.assertIn("commands", self.tools["discover_tools"]())
+    def test_missing_assessment_state_fails_closed(self):
+        server = FakeMCP()
+        register_runtime_tools(server, self.root, self.root / "runtime" / "no-state.json", None)
+        with self.assertRaises(PermissionError):
+            server.tools["workspace_write_file"]("src/no-gate.txt", "must not write")
+
     def test_project_workspace_writes_are_pre_authorized(self):
         self.assertNotIn("review_permission_request", self.tools)
         self.assertIn("workspace.write", self.tools["permission_status"]()["granted_scopes"])
