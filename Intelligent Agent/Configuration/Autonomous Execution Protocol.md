@@ -110,7 +110,7 @@ Full autonomy applies only inside the Engineer's assigned domain; it is not cros
 
 
 - Engineer PASS report: matching `task_id`, exact selected Engineer identity, explicit `domain_scope` (`assigned_domain`, non-empty `in_scope_deliverables`, `out_of_scope_domains`, empty `cross_domain_changes`, and `scope_violation: false`), completed-work summary, non-empty inspectable evidence, and self-test outcome PASS with executed checks and evidence. Missing scope declarations or any cross-domain changes are rejected.
-- QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, inspectable output, and a read-only project inventory record stating whether product source/build assets exist.
+- QA Automation PASS: actual non-empty command records with command, working directory, exit code 0, passed test count greater than zero, failed count 0, explicit error count 0, inspectable output, and a read-only project inventory record stating whether product source/build assets exist. Persist the combined suite outcome through MCP `record_runtime_check`; any non-zero exit, failed test or error must be recorded as FAIL, never PASS.
 - QA Testing PASS: applicable application artifact path, launch attempted, successful result, positive process ID, and non-empty real interactions with PASS results and evidence.
 - NOT_APPLICABLE: permitted only with concrete discovery evidence proving that no applicable runnable target/check exists.
 - Host/runtime PASS: actual operation and inspectable result, not a plan or generated workflow contract.
