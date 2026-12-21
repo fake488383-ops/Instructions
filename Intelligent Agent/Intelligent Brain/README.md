@@ -13,7 +13,20 @@ The architecture contains one integrated capability set:
 - Self-evolution and self-optimization as capabilities inside this architecture, not separate architectures.
 - Capability discovery, proposal, development coordination, verification and controlled integration of new capabilities.
 
-Runtime implementation: `Runtime/CognitiveArchitecture.py`. Query the current architecture and registered capabilities with:
+Runtime implementation:
+- `Runtime/CognitiveArchitecture.py` — unified cognitive capability model.
+- `Runtime/AutonomousExecutionController.py` — execution contract, durable action evidence and repeated-failure strategy-change guard.
+- `Runtime/RecoveryController.py` — local MCP configuration preflight.
+
+Get the Brain-owned host execution contract with:
+
+```powershell
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --autonomy-contract
+```
+
+The connected IDE AI Agent must inspect the actual MCP tools exposed in its current session, pass that exact inventory with `--autonomy-mcp-tools`, and execute the Brain's next directive. A generated contract is not proof that any host action ran.
+
+Query the current architecture and registered capabilities with:
 
 ```powershell
 python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --cognitive-status
@@ -50,11 +63,17 @@ Failed gates keep the capability inactive. The Brain must diagnose, revise the a
 
 ## Boundaries
 
-- Connected IDE AI Agent performs authorized host operations, commands, builds, tests and GUI interactions through MCP. Brain analyzes, decides, coordinates and verifies; it never pretends to have executed host actions.
+- Intelligent Brain owns reasoning directives, decisions, authorization policy, workflow, recovery and verification. The connected IDE AI Agent supplies model inference and performs authorized host operations, commands, builds, tests and GUI interactions through actually exposed MCP capabilities. Brain never pretends to have executed host actions.
 - Engineers perform actual technical work only inside their assigned domains.
 - MCP Server is only the connection, permission-gated capability and passive raw-evidence gateway. It contains no orchestration or business decisions.
 - Tool Manager remains the shared tool-management component.
 - Monitoring, audit and verification are internal Brain mechanisms.
+
+## Autonomous execution and loop protection
+
+The Brain must not stop after producing a plan or a next-action JSON object. The connected IDE AI Agent must execute the returned action using the exact tools available in its session, return the real result to Brain, persist the result, and immediately request the next Brain decision. After a failure, the Brain must diagnose from fresh evidence and choose a materially different strategy. `AutonomousExecutionController.py` checkpoints outcomes and rejects an unchanged failed strategy for the same action, preventing an identical retry loop.
+
+Routine project-scoped file operations and declared test/build/diagnostic commands are standing grants in the Brain permission policy; the host MCP gateway still enforces its actual tool scopes. The Brain must not claim that changing its policy file automatically changes MCP server enforcement. If a required MCP tool is absent, run recovery preflight and use only an already exposed authorized client capability. If the unavailable operation is client-side reload/restart and no such capability exists, preserve state and report that precise external boundary.
 
 ## MCP recovery
 
