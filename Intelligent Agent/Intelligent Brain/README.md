@@ -24,6 +24,12 @@ Get the Brain-owned host execution contract with:
 python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --autonomy-contract
 ```
 
+Record each actual host action outcome so the Brain can checkpoint and prevent unchanged retries:
+
+```powershell
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --record-action-result ACTION_ID STRATEGY_FINGERPRINT PASS "actual command/tool evidence"
+```
+
 The connected IDE AI Agent must inspect the actual MCP tools exposed in its current session, pass that exact inventory with `--autonomy-mcp-tools`, and execute the Brain's next directive. A generated contract is not proof that any host action ran.
 
 Query the current architecture and registered capabilities with:
@@ -90,7 +96,7 @@ Routine project-scoped file operations and declared test/build/diagnostic comman
 - `Identity/` — identity, instructions and capability contract.
 - `Governance/` — configuration and permission boundaries.
 - `Knowledge/` — evidence-verified reusable lessons.
-- `Tests/` — Brain, workflow, recovery and cognitive architecture regression suites.
+- `Tests/` — Brain, workflow, recovery, cognitive architecture and autonomous execution controller regression suites.
 - `runtime/` — generated operational state, capability registry and checkpoints.
 
 Plans, file presence and PASS labels are not proof of execution. Every claimed operation requires fresh, inspectable host/MCP evidence.
