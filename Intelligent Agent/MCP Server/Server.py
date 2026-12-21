@@ -128,6 +128,46 @@ def _task(task_id: str) -> dict[str, Any]:
     return task
 
 
+def _all_25_activations_valid(task: dict[str, Any]) -> bool:
+    latest: dict[str, dict[str, Any]] = {}
+    for item in task.get("activities", []):
+        if isinstance(item, dict) and item.get("stage") == "activation" and item.get("actor") in ENGINEER_NAMES:
+            latest[item["actor"]] = item
+    return all(
+        role in latest and str(latest[role].get("status", "")).upper() == "PASS"
+        and bool(str(latest[role].get("evidence", "")).strip())
+        for role in ENGINEER_NAMES
+    )
+
+
+def _all_25_assessments_valid(task: dict[str, Any]) -> bool:
+    latest: dict[str, dict[str, Any]] = {}
+    for item in task.get("activities", []):
+        if isinstance(item, dict) and item.get("stage") == "assessment" and item.get("actor") in ENGINEER_NAMES:
+            latest[item["actor"]] = item
+    for role in ENGINEER_NAMES:
+        item = latest.get(role)
+        if not isinstance(item, dict) or str(item.get("status", "")).upper() != "PASS":
+            return False
+        try:
+            payload = json.loads(item.get("evidence", ""))
+        except (TypeError, ValueError):
+            return False
+        if (not isinstance(payload, dict)
+                or payload.get("decision") not in {"APPLICABLE", "NOT_APPLICABLE"}
+                or not all(isinstance(payload.get(key), list) for key in
+                           ("findings", "risks", "missing_requirements", "improvement_proposals"))):
+            return False
+        if payload.get("decision") == "NOT_APPLICABLE" and not str(payload.get("rationale", "")).strip():
+            return False
+        if role in ENGINEER_NAMES[:23] and payload.get("decision") == "APPLICABLE":
+            if (not isinstance(payload.get("technical_plan"), list) or not payload["technical_plan"]
+                    or not isinstance(payload.get("planned_files"), list)
+                    or not isinstance(payload.get("execution_dependencies"), list)):
+                return False
+    return True
+
+
 @mcp.tool()
 def autonomous_workflow_contract() -> dict[str, Any]:
     """Start the Intelligent Agent-coordinated readiness workflow. The connected AI client MUST execute the verification sequence and continue until READY or a genuine external blocker; merely printing this contract is not completion."""
