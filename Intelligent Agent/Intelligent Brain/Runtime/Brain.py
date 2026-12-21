@@ -9,6 +9,7 @@ from uuid import uuid4
 from RecoveryController import run_recovery_preflight, verify_session_capabilities
 from CognitiveArchitecture import CognitiveArchitecture
 from AutonomousExecutionController import AutonomousExecutionController
+from ApprovalManager import ApprovalManager
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
@@ -2371,11 +2372,22 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
 
 # --- Autonomous execution control integration ---
 AUTONOMOUS_EXECUTION_CONTROLLER = AutonomousExecutionController(REPOSITORY_ROOT)
+APPROVAL_MANAGER = ApprovalManager(RUNTIME_ROOT / "approvals" / "approval_state.json")
 
 
 def get_autonomous_execution_contract(available_mcp_tools: list[str] | None = None) -> dict[str, Any]:
     """Return the executable host-agent contract and current MCP capability requirements."""
     return AUTONOMOUS_EXECUTION_CONTROLLER.build_contract(available_mcp_tools)
+
+
+def evaluate_action_approval(task_id: str, action: dict[str, Any]) -> dict[str, Any]:
+    """Authorize routine scoped actions or create a durable approval request."""
+    return APPROVAL_MANAGER.evaluate_or_request(task_id, action)
+
+
+def resolve_action_approval(request_id: str, decision: str) -> dict[str, Any]:
+    """Resolve an approval and return same-task resume instructions."""
+    return APPROVAL_MANAGER.resolve(request_id, decision)
 
 
 def record_autonomous_action_result(action_id: str, strategy_fingerprint: str,
@@ -2435,9 +2447,16 @@ def main() -> int:
     parser.add_argument("--autonomy-contract", action="store_true", help="Emit the Brain-owned autonomous execution contract for the connected IDE AI Agent")
     parser.add_argument("--autonomy-mcp-tools", nargs="*", help="Supply the exact MCP tool names exposed in this live IDE session")
     parser.add_argument("--record-action-result", nargs=4, metavar=("ACTION_ID", "STRATEGY_FINGERPRINT", "STATUS", "EVIDENCE"), help="Persist an actual action result and enforce anti-loop strategy changes")
+    parser.add_argument("--approval-evaluate", nargs=2, metavar=("TASK_ID", "ACTION_JSON"), help="Classify an action and create an approval request when required")
+    parser.add_argument("--approval-resolve", nargs=2, metavar=("REQUEST_ID", "YES_NO"), help="Resolve a pending approval and resume the same task")
     args = parser.parse_args()
 
-    if args.record_action_result:
+    if args.approval_evaluate:
+        task_id, action_json = args.approval_evaluate
+        result = evaluate_action_approval(task_id, json.loads(action_json))
+    elif args.approval_resolve:
+        result = resolve_action_approval(*args.approval_resolve)
+    elif args.record_action_result:
         result = record_autonomous_action_result(*args.record_action_result)
     elif args.autonomy_contract:
         result = get_autonomous_execution_contract(args.autonomy_mcp_tools)
@@ -2471,6 +2490,10 @@ class IntelligentBrain:
         return get_cognitive_architecture_status()
     def autonomous_execution_contract(self, available_mcp_tools: list[str] | None = None) -> dict[str, Any]:
         return get_autonomous_execution_contract(available_mcp_tools)
+    def evaluate_action_approval(self, task_id: str, action: dict[str, Any]) -> dict[str, Any]:
+        return evaluate_action_approval(task_id, action)
+    def resolve_action_approval(self, request_id: str, decision: str) -> dict[str, Any]:
+        return resolve_action_approval(request_id, decision)
     def record_action_result(self, action_id: str, strategy_fingerprint: str,
                              status: str, evidence: str) -> dict[str, Any]:
         return record_autonomous_action_result(action_id, strategy_fingerprint, status, evidence)
