@@ -401,12 +401,12 @@ class LearningManagerTests(unittest.TestCase):
 
     def test_unverified_lesson_is_rejected(self):
         with self.assertRaises(ValueError):
-            learning_manager.record_verified_lesson(
+            learning_manager.record_learning_manager_lesson(
                 "T-1", "signature", "lesson", ["log"], {"status": "FAIL", "checks": []}
             )
 
     def test_verified_lesson_is_persisted(self):
-        result = learning_manager.record_verified_lesson(
+        result = learning_manager.record_learning_manager_lesson(
             "T-2", "build-failure", "Pin the compatible compiler version",
             ["build log", "successful rebuild"],
             {"status": "PASS", "checks": [{"name": "rebuild", "result": "PASS", "evidence": "exit code 0"}]},
