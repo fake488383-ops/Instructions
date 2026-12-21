@@ -10,6 +10,7 @@ from RecoveryController import run_recovery_preflight, verify_session_capabiliti
 from CognitiveArchitecture import CognitiveArchitecture
 from AutonomousExecutionController import AutonomousExecutionController
 from ApprovalManager import ApprovalManager
+from AutonomousRecoveryController import AutonomousRecoveryController
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
@@ -2408,6 +2409,36 @@ def record_autonomous_action_result(action_id: str, strategy_fingerprint: str,
     )
 
 
+# --- Brain-owned Autonomous Recovery integration ---
+AUTONOMOUS_RECOVERY_CONTROLLER = AutonomousRecoveryController(
+    RUNTIME_ROOT / "recovery" / "autonomous_recovery_state.json"
+)
+
+
+def start_autonomous_recovery(failure: str, scope: str = "INTELLIGENT_AGENT_FRAMEWORK",
+                              evidence: list[str] | None = None) -> dict[str, Any]:
+    """Open a persistent recovery case; Intelligent Brain remains the sole owner."""
+    return AUTONOMOUS_RECOVERY_CONTROLLER.start_case(failure, scope, evidence)
+
+
+def get_autonomous_recovery_action(case_id: str, executor_available: bool = True) -> dict[str, Any]:
+    """Ask Brain's recovery state machine for the next executable recovery action."""
+    return AUTONOMOUS_RECOVERY_CONTROLLER.next_action(case_id, executor_available)
+
+
+def record_autonomous_recovery_result(case_id: str, action: str, strategy_fingerprint: str,
+                                      status: str, evidence: str,
+                                      details: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Record real host evidence and advance or reopen the Brain-owned recovery lifecycle."""
+    return AUTONOMOUS_RECOVERY_CONTROLLER.record_result(
+        case_id, action, strategy_fingerprint, status, evidence, details
+    )
+
+
+def get_autonomous_recovery_case(case_id: str) -> dict[str, Any]:
+    return AUTONOMOUS_RECOVERY_CONTROLLER.get_case(case_id)
+
+
 # --- Autonomous Cognitive Architecture integration ---
 COGNITIVE_ARCHITECTURE = CognitiveArchitecture()
 
@@ -2453,6 +2484,10 @@ def main() -> int:
     parser.add_argument("--readiness-plan", action="store_true", help="Generate the structured READINESS_ONLY verification plan")
     parser.add_argument("--recovery-preflight", action="store_true", help="Diagnose MCP client configuration and persist a recovery checkpoint")
     parser.add_argument("--recovery-session-tools", nargs="*", help="Verify MCP tool names reported by the connected IDE client")
+    parser.add_argument("--recovery-start", nargs=2, metavar=("FAILURE", "SCOPE"), help="Open a persistent Brain-owned autonomous recovery case")
+    parser.add_argument("--recovery-case-next", metavar="CASE_ID", help="Get the next Brain-directed recovery action")
+    parser.add_argument("--recovery-case-status", metavar="CASE_ID", help="Inspect a persisted recovery case")
+    parser.add_argument("--recovery-record", nargs=6, metavar=("CASE_ID", "ACTION", "STRATEGY", "STATUS", "EVIDENCE", "DETAILS_JSON"), help="Record actual recovery execution evidence and advance the lifecycle")
     parser.add_argument("--cognitive-status", action="store_true", help="Show Autonomous Cognitive Architecture and registered capabilities")
     parser.add_argument("--autonomy-contract", action="store_true", help="Emit the Brain-owned autonomous execution contract for the connected IDE AI Agent")
     parser.add_argument("--autonomy-mcp-tools", nargs="*", help="Supply the exact MCP tool names exposed in this live IDE session")
@@ -2478,6 +2513,17 @@ def main() -> int:
         result = get_autonomous_execution_contract(args.autonomy_mcp_tools)
     elif args.cognitive_status:
         result = get_cognitive_architecture_status()
+    elif args.recovery_start:
+        result = start_autonomous_recovery(args.recovery_start[0], args.recovery_start[1])
+    elif args.recovery_case_next:
+        result = get_autonomous_recovery_action(args.recovery_case_next)
+    elif args.recovery_case_status:
+        result = get_autonomous_recovery_case(args.recovery_case_status)
+    elif args.recovery_record:
+        case_id, action, strategy, status, evidence, details_json = args.recovery_record
+        result = record_autonomous_recovery_result(
+            case_id, action, strategy, status, evidence, json.loads(details_json)
+        )
     elif args.recovery_session_tools is not None:
         result = verify_session_capabilities(args.recovery_session_tools)
     elif args.recovery_preflight:
@@ -2493,7 +2539,7 @@ def main() -> int:
     elif args.prompt:
         result = prepare_workflow(args.prompt)
     else:
-        parser.error("Provide a prompt, --task-status TASK_ID, --cognitive-status, --autonomy-contract, --approval-evaluate, --approval-resolve, --record-action-result, --readiness-plan, --readiness-next, --readiness-status, or a recovery option.")
+        parser.error("Provide a prompt, --task-status TASK_ID, --cognitive-status, --autonomy-contract, --approval-evaluate, --approval-resolve, --record-action-result, --readiness-plan, --readiness-next, --readiness-status, --recovery-start, --recovery-case-next, --recovery-record, or a recovery option.")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
@@ -2523,6 +2569,16 @@ class IntelligentBrain:
                             rollback_ref: str) -> dict[str, Any]:
         return activate_brain_capability(proposal_id, implementation_ref, focused_tests,
                                          regression_tests, independent_qa, brain_audit, rollback_ref)
+    def start_recovery(self, failure: str, scope: str = "INTELLIGENT_AGENT_FRAMEWORK",
+                       evidence: list[str] | None = None) -> dict[str, Any]:
+        return start_autonomous_recovery(failure, scope, evidence)
+    def next_recovery_action(self, case_id: str, executor_available: bool = True) -> dict[str, Any]:
+        return get_autonomous_recovery_action(case_id, executor_available)
+    def record_recovery_result(self, case_id: str, action: str, strategy_fingerprint: str,
+                               status: str, evidence: str,
+                               details: dict[str, Any] | None = None) -> dict[str, Any]:
+        return record_autonomous_recovery_result(case_id, action, strategy_fingerprint,
+                                                 status, evidence, details)
     def evaluate_readiness(self) -> dict[str, Any]:
         return evaluate_readiness_workflow()
     def next_readiness_action(self) -> dict[str, Any]:
