@@ -202,7 +202,7 @@ def system_status() -> dict[str, Any]:
         "transport": "stdio",
         "status": "MCP_SERVER_READY",
         "execution_enabled": True,
-        "permission_model": "project_scoped_standing_grants_with_user_approval_for_restricted_scopes",
+        "permission_model": "one_time_brain_standing_grant_plus_bounded_mcp_host_scopes_and_fail_closed_25_of_25_gate",
         "agent_connection": "CONNECTED" if SESSION["agent_connection"] else "NOT_VERIFIED",
         "engineer_roles_defined": len(ENGINEER_NAMES),
         "engineer_instruction_files_present": len(present),
