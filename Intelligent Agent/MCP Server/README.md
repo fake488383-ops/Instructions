@@ -28,6 +28,8 @@ During the initial READINESS_ONLY run, all 25 Engineer roles are activated one b
 
 Follow AGENTS.md ka matlab sirf plan print karna nahi: live connection, real Brain runtime startup, 25 sequential Engineer activation/domain-inspection reports, runtime checks, Intelligent Agent framework automated tests, existing prebuilt EXE launches aur real GUI interactions verify karna hai. READINESS_ONLY mein product builds execute nahi honge aur koi product source/test/build artifact modify nahi hoga. Normal DEVELOPMENT tasks mein tamam 25 independent assessments implementation se pehle collect honge. Intelligent Brain hi defect routing, host recovery coordination, evidence/governance gates aur completion decide karta hai.
 
+MCP workspace mutation, file claims, execution records aur READY_TO_START clearance ko 25/25 activation/assessment evidence ke baghair allow nahi karta. Yeh sirf fixed gate evidence validate karta hai; domain applicability, dependency decisions aur workflow orchestration Intelligent Brain ke paas rehti hai.
+
 MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur host-capability layer hai. MCP protocol kisi external AI client ko force nahi kar sakta; client ko tool results consume karke same task mein execution continue karna hota hai. GUI checks ke liye connected client mein desktop/UI interaction capability zaroori hai.
 
 ## Host capabilities and safety
