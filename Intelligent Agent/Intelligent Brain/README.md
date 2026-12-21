@@ -26,7 +26,7 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 - Runtime/Brain.py — single runtime entry point and workflow implementation.
 - Identity/ — identity, instructions and capabilities.
 - Governance/ — configuration and permission boundaries.
-- Knowledge/ — verified reusable system-level lessons.
+- Knowledge/ — verified reusable system-level lessons; `VerifiedLessons.json` is written only after focused tests, regression tests, independent QA and Brain audit all PASS, and every lesson must be revalidated before reuse.
 - Logs/ and runtime/ — operational records and generated state.
 - Tests/ — Brain and workflow regression suites.
 
