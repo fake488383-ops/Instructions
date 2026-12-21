@@ -37,6 +37,10 @@ class DependencyExecutionClearanceTests(unittest.TestCase):
         roles = list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)
         existing = {item["actor"] for item in task["activities"]}
         task["activities"].extend(self._assessment(role, []) for role in roles if role not in existing)
+        task["activities"] = (
+            [{"stage": "activation", "actor": role, "status": "PASS", "evidence": "Role activated and ready"}
+             for role in roles] + task["activities"]
+        )
         task["activated_engineers"] = roles
         return task
 
@@ -120,12 +124,15 @@ class CoordinationManagerTests(unittest.TestCase):
 
     def test_assessment_gate_requires_all_25_before_any_implementation(self):
         roles = list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)
-        task = {"activated_engineers": roles, "activities": [
-            {"stage": "assessment", "actor": role, "status": "PASS",
-             "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
-                 "missing_requirements": [], "improvement_proposals": [],
-                 **({"technical_plan": ["Domain plan"], "execution_dependencies": [], "planned_files": []} if role not in Brain.QA_ROLES else {})})}
-            for role in roles[:-1]]}
+        task = {"activated_engineers": roles, "activities": (
+            [{"stage": "activation", "actor": role, "status": "PASS", "evidence": "Role activated and ready"}
+             for role in roles]
+            + [{"stage": "assessment", "actor": role, "status": "PASS",
+                "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
+                    "missing_requirements": [], "improvement_proposals": [],
+                    **({"technical_plan": ["Domain plan"], "execution_dependencies": [], "planned_files": []} if role not in Brain.QA_ROLES else {})})}
+               for role in roles[:-1]]
+        )}
         result = evaluate_assessment_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
         clearance = Brain.evaluate_execution_clearances({
