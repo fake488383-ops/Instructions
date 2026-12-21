@@ -1,44 +1,67 @@
 # Intelligent Brain
 
-Intelligent Brain is the single workflow controller inside Intelligent Agent. It coordinates exactly 25 Engineers and enforces evidence-backed gates. It does not implement domain work, override Engineer decisions, or impersonate the connected IDE AI Agent.
+Intelligent Brain is the single workflow controller inside Intelligent Agent. It persists task state and enforces the 25-Engineer assessment gate, domain execution gates, repair routing and two independent final QA gates.
 
-## Mandatory task workflow
+## Mandatory workflow
 
-1. Receive and persist the task.
-2. Dispatch it to all 25 Engineers, including both QA Engineers, for independent domain assessment.
-3. Each Engineer returns ACCEPT only for work inside its own domain; otherwise REJECT with a reason. ACCEPT requires explicit in-domain scope. No implementation during assessment.
-4. Wait for 25/25 valid responses. No implementation dispatch before this gate.
-5. Only the 23 domain Engineers that ACCEPT may implement. Each owns its technical plan, execution, domain testing, correction and evidence-backed PASS. REJECTed Engineers do not implement.
-6. Engineer FAIL or QA defect enters REPAIR_REQUIRED and routes to the responsible accepting domain Engineer. The Engineer repairs, executes and self-tests again; relevant QA is repeated.
-7. After every accepted domain Engineer has PASS evidence, QA Automation performs final automated testing, followed by QA Testing's independent final verification.
-8. TASK_PASS is permitted only after both QA Engineers independently PASS with evidence. Missing evidence, failed gates or unavailable host capabilities never count as PASS.
+1. Every task is dispatched for independent assessment to exactly 25 Engineers, including both QA Engineers.
+2. Each Engineer submits exactly one ACCEPT/REJECT with a reason. ACCEPT requires exact in-domain scope, risks and dependencies. No implementation before 25/25.
+3. If all 25 REJECT, status is BLOCKED_NO_APPLICABLE_ENGINEER.
+4. Only ACCEPTed domain Engineers among the first 23 may implement. REJECTed Engineers and QA Engineers cannot submit implementation results.
+5. Each implementing Engineer owns its domain implementation, tests, correction and evidence-backed PASS.
+6. FAIL enters REPAIR_REQUIRED and assigns one ACCEPTed domain Engineer. Only that repair owner may close the repair.
+7. Every repair invalidates both earlier QA approvals. After all accepted domain Engineers PASS, QA Automation runs first, then QA Testing independently.
+8. TASK_PASS requires both separate QA PASS results with structured evidence.
 
-If all 25 Engineers REJECT, the task is BLOCKED_NO_APPLICABLE_ENGINEER, not an empty successful task.
+## Evidence contract
 
-## Runtime controller
+Engineer and QA PASS/FAIL require a JSON object with:
+- summary: non-empty result summary.
+- commands: actual commands executed.
+- exit_code: integer 0.
+- checks: non-empty list of objects with name and status PASS.
+- artifacts: non-empty list of actual log/report/output paths or URLs.
 
-Runtime/Brain.py records task state and enforces the gates in Runtime/brain_tasks.sqlite3. Run commands from the repository root:
+The Brain validates structure and workflow state, but cannot inspect the IDE host filesystem or cryptographically prove submitted artifacts are genuine. The connected IDE AI Agent must submit truthful execution evidence; never fabricate PASS.
 
-\`\`\`bash
-python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" start --task "Describe task" --project-root "C:/path/to/project"
-python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" assessment --task-id TASK_ID --engineer "Backend Engineer" --decision ACCEPT --reason "Backend work required" --scope "API implementation"
-python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" engineer-result --task-id TASK_ID --engineer "Backend Engineer" --result PASS --evidence "Build and test output"
-python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" qa-result --task-id TASK_ID --engineer "QA Automation Engineer" --result PASS --evidence "Automated test report"
-python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" qa-result --task-id TASK_ID --engineer "QA Testing Engineer" --result PASS --evidence "Independent acceptance report"
-python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" status --task-id TASK_ID
-\`\`\`
+## Start the API
 
-The start command returns 25 dispatch instructions. Implementation dispatch remains empty until all 25 assessments are recorded. State-changing commands require actual evidence.
+From repository root:
+    python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"
+    python "Intelligent Agent/Intelligent Brain/server.py"
+
+Default API is http://127.0.0.1:8765. Health endpoint: GET /health.
+Create task: POST /tasks with task and optional project_root.
+Submit assessments: POST /tasks/{task_id}/assessments.
+Submit domain results: POST /tasks/{task_id}/engineer-results.
+Submit QA results: POST /tasks/{task_id}/qa-results.
+Read task state: GET /tasks/{task_id}.
+
+QA Automation must PASS before QA Testing can submit. QA FAIL requires defect_owner to identify an ACCEPTed domain Engineer.
+
+## CLI
+
+    python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" start --task "Describe task"
+    python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" status --task-id TASK_ID
+
+For CLI result submissions, --evidence accepts the evidence object as JSON text.
+
+## Reliability and security
+
+- SQLite WAL, 20-second busy timeout and serialized write transactions.
+- Runtime database stays inside Intelligent Brain/Runtime.
+- API binds to loopback by default. A non-loopback bind requires INTELLIGENT_BRAIN_API_TOKEN and Bearer token authentication.
+- Request body size is limited; malformed JSON is rejected.
+- HTTP server delegates all workflow rules to Runtime/Brain.py.
 
 ## Execution boundary
 
-The controller creates dispatch instructions and records results; it does not launch 25 LLM agents or execute project code by itself. The connected IDE AI Agent performs authorized dispatch, file edits, commands and tests through host/MCP capabilities, then submits actual results. MCP Server remains a thin communication gateway. Never fabricate execution, tests or PASS.
+Brain creates dispatch instructions, persists results and enforces gates. It does not start 25 LLM sessions, edit product code, run shell commands or install tools. The connected IDE AI Agent performs actual host-side parallel dispatch, scoped implementation, commands and tests, then submits results. MCP Server remains a thin gateway and contains no orchestration logic.
 
-## QA ownership
+## QA responsibilities
 
-- QA Automation Engineer: final automated verification.
+- QA Automation Engineer: final automated test execution and evidence.
 - QA Testing Engineer: separate independent functional, exploratory, edge-case and acceptance verification.
-- Both participate in initial 25/25 assessment and later perform distinct final QA gates.
-- QA reports defects; the responsible domain Engineer performs repairs.
+- Both participate in the initial 25/25 assessment and retain separate final QA gates.
 
-Do not modify repository-root AGENTS.md. Runtime state stays inside this Runtime folder.
+Do not modify repository-root AGENTS.md.
