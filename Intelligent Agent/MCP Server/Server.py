@@ -251,7 +251,7 @@ def record_engineer_activation(engineer_name: str, execution_id: str, activation
            or x.get("result") not in {"PASS", "FAIL", "BLOCKED"}
            or not str(x.get("evidence", "")).strip() for x in checks):
         raise ValueError("Each check requires name, PASS/FAIL/BLOCKED result and inspectable evidence.")
-    required = {"profile_read", "role_response"}
+    required = {"profile_read", "role_response", "domain_inventory", "domain_applicability", "no_project_changes"}
     if not required.issubset({x["name"] for x in checks if isinstance(x, dict)}):
         raise ValueError("Each Engineer activation must prove both profile_read and role_response.")
     item = {
