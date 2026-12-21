@@ -278,7 +278,7 @@ class CoordinationManagerTests(unittest.TestCase):
         task = {"qa": {
             "automation": {"status": "PASS", "checks": ["pytest"], "evidence": json.dumps({
                 "commands": [{"command": "python -m pytest", "working_directory": "project",
-                              "exit_code": 0, "passed": 12, "failed": 0}]
+                              "exit_code": 0, "passed": 12, "failed": 0, "errors": 0}]
             })},
             "manual": {"status": "PASS", "checks": ["launch", "workflow"], "evidence": json.dumps({
                 "launch": {"artifact_path": "build/App.exe", "attempted": True, "result": "PASS", "pid": 4321},
@@ -424,7 +424,7 @@ class LearningManagerTests(unittest.TestCase):
         result = learning_manager.promote_improvement("IMP-1", {
             "status": "PASS",
             "checks": [{"command": "python -m unittest", "working_directory": ".", "exit_code": 0,
-                        "passed": 12, "failed": 0}],
+                        "passed": 12, "failed": 0, "errors": 0}],
         })
         self.assertEqual(result["status"], "PROMOTED")
 
@@ -615,7 +615,7 @@ class ReadinessGateTests(unittest.TestCase):
                     "status": "NOT_APPLICABLE" if name in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"} else "PASS",
                     "evidence": __import__("json").dumps(
                         {"commands": [{"command": "python -m unittest discover", "working_directory": ".",
-                                       "exit_code": 0, "passed": 3, "failed": 0}],
+                                       "exit_code": 0, "passed": 3, "failed": 0, "errors": 0}],
                          "project_inventory": {"inspected": True, "project_empty": True,
                              "evidence": "Read-only inventory found no product source/build assets."}}
                         if name == "qa_automation" else
