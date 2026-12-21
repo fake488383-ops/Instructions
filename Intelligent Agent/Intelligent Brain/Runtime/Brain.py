@@ -2018,6 +2018,25 @@ def _readiness_recovery_history(session: dict[str, Any], check_name: str) -> dic
     }
 
 
+def _verified_readiness_hard_blocker(record: Any) -> dict[str, Any] | None:
+    """Accept a terminal blocker only when the host supplies structured intervention evidence."""
+    if not isinstance(record, dict) or str(record.get("status", "")).upper() != "BLOCKED":
+        return None
+    try:
+        details = json.loads(str(record.get("evidence", "")))
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(details, dict) or details.get("hard_blocker") is not True:
+        return None
+    required = ("blocker_type", "evidence", "intervention_required", "resume_condition")
+    if not all(isinstance(details.get(key), str) and details[key].strip() for key in required):
+        return None
+    allowed = {"AUTHORITY", "CREDENTIAL", "PERMISSION", "HOST_CAPABILITY", "HARDWARE", "EXTERNAL_SERVICE", "SAFETY"}
+    if str(details.get("blocker_type", "")).upper() not in allowed:
+        return None
+    return details
+
+
 def _readiness_record_requires_recovery(check_name: str, record: Any) -> tuple[bool, str]:
     """Treat failed, blocked, stale or malformed recorded evidence as a recovery trigger."""
     if not isinstance(record, dict):
@@ -2121,6 +2140,19 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
     if missing_runtime:
         check_name = missing_runtime[0]
         existing = runtime_records.get(check_name, {})
+        verified_blocker = _verified_readiness_hard_blocker(existing)
+        if verified_blocker:
+            return {
+                "state": "HARD_BLOCKED",
+                "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+                "action_id": "readiness:hard-blocked:" + check_name,
+                "owner": "User/Administrator or external dependency owner",
+                "failed_check": check_name,
+                "blocker": verified_blocker,
+                "remaining_checks": missing_runtime,
+                "resume_condition": verified_blocker["resume_condition"],
+                "rule": "Pause only on this evidence-backed external/authority/safety blocker. Preserve checkpoints and resume the autonomous controller when the stated condition is met."
+            }
         recovery_required, recovery_reason = _readiness_record_requires_recovery(check_name, existing)
         if recovery_required:
             return {
