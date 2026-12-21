@@ -70,3 +70,7 @@ Every profile returned by get_engineer_instructions is dynamically appended with
 - scope_violation: must be false.
 
 Before writing a project file, an Engineer must acquire its task-scoped single-writer claim with claim_task_file and release it with release_task_file. The MCP gateway rejects concurrent claims by different Engineers. The MCP reporting tool rejects missing or invalid scope declarations and rejects any reported cross-domain implementation. The Intelligent Brain independently validates the same scope evidence before accepting the Engineer report. Architecture decisions belong to Architecture Engineer; performance profiling, benchmarking and optimization belong to Performance Engineer. Other Engineers may report out-of-domain findings to Intelligent Agent but must not implement them. QA roles final independent verification owners hain aur product fixes nahi karte. QA findings Intelligent Agent ko report hoti hain; Intelligent Brain responsible Domain Engineer ko reactivate karta hai.
+
+## OpenCode client profile
+
+Use `OpenCode.mcp.example.json` as the OpenCode-specific profile reference. Replace both absolute path placeholders with the actual workspace path and merge the `mcp` entry into the active OpenCode configuration. The configured server filename is case-sensitive and must be `Server.py`. A saved profile is not a live connection; confirm the OpenCode MCP status and invoke the exposed tools before starting Brain readiness dispatch.
