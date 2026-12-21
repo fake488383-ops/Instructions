@@ -1296,27 +1296,38 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             if not isinstance(details, dict):
                 valid = False
             elif details.get("not_applicable") is True:
-                valid = bool(details.get("discovery_evidence")) and details.get("runnable_targets_found") == 0
+                valid = (
+                    bool(details.get("discovery_evidence"))
+                    and details.get("runnable_targets_found") == 0
+                    and details.get("prebuilt_artifacts") == []
+                    and isinstance(details.get("build_definitions_inventory"), list)
+                    and details.get("build_commands_executed") == []
+                )
             else:
-                targets = details.get("build_targets") if isinstance(details, dict) else None
-                builds = details.get("build_results") if isinstance(details, dict) else None
-                launch = details.get("launch") if isinstance(details, dict) else None
-                interactions = details.get("interactions") if isinstance(details, dict) else None
-                builds_valid = (isinstance(targets, list) and isinstance(builds, list)
-                    and len(targets) == len(builds)
-                    and all(isinstance(x, dict) and str(x.get("target", "")).strip()
-                        and str(x.get("command", "")).strip() and x.get("exit_code") == 0
-                        and str(x.get("evidence", "")).strip() for x in builds))
-                launch_valid = ((isinstance(launch, dict) and launch.get("attempted") is True
-                    and launch.get("result") == "PASS" and bool(launch.get("artifact_path"))
-                    and isinstance(launch.get("pid"), int) and launch.get("pid") > 0
-                    and isinstance(interactions, list) and bool(interactions)
-                    and all(isinstance(x, dict) and str(x.get("action", "")).strip()
-                        and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in interactions))
-                    or (details.get("launch_not_applicable") is True and bool(details.get("launch_discovery_evidence"))))
-                valid = (isinstance(details, dict) and bool(details.get("discovery_evidence"))
-                    and isinstance(details.get("runnable_targets_found"), int) and details["runnable_targets_found"] > 0
-                    and builds_valid and launch_valid)
+                artifacts = details.get("prebuilt_artifacts")
+                launches = details.get("launch_results")
+                valid = (
+                    bool(details.get("discovery_evidence"))
+                    and isinstance(details.get("runnable_targets_found"), int)
+                    and details["runnable_targets_found"] > 0
+                    and isinstance(artifacts, list)
+                    and len(artifacts) == details["runnable_targets_found"]
+                    and all(isinstance(x, str) and x.strip() for x in artifacts)
+                    and isinstance(details.get("build_definitions_inventory"), list)
+                    and details.get("build_commands_executed") == []
+                    and isinstance(launches, list)
+                    and len(launches) == len(artifacts)
+                    and all(
+                        isinstance(x, dict) and x.get("attempted") is True
+                        and x.get("result") == "PASS" and str(x.get("artifact_path", "")).strip()
+                        and isinstance(x.get("pid"), int) and x.get("pid") > 0
+                        and isinstance(x.get("interactions"), list) and bool(x.get("interactions"))
+                        and all(isinstance(item, dict) and str(item.get("action", "")).strip()
+                            and item.get("result") == "PASS" and str(item.get("evidence", "")).strip()
+                            for item in x["interactions"])
+                        for x in launches
+                    )
+                )
         if name == "desktop_application_launch_and_gui_smoke_test" and status == "PASS" and valid:
             launch = details.get("launch") if isinstance(details, dict) else None
             interactions = details.get("interactions") if isinstance(details, dict) else None
@@ -1933,7 +1944,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "framework_failure_diagnosis_and_repair": "Use a disposable fault in Intelligent Agent test/runtime fixtures and persist the full loop: failure detection, root-cause classification, Brain-owned operational repair (host-executed by connected IDE AI Agent), owner self-test, QA retest, fresh Intelligent Brain audit and fixture cleanup; never edit product source.",
             "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
             "qa_automation": "Run actual Intelligent Agent framework automated test suites and separately inventory product test assets read-only. If the product project has no tests/testable assets, report product-QA applicability=NOT_APPLICABLE with evidence while still running available Intelligent Agent framework tests. Do not create tests or modify product files during readiness.",
-            "qa_testing": "Read-only inspect the project and discover every existing EXE and prebuilt runnable application artifact; launch each existing artifact and capture path, process/exit result and real GUI interactions. Inventory build definitions but do not execute build commands or generate artifacts during READINESS_ONLY. If no prebuilt runnable artifact exists, provide discovery-backed NOT_APPLICABLE; QA Testing Engineer remains READY.",
+            "qa_testing": "Read-only inventory all existing prebuilt EXE/application artifacts and build definitions. Launch every prebuilt artifact and capture a separate launch result, PID and real GUI interactions for each. Record build_commands_executed=[]; never compile or generate artifacts during READINESS_ONLY. If no prebuilt runnable artifact exists, record NOT_APPLICABLE with empty artifact inventory and discovery evidence; QA Testing Engineer remains READY.",
             "verification_state_persistence": "Persist and reload verification evidence without creating a development task.",
             "host_permission_enforcement": "Verify allowed/denied workspace boundaries through actual MCP operations.",
             "project_root_cleanliness_and_path_containment": "Confirm AGENTS.md unchanged, no product source changes, and no generated Intelligent Agent files outside its folder.",
