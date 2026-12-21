@@ -522,3 +522,15 @@ def run_task(task, execution_result, approval_provider=None):
         result["rationale"] = "Task execution was completed, but mandatory autonomous self-testing did not pass: " + self_test_result["status"]
         result.setdefault("unresolved_issues", []).append(self_test_result["summary"])
     return build_report(task, result, permissions, assessment)
+
+
+def run_autonomous_evolution(context):
+    """Run the Backend evolution proposal pipeline; does not apply project changes."""
+    import importlib.util
+    manager_path = ROOT / "Autonomous Evolution" / "Evolution_Manager.py"
+    spec = importlib.util.spec_from_file_location("backend_autonomous_evolution_manager", manager_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Autonomous Evolution manager could not be loaded")
+    manager = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(manager)
+    return manager.run_evolution(context)
