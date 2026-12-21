@@ -19,6 +19,14 @@ class IntelligentBrainTests(unittest.TestCase):
             self.assertEqual(self.brain.evaluate_readiness()["status"], "VERIFICATION_INCOMPLETE")
             evaluate.assert_called_once()
 
+    def test_brain_exposes_autonomous_cognitive_architecture(self):
+        result = self.brain.cognitive_status()
+        self.assertEqual(result["architecture"], "Autonomous Cognitive Architecture")
+        capability_ids = {item["id"] for item in result["core_capabilities"]}
+        self.assertIn("self_repair", capability_ids)
+        self.assertIn("self_evolution", capability_ids)
+        self.assertIn("capability_development", capability_ids)
+
     def test_brain_prepares_development_task(self):
         with patch.object(Brain, "run_due_cleanup", return_value={"status": "SKIPPED"}), patch.object(Brain, "create_plan", return_value={"task_id": "T-1"}):
             result = self.brain.prepare_task("Implement a login API")
