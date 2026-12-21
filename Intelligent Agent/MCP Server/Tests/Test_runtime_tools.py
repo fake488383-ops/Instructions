@@ -117,9 +117,19 @@ class RuntimeToolsTests(unittest.TestCase):
             "QA Automation Engineer", "QA Testing Engineer",
         ]
         for role in roles:
-            evidence = json.dumps({"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
-                                   "missing_requirements": [], "improvement_proposals": []})
+            payload = {"decision": "APPLICABLE", "findings": ["reviewed"], "risks": [],
+                       "missing_requirements": [], "improvement_proposals": []}
+            if role not in {"QA Automation Engineer", "QA Testing Engineer"}:
+                payload.update({"technical_plan": ["Domain plan"], "planned_files": [],
+                                "execution_dependencies": []})
+            evidence = json.dumps(payload)
             task["activities"].append({"stage": "assessment", "actor": role, "status": "PASS", "evidence": evidence})
+        state_path.write_text(json.dumps({"tasks": {"T-GATE": task}}), encoding="utf-8")
+        with self.assertRaises(PermissionError):
+            gated.tools["workspace_write_file"]("src/blocked-unactivated.txt", "activations still missing")
+        for role in roles:
+            task["activities"].append({"stage": "activation", "actor": role, "status": "PASS",
+                                       "evidence": "Role activated and ready"})
         state_path.write_text(json.dumps({"tasks": {"T-GATE": task}}), encoding="utf-8")
         self.assertEqual(gated.tools["workspace_write_file"]("src/allowed.txt", "after 25/25")["status"], "WRITTEN")
 
