@@ -1,0 +1,10 @@
+{
+  "domain_name": "Autonomous Evaluation",
+  "engineer": "Backend Engineer",
+  "purpose": "Continuously evaluate the Backend Engineer's work, capabilities, outcomes, and measurable performance using evidence.",
+  "scope": ["backend implementation quality", "API correctness", "reliability and error handling", "security practices", "performance and resource efficiency", "maintainability and test quality", "evaluation of proposed capability improvements"],
+  "operating_principles": ["Use observable evidence; never invent measurements.", "Separate measured results from assumptions and recommendations.", "Do not change production code as a side effect of evaluation.", "Keep evaluation within the Backend Engineer's authorized domain.", "KPI_READY requires every required KPI to have evidence and pass its configured threshold.", "Missing evidence is NOT_MEASURED, never a pass."],
+  "kpi_registry": "KPI Ready/KPI_Registry.json",
+  "readiness_states": ["KPI_READY", "NOT_READY", "NEEDS_EVIDENCE"],
+  "version": "1.0.0"
+}
