@@ -1,81 +1,58 @@
 # MCP Server
 
-MCP Server is the connection gateway between compatible AI clients and the Intelligent Agent domain.
+MCP Server is the thin connection gateway between compatible AI clients and Intelligent Agent. It forwards requests to Intelligent Brain and contains no task orchestration or domain implementation logic.
 
 ## Request flow
 
-```text
-AI Agent
-   |
-   | MCP (stdio)
-   v
-MCP Server
-   |
-   | HTTP API
-   v
-Intelligent Brain
-   |
-   +--> Task analysis
-   +--> Activate and coordinate the 25 Engineers
-   +--> Manage execution, verification and reporting
-```
-
-## Responsibilities
-
-- Accept MCP connections over the standard stdio transport.
-- Expose a small, stable set of MCP tools.
-- Forward requests and responses to Intelligent Brain.
-- Return clear connection and API errors.
-- Keep task analysis, Engineer activation, orchestration and execution out of this server.
+AI Agent → MCP Server → Intelligent Brain → 25 Engineers → QA → final task status.
 
 ## Exposed MCP tools
 
 | Tool | Purpose |
 |---|---|
-| `intelligent_brain_status` | Check the Brain service health endpoint. |
-| `submit_task` | Forward a task to the Brain task-intake endpoint. |
-| `get_task_status` | Retrieve a task by its ID from the Brain. |
+| \`intelligent_brain_status\` | Check Brain API and workflow-controller health. |
+| \`submit_task\` | Create a task and receive assessment dispatch instructions for all 25 Engineers. |
+| \`submit_engineer_assessment\` | Record one Engineer's ACCEPT/REJECT decision, reason and scope. |
+| \`submit_engineer_result\` | Record a domain Engineer's execution, self-test and PASS/FAIL evidence. |
+| \`submit_qa_result\` | Record final QA Automation or QA Testing result; route a defect to its owner. |
+| \`get_task_status\` | Retrieve assessments, implementation results, QA gates and task status. |
 
-## Requirements
+## Workflow contract
 
-Python 3.10 or newer is recommended.
+Intelligent Brain dispatches the task to all 25 Engineers. No implementation is permitted until 25/25 assessments are recorded. Only accepting domain Engineers implement, execute and self-test. QA Automation then performs final automated verification, followed by QA Testing's independent verification. TASK_PASS requires both QA approvals with evidence.
 
-Install dependencies:
+## Requirements and setup
 
-```bash
+Python 3.10+ is recommended. Install dependencies:
+
+\`\`\`bash
 python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"
-```
+\`\`\`
 
-## Environment variables
+Environment variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `INTELLIGENT_BRAIN_URL` | `http://127.0.0.1:8765` | Base URL of the Intelligent Brain API. |
-| `INTELLIGENT_PROJECT_ROOT` | Empty | Optional default workspace root forwarded with new tasks. |
-| `INTELLIGENT_BRAIN_TIMEOUT` | `30` | Brain API request timeout in seconds. |
+| \`INTELLIGENT_BRAIN_URL\` | \`http://127.0.0.1:8765\` | Brain API base URL. |
+| \`INTELLIGENT_PROJECT_ROOT\` | Empty | Default project root for submitted tasks. |
+| \`INTELLIGENT_BRAIN_TIMEOUT\` | \`30\` | API request timeout in seconds. |
 
-## Start command
+Start Brain API first:
 
-Run from the project root:
+\`\`\`bash
+python "Intelligent Agent/Intelligent Brain/server.py"
+\`\`\`
 
-```bash
+Then start the MCP gateway:
+
+\`\`\`bash
 python "Intelligent Agent/MCP Server/server.py"
-```
+\`\`\`
 
-The server uses MCP stdio transport. Configure each MCP-compatible AI client to launch this command using its own MCP configuration format. Do not create duplicate client configuration files inside this folder.
+The MCP gateway uses stdio transport. Configure the AI client to launch this command using its existing MCP configuration; do not create duplicate MCP configuration files.
 
-## Required Brain API contract
+## Execution boundary
 
-The gateway expects the Intelligent Brain service to implement:
+MCP Server only forwards API requests. The Brain state controller records and validates workflow transitions. The connected IDE AI Agent performs authorized host-side dispatch, file edits, commands and tests, then submits actual evidence. MCP handshake or tool discovery alone does not prove task execution or development readiness.
 
-- `GET /health` — service health response.
-- `POST /tasks` — accepts JSON containing `task` and optional `project_root`; returns a task identifier and initial status.
-- `GET /tasks/{task_id}` — returns the current task status and available result.
-
-The Brain API is a separate implementation. Until it is running and these endpoints are implemented, the MCP tools can be discovered by a client but task operations will return `BRAIN_UNAVAILABLE` or an HTTP error. An MCP handshake alone does not prove that the Brain or Engineer workflow is operational.
-
-## Security and scope
-
-- The gateway does not execute shell commands or edit project files.
-- It forwards only the defined API requests to the configured Brain URL.
-- Workspace authorization and all task-level permissions must be enforced by Intelligent Brain and the connected AI client's host environment.
+Do not modify repository-root AGENTS.md.
