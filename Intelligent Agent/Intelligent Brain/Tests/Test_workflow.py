@@ -970,5 +970,25 @@ class AutonomousRecoveryControllerTests(unittest.TestCase):
         self.assertFalse(history["no_progress_detected"])
 
 
+    def test_hard_blocker_requires_complete_structured_intervention_evidence(self):
+        import json
+        record = {"status": "BLOCKED", "evidence": json.dumps({
+            "hard_blocker": True,
+            "blocker_type": "PERMISSION",
+            "evidence": "Host denied the required operation",
+            "intervention_required": "Administrator must grant the permission",
+            "resume_condition": "Permission is granted and MCP reconnects",
+        })}
+        blocker = Brain._verified_readiness_hard_blocker(record)
+        self.assertIsNotNone(blocker)
+        self.assertEqual(blocker["blocker_type"], "PERMISSION")
+
+    def test_unstructured_blocked_record_remains_recoverable(self):
+        blocker = Brain._verified_readiness_hard_blocker({
+            "status": "BLOCKED", "evidence": "Permission denied"
+        })
+        self.assertIsNone(blocker)
+
+
 if __name__ == '__main__':
     unittest.main()
