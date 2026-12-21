@@ -2026,7 +2026,7 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                     "Persist this complete role report before Brain activates the next Engineer."
                 ],
                 "required_report_fields": ["engineer", "domain", "activation_status", "readiness_status", "applicability", "applicability_reason", "existing_assets", "missing_items", "inspection_evidence", "project_changes"],
-                "project_changes_must_be": []
+                "product_project_changes_must_be": [], "allowed_system_evidence_writes": ["Intelligent Agent-owned runtime/state and report locations"]
             },
             "mcp_sequence": [
                 {"tool": "get_engineer_instructions", "arguments": {"engineer_name": role}},
@@ -2037,14 +2037,14 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                         "Load and review own instructions and capabilities",
                         "Inspect existing project assets read-only within assigned domain",
                         "Report existing assets, missing items and evidence-backed applicability",
-                        "Confirm no project files were created, edited or deleted"
+                        "Confirm no product/application source, tests, build outputs or deliverable files were created, edited or deleted; only approved Intelligent Agent runtime/evidence state may be written"
                     ],
                     "checks": [
                         {"name": "profile_read", "result": "PASS", "evidence": "Actual role-specific instructions and capabilities loaded and reviewed"},
                         {"name": "role_response", "result": "PASS", "evidence": "Actual role identity, boundaries, permission awareness and readiness response captured"},
                         {"name": "domain_inventory", "result": "PASS", "evidence": "Actual read-only domain inventory with inspected paths, or explicit evidence that the domain is empty"},
                         {"name": "domain_applicability", "result": "PASS", "evidence": "Explicit APPLICABLE or NOT_APPLICABLE decision with concrete rationale; NOT_APPLICABLE does not mean Engineer NOT_READY"},
-                        {"name": "no_project_changes", "result": "PASS", "evidence": "Before/after workspace status confirms no project files were created, edited or deleted"}
+                        {"name": "no_project_changes", "result": "PASS", "evidence": "Before/after workspace status confirms no product/application source, tests, build outputs or deliverables changed; approved Intelligent Agent runtime/evidence writes remain inside Intelligent Agent"}
                     ], "status": "PASS"
                 }}
             ],
