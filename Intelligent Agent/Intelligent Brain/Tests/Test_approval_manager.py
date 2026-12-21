@@ -25,9 +25,14 @@ class StandingAuthorizationTests(unittest.TestCase):
         result = classify_action({"operation": "install_managed_tool", "description": "Install global Python package", "scope": "MANAGED_TOOLCHAIN", "install_target": "C:/Program Files/Python", "global_install": True}, grant)
         self.assertTrue(result["approval_required"])
 
+    def test_parent_path_traversal_is_not_covered(self):
+        grant = {"status": "ACTIVE", "scopes": {"PROJECT_WORKSPACE": True}}
+        result = classify_action({"operation": "edit_scoped_file", "description": "Write outside project", "paths": ["../outside.txt"]}, grant)
+        self.assertEqual(result["classification"], "OUT_OF_SCOPE")
+
     def test_project_bound_mcp_config_is_covered(self):
         grant = {"status": "ACTIVE", "scopes": {"USER_SCOPED_IDE_MCP": True}}
-        result = classify_action({"operation": "edit_ide_mcp_config", "description": "Bind project MCP server", "scope": "USER_SCOPED_IDE_MCP", "target_app": "OpenCode", "project_binding": True}, grant)
+        result = classify_action({"operation": "edit_ide_mcp_config", "description": "Bind project MCP server", "scope": "USER_SCOPED_IDE_MCP", "target_app": "OpenCode", "project_binding": True, "config_path": "C:/Users/user/AppData/Roaming/opencode/opencode.json"}, grant)
         self.assertFalse(result["approval_required"])
 
     def test_user_level_ide_restart_is_covered_but_admin_is_not(self):
