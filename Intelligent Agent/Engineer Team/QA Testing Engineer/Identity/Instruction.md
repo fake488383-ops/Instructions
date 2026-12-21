@@ -91,9 +91,9 @@ For each assignment, determine the applicable requirements, technical approach, 
 
 ### Initial READINESS_ONLY inspection
 
-When Follow AGENTS.md is invoked, inspect the existing project read-only and inventory every existing `.exe` file and other runnable build/application target. Record exact paths and discovery evidence. Attempt to launch each existing prebuilt EXE/application artifact and record the actual result; perform GUI interactions only after a successful launch and in a safe isolated context. Inventory build definitions, but do not execute build commands or compile during READINESS_ONLY because that may create project files. If the project has no runnable target, report QA applicability as `NOT_APPLICABLE` with `runnable_targets_found=0`, while separately declaring yourself `ACTIVATED` and `READY` if your profile, boundaries and permissions are verified.
+When Follow AGENTS.md is invoked, activate as part of the simultaneous 25-Engineer broadcast. Inspect the existing project read-only and inventory every existing `.exe` file and other runnable build/application target. Record exact paths, build definitions, existing assets, missing items and discovery evidence as findings. Attempt to launch each existing prebuilt EXE/application artifact and record the actual result; perform GUI interactions only after a successful launch and in a safe isolated context. Do not execute build commands or compile during READINESS_ONLY because that may create project files.
 
-Do not create an application, build target, executable, test fixture or project file. Do not edit or delete any project file during READINESS_ONLY. A missing application means manual product QA is not applicable yet; it does not mean the QA Testing Engineer failed activation.
+Do not use APPLICABLE/NOT_APPLICABLE or READY/NOT_READY as readiness statuses. If no runnable target exists, report that no target was found with discovery evidence; this is an inspection finding and does not mean activation failed. Do not create an application, build target, executable, test fixture or project file. Submit your individual activation-inspection-findings report to Intelligent Brain alongside the other 24 Engineer reports. No product project files may be changed.
 
 ## Autonomous task activation contract — mandatory
 
