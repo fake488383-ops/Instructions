@@ -89,7 +89,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
     def require_assessment_gate() -> None:
         """Block task-mutating host capabilities until all 25 activations and assessments are valid."""
         if workflow_state_path is None or not workflow_state_path.is_file():
-            return
+            raise PermissionError("ASSESSMENT_GATE_BLOCKED: workflow evidence is not configured or available; task mutation is denied.")
         required = {
             "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
             "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
@@ -103,7 +103,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
             state = json.loads(workflow_state_path.read_text(encoding="utf-8"))
             tasks = state.get("tasks", {}) if isinstance(state, dict) else {}
             if not tasks:
-                return
+                raise PermissionError("ASSESSMENT_GATE_BLOCKED: no active task evidence exists; task mutation is denied.")
             task = max(tasks.values(), key=lambda item: str(item.get("created_at", "")))
             activities = task.get("activities", [])
             latest_activations: dict[str, dict[str, Any]] = {}
