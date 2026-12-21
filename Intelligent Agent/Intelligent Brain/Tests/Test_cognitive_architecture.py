@@ -1,4 +1,4 @@
-"""Tests for the unified Autonomous Cognitive Architecture."""
+"""Tests for the unified Meta-Intelligence Domain."""
 from __future__ import annotations
 
 import sys
