@@ -20,7 +20,7 @@ from threading import RLock
 from mcp.server.fastmcp import FastMCP
 
 SERVER_NAME = "Intelligent Agent"
-PROTOCOL_INTERFACE_VERSION = "2.1.0"
+PROTOCOL_INTERFACE_VERSION = "2.2.0"
 MCP_SERVER_DIR = Path(__file__).resolve().parent
 AGENT_ROOT = Path(
     os.environ.get(
