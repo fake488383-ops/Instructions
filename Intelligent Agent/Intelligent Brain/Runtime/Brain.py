@@ -1215,7 +1215,7 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
     findings = evidence.get("findings")
     if (not isinstance(inspection, dict)
             or inspection.get("domain") != role
-            or not isinstance(inspection.get("inspected_paths"), list)
+            or not isinstance(inspection.get("inspected_paths"), list) or not inspection.get("inspected_paths")
             or not isinstance(inspection.get("existing_assets"), list)
             or not isinstance(inspection.get("missing_items"), list)
             or not isinstance(findings, list) or not findings
