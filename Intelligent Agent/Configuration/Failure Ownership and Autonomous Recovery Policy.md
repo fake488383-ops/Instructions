@@ -2,6 +2,17 @@
 
 ## 1. Mandatory ownership decision
 
+### Canonical failure keywords
+
+Every detected defect MUST be classified into exactly one primary ownership category before repair:
+
+- **PROJECT_DEFECT** (also recorded as `PROJECT_DOMAIN_DEFECT`): the defect is in the user's actual application/product deliverables. The exact responsible Domain Engineer owns diagnosis, implementation repair and domain self-test.
+- **INTELLIGENT_AGENT_DEFECT** (also recorded as `INTELLIGENT_AGENT_OPERATIONAL_DEFECT`): the defect is in the Intelligent Agent framework or its operation, including Intelligent Brain, Engineer profiles/activation, dispatcher, internal tests/configuration, evidence/state/readiness mechanisms, MCP Server/gateway integration or Tool Manager coordination. Intelligent Brain owns diagnosis, repair decisions, dispatch, verification and closure.
+
+The deciding factor is **what component is defective**, not where the symptom appeared or which tool reported it. A product defect is never assigned to Intelligent Brain for implementation; a framework defect is never offloaded to a product Domain Engineer.
+
+If Intelligent Brain itself cannot start or execute its recovery logic, the connected IDE AI Agent performs only the authorized restricted bootstrap operation needed to restore/check Brain. This temporary execution fallback does not transfer ownership: once restored, Intelligent Brain resumes diagnosis, control, verification and closure. For an MCP Server/framework-code defect, the connected IDE AI Agent executes authorized code/configuration changes while Intelligent Brain remains the repair owner. MCP Server never gains orchestration authority.
+
 Intelligent Brain MUST classify every failure before assigning repair work. Classify by the underlying root cause and the component/domain that owns the failed behavior, not merely by the tool or file that exposed the symptom.
 
 ### A. Project and application engineering defects — Domain Engineer owns the repair
