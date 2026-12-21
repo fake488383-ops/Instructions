@@ -2372,7 +2372,7 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
 
 # --- Autonomous execution control integration ---
 AUTONOMOUS_EXECUTION_CONTROLLER = AutonomousExecutionController(REPOSITORY_ROOT)
-APPROVAL_MANAGER = ApprovalManager(RUNTIME_ROOT / "approvals" / "approval_state.json")
+APPROVAL_MANAGER = ApprovalManager(RUNTIME_ROOT / "approvals" / "approval_state.json", project_root=REPOSITORY_ROOT)
 
 
 def get_autonomous_execution_contract(available_mcp_tools: list[str] | None = None) -> dict[str, Any]:
