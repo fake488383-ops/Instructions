@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 from RecoveryController import run_recovery_preflight, verify_session_capabilities
+from CognitiveArchitecture import CognitiveArchitecture
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
@@ -2367,6 +2368,35 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
         "dispatch": dispatch_next_readiness_action(readiness),
     }
 
+# --- Autonomous Cognitive Architecture integration ---
+COGNITIVE_ARCHITECTURE = CognitiveArchitecture()
+
+
+def get_cognitive_architecture_status() -> dict[str, Any]:
+    """Return the Brain's unified architecture and registered capabilities."""
+    return COGNITIVE_ARCHITECTURE.status()
+
+
+def propose_brain_capability(capability_id: str, name: str, purpose: str,
+                             evidence: list[str], approach: str,
+                             test_plan: list[str], rollback_plan: str) -> dict[str, Any]:
+    """Record a capability gap and route a controlled extension proposal."""
+    return COGNITIVE_ARCHITECTURE.propose_capability(
+        capability_id, name, purpose, evidence, approach, test_plan, rollback_plan
+    )
+
+
+def activate_brain_capability(proposal_id: str, implementation_ref: str,
+                              focused_tests: dict[str, Any], regression_tests: dict[str, Any],
+                              independent_qa: dict[str, Any], brain_audit: dict[str, Any],
+                              rollback_ref: str) -> dict[str, Any]:
+    """Activate a new capability only after all independent verification gates pass."""
+    return COGNITIVE_ARCHITECTURE.activate_capability(
+        proposal_id, implementation_ref, focused_tests, regression_tests,
+        independent_qa, brain_audit, rollback_ref
+    )
+
+
 # --- Intelligent Brain internal: CLI entry point ---
 """Intelligent Brain CLI entry point for readiness and evidence evaluation."""
 import argparse
@@ -2383,9 +2413,12 @@ def main() -> int:
     parser.add_argument("--readiness-plan", action="store_true", help="Generate the structured READINESS_ONLY verification plan")
     parser.add_argument("--recovery-preflight", action="store_true", help="Diagnose MCP client configuration and persist a recovery checkpoint")
     parser.add_argument("--recovery-session-tools", nargs="*", help="Verify MCP tool names reported by the connected IDE client")
+    parser.add_argument("--cognitive-status", action="store_true", help="Show Autonomous Cognitive Architecture and registered capabilities")
     args = parser.parse_args()
 
-    if args.recovery_session_tools is not None:
+    if args.cognitive_status:
+        result = get_cognitive_architecture_status()
+    elif args.recovery_session_tools is not None:
         result = verify_session_capabilities(args.recovery_session_tools)
     elif args.recovery_preflight:
         result = run_recovery_preflight(REPOSITORY_ROOT, RUNTIME_ROOT / "recovery" / "mcp-recovery-checkpoint.json")
@@ -2409,6 +2442,18 @@ class IntelligentBrain:
     """Single central brain for task analysis, Engineer coordination, verification and recovery."""
     def prepare_task(self, prompt: str) -> dict[str, Any]:
         return prepare_workflow(prompt)
+    def cognitive_status(self) -> dict[str, Any]:
+        return get_cognitive_architecture_status()
+    def propose_capability(self, capability_id: str, name: str, purpose: str,
+                           evidence: list[str], approach: str, test_plan: list[str],
+                           rollback_plan: str) -> dict[str, Any]:
+        return propose_brain_capability(capability_id, name, purpose, evidence, approach, test_plan, rollback_plan)
+    def activate_capability(self, proposal_id: str, implementation_ref: str,
+                            focused_tests: dict[str, Any], regression_tests: dict[str, Any],
+                            independent_qa: dict[str, Any], brain_audit: dict[str, Any],
+                            rollback_ref: str) -> dict[str, Any]:
+        return activate_brain_capability(proposal_id, implementation_ref, focused_tests,
+                                         regression_tests, independent_qa, brain_audit, rollback_ref)
     def evaluate_readiness(self) -> dict[str, Any]:
         return evaluate_readiness_workflow()
     def next_readiness_action(self) -> dict[str, Any]:
