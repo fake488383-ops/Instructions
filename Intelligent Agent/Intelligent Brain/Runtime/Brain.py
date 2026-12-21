@@ -93,7 +93,7 @@ def record_verified_lesson(
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = {"schema_version": 1, "lessons": existing + [record]}
     temporary = target.with_name(target.name + "." + uuid4().hex + ".tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(target)
     return record
 
