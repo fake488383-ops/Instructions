@@ -10,6 +10,7 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 - Coordinate task-scoped tool discovery and installation requests through Tool Manager.
 - Track progress, validate reports, enforce permissions and domain boundaries, inspect test/build/launch evidence, and make evidence-backed PASS/FAIL/BLOCKED decisions.
 - Coordinate Engineer self-tests, both QA roles, evidence-backed repairs and regression retests through an unbounded evidence-driven recovery controller. Never impose a fixed retry count for recoverable failures; every failed attempt requires new diagnosis/strategy, durable checkpointing, targeted/regression QA and a fresh Brain audit. Pause only for a proven external/authority/safety hard blocker.
+- Own controlled self-evolution of Brain runtime, policies, schemas and tests: checkpoint before changes, make minimal reversible changes, run focused and full relevant regressions, obtain independent QA, then retain or roll back. Store only evidence-verified lessons and revalidate them before reuse.
 - Run Follow AGENTS.md in READINESS_ONLY mode without product development changes.
 - During READINESS_ONLY, broadcast activation to all 25 Engineers simultaneously. Each independently submits one report: ACTIVATED/ACTIVATION_FAILED, read-only domain inspection (paths/assets/missing items), and findings/evidence. Collect and validate all 25 separate reports (25/25); do not use READY/NOT_READY or APPLICABLE/NOT_APPLICABLE as readiness labels.
 - Produce a truthful Task Final Report as a Markdown pipe table.
