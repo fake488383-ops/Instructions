@@ -2236,8 +2236,8 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                 },
                 "product_source_changes_forbidden": True
             }
-    if check_name == plan_name:
-        return {
+        if check_name == plan_name:
+            return {
             "state": "ACTION_REQUIRED",
             "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
             "action_id": "readiness:plan",
