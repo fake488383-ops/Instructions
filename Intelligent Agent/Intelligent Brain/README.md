@@ -1,62 +1,44 @@
 # Intelligent Brain
 
-`Intelligent Brain` is the backend runtime of the `Intelligent Agent`. It owns task intake, analysis, orchestration decisions, Engineer activation, monitoring and coordination. The separate MCP Server is only a communication gateway for external AI clients.
+Intelligent Brain is the single workflow controller inside Intelligent Agent. It coordinates exactly 25 Engineers and enforces evidence-backed gates. It does not implement domain work, override Engineer decisions, or impersonate the connected IDE AI Agent.
 
-## Responsibilities
+## Mandatory task workflow
 
-- Provide the HTTP API used by the MCP Server.
-- Receive and persist incoming tasks.
-- Own task analysis and orchestration.
-- Coordinate the exact 25 domain Engineers through the Intelligent Agent workflow.
-- Track task state and return structured status/results.
-- Keep MCP protocol and client-specific connection configuration out of the Brain.
+1. Receive and persist the task.
+2. Dispatch it to all 25 Engineers, including both QA Engineers, for independent domain assessment.
+3. Each Engineer returns ACCEPT only for work inside its own domain; otherwise REJECT with a reason. ACCEPT requires explicit in-domain scope. No implementation during assessment.
+4. Wait for 25/25 valid responses. No implementation dispatch before this gate.
+5. Only the 23 domain Engineers that ACCEPT may implement. Each owns its technical plan, execution, domain testing, correction and evidence-backed PASS. REJECTed Engineers do not implement.
+6. Engineer FAIL or QA defect enters REPAIR_REQUIRED and routes to the responsible accepting domain Engineer. The Engineer repairs, executes and self-tests again; relevant QA is repeated.
+7. After every accepted domain Engineer has PASS evidence, QA Automation performs final automated testing, followed by QA Testing's independent final verification.
+8. TASK_PASS is permitted only after both QA Engineers independently PASS with evidence. Missing evidence, failed gates or unavailable host capabilities never count as PASS.
 
-## Current HTTP API
+If all 25 Engineers REJECT, the task is BLOCKED_NO_APPLICABLE_ENGINEER, not an empty successful task.
 
-Start the service from the repository root:
+## Runtime controller
 
-```bash
-python "Intelligent Agent/Intelligent Brain/server.py"
-```
+Runtime/Brain.py records task state and enforces the gates in Runtime/brain_tasks.sqlite3. Run commands from the repository root:
 
-Default bind address: `127.0.0.1:8765`.
+\`\`\`bash
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" start --task "Describe task" --project-root "C:/path/to/project"
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" assessment --task-id TASK_ID --engineer "Backend Engineer" --decision ACCEPT --reason "Backend work required" --scope "API implementation"
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" engineer-result --task-id TASK_ID --engineer "Backend Engineer" --result PASS --evidence "Build and test output"
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" qa-result --task-id TASK_ID --engineer "QA Automation Engineer" --result PASS --evidence "Automated test report"
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" qa-result --task-id TASK_ID --engineer "QA Testing Engineer" --result PASS --evidence "Independent acceptance report"
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" status --task-id TASK_ID
+\`\`\`
 
-Optional environment variables:
+The start command returns 25 dispatch instructions. Implementation dispatch remains empty until all 25 assessments are recorded. State-changing commands require actual evidence.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `INTELLIGENT_BRAIN_HOST` | `127.0.0.1` | Local bind host |
-| `INTELLIGENT_BRAIN_PORT` | `8765` | HTTP API port |
-| `INTELLIGENT_BRAIN_DATA_DIR` | `Intelligent Brain/Runtime` | SQLite task database directory |
+## Execution boundary
 
-### Endpoints
+The controller creates dispatch instructions and records results; it does not launch 25 LLM agents or execute project code by itself. The connected IDE AI Agent performs authorized dispatch, file edits, commands and tests through host/MCP capabilities, then submits actual results. MCP Server remains a thin communication gateway. Never fabricate execution, tests or PASS.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Health and capability status |
-| POST | `/tasks` | Validate and persist a task |
-| GET | `/tasks/{task_id}` | Retrieve a persisted task |
+## QA ownership
 
-Example task request:
+- QA Automation Engineer: final automated verification.
+- QA Testing Engineer: separate independent functional, exploratory, edge-case and acceptance verification.
+- Both participate in initial 25/25 assessment and later perform distinct final QA gates.
+- QA reports defects; the responsible domain Engineer performs repairs.
 
-```json
-{
-  "task": "Describe the work to be performed",
-  "project_root": "C:/path/to/project"
-}
-```
-
-The task-intake endpoint returns HTTP `202 Accepted` and a `task_id`. Task records are stored in SQLite under the Runtime directory.
-
-## Important implementation boundary
-
-The HTTP transport and persistent task-intake API are implemented. The current API deliberately reports `task_orchestration` and `engineer_activation` as `not_configured`. An accepted task means it was received and saved; it does not mean the 25 Engineers were activated or that implementation began.
-
-The next implementation stage is the Brain's orchestration runtime: task analysis, the 25/25 Engineer assessment gate, relevant Engineer execution coordination, QA Automation and QA Testing, retry handling, and final reporting. Do not report development readiness until those workflows are actually integrated and tested.
-
-## Boundaries
-
-- MCP Server only exposes MCP tools and forwards HTTP requests.
-- Intelligent Brain owns analysis and orchestration.
-- Engineers remain restricted to their own domains.
-- Do not modify the repository-root `AGENTS.md`.
+Do not modify repository-root AGENTS.md. Runtime state stays inside this Runtime folder.
