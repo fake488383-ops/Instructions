@@ -236,5 +236,32 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertTrue(stored["findings"])
 
 
+    def test_parallel_readiness_reports_are_all_retained(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        def submit(role):
+            return server.record_engineer_activation(
+                role, f"parallel-{role}", "ACTIVATED",
+                {"domain": role, "inspected_paths": ["."],
+                 "existing_assets": ["Project folders"], "missing_items": ["Domain implementation"]},
+                [f"{role}: inspected its domain and recorded current/missing assets."],
+                ["load own profile", "inspect own domain read-only", "report findings"],
+                [{"name": "profile_read", "result": "PASS", "evidence": "Profile loaded"},
+                 {"name": "activation", "result": "PASS", "evidence": "Engineer activated"},
+                 {"name": "domain_inspection", "result": "PASS", "evidence": "Domain inspected"},
+                 {"name": "findings_reported", "result": "PASS", "evidence": "Findings recorded"},
+                 {"name": "no_project_changes", "result": "PASS", "evidence": "No project files changed"}])
+
+        with ThreadPoolExecutor(max_workers=25) as pool:
+            results = list(pool.map(submit, server.ENGINEER_NAMES))
+
+        self.assertEqual(len(results), 25)
+        self.assertEqual(len(self.session["engineer_checks"]), 25)
+        self.assertEqual(
+            set(self.session["engineer_checks"]),
+            set(server.ENGINEER_NAMES),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
