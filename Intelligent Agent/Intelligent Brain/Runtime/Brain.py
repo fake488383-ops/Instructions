@@ -1470,7 +1470,7 @@ def build_final_report(task: dict[str, Any], execution: dict[str, Any],
         "host_operations_gate": {"status": "PASS" if host_operations_valid else "BLOCKED", "operations": host_operations},
         "acceptance_criteria_gate": {"status": "PASS" if acceptance_valid else "BLOCKED", "criteria": acceptance},
         "governance_gate": governance,
-        "completion_rule": "Completion requires all 25 activation acknowledgements and valid assessments, all applicable Domain Engineer reports and self-tests, both QA gates, all host operations PASS or evidenced NOT_APPLICABLE, all acceptance criteria PASS with evidence, and Intelligent Brain governance PASS. The 25/25 assessment requirement never blocks an APPLICABLE Engineer from starting after its own valid assessment and technical plan.",
+        "completion_rule": "Completion requires all 25 activation acknowledgements and valid assessments, all applicable Domain Engineer reports and self-tests, both QA gates, all host operations PASS or evidenced NOT_APPLICABLE, all acceptance criteria PASS with evidence, and Intelligent Brain governance PASS. No implementation may begin until all 25 independent Engineer assessments are collected and validated (25/25 global start gate); after that gate, each APPLICABLE Domain Engineer still requires its own valid technical plan and dependency-based READY_TO_START clearance.",
     }
     report["markdown"] = render_final_report_markdown(report)
     return report
@@ -1832,9 +1832,9 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
         "execution_contract": _fast_execution_contract(),
         "lifecycle_maintenance": maintenance,
         "next_step": (
-            "The connected IDE AI Agent must consume this contract, activate all 23 Domain Engineers and allow each to decide its own applicability, "
-            "dispatch independent work in parallel, respect dependencies/conflicting file ownership, "
-            "complete Engineer self-tests, then run both final-QA tracks and report evidence. "
+            "The connected IDE AI Agent must activate all 25 Engineers together with the same task brief and collect each independent APPLICABLE/NOT_APPLICABLE assessment. "
+            "Do not begin implementation until Intelligent Brain validates all 25 assessments (25/25 global start gate). "
+            "Then only APPLICABLE Domain Engineers implement under dependency-based READY_TO_START clearance, complete their self-tests, and hand off to both independent final-QA tracks. "
             "This preparation response does not claim that execution has started or completed."
         ),
     }
