@@ -5,7 +5,7 @@ Yeh single universal MCP Server hai. MCP-compatible IDE AI clients isi server se
 ## Responsibilities
 
 - MCP communication, tool discovery, workspace access, scoped host operations aur raw evidence persistence.
-- MCP Server sirf passive connection/capability/evidence gateway hai. Yeh task intake, workflow decisions, Engineer activation/routing, repair ownership, retries, QA gates ya readiness/completion orchestration nahi karta.
+- MCP Server sirf passive connection/capability/evidence gateway hai. Yeh task intake, workflow decisions, Engineer activation/routing, repair ownership, retries, QA gates ya readiness/completion orchestration nahi karta. `record_runtime_check` har QA/readiness attempt ka raw status, evidence, timestamp aur attempt number preserve karta hai; rolling diagnostic history aur total attempt count store hotay hain. Yeh history storage hai, retry decision ya orchestration nahi.
 - Intelligent Brain is the single central brain and owns task intake, all-25 activation decisions, operational recovery, defect classification/routing, evidence validation, QA gates and readiness/completion.
 - Connected IDE AI Agent authorized host execution actor hai: Brain ke dispatched operations ke mutabiq files, commands, tests, builds, launches aur MCP tools execute karta hai.
 - Product/application code defects relevant Domain Engineer repair karta hai. Intelligent Agent ke apne connection, activation, dispatcher, evidence, state aur framework defects Intelligent Brain khud own aur recover karta hai. Detailed mandatory ownership policy: ../Configuration/Failure Ownership and Autonomous Recovery Policy.md.
