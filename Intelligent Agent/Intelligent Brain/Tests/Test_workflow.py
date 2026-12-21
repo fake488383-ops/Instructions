@@ -362,7 +362,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertIn("dispatch", result)
         self.assertEqual(result["dispatch"]["operation"], "VERIFY_LIVE_MCP_CONNECTION")
         self.assertIn("Do not create or execute a product development task", directive["must_not"][0])
-        self.assertIn("one at a time", directive["sequence"][2]["action"])
+        self.assertIn("simultaneously", directive["sequence"][2]["action"])
+        self.assertEqual(directive["engineer_activation_mode"], "PARALLEL")
         self.assertIn("read-only inspection", directive["sequence"][2]["action"])
         self.assertIn("structured plan", directive["sequence"][1]["action"].lower())
 
