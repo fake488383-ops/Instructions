@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent
 MODULES = (
     "Self-Automation", "Self-Learning", "Self-Adaptation",
     "Self-Optimization", "Self-Correction", "Self-Evolution",
-    "Self-Experience-Learning",
+    "Self-Experience-Learning", "Self-Documentation",
+    "Self-Architecture-Improvement",
 )
 
 
@@ -48,7 +49,7 @@ def _record_completed_data(store, context):
     if not isinstance(task, str) or not task.strip() or not isinstance(outcome, str) or not outcome.strip():
         raise ValueError("completed_outcome requires task and outcome text")
     if status not in {"PASS", "FAIL", "PARTIAL", "NO_CHANGE", "BLOCKED"}:
-        raise ValueError("completed_outcome.status must be PASS, FAIL, PARTIAL or NO_CHANGE")
+        raise ValueError("completed_outcome.status must be PASS, FAIL, PARTIAL, NO_CHANGE or BLOCKED")
     experience_id = store.record_experience(
         task, outcome, status,
         evidence=completed.get("evidence", []),
@@ -58,7 +59,7 @@ def _record_completed_data(store, context):
     for item in context.get("validated_lessons", []):
         if not isinstance(item, dict) or item.get("verified") is not True:
             continue
-        lesson_id = store.record_lesson(
+        store.record_lesson(
             item.get("lesson", ""), item.get("evidence", []),
             source_experience_id=experience_id, verified=True,
             metadata={"domain": "Backend"}
@@ -108,3 +109,4 @@ def run_evolution(context):
         },
         "execution_boundary": "ANALYSIS_AND_EVIDENCE_BACKED_MEMORY_ONLY_CONNECTED_AGENT_PERFORMS_AUTHORIZED_IMPLEMENTATION",
     }
+}
