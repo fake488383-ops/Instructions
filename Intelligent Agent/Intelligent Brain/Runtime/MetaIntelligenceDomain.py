@@ -109,9 +109,12 @@ class MetaIntelligenceDomain:
         slug = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
         if not slug:
             raise ValueError("Domain name must produce a safe folder name.")
-        target = (self.domain_root / name.strip()).resolve()
-        if not target.is_relative_to(self.domain_root) or target == self.domain_root:
-            raise ValueError("Child-domain path escapes the root domain.")
+        clean_name = name.strip()
+        if "/" in clean_name or chr(92) in clean_name or clean_name in {".", ".."}:
+            raise ValueError("Child-domain name must be a single safe folder name.")
+        target = (self.domain_root / clean_name).resolve()
+        if not target.is_relative_to(self.domain_root) or target.parent != self.domain_root:
+            raise ValueError("Child-domain path escapes the immediate root-domain level.")
         if target.exists():
             raise FileExistsError(f"Child domain already exists: {target.name}")
         target.mkdir(parents=True)
@@ -127,10 +130,11 @@ class MetaIntelligenceDomain:
             "child_domains": [],
         }
         _write(target / "Domain.json", manifest)
-        _write(target / "README.md", {
-            "domain": name.strip(),
-            "note": "Implement this domain only through the authorized IDE agent and evidence-gated workflow."
-        })
+        (target / "README.md").write_text(
+            "# " + name.strip() + "\n\n"
+            "Implement this domain only through the authorized IDE agent and evidence-gated workflow.\n",
+            encoding="utf-8",
+        )
         registry = _read(self.registry_path, {
             "schema_version": 1, "root_domain": "Meta-Intelligence Domain", "domains": []
         })
