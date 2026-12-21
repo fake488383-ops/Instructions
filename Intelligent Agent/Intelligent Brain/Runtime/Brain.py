@@ -2148,6 +2148,59 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
     runtime_records = current_session.get("runtime_checks") or {}
     missing_runtime = current.get("runtime_checks", {}).get("missing_or_failed", [])
     plan_name = "brain_plan_generation_no_execution"
+    if plan_name in missing_runtime:
+        existing_plan = runtime_records.get(plan_name, {})
+        verified_plan_blocker = _verified_readiness_hard_blocker(existing_plan)
+        if verified_plan_blocker:
+            return {
+                "state": "HARD_BLOCKED",
+                "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+                "action_id": "readiness:hard-blocked:" + plan_name,
+                "owner": "User/Administrator or external dependency owner",
+                "failed_check": plan_name,
+                "blocker": verified_plan_blocker,
+                "remaining_checks": missing_runtime,
+                "resume_condition": verified_plan_blocker["resume_condition"],
+            }
+        plan_recovery, plan_recovery_reason = _readiness_record_requires_recovery(plan_name, existing_plan)
+        if plan_recovery:
+            return {
+                "state": "RECOVERY_REQUIRED",
+                "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+                "action_id": "readiness:recover:" + plan_name,
+                "owner": "Intelligent Brain",
+                "operation": "DIAGNOSE_REPAIR_SELF_TEST_QA_RETEST_REAUDIT",
+                "failed_check": plan_name,
+                "failure_evidence": existing_plan.get("evidence", "") if isinstance(existing_plan, dict) else "",
+                "recovery_reason": plan_recovery_reason,
+                "attempt_history": _readiness_recovery_history(current_session, plan_name),
+                "required_sequence": [
+                    "Capture the actual readiness-plan command output and diagnose why Brain rejected or the command failed.",
+                    "Repair only the Brain/framework-owned cause through the connected IDE AI Agent; preserve AGENTS.md and product source.",
+                    "Run Brain self-tests, targeted QA and relevant regression tests.",
+                    "Persist the new attempt, request a fresh Brain audit and continue the autonomous controller."
+                ],
+                "continuation": READINESS_AUTONOMOUS_CONTROLLER,
+                "product_source_changes_forbidden": True
+            }
+        return {
+            "state": "ACTION_REQUIRED",
+            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:plan",
+            "owner": "Intelligent Brain",
+            "operation": "GENERATE_AND_RECORD_READINESS_PLAN",
+            "command": "python \"Intelligent Agent/Intelligent Brain/Runtime/Brain.py\" --readiness-plan",
+            "record_tool": "record_runtime_check",
+            "record_arguments": {"check_name": plan_name, "status": "PASS",
+                "evidence": "<JSON containing actual command output and verification_plan>"},
+            "evidence_contract": {
+                "mode": "READINESS_ONLY", "verification_plan_generated": True,
+                "development_task_created": False, "product_source_files_modified": [],
+                "verification_plan_required_fields": ["checks", "owners", "evidence_requirements", "repair_retest_order"]
+            },
+            "guard": "Run the command first. Record PASS only after capturing its actual structured output.",
+            "then": "After recording the plan evidence, immediately request and execute the next Brain action; do not pause for recoverable failures."
+        }
 
     missing_roles = current.get("engineer_profiles", {}).get("missing_or_failed", [])
     if missing_roles:
@@ -2236,25 +2289,7 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                 },
                 "product_source_changes_forbidden": True
             }
-        if check_name == plan_name:
-            return {
-                "state": "ACTION_REQUIRED",
-                "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
-                "action_id": "readiness:plan",
-                "owner": "Intelligent Brain", "operation": "GENERATE_AND_RECORD_READINESS_PLAN",
-                "command": "python \"Intelligent Agent/Intelligent Brain/Runtime/Brain.py\" --readiness-plan",
-                "record_tool": "record_runtime_check",
-                "record_arguments": {"check_name": plan_name, "status": "PASS",
-                    "evidence": "<JSON containing actual command output and verification_plan>"},
-                "evidence_contract": {
-                    "mode": "READINESS_ONLY", "verification_plan_generated": True,
-                    "development_task_created": False, "product_source_files_modified": [],
-                    "verification_plan_required_fields": ["checks", "owners", "evidence_requirements", "repair_retest_order"]
-                },
-                "guard": "Run the command first. Record PASS only after capturing its actual structured output.",
-                "then": "After recording the plan evidence, immediately request and execute the next Brain action; do not pause for recoverable failures."
-            }
-    
+
         return {
             "state": "ACTION_REQUIRED",
             "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
