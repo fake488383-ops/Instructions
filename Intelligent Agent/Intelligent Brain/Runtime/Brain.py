@@ -1186,7 +1186,11 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
     if (not isinstance(evidence, dict) or evidence.get("role") != role or evidence.get("result") != "PASS"
             or evidence.get("mode") != "READINESS_ONLY" or evidence.get("development_work_performed") is not False):
         return False
-    if not str(evidence.get("execution_id", "")).strip() or not str(evidence.get("activation", "")).strip():
+    activation = str(evidence.get("activation", ""))
+    if ("READINESS_STATUS=READY" not in activation
+            or not any(marker in activation for marker in ("APPLICABILITY=APPLICABLE", "APPLICABILITY=NOT_APPLICABLE"))):
+        return False
+    if not str(evidence.get("execution_id", "")).strip() or not activation.strip():
         return False
     actions, checks = evidence.get("actions"), evidence.get("checks")
     required_checks = {"profile_read", "role_response", "domain_inventory", "domain_applicability", "no_project_changes"}
@@ -1996,7 +2000,7 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                 {"tool": "get_engineer_instructions", "arguments": {"engineer_name": role}},
                 {"tool": "record_engineer_activation", "arguments": {
                     "engineer_name": role, "execution_id": "GENERATE_UNIQUE_EXECUTION_ID",
-                    "activation": "ACTIVATED; READY or NOT_READY; APPLICABLE or NOT_APPLICABLE with role-specific read-only domain inventory and rationale",
+                    "activation": "ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=APPLICABLE or APPLICABILITY=NOT_APPLICABLE; include the actual role-specific read-only domain inventory and rationale. If readiness is not achieved, record FAIL/BLOCKED instead of PASS.",
                     "actions": [
                         "Load and review own instructions and capabilities",
                         "Inspect existing project assets read-only within assigned domain",
