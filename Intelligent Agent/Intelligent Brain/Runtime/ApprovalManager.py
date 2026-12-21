@@ -92,7 +92,7 @@ def _default_grant() -> dict[str, Any]:
 
 
 def _path_is_project_scoped(value: str, project_root: str | Path | None) -> bool:
-    normalized = value.replace("\\\\", "/")
+    normalized = value.replace("\\", "/")
     win_path = PureWindowsPath(value)
     native_path = Path(value)
     if win_path.is_absolute() or native_path.is_absolute():
@@ -158,7 +158,7 @@ def classify_action(action: dict[str, Any], grant: dict[str, Any] | None = None,
 
     if requested_scope == "USER_SCOPED_IDE_MCP" and scopes.get(requested_scope):
         app = str(action.get("target_app", "")).strip().lower()
-        config_path = str(action.get("config_path", "")).replace("\\\\", "/").lower()
+        config_path = str(action.get("config_path", "")).replace("\\", "/").lower()
         known_ide_config = any(marker in config_path for marker in ("opencode", "kilocode", ".kilocode", ".vscode"))
         if operation in IDE_MCP_OPERATIONS and app in ALLOWED_IDE_APPS and action.get("project_binding") and known_ide_config:
             return {"classification": "STANDING_AUTHORIZED", "approval_required": False,
