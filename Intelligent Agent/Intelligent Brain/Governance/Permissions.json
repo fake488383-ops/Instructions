@@ -87,14 +87,38 @@
     "Claim execution or PASS without fresh evidence"
   ],
   "approval_policy": {
-    "routine_project_scoped_reversible_operations": "STANDING_GRANT_NO_PROMPT",
-    "external_dependency_installation_or_update": "REQUIRE_EXACT_USER_APPROVAL",
-    "high_impact_destructive_broad_or_out_of_scope_changes": "REQUIRE_EXACT_USER_APPROVAL",
-    "unclassified_operations": "REQUIRE_EXACT_USER_APPROVAL",
-    "approval_must_bind_to": "ONE_EXACT_ACTION_ONE_TASK",
-    "approval_must_be_revalidated_before_execution": true,
-    "approval_does_not_override_host_mcp_or_os_enforcement": true,
-    "approval_no_behavior": "DO_NOT_EXECUTE; SELECT A PERMITTED ALTERNATIVE",
-    "pending_task_checkpoint_required": true
+    "routine_project_scoped_operations": "STANDING_GRANT_NO_PROMPT",
+    "managed_project_tool_installation": "STANDING_GRANT_NO_PROMPT",
+    "project_bound_user_ide_mcp_configuration": "STANDING_GRANT_NO_PROMPT",
+    "user_level_connected_ide_process_and_environment": "STANDING_GRANT_NO_PROMPT",
+    "outside_grant_or_admin_or_security_sensitive_operations": "SEPARATE_AUTHORITY_REQUIRED",
+    "exceptional_approval_scope": "EXACT_ACTION_AND_TASK_ONLY",
+    "approval_does_not_override_host_mcp_or_os_enforcement": true
+  },
+  "standing_authorization": {
+    "status": "ONE_TIME_STANDING_GRANT",
+    "persistent": true,
+    "revocable": true,
+    "scopes": [
+      "PROJECT_WORKSPACE",
+      "MANAGED_TOOLCHAIN",
+      "USER_SCOPED_IDE_MCP",
+      "USER_LEVEL_IDE_OS"
+    ],
+    "allowed": [
+      "Project file create/edit/rename/delete and architecture/refactor/migration work with checkpoint and rollback",
+      "Install/update/remove tools and packages only in project-local or Intelligent Agent managed environments",
+      "Edit project-bound user OpenCode/Kilo/VS Code MCP configuration",
+      "Launch/stop/restart the connected IDE and adjust user-level environment settings when exposed by host"
+    ],
+    "excluded": [
+      "Windows administrator/UAC elevation",
+      "Global/system-wide software installation",
+      "Unrelated files, personal data, or full-disk access",
+      "Credential/secret access or export",
+      "Disabling security controls, firewall, antivirus, or bypassing OS/MCP enforcement",
+      "Production destructive actions outside project scope",
+      "AGENTS.md"
+    ]
   }
 }
