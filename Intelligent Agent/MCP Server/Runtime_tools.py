@@ -90,6 +90,15 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         """Block task-mutating host capabilities until all 25 activations and assessments are valid."""
         if workflow_state_path is None or not workflow_state_path.is_file():
             return
+        required = {
+            "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
+            "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
+            "Digital Twin Engineer", "Frontend Engineer", "Geospatial Systems Engineer", "Governance Engineer",
+            "Knowledge Engineer", "Networking Engineer", "Observability Engineer", "Performance Engineer",
+            "Privacy Engineer", "Quantum Computing Engineer", "Release Engineer", "Reliability Engineer",
+            "Robotics Engineer", "Security Engineer", "Sustaining Engineer", "QA Automation Engineer",
+            "QA Testing Engineer",
+        }
         try:
             state = json.loads(workflow_state_path.read_text(encoding="utf-8"))
             tasks = state.get("tasks", {}) if isinstance(state, dict) else {}
