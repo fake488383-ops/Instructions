@@ -236,7 +236,16 @@ def evaluate_execution_clearances(
     completed_deliverables: list[dict[str, Any]] | None = None,
     coordination_dependencies: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Coordinate Engineer-owned plans and return dependency-based per-role execution clearance."""
+    """Require the global 25/25 assessment gate before issuing any implementation clearance."""
+    assessment_gate = evaluate_assessment_gate(task)
+    if assessment_gate["status"] != "PASS":
+        return {
+            "status": "WAITING_FOR_ASSESSMENTS",
+            "assessment_gate": assessment_gate,
+            "clearances": [],
+            "implementation_authorized": False,
+            "reason": "No implementation or file claim is permitted until all 25 Engineer assessments are collected and validated.",
+        }
     required = task.get("selected_engineers", list(DOMAIN_ENGINEERS))
     latest = {}
     for item in task.get("activities", []):
@@ -484,7 +493,7 @@ def evaluate_qa_gate(task: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
-    """Return the next Brain decision; individual domain work is never held for unrelated assessments."""
+    """Return the next Brain decision; enforce the global 25/25 assessment gate before implementation."""
     host_operations = task.get("host_operations", [])
     failed_host = [item for item in host_operations if str(item.get("status", "")).upper() in {"FAIL", "BLOCKED"}]
     if failed_host:
@@ -493,21 +502,21 @@ def build_next_action(task: dict[str, Any]) -> dict[str, Any]:
         return {"status": status, "host_operation": latest, "next_owner": "Connected AI Agent",
                 "coordinator": "Intelligent Brain",
                 "next_action": "Intelligent Brain diagnoses the host-level failure and directs the connected AI Agent to perform an authorized corrective host operation; do not route it to a Domain Engineer unless it is proven to be a product-domain defect."}
-    engineering = evaluate_engineering_gate(task)
-    if engineering["status"] != "PASS":
-        return {"status": engineering["status"], "engineering_gate": engineering,
-                "next_owner": "Intelligent Agent",
-                "next_action": "Continue each APPLICABLE Engineer's own work once its own assessment and technical plan are valid; collect remaining domain reports and route only evidenced repairs."}
     activation = evaluate_activation_gate(task)
     if activation["status"] != "PASS":
         return {"status": "WAITING_FOR_ACTIVATION", "activation_gate": activation,
                 "next_owner": "Intelligent Agent",
-                "next_action": "Collect missing role-specific activation acknowledgements; do not mark the task complete."}
+                "next_action": "Collect all 25 role-specific activation acknowledgements before any development implementation."}
     assessments = evaluate_assessment_gate(task)
     if assessments["status"] != "PASS":
         return {"status": "WAITING_FOR_ASSESSMENTS", "assessment_gate": assessments,
                 "next_owner": "Intelligent Agent",
-                "next_action": "Collect and validate the remaining independent Engineer/QA assessments before starting final QA or declaring completion. This does not block already-cleared Domain Engineers."}
+                "next_action": "Collect and validate all 25 independent assessments (25/25). No Domain Engineer may claim files or begin implementation until this global gate passes."}
+    engineering = evaluate_engineering_gate(task)
+    if engineering["status"] != "PASS":
+        return {"status": engineering["status"], "engineering_gate": engineering,
+                "next_owner": "Intelligent Agent",
+                "next_action": "The 25/25 gate has passed. Continue applicable Domain Engineer work only after its valid plan and dependency-based READY_TO_START clearance; collect remaining reports and route evidenced repairs."}
     qa = evaluate_qa_gate(task)
     if qa["status"] != "PASS":
         if qa["status"] == "REPAIR_REQUIRED":
@@ -1732,7 +1741,7 @@ def _fast_execution_contract() -> dict[str, Any]:
         "coordination_owner": "Intelligent Agent",
         "mcp_role": "Connection and authorized host-capability gateway only",
         "engineer_selection": (
-            "Activate all 25 roles with the same task brief. Each of the 23 Domain Engineers independently assesses its domain and creates its own technical plan plus explicit execution_dependencies. Intelligent Agent coordinates plans and issues per-deliverable clearance; only READY_TO_START work may begin. QA Engineers assess QA scope during activation and perform final independent QA after domain reports. "
+            "Activate all 25 roles together with the same task brief and collect every independent APPLICABLE/NOT_APPLICABLE assessment. No implementation begins until the 25/25 assessment gate passes. Each APPLICABLE Domain Engineer then creates/owns its technical plan plus explicit execution_dependencies. Intelligent Agent coordinates plans and issues per-deliverable clearance; only READY_TO_START work may begin. QA Engineers assess scope before the global gate and perform final independent QA after domain reports. "
             "Do not preselect relevant domains or prescribe Engineer solutions."
         ),
         "execution_rules": [
@@ -1740,8 +1749,8 @@ def _fast_execution_contract() -> dict[str, Any]:
             "Broadcast the task brief and acceptance criteria without preselecting domain contributors or dictating their technical deliverables.",
             "Require each APPLICABLE Engineer to declare an explicit `execution_dependencies` list in its plan (empty only when genuinely independent). Intelligent Agent builds the dependency graph before implementation, checks architecture decisions, interfaces, shared resources and cycles, then issues per-deliverable `READY_TO_START` execution clearance.",
             "Invoke evaluate_execution_clearances after plans arrive and whenever prerequisite evidence changes; issue only the returned READY_TO_START clearances and record them through MCP coordination evidence before file claims or self-test evidence.",
-            "All 25 roles activate and assess independently. A Domain Engineer may claim files and implement only after its APPLICABLE assessment, technical plan, explicit execution_dependencies and Intelligent Agent READY_TO_START clearance.",
-            "Collect all 25 valid assessments before final QA/completion. Assessment count is not the per-deliverable start gate; dependency-based READY_TO_START clearance is.",
+            "All 25 roles activate and assess independently before any implementation. No Domain Engineer may claim files, create implementation files or modify project code until all 25 valid assessments have been collected and validated (25/25 global start gate).",
+            "After the 25/25 gate, an APPLICABLE Domain Engineer may implement only with its own valid technical plan, explicit execution_dependencies and Intelligent Agent READY_TO_START clearance.",
             "QA Engineers acknowledge activation and assess QA scope early, but begin independent final QA only after all applicable Domain Engineer reports and self-tests are complete.",
             "Run only READY_TO_START independent deliverables in parallel; dependent deliverables wait for their named prerequisites to reach the required completed/approved state.",
             "Serialize dependent tasks and overlapping/conflicting files/resources; pause only the affected deliverable when a new dependency appears.",
