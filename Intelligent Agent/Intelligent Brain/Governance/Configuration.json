@@ -21,7 +21,20 @@
     "brain_must_checkpoint_each_attempt": true,
     "brain_must_verify_actual_execution_evidence": true,
     "same_failed_action_replay_without_new_evidence": false,
-    "mcp_unavailable_behavior": "Run local recovery preflight; use only already exposed authorized client capabilities for repair; if client reload/restart is not exposed, preserve checkpoint and report the precise external client-control blocker, then resume after reconnect."
+    "mcp_unavailable_behavior": "Run local recovery preflight; use only already exposed authorized client capabilities for repair; if client reload/restart is not exposed, preserve checkpoint and report the precise external client-control blocker, then resume after reconnect.",
+    "approval_policy": {
+      "routine_scoped_reversible_changes": "AUTONOMOUS_NO_PROMPT",
+      "external_tools_packages_plugins_extensions_mcp_servers": "USER_APPROVAL_REQUIRED",
+      "high_impact_destructive_broad_breaking_architecture_database_production_changes": "USER_APPROVAL_REQUIRED",
+      "unclassified_actions": "USER_APPROVAL_REQUIRED",
+      "approval_scope": "EXACT_ACTION_AND_TASK_ONLY",
+      "approval_yes": "REVALIDATE_EXECUTE_RECORD_EVIDENCE_RESUME_SAME_TASK",
+      "approval_no": "DO_NOT_EXECUTE_REPLAN_AND_CONTINUE_SAME_TASK_WHERE_POSSIBLE",
+      "pending_request_persistence": "REQUIRED",
+      "approval_expiry_hours": 24,
+      "approval_reuse": "PROHIBITED",
+      "protected_agents_md": "BLOCKED_UNLESS_SEPARATE_EXPLICIT_SPECIFIC_USER_INSTRUCTION"
+    }
   },
   "responsibilities": [
     "Autonomous reasoning, independent decisions, adaptive strategy selection and action planning",
@@ -63,5 +76,6 @@
     "security boundaries",
     "credential stores"
   ],
-  "runtime_data": "runtime/"
+  "runtime_data": "runtime/",
+  "runtime_approval_manager": "Runtime/ApprovalManager.py"
 }
