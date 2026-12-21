@@ -2,25 +2,18 @@
 
 Intelligent Brain is the single operational owner of task-brief analysis, Engineer activation, assessment collection, coordination, implementation routing, recovery and final evidence validation. It does not decide domain applicability or create/replace technical plans. Each Engineer independently decides its own applicability and creates its own domain-specific technical plan when APPLICABLE. MCP Server only transports authorized capability requests and stores raw evidence. No Engineer reports to another Engineer or takes cross-domain ownership.
 
-## Individual activation acknowledgement (mandatory)
-Every Engineer reports its activation result **directly to Intelligent Brain**, not to another Engineer. The connected IDE AI Agent carries the response through the available MCP/reporting channel; MCP transports/records it and does not decide readiness. This acknowledgement is separate from the later APPLICABLE/NOT_APPLICABLE task assessment.
+## Individual activation and readiness-inspection report (mandatory)
 
-Each activation response must contain:
-- `engineer_name`: exact canonical Engineer role;
-- `activation_status`: exactly one of `ACTIVATED`, `READY`, `NOT_READY`, `ACTIVATION_FAILED`;
-- `domain`: assigned domain;
-- `identity_confirmed`, `instructions_loaded`, `responsibilities_understood`, `domain_boundaries_acknowledged`, `permissions_checked`: explicit true/false results;
-- `required_dependencies`: checked dependencies and their availability/status;
-- `blockers`: concrete missing requirements or an empty list;
-- `readiness_declaration`: concise statement explaining whether the Engineer can begin task assessment.
+During initial `READINESS_ONLY`, Intelligent Brain broadcasts activation to all 25 Engineers simultaneously. Each Engineer independently inspects only its own domain and submits one separate report directly to Intelligent Brain. The connected IDE AI Agent may dispatch the 25 requests concurrently; it must not wait for one Engineer before activating another. Intelligent Brain waits until all 25 individual reports have been received and validated (25/25).
 
-Status meaning:
-- `ACTIVATED`: profile/runtime/instructions loaded; readiness checks are not yet complete. This is not READY.
-- `READY`: all required activation checks passed, no unresolved blocker exists, and the Engineer is ready to receive/analyze a task brief. This is not permission to implement before its task plan and execution clearance.
-- `NOT_READY`: activation completed, but a required check/dependency/permission is missing or failed. Include blocker and evidence.
-- `ACTIVATION_FAILED`: the Engineer could not be activated; include the failure evidence.
+Every readiness report contains only these three main parts:
+- `activation_status`: `ACTIVATED` or `ACTIVATION_FAILED`;
+- `inspection`: the Engineer's `domain`, `inspected_paths`, `existing_assets`, and `missing_items`;
+- `findings`: clear evidence-backed statements about what exists, what is missing, and any risks or blockers.
 
-A READY response must include inspectable check results/evidence. An Engineer cannot self-certify READY solely by writing a declaration. Intelligent Brain validates the response, records the status and requests correction/re-activation where safe. Missing, malformed, duplicate, stale or unverifiable responses remain PENDING/NOT_READY and do not count as READY. Track all 25 individually in canonical order; do not collapse them into one team-level acknowledgement.
+Also include `engineer_name`, unique `execution_id`, evidence, checks for profile loading/activation/domain inspection/findings/no project changes, and an explicit confirmation that no product project files were changed. Empty folders, absent source code, absent tests, or absent runnable applications are recorded as findings; they are not activation failures and do not require separate READY/NOT_READY or APPLICABLE/NOT_APPLICABLE readiness labels. An Engineer is counted as activated only when its actual role-specific inspection report and evidence validate. A missing or failed activation/report remains outstanding and must be retried or reported as blocked with exact evidence.
+
+This simplified readiness report applies only to initial `READINESS_ONLY`. During a separately authorized DEVELOPMENT task, each Engineer still makes its own task-specific `APPLICABLE`/`NOT_APPLICABLE` assessment and supplies its own technical plan when applicable.
 
 ## Mandatory 25/25 assessment gate
 All 25 Engineers first submit independent assessments containing their own APPLICABLE/NOT_APPLICABLE decision, domain findings, risks, missing requirements and improvement proposals. Every APPLICABLE Engineer must include a non-empty `technical_plan` that it created for its own domain; NOT_APPLICABLE Engineers submit a rationale and no implementation plan. Intelligent Brain validates and coordinates these independent decisions/plans but must not author or override them. All 25 valid assessments are required before final QA/completion, but this is not a global implementation-start gate. An APPLICABLE Domain Engineer may begin only its own deliverable after its valid domain plan and dependency declaration are accepted and Intelligent Agent issues `READY_TO_START` clearance for that deliverable. Only APPLICABLE Domain Engineers follow their own plans and implement.
