@@ -202,9 +202,13 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertTrue(hasattr(server, "record_engineer_activation"))
         self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
         result = server.record_engineer_activation("Architecture Engineer", "verify-001",
-            "Architecture Engineer activated and responded", ["read profile", "self-check"],
+            "ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=NOT_APPLICABLE; architecture domain inspected read-only",
+            ["read profile", "inspect architecture domain read-only", "report applicability", "confirm no project changes"],
             [{"name": "profile_read", "result": "PASS", "evidence": "Instruction loaded"},
-             {"name": "role_response", "result": "PASS", "evidence": "Role self-check response received"}])
+             {"name": "role_response", "result": "PASS", "evidence": "Role self-check response received"},
+             {"name": "domain_inventory", "result": "PASS", "evidence": "Read-only architecture inventory recorded"},
+             {"name": "domain_applicability", "result": "PASS", "evidence": "NOT_APPLICABLE with reason"},
+             {"name": "no_project_changes", "result": "PASS", "evidence": "Workspace status unchanged"}])
         self.assertEqual(result["status"], "PASS")
         profile_text = server.get_engineer_instructions("Architecture Engineer")
         self.assertIn("Architecture Engineer", profile_text)
