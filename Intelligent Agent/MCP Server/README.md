@@ -39,7 +39,8 @@ MCP Server workflow decisions nahi karta aur second brain nahi. Yeh gateway aur 
 - launch_project_application launches an existing workspace-contained EXE and returns its process ID. This proves process launch only; QA Testing must separately interact with the GUI.
 - install_python_packages installs explicitly named packages into Intelligent Agent/Tool Manager/python-packages/, never the global Python environment.
 - Process launch and dependency installation are restricted to their managed operations and recorded through MCP responses. tool_manager_cleanup_audit reports 30-day-unused candidates and managed entries without deleting anything; actual removal requires a separate evidence-backed safety decision and authorized host operation.
-- No arbitrary shell, arbitrary script, destructive Git, global software installation, or out-of-workspace access is enabled.
+- The MCP gateway pre-grants only its bounded project capabilities: workspace read/write, profiled command execution, tool discovery, managed Tool Manager package installation, project EXE launch, logs and QA execution. It does not grant arbitrary shell, arbitrary script, global installation, full-disk access, credential access, or destructive Git.
+- Every task-mutating MCP operation fails closed unless the active task has fresh, valid activation and independent assessment evidence for all 25 Engineers. Missing, empty, malformed or unavailable workflow state blocks mutation; it is never treated as permission.
 
 Project-root containment remains enforced. AGENTS.md is protected. All Intelligent Agent runtime state, logs, test data and generated artifacts stay inside Intelligent Agent/.
 
@@ -74,3 +75,8 @@ Before writing a project file, an Engineer must acquire its task-scoped single-w
 ## OpenCode client profile
 
 Use `OpenCode.mcp.example.json` as the OpenCode-specific profile reference. Replace both absolute path placeholders with the actual workspace path and merge the `mcp` entry into the active OpenCode configuration. The configured server filename is case-sensitive and must be `Server.py`. A saved profile is not a live connection; confirm the OpenCode MCP status and invoke the exposed tools before starting Brain readiness dispatch.
+
+
+### Standing authorization and actual host limits
+
+The Brain's one-time standing grant removes repeated prompts for covered project development, managed dependencies, project-bound IDE MCP configuration and supported user-level IDE actions. MCP still independently enforces its bounded tool profiles and the 25/25 assessment gate. The gateway cannot create Windows administrator/UAC rights, disable OS security, access unrelated personal files, or expose a host capability that the IDE client does not provide. A grant in Brain policy never overrides MCP or Windows enforcement.
