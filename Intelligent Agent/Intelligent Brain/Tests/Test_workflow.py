@@ -597,7 +597,7 @@ class ReadinessGateTests(unittest.TestCase):
                 role: {"status": "PASS", "recorded_at": "2026-12-16T10:02:00+00:00",
                     "evidence": __import__("json").dumps({"role": role, "result": "PASS",
                         "execution_id": f"verify-{index}", "activation_status": "ACTIVATED",
-                        "inspection": {"domain": role, "inspected_paths": [], "existing_assets": [],
+                        "inspection": {"domain": role, "inspected_paths": ["."], "existing_assets": [],
                                        "missing_items": [f"No existing {role} implementation found"]},
                         "findings": [f"{role}: no existing domain implementation found; recorded as an inspection finding."],
                         "actions": ["load role instructions", "activate role", "inspect assigned domain read-only", "report findings and no project changes"],
