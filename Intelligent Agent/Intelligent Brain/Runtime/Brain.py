@@ -1915,6 +1915,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
             "development_ready": ready,
             "readiness": readiness,
             "recovery_contract": _readiness_recovery_contract(),
+            "verified_lessons_for_revalidation": load_verified_lessons(),
             "execution_directive": build_readiness_execution_directive(readiness),
             "dispatch": dispatch_next_readiness_action(readiness),
             "lifecycle_maintenance": maintenance,
@@ -1933,6 +1934,7 @@ def prepare_workflow(prompt: str) -> dict[str, Any]:
         "status": "EXECUTION_CONTRACT_READY",
         "task_analysis": task_analysis,
         "execution_contract": _fast_execution_contract(),
+        "verified_lessons_for_revalidation": load_verified_lessons(),
         "lifecycle_maintenance": maintenance,
         "next_step": (
             "The connected IDE AI Agent must activate all 25 Engineers together with the same task brief and collect each independent APPLICABLE/NOT_APPLICABLE assessment. "
