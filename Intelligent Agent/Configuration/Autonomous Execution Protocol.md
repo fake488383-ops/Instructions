@@ -26,6 +26,18 @@ Do not stop after reading documentation, generating the plan, printing a directi
 
 When the user says `Follow AGENTS.md` (or the client's equivalent), enter `READINESS_ONLY` mode. This is a one-time framework-and-environment verification, not a product development task.
 
+### Mandatory 25-Engineer readiness inspection contract
+
+The 25 Engineers are activated **strictly one by one in canonical roster order**. The next Engineer must not be activated until the current Engineer's complete record has been persisted and validated by Intelligent Brain.
+
+For each role, the connected IDE AI Agent loads its own instructions, performs a read-only inspection of the current project limited to that role's domain, and submits a role-specific inventory: existing assets and exact paths, missing items, concrete inspection evidence, and an `APPLICABLE` or `NOT_APPLICABLE` decision with rationale. The Engineer separately reports `ACTIVATED` and `READY` or `NOT_READY`. A domain with no current project assets is `NOT_APPLICABLE`; this does not make a successfully activated Engineer `NOT_READY`.
+
+A valid activation record requires evidence for: `profile_read`, `role_response`, `domain_inventory`, `domain_applicability`, and `no_project_changes`. The readiness gate accepts the record only when the Engineer is actually `READY`, the applicability decision is explicit, and no project files were changed. Do not use a generic PASS label or invented evidence.
+
+QA Automation Engineer inspects existing product test assets and reports whether product QA is applicable. It still runs available Intelligent Agent framework tests; it must not create product tests during readiness. QA Testing Engineer inventories all existing EXE files and other runnable build/application targets, launches each applicable existing artifact, and performs GUI interactions only after successful launch. If no product test target or runnable application exists, record evidence-backed `NOT_APPLICABLE`; the QA Engineer itself may still be `READY`.
+
+No Engineer receives a product implementation task during READINESS_ONLY. No project file may be created, edited, deleted, or generated. Do not create build outputs or product tests. These inspection reports establish current state and future readiness only; real implementation and task-specific tests belong to a separately authorized DEVELOPMENT task.
+
 1. **Project environment and protected entry point:** read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`. Confirm the connected workspace identity, exact project root, path resolution, workspace access, runtime locations and actual host permission boundaries.
 2. **MCP connection:** discover the configured MCP server and verify that it starts, completes a live handshake, exposes the expected tools, and successfully performs real tool discovery and invocation. A saved config or green status alone is not sufficient evidence.
 3. **Intelligent Brain:** verify discovery/startup, task intake, readiness-mode control, orchestration boundaries, progress/state handling and reporting. Do not create a development task.
