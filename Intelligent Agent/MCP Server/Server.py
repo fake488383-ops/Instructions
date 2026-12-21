@@ -294,7 +294,7 @@ def record_engineer_activation(engineer_name: str, execution_id: str, activation
         raise ValueError("activation_status must be ACTIVATED or ACTIVATION_FAILED.")
     if (not execution_id.strip() or not isinstance(inspection, dict)
             or inspection.get("domain") != engineer_name
-            or not isinstance(inspection.get("inspected_paths"), list)
+            or not isinstance(inspection.get("inspected_paths"), list) or not inspection.get("inspected_paths")
             or not isinstance(inspection.get("existing_assets"), list)
             or not isinstance(inspection.get("missing_items"), list)
             or not isinstance(findings, list) or not findings
