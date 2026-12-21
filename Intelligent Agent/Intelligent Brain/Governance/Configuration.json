@@ -23,17 +23,26 @@
     "same_failed_action_replay_without_new_evidence": false,
     "mcp_unavailable_behavior": "Run local recovery preflight; use only already exposed authorized client capabilities for repair; if client reload/restart is not exposed, preserve checkpoint and report the precise external client-control blocker, then resume after reconnect.",
     "approval_policy": {
-      "routine_scoped_reversible_changes": "AUTONOMOUS_NO_PROMPT",
-      "external_tools_packages_plugins_extensions_mcp_servers": "USER_APPROVAL_REQUIRED",
-      "high_impact_destructive_broad_breaking_architecture_database_production_changes": "USER_APPROVAL_REQUIRED",
-      "unclassified_actions": "USER_APPROVAL_REQUIRED",
-      "approval_scope": "EXACT_ACTION_AND_TASK_ONLY",
-      "approval_yes": "REVALIDATE_EXECUTE_RECORD_EVIDENCE_RESUME_SAME_TASK",
-      "approval_no": "DO_NOT_EXECUTE_REPLAN_AND_CONTINUE_SAME_TASK_WHERE_POSSIBLE",
-      "pending_request_persistence": "REQUIRED",
-      "approval_expiry_hours": 24,
-      "approval_reuse": "PROHIBITED",
-      "protected_agents_md": "BLOCKED_UNLESS_SEPARATE_EXPLICIT_SPECIFIC_USER_INSTRUCTION"
+      "covered_actions": "AUTONOMOUS_NO_PROMPT_UNDER_STANDING_GRANT",
+      "outside_grant": "SEPARATE_AUTHORITY_REQUIRED",
+      "exceptional_approval_scope": "EXACT_ACTION_AND_TASK_ONLY",
+      "protected_agents_md": "ALWAYS_BLOCKED",
+      "os_admin_or_uac": "NOT_GRANTABLE_BY_REPOSITORY_POLICY",
+      "mcp_os_enforcement": "NEVER_BYPASSED"
+    },
+    "standing_authorization": {
+      "mode": "ONE_TIME_PERSISTENT_GRANT",
+      "status": "ACTIVE_ON_RUNTIME_INITIALIZATION",
+      "scopes": [
+        "PROJECT_WORKSPACE",
+        "MANAGED_TOOLCHAIN",
+        "USER_SCOPED_IDE_MCP",
+        "USER_LEVEL_IDE_OS"
+      ],
+      "repeated_approval_for_covered_actions": false,
+      "revocable": true,
+      "checkpoint_and_rollback_for_structural_changes": true,
+      "host_capabilities_must_be_verified": true
     }
   },
   "responsibilities": [
