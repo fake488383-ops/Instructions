@@ -78,6 +78,25 @@ For the first connected run, perform READINESS_ONLY verification. This is a fram
 
 If the project is empty, report the applicable build/application checks as NOT_APPLICABLE and offer the owner the choices to provide existing project files, separately authorize a new development task, or leave the project empty. Never choose automatically.
 
+## READINESS_ONLY — sequential Engineer inspection (mandatory)
+
+During the first `Follow AGENTS.md` run, all 25 Engineers are processed **one at a time in canonical order**. The Brain must not dispatch Engineer N+1 until Engineer N's complete activation and domain-inspection evidence has been persisted and validated.
+
+For each Engineer:
+1. Load that Engineer's own instructions and capabilities.
+2. Inspect the existing project **read-only and only within its assigned domain**.
+3. Report concrete existing assets/paths, missing items, inspection evidence, and `APPLICABLE` or `NOT_APPLICABLE` with a reason.
+4. Separately report `ACTIVATED` and `READY` or `NOT_READY`. An empty domain may be `NOT_APPLICABLE` while the Engineer is still `READY`.
+5. Confirm no project files were created, edited, deleted, or generated. Persist the report before moving to the next Engineer.
+
+The readiness activation record is valid only with role-specific profile, response, domain-inventory, applicability, and no-project-change evidence. A generic activation message is insufficient. `NOT_APPLICABLE` is not an activation failure.
+
+**QA Automation Engineer:** inspect product test assets and report product-QA applicability. Run the Intelligent Agent's existing framework test suites; do not create product tests during readiness. If the product has no testable assets, report that portion as `NOT_APPLICABLE`.
+
+**QA Testing Engineer:** inventory every existing EXE and other runnable build/application target. Launch each applicable existing artifact and perform GUI checks only after successful launch. If no runnable target exists, report `NOT_APPLICABLE` with discovery evidence; the Engineer can still be `READY`.
+
+READINESS_ONLY is not a development task. No product test task, implementation, source edit, file creation/deletion, build artifact generation, or product change is allowed. The later, separately authorized DEVELOPMENT workflow performs real implementation and task testing.
+
 ## Required reading order
 
 1. Yeh `Intelligent Agent/README.md`.
