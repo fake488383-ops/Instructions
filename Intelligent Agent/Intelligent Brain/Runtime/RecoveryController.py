@@ -135,6 +135,11 @@ def inspect_mcp_configuration(project_root: str | Path, home: str | Path | None 
         for name, entry in intelligent:
             command = entry.get("command")
             args = entry.get("args", [])
+            # OpenCode local MCP entries commonly use a command array; the
+            # repository example and other clients may use command + args.
+            if isinstance(command, list) and command and all(isinstance(item, str) for item in command):
+                args = command[1:] + (args if isinstance(args, list) else [])
+                command = command[0]
             if not isinstance(command, str) or not command.strip() or not isinstance(args, list):
                 inspected.append({"path": str(config_path), "server": name,
                                   "status": "INVALID_SERVER_ENTRY"})
