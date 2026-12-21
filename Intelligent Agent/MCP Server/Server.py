@@ -414,7 +414,12 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
     if not summary.strip() or not evidence.strip():
         raise ValueError("Both summary and evidence are required.")
     selected = task.get("selected_engineers", ENGINEER_NAMES[:23])
-    activated = task.get("activated_engineers", selected)
+    activated = task.get("activated_engineers", ENGINEER_NAMES)
+    if stage in {"execution", "self_test"}:
+        if not _all_25_activations_valid(task):
+            raise PermissionError("GLOBAL_ACTIVATION_GATE_REQUIRED: all 25 Engineers must be activated before implementation.")
+        if not _all_25_assessments_valid(task):
+            raise PermissionError("GLOBAL_ASSESSMENT_GATE_REQUIRED: all 25 independent assessments must pass before implementation.")
     if stage in {"activation", "assessment"} and engineer_name not in activated:
         raise ValueError(f"{engineer_name} is not activated for this task.")
     own_activation = any(item.get("stage") == "activation" and item.get("actor") == engineer_name
@@ -471,6 +476,11 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
         if not isinstance(clearance, dict) or clearance.get("decision") not in {
                 "READY_TO_START", "WAITING_FOR_DEPENDENCIES", "BLOCKED"}:
             raise ValueError("Coordination evidence must declare READY_TO_START, WAITING_FOR_DEPENDENCIES, or BLOCKED.")
+        if clearance.get("decision") == "READY_TO_START":
+            if not _all_25_activations_valid(task):
+                raise PermissionError("GLOBAL_ACTIVATION_GATE_REQUIRED: Brain cannot issue implementation clearance before all 25 activations.")
+            if not _all_25_assessments_valid(task):
+                raise PermissionError("GLOBAL_ASSESSMENT_GATE_REQUIRED: Brain cannot issue implementation clearance before all 25 assessments pass.")
         target = clearance.get("engineer")
         approved_files = clearance.get("approved_files", [])
         dependencies = clearance.get("execution_dependencies")
@@ -601,6 +611,10 @@ def submit_engineer_report(
 def claim_task_file(task_id: str, file_path: str, engineer_name: str, purpose: str) -> dict[str, Any]:
     """Atomically claim one project-relative file for a single Engineer writer."""
     task = _task(task_id)
+    if not _all_25_activations_valid(task):
+        raise PermissionError("GLOBAL_ACTIVATION_GATE_REQUIRED: file claims are blocked until all 25 Engineers are activated.")
+    if not _all_25_assessments_valid(task):
+        raise PermissionError("GLOBAL_ASSESSMENT_GATE_REQUIRED: file claims are blocked until all 25 assessments pass.")
     own_assessment = None
     for item in task.get("activities", []):
         if item.get("stage") == "assessment" and item.get("actor") == engineer_name and item.get("status") == "PASS":
