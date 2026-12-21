@@ -413,6 +413,7 @@ def test_run_task_automatically_runs_self_tests(policy, capabilities, configurat
     })
     from types import SimpleNamespace
     monkeypatch.setattr(engine, "INSTRUCTION_PATH", SimpleNamespace(read_text=lambda **kwargs: "instructions"))
+    monkeypatch.setattr(engine, "run_autonomous_evolution", lambda context: {"status": "NO_CHANGE", "memory": {"saved_this_run": {"experience": True}}})
     result = engine.run_task(
         {"task_id": "auto-test-hook", "prompt": "Validate backend changes"},
         {
@@ -425,6 +426,7 @@ def test_run_task_automatically_runs_self_tests(policy, capabilities, configurat
     assert result["status"] == "PASS"
     assert result["self_test"]["outcome"] == "PASS"
     assert "Backend Engineer autonomous pytest suite" in result["checks_executed"]
+    assert result["autonomous_evolution"]["memory"]["saved_this_run"]["experience"] is True
 
 
 def test_run_task_cannot_report_pass_when_autonomous_tests_fail(policy, capabilities, configuration, monkeypatch):
@@ -441,6 +443,7 @@ def test_run_task_cannot_report_pass_when_autonomous_tests_fail(policy, capabili
     })
     from types import SimpleNamespace
     monkeypatch.setattr(engine, "INSTRUCTION_PATH", SimpleNamespace(read_text=lambda **kwargs: "instructions"))
+    monkeypatch.setattr(engine, "run_autonomous_evolution", lambda context: {"status": "NO_CHANGE"})
     result = engine.run_task(
         {"task_id": "auto-test-fail", "prompt": "Validate backend changes"},
         {

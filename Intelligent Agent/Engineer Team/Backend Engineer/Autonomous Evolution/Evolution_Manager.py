@@ -47,7 +47,7 @@ def _record_completed_data(store, context):
     status = completed.get("status")
     if not isinstance(task, str) or not task.strip() or not isinstance(outcome, str) or not outcome.strip():
         raise ValueError("completed_outcome requires task and outcome text")
-    if status not in {"PASS", "FAIL", "PARTIAL", "NO_CHANGE"}:
+    if status not in {"PASS", "FAIL", "PARTIAL", "NO_CHANGE", "BLOCKED"}:
         raise ValueError("completed_outcome.status must be PASS, FAIL, PARTIAL or NO_CHANGE")
     experience_id = store.record_experience(
         task, outcome, status,

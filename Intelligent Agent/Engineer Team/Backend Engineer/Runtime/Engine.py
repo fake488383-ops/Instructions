@@ -521,7 +521,41 @@ def run_task(task, execution_result, approval_provider=None):
         result["status"] = "FAIL"
         result["rationale"] = "Task execution was completed, but mandatory autonomous self-testing did not pass: " + self_test_result["status"]
         result.setdefault("unresolved_issues", []).append(self_test_result["summary"])
-    return build_report(task, result, permissions, assessment)
+    report = build_report(task, result, permissions, assessment)
+    try:
+        evolution_status = result["status"]
+        if evolution_status not in {"PASS", "FAIL", "PARTIAL", "NO_CHANGE", "BLOCKED"}:
+            evolution_status = "PARTIAL"
+        failures = list(result.get("unresolved_issues", []))
+        if evolution_status in {"FAIL", "BLOCKED"} and result.get("rationale"):
+            failures.append(result["rationale"])
+        report["autonomous_evolution"] = run_autonomous_evolution({
+            "domain": "Backend",
+            "task": task["prompt"],
+            "task_id": task["task_id"],
+            "evidence": result.get("evidence", []),
+            "failures": failures,
+            "outcomes": [{"status": evolution_status, "summary": result["summary"]}],
+            "completed_outcome": {
+                "status": evolution_status,
+                "outcome": result["summary"],
+                "evidence": [str(item) for item in result.get("evidence", [])]
+            },
+            "validated_lessons": result.get("validated_lessons", []),
+            "performance_metrics": {
+                "task_status": evolution_status,
+                "self_test_status": self_test_result["status"],
+                "self_test_count": len(self_test_result.get("checks", [])),
+                "evidence_count": len(result.get("evidence", []))
+            }
+        })
+    except Exception as exc:
+        report["autonomous_evolution"] = {
+            "status": "BLOCKED",
+            "reason": str(exc),
+            "note": "Task execution report is preserved; evolution recording requires investigation."
+        }
+    return report
 
 
 def run_autonomous_evolution(context):
