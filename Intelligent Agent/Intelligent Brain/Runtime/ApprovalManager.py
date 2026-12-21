@@ -21,9 +21,9 @@ EXTERNAL_MARKERS = (
     "credential", "token", "global environment", "system-wide",
 )
 HIGH_IMPACT_MARKERS = (
-    "architecture migration", "breaking change", "public api", "database migration",
-    "security policy", "permission policy", "governance policy", "production deployment",
-    "bulk delete", "mass rename", "large refactor", "data destruction",
+    "architecture", "breaking", "public api", "database", "security policy",
+    "permission policy", "governance policy", "production", "bulk", "mass rename",
+    "refactor", "migration", "data destruction", "destructive",
 )
 LOW_RISK_OPERATIONS = {
     "read", "inspect", "analyze", "create_scoped_file", "edit_scoped_file",
