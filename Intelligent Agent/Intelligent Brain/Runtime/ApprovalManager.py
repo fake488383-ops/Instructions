@@ -130,6 +130,10 @@ def classify_action(action: dict[str, Any], grant: dict[str, Any] | None = None,
         return {"classification": "SECURITY_BLOCK", "approval_required": True,
                 "reason": "The requested operation crosses a non-delegable security boundary."}
 
+    if any(marker in text for marker in ("production", "system-wide", "global install", "outside project")):
+        return {"classification": "OUT_OF_SCOPE", "approval_required": True,
+                "reason": "Production, system-wide, global-install and out-of-project actions are outside the standing grant."}
+
     active = bool(grant and grant.get("status") == "ACTIVE")
     scopes = grant.get("scopes", {}) if active else {}
     requested_scope = str(action.get("scope", "")).upper()
@@ -186,6 +190,7 @@ class ApprovalManager:
         self.state_path = Path(state_path).expanduser().resolve() if state_path else DEFAULT_STATE
         self.grant_path = Path(grant_path).expanduser().resolve() if grant_path else DEFAULT_GRANT_STATE
         self.project_root = Path(project_root).expanduser().resolve() if project_root else BRAIN_ROOT.parents[1]
+        self.get_standing_authorization()
 
     def get_standing_authorization(self) -> dict[str, Any]:
         grant = _load(self.grant_path, {})
