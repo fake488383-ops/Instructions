@@ -2178,8 +2178,15 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
             }
         plan_recovery, plan_recovery_reason = _readiness_record_requires_recovery(plan_name, existing_plan)
         if plan_recovery:
+            recovery = AUTONOMOUS_RECOVERY_CONTROLLER.start_case(
+                f"Readiness check {plan_name} failed: {plan_recovery_reason}",
+                "INTELLIGENT_BRAIN_FRAMEWORK",
+                evidence=[str(existing_plan.get("evidence", ""))]
+            )
             return {
                 "state": "RECOVERY_REQUIRED",
+                "recovery_case": recovery["case"],
+                "recovery_next_action": recovery["next_action"],
                 "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
                 "action_id": "readiness:recover:" + plan_name,
                 "owner": "Intelligent Brain",
