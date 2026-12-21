@@ -2121,7 +2121,8 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
     if not isinstance(connection, dict) or not connection.get("verified_at"):
         return {
             "state": "ACTION_REQUIRED",
-            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER, "action_id": "readiness:connect",
+            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:connect",
             "owner": "Connected IDE AI Agent", "operation": "VERIFY_LIVE_MCP_CONNECTION",
             "mcp_calls": [{"tool": "verify_agent_connection", "arguments": {"client_name": AI_AGENT_NAME}}],
             "then": "Execute this action, persist actual evidence, then immediately call Brain.py --readiness-next again. Continue until COMPLETE or a proven HARD_BLOCKED state; do not return control to the user after a recoverable failure."
@@ -2129,7 +2130,8 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
     if current.get("local_audit_status") != "PASS":
         return {
             "state": "ACTION_REQUIRED",
-            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER, "action_id": "readiness:local-audit",
+            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:local-audit",
             "owner": "Connected IDE AI Agent", "operation": "RUN_LOCAL_READINESS_AUDIT",
             "mcp_calls": [
                 {"tool": "system_status", "arguments": {}},
@@ -2199,7 +2201,8 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
         if recovery_required:
             return {
                 "state": "RECOVERY_REQUIRED",
-            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER, "action_id": "readiness:recover:" + check_name,
+                "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:recover:" + check_name,
                 "owner": "Intelligent Brain", "operation": "DIAGNOSE_REPAIR_SELF_TEST_QA_RETEST_REAUDIT",
                 "failed_check": check_name, "failure_evidence": existing.get("evidence", "") if isinstance(existing, dict) else "",
                 "recovery_reason": recovery_reason,
@@ -2233,7 +2236,8 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
     if check_name == plan_name:
         return {
             "state": "ACTION_REQUIRED",
-            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER, "action_id": "readiness:plan",
+            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:plan",
             "owner": "Intelligent Brain", "operation": "GENERATE_AND_RECORD_READINESS_PLAN",
             "command": "python \"Intelligent Agent/Intelligent Brain/Runtime/Brain.py\" --readiness-plan",
             "record_tool": "record_runtime_check",
@@ -2244,13 +2248,14 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                 "development_task_created": False, "product_source_files_modified": [],
                 "verification_plan_required_fields": ["checks", "owners", "evidence_requirements", "repair_retest_order"]
             },
-            "guard": "Run the command first. Record PASS only after capturing its actual structured output."
-            ,"then": "After recording the plan evidence, immediately request and execute the next Brain action; do not pause for recoverable failures."
+            "guard": "Run the command first. Record PASS only after capturing its actual structured output.",
+            "then": "After recording the plan evidence, immediately request and execute the next Brain action; do not pause for recoverable failures."
         }
 
         return {
             "state": "ACTION_REQUIRED",
-            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER, "action_id": "readiness:check:" + check_name,
+            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:check:" + check_name,
             "owner": "Connected IDE AI Agent with Intelligent Brain coordination",
             "operation": "EXECUTE_RUNTIME_CHECK_AND_RECORD_EVIDENCE",
             "check_name": check_name,
@@ -2258,14 +2263,15 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
             "record_tool": "record_runtime_check",
             "record_arguments": {"check_name": check_name, "status": "PASS",
                 "evidence": "<JSON evidence from the actual executed check>"},
-            "guard": "Do not record PASS until the complete evidence contract is satisfied. Record FAIL with exact output otherwise."
-            ,"then": "After recording actual PASS/FAIL evidence, immediately request and execute the next Brain action. A FAIL or ERROR enters recovery and is not a user-facing stopping point."
+            "guard": "Do not record PASS until the complete evidence contract is satisfied. Record FAIL with exact output otherwise.",
+            "then": "After recording actual PASS/FAIL evidence, immediately request and execute the next Brain action. A FAIL or ERROR enters recovery and is not a user-facing stopping point."
         }
 
     if current.get("development_ready") is not True:
         return {
             "state": "RECOVERY_REQUIRED",
-            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER, "action_id": "readiness:unresolved-gate",
+            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:unresolved-gate",
             "owner": "Intelligent Brain", "operation": "DIAGNOSE_UNRESOLVED_READINESS_GATE",
             "readiness_snapshot": current,
             "rule": "Do not return COMPLETE because missing-check lists are empty. Brain must identify the unresolved gate, create a recovery action, collect fresh evidence and re-audit.",
@@ -2273,7 +2279,8 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
         }
     return {
         "state": "COMPLETE",
-            "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER, "action_id": "readiness:final-audit",
+        "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
+            "action_id": "readiness:final-audit",
         "owner": "Intelligent Brain", "operation": "FINAL_FRESH_READINESS_AUDIT",
         "result": current.get("status", "UNKNOWN"),
         "development_ready": True,
