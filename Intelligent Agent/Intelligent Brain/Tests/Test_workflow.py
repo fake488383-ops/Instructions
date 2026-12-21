@@ -355,7 +355,8 @@ class FastWorkflowTests(unittest.TestCase):
         self.assertIn("dispatch", result)
         self.assertEqual(result["dispatch"]["operation"], "VERIFY_LIVE_MCP_CONNECTION")
         self.assertIn("Do not create or execute a product development task", directive["must_not"][0])
-        self.assertIn("all 25 Engineers one by one", directive["sequence"][2]["action"])
+        self.assertIn("one at a time", directive["sequence"][2]["action"])
+        self.assertIn("read-only inspection", directive["sequence"][2]["action"])
         self.assertIn("structured plan", directive["sequence"][1]["action"].lower())
 
     def test_empty_prompt_is_rejected(self):
@@ -600,8 +601,9 @@ class ReadinessGateTests(unittest.TestCase):
                          "project_inventory": {"inspected": True, "project_empty": True,
                              "evidence": "Read-only inventory found no product source/build assets."}}
                         if name == "qa_automation" else
-                        {"not_applicable": True, "discovery_evidence": "No runnable targets found",
-                         "runnable_targets_found": 0}
+                        {"not_applicable": True, "discovery_evidence": "No prebuilt EXE/application artifacts found",
+                         "runnable_targets_found": 0, "prebuilt_artifacts": [],
+                         "build_definitions_inventory": [], "build_commands_executed": []}
                         if name == "qa_testing" else
                         {"not_applicable": True, "discovery_evidence": "No launchable desktop application found",
                          "launchable_application_found": False}
@@ -669,8 +671,9 @@ class ReadinessGateTests(unittest.TestCase):
         session["runtime_checks"]["qa_testing"] = {
             "status": "NOT_APPLICABLE", "recorded_at": "2026-12-16T10:03:00+00:00",
             "evidence": __import__("json").dumps({"not_applicable": True,
-                "discovery_evidence": "Inspected project root and found no runnable targets.",
-                "runnable_targets_found": 0})}
+                "discovery_evidence": "Inspected project root and found no prebuilt EXE/application artifacts.",
+                "runnable_targets_found": 0, "prebuilt_artifacts": [],
+                "build_definitions_inventory": [], "build_commands_executed": []})}
         result = readiness_manager.evaluate_readiness(session)
         self.assertTrue(result["development_ready"])
 
@@ -679,7 +682,8 @@ class ReadinessGateTests(unittest.TestCase):
         session["runtime_checks"]["qa_testing"] = {
             "status": "NOT_APPLICABLE", "recorded_at": "2026-12-16T10:03:00+00:00",
             "evidence": __import__("json").dumps({"not_applicable": True,
-                "discovery_evidence": "", "runnable_targets_found": 0})}
+                "discovery_evidence": "", "runnable_targets_found": 0, "prebuilt_artifacts": [],
+                "build_definitions_inventory": [], "build_commands_executed": []})}
         result = readiness_manager.evaluate_readiness(session)
         self.assertFalse(result["development_ready"])
 
