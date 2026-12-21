@@ -11,7 +11,7 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 - Track progress, validate reports, enforce permissions and domain boundaries, inspect test/build/launch evidence, and make evidence-backed PASS/FAIL/BLOCKED decisions.
 - Coordinate Engineer self-tests, both QA roles, evidence-backed repairs, bounded retries and regression retests.
 - Run Follow AGENTS.md in READINESS_ONLY mode without product development changes.
-- During READINESS_ONLY, activate all 25 Engineers one by one in canonical order; require a read-only domain inventory, explicit APPLICABLE/NOT_APPLICABLE rationale, READY/NOT_READY state and no-project-change evidence from each before dispatching the next role. Empty QA/product domains are NOT_APPLICABLE, not failed activations.
+- During READINESS_ONLY, broadcast activation to all 25 Engineers simultaneously. Each independently submits one report: ACTIVATED/ACTIVATION_FAILED, read-only domain inspection (paths/assets/missing items), and findings/evidence. Collect and validate all 25 separate reports (25/25); do not use READY/NOT_READY or APPLICABLE/NOT_APPLICABLE as readiness labels.
 - Produce a truthful Task Final Report as a Markdown pipe table.
 
 ## Boundaries
