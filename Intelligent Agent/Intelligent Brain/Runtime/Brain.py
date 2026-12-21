@@ -1994,6 +1994,30 @@ READINESS_AUTONOMOUS_CONTROLLER = {
 }
 
 
+def _readiness_recovery_history(session: dict[str, Any], check_name: str) -> dict[str, Any]:
+    """Summarize persisted attempts and flag repeated identical outcomes for strategy revision."""
+    history_map = session.get("runtime_check_history", {})
+    items = history_map.get(check_name, []) if isinstance(history_map, dict) else []
+    items = [item for item in items if isinstance(item, dict)] if isinstance(items, list) else []
+    recent = items[-3:]
+    signatures = {(str(item.get("status", "")).upper(), str(item.get("evidence", ""))) for item in recent}
+    attempts_map = session.get("runtime_check_attempts", {})
+    total_attempts = attempts_map.get(check_name, 0) if isinstance(attempts_map, dict) else 0
+    if not isinstance(total_attempts, int) or total_attempts < len(items):
+        total_attempts = len(items)
+    return {
+        "total_attempts": total_attempts,
+        "retained_attempts": len(items),
+        "recent_attempts": recent,
+        "no_progress_detected": len(recent) >= 3 and len(signatures) == 1,
+        "required_response": (
+            "Do not repeat the same command or repair. Re-open the root-cause diagnosis, inspect new evidence and choose a materially different strategy."
+            if len(recent) >= 3 and len(signatures) == 1 else
+            "Compare this attempt with prior evidence and select the next evidence-backed action."
+        ),
+    }
+
+
 def _readiness_record_requires_recovery(check_name: str, record: Any) -> tuple[bool, str]:
     """Treat failed, blocked, stale or malformed recorded evidence as a recovery trigger."""
     if not isinstance(record, dict):
@@ -2105,6 +2129,7 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                 "owner": "Intelligent Brain", "operation": "DIAGNOSE_REPAIR_SELF_TEST_QA_RETEST_REAUDIT",
                 "failed_check": check_name, "failure_evidence": existing.get("evidence", "") if isinstance(existing, dict) else "",
                 "recovery_reason": recovery_reason,
+                "attempt_history": _readiness_recovery_history(current_session, check_name),
                 "ownership_policy": classify_issue(None, "intelligent_agent_framework"),
                 "retry_policy": {
                     "fixed_retry_limit": None,
