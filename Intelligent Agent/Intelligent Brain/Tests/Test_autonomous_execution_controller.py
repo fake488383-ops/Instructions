@@ -1,7 +1,11 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+RUNTIME = Path(__file__).resolve().parents[1] / "Runtime"
+sys.path.insert(0, str(RUNTIME))
 
 from AutonomousExecutionController import AutonomousExecutionController
 
