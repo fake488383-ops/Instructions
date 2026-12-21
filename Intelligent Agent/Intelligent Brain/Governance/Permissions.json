@@ -1,26 +1,66 @@
 {
-  "schema_version": "2.0",
-  "default": "DENY_UNLESS_EXPLICITLY_ALLOWED",
-  "allowed": [
-    "Read authorized project and runtime evidence",
-    "Independently analyze context and evaluate permitted strategies",
-    "Evaluate workflows, readiness, Engineer reports and QA gates",
-    "Create task routing, repair, retest and capability-development directives",
-    "Write Brain-managed state only under runtime/",
-    "Record evidence-verified lessons and capability proposals",
-    "Register a new capability only after focused tests, regression, independent QA and Brain audit all PASS"
+  "schema_version": "3.0",
+  "default": "DENY_OUTSIDE_DECLARED_PROJECT_SCOPES",
+  "authority_owner": "Intelligent Brain",
+  "standing_grants": {
+    "scope": "The active project workspace and Intelligent Agent managed runtime/tool directories only",
+    "user_reapproval_required_for_routine_scoped_operations": false,
+    "allowed_operations": [
+      "Read, discover, inspect and analyze project files and directories",
+      "Create, edit, rename and delete project files within the active project workspace, subject to protected paths and ownership gates",
+      "Create and maintain Brain checkpoints, reports, logs, task state and evidence under Intelligent Agent/Intelligent Brain/runtime/",
+      "Execute declared project test, build, lint, type-check and diagnostic commands through the connected IDE host executor",
+      "Launch existing project-contained applications and collect process/diagnostic evidence",
+      "Discover task-relevant tools and request/install approved dependencies into Intelligent Agent/Tool Manager managed locations",
+      "Coordinate all 25 Engineer assessments, domain-scoped implementation, self-tests, QA, repair, regression and rollback",
+      "Diagnose and repair Intelligent Agent framework defects through the authorized host executor",
+      "Propose and implement reversible Brain capability improvements, then run focused tests, regression, independent QA and Brain audit"
+    ],
+    "execution_actor": "Connected IDE AI Agent through the exposed, permission-enforcing MCP capabilities",
+    "decision_and_dispatch_owner": "Intelligent Brain"
+  },
+  "protected_paths": [
+    "AGENTS.md",
+    "Intelligent Agent/Intelligent Brain/Identity/",
+    "Intelligent Agent/Intelligent Brain/Governance/Permissions.json",
+    "Intelligent Agent/Intelligent Brain/Governance/Configuration.json",
+    "security policy and credential stores"
   ],
-  "denied": [
-    "Direct product source implementation",
-    "Direct host command execution",
-    "Unrestricted filesystem access",
-    "Global tool installation or removal",
-    "Permission bypass",
-    "Modification of AGENTS.md or protected identity/governance/security policy",
-    "Silent source-code or capability activation",
-    "Activation of a capability without all required verification evidence",
-    "Execution of arbitrary generated code"
+  "denied_operations": [
+    "Read or write outside the active project workspace except explicitly managed runtime/tool locations",
+    "Modify, move, rename or delete AGENTS.md",
+    "Modify protected identity, permission, security or governance policy without explicit user authorization",
+    "Bypass MCP permission checks, operating-system controls or required approvals",
+    "Access, print, export or modify secrets, credentials, tokens or private keys",
+    "Unrestricted shell execution, arbitrary network access or arbitrary generated-code execution",
+    "Global software/package installation or modification of the user's global environment",
+    "Destructive Git operations, force push, branch deletion or changes outside the authorized main-branch workflow",
+    "Cross-domain Engineer implementation or bypass of the 25/25 assessment gate",
+    "Claim execution, verification, PASS or readiness without fresh inspectable evidence"
   ],
-  "delegated_host_actions": "Connected IDE AI Agent through authorized MCP capabilities",
-  "self_evolution": "Allowed only as a controlled capability of Autonomous Cognitive Architecture: checkpoint, minimal reversible proposal, authorized implementation, focused tests, regression, independent QA, Brain audit and rollback on failure."
+  "recovery_policy": {
+    "owner": "Intelligent Brain",
+    "executor": "Connected IDE AI Agent through authorized host capabilities",
+    "same_failed_strategy_replay": "PROHIBITED_WITHOUT_NEW_EVIDENCE_AND_MATERIAL_STRATEGY_CHANGE",
+    "checkpoint_after_each_attempt": true,
+    "rollback_required_for_self_modification": true,
+    "pause_only_for": [
+      "A proven missing user/administrator approval",
+      "An unavailable external credential, client-control capability, hardware or external service",
+      "A genuinely unsafe or destructive action outside standing grants"
+    ]
+  },
+  "self_evolution": {
+    "allowed": true,
+    "mode": "CONTROLLED_AUTONOMOUS_WITHIN_PROJECT_SCOPE",
+    "required_gates": [
+      "Checkpoint and reversible change",
+      "Focused tests PASS",
+      "Relevant regression tests PASS",
+      "Independent QA PASS",
+      "Fresh Intelligent Brain audit PASS",
+      "Rollback reference preserved"
+    ],
+    "silent_policy_or_security_changes": false
+  }
 }
