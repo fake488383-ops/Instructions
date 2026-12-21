@@ -41,6 +41,17 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Shared tool storage aur usage policy | `Tool Manager/` aur is README ka Tool Manager section |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
 
+## Mandatory bootstrap order
+
+Har project-root startup par AI Agent is order ko follow karega:
+
+1. Root `AGENTS.md` read kare.
+2. `Intelligent Agent/CONNECT.md` read aur execute kare. Current AI client ki MCP configuration inspect/reuse kare, `Intelligent Agent/MCP Server/server.py` launch/reload kare, phir live MCP handshake aur tools discovery verify kare.
+3. Sirf successful live handshake aur tools discovery ke baad is `README.md` ko system-wide operating instructions ke taur par read kare aur neeche diya gaya required reading order follow kare.
+4. Agar MCP launch, handshake ya tools discovery fail ho, ya live verification available na ho, to task/development workflow start na kare. Exact status (`NOT CONNECTED` ya `CONFIGURED — NOT VERIFIED`) aur blocker report kare. MCP tool listing Brain runtime ya task execution ki health ka proof nahi hai; woh alag se verify hogi jab relevant workflow authorized ho.
+
+`Follow Agent Root` is bootstrap sequence ko start karne ke liye user ka trigger phrase hai; yeh kisi AI client ka universal built-in command nahi. Client ko workspace files read karne, MCP configuration update karne aur server reload/approval karne ki required access honi chahiye.
+
 ## Startup and execution ownership
 
 The single Intelligent Brain runtime entry point is `Intelligent Agent/Intelligent Brain/Runtime/Brain.py`.
