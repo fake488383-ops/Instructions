@@ -1187,8 +1187,10 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
             or evidence.get("mode") != "READINESS_ONLY" or evidence.get("development_work_performed") is not False):
         return False
     activation = str(evidence.get("activation", ""))
-    if ("READINESS_STATUS=READY" not in activation
-            or not any(marker in activation for marker in ("APPLICABILITY=APPLICABLE", "APPLICABILITY=NOT_APPLICABLE"))):
+    applicability_markers = sum(marker in activation for marker in (
+        "APPLICABILITY=APPLICABLE", "APPLICABILITY=NOT_APPLICABLE",
+    ))
+    if "READINESS_STATUS=READY" not in activation or applicability_markers != 1:
         return False
     if not str(evidence.get("execution_id", "")).strip() or not activation.strip():
         return False
