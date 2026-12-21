@@ -1189,7 +1189,7 @@ def _valid_engineer_activation(role: str, item: Any) -> bool:
     if not str(evidence.get("execution_id", "")).strip() or not str(evidence.get("activation", "")).strip():
         return False
     actions, checks = evidence.get("actions"), evidence.get("checks")
-    required_checks = {"profile_read", "role_response"}
+    required_checks = {"profile_read", "role_response", "domain_inventory", "domain_applicability", "no_project_changes"}
     valid_checks = (isinstance(checks, list) and bool(checks)
         and all(isinstance(x, dict) and str(x.get("name", "")).strip()
                 and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in checks))
@@ -1897,10 +1897,10 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "sequence": [
             {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client; then call system_status, get_system_capabilities, list_engineers and run_readiness_audit. Read AGENTS.md without modifying it."},
             {"step": 2, "owner": "Intelligent Agent with Intelligent Brain", "action": "Invoke the real Intelligent Brain readiness entry point and capture its returned structured plan (checks, owners, dependencies, evidence requirements and repair/retest order). Persist plan-generation evidence; record mode READINESS_ONLY, verification_plan_generated=true, development_task_created=false and product_source_files_modified=[]. A function definition or proposed contract without an actual invocation/output is NOT PASS. Do not execute a development task."},
-            {"step": 3, "owner": "Connected VS Code AI Agent", "action": "Activate all 25 Engineers one by one in canonical order for a bounded readiness self-check only. Load each role's own instructions, verify it responds, record role-specific actions/checks and submit record_engineer_activation. No product implementation or development assignment is allowed."},
+            {"step": 3, "owner": "Connected VS Code AI Agent", "action": "Activate the 25 Engineers strictly one at a time in canonical order. For the current Engineer only: load its own instructions; perform a read-only inspection of the existing project strictly within that Engineer's domain; report existing assets, missing items, inspected paths/evidence, and APPLICABLE or NOT_APPLICABLE with a reason; separately declare ACTIVATED and READY or NOT_READY. An empty domain is NOT_APPLICABLE, not an activation failure. Persist the complete report before activating the next Engineer. No test assignment, implementation, file creation/edit/deletion, build artifact generation, or product change is allowed."},
             {"step": 4, "owner": "Connected VS Code AI Agent with Intelligent Agent coordination", "action": "Discover existing tools, identify only genuinely required missing tools from Intelligent Brain/Engineer/QA runtime needs, install only those within the managed Tool Manager scope, verify version and real invocation, then run tool_manager_cleanup_audit and review consumers/dependencies. Do not install arbitrary baseline tools."},
             {"step": 5, "owner": "QA Automation Engineer", "action": "Run actual Intelligent Brain and MCP framework test suites; record exact commands, working directories, exit codes, pass/fail/error counts and output. For each failure/error, provide root-cause evidence to Intelligent Brain. Brain first classifies root cause: project/application defect goes to the exact owning Domain Engineer; Intelligent Agent/MCP/activation/dispatcher/evidence/test-harness defect stays Brain-owned. Connected IDE AI Agent executes authorized host operations. QA reruns targeted tests plus relevant regressions. Never weaken assertions or claim a stale-test mismatch without proof and passing retest."},
-            {"step": 6, "owner": "QA Testing Engineer", "action": "Inspect the project and identify every existing runnable build/application target. Run applicable existing targets and perform real launch/interactions. If the project is empty or has no runnable target, record NOT_APPLICABLE with discovery evidence and runnable_targets_found=0."},
+            {"step": 6, "owner": "QA Testing Engineer", "action": "Inspect the project read-only and inventory every existing EXE and other runnable build/application target. Attempt each applicable existing artifact and record exact path, launch result and process evidence. Perform GUI interactions only when an application successfully launches. If the project is empty or has no runnable target, report QA applicability=NOT_APPLICABLE, runnable_targets_found=0 and discovery evidence; the Engineer itself remains READY if activation checks pass."},
             {"step": 7, "owner": "Intelligent Brain", "action": "Own the complete recovery loop: diagnose from captured logs/output; classify ownership first: route a proven project/application defect to its exact owning Domain Engineer; keep Intelligent Agent framework, MCP connection, activation, dispatcher, evidence/state and verification defects owned by Intelligent Brain; use the connected IDE AI Agent for authorized host operations through MCP; request QA targeted/regression retests; then obtain a fresh independent Intelligent Brain audit. During READINESS_ONLY, do not modify product/application source. For an existing product EXE/build failure, use the responsible Engineer in DIAGNOSTIC_ONLY mode and report the blocker unless the cause is confined to authorized launch harness, packaging/test configuration or environment setup. Persist each stage's evidence and use bounded retries."},
             {"step": 8, "owner": "Intelligent Brain", "action": "Re-evaluate persisted evidence using --readiness-status. Continue remaining verification and repair/retest actions until every mandatory applicable gate passes or a genuine external blocker remains."},
             {"step": 9, "owner": "Connected VS Code AI Agent", "action": "Run one final fresh readiness evaluation and render a truthful verification report in this conversation. Development remains paused until the user separately starts a development task."}
@@ -1913,12 +1913,12 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
             "intelligent_brain_startup": "Run the real Intelligent Brain CLI entry point and capture exit code and output.",
             "live_agent_verification_round_trip": "Use a verification-only record/round-trip; do not create a product development task.",
             "tool_discovery_and_invocation": "Call discover_tools and invoke a relevant available tool; capture exact output.",
-            "engineer_profile_discovery_and_routing": "Verify all 25 profiles are present, readable, and match the canonical roster.",
+            "engineer_profile_discovery_and_routing": "Verify all 25 profiles are present and readable; each individual activation must include a read-only domain inventory, evidence-backed APPLICABLE/NOT_APPLICABLE decision, READY/NOT_READY declaration, and proof that no project files changed.",
             "brain_plan_generation_no_execution": "Invoke the real Intelligent Brain readiness entry point; capture and persist its structured plan with checks, owners, dependencies, evidence requirements and repair/retest order; prove no development task was created and no product source file changed. A declared function or unexecuted contract is not evidence.",
             "framework_failure_diagnosis_and_repair": "Use a disposable fault in Intelligent Agent test/runtime fixtures and persist the full loop: failure detection, root-cause classification, Brain-owned operational repair (host-executed by connected IDE AI Agent), owner self-test, QA retest, fresh Intelligent Brain audit and fixture cleanup; never edit product source.",
             "tool_manager_installation_and_cleanup": "Verify only genuinely required missing tools are installed and invoked; run cleanup audit and consumer/dependency safety review.",
-            "qa_automation": "Run actual Intelligent Agent framework automated tests and read-only project inventory; capture whether product source/build assets exist. Do not run product development.",
-            "qa_testing": "Inspect project and run every discovered existing build target; capture each command/exit code/evidence and launch/interact with any runnable app. If no runnable target exists, provide discovery-backed NOT_APPLICABLE.",
+            "qa_automation": "Run actual Intelligent Agent framework automated test suites and separately inventory product test assets read-only. If the product project has no tests/testable assets, report product-QA applicability=NOT_APPLICABLE with evidence while still running available Intelligent Agent framework tests. Do not create tests or modify product files during readiness.",
+            "qa_testing": "Read-only inspect the project and discover every existing EXE and other runnable build/application target; attempt each applicable launch and capture path, process/exit result and real GUI interactions. If none exists, provide discovery-backed NOT_APPLICABLE; QA Testing Engineer remains READY.",
             "verification_state_persistence": "Persist and reload verification evidence without creating a development task.",
             "host_permission_enforcement": "Verify allowed/denied workspace boundaries through actual MCP operations.",
             "project_root_cleanliness_and_path_containment": "Confirm AGENTS.md unchanged, no product source changes, and no generated Intelligent Agent files outside its folder.",
@@ -1977,22 +1977,43 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
         role = missing_roles[0]
         return {
             "state": "ACTION_REQUIRED", "action_id": "readiness:activate:" + role,
-            "owner": role, "operation": "ACTIVATE_ONE_ENGINEER_FOR_READINESS_ONLY",
+            "owner": role, "operation": "ACTIVATE_AND_INSPECT_ONE_ENGINEER_READ_ONLY",
             "engineer": role,
+            "inspection_contract": {
+                "mode": "READINESS_ONLY",
+                "sequence": [
+                    "Load and review this Engineer's own role instructions and capabilities.",
+                    "Inspect the current project read-only and only within this Engineer's assigned domain.",
+                    "List concrete existing assets/paths and missing items; an empty domain is a valid inventory result.",
+                    "Choose APPLICABLE only when a real current domain asset/check exists; otherwise choose NOT_APPLICABLE and explain why.",
+                    "Separately report ACTIVATED and READY or NOT_READY based on profile loading, role identity, boundaries and permissions.",
+                    "Persist this complete role report before Brain activates the next Engineer."
+                ],
+                "required_report_fields": ["engineer", "domain", "activation_status", "readiness_status", "applicability", "applicability_reason", "existing_assets", "missing_items", "inspection_evidence", "project_changes"],
+                "project_changes_must_be": []
+            },
             "mcp_sequence": [
                 {"tool": "get_engineer_instructions", "arguments": {"engineer_name": role}},
                 {"tool": "record_engineer_activation", "arguments": {
                     "engineer_name": role, "execution_id": "GENERATE_UNIQUE_EXECUTION_ID",
-                    "activation": "Actual role-specific readiness response after instruction review",
-                    "actions": ["Load and review own instructions", "Perform bounded domain readiness self-check"],
+                    "activation": "ACTIVATED; READY or NOT_READY; APPLICABLE or NOT_APPLICABLE with role-specific read-only domain inventory and rationale",
+                    "actions": [
+                        "Load and review own instructions and capabilities",
+                        "Inspect existing project assets read-only within assigned domain",
+                        "Report existing assets, missing items and evidence-backed applicability",
+                        "Confirm no project files were created, edited or deleted"
+                    ],
                     "checks": [
-                        {"name": "profile_read", "result": "PASS", "evidence": "Actual instruction content loaded and reviewed"},
-                        {"name": "role_response", "result": "PASS", "evidence": "Actual role-specific response and self-check captured"}
+                        {"name": "profile_read", "result": "PASS", "evidence": "Actual role-specific instructions and capabilities loaded and reviewed"},
+                        {"name": "role_response", "result": "PASS", "evidence": "Actual role identity, boundaries, permission awareness and readiness response captured"},
+                        {"name": "domain_inventory", "result": "PASS", "evidence": "Actual read-only domain inventory with inspected paths, or explicit evidence that the domain is empty"},
+                        {"name": "domain_applicability", "result": "PASS", "evidence": "Explicit APPLICABLE or NOT_APPLICABLE decision with concrete rationale; NOT_APPLICABLE does not mean Engineer NOT_READY"},
+                        {"name": "no_project_changes", "result": "PASS", "evidence": "Before/after workspace status confirms no project files were created, edited or deleted"}
                     ], "status": "PASS"
                 }}
             ],
-            "guard": "Do not submit the activation record until both checks actually pass; otherwise record truthful FAIL or BLOCKED.",
-            "then": "Call Brain.py --readiness-next again and process the next role in canonical order."
+            "guard": "All five checks require actual evidence. Do not create, edit, delete, build or otherwise modify project files. NOT_APPLICABLE is a valid domain result and does not fail Engineer readiness. If activation itself fails, record truthful FAIL or BLOCKED and do not silently advance.",
+            "then": "Call Brain.py --readiness-next only after this Engineer's full activation and inspection record is persisted; then process the next role in canonical order."
         }
 
     if missing_runtime:
@@ -2055,7 +2076,7 @@ def build_readiness_plan() -> dict[str, Any]:
             "owners": ["Intelligent Brain", "Connected IDE AI Agent", "All 25 Engineers",
                        "QA Automation Engineer", "QA Testing Engineer"],
             "evidence_requirements": ["Fresh MCP handshake and local profile audit",
-                "25 role-specific activation records", "Actual command/tool output and exit codes",
+                "25 sequential role-specific activation records, each with a read-only domain inspection, applicability rationale and no-change evidence", "Actual command/tool output and exit codes",
                 "Engineer self-test, QA retest and fresh Brain audit evidence"],
             "repair_retest_order": ["Capture failure evidence", "Diagnose root cause",
                 "Classify root cause and assign correct owner (Domain Engineer for project defect; Intelligent Brain for internal operational defect)", "Repair within READINESS_ONLY scope",
