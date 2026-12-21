@@ -1197,26 +1197,32 @@ def _recorded_at_or_after(item: Any, field: str, baseline: datetime) -> bool:
 
 
 def _valid_engineer_activation(role: str, item: Any) -> bool:
-    """Reject generic PASS labels; require a unique, role-specific activation record."""
+    """Validate one complete, role-specific parallel readiness inspection report."""
     if not isinstance(item, dict) or item.get("status") != "PASS":
         return False
     try:
         evidence = json.loads(str(item.get("evidence", "")))
     except (TypeError, ValueError):
         return False
-    if (not isinstance(evidence, dict) or evidence.get("role") != role or evidence.get("result") != "PASS"
-            or evidence.get("mode") != "READINESS_ONLY" or evidence.get("development_work_performed") is not False):
+    if (not isinstance(evidence, dict) or evidence.get("role") != role
+            or evidence.get("result") != "PASS" or evidence.get("activation_status") != "ACTIVATED"
+            or evidence.get("mode") != "READINESS_ONLY"
+            or evidence.get("development_work_performed") is not False):
         return False
-    activation = str(evidence.get("activation", ""))
-    applicability_markers = sum(marker in activation for marker in (
-        "APPLICABILITY=APPLICABLE", "APPLICABILITY=NOT_APPLICABLE",
-    ))
-    if "READINESS_STATUS=READY" not in activation or applicability_markers != 1:
+    if not str(evidence.get("execution_id", "")).strip():
         return False
-    if not str(evidence.get("execution_id", "")).strip() or not activation.strip():
+    inspection = evidence.get("inspection")
+    findings = evidence.get("findings")
+    if (not isinstance(inspection, dict)
+            or inspection.get("domain") != role
+            or not isinstance(inspection.get("inspected_paths"), list)
+            or not isinstance(inspection.get("existing_assets"), list)
+            or not isinstance(inspection.get("missing_items"), list)
+            or not isinstance(findings, list) or not findings
+            or not all(isinstance(x, str) and x.strip() for x in findings)):
         return False
     actions, checks = evidence.get("actions"), evidence.get("checks")
-    required_checks = {"profile_read", "role_response", "domain_inventory", "domain_applicability", "no_project_changes"}
+    required_checks = {"profile_read", "activation", "domain_inspection", "findings_reported", "no_project_changes"}
     valid_checks = (isinstance(checks, list) and bool(checks)
         and all(isinstance(x, dict) and str(x.get("name", "")).strip()
                 and x.get("result") == "PASS" and str(x.get("evidence", "")).strip() for x in checks))
@@ -1379,7 +1385,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
             "required": profiles_required, "present": profiles_present,
             "activated_and_responded": len(activated_roles), "activated_roles": activated_roles,
             "missing_or_failed": missing_roles,
-            "activation_policy": "Initial Follow AGENTS.md readiness activates all 25 Engineers one by one for read-only domain inspection and explicit applicability/readiness reports; normal development activates all 25 roles together and requires validated 25/25 assessments before any implementation. Only applicable Domain Engineers implement; both QA Engineers perform independent final QA."
+            "activation_policy": "Initial Follow AGENTS.md readiness broadcasts activation to all 25 Engineers simultaneously. Each independently records ACTIVATED, read-only domain inspection and findings; no READY/NOT_READY or APPLICABLE/NOT_APPLICABLE readiness labels are used. Normal development separately collects all 25 task assessments and requires the validated 25/25 gate before implementation."
         },
         "runtime_checks": {"required": len(REQUIRED_RUNTIME_CHECKS), "passed": len(passed_runtime),
             "missing_or_failed": missing_runtime,
@@ -1935,7 +1941,7 @@ def build_readiness_execution_directive(readiness: dict[str, Any] | None = None)
         "sequence": [
             {"step": 1, "owner": "Connected VS Code AI Agent", "action": "Call verify_agent_connection using the actual connected client; then call system_status, get_system_capabilities, list_engineers and run_readiness_audit. Read AGENTS.md without modifying it."},
             {"step": 2, "owner": "Intelligent Agent with Intelligent Brain", "action": "Invoke the real Intelligent Brain readiness entry point and capture its returned structured plan (checks, owners, dependencies, evidence requirements and repair/retest order). Persist plan-generation evidence; record mode READINESS_ONLY, verification_plan_generated=true, development_task_created=false and product_source_files_modified=[]. A function definition or proposed contract without an actual invocation/output is NOT PASS. Do not execute a development task."},
-            {"step": 3, "owner": "Connected VS Code AI Agent", "action": "Activate the 25 Engineers strictly one at a time in canonical order. For the current Engineer only: load its own instructions; perform a read-only inspection of the existing project strictly within that Engineer's domain; report existing assets, missing items, inspected paths/evidence, and APPLICABLE or NOT_APPLICABLE with a reason; separately declare ACTIVATED and READY or NOT_READY. An empty domain is NOT_APPLICABLE, not an activation failure. Persist the complete report before activating the next Engineer. No test assignment, implementation, file creation/edit/deletion, build artifact generation, or product change is allowed."},
+            {"step": 3, "owner": "Connected VS Code AI Agent with Intelligent Agent coordination", "action": "Broadcast activation to all 25 Engineers simultaneously in canonical roster order. Load all 25 role instructions in parallel; each Engineer independently performs a read-only inspection limited to its own domain and submits one report containing activation_status=ACTIVATED, inspection (domain, inspected_paths, existing_assets, missing_items), findings and evidence. Empty folders/domains are recorded as findings, never as APPLICABLE/NOT_APPLICABLE or READY/NOT_READY labels. Collect and validate all 25 individual reports (25/25) before continuing. No product task, implementation, product source/test/build-output changes or generated product files are allowed."},
             {"step": 4, "owner": "Connected VS Code AI Agent with Intelligent Agent coordination", "action": "Discover existing tools, identify only genuinely required missing tools from Intelligent Brain/Engineer/QA runtime needs, install only those within the managed Tool Manager scope, verify version and real invocation, then run tool_manager_cleanup_audit and review consumers/dependencies. Do not install arbitrary baseline tools."},
             {"step": 5, "owner": "QA Automation Engineer", "action": "Run actual Intelligent Brain and MCP framework test suites; record exact commands, working directories, exit codes, pass/fail/error counts and output. For each failure/error, provide root-cause evidence to Intelligent Brain. Brain first classifies root cause: project/application defect goes to the exact owning Domain Engineer; Intelligent Agent/MCP/activation/dispatcher/evidence/test-harness defect stays Brain-owned. Connected IDE AI Agent executes authorized host operations. QA reruns targeted tests plus relevant regressions. Never weaken assertions or claim a stale-test mismatch without proof and passing retest."},
             {"step": 6, "owner": "QA Testing Engineer", "action": "Inspect the project read-only and inventory every existing EXE and prebuilt runnable application artifact. Launch each existing EXE/artifact and record exact path, launch result and process evidence; perform GUI interactions only after successful launch and only in a safe isolated context. Do not compile or run build commands because they may create project files. If no prebuilt runnable artifact exists, report QA applicability=NOT_APPLICABLE with discovery evidence; the Engineer itself remains READY."},
@@ -2012,46 +2018,35 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
 
     missing_roles = current.get("engineer_profiles", {}).get("missing_or_failed", [])
     if missing_roles:
-        role = missing_roles[0]
         return {
-            "state": "ACTION_REQUIRED", "action_id": "readiness:activate:" + role,
-            "owner": role, "operation": "ACTIVATE_AND_INSPECT_ONE_ENGINEER_READ_ONLY",
-            "engineer": role,
+            "state": "ACTION_REQUIRED",
+            "action_id": "readiness:activate:all-25",
+            "owner": "Intelligent Brain",
+            "operation": "ACTIVATE_AND_INSPECT_ALL_25_ENGINEERS_IN_PARALLEL_READ_ONLY",
+            "dispatch_mode": "PARALLEL",
+            "engineer_count": len(ENGINEER_NAMES),
+            "engineers_to_activate": missing_roles,
+            "canonical_roster": ENGINEER_NAMES,
             "inspection_contract": {
                 "mode": "READINESS_ONLY",
-                "sequence": [
-                    "Load and review this Engineer's own role instructions and capabilities.",
-                    "Inspect the current project read-only and only within this Engineer's assigned domain.",
-                    "List concrete existing assets/paths and missing items; an empty domain is a valid inventory result.",
-                    "Choose APPLICABLE only when a real current domain asset/check exists; otherwise choose NOT_APPLICABLE and explain why.",
-                    "Separately report ACTIVATED and READY or NOT_READY based on profile loading, role identity, boundaries and permissions.",
-                    "Persist this complete role report before Brain activates the next Engineer."
-                ],
-                "required_report_fields": ["engineer", "domain", "activation_status", "readiness_status", "applicability", "applicability_reason", "existing_assets", "missing_items", "inspection_evidence", "product_project_changes"],
-                "product_project_changes_must_be": [], "allowed_system_evidence_writes": ["Intelligent Agent-owned runtime/state and report locations"]
+                "dispatch_rule": "Send activation requests to every listed Engineer concurrently; do not wait for one Engineer before activating another.",
+                "independent_work": "Each Engineer loads its own instructions and inspects only its own domain read-only.",
+                "required_report_fields": ["engineer", "activation_status", "inspection", "findings", "evidence", "product_project_changes"],
+                "activation_status_values": ["ACTIVATED", "ACTIVATION_FAILED"],
+                "inspection_fields": ["domain", "inspected_paths", "existing_assets", "missing_items"],
+                "findings_rule": "Report what actually exists and what is missing. Empty folders, absent source code, absent tests or absent runnable targets are findings, not activation/applicability statuses.",
+                "collection_gate": "Wait for all 25 separate Engineer reports, validate each report, and proceed only when the 25/25 activation-and-inspection gate is complete.",
+                "product_project_changes_must_be": [],
+                "allowed_system_evidence_writes": ["Intelligent Agent-owned runtime/state and report locations"]
             },
-            "mcp_sequence": [
-                {"tool": "get_engineer_instructions", "arguments": {"engineer_name": role}},
-                {"tool": "record_engineer_activation", "arguments": {
-                    "engineer_name": role, "execution_id": "GENERATE_UNIQUE_EXECUTION_ID",
-                    "activation": "ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=<replace with exactly APPLICABLE or NOT_APPLICABLE>; include the actual role-specific read-only domain inventory and rationale. If readiness is not achieved, record FAIL/BLOCKED instead of PASS.",
-                    "actions": [
-                        "Load and review own instructions and capabilities",
-                        "Inspect existing project assets read-only within assigned domain",
-                        "Report existing assets, missing items and evidence-backed applicability",
-                        "Confirm no product/application source, tests, build outputs or deliverable files were created, edited or deleted; only approved Intelligent Agent runtime/evidence state may be written"
-                    ],
-                    "checks": [
-                        {"name": "profile_read", "result": "PASS", "evidence": "Actual role-specific instructions and capabilities loaded and reviewed"},
-                        {"name": "role_response", "result": "PASS", "evidence": "Actual role identity, boundaries, permission awareness and readiness response captured"},
-                        {"name": "domain_inventory", "result": "PASS", "evidence": "Actual read-only domain inventory with inspected paths, or explicit evidence that the domain is empty"},
-                        {"name": "domain_applicability", "result": "PASS", "evidence": "Explicit APPLICABLE or NOT_APPLICABLE decision with concrete rationale; NOT_APPLICABLE does not mean Engineer NOT_READY"},
-                        {"name": "no_project_changes", "result": "PASS", "evidence": "Before/after workspace status confirms no product/application source, tests, build outputs or deliverables changed; approved Intelligent Agent runtime/evidence writes remain inside Intelligent Agent"}
-                    ], "status": "PASS"
-                }}
+            "parallel_mcp_requests": [
+                {"tool": "get_engineer_instructions", "arguments": {"engineer_name": role}}
+                for role in missing_roles
             ],
-            "guard": "All five checks require actual evidence. Do not create, edit, delete, build or otherwise modify project files. NOT_APPLICABLE is a valid domain result and does not fail Engineer readiness. If activation itself fails, record truthful FAIL or BLOCKED and do not silently advance.",
-            "then": "Call Brain.py --readiness-next only after this Engineer's full activation and inspection record is persisted; then process the next role in canonical order."
+            "record_each_report_with": "record_engineer_activation",
+            "recording_rule": "After each independent inspection completes, persist that Engineer's own report. All 25 inspections may run concurrently; report persistence must remain individually attributable to its Engineer.",
+            "guard": "Do not create a product task, implement, edit/delete product source/tests/build outputs, or generate product artifacts during readiness. Record only actual inspection findings and evidence. If activation fails, record ACTIVATION_FAILED with exact evidence.",
+            "then": "After the parallel batch has completed and all individual reports are persisted, call Brain.py --readiness-status and --readiness-next."
         }
 
     if missing_runtime:
