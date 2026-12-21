@@ -1365,7 +1365,7 @@ def evaluate_readiness(session: dict[str, Any]) -> dict[str, Any]:
                 isinstance(c, dict) and str(c.get("command", "")).strip()
                 and str(c.get("working_directory", "")).strip() and c.get("exit_code") == 0
                 and isinstance(c.get("passed"), int) and c.get("passed") > 0 and c.get("failed") == 0
-                and c.get("errors", 0) == 0
+                and isinstance(c.get("errors"), int) and c.get("errors") == 0
                 for c in commands)
                 and isinstance(inventory, dict) and inventory.get("inspected") is True
                 and isinstance(inventory.get("project_empty"), bool)
