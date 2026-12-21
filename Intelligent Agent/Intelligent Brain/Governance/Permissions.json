@@ -62,5 +62,28 @@
       "Rollback reference preserved"
     ],
     "silent_policy_or_security_changes": false
-  }
+  },
+  "allowed": [
+    "Read, inspect and analyze project files",
+    "Create, edit, rename and delete files inside the active project workspace except protected paths",
+    "Maintain Brain runtime state, checkpoints, reports and evidence under Intelligent Agent/Intelligent Brain/runtime/",
+    "Run declared project test, build, lint and diagnostic commands through the connected IDE host executor",
+    "Launch existing workspace-contained applications and collect evidence",
+    "Discover task-relevant tools and install approved dependencies only into managed Tool Manager locations",
+    "Coordinate all 25 Engineer assessments, domain-scoped implementation, self-tests, QA, repair and regression",
+    "Diagnose and repair Intelligent Agent framework defects through authorized host operations",
+    "Develop reversible Brain capability improvements subject to focused tests, regression, independent QA and Brain audit"
+  ],
+  "denied": [
+    "Access outside declared project/managed scopes",
+    "Modify, move, rename or delete AGENTS.md",
+    "Modify protected identity, governance, permissions or security policy without explicit user authorization",
+    "Bypass MCP, operating-system or approval controls",
+    "Access or expose secrets, credentials, tokens or private keys",
+    "Unrestricted shell, arbitrary network access or arbitrary generated-code execution",
+    "Global package/software installation",
+    "Destructive Git operations, force push or branch deletion",
+    "Cross-domain Engineer implementation or bypass of the 25/25 gate",
+    "Claim execution or PASS without fresh evidence"
+  ]
 }
