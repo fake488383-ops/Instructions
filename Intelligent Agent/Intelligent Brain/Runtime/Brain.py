@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 from RecoveryController import run_recovery_preflight, verify_session_capabilities
 from CognitiveArchitecture import CognitiveArchitecture
+from MetaIntelligenceDomain import MetaIntelligenceDomain
 from AutonomousExecutionController import AutonomousExecutionController
 from ApprovalManager import ApprovalManager
 from AutonomousRecoveryController import AutonomousRecoveryController
@@ -2464,11 +2465,14 @@ def get_autonomous_recovery_case(case_id: str) -> dict[str, Any]:
 
 # --- Autonomous Cognitive Architecture integration ---
 COGNITIVE_ARCHITECTURE = CognitiveArchitecture()
+META_INTELLIGENCE_DOMAIN = MetaIntelligenceDomain()
 
 
 def get_cognitive_architecture_status() -> dict[str, Any]:
-    """Return the Brain's unified architecture and registered capabilities."""
-    return COGNITIVE_ARCHITECTURE.status()
+    """Return the Brain's Meta-Intelligence architecture and registered capabilities."""
+    result = COGNITIVE_ARCHITECTURE.status()
+    result["domain_hierarchy"] = META_INTELLIGENCE_DOMAIN.status()
+    return result
 
 
 def propose_brain_capability(capability_id: str, name: str, purpose: str,
@@ -2511,7 +2515,8 @@ def main() -> int:
     parser.add_argument("--recovery-case-next", metavar="CASE_ID", help="Get the next Brain-directed recovery action")
     parser.add_argument("--recovery-case-status", metavar="CASE_ID", help="Inspect a persisted recovery case")
     parser.add_argument("--recovery-record", nargs=6, metavar=("CASE_ID", "ACTION", "STRATEGY", "STATUS", "EVIDENCE", "DETAILS_JSON"), help="Record actual recovery execution evidence and advance the lifecycle")
-    parser.add_argument("--cognitive-status", action="store_true", help="Show Autonomous Cognitive Architecture and registered capabilities")
+    parser.add_argument("--cognitive-status", action="store_true", help="Show Meta-Intelligence Domain architecture and registered capabilities")
+    parser.add_argument("--meta-intelligence-status", action="store_true", help="Show Meta-Intelligence root domain and current child-domain hierarchy")
     parser.add_argument("--autonomy-contract", action="store_true", help="Emit the Brain-owned autonomous execution contract for the connected IDE AI Agent")
     parser.add_argument("--autonomy-mcp-tools", nargs="*", help="Supply the exact MCP tool names exposed in this live IDE session")
     parser.add_argument("--record-action-result", nargs=4, metavar=("ACTION_ID", "STRATEGY_FINGERPRINT", "STATUS", "EVIDENCE"), help="Persist an actual action result and enforce anti-loop strategy changes")
@@ -2534,7 +2539,7 @@ def main() -> int:
         result = record_autonomous_action_result(*args.record_action_result)
     elif args.autonomy_contract:
         result = get_autonomous_execution_contract(args.autonomy_mcp_tools)
-    elif args.cognitive_status:
+    elif args.cognitive_status or args.meta_intelligence_status:
         result = get_cognitive_architecture_status()
     elif args.recovery_start:
         result = start_autonomous_recovery(args.recovery_start[0], args.recovery_start[1])
@@ -2573,6 +2578,8 @@ class IntelligentBrain:
         return prepare_workflow(prompt)
     def cognitive_status(self) -> dict[str, Any]:
         return get_cognitive_architecture_status()
+    def meta_intelligence_status(self) -> dict[str, Any]:
+        return META_INTELLIGENCE_DOMAIN.status()
     def autonomous_execution_contract(self, available_mcp_tools: list[str] | None = None) -> dict[str, Any]:
         return get_autonomous_execution_contract(available_mcp_tools)
     def evaluate_action_approval(self, task_id: str, action: dict[str, Any]) -> dict[str, Any]:
