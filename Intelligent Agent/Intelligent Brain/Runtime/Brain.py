@@ -713,7 +713,7 @@ def _write(path: Path, value: list[dict[str, Any]]) -> None:
     temporary.replace(path)
 
 
-def record_verified_lesson(task_id: str, issue_signature: str, lesson: str,
+def record_learning_manager_lesson(task_id: str, issue_signature: str, lesson: str,
                            evidence: list[str], verification: dict[str, Any]) -> dict[str, Any]:
     """Persist a lesson only after an independently verified successful outcome."""
     if not all(isinstance(x, str) and x.strip() for x in (task_id, issue_signature, lesson)):
