@@ -902,3 +902,44 @@ class ReadinessDispatcherTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AutonomousRecoveryControllerTests(unittest.TestCase):
+    def test_failed_runtime_records_trigger_recovery(self):
+        for status in ("FAIL", "BLOCKED", "ERROR"):
+            with self.subTest(status=status):
+                required, reason = Brain._readiness_record_requires_recovery(
+                    "qa_automation", {"status": status, "evidence": "captured failure"}
+                )
+                self.assertTrue(required)
+                self.assertIn(status, reason)
+
+    def test_brain_rejected_pass_record_triggers_recovery_not_reexecution(self):
+        required, reason = Brain._readiness_record_requires_recovery(
+            "qa_automation", {"status": "PASS", "evidence": "{malformed or stale evidence}"}
+        )
+        self.assertTrue(required)
+        self.assertIn("Brain rejected", reason)
+
+    def test_unrecorded_runtime_check_is_not_misclassified_as_recovery(self):
+        required, reason = Brain._readiness_record_requires_recovery("qa_automation", None)
+        self.assertFalse(required)
+        self.assertEqual(reason, "")
+
+    def test_not_applicable_is_rejected_for_mandatory_framework_check(self):
+        required, reason = Brain._readiness_record_requires_recovery(
+            "qa_automation", {"status": "NOT_APPLICABLE", "evidence": "no tests"}
+        )
+        self.assertTrue(required)
+        self.assertIn("not permitted", reason)
+
+    def test_recovery_contract_has_no_fixed_retry_limit_and_requires_new_strategy(self):
+        contract = Brain._readiness_recovery_contract()
+        policy = contract["retry_policy"]
+        self.assertEqual(policy["mode"], "UNBOUNDED_EVIDENCE_DRIVEN_RECOVERY")
+        self.assertIsNone(policy["fixed_retry_limit"])
+        self.assertIn("materially revised", policy["required_before_retry"])
+        self.assertIn("fresh_Brain_reaudit", policy["required_cycle"])
+        self.assertTrue(policy["continuation_rule"])
+        self.assertEqual(policy["terminal_states"], ["COMPLETE", "HARD_BLOCKED"])
+
