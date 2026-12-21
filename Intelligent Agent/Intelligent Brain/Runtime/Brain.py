@@ -2032,7 +2032,7 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                 {"tool": "get_engineer_instructions", "arguments": {"engineer_name": role}},
                 {"tool": "record_engineer_activation", "arguments": {
                     "engineer_name": role, "execution_id": "GENERATE_UNIQUE_EXECUTION_ID",
-                    "activation": "ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=APPLICABLE or APPLICABILITY=NOT_APPLICABLE; include the actual role-specific read-only domain inventory and rationale. If readiness is not achieved, record FAIL/BLOCKED instead of PASS.",
+                    "activation": "ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=<replace with exactly APPLICABLE or NOT_APPLICABLE>; include the actual role-specific read-only domain inventory and rationale. If readiness is not achieved, record FAIL/BLOCKED instead of PASS.",
                     "actions": [
                         "Load and review own instructions and capabilities",
                         "Inspect existing project assets read-only within assigned domain",
