@@ -180,7 +180,7 @@ def autonomous_workflow_contract() -> dict[str, Any]:
         "policy_source": "Intelligent Agent/Intelligent Brain/README.md",
         "workflow_policy_embedded": False,
         "required_mcp_sequence": ["verify_agent_connection", "system_status", "get_system_capabilities", "list_engineers", "run_readiness_audit", "get_engineer_instructions", "record_engineer_activation", "record_runtime_check", "get_readiness_report", "tool_manager_cleanup_audit"],
-        "note": "Gateway metadata only. Intelligent Brain owns task-brief analysis, all-25 activation, final 25/25 assessment gate, dependency-graph coordination and per-deliverable execution clearance; each APPLICABLE Engineer owns its technical plan and execution_dependencies. MCP validates recorded READY_TO_START clearance before file claims/self-test evidence but does not decide dependencies. Brain owns task-state decisions, QA, recovery and completion."
+        "note": "Gateway metadata only. Intelligent Brain owns task-brief analysis, all-25 activation, final 25/25 assessment gate, dependency-graph coordination and per-deliverable execution clearance; each APPLICABLE Engineer owns its technical plan and execution_dependencies. MCP enforces the 25-activation and 25-assessment gates before READY_TO_START clearance, file claims, self-tests and task-mutating workspace operations; it validates the Brain's recorded clearance but does not decide applicability, dependencies or workflow order. Brain owns task-state decisions, QA, recovery and completion."
     }
 
 
