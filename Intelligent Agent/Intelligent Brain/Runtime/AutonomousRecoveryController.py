@@ -69,6 +69,14 @@ class AutonomousRecoveryController:
                                      not all(isinstance(x, str) and x.strip() for x in evidence)):
             raise ValueError("Evidence must be a list of non-empty strings.")
         state = self._load()
+        # Reuse the active case for the same failure so repeated dispatcher calls resume,
+        # rather than creating duplicate recovery tasks.
+        for existing_id, existing in state["cases"].items():
+            if (isinstance(existing, dict) and existing.get("failure") == failure.strip()
+                    and existing.get("scope") == scope.strip()
+                    and existing.get("phase") not in TERMINAL):
+                return {"status": "RECOVERY_CASE_RESUMED", "case": existing,
+                        "next_action": self.next_action(existing_id)}
         case_id = "REC-" + uuid4().hex[:12].upper()
         case = {
             "case_id": case_id, "owner": "Intelligent Brain",
