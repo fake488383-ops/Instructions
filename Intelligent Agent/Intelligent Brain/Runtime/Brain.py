@@ -2386,8 +2386,18 @@ def evaluate_action_approval(task_id: str, action: dict[str, Any]) -> dict[str, 
 
 
 def resolve_action_approval(request_id: str, decision: str) -> dict[str, Any]:
-    """Resolve an approval and return same-task resume instructions."""
+    """Resolve an exceptional approval and return same-task resume instructions."""
     return APPROVAL_MANAGER.resolve(request_id, decision)
+
+
+def get_standing_authorization_status() -> dict[str, Any]:
+    """Return the persistent one-time standing authorization and its scopes."""
+    return APPROVAL_MANAGER.get_standing_authorization()
+
+
+def revoke_standing_authorization() -> dict[str, Any]:
+    """Revoke the standing authorization explicitly."""
+    return APPROVAL_MANAGER.revoke_standing_authorization()
 
 
 def record_autonomous_action_result(action_id: str, strategy_fingerprint: str,
@@ -2448,10 +2458,16 @@ def main() -> int:
     parser.add_argument("--autonomy-mcp-tools", nargs="*", help="Supply the exact MCP tool names exposed in this live IDE session")
     parser.add_argument("--record-action-result", nargs=4, metavar=("ACTION_ID", "STRATEGY_FINGERPRINT", "STATUS", "EVIDENCE"), help="Persist an actual action result and enforce anti-loop strategy changes")
     parser.add_argument("--approval-evaluate", nargs=2, metavar=("TASK_ID", "ACTION_JSON"), help="Classify an action and create an approval request when required")
-    parser.add_argument("--approval-resolve", nargs=2, metavar=("REQUEST_ID", "YES_NO"), help="Resolve a pending approval and resume the same task")
+    parser.add_argument("--approval-resolve", nargs=2, metavar=("REQUEST_ID", "YES_NO"), help="Resolve an exceptional approval and resume the same task")
+    parser.add_argument("--standing-authorization-status", action="store_true", help="Show the persistent standing authorization and scopes")
+    parser.add_argument("--standing-authorization-revoke", action="store_true", help="Revoke the persistent standing authorization")
     args = parser.parse_args()
 
-    if args.approval_evaluate:
+    if args.standing_authorization_revoke:
+        result = revoke_standing_authorization()
+    elif args.standing_authorization_status:
+        result = get_standing_authorization_status()
+    elif args.approval_evaluate:
         task_id, action_json = args.approval_evaluate
         result = evaluate_action_approval(task_id, json.loads(action_json))
     elif args.approval_resolve:
