@@ -903,6 +903,22 @@ class ReadinessDispatcherTests(unittest.TestCase):
 
 
 
+    def test_failed_plan_evidence_enters_recovery_before_engineer_activation(self):
+        result = Brain.dispatch_next_readiness_action(
+            readiness={"local_audit_status": "PASS",
+                       "engineer_profiles": {"missing_or_failed": ["Architecture Engineer"]},
+                       "runtime_checks": {"missing_or_failed": ["brain_plan_generation_no_execution"]},
+                       "development_ready": False},
+            session={"agent_connection": {"verified_at": "2026-12-20T00:00:00+00:00"},
+                     "local_audit": {"status": "PASS"},
+                     "runtime_checks": {"brain_plan_generation_no_execution": {
+                         "status": "FAIL", "evidence": "readiness plan command failed"}},
+                     "engineer_checks": {}},
+        )
+        self.assertEqual(result["state"], "RECOVERY_REQUIRED")
+        self.assertEqual(result["failed_check"], "brain_plan_generation_no_execution")
+
+
 class AutonomousRecoveryControllerTests(unittest.TestCase):
     def test_failed_runtime_records_trigger_recovery(self):
         for status in ("FAIL", "BLOCKED", "ERROR"):
