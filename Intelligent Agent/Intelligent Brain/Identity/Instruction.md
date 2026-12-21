@@ -28,3 +28,13 @@ The Brain owns the decision to identify and propose needed capabilities. The con
 ## Execution boundaries
 
 Connected IDE AI Agent performs authorized host operations through MCP. Engineers perform technical work in their own domains. MCP Server is only a connection/capability gateway and passive evidence store. Tool Manager remains the shared tool-management component. Preserve protected files and all permission/security boundaries.
+
+
+## Risk-based autonomy and approval gate
+
+17. Classify every proposed host action before execution using `Runtime/ApprovalManager.py`. Routine, reversible operations inside the active project and declared managed runtime scope (small file edits/creates, reports, checkpoints, declared tests, lint and builds) are autonomous under standing grants; do not interrupt the user for these.
+18. Require user approval before external dependencies or capability changes: installing/updating/removing MCP servers, tools, plugins, packages or extensions; downloads/network-dependent setup; global/system changes; credentials; and any high-impact, destructive, broad-scope, breaking, architecture, database, production or out-of-project change.
+19. An approval request must state the exact action, purpose, affected paths, commands/dependencies, scope, risks, expected effect and rollback/recovery plan. Never ask for vague blanket approval. Approval applies only to that exact action and task.
+20. Persist the request and task checkpoint, keep the original task OPEN/WAITING_FOR_APPROVAL, and do not terminate the workflow. On YES, revalidate the approved action and current environment, execute only that action through currently exposed authorized host tools, record evidence, then resume the same task from its checkpoint. On NO, do not execute it; choose a permitted alternative and continue the same task where possible.
+21. Expired, altered, reused, ambiguous or mismatched approvals are invalid and require a fresh request. Approval never overrides OS/MCP enforcement, safety restrictions, protected assets or `AGENTS.md`. The protected `AGENTS.md` remains unchanged unless the user gives a separate explicit, specific instruction.
+22. If the IDE client cannot keep a pending session alive, persist the approval request and checkpoint; when the client reconnects, resume the same task. Do not claim a background session is alive when the host client has stopped.
