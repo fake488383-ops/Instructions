@@ -236,7 +236,16 @@ def evaluate_execution_clearances(
     completed_deliverables: list[dict[str, Any]] | None = None,
     coordination_dependencies: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Require the global 25/25 assessment gate before issuing any implementation clearance."""
+    """Require all 25 activation acknowledgements and assessments before implementation clearance."""
+    activation_gate = evaluate_activation_gate(task)
+    if activation_gate["status"] != "PASS":
+        return {
+            "status": "WAITING_FOR_ACTIVATION",
+            "activation_gate": activation_gate,
+            "clearances": [],
+            "implementation_authorized": False,
+            "reason": "No implementation or file claim is permitted until all 25 Engineers are activated and ready.",
+        }
     assessment_gate = evaluate_assessment_gate(task)
     if assessment_gate["status"] != "PASS":
         return {
