@@ -87,7 +87,7 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
         return rel
 
     def require_assessment_gate() -> None:
-        """Block task-mutating host capabilities until Brain has 25 structured assessments."""
+        """Block task-mutating host capabilities until all 25 activations and assessments are valid."""
         if workflow_state_path is None or not workflow_state_path.is_file():
             return
         try:
@@ -97,33 +97,66 @@ def register_runtime_tools(mcp: Any, repository_root: Path, policy_path: Path | 
                 return
             task = max(tasks.values(), key=lambda item: str(item.get("created_at", "")))
             activities = task.get("activities", [])
-            valid = set()
+            latest_activations: dict[str, dict[str, Any]] = {}
+            latest_assessments: dict[str, dict[str, Any]] = {}
             for item in activities:
-                if not isinstance(item, dict) or item.get("stage") != "assessment" or item.get("status") != "PASS":
+                if not isinstance(item, dict):
+                    continue
+                actor = item.get("actor")
+                if actor not in required:
+                    continue
+                if item.get("stage") == "activation":
+                    latest_activations[actor] = item
+                elif item.get("stage") == "assessment":
+                    latest_assessments[actor] = item
+            missing_activation = [
+                role for role in required
+                if role not in latest_activations
+                or str(latest_activations[role].get("status", "")).upper() != "PASS"
+                or not str(latest_activations[role].get("evidence", "")).strip()
+            ]
+            if missing_activation:
+                raise PermissionError(
+                    "ACTIVATION_GATE_BLOCKED: no task mutation before all 25 Engineer activations. Missing: "
+                    + ", ".join(missing_activation)
+                )
+            missing_assessment = []
+            qa_roles = {"QA Automation Engineer", "QA Testing Engineer"}
+            for role in required:
+                item = latest_assessments.get(role)
+                if not isinstance(item, dict) or str(item.get("status", "")).upper() != "PASS":
+                    missing_assessment.append(role)
                     continue
                 try:
                     assessment = json.loads(item.get("evidence", ""))
                 except (TypeError, ValueError):
+                    missing_assessment.append(role)
                     continue
-                if (isinstance(assessment, dict)
-                        and assessment.get("decision") in {"APPLICABLE", "NOT_APPLICABLE"}
-                        and all(isinstance(assessment.get(key), list) for key in
-                                ("findings", "risks", "missing_requirements", "improvement_proposals"))):
-                    valid.add(item.get("actor"))
+                valid = (
+                    isinstance(assessment, dict)
+                    and assessment.get("decision") in {"APPLICABLE", "NOT_APPLICABLE"}
+                    and all(isinstance(assessment.get(key), list) for key in
+                            ("findings", "risks", "missing_requirements", "improvement_proposals"))
+                    and (assessment.get("decision") != "NOT_APPLICABLE"
+                         or bool(str(assessment.get("rationale", "")).strip()))
+                )
+                if valid and role not in qa_roles and assessment.get("decision") == "APPLICABLE":
+                    valid = (
+                        isinstance(assessment.get("technical_plan"), list) and bool(assessment.get("technical_plan"))
+                        and isinstance(assessment.get("planned_files"), list)
+                        and isinstance(assessment.get("execution_dependencies"), list)
+                    )
+                if not valid:
+                    missing_assessment.append(role)
+        except PermissionError:
+            raise
         except (OSError, ValueError, TypeError, AttributeError):
             raise PermissionError("Intelligent Brain assessment state is unavailable; task mutation is blocked.")
-        required = {
-            "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer", "Backend Engineer",
-            "Blockchain Engineer", "Cross-Platform Engineer", "Database Engineer", "DevOps Engineer",
-            "Digital Twin Engineer", "Frontend Engineer", "Geospatial Systems Engineer", "Governance Engineer",
-            "Knowledge Engineer", "Networking Engineer", "Observability Engineer", "Performance Engineer",
-            "Privacy Engineer", "Quantum Computing Engineer", "Release Engineer", "Reliability Engineer",
-            "Robotics Engineer", "Security Engineer", "Sustaining Engineer", "QA Automation Engineer",
-            "QA Testing Engineer",
-        }
-        missing = sorted(required - valid)
-        if missing:
-            raise PermissionError("ASSESSMENT_GATE_BLOCKED: no task mutation before 25/25 valid assessments. Missing: " + ", ".join(missing))
+        if missing_assessment:
+            raise PermissionError(
+                "ASSESSMENT_GATE_BLOCKED: no task mutation before 25/25 valid independent assessments. Missing: "
+                + ", ".join(missing_assessment)
+            )
 
     def require(scope: str, details: str) -> dict[str, Any] | None:
         refresh_policy()
