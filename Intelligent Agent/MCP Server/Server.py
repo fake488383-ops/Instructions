@@ -543,7 +543,7 @@ def record_agent_activity(task_id: str, stage: str, engineer_name: str, status: 
                     and (not isinstance(assessment.get("technical_plan"), list) or not assessment.get("technical_plan")
                          or not isinstance(assessment.get("execution_dependencies"), list)
                          or not isinstance(assessment.get("planned_files"), list)
-                         or not all(isinstance(item, str) and item.strip() for item in assessment.get("planned_files", [])))))
+                         or not all(isinstance(item, str) and item.strip() for item in assessment.get("planned_files", []))))):
             raise ValueError("Assessment must include decision, findings, risks, missing_requirements, improvement_proposals, and for APPLICABLE Domain Engineers a non-empty technical_plan, planned_files list and explicit execution_dependencies list.")
         if normalized != "PASS":
             raise ValueError("An assessment only counts toward the final 25/25 assessment gate when status is PASS.")
