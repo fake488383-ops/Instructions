@@ -32,10 +32,16 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
     def assess_all(self, task_id, decisions=None):
         decisions = decisions or {}
+        activities = server._task(task_id).get("activities", [])
+        existing_activations = {item.get("actor") for item in activities if item.get("stage") == "activation"}
+        existing_assessments = {item.get("actor") for item in activities if item.get("stage") == "assessment"}
         for role in server.ENGINEER_NAMES:
-            server.record_agent_activity(task_id, "activation", role, "PASS",
-                f"{role} activated", "Role-specific activation response received")
+            if role not in existing_activations:
+                server.record_agent_activity(task_id, "activation", role, "PASS",
+                    f"{role} activated", "Role-specific activation response received")
         for role in server.ENGINEER_NAMES:
+            if role in existing_assessments:
+                continue
             decision = decisions.get(role, "APPLICABLE")
             payload = {"decision": decision, "findings": ["independent domain review"],
                        "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": []}
