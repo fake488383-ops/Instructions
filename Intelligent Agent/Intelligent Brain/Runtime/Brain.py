@@ -39,6 +39,65 @@ from uuid import uuid4
 from typing import Any
 
 
+VERIFIED_LESSONS_PATH = BRAIN_ROOT / "Knowledge" / "VerifiedLessons.json"
+
+
+def load_verified_lessons(path: str | Path = VERIFIED_LESSONS_PATH) -> list[dict[str, Any]]:
+    """Load only persisted, evidence-backed lessons; callers must revalidate before reuse."""
+    target = Path(path)
+    try:
+        payload = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return []
+    lessons = payload.get("lessons", []) if isinstance(payload, dict) else []
+    return [item for item in lessons if isinstance(item, dict)] if isinstance(lessons, list) else []
+
+
+def record_verified_lesson(
+    lesson: str,
+    *,
+    scope: str,
+    evidence: list[str],
+    focused_tests: str,
+    regression_tests: str,
+    independent_qa: str,
+    brain_audit: str,
+    path: str | Path = VERIFIED_LESSONS_PATH,
+) -> dict[str, Any]:
+    """Persist a reusable lesson only after every independent verification gate passes."""
+    required_text = (lesson, scope, focused_tests, regression_tests, independent_qa, brain_audit)
+    if not all(isinstance(value, str) and value.strip() for value in required_text):
+        raise ValueError("Lesson, scope and all verification evidence fields are required.")
+    if not isinstance(evidence, list) or not evidence or not all(isinstance(item, str) and item.strip() for item in evidence):
+        raise ValueError("A verified lesson requires non-empty inspectable evidence.")
+    outcomes = {
+        "focused_tests": focused_tests.strip().upper(),
+        "regression_tests": regression_tests.strip().upper(),
+        "independent_qa": independent_qa.strip().upper(),
+        "brain_audit": brain_audit.strip().upper(),
+    }
+    failed = [name for name, result in outcomes.items() if result != "PASS"]
+    if failed:
+        raise PermissionError("A lesson cannot be stored until all verification gates PASS: " + ", ".join(failed))
+    target = Path(path)
+    existing = load_verified_lessons(target)
+    record = {
+        "lesson_id": f"LESSON-{uuid4().hex[:12].upper()}",
+        "lesson": lesson.strip(),
+        "scope": scope.strip(),
+        "evidence": [item.strip() for item in evidence],
+        "verification": outcomes,
+        "verified_at": datetime.now(timezone.utc).isoformat(),
+        "reuse_policy": "REVALIDATE_AGAINST_CURRENT_PROJECT_BEFORE_USE",
+    }
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"schema_version": 1, "lessons": existing + [record]}
+    temporary = target.with_name(target.name + "." + uuid4().hex + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.replace(target)
+    return record
+
+
 def create_task(prompt: str) -> dict[str, Any]:
     clean = prompt.strip()
     if not clean:
