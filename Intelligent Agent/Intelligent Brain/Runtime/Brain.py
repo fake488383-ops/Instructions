@@ -2025,7 +2025,7 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
                     "Separately report ACTIVATED and READY or NOT_READY based on profile loading, role identity, boundaries and permissions.",
                     "Persist this complete role report before Brain activates the next Engineer."
                 ],
-                "required_report_fields": ["engineer", "domain", "activation_status", "readiness_status", "applicability", "applicability_reason", "existing_assets", "missing_items", "inspection_evidence", "project_changes"],
+                "required_report_fields": ["engineer", "domain", "activation_status", "readiness_status", "applicability", "applicability_reason", "existing_assets", "missing_items", "inspection_evidence", "product_project_changes"],
                 "product_project_changes_must_be": [], "allowed_system_evidence_writes": ["Intelligent Agent-owned runtime/state and report locations"]
             },
             "mcp_sequence": [
