@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
+from RecoveryController import run_recovery_preflight, verify_session_capabilities
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
@@ -2380,9 +2381,15 @@ def main() -> int:
     parser.add_argument("--readiness-status", action="store_true", help="Evaluate persisted readiness evidence")
     parser.add_argument("--readiness-next", action="store_true", help="Return the single next evidence-driven readiness action")
     parser.add_argument("--readiness-plan", action="store_true", help="Generate the structured READINESS_ONLY verification plan")
+    parser.add_argument("--recovery-preflight", action="store_true", help="Diagnose MCP client configuration and persist a recovery checkpoint")
+    parser.add_argument("--recovery-session-tools", nargs="*", help="Verify MCP tool names reported by the connected IDE client")
     args = parser.parse_args()
 
-    if args.readiness_plan:
+    if args.recovery_session_tools is not None:
+        result = verify_session_capabilities(args.recovery_session_tools)
+    elif args.recovery_preflight:
+        result = run_recovery_preflight(REPOSITORY_ROOT, RUNTIME_ROOT / "recovery" / "mcp-recovery-checkpoint.json")
+    elif args.readiness_plan:
         result = build_readiness_plan()
     elif args.readiness_next:
         result = dispatch_next_readiness_action()
