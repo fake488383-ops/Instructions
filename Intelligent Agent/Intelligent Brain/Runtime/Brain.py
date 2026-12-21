@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 from RecoveryController import run_recovery_preflight, verify_session_capabilities
 from CognitiveArchitecture import CognitiveArchitecture
+from AutonomousExecutionController import AutonomousExecutionController
 
 # --- Intelligent Brain internal: configuration ---
 """Central configuration for Intelligent Brain."""
@@ -2368,6 +2369,23 @@ def evaluate_readiness_workflow() -> dict[str, Any]:
         "dispatch": dispatch_next_readiness_action(readiness),
     }
 
+# --- Autonomous execution control integration ---
+AUTONOMOUS_EXECUTION_CONTROLLER = AutonomousExecutionController(REPOSITORY_ROOT)
+
+
+def get_autonomous_execution_contract(available_mcp_tools: list[str] | None = None) -> dict[str, Any]:
+    """Return the executable host-agent contract and current MCP capability requirements."""
+    return AUTONOMOUS_EXECUTION_CONTROLLER.build_contract(available_mcp_tools)
+
+
+def record_autonomous_action_result(action_id: str, strategy_fingerprint: str,
+                                    status: str, evidence: str) -> dict[str, Any]:
+    """Persist action evidence and reject unchanged repeated failed strategies."""
+    return AUTONOMOUS_EXECUTION_CONTROLLER.record_action_result(
+        action_id, strategy_fingerprint, status, evidence
+    )
+
+
 # --- Autonomous Cognitive Architecture integration ---
 COGNITIVE_ARCHITECTURE = CognitiveArchitecture()
 
@@ -2414,9 +2432,13 @@ def main() -> int:
     parser.add_argument("--recovery-preflight", action="store_true", help="Diagnose MCP client configuration and persist a recovery checkpoint")
     parser.add_argument("--recovery-session-tools", nargs="*", help="Verify MCP tool names reported by the connected IDE client")
     parser.add_argument("--cognitive-status", action="store_true", help="Show Autonomous Cognitive Architecture and registered capabilities")
+    parser.add_argument("--autonomy-contract", action="store_true", help="Emit the Brain-owned autonomous execution contract for the connected IDE AI Agent")
+    parser.add_argument("--autonomy-mcp-tools", nargs="*", help="Supply the exact MCP tool names exposed in this live IDE session")
     args = parser.parse_args()
 
-    if args.cognitive_status:
+    if args.autonomy_contract:
+        result = get_autonomous_execution_contract(args.autonomy_mcp_tools)
+    elif args.cognitive_status:
         result = get_cognitive_architecture_status()
     elif args.recovery_session_tools is not None:
         result = verify_session_capabilities(args.recovery_session_tools)
@@ -2444,6 +2466,11 @@ class IntelligentBrain:
         return prepare_workflow(prompt)
     def cognitive_status(self) -> dict[str, Any]:
         return get_cognitive_architecture_status()
+    def autonomous_execution_contract(self, available_mcp_tools: list[str] | None = None) -> dict[str, Any]:
+        return get_autonomous_execution_contract(available_mcp_tools)
+    def record_action_result(self, action_id: str, strategy_fingerprint: str,
+                             status: str, evidence: str) -> dict[str, Any]:
+        return record_autonomous_action_result(action_id, strategy_fingerprint, status, evidence)
     def propose_capability(self, capability_id: str, name: str, purpose: str,
                            evidence: list[str], approach: str, test_plan: list[str],
                            rollback_plan: str) -> dict[str, Any]:
