@@ -207,7 +207,7 @@ Yeh global machine permission nahi. OS, host, connected account, MCP adapter aur
 - Independent deliverables parallel chal sakte hain. Dependent deliverables required prerequisite ke completed/approved evidence ke baad start honge. Same file ya conflicting shared resource par single-writer serialization lazmi hai.
 - Nayi dependency milne par sirf affected deliverable pause hoga; unrelated cleared work continue karega. Missing, ambiguous ya circular dependency ko assume karke bypass nahi kiya jayega.
 - Har Engineer apna domain implementation aur self-test karega. QA Automation aur QA Testing final independent QA karenge; defects responsible Engineer ko route honge, phir QA retest hoga.
-- 25/25 assessment collection final QA/completion gate hai, global implementation-start gate nahi. Har deliverable ka start gate uski dependency clearance hai.
+- 25/25 independent assessment collection global implementation-start gate hai; is ke baad har APPLICABLE deliverable ko apni dependency-based READY_TO_START clearance chahiye. Har deliverable ka start gate uski dependency clearance hai.
 
 ## System task lifecycle
 
