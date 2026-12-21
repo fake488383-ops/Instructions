@@ -35,7 +35,8 @@ Create task: POST /tasks with task and optional project_root.
 Submit assessments: POST /tasks/{task_id}/assessments.
 Submit domain results: POST /tasks/{task_id}/engineer-results.
 Submit QA results: POST /tasks/{task_id}/qa-results.
-Read task state: GET /tasks/{task_id}.\nGet the Task Final Report: GET /tasks/{task_id}/report (also exposed as MCP tool get_task_report).
+Read task state: GET /tasks/{task_id}.
+Get the Task Final Report: GET /tasks/{task_id}/report (also exposed as MCP tool get_task_report).
 
 QA Automation must PASS before QA Testing can submit. QA FAIL requires defect_owner to identify an ACCEPTed domain Engineer.
 
@@ -50,7 +51,7 @@ For CLI result submissions, --evidence accepts the evidence object as JSON text.
 
 - SQLite WAL, 20-second busy timeout and serialized write transactions.
 - Runtime database stays inside Intelligent Brain/Runtime.
-- API binds to loopback by default. A non-loopback bind requires INTELLIGENT_BRAIN_API_TOKEN and Bearer token authentication.
+- API binds to loopback by default. A non-loopback bind requires INTELLIGENT_BRAIN_API_TOKEN and Bearer token authentication; set the same token for the MCP gateway so it can authenticate.
 - Request body size is limited; malformed JSON is rejected.
 - HTTP server delegates all workflow rules to Runtime/Brain.py.
 
