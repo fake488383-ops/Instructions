@@ -4,13 +4,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MODULES = (
-    "Self-Development",
-    "Continuous-Learning",
-    "Adaptive-Intelligence",
+    "Self-Automation",
+    "Self-Learning",
+    "Self-Adaptation",
     "Self-Optimization",
     "Self-Correction",
-    "Capability-Evolution",
-    "Experience-Intelligence",
+    "Self-Evolution",
+    "Self-Experience-Learning",
 )
 
 def _run(capability, context):
