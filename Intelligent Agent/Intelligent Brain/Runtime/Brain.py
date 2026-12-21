@@ -2127,13 +2127,22 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
     current = readiness if readiness is not None else evaluate_readiness(current_session)
     connection = current_session.get("agent_connection")
     if not isinstance(connection, dict) or not connection.get("verified_at"):
+        recovery = AUTONOMOUS_RECOVERY_CONTROLLER.start_case(
+            "Live MCP session connection and callable tool evidence are missing",
+            "MCP_CLIENT_CONNECTION",
+            evidence=["Brain readiness evidence contains no verified_at timestamp for the connected IDE session."]
+        )
         return {
-            "state": "ACTION_REQUIRED",
+            "state": "RECOVERY_REQUIRED",
             "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
             "action_id": "readiness:connect",
-            "owner": "Connected IDE AI Agent", "operation": "VERIFY_LIVE_MCP_CONNECTION",
-            "mcp_calls": [{"tool": "verify_agent_connection", "arguments": {"client_name": AI_AGENT_NAME}}],
-            "then": "Execute this action, persist actual evidence, then immediately call Brain.py --readiness-next again. Continue until COMPLETE or a proven HARD_BLOCKED state; do not return control to the user after a recoverable failure."
+            "owner": "Intelligent Brain",
+            "operation": "BRAIN_OWNED_MCP_CONNECTION_RECOVERY",
+            "recovery_case": recovery["case"],
+            "recovery_next_action": recovery["next_action"],
+            "initial_mcp_probe": {"tool": "verify_agent_connection", "arguments": {"client_name": AI_AGENT_NAME}},
+            "rule": "Brain owns diagnosis, repair decisions, checkpoints and verification. The connected IDE AI Agent executes available authorized host actions. MCP Server remains passive. If the client reload/restart capability is not exposed, preserve this same recovery case and record the precise host-capability blocker; do not loop an unavailable operation.",
+            "then": "Execute the recovery_next_action, record its actual result using --recovery-record, then call --readiness-next again. Resume this same recovery case until complete or a proven external hard blocker."
         }
     if current.get("local_audit_status") != "PASS":
         return {
@@ -2260,8 +2269,15 @@ def dispatch_next_readiness_action(readiness: dict[str, Any] | None = None,
             }
         recovery_required, recovery_reason = _readiness_record_requires_recovery(check_name, existing)
         if recovery_required:
+            recovery = AUTONOMOUS_RECOVERY_CONTROLLER.start_case(
+                f"Readiness check {check_name} failed: {recovery_reason}",
+                "INTELLIGENT_BRAIN_FRAMEWORK",
+                evidence=[str(existing.get("evidence", ""))]
+            )
             return {
                 "state": "RECOVERY_REQUIRED",
+                "recovery_case": recovery["case"],
+                "recovery_next_action": recovery["next_action"],
                 "autonomous_controller": READINESS_AUTONOMOUS_CONTROLLER,
                 "action_id": "readiness:recover:" + check_name,
                 "owner": "Intelligent Brain", "operation": "DIAGNOSE_REPAIR_SELF_TEST_QA_RETEST_REAUDIT",
