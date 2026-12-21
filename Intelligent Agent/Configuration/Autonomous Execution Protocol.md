@@ -22,6 +22,27 @@ A readiness plan or `VERIFICATION_INCOMPLETE` status is a work queue, not a term
 Do not stop after reading documentation, generating the plan, printing a directive, discovering tools or running a status-only command. The dispatcher owns sequencing; the connected IDE AI Agent executes host work; MCP only exposes capabilities and stores raw evidence. READINESS_ONLY never authorizes product/application source changes, and `AGENTS.md` remains protected.
 
 
+
+### MCP bootstrap and autonomous recovery preflight
+
+When the required MCP tools are not exposed, the connected IDE AI Agent must first run:
+
+```powershell
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --recovery-preflight
+```
+
+The Brain-owned Recovery Controller inspects supported workspace/user MCP config locations, parses the configured Intelligent Agent server entry, resolves the command and script path, detects disabled entries and case-only filename mismatches, and writes a resumable checkpoint inside `Intelligent Agent/Intelligent Brain/runtime/recovery/`. It supports both `mcpServers`/command-plus-args and OpenCode `mcp`/command-array entry shapes.
+
+After the IDE client has actually loaded the server, pass its observed tool-name inventory to:
+
+```powershell
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --recovery-session-tools start_task record_runtime_check claim_task_file release_task_file record_host_operation get_workflow_status
+```
+
+Use only names genuinely reported by the active client. Missing capabilities keep the gate blocked and trigger a revised recovery action. A locally valid configuration never counts as a successful handshake. Only actual client-side tool exposure and successful invocation prove connection.
+
+**Execution boundary:** an MCP stdio server is launched and handshaken by the IDE MCP client. If that client/session is absent, Brain cannot call its own unavailable MCP tools or force the client to reload itself. Brain remains the recovery owner; the connected IDE actor performs authorized config/host repairs and client reload. If no such actor/session exists, preserve the checkpoint and report the exact external handoff needed. Never fake a connection or PASS.
+
 ## A. One-time startup and readiness
 
 When the user says `Follow AGENTS.md` (or the client's equivalent), enter `READINESS_ONLY` mode. This is a one-time framework-and-environment verification, not a product development task.
