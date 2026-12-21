@@ -117,7 +117,10 @@ def classify_action(action: dict[str, Any], grant: dict[str, Any] | None = None,
     if not isinstance(paths, list) or not all(isinstance(p, str) and p.strip() for p in paths):
         raise ValueError("paths must be a list of non-empty strings")
     normalized = [p.replace("\\", "/").lstrip("./") for p in paths]
-    protected = [p for p in normalized if p == "AGENTS.md" or p.startswith("AGENTS.md/")]
+    if any(not _path_is_project_scoped(p, project_root) for p in paths):
+        return {"classification": "OUT_OF_SCOPE", "approval_required": True,
+                "reason": "An affected path is absolute, traverses upward, or is outside the active project root."}
+    protected = [p for p in normalized if p.lower() == "agents.md" or p.lower().startswith("agents.md/")]
     if protected:
         return {"classification": "PROTECTED_BLOCK", "approval_required": True,
                 "reason": "AGENTS.md is permanently protected.", "protected_paths": protected}
