@@ -100,3 +100,27 @@ Routine project-scoped file operations and declared test/build/diagnostic comman
 - `runtime/` — generated operational state, capability registry and checkpoints.
 
 Plans, file presence and PASS labels are not proof of execution. Every claimed operation requires fresh, inspectable host/MCP evidence.
+
+
+## Risk-based autonomy and user approval
+
+Before every action, Brain calls `ApprovalManager.py` to classify its risk:
+- **ROUTINE_AUTONOMOUS**: small, reversible, project-scoped file changes, reports, checkpoints and declared test/build/lint/diagnostic operations. These proceed without interrupting the user.
+- **EXTERNAL_DEPENDENCY**: installing/updating/removing MCP servers, tools, plugins, extensions, packages, downloads or network-dependent dependencies. User approval is required.
+- **HIGH_IMPACT**: breaking/API or architecture changes, database/production changes, destructive or broad-scope operations, global/system changes, and operations outside the project. User approval is required.
+- **REVIEW_REQUIRED**: actions not covered by the routine allowlist require a specific approval rather than an assumed grant.
+- **PROTECTED_BLOCK**: `AGENTS.md` remains protected; this workflow cannot authorize edits to it.
+
+Evaluate an action:
+
+```powershell
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --approval-evaluate TASK-ID "{\"operation\":\"install\",\"description\":\"Install the required MCP adapter\",\"external_dependency\":true}"
+```
+
+Resolve a pending request after the user responds:
+
+```powershell
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --approval-resolve APR-REQUEST-ID YES
+```
+
+YES authorizes only the exact recorded action after revalidation and returns a same-task resume instruction. NO rejects that action; Brain must select a permitted alternative and keep the original task active where possible. Requests are durable, expire, cannot be reused, and do not bypass MCP/OS enforcement. The connected IDE client must implement the interaction loop: present the request to the user, submit YES/NO, execute the approved operation, return evidence, and continue the same task. The Brain cannot keep a stopped external IDE process alive by itself.
