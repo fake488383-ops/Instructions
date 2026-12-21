@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sqlite3
+from contextlib import contextmanager
 import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -51,6 +52,16 @@ def connect_db() -> sqlite3.Connection:
         """
     )
     return connection
+
+
+@contextmanager
+def db_session():
+    connection = connect_db()
+    try:
+        yield connection
+        connection.commit()
+    finally:
+        connection.close()
 
 
 def task_record(row: sqlite3.Row) -> dict[str, Any]:
@@ -150,7 +161,7 @@ class BrainRequestHandler(BaseHTTPRequestHandler):
                 })
                 return
 
-            with connect_db() as connection:
+            with db_session() as connection:
                 row = connection.execute(
                     "SELECT * FROM tasks WHERE task_id = ?", (task_id,)
                 ).fetchone()
