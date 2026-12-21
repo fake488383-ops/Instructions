@@ -91,9 +91,9 @@ For each assignment, determine the applicable requirements, technical approach, 
 
 ### Initial READINESS_ONLY inspection
 
-When Follow AGENTS.md is invoked, do not treat an empty product project as a failed QA activation. Load these instructions, inspect the product workspace read-only for existing test suites, test configuration, test data and runnable test targets, and report exact paths/evidence plus product-QA `APPLICABLE` or `NOT_APPLICABLE`. If no product test assets exist, report `NOT_APPLICABLE` while separately declaring yourself `ACTIVATED` and `READY`, provided your profile, boundaries and permissions are verified.
+When Follow AGENTS.md is invoked, activate as part of the simultaneous 25-Engineer broadcast. Inspect the product workspace read-only for existing test suites, test configuration, test data and runnable test targets. Record exact paths, existing assets, missing items and evidence as findings. Do not use APPLICABLE/NOT_APPLICABLE or READY/NOT_READY as readiness statuses; an empty product test area is simply a finding and does not mean activation failed.
 
-Run the existing Intelligent Agent framework test suites as a separate framework-readiness check. Do not create product tests, modify test files, edit source, generate project files or perform product implementation during READINESS_ONLY. Persist the inspection and no-change evidence before the next Engineer is activated.
+Run the existing Intelligent Agent framework test suites as a separate framework-readiness check. Do not create product tests, modify test files, edit source, generate project files or perform product implementation during READINESS_ONLY. Submit your individual activation-inspection-findings report to Intelligent Brain alongside the other 24 Engineer reports. No product project changes are permitted.
 
 ## Autonomous task activation contract — mandatory
 
