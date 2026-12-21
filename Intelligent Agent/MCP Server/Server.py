@@ -15,6 +15,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from threading import RLock
 
 from mcp.server.fastmcp import FastMCP
 
@@ -61,6 +62,7 @@ REQUIRED_RUNTIME_CHECKS = (
 )
 
 mcp = FastMCP(SERVER_NAME)
+SESSION_LOCK = RLock()
 
 
 def _now() -> str:
@@ -98,10 +100,14 @@ SESSION = _load_session()
 
 
 def _save_session() -> None:
-    SESSION_PATH.parent.mkdir(parents=True, exist_ok=True)
-    temporary = SESSION_PATH.with_suffix(".tmp")
-    temporary.write_text(json.dumps(SESSION, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(temporary, SESSION_PATH)
+    # Parallel Engineer report submissions share one MCP session file.
+    # Serialize the snapshot/write/replace so concurrent activations cannot overwrite
+    # one another or race on the same temporary filename.
+    with SESSION_LOCK:
+        SESSION_PATH.parent.mkdir(parents=True, exist_ok=True)
+        temporary = SESSION_PATH.with_suffix(".tmp")
+        temporary.write_text(json.dumps(SESSION, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(temporary, SESSION_PATH)
 
 
 def _safe_child(base: Path, *parts: str) -> Path:
@@ -317,8 +323,9 @@ def record_engineer_activation(engineer_name: str, execution_id: str, activation
             "mode": "READINESS_ONLY", "development_work_performed": False
         }, ensure_ascii=False)
     }
-    SESSION["engineer_checks"][engineer_name] = item
-    _save_session()
+    with SESSION_LOCK:
+        SESSION["engineer_checks"][engineer_name] = item
+        _save_session()
     return {"engineer": engineer_name, "activation_status": activation, "status": normalized,
             "recorded_at": item["recorded_at"], "inspection_recorded": True,
             "findings_count": len(findings), "mode": "READINESS_ONLY",
