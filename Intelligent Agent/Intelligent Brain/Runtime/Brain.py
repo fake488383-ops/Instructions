@@ -217,8 +217,10 @@ def evaluate_assessment_gate(task: dict[str, Any]) -> dict[str, Any]:
             and payload.get("decision") in {"APPLICABLE", "NOT_APPLICABLE"}
             and all(isinstance(payload.get(key), list) for key in
                     ("findings", "risks", "missing_requirements", "improvement_proposals"))
+            and (payload.get("decision") != "NOT_APPLICABLE" or bool(str(payload.get("rationale", "")).strip()))
             and (is_qa or payload.get("decision") != "APPLICABLE"
                  or (isinstance(payload.get("technical_plan"), list) and bool(payload.get("technical_plan"))
+                   and isinstance(payload.get("planned_files"), list)
                    and isinstance(payload.get("execution_dependencies"), list)))
         )
         if valid:
