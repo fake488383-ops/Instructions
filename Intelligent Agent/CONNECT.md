@@ -2,7 +2,7 @@
 
 ## Trigger keyword
 
-When the user says **Connect Intelligent Agent**, **connect Intelligent Agent to MCP**, or an equivalent direct request, treat it as an instruction to connect the current AI agent/client to this repository's Intelligent Agent MCP Server.
+When the user says **Follow Agent Root**, **Connect Intelligent Agent**, **connect Intelligent Agent to MCP**, or an equivalent direct request, treat it as an instruction to begin the repository bootstrap sequence. This file is the first operational step: connect the current AI agent/client to this repository's Intelligent Agent MCP Server before reading and following `Intelligent Agent/README.md`.
 
 ## Objective
 
@@ -20,12 +20,14 @@ Establish and verify the MCP connection only. Do not start project development, 
    - Do not add duplicate entries.
    - Preserve unrelated MCP servers and settings.
    - Do not create example, template, or backup configuration files.
-   - Do not edit repository-root `AGENTS.md`.
+   - Do not edit repository-root `AGENTS.md` unless the repository owner gives explicit, specific permission for that change.
 6. Use the project's existing Python environment where available. Install only the dependencies listed in the server's `requirements.txt` if they are missing and installation is permitted. Do not install unrelated packages.
 7. Configure the MCP server to launch the located `server.py` using the active client's supported stdio MCP settings. Use an absolute path where the client requires it; quote paths correctly on Windows.
 8. Launch or reload the MCP server using the AI client's supported workflow.
 9. Verify the actual MCP handshake and request the server's tool list. A configuration edit or successful process launch alone is not proof of connection.
-10. Report the observed result accurately:
+10. Do not read or execute the system-wide task workflow in `Intelligent Agent/README.md` until the live MCP handshake succeeds and the server's tools are returned. If verification cannot be performed, stop this bootstrap sequence and report the exact limitation; do not continue as though connected.
+11. After successful connection verification, read `Intelligent Agent/README.md` and follow its startup and operating instructions.
+12. Report the observed result accurately:
     - **CONNECTED** only when the MCP handshake succeeds and the server's tools are returned.
     - **NOT CONNECTED** when launch, handshake, or tool discovery fails; include the exact error and the next corrective action.
     - **CONFIGURED — NOT VERIFIED** when configuration was written but the client cannot perform or expose a live handshake in the current session.
