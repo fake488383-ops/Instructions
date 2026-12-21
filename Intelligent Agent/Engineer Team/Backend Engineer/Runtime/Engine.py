@@ -534,15 +534,3 @@ def run_autonomous_evolution(context):
     manager = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(manager)
     return manager.run_evolution(context)
-
-
-def run_autonomous_evaluation(context):
-    """Run Backend evidence-based evaluation; does not apply project changes."""
-    import importlib.util
-    manager_path = ROOT / "Autonomous Evaluation" / "Evaluation_Manager.py"
-    spec = importlib.util.spec_from_file_location("backend_autonomous_evaluation_manager", manager_path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError("Autonomous Evaluation manager could not be loaded")
-    manager = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(manager)
-    return manager.run_evaluation(context)
