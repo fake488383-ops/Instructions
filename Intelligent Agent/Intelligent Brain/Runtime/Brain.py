@@ -902,16 +902,17 @@ def analyze_task(prompt: str) -> dict[str, Any]:
             "Broadcast the same task brief and relevant project context to all 25 Engineers. "
             "Each Engineer independently determines APPLICABLE or NOT_APPLICABLE for its own "
             "domain. Every APPLICABLE Domain Engineer creates its own non-empty domain-specific "
-            "technical plan and explicit execution_dependencies; it may start only after Intelligent Agent issues per-deliverable READY_TO_START clearance; "
-            "it does not wait for other assessments. QA Engineers assess QA scope but do not "
+            "technical plan and explicit execution_dependencies. No implementation begins until all 25 independent assessments are collected and validated (25/25 global start gate). "
+            "After that gate, each applicable deliverable still requires Intelligent Agent READY_TO_START clearance. QA Engineers assess QA scope but do not "
             "create product implementation plans. NOT_APPLICABLE Engineers provide a reason "
-            "and perform no implementation. Collect all 25 assessments before final QA/completion."
+            "and perform no implementation."
         ),
         "required_coordination": [
             "Activate all 25 Engineers with the same analyzed task brief",
             "Collect each Engineer's independent domain assessment and validate its own decision",
+            "Do not begin implementation until the global 25/25 assessment gate passes",
             "Require every APPLICABLE Engineer to declare execution_dependencies; coordinate all plans and issue per-deliverable READY_TO_START clearance only after prerequisites are verified",
-            "Collect and validate all 25 assessments before final QA/completion, not before implementation starts",
+            "Collect and revalidate all 25 assessments before final QA/completion",
             "Build and maintain the dependency graph; validate architecture/interface/resource prerequisites, conflicts and cycles; issue per-deliverable execution clearance without authoring or replacing Engineer plans",
         ],
         "note": (
