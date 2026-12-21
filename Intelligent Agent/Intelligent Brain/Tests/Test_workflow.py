@@ -655,6 +655,40 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertFalse(result["development_ready"])
         self.assertIn("Robotics Engineer", result["engineer_profiles"]["missing_or_failed"])
 
+    def test_engineer_activation_requires_read_only_domain_inventory_and_applicability(self):
+        session = self._complete_session()
+        import json
+        item = session["engineer_checks"]["Backend Engineer"]
+        evidence = json.loads(item["evidence"])
+        evidence["checks"] = [check for check in evidence["checks"] if check["name"] != "domain_inventory"]
+        item["evidence"] = json.dumps(evidence)
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertFalse(result["development_ready"])
+        self.assertIn("Backend Engineer", result["engineer_profiles"]["missing_or_failed"])
+
+    def test_qa_testing_launches_every_existing_exe_without_building(self):
+        import json
+        session = self._complete_session()
+        evidence = {
+            "discovery_evidence": "Read-only inventory found two prebuilt EXE files.",
+            "runnable_targets_found": 2,
+            "prebuilt_artifacts": ["bin/AppA.exe", "bin/AppB.exe"],
+            "build_definitions_inventory": ["CMakeLists.txt"],
+            "build_commands_executed": [],
+            "launch_results": [
+                {"artifact_path": "bin/AppA.exe", "attempted": True, "result": "PASS", "pid": 1201,
+                 "interactions": [{"action": "Open main window", "result": "PASS", "evidence": "Window rendered"}]},
+                {"artifact_path": "bin/AppB.exe", "attempted": True, "result": "PASS", "pid": 1202,
+                 "interactions": [{"action": "Open main window", "result": "PASS", "evidence": "Window rendered"}]},
+            ],
+        }
+        session["runtime_checks"]["qa_testing"] = {
+            "status": "PASS", "recorded_at": "2026-12-16T10:03:00+00:00",
+            "evidence": json.dumps(evidence),
+        }
+        result = readiness_manager.evaluate_readiness(session)
+        self.assertTrue(result["development_ready"])
+
     def test_engineer_activation_must_be_readiness_only_and_not_development(self):
         session = self._complete_session()
         import json
