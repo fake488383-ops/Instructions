@@ -1,24 +1,37 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "component": "Intelligent Brain",
-  "mode": "AUTONOMOUS_SYSTEM_GOVERNANCE",
+  "architecture": "Autonomous Cognitive Architecture",
+  "mode": "AUTONOMOUS_COGNITIVE_OPERATION",
   "runtime_entrypoint": "Runtime/Brain.py",
-  "test_entrypoint": "Tests/Test_workflow.py",
+  "cognitive_architecture": "Runtime/CognitiveArchitecture.py",
+  "test_entrypoint": "Tests/",
   "responsibilities": [
-    "Task lifecycle and workflow decisions",
-    "Engineer coordination and dispatch policy",
+    "Autonomous reasoning, independent decisions and adaptive planning",
+    "Task lifecycle and Engineer coordination",
     "Evidence validation and readiness gates",
+    "Self-monitoring, root-cause diagnosis and repair coordination",
+    "Evidence-verified learning and controlled self-evolution",
+    "Capability discovery, proposal, verification and registry activation",
     "QA repair and retest governance",
     "Tool usage and lifecycle governance",
-    "Verified learning and completion reporting"
+    "Verified completion reporting"
   ],
-  "execution_boundary": "Connected IDE AI Agent performs contextual reasoning and authorized host actions through MCP. Intelligent Brain decides, coordinates and validates; it does not directly perform product coding or host execution.",
+  "execution_boundary": "Intelligent Brain decides, coordinates and validates. Connected IDE AI Agent performs authorized host and file operations through MCP. Brain does not directly perform product coding or host execution.",
+  "capability_activation": {
+    "required_gates": ["FOCUSED_TESTS_PASS", "REGRESSION_TESTS_PASS", "INDEPENDENT_QA_PASS", "BRAIN_AUDIT_PASS"],
+    "checkpoint_required": true,
+    "rollback_required": true,
+    "silent_self_modification": false
+  },
   "retention_days": 30,
   "cleanup_interval_hours": 24,
   "protected_assets": [
     "AGENTS.md",
+    "identity",
     "permission boundaries",
-    "security boundaries"
+    "security boundaries",
+    "system-wide authority policy"
   ],
   "runtime_data": "runtime/"
 }
