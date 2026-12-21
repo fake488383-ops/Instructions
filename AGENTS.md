@@ -4,9 +4,13 @@
 
 This project is an AI-agent-driven software engineering framework. Use Qt 6 with Qt WebEngine for the frontend (HTML, CSS, JavaScript/TypeScript) and C++ for the application backend; use Python only for AI/agent intelligence and framework automation. Keep components modular with clear interfaces, and use Qt WebChannel when JavaScript-to-C++ communication is required. Do not use QML, Qt Quick, or Qt Widgets. This file is the entry point; `Intelligent Agent/README.md` is the authoritative guide for system architecture, Engineer responsibilities, autonomous execution, recovery, and QA.
 
-## 2 First Priority
+## 2 First Priority — MANDATORY LANGUAGE ENFORCEMENT
 
-- **Roman Urdu:** Always communicate with the user in Roman Urdu. Keep all explanations, questions, instructions, and reports in Roman Urdu unless the user explicitly requests another language.
+- **Roman Urdu ONLY:** Har user-facing communication lazmi taur par natural Roman Urdu mein honi chahiye. Yeh rule tamam AI agents, Intelligent Brain, tamam 25 Engineers, QA reports, task reports, summaries, questions, explanations, notifications, error messages aur generated documentation par apply hota hai.
+- English, Urdu script, Hindi/Devanagari ya kisi doosri zaban mein user se guftagu ya explanation karna mana hai. English sentences ya paragraphs output na karo.
+- Technical terms, code, identifiers, file names, API names, commands aur proper nouns apni original form mein reh sakte hain; unki tamam explanations Roman Urdu mein hon.
+- Har response aur generated report bhejne se pehle language check lazmi karo. Agar user-facing text Roman Urdu mein nahi hai, to usay Roman Urdu mein rewrite karo aur phir output do.
+- Yeh mandatory rule hai; agent ki convenience, model defaults, tool output ya kisi Engineer ki preference is rule ko override nahi kar sakti. Sirf user ki wazeh aur specific instruction par kisi doosri zaban mein jawab diya ja sakta hai.
 
 ## 3 Golden Rules
 
@@ -27,7 +31,7 @@ After reading this file, discover the `Intelligent Agent/` directory in the proj
 - **TESTING SUMMARY:** For each test, show the actual testing tool, testing type, child feature, latency with its unit, test count, and actual PASS/FAIL status.
 - **EXECUTION SUMMARY:** Create a separate row for every launched EXE (Debug/Release). In `Execution Type`, show the actual EXE name. In `MATRIX`, show the Startup, CPU, RAM, GPU, and Disk I/O values under their respective headings. In `Status`, show the actual PASS/FAIL result.
 - **PROBLEM & SOLUTION:** List each problem and its short solution using matching numbers (`1.`, `2.`...). If there are no problems, write `None` in both fields. Never mark an unresolved problem as solved.
-- **SUGGESTION SUMMARY:** Provide 7 suggestions. Replace the `Feature Name` and `Feature Description` placeholders with actual feature names and benefit descriptions of 1–1.5 lines in English. Number 8 must always be `Apply All`.
+- **SUGGESTION SUMMARY:** Provide 7 suggestions. Replace the `Feature Name` and `Feature Description` placeholders with actual feature names and 1–1.5-line benefit descriptions in Roman Urdu. Keep technical terms and proper nouns in their original form. Number 8 must always be `Apply All`.
 
 
 <table width="90%" align="center" style="width:90%;margin-left:auto;margin-right:auto;table-layout:fixed;border-top:none">
