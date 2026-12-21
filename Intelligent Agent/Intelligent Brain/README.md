@@ -23,6 +23,15 @@ Intelligent Brain is the single central brain of the Intelligent Agent. It owns 
 - Tool Manager remains the shared tool-management component.
 - Monitoring, audit and verification are internal Brain mechanisms.
 
+
+## Autonomous MCP Recovery Controller
+
+- `Runtime/RecoveryController.py` performs a safe local MCP preflight: discovers supported client configs, validates JSON/server entries, resolves the configured executable and server script, detects case-only path mismatches, and persists a recovery checkpoint under `Intelligent Brain/runtime/recovery/`.
+- Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --recovery-preflight` before readiness dispatch when MCP tools are absent.
+- After the IDE client reports its actual exposed tool names, run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --recovery-session-tools start_task record_runtime_check claim_task_file release_task_file record_host_operation get_workflow_status` (replace the names with the actual reported list). The Brain validates the capability gate; missing tools remain blocked.
+- A valid config is not a live handshake. Only real client-side tool exposure and successful invocation prove the session connection. The controller cannot force-restart/reconfigure an IDE client when that client/MCP session is unavailable; it emits the exact next recovery action and checkpoint instead of fabricating success.
+- Regression coverage: `Tests/Test_recovery_controller.py`.
+
 ## Layout
 - Runtime/Brain.py — single runtime entry point and workflow implementation.
 - Identity/ — identity, instructions and capabilities.
