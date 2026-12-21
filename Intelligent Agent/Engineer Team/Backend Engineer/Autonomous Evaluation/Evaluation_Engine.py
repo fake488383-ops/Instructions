@@ -29,14 +29,11 @@ def evaluate_metrics(measurements: dict[str, Any], definitions: list[dict[str, A
         value = None
         evidence = None
 
-        if supplied is not None:
-            if isinstance(supplied, dict):
-                value = supplied.get("value")
-                evidence = supplied.get("evidence")
-            else:
-                value = supplied
+        if isinstance(supplied, dict):
+            value = supplied.get("value")
+            evidence = supplied.get("evidence")
 
-        if value is None or evidence in ("", []):
+        if value is None or evidence is None or evidence == "" or evidence == []:
             status = "NOT_MEASURED"
             if required:
                 missing_required = True
