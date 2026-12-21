@@ -271,42 +271,58 @@ def verify_agent_connection(client_name: str) -> dict[str, Any]:
 
 
 @mcp.tool()
-def record_engineer_activation(engineer_name: str, execution_id: str, activation: str,
+def record_engineer_activation(engineer_name: str, execution_id: str, activation_status: str,
+                               inspection: dict[str, Any], findings: list[str],
                                actions: list[str], checks: list[dict[str, Any]],
                                status: str = "PASS") -> dict[str, Any]:
-    """Record one Engineer's actual readiness-only activation and response; this is not a development assignment."""
+    """Store one Engineer's individual readiness inspection evidence; no workflow decision is made here."""
     if engineer_name not in ENGINEER_NAMES:
         raise ValueError("Unknown Engineer role.")
     if SESSION["agent_connection"] is None:
         raise RuntimeError("A live MCP connection must be verified first.")
     normalized = status.strip().upper()
+    activation = activation_status.strip().upper()
     if normalized not in {"PASS", "FAIL", "BLOCKED"}:
         raise ValueError("status must be PASS, FAIL, or BLOCKED.")
-    if (not execution_id.strip() or not activation.strip() or not isinstance(actions, list) or not actions
+    if activation not in {"ACTIVATED", "ACTIVATION_FAILED"}:
+        raise ValueError("activation_status must be ACTIVATED or ACTIVATION_FAILED.")
+    if (not execution_id.strip() or not isinstance(inspection, dict)
+            or inspection.get("domain") != engineer_name
+            or not isinstance(inspection.get("inspected_paths"), list)
+            or not isinstance(inspection.get("existing_assets"), list)
+            or not isinstance(inspection.get("missing_items"), list)
+            or not isinstance(findings, list) or not findings
+            or not all(isinstance(x, str) and x.strip() for x in findings)
+            or not isinstance(actions, list) or not actions
             or not all(isinstance(x, str) and x.strip() for x in actions)):
-        raise ValueError("A unique execution_id, activation response and non-empty string actions are required.")
+        raise ValueError("A unique execution_id, role-specific inspection inventory, findings and actions are required.")
     if not isinstance(checks, list) or not checks:
         raise ValueError("Role-specific checks with evidence are required.")
     if any(not isinstance(x, dict) or not str(x.get("name", "")).strip()
            or x.get("result") not in {"PASS", "FAIL", "BLOCKED"}
            or not str(x.get("evidence", "")).strip() for x in checks):
         raise ValueError("Each check requires name, PASS/FAIL/BLOCKED result and inspectable evidence.")
-    required = {"profile_read", "role_response", "domain_inventory", "domain_applicability", "no_project_changes"}
+    required = {"profile_read", "activation", "domain_inspection", "findings_reported", "no_project_changes"}
     if not required.issubset({x["name"] for x in checks if isinstance(x, dict)}):
-        raise ValueError("Each Engineer activation must prove both profile_read and role_response.")
+        raise ValueError("Each report must prove profile_read, activation, domain_inspection, findings_reported and no_project_changes.")
+    if normalized == "PASS" and activation != "ACTIVATED":
+        raise ValueError("A passing activation record must declare ACTIVATED.")
     item = {
         "status": normalized,
         "recorded_at": _now(),
         "evidence": json.dumps({
             "role": engineer_name, "result": normalized, "execution_id": execution_id.strip(),
-            "activation": activation.strip(), "actions": actions, "checks": checks,
+            "activation_status": activation, "inspection": inspection, "findings": findings,
+            "actions": actions, "checks": checks,
             "mode": "READINESS_ONLY", "development_work_performed": False
         }, ensure_ascii=False)
     }
     SESSION["engineer_checks"][engineer_name] = item
     _save_session()
-    return {"engineer": engineer_name, "status": normalized, "recorded_at": item["recorded_at"],
-            "mode": "READINESS_ONLY", "development_work_performed": False}
+    return {"engineer": engineer_name, "activation_status": activation, "status": normalized,
+            "recorded_at": item["recorded_at"], "inspection_recorded": True,
+            "findings_count": len(findings), "mode": "READINESS_ONLY",
+            "development_work_performed": False}
 
 @mcp.tool()
 def run_readiness_audit() -> dict[str, Any]:
