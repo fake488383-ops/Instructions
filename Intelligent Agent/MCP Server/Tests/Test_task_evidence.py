@@ -213,12 +213,15 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertTrue(hasattr(server, "record_engineer_activation"))
         self.assertIn("record_engineer_activation", server.get_system_capabilities()["available_tools"])
         result = server.record_engineer_activation("Architecture Engineer", "verify-001",
-            "ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=NOT_APPLICABLE; architecture domain inspected read-only",
-            ["read profile", "inspect architecture domain read-only", "report applicability", "confirm no project changes"],
+            "ACTIVATED",
+            {"domain": "Architecture Engineer", "inspected_paths": ["."],
+             "existing_assets": ["Project folders"], "missing_items": ["Architecture implementation"]},
+            ["No architecture implementation exists; folders inspected and reported."],
+            ["read profile", "activate role", "inspect architecture domain read-only", "report findings", "confirm no project changes"],
             [{"name": "profile_read", "result": "PASS", "evidence": "Instruction loaded"},
-             {"name": "role_response", "result": "PASS", "evidence": "Role self-check response received"},
-             {"name": "domain_inventory", "result": "PASS", "evidence": "Read-only architecture inventory recorded"},
-             {"name": "domain_applicability", "result": "PASS", "evidence": "NOT_APPLICABLE with reason"},
+             {"name": "activation", "result": "PASS", "evidence": "Role self-check response received"},
+             {"name": "domain_inspection", "result": "PASS", "evidence": "Read-only architecture inventory recorded"},
+             {"name": "findings_reported", "result": "PASS", "evidence": "Existing and missing assets reported"},
              {"name": "no_project_changes", "result": "PASS", "evidence": "Workspace status unchanged"}])
         self.assertEqual(result["status"], "PASS")
         profile_text = server.get_engineer_instructions("Architecture Engineer")
@@ -226,6 +229,11 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         self.assertIn("architecture", profile_text.casefold())
         self.assertNotIn("Initial Follow AGENTS.md activation", profile_text)
         self.assertEqual(self.session["engineer_checks"]["Architecture Engineer"]["status"], "PASS")
+        import json
+        stored = json.loads(self.session["engineer_checks"]["Architecture Engineer"]["evidence"])
+        self.assertEqual(stored["activation_status"], "ACTIVATED")
+        self.assertIn("Architecture implementation", stored["inspection"]["missing_items"])
+        self.assertTrue(stored["findings"])
 
 
 if __name__ == "__main__":
