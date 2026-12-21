@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("brain", Path(__file__).resolve().parents[1] / "Brain.py")
+spec = importlib.util.spec_from_file_location("brain", Path(__file__).resolve().parents[1] / "Runtime" / "Brain.py")
 brain = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(brain)
 
