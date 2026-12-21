@@ -1,6 +1,6 @@
-# Intelligent Brain — Autonomous Cognitive Architecture
+# Intelligent Brain — Meta-Intelligence Domain
 
-Intelligent Brain is the single central decision, governance, learning and verification authority of Intelligent Agent. Its governing architecture is the **Autonomous Cognitive Architecture**: one unified architecture containing all cognitive and operational capabilities. There is no separate Self-Evolution architecture, Monitor or Evaluation Engine.
+Intelligent Brain is the single central decision, governance, learning and verification authority of Intelligent Agent. Its governing architecture is the **Meta-Intelligence Domain**: one top-level intelligence domain that owns the Brain's integrated cognitive and operational capabilities. The migration does not pre-create child domains; child-domain folders are created only after the user's explicit instruction. There is no separate Self-Evolution architecture, Monitor or Evaluation Engine.
 
 ## Architecture and capabilities
 
@@ -14,7 +14,10 @@ The architecture contains one integrated capability set:
 - Capability discovery, proposal, development coordination, verification and controlled integration of new capabilities.
 
 Runtime implementation:
-- `Runtime/CognitiveArchitecture.py` — unified cognitive capability model.
+- `Meta-Intelligence Domain/Domain.json` — root-domain identity, hierarchy and growth policy.
+- `Meta-Intelligence Domain/Domain.py` — root-domain status entry point.
+- `Runtime/MetaIntelligenceDomain.py` — domain registry, gap proposals and explicitly authorized child-domain creation.
+- `Runtime/CognitiveArchitecture.py` — integrated capability registry and evidence-gated capability lifecycle.
 - `Runtime/AutonomousExecutionController.py` — execution contract, durable action evidence and repeated-failure strategy-change guard.
 - `Runtime/RecoveryController.py` — local MCP configuration preflight.
 
@@ -35,8 +38,12 @@ The connected IDE AI Agent must inspect the actual MCP tools exposed in its curr
 Query the current architecture and registered capabilities with:
 
 ```powershell
-python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --cognitive-status
+python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --meta-intelligence-status
 ```
+
+## Meta-Intelligence hierarchy and controlled growth
+
+The root `Meta-Intelligence Domain/` folder is the only domain folder created by this migration. It starts with zero child domains, as explicitly requested. The Brain can identify and propose a missing child domain from evidence, but `Runtime/MetaIntelligenceDomain.py` refuses to create its folder without an explicit user authorization reference. Each future child domain receives its own `Domain.json`; capabilities remain abilities managed by the capability registry and are not automatically promoted into domains.
 
 ## Controlled capability growth
 
@@ -91,7 +98,7 @@ Routine project-scoped file operations and declared test/build/diagnostic comman
 ## Layout
 
 - `Runtime/Brain.py` — central runtime, decision gates, workflow and recovery.
-- `Runtime/CognitiveArchitecture.py` — unified cognitive architecture and verified capability lifecycle.
+- `Runtime/CognitiveArchitecture.py` — unified Meta-Intelligence architecture and verified capability lifecycle.
 - `Runtime/RecoveryController.py` — safe MCP configuration preflight and recovery checkpoint.
 - `Identity/` — identity, instructions and capability contract.
 - `Governance/` — configuration and permission boundaries.
