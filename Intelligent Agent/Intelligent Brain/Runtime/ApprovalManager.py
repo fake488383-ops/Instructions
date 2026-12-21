@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 from uuid import uuid4
 
@@ -91,7 +91,22 @@ def _default_grant() -> dict[str, Any]:
     }
 
 
-def classify_action(action: dict[str, Any], grant: dict[str, Any] | None = None) -> dict[str, Any]:
+def _path_is_project_scoped(value: str, project_root: str | Path | None) -> bool:
+    normalized = value.replace("\\\\", "/")
+    win_path = PureWindowsPath(value)
+    native_path = Path(value)
+    if win_path.is_absolute() or native_path.is_absolute():
+        if project_root is None:
+            return False
+        try:
+            return native_path.resolve().is_relative_to(Path(project_root).resolve())
+        except (OSError, RuntimeError, ValueError):
+            return False
+    return ".." not in normalized.split("/") and not normalized.startswith("../")
+
+
+def classify_action(action: dict[str, Any], grant: dict[str, Any] | None = None,
+                    project_root: str | Path | None = None) -> dict[str, Any]:
     if not isinstance(action, dict):
         raise TypeError("action must be an object")
     operation = str(action.get("operation", "")).strip().lower()
@@ -128,17 +143,21 @@ def classify_action(action: dict[str, Any], grant: dict[str, Any] | None = None)
 
     if requested_scope == "MANAGED_TOOLCHAIN" and scopes.get(requested_scope):
         target = str(action.get("install_target", "")).replace("\\", "/").lower()
-        managed = ("intelligent agent/tool manager/" in target
-                   or target.startswith(".venv/")
-                   or target == ".venv"
-                   or "/.venv/" in target)
+        managed = (not PureWindowsPath(target).is_absolute()
+                   and ".." not in target.split("/")
+                   and ("intelligent agent/tool manager/" in target
+                        or target.startswith(".venv/")
+                        or target == ".venv"
+                        or "/.venv/" in target))
         if operation in MANAGED_INSTALL_OPERATIONS and managed and not action.get("global_install"):
             return {"classification": "STANDING_AUTHORIZED", "approval_required": False,
                     "scope": requested_scope, "reason": "Managed project-local tool installation is covered."}
 
     if requested_scope == "USER_SCOPED_IDE_MCP" and scopes.get(requested_scope):
         app = str(action.get("target_app", "")).strip().lower()
-        if operation in IDE_MCP_OPERATIONS and app in ALLOWED_IDE_APPS and action.get("project_binding"):
+        config_path = str(action.get("config_path", "")).replace("\\\\", "/").lower()
+        known_ide_config = any(marker in config_path for marker in ("opencode", "kilocode", ".kilocode", ".vscode"))
+        if operation in IDE_MCP_OPERATIONS and app in ALLOWED_IDE_APPS and action.get("project_binding") and known_ide_config:
             return {"classification": "STANDING_AUTHORIZED", "approval_required": False,
                     "scope": requested_scope, "reason": "Project-bound user IDE MCP configuration is covered."}
 
@@ -159,9 +178,11 @@ class ApprovalManager:
     """Persist the one-time standing grant and exceptional approval requests."""
 
     def __init__(self, state_path: str | Path | None = None,
-                 grant_path: str | Path | None = None) -> None:
+                 grant_path: str | Path | None = None,
+                 project_root: str | Path | None = None) -> None:
         self.state_path = Path(state_path).expanduser().resolve() if state_path else DEFAULT_STATE
         self.grant_path = Path(grant_path).expanduser().resolve() if grant_path else DEFAULT_GRANT_STATE
+        self.project_root = Path(project_root).expanduser().resolve() if project_root else BRAIN_ROOT.parents[1]
 
     def get_standing_authorization(self) -> dict[str, Any]:
         grant = _load(self.grant_path, {})
@@ -181,7 +202,7 @@ class ApprovalManager:
         if not isinstance(task_id, str) or not task_id.strip():
             raise ValueError("task_id is required")
         grant = self.get_standing_authorization()
-        decision = classify_action(action, grant)
+        decision = classify_action(action, grant, self.project_root)
         if not decision["approval_required"]:
             return {"status": "AUTHORIZED_BY_STANDING_GRANT", "task_id": task_id,
                     "grant_id": grant["grant_id"], "classification": decision["classification"],
