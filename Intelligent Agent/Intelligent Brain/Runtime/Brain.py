@@ -2477,7 +2477,7 @@ def main() -> int:
     elif args.prompt:
         result = prepare_workflow(args.prompt)
     else:
-        parser.error("Provide a prompt, --task-status TASK_ID, --cognitive-status, --autonomy-contract, --record-action-result, --readiness-plan, --readiness-next, --readiness-status, or a recovery option.")
+        parser.error("Provide a prompt, --task-status TASK_ID, --cognitive-status, --autonomy-contract, --approval-evaluate, --approval-resolve, --record-action-result, --readiness-plan, --readiness-next, --readiness-status, or a recovery option.")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
