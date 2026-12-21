@@ -265,3 +265,28 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RuntimeCheckHistoryTests(unittest.TestCase):
+    def setUp(self):
+        self.session = server._empty_session()
+        self.session_patch = patch.object(server, "SESSION", self.session)
+        self.session_patch.start()
+        self.save_patch = patch.object(server, "_save_session")
+        self.save_patch.start()
+        server.verify_agent_connection("runtime-history-test")
+
+    def tearDown(self):
+        self.save_patch.stop()
+        self.session_patch.stop()
+
+    def test_runtime_check_attempts_are_persisted_without_retry_limit(self):
+        first = server.record_runtime_check("qa_automation", "FAIL", "first failure output")
+        second = server.record_runtime_check("qa_automation", "FAIL", "revised failure output")
+        self.assertEqual(first["attempt_number"], 1)
+        self.assertEqual(second["attempt_number"], 2)
+        self.assertEqual(second["total_attempts"], 2)
+        self.assertEqual(self.session["runtime_check_attempts"]["qa_automation"], 2)
+        self.assertEqual(len(self.session["runtime_check_history"]["qa_automation"]), 2)
+        self.assertEqual(self.session["runtime_checks"]["qa_automation"]["evidence"], "revised failure output")
+        self.assertNotIn("development_ready", self.session)
+
