@@ -943,3 +943,30 @@ class AutonomousRecoveryControllerTests(unittest.TestCase):
         self.assertTrue(policy["continuation_rule"])
         self.assertEqual(policy["terminal_states"], ["COMPLETE", "HARD_BLOCKED"])
 
+    def test_recovery_history_counts_attempts_and_detects_no_progress(self):
+        session = {
+            "runtime_check_attempts": {"qa_automation": 4},
+            "runtime_check_history": {"qa_automation": [
+                {"status": "FAIL", "evidence": "same traceback"},
+                {"status": "FAIL", "evidence": "same traceback"},
+                {"status": "FAIL", "evidence": "same traceback"},
+            ]},
+        }
+        history = Brain._readiness_recovery_history(session, "qa_automation")
+        self.assertEqual(history["total_attempts"], 4)
+        self.assertEqual(history["retained_attempts"], 3)
+        self.assertTrue(history["no_progress_detected"])
+        self.assertIn("materially different strategy", history["required_response"])
+
+    def test_recovery_history_does_not_flag_distinct_attempts_as_no_progress(self):
+        session = {
+            "runtime_check_attempts": {"qa_automation": 3},
+            "runtime_check_history": {"qa_automation": [
+                {"status": "FAIL", "evidence": "first traceback"},
+                {"status": "FAIL", "evidence": "second traceback"},
+                {"status": "FAIL", "evidence": "third traceback"},
+            ]},
+        }
+        history = Brain._readiness_recovery_history(session, "qa_automation")
+        self.assertFalse(history["no_progress_detected"])
+
