@@ -87,7 +87,7 @@ For each Engineer:
 2. Inspect the existing project **read-only and only within its assigned domain**.
 3. Report concrete existing assets/paths, missing items, inspection evidence, and `APPLICABLE` or `NOT_APPLICABLE` with a reason.
 4. Separately report `ACTIVATED` and `READY` or `NOT_READY`. An empty domain may be `NOT_APPLICABLE` while the Engineer is still `READY`.
-5. Confirm no project files were created, edited, deleted, or generated. Persist the report before moving to the next Engineer.
+5. Confirm no product/application source, tests, build outputs or deliverable files were created, edited, deleted or generated. Only approved Intelligent Agent runtime/evidence state may be written inside `Intelligent Agent/`. Persist the report before moving to the next Engineer.
 
 The readiness activation record is valid only with role-specific profile, response, domain-inventory, applicability, and no-project-change evidence. A generic activation message is insufficient. `NOT_APPLICABLE` is not an activation failure.
 
