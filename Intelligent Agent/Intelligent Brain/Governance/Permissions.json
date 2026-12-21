@@ -85,5 +85,16 @@
     "Destructive Git operations, force push or branch deletion",
     "Cross-domain Engineer implementation or bypass of the 25/25 gate",
     "Claim execution or PASS without fresh evidence"
-  ]
+  ],
+  "approval_policy": {
+    "routine_project_scoped_reversible_operations": "STANDING_GRANT_NO_PROMPT",
+    "external_dependency_installation_or_update": "REQUIRE_EXACT_USER_APPROVAL",
+    "high_impact_destructive_broad_or_out_of_scope_changes": "REQUIRE_EXACT_USER_APPROVAL",
+    "unclassified_operations": "REQUIRE_EXACT_USER_APPROVAL",
+    "approval_must_bind_to": "ONE_EXACT_ACTION_ONE_TASK",
+    "approval_must_be_revalidated_before_execution": true,
+    "approval_does_not_override_host_mcp_or_os_enforcement": true,
+    "approval_no_behavior": "DO_NOT_EXECUTE; SELECT A PERMITTED ALTERNATIVE",
+    "pending_task_checkpoint_required": true
+  }
 }
