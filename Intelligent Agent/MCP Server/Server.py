@@ -375,11 +375,17 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
         raise ValueError("NOT_APPLICABLE is allowed only for QA Testing or desktop GUI checks when discovery proves no runnable target exists.")
     attempts = SESSION.setdefault("runtime_check_attempts", {})
     history = SESSION.setdefault("runtime_check_history", {})
-    attempt_number = int(attempts.get(check_name, 0)) + 1
+    try:
+        previous_attempts = int(attempts.get(check_name, 0))
+    except (TypeError, ValueError):
+        previous_attempts = 0
+    attempt_number = max(0, previous_attempts) + 1
     item = {"name": check_name, "status": normalized, "evidence": evidence.strip(),
             "recorded_at": _now(), "attempt_number": attempt_number}
     attempts[check_name] = attempt_number
-    history_items = history.setdefault(check_name, [])
+    history_items = history.get(check_name, [])
+    if not isinstance(history_items, list):
+        history_items = []
     history_items.append(item)
     # Keep a rolling diagnostic window without imposing a retry limit.
     history[check_name] = history_items[-100:]
