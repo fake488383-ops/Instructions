@@ -33,8 +33,15 @@ class DependencyExecutionClearanceTests(unittest.TestCase):
                     "execution_dependencies": dependencies,
                 })}
 
+    def _complete_global_assessments(self, task):
+        roles = list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)
+        existing = {item["actor"] for item in task["activities"]}
+        task["activities"].extend(self._assessment(role, []) for role in roles if role not in existing)
+        task["activated_engineers"] = roles
+        return task
+
     def test_dependent_engineer_waits_for_architecture_approval(self):
-        task = {"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
+        task = self._complete_global_assessments({"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
                 "activities": [
                     self._assessment("Architecture Engineer", []),
                     self._assessment("Backend Engineer", [{
@@ -42,7 +49,7 @@ class DependencyExecutionClearanceTests(unittest.TestCase):
                         "deliverable": "Approved system architecture",
                         "required_state": "APPROVED",
                     }]),
-                ]}
+                ]})
         waiting = Brain.evaluate_execution_clearances(task)
         states = {item["engineer"]: item["state"] for item in waiting["clearances"]}
         self.assertEqual(states["Architecture Engineer"], "READY_TO_START")
@@ -55,7 +62,7 @@ class DependencyExecutionClearanceTests(unittest.TestCase):
         self.assertEqual(states["Backend Engineer"], "READY_TO_START")
 
     def test_circular_engineer_dependencies_are_blocked(self):
-        task = {"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
+        task = self._complete_global_assessments({"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
                 "activities": [
                     self._assessment("Architecture Engineer", [{
                         "engineer": "Backend Engineer", "deliverable": "Backend contract",
@@ -63,18 +70,18 @@ class DependencyExecutionClearanceTests(unittest.TestCase):
                     self._assessment("Backend Engineer", [{
                         "engineer": "Architecture Engineer", "deliverable": "System architecture",
                     }]),
-                ]}
+                ]})
         result = Brain.evaluate_execution_clearances(task)
         states = {item["engineer"]: item["state"] for item in result["clearances"]}
         self.assertEqual(states["Architecture Engineer"], "BLOCKED")
         self.assertEqual(states["Backend Engineer"], "BLOCKED")
 
     def test_intelligent_agent_can_add_an_inferred_architecture_dependency(self):
-        task = {"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
+        task = self._complete_global_assessments({"selected_engineers": ["Architecture Engineer", "Backend Engineer"],
                 "activities": [
                     self._assessment("Architecture Engineer", []),
                     self._assessment("Backend Engineer", []),
-                ]}
+                ]})
         inferred = [{
             "engineer": "Backend Engineer",
             "prerequisite_engineer": "Architecture Engineer",
@@ -101,7 +108,7 @@ class CoordinationManagerTests(unittest.TestCase):
         task["activities"] = [{"stage": "activation", "actor": role, "status": "PASS", "evidence": "Role activated"} for role in task["activated_engineers"]]
         self.assertEqual(evaluate_activation_gate(task)["status"], "PASS")
 
-    def test_engineering_gate_does_not_wait_for_unrelated_assessments(self):
+    def test_engineering_report_validation_is_separate_from_global_start_gate(self):
         report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
                   "completed_work": "Implemented backend deliverable", "evidence": ["diff inspected"],
                   "domain_scope": {"assigned_domain": "Backend Engineer", "in_scope_deliverables": ["Backend deliverable"],
@@ -111,7 +118,7 @@ class CoordinationManagerTests(unittest.TestCase):
             "engineer_reports": {"Backend Engineer": report}})
         self.assertEqual(result["status"], "PASS")
 
-    def test_assessment_gate_collects_all_25_before_final_qa_not_before_independent_work(self):
+    def test_assessment_gate_requires_all_25_before_any_implementation(self):
         roles = list(Brain.DOMAIN_ENGINEERS + Brain.QA_ROLES)
         task = {"activated_engineers": roles, "activities": [
             {"stage": "assessment", "actor": role, "status": "PASS",
@@ -121,10 +128,20 @@ class CoordinationManagerTests(unittest.TestCase):
             for role in roles[:-1]]}
         result = evaluate_assessment_gate(task)
         self.assertEqual(result["status"], "WAITING_FOR_ASSESSMENTS")
+        clearance = Brain.evaluate_execution_clearances({
+            "activated_engineers": roles, "selected_engineers": ["Architecture Engineer"],
+            "activities": task["activities"],
+        })
+        self.assertEqual(clearance["status"], "WAITING_FOR_ASSESSMENTS")
+        self.assertFalse(clearance["implementation_authorized"])
         task["activities"].append({"stage": "assessment", "actor": roles[-1], "status": "PASS",
             "evidence": __import__("json").dumps({"decision": "APPLICABLE", "findings": ["QA scope"], "risks": [],
                 "missing_requirements": [], "improvement_proposals": []})})
         self.assertEqual(evaluate_assessment_gate(task)["status"], "PASS")
+        task["selected_engineers"] = ["Architecture Engineer"]
+        clearance = Brain.evaluate_execution_clearances(task)
+        self.assertNotEqual(clearance["status"], "WAITING_FOR_ASSESSMENTS")
+        self.assertTrue(clearance.get("implementation_authorized", True) is not False)
 
     def test_domain_engineer_report_requires_self_test_and_evidence(self):
         report = {"task_id": "t1", "engineer": "Backend Engineer", "status": "PASS",
@@ -564,10 +581,13 @@ class ReadinessGateTests(unittest.TestCase):
             "engineer_checks": {
                 role: {"status": "PASS", "recorded_at": "2026-12-16T10:02:00+00:00",
                     "evidence": __import__("json").dumps({"role": role, "result": "PASS",
-                        "execution_id": f"verify-{index}", "activation": f"{role} activated and responded",
-                        "actions": ["load role instructions", "perform readiness self-check"],
+                        "execution_id": f"verify-{index}", "activation": f"ACTIVATED; READINESS_STATUS=READY; APPLICABILITY=NOT_APPLICABLE; {role} completed read-only domain inventory",
+                        "actions": ["load role instructions", "inspect assigned domain read-only", "report applicability and no project changes"],
                         "checks": [{"name": "profile_read", "result": "PASS", "evidence": "Instruction file loaded"},
-                                   {"name": "role_response", "result": "PASS", "evidence": "Role-specific response received"}],
+                                   {"name": "role_response", "result": "PASS", "evidence": "Role-specific response received"},
+                                   {"name": "domain_inventory", "result": "PASS", "evidence": "Read-only domain inventory recorded"},
+                                   {"name": "domain_applicability", "result": "PASS", "evidence": "NOT_APPLICABLE with empty-domain rationale"},
+                                   {"name": "no_project_changes", "result": "PASS", "evidence": "Workspace status unchanged"}],
                         "mode": "READINESS_ONLY", "development_work_performed": False})}
                 for index, role in enumerate(readiness_manager.ENGINEER_NAMES)
             },
@@ -624,7 +644,7 @@ class ReadinessGateTests(unittest.TestCase):
         self.assertEqual(result["engineer_profiles"]["present"], 25)
         self.assertEqual(result["engineer_profiles"]["activated_and_responded"], 25)
         self.assertEqual(result["engineer_profiles"]["activation_policy"],
-                         "Initial Follow AGENTS.md readiness activates all 25 Engineers individually for verification only; normal development tasks activate all 25 roles; 23 Domain Engineers self-select their own domain work and 2 QA Engineers perform final QA.")
+                         "Initial Follow AGENTS.md readiness activates all 25 Engineers one by one for read-only domain inspection and applicability reports; normal development activates all 25 roles together and requires validated 25/25 assessments before implementation. Only applicable Domain Engineers implement; both QA Engineers perform independent final QA.")
 
     def test_missing_individual_engineer_activation_blocks_readiness(self):
         session = self._complete_session()
