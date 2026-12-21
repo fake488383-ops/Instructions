@@ -39,6 +39,8 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
             decision = decisions.get(role, "APPLICABLE")
             payload = {"decision": decision, "findings": ["independent domain review"],
                        "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": []}
+            if decision == "NOT_APPLICABLE":
+                payload["rationale"] = "No current deliverable belongs to this Engineer's domain."
             if decision == "APPLICABLE":
                 payload["technical_plan"] = ["Review and plan domain-owned work"]
                 payload["planned_files"] = ["Frontend/button.tsx"] if role in {"Frontend Engineer", "UI-UX Engineer"} else []
@@ -63,9 +65,12 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
             __import__("json").dumps({"decision": "APPLICABLE", "findings": ["frontend review"], "risks": [], "missing_requirements": [], "improvement_proposals": [], "execution_dependencies": [], "planned_files": ["src/button.py"], "technical_plan": ["Plan frontend-owned component work"]}),
         )
         with self.assertRaises(PermissionError):
-            server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "missing execution clearance")
+            server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "global 25/25 gate not met")
+        with self.assertRaises(PermissionError):
+            self.clear_for("IS-UNIT-001", "Frontend Engineer", "src/button.py")
+        self.assess_all("IS-UNIT-001")
         self.clear_for("IS-UNIT-001", "Frontend Engineer", "src/button.py")
-        claim = server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "dependency clearance granted")
+        claim = server.claim_task_file("IS-UNIT-001", "src/button.py", "Frontend Engineer", "25/25 gate and dependency clearance granted")
         self.assertTrue(claim["claimed"])
         server.record_agent_activity(
             "IS-UNIT-001", "self_test", "Frontend Engineer", "PASS",
@@ -77,7 +82,7 @@ class TaskEvidenceGatewayTests(unittest.TestCase):
         status = server.get_workflow_status("IS-UNIT-001")
         self.assertEqual(status["engineers_required"], 23)
         self.assertEqual(status["activated_engineer_count"], 25)
-        self.assertEqual(status["engineers_assessed"], 1)
+        self.assertEqual(status["engineers_assessed"], 25)
         self.assertEqual(status["qa"]["automation"]["status"], "PASS")
         self.assertEqual(status["qa"]["manual"]["status"], "PASS")
 
