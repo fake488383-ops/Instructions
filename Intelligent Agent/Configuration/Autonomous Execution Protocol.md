@@ -28,15 +28,20 @@ When the user says `Follow AGENTS.md` (or the client's equivalent), enter `READI
 
 ### Mandatory 25-Engineer readiness inspection contract
 
-The 25 Engineers are activated **strictly one by one in canonical roster order**. The next Engineer must not be activated until the current Engineer's complete record has been persisted and validated by Intelligent Brain.
+Intelligent Brain broadcasts activation to all 25 Engineers **simultaneously** in canonical roster order. The connected IDE AI Agent dispatches all role requests concurrently. No Engineer waits for another Engineer's activation or inspection to finish.
 
-For each role, the connected IDE AI Agent loads its own instructions, performs a read-only inspection of the current project limited to that role's domain, and submits a role-specific inventory: existing assets and exact paths, missing items, concrete inspection evidence, and an `APPLICABLE` or `NOT_APPLICABLE` decision with rationale. The Engineer separately reports `ACTIVATED` and `READY` or `NOT_READY`. A domain with no current project assets is `NOT_APPLICABLE`; this does not make a successfully activated Engineer `NOT_READY`.
+Each Engineer independently loads its own instructions and performs a read-only inspection limited to its own domain. Each submits one separate report containing:
+- `activation_status`: `ACTIVATED` or `ACTIVATION_FAILED`;
+- `inspection`: assigned domain, inspected paths, existing assets and missing items;
+- `findings`: evidence-backed statements describing existing state, missing components, risks and blockers.
 
-A valid activation record requires evidence for: `profile_read`, `role_response`, `domain_inventory`, `domain_applicability`, and `no_project_changes`. The readiness gate accepts the record only when the Engineer is actually `READY`, the applicability decision is explicit, and no project files were changed. Do not use a generic PASS label or invented evidence.
+The report also contains the Engineer identity, unique execution ID, evidence, profile/activation/inspection/findings/no-project-change checks, and confirmation that no product files were changed. Intelligent Brain collects and validates all 25 individual reports (25/25) before continuing.
 
-QA Automation Engineer inspects existing product test assets and reports whether product QA is applicable. It still runs available Intelligent Agent framework tests; it must not create product tests during readiness. QA Testing Engineer inventories all existing EXE files and other runnable build/application targets, launches each applicable existing artifact, and performs GUI interactions only after successful launch. If no product test target or runnable application exists, record evidence-backed `NOT_APPLICABLE`; the QA Engineer itself may still be `READY`.
+Readiness inspection does not use `READY`, `NOT_READY`, `APPLICABLE` or `NOT_APPLICABLE` as statuses. An empty domain, missing source code, missing tests or missing runnable application is an inspection finding, not an activation failure. These simplified readiness reports are separate from task-specific APPLICABLE/NOT_APPLICABLE assessments in a later DEVELOPMENT task.
 
-No Engineer receives a product implementation task during READINESS_ONLY. No product/application source, tests, build outputs or deliverable files may be created, edited, deleted or generated. Only approved Intelligent Agent-owned runtime/state and evidence/report records may be written inside `Intelligent Agent/`. Do not create product build outputs or product tests. These inspection reports establish current state and future readiness only; real implementation and task-specific tests belong to a separately authorized DEVELOPMENT task.
+QA Automation Engineer inventories product test assets and still runs the existing Intelligent Agent framework tests. QA Testing Engineer inventories all existing EXE files and other runnable targets, launches each existing artifact and records actual results. Neither QA role creates product tests, builds or product artifacts during READINESS_ONLY.
+
+No Engineer receives a product implementation task during READINESS_ONLY. No product/application source, tests, build outputs or deliverable files may be created, edited, deleted or generated. Only approved Intelligent Agent-owned runtime/state and evidence/report records may be written inside `Intelligent Agent/`. These inspection reports establish current state only; real implementation and task-specific assessments belong to a separately authorized DEVELOPMENT task.
 
 1. **Project environment and protected entry point:** read the protected root `AGENTS.md`, this protocol and `Intelligent Agent/README.md`. Never edit, move, rename or delete `AGENTS.md`. Confirm the connected workspace identity, exact project root, path resolution, workspace access, runtime locations and actual host permission boundaries.
 2. **MCP connection:** discover the configured MCP server and verify that it starts, completes a live handshake, exposes the expected tools, and successfully performs real tool discovery and invocation. A saved config or green status alone is not sufficient evidence.
@@ -131,7 +136,7 @@ Never bypass host permissions, authentication, sandboxing or security controls. 
 Development Ready requires fresh evidence for:
 - live MCP handshake and actual tool invocation;
 - current Intelligent Brain startup and a generated verification plan that remains READINESS_ONLY and creates/executes no development task;
-- discovery and individual successful activation/response evidence for all 25 Engineers, one by one in canonical order;
+- discovery and successful parallel activation plus individual inspection-report evidence for all 25 Engineers (25/25);
 - verification-state persistence and recovery checks using verification-only data;
 - Tool Manager discovery, installation/invocation of only genuinely required missing tools, and cleanup audit with consumer/dependency safety checks;
 - actual automated QA execution against the Intelligent Agent framework;
