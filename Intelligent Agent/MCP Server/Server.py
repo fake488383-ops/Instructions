@@ -75,6 +75,8 @@ def _empty_session() -> dict[str, Any]:
         "local_audit": None,
         "engineer_checks": {},
         "runtime_checks": {},
+        "runtime_check_history": {},
+        "runtime_check_attempts": {},
         "tasks": {},
     }
 
@@ -371,10 +373,19 @@ def record_runtime_check(check_name: str, status: str, evidence: str) -> dict[st
         raise ValueError("Evidence is required.")
     if normalized == "NOT_APPLICABLE" and check_name not in {"qa_testing", "desktop_application_launch_and_gui_smoke_test"}:
         raise ValueError("NOT_APPLICABLE is allowed only for QA Testing or desktop GUI checks when discovery proves no runnable target exists.")
-    item = {"name": check_name, "status": normalized, "evidence": evidence.strip(), "recorded_at": _now()}
+    attempts = SESSION.setdefault("runtime_check_attempts", {})
+    history = SESSION.setdefault("runtime_check_history", {})
+    attempt_number = int(attempts.get(check_name, 0)) + 1
+    item = {"name": check_name, "status": normalized, "evidence": evidence.strip(),
+            "recorded_at": _now(), "attempt_number": attempt_number}
+    attempts[check_name] = attempt_number
+    history_items = history.setdefault(check_name, [])
+    history_items.append(item)
+    # Keep a rolling diagnostic window without imposing a retry limit.
+    history[check_name] = history_items[-100:]
     SESSION["runtime_checks"][check_name] = item
     _save_session()
-    return item
+    return {**item, "total_attempts": attempt_number, "history_retained": len(history[check_name])}
 
 
 @mcp.tool()
@@ -384,6 +395,8 @@ def get_readiness_report() -> dict[str, Any]:
         "local_audit": SESSION["local_audit"],
         "agent_connection": SESSION["agent_connection"],
         "runtime_checks": [SESSION["runtime_checks"][n] for n in REQUIRED_RUNTIME_CHECKS if n in SESSION["runtime_checks"]],
+        "runtime_check_history": SESSION.get("runtime_check_history", {}),
+        "runtime_check_attempts": SESSION.get("runtime_check_attempts", {}),
         "engineer_profiles_required": len(ENGINEER_NAMES),
         "engineer_roles_required": len(ENGINEER_NAMES),
         "engineer_profiles_present": sum(1 for role in ENGINEER_NAMES if _engineer_instruction_path(role).is_file()),
