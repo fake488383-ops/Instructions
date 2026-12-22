@@ -1008,7 +1008,12 @@ def readiness_next():
             if all(value in ("PASS", "NOT_APPLICABLE") for value in dependency_states):
                 actions.append({
                     "check_id": item["id"], "title": item["title"],
-                    "owner": item["owner"], "action": item["action"],
+                    "owner": item["owner"],
+                    "supporting_owners": item.get("supporting_owners", []),
+                    "source_engineer": item.get("source_engineer"),
+                    "dynamic": item.get("dynamic", False),
+                    "evidence_refs": item.get("evidence_refs", []),
+                    "action": item["action"],
                     "depends_on": dependencies,
                 })
                 dispatched.add(item["id"])
