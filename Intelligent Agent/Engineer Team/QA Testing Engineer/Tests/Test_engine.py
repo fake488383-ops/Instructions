@@ -184,7 +184,7 @@ def test_domain_engine_pass_requires_own_self_test():
             "evidence": ["artifacts/unit-test-results.txt"],
         },
     }
-    assert verify_result(result, "QA Testing Engineer")["valid"]
+    assert verify_result(result, "Backend Engineer")["valid"]
 
 
 def test_domain_engine_pass_without_self_test_is_rejected():
