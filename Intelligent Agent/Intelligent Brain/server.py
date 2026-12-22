@@ -2,6 +2,8 @@
 import hmac
 import json
 import os
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from Runtime import Brain
@@ -10,6 +12,7 @@ HOST = os.environ.get("INTELLIGENT_BRAIN_HOST", "127.0.0.1")
 PORT = int(os.environ.get("INTELLIGENT_BRAIN_PORT", "8765"))
 TOKEN = os.environ.get("INTELLIGENT_BRAIN_API_TOKEN", "")
 MAX_BODY = 1_048_576
+TOOL_CLEANUP_INTERVAL_SECONDS = 24 * 60 * 60
 
 if HOST not in ("127.0.0.1", "localhost", "::1") and not TOKEN:
     raise RuntimeError("Non-loopback binding requires INTELLIGENT_BRAIN_API_TOKEN.")
@@ -190,7 +193,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(500, {"status": "error", "message": "Internal workflow error", "detail": str(e)})
 
 
+def _tool_cleanup_loop():
+    while True:
+        try:
+            result = Brain.tool_cleanup_plan()
+            print("[IntelligentBrain] Scheduled tool lifecycle check: " + json.dumps(result, ensure_ascii=False))
+        except Exception as exc:
+            print("[IntelligentBrain] Scheduled tool lifecycle check failed: " + str(exc))
+        time.sleep(TOOL_CLEANUP_INTERVAL_SECONDS)
+
+
 def main():
+    cleanup_thread = threading.Thread(target=_tool_cleanup_loop, name="tool-lifecycle-cleanup", daemon=True)
+    cleanup_thread.start()
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"Intelligent Brain API listening on http://{HOST}:{PORT}")
     try:
