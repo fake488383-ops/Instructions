@@ -8,7 +8,7 @@ from pathlib import Path
 CAPABILITY = "Capability_Runtime"
 DOMAIN = "Intelligent Brain"
 BRAIN_DIR = Path(__file__).resolve().parents[1]
-REGISTRY_PATH = Path(__file__).resolve().parent / "Capabilities" / "Registry.json"
+REGISTRY_PATH = Path(__file__).resolve().parent / "Capability_Registry.json"
 
 def _registry():
     if not REGISTRY_PATH.is_file():
