@@ -91,3 +91,13 @@ MCP Server sirf requests forward karta hai. Brain ke readiness loop mein 25 Engi
 READINESS_ONLY product development nahi hai. Empty project par QA Testing complete discovery ke baad NOT_APPLICABLE de sakta hai. Kisi particular EXE ko launch karna ya tamam discovered targets launch karna mandatory nahi; QA Testing actual project context ke mutabiq verification select karta hai. QA Automation framework test suites ko independently run karta hai.
 
 Readiness complete hone ke baad hi user ka explicit development task normal 25/25 assessment, applicable-owner implementation, Engineer self-tests, independent QA Automation/QA Testing aur Brain final report workflow start karta hai.
+
+## Mandatory user-facing language policy
+
+- AI Agent ki tamam live user-facing communication Roman Urdu mein hogi: progress/status updates, "ab main kya kar raha hoon" narration, next-step messages, questions, explanations, errors, decisions, summaries aur final reports.
+- Har generated report, Task Final Report aur suggestion ki descriptions bhi Roman Urdu mein render hongi. Report template ya source instruction English mein ho sakti hai; us ka displayed content Roman Urdu mein hoga.
+- English sirf computer/technical content ke liye preserve karo: code, commands, paths, filenames, API/tool names, identifiers, exact error text, protocol fields aur machine-readable status tokens (misal: PASS, FAIL, READY).
+- English conversational sentences, filler words, progress headings ya explanatory text user ko directly mat dikhao. Technical output ko zaroorat par Roman Urdu mein samjhao; exact logs/commands ko unchanged rakho.
+- Engineer, Brain ya tool ka internal response English mein aaye to user ko dikhane se pehle usay Roman Urdu mein convert karo. Structured machine data aur code ko translate na karo.
+- Har user-facing response aur report render karne se pehle language check karo. Agar conversational/report text Roman Urdu mein nahi hai to pehle correct karo; technical literals unchanged rakho.
+- Yeh policy tamam Engineers, Intelligent Brain aur connected IDE AI Agent par apply hoti hai. Is policy ka scope generated/user-facing output hai, source-code ya computer language nahi.
