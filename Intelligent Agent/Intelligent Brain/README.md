@@ -389,3 +389,18 @@ The lifecycle code and API/MCP wiring have been committed, but runtime tests, li
 At the end of development, maintenance and readiness recovery, Intelligent Brain reviews verified outcomes for reusable capability gaps, repeated failures, manual bottlenecks and user feedback. Evidence-backed Brain-level improvements become autonomous evolution proposals; one-off task logic and duplicate capabilities do not. LOW/MEDIUM proposals proceed only after all 25 Engineer assessments and owner applicability. HIGH/CRITICAL changes require explicit user approval before implementation. All changes remain inside Intelligent Brain and require owner tests, regression checks, independent QA and a fresh Brain audit.
 
 - Autonomous Evolution capabilities are stored directly as `.py` files in `Autonomous Evolution/`; their registry is `Autonomous Evolution/Capability_Registry.json`. All Brain tests, including evolution tests, are centralized in `Intelligent Brain/Tests/`.
+
+
+## READINESS_ONLY aur Development ke alag workflows
+
+**First startup = READINESS_ONLY.** `Follow AGENTS.md` par MCP handshake ke baad Brain sirf readiness plan banata hai; koi development task create nahi hota aur product source/files modify nahi hotin. Brain apne 12 readiness checks ko evidence ke sath gate karta hai. 25 Engineers aik parallel broadcast mein activate hote hain aur har Engineer apni individual read-only project inspection, capability-evolution dry-run/NO_GAP result aur tool-needs report deta hai. Sirf 25/25 unique reports ke baad relevant checks pass ho sakte hain.
+
+**Engineer evolution probe** permanent capability ya instruction ko readiness ke dauran mutate nahi karta. Har Engineer apni capability discovery/validation workflow ko non-persistent dry-run se demonstrate karta hai, ya evidence ke sath NO_GAP report karta hai. Real permanent evolution sirf authorized maintenance/development lifecycle mein hoti hai, ownership aur QA gates ke sath.
+
+**Tool discovery** har Engineer ke apne domain/task se aati hai. Engineer explicit tool_needs report karta hai; Brain existing tools reuse karta hai aur sirf missing, justified tools ko shared `Intelligent Agent/Tools/` mein install karta hai. Installed tool ko ready tabhi samjha jata hai jab actual invocation ka evidence mil jaye. Koi fixed global tool bundle install nahi hota.
+
+**QA decisions project-contextual hain.** QA Automation framework tests ko run karta hai. QA Testing apne domain ke mutabiq relevant checks choose karta hai. Kisi fixed EXE ko launch karna ya har discovered target ko launch karna mandatory nahi. Empty workspace/no runnable application par QA Testing complete discovery, reason aur evidence ke sath NOT_APPLICABLE de sakta hai; agar relevant runnable app ho to woh khud suitable verification decide karta hai.
+
+**Development workflow sirf user ke actual development task ke baad shuru hota hai:** Brain all 25 Engineers se independent assessment leta hai; 25/25 gate ke baad sirf APPLICABLE domain owners implementation karte hain; har owner self-tests; phir QA Automation aur QA Testing independent final QA karte hain. Product defects owning Engineer ko aur Intelligent Agent infrastructure defects Brain ko route hote hain. Brain final evidence consolidate karke protected `AGENTS.md` ke exact Task Final Report format mein report karwata hai.
+
+Readiness ke final report ke liye `get_readiness_status` se tamam checks ki full attempts/evidence history use karo. Report mein actual Engineer contributions, tests, tool invocations, applicable executions, Problem & Solution aur 7 suggestions do; unavailable values ko unavailable mark karo. Readiness evidence ko development implementation ke taur par present na karo.
