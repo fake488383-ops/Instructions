@@ -170,5 +170,61 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(result["status"], "IMPLEMENTATION_READY")
 
 
+    def test_readiness_dispatcher_requires_real_checks_and_25_engineer_reports(self):
+        plan_result = brain.readiness_plan()
+        self.assertEqual(plan_result["mode"], "READINESS_ONLY")
+        self.assertEqual(plan_result["execution_mode"], "PLAN_ONLY")
+        self.assertFalse(plan_result["safety"]["development_task_created"])
+        self.assertEqual(len(plan_result["checks"]), 11)
+
+        action = brain.readiness_next()
+        self.assertEqual(action["check_id"], "brain_plan_generation_no_execution")
+        with self.assertRaises(ValueError):
+            brain.record_runtime_check(
+                action["check_id"], "PASS",
+                {"summary": "No artifact supplied", "artifacts": []}
+            )
+
+        for check in brain.READINESS_CHECKS:
+            evidence = {
+                "summary": "Observed " + check["id"],
+                "artifacts": ["evidence/" + check["id"] + ".log"],
+                "details": {"observed": True},
+            }
+            if check["id"] == "engineer_team_activation":
+                evidence["engineer_reports"] = [
+                    {"engineer": name, "activation_status": "ACTIVATED"}
+                    for name in brain.ENGINEERS
+                ]
+            brain.record_runtime_check(check["id"], "PASS", evidence)
+
+        self.assertEqual(brain.readiness_status()["status"], "READY")
+        self.assertEqual(brain.readiness_next()["status"], "COMPLETE")
+
+    def test_readiness_engineer_gate_rejects_incomplete_roster(self):
+        brain.readiness_plan()
+        with self.assertRaises(ValueError):
+            brain.record_runtime_check(
+                "engineer_team_activation", "PASS",
+                {
+                    "summary": "Only one engineer responded",
+                    "artifacts": ["evidence/engineer-team.log"],
+                    "engineer_reports": [
+                        {"engineer": brain.ENGINEERS[0], "activation_status": "ACTIVATED"}
+                    ],
+                },
+            )
+
+    def test_readiness_fail_requires_recovery_before_next_action(self):
+        brain.readiness_plan()
+        action = brain.readiness_next()
+        result = brain.record_runtime_check(
+            action["check_id"], "FAIL",
+            {"summary": "The runtime check failed", "artifacts": ["evidence/failure.log"]},
+        )
+        self.assertEqual(result["readiness_status"], "RECOVERY_REQUIRED")
+        self.assertEqual(brain.readiness_next()["status"], "RECOVERY_REQUIRED")
+
+
 if __name__ == "__main__":
     unittest.main()
