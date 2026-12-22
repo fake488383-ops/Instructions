@@ -939,6 +939,17 @@ def readiness_next():
 
         if not actions:
             pending = [c for c in state["checks"] if c["status"] == "PENDING"]
+            in_flight = [c["id"] for c in state["checks"]
+                         if c["status"] == "PENDING" and c["id"] in dispatched]
+            if in_flight:
+                _save_readiness(db, state)
+                return {
+                    "status": "ACTIONS_IN_PROGRESS",
+                    "dispatch_mode": "PARALLEL_WAVE",
+                    "in_flight_checks": in_flight,
+                    "pending_checks": [c["id"] for c in pending],
+                    "instruction": "Wait for the already-dispatched checks; do not dispatch duplicates.",
+                }
             if pending:
                 state["status"] = "BLOCKED"
                 _save_readiness(db, state)
@@ -1103,6 +1114,8 @@ def record_runtime_check(check_id, result, evidence):
             names = [canonical_engineer_name(x.get("engineer")) for x in reports]
             if len(names) != 25 or set(names) != set(ENGINEERS):
                 raise ValueError("Engineer activation identity mismatch. Required canonical roster: " + ", ".join(ENGINEERS))
+            if any(item.get("engineer") not in ENGINEERS for item in reports):
+                raise ValueError("Engineer reports must use canonical identities; Geospatial Systems Engineer is a folder name, not a report identity.")
             if any(x.get("activation_status") != "ACTIVATED" for x in reports):
                 raise ValueError("All 25 Engineers must report ACTIVATED for PASS.")
             execution_ids = []
