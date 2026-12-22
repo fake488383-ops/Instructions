@@ -448,8 +448,77 @@ def report(task_id):
         {"item": "Intelligent Brain system recovery", "result": state.get("system_recovery", {}).get("status", "NOT_REQUIRED"), "status": state.get("system_recovery", {}).get("status", "NOT_REQUIRED")},
         {"item": "Final task", "result": state["status"], "status": "PASS" if state["status"] == "TASK_PASS" else "NOT_PASS"},
     ]
-    return {"task_id": task_id, "task": state["task"], "status": state["status"],
-            "completion_table": rows, "history": state["history"]}
+    engineer_summary = []
+    for name in ENGINEERS:
+        assessment_record = state["assessments"].get(name, {})
+        implementation = state.get("engineer_results", {}).get(name, {})
+        engineer_summary.append({
+            "engineer": name,
+            "assessment_decision": assessment_record.get("decision", "PENDING"),
+            "assessment_findings": assessment_record.get("findings", []),
+            "assessment_risks": assessment_record.get("risks", []),
+            "improvement_proposals": assessment_record.get("recommendations", []),
+            "implementation_status": implementation.get("status", "NOT_STARTED"),
+            "implementation_evidence": implementation.get("evidence", {}),
+        })
+    qa_summary = {
+        name: {"status": record.get("status", "PENDING"), "runs": record.get("runs", [])}
+        for name, record in state.get("qa", {}).items()
+    }
+    execution_evidence = []
+    problem_evidence = []
+    for name, result_record in state.get("engineer_results", {}).items():
+        evidence = result_record.get("evidence", {})
+        if isinstance(evidence, dict):
+            execution_evidence.extend(evidence.get("execution_summary", []))
+            if result_record.get("status") == "FAIL":
+                problem_evidence.append({
+                    "owner": name, "source": "ENGINEER", "evidence": evidence
+                })
+    for name, qa_record in qa_summary.items():
+        for run in qa_record.get("runs", []):
+            evidence = run.get("evidence", {})
+            if isinstance(evidence, dict):
+                execution_evidence.extend(evidence.get("execution_summary", []))
+                if run.get("status") == "FAIL":
+                    problem_evidence.append({
+                        "owner": state.get("repair_owner") or "UNASSIGNED",
+                        "source": name, "evidence": evidence
+                    })
+    if state.get("system_recovery"):
+        problem_evidence.append({
+            "owner": "Intelligent Brain",
+            "source": "SYSTEM_RECOVERY",
+            "evidence": state["system_recovery"],
+        })
+    suggestion_sources = []
+    for name, assessment_record in state["assessments"].items():
+        for suggestion in assessment_record.get("recommendations", []):
+            suggestion_sources.append({"engineer": name, "suggestion": suggestion})
+    return {
+        "task_id": task_id,
+        "task": state["task"],
+        "status": state["status"],
+        "completion_table": rows,
+        "history": state["history"],
+        "report_data": {
+            "existing_feature_sources": {
+                name: state["assessments"].get(name, {}).get("findings", [])
+                for name in ENGINEERS
+            },
+            "update_feature_prompt": state["task"],
+            "engineer_summary": engineer_summary,
+            "testing_summary": qa_summary,
+            "execution_summary": execution_evidence,
+            "problem_evidence": problem_evidence,
+            "suggestion_sources": suggestion_sources,
+            "raw_assessments": state["assessments"],
+            "raw_engineer_results": state.get("engineer_results", {}),
+            "raw_qa_results": qa_summary,
+            "system_recovery": state.get("system_recovery"),
+            "reporting_contract": "Render the exact Task Final Report sections and table required by protected AGENTS.md. Derive each feature row from the actual task and evidence; mark unavailable values; never invent metrics or claim unresolved problems are solved."
+        },
+    }
 
 
 
