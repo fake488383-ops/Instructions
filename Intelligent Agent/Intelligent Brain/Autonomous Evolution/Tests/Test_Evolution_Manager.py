@@ -53,7 +53,7 @@ class EvolutionManagerTests(unittest.TestCase):
     def test_cannot_integrate_before_both_qa_pass(self):
         request_id = self._advance_to_qa()
         manifest = {"name": "TestCapability", "module": "capability", "version": "1.0.0",
-                    "entrypoint": "run", "test_command": "python -m unittest", "source_hash": "sha256:test"}
+                    "entrypoint": "run", "test_command": "python -m unittest", "source_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
         with self.assertRaises(ValueError):
             manager.integrate(request_id, manifest)
 
@@ -64,7 +64,7 @@ class EvolutionManagerTests(unittest.TestCase):
         manager.record_qa(request_id, "QA Automation Engineer", "PASS", evidence)
         manager.record_qa(request_id, "QA Testing Engineer", "PASS", evidence)
         manifest = {"name": "TestCapability", "module": "capability", "version": "1.0.0",
-                    "entrypoint": "run", "test_command": "python -m unittest", "source_hash": "sha256:test"}
+                    "entrypoint": "run", "test_command": "python -m unittest", "source_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
         result = manager.integrate(request_id, manifest)
         self.assertEqual(result["status"], "ACTIVE")
         self.assertEqual(manager.capability_status()["active_capabilities"][0]["name"], "TestCapability")
