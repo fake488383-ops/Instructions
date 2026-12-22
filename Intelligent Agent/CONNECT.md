@@ -10,6 +10,7 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | create_readiness_plan | Explicitly create a fresh READINESS_ONLY run when a deliberate reset is required. |
 | get_readiness_next | Return all dependency-ready actions in a parallel wave plus any owner-routed recovery state. |
 | get_readiness_status | Read readiness gate, all check attempts and full evidence history. |
+| reuse_readiness_cache | Reuse only the static Engineer profile inventory result when both Git revision and environment fingerprint exactly match. |
 | record_runtime_check | Persist actual host-observed readiness evidence. |
 | submit_task | Create a normal development task and dispatch 25 assessments. |
 | submit_engineer_assessment | Record Engineer decision and Engineer-owned technical plan. |
@@ -57,7 +58,7 @@ For PASS on MCP connection, workspace environment and 25-Engineer activation, re
 
 ## Parallelism, targeted recovery and evidence reuse
 
-Readiness checks are dependency-aware: checks with satisfied prerequisites are returned together in one parallel wave. The Brain never serializes unrelated checks. A failed check is retried only by its owner after diagnosis; successful unrelated checks remain PASS. A dependency failure holds only its downstream checks. Live MCP, host permissions, Engineer activation and QA execution evidence must be fresh for every startup and are never treated as cached PASS. Reusable intermediate analysis may be reused only when its source revision, environment fingerprint and relevant tool/dependency versions are identical; a cache hit never replaces a required live check.
+Readiness checks are dependency-aware: checks with satisfied prerequisites are returned together in one parallel wave. The Brain never serializes unrelated checks. A failed check is retried only by its owner after diagnosis; successful unrelated checks remain PASS. A dependency failure holds only its downstream checks. Live MCP, host permissions, Engineer activation and QA execution evidence must be fresh for every startup and are never treated as cached PASS. The only readiness PASS cache currently permitted is the static `engineer_profiles` inventory check, and only when the Git source revision and environment fingerprint both exactly match. The IDE Agent may call `reuse_readiness_cache` after the workspace check; a miss means perform the full profile inspection. A cache hit never replaces a required live check.
 
 ## Failure ownership and recovery
 
