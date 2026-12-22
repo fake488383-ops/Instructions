@@ -54,6 +54,32 @@ async def record_runtime_check(check_id: str, result: str, evidence: dict[str, A
         "check_id": check_id, "result": result, "evidence": evidence
     })
 
+
+@mcp.tool()
+async def request_tool(
+    tool_id: str, package: str, version: str, requested_by: str, reason: str
+) -> dict[str, Any]:
+    """Ask Intelligent Brain to install a pinned Python package into the shared Tools folder."""
+    return await forward("POST", "/tools/requests", {
+        "tool_id": tool_id, "package": package, "version": version,
+        "requested_by": requested_by, "reason": reason
+    })
+
+@mcp.tool()
+async def retry_tool_install(request_id: str) -> dict[str, Any]:
+    """Retry a previously failed Brain-managed tool installation."""
+    return await forward("POST", "/tools/install", {"request_id": request_id})
+
+@mcp.tool()
+async def get_tool_registry() -> dict[str, Any]:
+    """List centrally installed tools and their shared folder paths."""
+    return await forward("GET", "/tools/registry")
+
+@mcp.tool()
+async def get_tool_request_status(request_id: str) -> dict[str, Any]:
+    """Read the persistent state and installation evidence for one tool request."""
+    return await forward("GET", "/tools/requests/" + request_id.strip())
+
 @mcp.tool()
 async def submit_task(task: str, project_root: str = "") -> dict[str, Any]:
     """Create a task and receive independent assessment dispatch for all 25 Engineers."""
