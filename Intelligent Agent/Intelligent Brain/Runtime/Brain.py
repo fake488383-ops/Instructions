@@ -244,6 +244,8 @@ def engineer_result(task_id, engineer, result, evidence):
             raise ValueError("Engineer is not APPLICABLE for implementation.")
         if s["clearances"][engineer]["status"] != "READY_TO_START":
             raise ValueError("Engineer has no READY_TO_START clearance. Check dependencies first.")
+        if s["repair_owner"] and s["repair_owner"] != engineer:
+            raise ValueError("Only the assigned repair owner may work while repair is open.")
         if s["status"] not in (
             "IMPLEMENTATION_READY", "IMPLEMENTATION_IN_PROGRESS", "REPAIR_REQUIRED"
         ):
@@ -258,7 +260,7 @@ def engineer_result(task_id, engineer, result, evidence):
             s["repair_owner"], s["status"] = engineer, "REPAIR_REQUIRED"
             s["clearances"][engineer] = {"status": "READY_TO_START", "repair": True, "at": now()}
         elif result == "IN_PROGRESS":
-            s["status"] = "IMPLEMENTATION_IN_PROGRESS"
+            s["status"] = "REPAIR_REQUIRED" if s["repair_owner"] == engineer else "IMPLEMENTATION_IN_PROGRESS"
         else:
             s["repair_owner"] = None
             applicable = [n for n in DOMAIN_ENGINEERS if s["assessments"][n]["decision"] == "APPLICABLE"]
