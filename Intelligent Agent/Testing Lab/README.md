@@ -6,7 +6,7 @@ Yeh Testing Lab GitHub Codespaces mein Intelligent Agent framework ki isolated v
 
 1. GitHub par `fake488383-ops/Instructions` repository open karein.
 2. `Code` > `Codespaces` > `New with options` select karein.
-3. Branch `main) select karein aur available machine type mein 2-core option choose karein.
+3. Branch `main` select karein aur available machine type mein 2-core option choose karein.
 4. Dev container ke liye default option rehne dein. Is repository ke root mein koi devcontainer config add nahi ki gayi, taake root clean rahe.
 5. `Create codespace` par click karein.
 
