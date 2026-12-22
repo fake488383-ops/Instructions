@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "Autonomous Evolution" / "Capability_Runtime.py"
+MODULE_PATH = Path(__file__).resolve().parents[1] / "Capabilities" / "Capability_Runtime.py"
 SPEC = importlib.util.spec_from_file_location("brain_capability_runtime_test", MODULE_PATH)
 runtime = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runtime)
@@ -17,7 +17,7 @@ class CapabilityRuntimeTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         runtime.BRAIN_DIR = self.root
         runtime.REGISTRY_PATH = self.root / "Capability_Registry.json"
-        self.source = self.root / "Autonomous Evolution" / "RuntimeTest.py"
+        self.source = self.root / "Capabilities" / "RuntimeTest.py"
         self.source.parent.mkdir(parents=True)
         self.source.write_text(
             'CAPABILITY = "RuntimeTest"\nDOMAIN = "Intelligent Brain"\ndef run(value):\n    return {"value": value}\n',

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "Autonomous Evolution" / "Evolution_Manager.py"
+MODULE_PATH = Path(__file__).resolve().parents[1] / "Capabilities" / "Evolution_Manager.py"
 SPEC = importlib.util.spec_from_file_location("brain_evolution_manager_test", MODULE_PATH)
 manager = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(manager)
@@ -17,7 +17,7 @@ class EvolutionManagerTests(unittest.TestCase):
         manager.BRAIN_DIR = root
         manager.DB_PATH = root / "Runtime" / "brain_evolution.sqlite3"
         manager.REGISTRY_PATH = root / "Capability_Registry.json"
-        self.capability_source = root / "Autonomous Evolution" / "TestCapability.py"
+        self.capability_source = root / "Capabilities" / "TestCapability.py"
         self.capability_source.parent.mkdir(parents=True, exist_ok=True)
         self.capability_source.write_text('CAPABILITY = "TestCapability"\nDOMAIN = "Intelligent Brain"\ndef run():\n    return {"ok": True}\n', encoding="utf-8")
         self.source_hash = hashlib.sha256(self.capability_source.read_bytes()).hexdigest()
