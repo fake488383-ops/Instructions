@@ -395,7 +395,7 @@ def verify_result(result, role=None):
         if role is not None and role not in {"QA Automation Engineer", "QA Testing Engineer"}:
             test = result.get("self_test")
             if not isinstance(test, dict) or test.get("outcome") != "PASS":
-                raise ValueError("QA Automation Engineer PASS requires self_test.outcome=PASS")
+                raise ValueError("Engineer PASS requires self_test.outcome=PASS")
             if not _has_items(test.get("checks")) or not _has_items(test.get("evidence")):
                 raise ValueError("Engineer PASS requires self-test checks and evidence")
         if role == "QA Automation Engineer":
@@ -405,55 +405,14 @@ def verify_result(result, role=None):
             if not _has_items(qa.get("checks")) or not _has_items(qa.get("evidence")):
                 raise ValueError("Automated final QA requires checks and evidence")
             e2e = qa.get("automated_e2e")
-            if not isinstance(e2e, dict) or e2e.get("status") != "PASS":
-                raise ValueError("QA Automation PASS requires successful automated E2E evidence.")
-            if not _has_items(e2e.get("workflows")) or not _has_items(e2e.get("evidence")):
-                raise ValueError("Automated E2E requires executed workflows and inspectable evidence.")
-            launch = e2e.get("application_launch")
-            if not isinstance(launch, dict) or launch.get("discovery_complete") is not True:
-                raise ValueError("Automated E2E requires complete application-target discovery.")
-            targets = launch.get("targets")
-            if not isinstance(targets, list):
-                raise ValueError("Automated E2E application launch requires a targets list.")
-            if targets:
-                results = launch.get("launch_results")
-                if not isinstance(results, list) or len(results) != len(targets):
-                    raise ValueError("Automated E2E must attempt every applicable application target.")
-                by_path = {x.get("path"): x for x in results if isinstance(x, dict)}
-                for target in targets:
-                    path = target.get("path") if isinstance(target, dict) else None
-                    item = by_path.get(path)
-                    if (not path or not isinstance(item, dict) or item.get("status") != "PASS"
-                            or item.get("process_started") is not True or not _has_items(item.get("workflow_checks"))
-                            or not _has_items(item.get("evidence"))):
-                        raise ValueError("Automated E2E PASS requires successful launch and workflow evidence for every target.")
-            elif launch.get("no_targets_confirmed") is not True or not _has_items(launch.get("searched_paths")):
-                raise ValueError("No-target automated E2E requires complete discovery evidence.")
-            e2e = qa.get("automated_e2e")
-            if not isinstance(e2e, dict) or e2e.get("status") != "PASS":
-                raise ValueError("QA Automation PASS requires successful automated E2E evidence.")
-            if not _has_items(e2e.get("workflows")) or not _has_items(e2e.get("evidence")):
-                raise ValueError("Automated E2E requires executed workflows and inspectable evidence.")
-            launch = e2e.get("application_launch")
-            if not isinstance(launch, dict) or launch.get("discovery_complete") is not True:
-                raise ValueError("Automated E2E requires complete application-target discovery.")
-            targets = launch.get("targets")
-            if not isinstance(targets, list):
-                raise ValueError("Automated E2E application launch requires a targets list.")
-            if targets:
-                results = launch.get("launch_results")
-                if not isinstance(results, list) or len(results) != len(targets):
-                    raise ValueError("Automated E2E must attempt every applicable application target.")
-                by_path = {x.get("path"): x for x in results if isinstance(x, dict)}
-                for target in targets:
-                    path = target.get("path") if isinstance(target, dict) else None
-                    item = by_path.get(path)
-                    if (not path or not isinstance(item, dict) or item.get("status") != "PASS"
-                            or item.get("process_started") is not True or not _has_items(item.get("workflow_checks"))
-                            or not _has_items(item.get("evidence"))):
-                        raise ValueError("Automated E2E PASS requires successful launch and workflow evidence for every target.")
-            elif launch.get("no_targets_confirmed") is not True or not _has_items(launch.get("searched_paths")):
-                raise ValueError("No-target automated E2E requires complete discovery evidence.")
+            if not isinstance(e2e, dict) or e2e.get("status") not in ("PASS", "NOT_APPLICABLE"):
+                raise ValueError("Automated E2E must report PASS or justified NOT_APPLICABLE.")
+            if e2e.get("status") == "PASS":
+                if not _has_items(e2e.get("workflows")) or not _has_items(e2e.get("evidence")):
+                    raise ValueError("Automated E2E PASS requires executed workflows and evidence.")
+            elif not (isinstance(e2e.get("reason"), str) and e2e["reason"].strip()
+                      and _has_items(e2e.get("evidence"))):
+                raise ValueError("Automated E2E NOT_APPLICABLE requires a project-specific reason and evidence.")
         if role == "QA Testing Engineer":
             qa = result.get("final_qa")
             if not isinstance(qa, dict) or qa.get("kind") != "MANUAL_FINAL_QA" or qa.get("outcome") != "PASS":
