@@ -1288,6 +1288,13 @@ def submit_tool_install_result(request_id, result, evidence):
         if exit_code != 0:
             raise ValueError("INSTALLED requires installation command exit_code=0.")
         expected_path = "Intelligent Agent/Tools/" + state["tool_id"]
+        expected_absolute_path = str((TOOLS_DIR / state["tool_id"]).resolve())
+        expected_package_spec = state["package"] + "==" + state["version"]
+        if not any(expected_package_spec in command and expected_absolute_path in command for command in commands):
+            raise ValueError("Executed command evidence must show the exact pinned package installed into its shared Tools/<tool-id> directory.")
+        manifest_artifact = expected_path + "/intelligent-tool.json"
+        if manifest_artifact not in artifacts:
+            raise ValueError("Installation evidence must include the tool folder intelligent-tool.json manifest.")
         if details.get("installed_path") != expected_path:
             raise ValueError("Installed tool must be located inside its exact shared Tools/<tool-id> folder.")
         if details.get("package_version") != state["version"]:
