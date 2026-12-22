@@ -378,11 +378,12 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(contract["executor"], "Connected IDE AI Agent (Kilo Code)")
         self.assertIn(str(brain.TOOLS_DIR / "pytest-tool"), " ".join(contract["command"]))
         self.assertEqual(brain.tool_request_status(result["request_id"])["status"], "AWAITING_HOST_INSTALL")
+        install_command = " ".join(contract["command"])
+        invocation_command = "python -c 'import pytest; print(pytest.__version__)'"
 
         evidence = {
             "summary": "Kilo Code installed and invoked pytest successfully.",
-            "commands": ["python -m pip install --only-binary=:all: --target Tools/pytest-tool pytest==8.3.5",
-                         "python -c 'import pytest; print(pytest.__version__)'"],
+            "commands": [install_command, invocation_command],
             "exit_code": 0,
             "artifacts": ["Intelligent Agent/Tools/pytest-tool/intelligent-tool.json",
                           "Intelligent Agent/Tools/pytest-tool/install-verification.log"],
@@ -391,7 +392,7 @@ class WorkflowTests(unittest.TestCase):
                 "package_version": "8.3.5",
                 "invocation": {
                     "status": "PASS",
-                    "command": "python -c 'import pytest; print(pytest.__version__)'",
+                    "command": invocation_command,
                     "result": "8.3.5"
                 }
             }
@@ -407,11 +408,13 @@ class WorkflowTests(unittest.TestCase):
             "pytest-tool", "pytest", "8.3.5", "QA Automation Engineer", "Need pytest"
         )
         invocation_command = "python -c \"import pytest; print(pytest.__version__)\""
+        install_command = " ".join(first["execution_contract"]["command"])
         evidence = {
             "summary": "Installed and invoked pytest.",
-            "commands": ["python -m pip install pytest==8.3.5", invocation_command],
+            "commands": [install_command, invocation_command],
             "exit_code": 0,
-            "artifacts": ["Intelligent Agent/Tools/pytest-tool/install.log"],
+            "artifacts": ["Intelligent Agent/Tools/pytest-tool/intelligent-tool.json",
+                          "Intelligent Agent/Tools/pytest-tool/install.log"],
             "details": {
                 "installed_path": "Intelligent Agent/Tools/pytest-tool",
                 "package_version": "8.3.5",
