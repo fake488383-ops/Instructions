@@ -215,6 +215,10 @@ def test_manual_qa_requires_manual_final_qa():
         "final_qa": {
             "kind": "MANUAL_FINAL_QA", "outcome": "PASS",
             "checks": ["launch and UI workflow"], "evidence": ["artifacts/ui-test-notes.txt"],
+            "application_launch": {
+                "discovery_complete": True, "targets": [], "no_targets_confirmed": True,
+                "searched_paths": ["workspace/**"]
+            }
         },
     }
     assert verify_result(result, "QA Testing Engineer")["valid"]
