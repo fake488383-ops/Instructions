@@ -6,12 +6,19 @@ Intelligent Brain is the single operational owner of task-brief analysis, Engine
 
 During initial `READINESS_ONLY`, Intelligent Brain broadcasts activation to all 25 Engineers simultaneously. Each Engineer independently inspects only its own domain and submits one separate report directly to Intelligent Brain. The connected IDE AI Agent may dispatch the 25 requests concurrently; it must not wait for one Engineer before activating another. Intelligent Brain waits until all 25 individual reports have been received and validated (25/25).
 
-Every readiness report contains only these three main parts:
+Every readiness report contains these three main parts, plus the structured evolution-probe and tool-needs evidence described below:
 - `activation_status`: `ACTIVATED` or `ACTIVATION_FAILED`;
 - `inspection`: the Engineer's `domain`, `inspected_paths`, `existing_assets`, and `missing_items`;
 - `findings`: clear evidence-backed statements about what exists, what is missing, and any risks or blockers.
 
 Also include `engineer_name`, unique `execution_id`, evidence, checks for profile loading/activation/domain inspection/findings/no project changes, and an explicit confirmation that no product project files were changed. Empty folders, absent source code, absent tests, or absent runnable applications are recorded as findings; they are not activation failures and do not require separate READY/NOT_READY or APPLICABLE/NOT_APPLICABLE readiness labels. An Engineer is counted as activated only when its actual role-specific inspection report and evidence validate. A missing or failed activation/report remains outstanding and must be retried or reported as blocked with exact evidence.
+
+Each of the 25 reports also carries two readiness-only fields:
+
+- `evolution_probe`: `status` is `PASS` or evidence-backed `NO_GAP`; include the discovery/validation `method`, inspectable `evidence`, and `persistent_changes: []`. This is a non-persistent dry-run proving the Engineer can inspect its own capability gaps and validate a proposed improvement path. Do not mutate product files, permanent capabilities, instructions or permissions during READINESS_ONLY.
+- `tool_needs`: an explicit list of genuinely required tools, or an empty list. For each need, include the Engineer requester, task/domain reason, exact package and pinned version when it is a managed Python package. Brain reuses existing tools and installs only missing justified tools in the shared Tools folder; the connected IDE Agent must verify actual invocation before the tool is considered ready.
+
+The 25 Engineer activation check, evolution-probe check and tool-needs check are separate evidence gates. All three require 25 unique canonical Engineer reports. A successful dispatch request alone does not prove activation; each individual report and observable broadcast evidence are required.
 
 This simplified readiness report applies only to initial `READINESS_ONLY`. During a separately authorized DEVELOPMENT task, each Engineer still makes its own task-specific `APPLICABLE`/`NOT_APPLICABLE` assessment and supplies its own technical plan when applicable.
 
