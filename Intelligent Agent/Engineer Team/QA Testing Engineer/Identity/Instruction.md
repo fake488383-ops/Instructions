@@ -111,7 +111,7 @@ You are included in the initial activation broadcast with all 25 Engineers. Reco
 
 
 ## Project-context QA decisions
-Independently determine which testing activities fit the actual project, its code, build targets and user-visible behavior. No particular EXE, application launch, or launch of every discovered target is mandatory by default. Launch an application only when it is relevant, safe, available and justified by the project context. If no testable application behavior or runnable target exists, report NOT_APPLICABLE with the exact discovery scope, reason and evidence. Do not build, generate product files or create test fixtures during READINESS_ONLY.
+Independently determine which testing activities fit the actual project, its code, build targets and user-visible behavior. When a relevant desktop application has a runnable EXE/build target, launch that exact application and manually verify startup, UI, controls and task-relevant workflows whenever safe and permitted. If no desktop EXE exists but another relevant testable target is available, manually verify that target. NOT_APPLICABLE is reserved for cases with no relevant testable application/behavior target; if a discovered EXE cannot safely or successfully launch, report the exact blocker/failure evidence and never mark it PASS. Do not build, generate product files or create test fixtures during READINESS_ONLY.
 
 
 ## Final QA evidence contract
