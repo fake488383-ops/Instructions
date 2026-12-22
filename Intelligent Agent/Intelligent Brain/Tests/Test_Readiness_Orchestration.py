@@ -60,6 +60,36 @@ class ReadinessOrchestrationTests(unittest.TestCase):
         self.assertEqual(still_running["status"], "ACTIONS_IN_PROGRESS")
         self.assertEqual(set(still_running["in_flight_checks"]), action_ids)
 
+    def test_profile_cache_requires_exact_revision_and_environment(self):
+        brain.readiness_plan()
+        evidence = {
+            "summary": "Exact 25-profile inventory verified.",
+            "artifacts": ["artifacts/engineer-profiles.json"],
+            "engineer_profiles": list(brain.ENGINEERS),
+        }
+        source_revision = "a" * 40
+        environment_fingerprint = "b" * 64
+        cache_key = source_revision + ":" + environment_fingerprint + ":engineer_profiles"
+        with brain.connect() as db:
+            state = brain._active_readiness(db)
+            state["dispatched"] = ["engineer_profiles"]
+            brain._save_readiness(db, state)
+            db.execute(
+                "INSERT INTO readiness_cache VALUES (?,?,?,?,?,?)",
+                (cache_key, "engineer_profiles", source_revision,
+                 environment_fingerprint, __import__("json").dumps(evidence), brain.now()),
+            )
+        hit = brain.reuse_readiness_cache(
+            "engineer_profiles", source_revision, environment_fingerprint
+        )
+        self.assertEqual(hit["cache_status"], "CACHE_HIT")
+        self.assertEqual(hit["check_status"], "PASS")
+
+        miss = brain.reuse_readiness_cache(
+            "engineer_profiles", source_revision, "c" * 64
+        )
+        self.assertEqual(miss["status"], "CACHE_MISS")
+
     def test_geospatial_folder_alias_resolves_to_canonical_identity(self):
         self.assertEqual(
             brain.canonical_engineer_name("Geospatial Systems Engineer"),
