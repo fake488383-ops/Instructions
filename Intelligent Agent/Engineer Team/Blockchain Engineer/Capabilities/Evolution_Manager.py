@@ -1,79 +1,138 @@
-"""Autonomous Evolution for Blockchain Engineer; domain-specific, evidence-gated and non-self-modifying."""
+"""Evidence-backed learning store shared by the domain Engineer pattern.
+
+The connected IDE agent performs domain reasoning and authorized work. This
+module persists completed outcomes and validated lessons; it does not itself
+discover skills, execute tools, or grant permissions.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
 from pathlib import Path
-import importlib.util
-import json, sqlite3
+from typing import Any
 
-DOMAIN="Blockchain"
-CAPABILITIES = sorted(p.stem for p in Path(__file__).resolve().parent.glob('Self-*.py'))
-DOMAIN_PROFILE=["smart contract tests","consensus and transaction validation","contract debugging","gas optimization","protocol regression review"]
-MEMORY_DB=Path(__file__).resolve().parent / "evolution_memory.sqlite3"
-
-def _memory(context):
-    completed=context.get("completed_outcome")
-    if not isinstance(completed,dict): return {"saved":False,"reason":"No completed outcome supplied"}
-    task=completed.get("task",context.get("task")); outcome=completed.get("outcome"); status=completed.get("status")
-    if not isinstance(task,str) or not task.strip() or not isinstance(outcome,str) or not outcome.strip(): raise ValueError("Completed outcome requires task and outcome")
-    if status not in {"PASS","FAIL","PARTIAL","NO_CHANGE","BLOCKED"}: raise ValueError("Invalid completion status")
-    evidence=completed.get("evidence",[])
-    if status=="PASS" and not evidence: raise ValueError("PASS requires reproducible evidence")
-    MEMORY_DB.parent.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(str(context.get("memory_path",MEMORY_DB))) as db:
-        db.execute("CREATE TABLE IF NOT EXISTS experiences(id INTEGER PRIMARY KEY,task TEXT,outcome TEXT,status TEXT,evidence TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
-        db.execute("CREATE TABLE IF NOT EXISTS lessons(id INTEGER PRIMARY KEY,lesson TEXT,evidence TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
-        db.execute("CREATE TABLE IF NOT EXISTS performance(id INTEGER PRIMARY KEY,task TEXT,metrics TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
-        cur=db.execute("INSERT INTO experiences(task,outcome,status,evidence) VALUES(?,?,?,?)",(task,outcome,status,json.dumps(evidence)))
-        lessons=0
-        for item in context.get("validated_lessons",[]):
-            if isinstance(item,dict) and item.get("verified") is True and item.get("evidence"):
-                db.execute("INSERT INTO lessons(lesson,evidence) VALUES(?,?)",(item.get("lesson",""),json.dumps(item["evidence"]))); lessons+=1
-        metrics=context.get("performance_metrics")
-        if isinstance(metrics,dict) and metrics: db.execute("INSERT INTO performance(task,metrics) VALUES(?,?)",(task,json.dumps(metrics)))
-        return {"saved":True,"experience_id":cur.lastrowid,"verified_lessons_saved":lessons}
+DEFAULT_DB = Path(__file__).resolve().parent / "engineer_learning.sqlite3"
+VALID_STATUSES = {"PASS", "FAIL", "PARTIAL", "NO_CHANGE", "BLOCKED"}
 
 
-def run_capability(name, context):
-    """Load and execute one domain-owned capability module by its exact filename."""
-    if name not in CAPABILITIES:
-        raise ValueError(f"Unknown capability: {name}")
-    module_path = Path(__file__).resolve().parent / f"{name}.py"
-    if not module_path.is_file():
-        raise FileNotFoundError(f"Capability module missing: {module_path.name}")
-    spec = importlib.util.spec_from_file_location(f"_evolution_{DOMAIN}_{name}", module_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load capability module: {name}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    if getattr(module, "CAPABILITY", None) != name or getattr(module, "DOMAIN", None) != DOMAIN:
-        raise RuntimeError(f"Capability identity/domain validation failed: {name}")
-    return module.analyze(context)
-
-def run_evolution(context):
-    if not isinstance(context, dict):
-        raise TypeError("context must be a dictionary")
-    if context.get("domain", DOMAIN) != DOMAIN:
-        raise ValueError("Cross-domain Autonomous Evolution request rejected")
-    if not context.get("task") and not context.get("evidence"):
-        raise ValueError("Task or evidence is required")
-    selected = context.get("capabilities", CAPABILITIES)
-    if not isinstance(selected, list) or not selected:
-        raise ValueError("capabilities must be a non-empty list")
-    if len(set(selected)) != len(selected) or any(name not in CAPABILITIES for name in selected):
-        raise ValueError("Unknown or duplicate capability requested")
-    results = [run_capability(name, context) for name in selected]
-    valid = all(
-        item.get("domain") == DOMAIN
-        and item.get("capability") in selected
-        and item.get("execution_claimed") is False
-        for item in results
+def _connect(path: str | Path = DEFAULT_DB) -> sqlite3.Connection:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(str(target))
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS experiences (
+            id INTEGER PRIMARY KEY,
+            task TEXT NOT NULL,
+            outcome TEXT NOT NULL,
+            status TEXT NOT NULL,
+            evidence TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )"""
     )
-    saved = _memory(context)
-    return {
-        "domain": DOMAIN,
-        "status": "MODULES_EXECUTED" if valid else "VALIDATION_FAILED",
-        "modules_executed": [item["capability"] for item in results],
-        "domain_profile": DOMAIN_PROFILE,
-        "results": results,
-        "validation": {"valid": valid, "evidence_present": bool(context.get("evidence")), "execution_claimed": False},
-        "memory": saved,
-        "execution_boundary": "Capability modules perform bounded analysis and planning; connected IDE agent performs authorized implementation and actual tests."
-    }
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS lessons (
+            id INTEGER PRIMARY KEY,
+            lesson TEXT NOT NULL,
+            evidence TEXT NOT NULL,
+            context TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )"""
+    )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS performance (
+            id INTEGER PRIMARY KEY,
+            task TEXT NOT NULL,
+            metrics TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )"""
+    )
+    return db
+
+
+def record_experience(
+    task: str, outcome: str, status: str, evidence: list[str], *,
+    path: str | Path = DEFAULT_DB,
+) -> int:
+    """Persist a completed task; PASS is rejected without evidence."""
+    if not isinstance(task, str) or not task.strip():
+        raise ValueError("task must be a non-empty string")
+    if not isinstance(outcome, str) or not outcome.strip():
+        raise ValueError("outcome must be a non-empty string")
+    if status not in VALID_STATUSES:
+        raise ValueError("unsupported task status")
+    if not isinstance(evidence, list) or any(not isinstance(x, str) or not x.strip() for x in evidence):
+        raise ValueError("evidence must be a list of non-empty references")
+    if status == "PASS" and not evidence:
+        raise ValueError("PASS requires reproducible evidence")
+    with _connect(path) as db:
+        cursor = db.execute(
+            "INSERT INTO experiences(task,outcome,status,evidence) VALUES(?,?,?,?)",
+            (task.strip(), outcome.strip(), status, json.dumps(evidence)),
+        )
+        return int(cursor.lastrowid)
+
+
+def record_validated_lesson(
+    lesson: str, evidence: list[str], *,
+    context: dict[str, Any] | None = None,
+    path: str | Path = DEFAULT_DB,
+) -> int:
+    """Persist only lessons accompanied by inspectable evidence."""
+    if not isinstance(lesson, str) or not lesson.strip():
+        raise ValueError("lesson must be a non-empty string")
+    if not isinstance(evidence, list) or not evidence or any(not isinstance(x, str) or not x.strip() for x in evidence):
+        raise ValueError("a validated lesson requires non-empty evidence references")
+    with _connect(path) as db:
+        cursor = db.execute(
+            "INSERT INTO lessons(lesson,evidence,context) VALUES(?,?,?)",
+            (lesson.strip(), json.dumps(evidence), json.dumps(context or {}, ensure_ascii=False)),
+        )
+        return int(cursor.lastrowid)
+
+
+def record_performance(
+    task: str, metrics: dict[str, Any], *,
+    path: str | Path = DEFAULT_DB,
+) -> int:
+    if not isinstance(task, str) or not task.strip() or not isinstance(metrics, dict) or not metrics:
+        raise ValueError("task and non-empty metrics are required")
+    with _connect(path) as db:
+        cursor = db.execute(
+            "INSERT INTO performance(task,metrics) VALUES(?,?,?)",
+            (task.strip(), json.dumps(metrics, ensure_ascii=False)),
+        )
+        return int(cursor.lastrowid)
+
+
+def get_verified_lessons(
+    *, limit: int = 100, path: str | Path = DEFAULT_DB,
+) -> list[dict[str, Any]]:
+    if not isinstance(limit, int) or limit < 1:
+        raise ValueError("limit must be a positive integer")
+    with _connect(path) as db:
+        rows = db.execute(
+            "SELECT id,lesson,evidence,context,created_at FROM lessons ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [
+        {"id": row[0], "lesson": row[1], "evidence": json.loads(row[2]),
+         "context": json.loads(row[3]), "created_at": row[4]}
+        for row in rows
+    ]
+
+
+def get_experiences(
+    *, limit: int = 100, path: str | Path = DEFAULT_DB,
+) -> list[dict[str, Any]]:
+    if not isinstance(limit, int) or limit < 1:
+        raise ValueError("limit must be a positive integer")
+    with _connect(path) as db:
+        rows = db.execute(
+            "SELECT id,task,outcome,status,evidence,created_at FROM experiences ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [
+        {"id": row[0], "task": row[1], "outcome": row[2], "status": row[3],
+         "evidence": json.loads(row[4]), "created_at": row[5]}
+        for row in rows
+    ]
