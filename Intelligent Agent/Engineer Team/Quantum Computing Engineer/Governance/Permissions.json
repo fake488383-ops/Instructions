@@ -26,7 +26,7 @@
     "self_validate",
     "self_improve_own_instruction",
     "update_own_capabilities",
-    "request_shared_tool_installation",
+    "request_tool",
     "coordinate_cross_domain",
     "report_results"
   ],
