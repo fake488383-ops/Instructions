@@ -72,7 +72,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {
                 "status": "healthy", "service": "intelligent-brain",
                 "workflow_controller": "ready", "engineer_count": len(Brain.ENGINEERS),
-                "assessment_gate": "25/25", "qa_sequence": [Brain.QA_AUTO, Brain.QA_TEST],
+                "assessment_gate": "25/25", "readiness_dispatcher": "available",
+                "readiness_check_count": len(Brain.READINESS_CHECKS),
+                "qa_sequence": [Brain.QA_AUTO, Brain.QA_TEST],
                 "execution_boundary": "connected IDE agent executes; Brain coordinates",
             })
         elif path.startswith("/tasks/") and path.endswith("/report"):
