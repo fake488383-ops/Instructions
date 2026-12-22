@@ -353,3 +353,18 @@ There is no fixed retry-count limit for recoverable failures. Do not blindly rep
 If Intelligent Brain itself cannot start, the connected IDE AI Agent performs restricted bootstrap recovery using already available authorized host capabilities, then returns control to the restored Brain for full verification. If MCP is unavailable, use only an already available authorized alternate channel to restore it; never claim an unavailable operation succeeded. If a required credential, permission, capability, hardware resource or external service is genuinely unavailable, or further action would be unsafe, preserve the state as BLOCKED with exact evidence, the intervention required and resumable checkpoints. This is the only reason to pause before PASS; never fabricate success or silently abandon the loop.
 
 Internal FAIL reports are recovery evidence, not the final user response. The user receives READY only after all mandatory checks pass, or a truthful BLOCKED report when a genuine hard blocker prevents further authorized progress.
+
+
+## Autonomous Evolution — Brain self-improvement lifecycle
+
+The Brain owns a persistent Autonomous Evolution subsystem under Autonomous Evolution/. It discovers evidence-backed capability gaps, stores proposals, enforces the 25/25 Engineer assessment gate, coordinates implementation through the connected IDE AI Agent, validates real test evidence, requires independent PASS from QA Automation and QA Testing, and only then registers a capability as active. Monitoring and owner-routed recovery handle later regressions.
+
+- Evolution Manager persists requests in Runtime/brain_evolution.sqlite3 and active capability metadata in Autonomous Evolution/Capabilities/Registry.json.
+- The subsystem includes Discovery, Development, Validation, Integration, Monitoring and Recovery modules, plus Autonomous_System_Recovery.
+- Brain does not directly edit its own source or execute host commands. The connected IDE AI Agent executes authorized changes; Brain governs the lifecycle and evidence.
+- Every self-evolution implementation request activates all 25 Engineers for independent assessment before implementation. Only relevant domain Engineers implement; both QA Engineers independently verify.
+- Capability changes remain inside Intelligent Agent/Intelligent Brain/. AGENTS.md is permanently protected.
+- The Brain API exposes /evolution/* routes and the MCP gateway forwards evolution tools without owning orchestration.
+- READINESS_ONLY now includes brain_autonomous_evolution. It must verify the manager, test suite and live MCP tools before the framework can be declared ready.
+
+The lifecycle code and API/MCP wiring have been committed, but runtime tests, live Brain API calls and Kilo Code tool invocation have not yet been executed in the user's environment. Do not describe Autonomous Evolution as fully operational until that live verification passes.
