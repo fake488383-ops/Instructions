@@ -98,7 +98,7 @@ Brain must not:
 
 - Every one of the 25 live Engineer activation reports must include `domain_readiness_checks`; an Engineer with no additional domain verification must explicitly submit an empty list.
 - A proposed check must have a unique ID prefixed with `domain_<engineer_slug>_`, a title, an actionable verification instruction and non-empty evidence references. Each Engineer may submit no more than 10 proposals in one readiness run.
-- The Engineer that proposes a check remains its owner and must execute it and submit the result/evidence. QA Engineers own QA-specific checks.
+- The Engineer that proposes a check remains its owner and must execute it and submit the result/evidence. QA Engineers own QA-specific checks. A dynamic check PASS requires matching owner, executor, session ID, actual commands, zero exit code, inspectable artifacts and named PASS checks in `details.domain_check_execution`; a proposal or test plan is never proof of execution.
 - After validating all 25 reports, Brain registers valid proposals as additional pending checks, includes them in dependency-aware parallel waves and tracks their evidence. Brain may reject malformed/duplicate proposals but must not invent checks or perform the project inspection.
 - The fixed baseline remains mandatory; dynamic checks extend it and cannot replace or bypass any baseline gate.
 
