@@ -115,7 +115,7 @@ For the first connected run, perform READINESS_ONLY verification. This is a fram
 2. **Workspace environment:** actual project root, runtime paths and authorized workspace boundaries.
 3. **Brain runtime:** imports, API health, persistent state and readiness/task entry points.
 4. **Internal verification:** real evidence validation, state persistence, workflow gates and recovery ownership checks.
-5. **Brain autonomous evolution:** manager, evolution tests, 25/25 assessment and QA lifecycle/tool integration availability.
+5. **Brain autonomous evolution:** manager, evolution tests, a non-persistent capability-discovery/proposal-planning probe, 25/25 assessment and QA lifecycle/tool integration availability.
 6. **Engineer profiles:** exactly 25 canonical profiles and their instruction/capability entry points.
 7. **Engineer activation:** one parallel broadcast and 25 unique individual ACTIVATED reports with observable broadcast evidence.
 8. **Engineer autonomous evolution:** all 25 Engineers run a non-persistent capability-discovery/validation probe or submit evidence-backed NO_GAP. No permanent capability, instruction, permission or product change is allowed during READINESS_ONLY.
