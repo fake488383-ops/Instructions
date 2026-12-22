@@ -244,8 +244,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse(plan_result["safety"]["development_task_created"])
         self.assertEqual(len(plan_result["checks"]), 11)
 
+        check_ids = [check["id"] for check in plan_result["checks"]]
+        self.assertNotIn("brain_plan_generation_no_execution", check_ids)
         action = brain.readiness_next()
-        self.assertEqual(action["check_id"], "brain_plan_generation_no_execution")
+        self.assertEqual(action["check_id"], "mcp_live_connection")
         with self.assertRaises(ValueError):
             brain.record_runtime_check(
                 action["check_id"], "PASS",
@@ -265,6 +267,16 @@ class WorkflowTests(unittest.TestCase):
                     {"engineer": name, "activation_status": "ACTIVATED"}
                     for name in brain.ENGINEERS
                 ]
+            if check["id"] == "qa_automation":
+                evidence["details"]["test_suites"] = [{
+                    "suite": "Intelligent Agent framework", "total": 39,
+                    "passed": 39, "failed": 0, "errors": 0, "exit_code": 0
+                }]
+            if check["id"] == "qa_testing_build":
+                evidence["details"]["application_discovery"] = {
+                    "complete": True, "targets": [], "searched_paths": ["workspace/**"],
+                    "no_targets_confirmed": True
+                }
             brain.record_runtime_check(check["id"], "PASS", evidence)
 
         self.assertEqual(brain.readiness_status()["status"], "READY")
