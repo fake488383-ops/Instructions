@@ -25,6 +25,31 @@ This simplified readiness report applies only to initial `READINESS_ONLY`. Durin
 ## Mandatory 25/25 assessment gate
 All 25 Engineers first submit independent assessments containing their own APPLICABLE/NOT_APPLICABLE decision, domain findings, risks, missing requirements and improvement proposals. Every APPLICABLE Engineer must include a non-empty `technical_plan` that it created for its own domain; NOT_APPLICABLE Engineers submit a rationale and no implementation plan. Intelligent Brain validates and coordinates these independent decisions/plans but must not author or override them. No implementation begins until all 25 independent assessments are collected and validated (25/25 global start gate). After that gate, each APPLICABLE Domain Engineer still requires its own dependency-based READY_TO_START clearance. An APPLICABLE Domain Engineer may begin only its own deliverable after its valid domain plan and dependency declaration are accepted and Intelligent Agent issues `READY_TO_START` clearance for that deliverable. Only APPLICABLE Domain Engineers follow their own plans and implement.
 
+## Standard execution model — Hybrid Parallel Workflow
+
+This is the required workflow for every normal development task. It is parallel by default and dependency-aware; it is not a 25-step sequential pipeline.
+
+1. **One task broadcast:** Intelligent Brain sends the same task brief, constraints, acceptance criteria and project context to all 25 Engineers concurrently.
+2. **Fast independent assessment:** Each Engineer immediately inspects only its own domain and returns one concise, evidence-backed assessment: APPLICABLE, REVIEW_ONLY or NOT_APPLICABLE; findings, risks, missing requirements, planned files and explicit execution dependencies where applicable. Brain validates reports as they arrive and updates the task state immediately. Do not wait to begin report validation or dependency analysis. However, no implementation starts before the complete, validated 25/25 gate.
+3. **Parallel start after the gate:** As soon as 25/25 is valid, Intelligent Agent submits READY_TO_START clearance requests concurrently for every APPLICABLE Engineer whose declared dependencies are already PASS. Do not request or grant clearance one Engineer at a time. All independent, non-conflicting deliverables start together.
+4. **Dependency waves only where needed:** An Engineer with unfinished declared prerequisites waits; unrelated ready Engineers continue. When a prerequisite reports PASS, immediately request clearance for its waiting dependants. Never make an independent Engineer wait for an unrelated deliverable.
+5. **File ownership and integration:** Before dispatch, validate planned-file ownership. Overlapping planned files must be resolved by the Engineers through revised domain-owned plans before either writes the conflicting file. Integrate completed independent deliverables as they finish; do not wait for unrelated work to finish before integrating safe, non-conflicting results.
+6. **Self-test and compact progress:** Each implementing Engineer performs its own focused tests and submits concise progress/evidence updates. Brain tracks completion centrally; do not generate long narrative reports for every small step.
+7. **Independent final QA:** After all APPLICABLE deliverables and their self-tests pass, run QA Automation and QA Testing as separate independent QA gates. Each chooses checks appropriate to the actual task and reports evidence to Brain.
+8. **Targeted repair loop:** A QA or Engineer failure is routed to the exact owning Domain Engineer. Only that owner repairs and self-tests the affected deliverable; unrelated completed work is preserved. Re-run affected tests plus relevant regression checks, then repeat the required independent QA gates. A SYSTEM/infrastructure failure is routed to Intelligent Brain, with authorized host execution by the connected IDE AI Agent.
+9. **Completion:** Finish only when all APPLICABLE deliverables pass, all required dependencies are satisfied, both required QA gates pass, and Brain validates fresh evidence. Report one concise Task Final Report.
+
+### Concurrency and recovery rules
+
+- The 25/25 assessment gate is mandatory; it must never be bypassed to gain speed.
+- Parallelize independent assessments, READY_TO_START requests, implementation deliverables, Engineer self-tests and independent checks. Use bounded concurrency based on available host resources.
+- Serialize only genuine dependencies, conflicting file ownership, shared non-concurrent resources or safety constraints.
+- A failure by one Engineer must not globally pause unrelated Engineers. Maintain independent repair ownership per affected Engineer; permit already-cleared unrelated deliverables to continue.
+- Do not restart the whole task, repeat successful work, reset the task database or rerun every test for a localized defect. Preserve checkpoints and successful evidence; rerun the smallest affected test set plus justified regression coverage.
+- Do not blindly retry an unchanged failed action. Change the diagnosis/strategy, apply operation timeouts/backoff and detect no-progress loops.
+- QA findings are routed by Intelligent Brain, not by QA Engineers. QA never repairs product code or directly assigns another Engineer.
+- Keep the existing single Brain orchestrator, 25 canonical Engineers, thin MCP gateway, domain ownership and protected-file rules. This workflow adds no extra Engineer or orchestration service.
+
 ## Domain Engineer reports
 Each selected Domain Engineer submits a structured report through MCP tool `submit_engineer_report`:
 - `task_id`, `engineer_name`, `status`
