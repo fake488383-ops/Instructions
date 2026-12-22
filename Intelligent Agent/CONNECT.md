@@ -19,8 +19,9 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | submit_system_recovery_result | Record actual host-executed progress and verification for Brain-owned infrastructure recovery. |
 | get_task_status | Read task state. |
 | get_task_report | Read Task Final Report plus consolidated Engineer, QA, execution, problem and suggestion evidence for exact report rendering. |
-| request_tool | Request a pinned Python package; Brain installs it into the shared Tools folder. |
-| retry_tool_install | Retry a failed Brain-managed installation. |
+| request_tool | Validate a pinned package request and return a Kilo Code host-installation contract for the shared Tools folder. |
+| retry_tool_install | Return a fresh host-installation contract after a failed or interrupted host attempt. |
+| submit_tool_install_result | Submit Kilo Code's actual installation, version, invocation and artifact evidence; Brain registers only verified results. |
 | get_tool_registry | List centrally installed tools. |
 | get_tool_request_status | Read a tool request and installation history. |
 
@@ -48,9 +49,9 @@ Then continuously call `get_readiness_next`, execute exactly the returned author
 
 The 25-Engineer readiness check requires one parallel-broadcast dispatch and 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED. A separate evolution probe requires all 25 Engineers to demonstrate capability-gap discovery and validation through a non-persistent dry run or evidence-backed NO_GAP result. Every Engineer also reports tool_needs, including an explicit empty list when no additional tool is needed.
 
-Tool readiness is Engineer-driven: Brain reuses available tools, installs only missing task-relevant requests into the shared Tools folder, and accepts PASS only when every installed/requested tool has an actual invocation result and inspectable evidence. Do not install a global preselected tool bundle.
+Tool readiness is Engineer-driven: Brain reuses available tools and validates only missing task-relevant requests. `request_tool` returns a persisted execution contract; Kilo Code executes the pinned wheel-only pip command and installs all package files directly into `Intelligent Agent/Tools/<tool-id>/`. Kilo Code verifies the installed version and a real import/invocation, creates the tool manifest, and calls `submit_tool_install_result` with actual command, exit code, path, version, invocation and artifact evidence. Brain never executes pip or host commands and registers the tool only after validating that evidence. Do not install a global preselected tool bundle.
 
-QA Automation and QA Testing independently decide what is relevant to the actual project. No particular EXE or mandatory launch of every discovered target is required. If the workspace has no testable product code or runnable application, QA Testing may return NOT_APPLICABLE only with complete discovery paths, a reason and evidence; framework tests remain separately required.
+QA Automation runs relevant automated framework and product tests. QA Testing independently performs manual functional/application verification. If the project contains a relevant desktop application and a runnable EXE/build target, QA Testing must launch the actual application when safe and permitted, then manually verify startup, UI, key controls and task-relevant end-to-end user workflows. It records the exact executable/target, launch result, checks and evidence. If no runnable target exists, or launch is genuinely unsafe, unavailable or irrelevant, it may use NOT_APPLICABLE only with complete discovery paths and a specific evidence-backed reason; it must not invent an EXE or claim a launch. Framework tests remain separately required.
 
 ## Failure ownership and recovery
 
@@ -76,12 +77,12 @@ Do not create long per-step narratives, repeat successful work, reset task state
 
 ## Boundary
 
-MCP Server contains no orchestration or installation logic. Brain stores and validates workflow state/evidence and owns the supported shared-tool installation operation. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
+MCP Server contains no orchestration or installation logic. Brain stores and validates workflow state/evidence, validates tool requests, issues host-execution contracts and registers verified tool results. The connected IDE AI client performs workspace inspection, configuration changes, package installation, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
 
 
 ## Shared Tools library
 
-Tool requests are routed to Intelligent Brain through `request_tool`. Brain validates the package/version/requester and performs the pip wheel-only installation into `Intelligent Agent/Tools/<tool-id>/`. MCP Server only forwards the request and registry/status calls; it never installs packages or owns tool-management state.
+Tool requests are routed to Intelligent Brain through `request_tool`. Brain validates the package/version/requester and returns a pinned wheel-only install contract. Kilo Code executes the command and installs the package directly into `Intelligent Agent/Tools/<tool-id>/`, verifies the version and real invocation, then submits evidence through `submit_tool_install_result`. Brain records the verified manifest and registry entry but never installs packages or executes host commands. MCP Server only forwards requests/results and registry/status calls.
 
 ## Mandatory user-facing language policy
 
