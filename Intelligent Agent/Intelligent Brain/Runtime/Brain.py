@@ -602,7 +602,7 @@ READINESS_CHECKS = [
         "id": "brain_autonomous_evolution",
         "title": "Brain Autonomous Evolution lifecycle",
         "owner": "Intelligent Brain",
-        "action": "Run the Autonomous Evolution unit suite, verify the persistent Evolution Manager, validate the 25/25 assessment gate and both QA gates, and confirm the evolution MCP tools are discoverable and callable. Do not evolve or modify product/application source code during READINESS_ONLY.",
+        "action": "Run the Autonomous Evolution unit suite, verify the persistent Evolution Manager, exercise Brain capability discovery and proposal planning through a non-persistent dry run, validate the 25/25 assessment gate and both QA gates, and confirm evolution MCP tools are discoverable and callable. Do not register a new capability or modify product/application source during READINESS_ONLY.",
     },
     {
         "id": "engineer_profiles",
@@ -855,6 +855,12 @@ def record_runtime_check(check_id, result, evidence):
         if check_id == "brain_autonomous_evolution" and result == "PASS":
             if evidence.get("evolution_manager_status") != "AVAILABLE" or evidence.get("test_suite_status") != "PASS" or evidence.get("evolution_mcp_tools_verified") is not True:
                 raise ValueError("Autonomous Evolution PASS requires a READY manager, passing tests and verified MCP tools.")
+            probe = evidence.get("brain_evolution_probe")
+            if (not isinstance(probe, dict) or probe.get("status") != "PASS"
+                    or not isinstance(probe.get("method"), str) or not probe["method"].strip()
+                    or not isinstance(probe.get("evidence"), list) or not probe["evidence"]
+                    or probe.get("persistent_changes") not in ([], None)):
+                raise ValueError("Brain Autonomous Evolution requires a verified non-persistent discovery/planning probe.")
         if check_id == "engineer_profiles" and result == "PASS":
             profiles = evidence.get("engineer_profiles")
             if not isinstance(profiles, list) or len(profiles) != 25 or set(profiles) != set(ENGINEERS):
