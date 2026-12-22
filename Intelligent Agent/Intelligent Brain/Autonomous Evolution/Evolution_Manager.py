@@ -151,9 +151,10 @@ def integrate(request_id,manifest):
     if not isinstance(manifest,dict) or not required.issubset(manifest): raise ValueError("Complete capability manifest required.")
     if any(not isinstance(manifest[key],str) or not manifest[key].strip() for key in required): raise ValueError("Manifest fields must be non-empty strings.")
     if not re.fullmatch(r"[A-Fa-f0-9]{64}", manifest["source_hash"].removeprefix("sha256:")): raise ValueError("source_hash must be a SHA-256 hex digest.")
-    module_path=Path(manifest["module"])
-    if module_path.is_absolute() or ".." in module_path.parts or not manifest["module"].replace(chr(92),"/").startswith("Autonomous Evolution/"):
-        raise ValueError("Registered capability module must remain directly inside Autonomous Evolution/.")
+    normalized_module=manifest["module"].replace(chr(92),"/")
+    module_path=Path(normalized_module)
+    if module_path.is_absolute() or ".." in module_path.parts or module_path.parent!=Path("Autonomous Evolution"):
+        raise ValueError("Registered capability module must be a direct file inside Autonomous Evolution/.")
     source_path=(BRAIN_DIR/module_path).resolve()
     if not source_path.is_relative_to(BRAIN_DIR.resolve()) or not source_path.is_file():
         raise ValueError("Capability source file must exist inside Intelligent Brain before integration.")
