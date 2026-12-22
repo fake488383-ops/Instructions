@@ -34,6 +34,31 @@ Every Engineer is the independent owner of its title-defined professional domain
 
 For every normal development task, Intelligent Brain analyzes the task brief and activates all 25 roles together with the same goal, constraints, acceptance criteria and relevant project context. Each Engineer independently chooses exactly one status: APPLICABLE (implementation required), REVIEW_ONLY (review/findings only; no implementation), or NOT_APPLICABLE (no relevant domain work, with reason). Every APPLICABLE Domain Engineer creates its own domain-specific technical plan and submits it with a `planned_files` list, explicit `execution_dependencies`, findings, risks, missing requirements and improvement proposals; NOT_APPLICABLE Engineers submit their rationale and no implementation plan. Intelligent Brain must not decide Engineer eligibility, decompose technical deliverables, design solutions or write/replace Engineer plans. **An APPLICABLE Domain Engineer owns its technical plan and must explicitly declare `planned_files` and `execution_dependencies`. It may implement only after Intelligent Agent coordinates the plans and requests Intelligent Brain to validate and record `READY_TO_START` clearance for that deliverable.** Independent deliverables may run in parallel; dependent deliverables wait for their named prerequisites. No implementation may begin until all 25 independent assessments have been collected and validated (25/25 global start gate). After this gate, only APPLICABLE Domain Engineers implement under dependency-based READY_TO_START clearance; QA Engineers perform final independent QA after implementation. QA Engineers assess QA scope during activation, do not implement product code, and perform independent final QA only after all applicable Domain Engineer work and self-tests are complete.
 
+## Required Hybrid Parallel Workflow
+
+Use this workflow as the normal execution model. The 25 Engineers are one coordinated team, not 25 sequential steps.
+
+1. Broadcast one task brief to all 25 Engineers at the same time. They independently assess only their own domains and submit concise evidence-backed decisions and plans.
+2. Validate each report as it arrives. Do not wait for all reports to start processing findings, risks, dependencies or file ownership. The implementation start gate nevertheless remains strictly 25/25 valid assessments.
+3. Immediately after 25/25, request READY_TO_START clearance concurrently for every APPLICABLE Engineer whose declared dependencies are already PASS. Start all independent, non-conflicting deliverables together.
+4. Only genuine dependencies wait. When a prerequisite completes, release its dependent Engineer immediately; unrelated Engineers continue working.
+5. Prevent file collisions before implementation. If two plans claim the same file, return the plans to their owners for coordination/revision before either writes that file.
+6. Each Engineer self-tests its own deliverable and sends concise evidence/progress. Brain integrates completed non-conflicting work as it becomes available.
+7. After all applicable work is complete, QA Automation and QA Testing independently verify the result through their own gates.
+8. If QA finds a project defect, Brain routes it to the exact domain owner. That Engineer repairs and self-tests; QA reruns affected checks and justified regression checks. If the defect is in Brain/MCP/host infrastructure, Brain owns recovery and the connected IDE AI Agent performs authorized host operations.
+9. Preserve successful work and checkpoints. A localized failure must not stop unrelated deliverables or restart the entire task. Only affected work and required regression/QA checks repeat.
+10. Produce one concise Task Final Report after the required gates pass or a genuine external blocker is proven.
+
+### Parallel execution constraints
+
+- Parallelize independent assessment, clearance, implementation, self-tests and checks with bounded concurrency appropriate to available resources.
+- Serialize only actual dependency chains, conflicting file ownership, shared non-concurrent resources or safety constraints.
+- Keep independent repair ownership for concurrent Engineer failures. One Engineer's FAIL must not globally lock unrelated Engineers that already have valid READY_TO_START clearance.
+- Do not bypass the 25/25 gate, domain boundaries, Engineer-owned technical plans, owner self-tests or independent QA to gain speed.
+- Do not repeat successful work, reset the task database or rerun the entire suite for every localized failure. Use targeted retests plus relevant regression coverage.
+- Failure reports are internal routing signals; do not stop and ask the user to assign the obvious domain owner or approve routine recovery.
+
+
 
 ## Assessment and execution status colors
 
