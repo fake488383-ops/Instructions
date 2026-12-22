@@ -1,0 +1,97 @@
+# Intelligent Brain — Responsibility Boundary
+
+## Purpose
+
+Intelligent Brain is the single workflow orchestrator and control plane for the Intelligent Agent. It is not a domain engineer, project architect, repository analyst, product implementer, package installer, or host-command executor.
+
+The connected IDE AI Agent (for example, Kilo Code) is the host execution actor. MCP Server is only the connection and capability gateway.
+
+## 1. Task intake — Brain responsibilities
+
+When a user submits a development task, Intelligent Brain must:
+
+1. Validate that the task brief is present and preserve the user's original intent.
+2. Create a task ID and persist the task lifecycle state.
+3. Broadcast the same task brief to all exactly 25 canonical Engineers.
+4. Collect and validate one independent assessment from each Engineer.
+5. Enforce the mandatory 25/25 assessment gate. No implementation is authorized before all 25 valid assessments arrive.
+6. Consolidate assessment outcomes, reported risks, missing requirements, proposed dependencies and conflicts. Consolidation means organizing and checking reports, not independently performing their domain analysis.
+7. Coordinate dependency waves and planned-file ownership; issue per-Engineer `READY_TO_START` clearance only when the 25/25 gate, dependency and ownership checks pass.
+8. Track progress, evidence, QA gates, repair ownership and final reporting.
+
+Brain may perform only the minimum task classification needed to route and track the workflow. It must not perform a technical project-structure or architecture analysis in place of a specialist.
+
+## 2. Engineer-owned technical analysis
+
+Each Engineer performs its own domain analysis and owns its technical conclusions and plan.
+
+- Architecture Engineer: inspect project structure, architecture, module boundaries, component relationships and architecture impact; propose architecture changes.
+- Frontend Engineer: inspect frontend assets and plan frontend implementation.
+- Backend Engineer: inspect backend assets and plan backend implementation.
+- AI-ML Engineer: inspect AI/model/inference integration and plan its domain work.
+- Every other Engineer: inspect only its own domain and report applicability, findings, risks, missing requirements, proposals, planned files and execution dependencies.
+- QA Automation Engineer and QA Testing Engineer: assess their verification scope and perform independent final QA after implementation.
+
+Brain must not duplicate an Engineer's repository inspection, technical design, domain decisions or implementation plan. Brain can request clarification when a report is incomplete or contradictory, and can reject invalid plans or conflicting file ownership.
+
+## 3. What Brain is allowed to inspect
+
+Brain may inspect and validate workflow metadata that it owns:
+
+- Task ID, lifecycle status and persisted assessment count.
+- Canonical Engineer identities and report completeness.
+- Whether every required assessment is present.
+- Whether a plan includes valid file paths and dependency declarations.
+- Dependency cycles, unresolved prerequisites and overlapping planned-file claims.
+- Evidence shape, provenance fields and gate state.
+- QA result scope and repair-owner identity.
+- Tool request metadata and actual invocation evidence.
+
+This is workflow validation, not project architecture analysis. Any actual project source, folder layout, build definition, application behavior or architecture inspection belongs to the relevant Engineer or QA owner.
+
+## 4. Tool discovery and installation boundary
+
+Brain may:
+
+- Receive tool requests from Engineers.
+- Validate the requester's identity, task-specific reason, package/tool identity and version pin.
+- Check the shared registry for an existing tool.
+- Create a persisted installation request and return an execution contract to the connected IDE AI Agent.
+- Receive and validate the actual installation result and invocation evidence.
+- Update workflow state only after real host evidence is supplied.
+
+Brain must not execute `pip install`, package managers, shell commands, installers or host processes itself. The connected IDE AI Agent performs the authorized installation in the approved shared Tools location. A request, recommendation or returned execution contract is not proof that a tool was installed. A tool is ready only after the host actor reports real installation evidence and a successful invocation.
+
+Legacy runtime functions that directly execute installation or host commands are non-compliant with this boundary and must be migrated to request → host execution → evidence submission before the system claims this boundary is enforced.
+
+## 5. Execution and file-change boundary
+
+Brain does not directly edit project or host files, execute product code, run builds, launch applications or perform Engineer implementation. It issues workflow decisions and execution contracts. The connected IDE AI Agent performs authorized host operations. Domain Engineers remain accountable for product changes in their domains.
+
+System/infrastructure defects in Intelligent Agent, Brain, dispatcher, evidence pipeline or MCP integration remain Brain-owned for diagnosis and recovery decisions; the connected IDE AI Agent performs the actual host-side repair operations. Product defects remain owned by the exact responsible Domain Engineer.
+
+## 6. Required development lifecycle
+
+`Task intake → 25-Engineer parallel broadcast → 25/25 validated assessment gate → consolidate reports → dependency/file-ownership coordination → per-Engineer READY_TO_START → parallel domain implementation → Engineer self-tests → integration → independent QA Automation and QA Testing → targeted owner-routed recovery if needed → fresh evidence → Brain re-audit → Task Final Report`
+
+No implementation before 25/25. Independent work runs in parallel; only real dependencies wait. Localized failures must not reset unrelated successful work.
+
+## 7. Explicit non-responsibilities
+
+Brain must not:
+
+- Deeply analyze project structure or architecture instead of Architecture Engineer.
+- Decide domain-specific technical solutions instead of the relevant Engineer.
+- Create Engineer implementation plans on their behalf.
+- Implement product features or fix product defects.
+- Install tools or dependencies directly on the host.
+- Claim a command, installation, test, repair or application launch happened without host-observed evidence.
+- Treat MCP tool discovery as proof that Brain runtime or the full system is healthy.
+
+## 8. Completion and audit
+
+Brain reports only persisted, inspectable evidence. It must distinguish completed, pending, failed, blocked and not-applicable work. It may declare task completion only after all required Engineer and QA gates pass. A static documentation update does not prove runtime enforcement; runtime tests and connected-host verification are still required.
+
+## 9. Protected files
+
+The project-root `AGENTS.md` is protected and must not be modified, moved, renamed or deleted without the owner's explicit, specific permission.
