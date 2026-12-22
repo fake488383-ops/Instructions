@@ -270,9 +270,21 @@ class WorkflowTests(unittest.TestCase):
             if check["id"] == "qa_automation":
                 evidence["details"]["test_suites"] = [{
                     "suite": "Intelligent Agent framework", "total": 39,
+                    "passed": 36, "failed": 1, "errors": 2, "exit_code": 1
+                }]
+                with self.assertRaises(ValueError):
+                    brain.record_runtime_check(check["id"], "PASS", evidence)
+                evidence["details"]["test_suites"] = [{
+                    "suite": "Intelligent Agent framework", "total": 39,
                     "passed": 39, "failed": 0, "errors": 0, "exit_code": 0
                 }]
             if check["id"] == "qa_testing_build":
+                evidence["details"]["application_discovery"] = {
+                    "complete": True, "targets": [{"path": "bin/sample.exe"}],
+                    "launch_results": [], "searched_paths": ["workspace/**"]
+                }
+                with self.assertRaises(ValueError):
+                    brain.record_runtime_check(check["id"], "PASS", evidence)
                 evidence["details"]["application_discovery"] = {
                     "complete": True, "targets": [], "searched_paths": ["workspace/**"],
                     "no_targets_confirmed": True
