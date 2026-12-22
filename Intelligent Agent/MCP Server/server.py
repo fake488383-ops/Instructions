@@ -171,6 +171,21 @@ async def submit_tool_install_result(
 
 
 @mcp.tool()
+async def record_tool_usage(tool_id: str, used_by: str, task_id: str = "") -> dict[str, Any]:
+    """Record actual use so Brain can enforce its 30-day inactivity lifecycle."""
+    return await forward("POST", "/tools/usage", {"tool_id": tool_id, "used_by": used_by, "task_id": task_id})
+
+@mcp.tool()
+async def get_tool_cleanup_plan() -> dict[str, Any]:
+    """Ask Brain to identify tools unused for 30 days and return safe Kilo Code removal contracts."""
+    return await forward("POST", "/tools/cleanup/plan", {})
+
+@mcp.tool()
+async def submit_tool_cleanup_result(tool_id: str, result: str, evidence: dict[str, Any]) -> dict[str, Any]:
+    """Submit actual host-side tool folder removal evidence for Brain registry cleanup."""
+    return await forward("POST", "/tools/cleanup/results", {"tool_id": tool_id, "result": result, "evidence": evidence})
+
+@mcp.tool()
 async def get_tool_registry() -> dict[str, Any]:
     """List centrally installed tools and their shared folder paths."""
     return await forward("GET", "/tools/registry")
