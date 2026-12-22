@@ -16,9 +16,41 @@ PURPOSE = (
     "repair, retesting, regression checks and evidence-based re-audit."
 )
 
-RECOVERABLE_RESULTS = {"FAIL"}
-EXTERNAL_RESULTS = {"BLOCKED"}
+RECOVERABLE_RESULTS = {"FAIL", "BLOCKED"}
 VALID_RESULTS = {"PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"}
+
+SYSTEM_CHECK_IDS = {
+    "brain_plan_generation_no_execution", "mcp_live_connection",
+    "workspace_environment", "brain_runtime", "internal_verification",
+    "brain_autonomous_evolution", "engineer_profiles", "engineer_team_activation",
+    "tool_management", "file_ownership_cleanliness", "qa_automation",
+}
+PROJECT_CHECK_IDS = {"qa_testing_build"}
+
+
+def _route_failure(item: dict) -> dict:
+    """Separate accountable repair ownership from the host actor that executes changes."""
+    check_id = item["check_id"]
+    explicit_scope = str(item.get("failure_scope", "")).upper()
+    evidence = item.get("latest_evidence", {})
+    proven_external = (
+        item.get("result") == "BLOCKED"
+        and isinstance(evidence, dict)
+        and evidence.get("external_blocker_proven") is True
+    )
+    if proven_external or explicit_scope == "EXTERNAL":
+        return {"scope": "EXTERNAL_BLOCKER", "repair_owner": "Intelligent Brain",
+                "execution_actor": None, "execution_allowed": False}
+    if explicit_scope == "PROJECT" or check_id in PROJECT_CHECK_IDS or check_id.startswith(("project_", "product_")):
+        return {"scope": "PROJECT_DOMAIN",
+                "repair_owner": item.get("responsible_engineer") or item["owner"],
+                "execution_actor": "Connected IDE AI Agent", "execution_allowed": True}
+    if explicit_scope == "SYSTEM" or check_id in SYSTEM_CHECK_IDS or item.get("owner") == "Intelligent Brain":
+        return {"scope": "INTELLIGENT_AGENT_SYSTEM", "repair_owner": "Intelligent Brain",
+                "execution_actor": "Connected IDE AI Agent", "execution_allowed": True}
+    return {"scope": "UNCLASSIFIED_REQUIRES_BRAIN_TRIAGE", "repair_owner": "Intelligent Brain",
+            "execution_actor": "Connected IDE AI Agent", "execution_allowed": True,
+            "reported_owner": item["owner"]}
 
 
 def _validate_context(context: Any) -> dict:
@@ -51,29 +83,40 @@ def analyze_failure(context: dict) -> dict:
         attempts = item.get("attempts", [])
         evidence = item.get("latest_evidence", {})
         summary = evidence.get("summary", "") if isinstance(evidence, dict) else ""
-        if result in EXTERNAL_RESULTS:
-            classification = "EXTERNAL_BLOCKER"
+        route = _route_failure(item)
+        scope = route["scope"]
+        classification = "EXTERNAL_BLOCKER" if scope == "EXTERNAL_BLOCKER" else "RECOVERABLE_FAILURE"
+        if classification == "EXTERNAL_BLOCKER":
             next_steps = [
-                "Preserve the current checkpoint and exact blocker evidence.",
-                "Identify the missing host capability, permission, credential or external dependency.",
-                "Request only the specific owner intervention required; resume from this checkpoint afterward.",
+                "Preserve the checkpoint and exact evidence proving the external blocker.",
+                "State the missing credential, permission, administrator authority, hardware, external service or host capability.",
+                "Resume this workflow from the same checkpoint after the external dependency is restored.",
             ]
-            execution_allowed = False
+        elif scope == "PROJECT_DOMAIN":
+            next_steps = [
+                "Collect failing commands, exit codes, logs, reproduction details and affected project paths.",
+                "Route the defect to the exact responsible Domain Engineer; Brain must not implement the product fix.",
+                "The Domain Engineer repairs only its own domain and runs its focused self-tests.",
+                "Run targeted/regression tests and independent QA Automation and QA Testing where applicable.",
+                "Persist fresh evidence and return to Intelligent Brain for re-audit.",
+            ]
         else:
-            classification = "RECOVERABLE_FAILURE"
             next_steps = [
-                "Collect the failing command, exit code, complete relevant logs and reproduction details.",
-                "Determine whether the cause is a Brain/framework defect, MCP/host integration defect, test defect or domain-owned defect.",
-                "Assign the repair to the exact owning component or Domain Engineer; keep changes within its ownership.",
-                "Execute the smallest reversible repair through the connected IDE AI Agent.",
-                "Run the repair owner's focused self-tests, then targeted tests and relevant regression tests.",
-                "Request independent QA Automation and QA Testing verification where applicable.",
-                "Record a fresh evidence-backed result for the same check, then request the next Brain checkpoint.",
+                "Collect failing commands, exit codes, MCP/Brain logs, process state and reproduction evidence.",
+                "Intelligent Brain owns diagnosis, repair decisions, recovery coordination and re-audit for this system/framework failure.",
+                "The connected IDE AI Agent performs authorized host-side configuration, file, process and command operations; MCP remains a passive gateway.",
+                "If MCP is disconnected, use only an already available authorized local/host channel to restore it. If Brain is down, use restricted bootstrap recovery, then hand control back to Brain for verification.",
+                "Run focused system self-tests, targeted retests, relevant regression tests and independent QA where applicable.",
+                "Persist fresh evidence and request the next Brain checkpoint.",
             ]
-            execution_allowed = True
+        execution_allowed = route["execution_allowed"]
         plans.append({
             "check_id": item["check_id"],
-            "owner": item["owner"],
+            "owner": route["repair_owner"],
+            "reported_owner": item["owner"],
+            "repair_owner": route["repair_owner"],
+            "execution_actor": route["execution_actor"],
+            "failure_scope": scope,
             "classification": classification,
             "attempt_count": len(attempts),
             "latest_failure_summary": summary,
@@ -108,10 +151,12 @@ def analyze_failure(context: dict) -> dict:
             "fixed_retry_limit": None,
             "repeat_unchanged_action": False,
             "continue_while": "A safe, authorized, materially new recovery action remains.",
-            "pause_only_when": "A proven external authority, credential, permission, host capability, hardware or service blocker prevents progress.",
+            "pause_only_when": "Evidence explicitly proves a missing external authority, credential, permission, host capability, hardware or service; an ordinary MCP/activation failure remains recoverable.",
             "no_progress_detection": "Compare failure signatures and require a changed diagnosis or repair strategy after an unsuccessful attempt.",
         },
         "safety": {
+            "brain_owns_system_recovery": True,
+            "domain_engineers_own_project_defects": True,
             "brain_decides_and_audits": True,
             "connected_ide_agent_executes_host_actions": True,
             "mcp_is_gateway_only": True,
