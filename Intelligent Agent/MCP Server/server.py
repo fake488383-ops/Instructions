@@ -211,12 +211,21 @@ async def submit_engineer_result(
 @mcp.tool()
 async def submit_qa_result(
     task_id: str, engineer: str, result: str, evidence: dict[str, Any],
-    defect_owner: str = ""
+    defect_owner: str = "", defect_scope: str = "PROJECT"
 ) -> dict[str, Any]:
-    """Record final QA result; FAIL routes to an APPLICABLE domain repair owner."""
+    """Record final QA result; PROJECT routes to its Domain Engineer, SYSTEM to Brain recovery."""
     return await forward("POST", f"/tasks/{task_id.strip()}/qa-results", {
         "engineer": engineer, "result": result, "evidence": evidence,
-        "defect_owner": defect_owner
+        "defect_owner": defect_owner, "defect_scope": defect_scope
+    })
+
+@mcp.tool()
+async def submit_system_recovery_result(
+    task_id: str, result: str, evidence: dict[str, Any]
+) -> dict[str, Any]:
+    """Record actual host-executed progress/result for a Brain-owned infrastructure recovery."""
+    return await forward("POST", f"/tasks/{task_id.strip()}/system-recovery-results", {
+        "result": result, "evidence": evidence
     })
 
 @mcp.tool()
