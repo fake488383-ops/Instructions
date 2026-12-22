@@ -65,6 +65,10 @@ PASS requires actual completed work, executed self-tests, and evidence. NO_CHANG
 - Both include actual executed `checks`, `evidence`, and structured `findings` when a defect is found.
 - QA reports only to Intelligent Brain. QA does not assign Engineers or repair product code outside QA-owned test assets.
 
+### QA Testing — desktop application evidence
+
+QA Testing Engineer owns independent manual/application verification. Its PASS report includes actual executed commands, complete `application_discovery` (`complete: true`, `targets`, and non-empty `searched_paths`) and named manual checks. If discovery identifies a relevant desktop application or `.exe` target, QA Testing must launch that exact target when safe and permitted. The report must include `application_launch.status: PASS`, the exact `target_path`, the actual launch command (also present in the top-level executed `commands`), inspectable launch/log artifacts, and named PASS `manual_checks` for startup, UI/controls and task-relevant user workflows. Brain rejects a desktop-application PASS without this launch evidence. If no runnable target exists, or launch is genuinely unsafe/unavailable/irrelevant, report the exact reason and complete discovery evidence; never invent a target or claim an unperformed launch.
+
 ## Repair and host-operation ownership
 
 **Mandatory ownership split:**
