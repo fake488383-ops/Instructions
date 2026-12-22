@@ -135,6 +135,10 @@ def validate_manual_application_launch(details, label, executed_commands=None):
     searched = discovery.get("searched_paths")
     if not isinstance(targets, list) or not isinstance(searched, list) or not searched:
         raise ValueError(label + " requires discovered targets and searched paths.")
+    assessment = details.get("qa_assessment")
+    if (not isinstance(assessment, dict) or assessment.get("decision") != "APPLICABLE"
+            or not isinstance(assessment.get("reason"), str) or not assessment["reason"].strip()):
+        raise ValueError(label + " PASS requires an APPLICABLE QA scope decision and reason.")
     desktop_targets = []
     for target in targets:
         if not isinstance(target, dict):
