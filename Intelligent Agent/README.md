@@ -1,12 +1,14 @@
 # Connect Intelligent Agent
 
-## Trigger phrases
+## Automatic startup — no trigger phrase required
 
-Treat either **Follow AGENTS.md**, **Follow Agent Roadmap**, or **Follow Agent Root** as the exact user instruction to bootstrap this repository. These phrases are user-level triggers, not universal built-in commands.
+Whenever a compatible IDE AI Agent opens this workspace, starts a new working session in this repository, or receives its first project task, it must automatically initialize the Intelligent Agent startup sequence. The user does not need to say `Follow AGENTS.md`, `Follow Agent Roadmap`, or any special phrase. Do not wait for a separate readiness request.
+
+The connected IDE AI Agent must discover and read the protected repository-root `AGENTS.md` as the existing project instruction entry point, then execute this Intelligent Agent startup contract automatically. Reading it does not authorize editing, moving, renaming, deleting or regenerating it. If the active client cannot automatically load workspace instructions or execute startup actions, report that exact host limitation; never claim automatic startup occurred.
 
 ## Objective
 
-Automatically prepare and verify the current compatible AI client's MCP connection, then hand off to the system-wide startup sequence. Do not start product development during bootstrap.
+Automatically establish and verify the current compatible AI client's live MCP connection, start/resume Intelligent Brain READINESS_ONLY, run the complete system and actual-project readiness audit, and render the evidence-backed Task Final Report. Do not start product development during startup readiness verification.
 
 ## Required bootstrap procedure
 
