@@ -862,12 +862,16 @@ def _normalize_readiness_state(state):
         raise ValueError("Persisted readiness state is invalid: run_id is missing.")
     if state.get("mode") != "READINESS_ONLY":
         raise ValueError("Persisted readiness state has an unsupported mode.")
+    schema_version = state.get("schema_version", 1)
+    if type(schema_version) is not int or schema_version < 1 or schema_version > 2:
+        raise ValueError("Persisted readiness state has an unsupported schema version.")
     checks = state.get("checks")
     if not isinstance(checks, list) or not checks:
         raise ValueError("Persisted readiness state is invalid: checks must be a non-empty list.")
     allowed_statuses = {"PENDING", "PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"}
     seen_ids = set()
     migrated_checks = []
+    changed = schema_version != 2
     for check in checks:
         if not isinstance(check, dict):
             raise ValueError("Persisted readiness state contains a non-object check.")
@@ -880,30 +884,42 @@ def _normalize_readiness_state(state):
         if "attempts" not in check:
             check["attempts"] = []
             migrated_checks.append(check_id)
+            changed = True
         elif not isinstance(check["attempts"], list):
             raise ValueError(
                 "Persisted readiness state is malformed: attempts for " + check_id +
                 " must be a list; existing evidence was preserved."
             )
+        for index, attempt in enumerate(check["attempts"]):
+            if (not isinstance(attempt, dict)
+                    or attempt.get("result") not in allowed_statuses
+                    or not isinstance(attempt.get("evidence"), dict)
+                    or not isinstance(attempt.get("at"), str)):
+                raise ValueError(
+                    "Persisted readiness state contains a malformed attempt for " +
+                    check_id + " at index " + str(index) + "; existing evidence was preserved."
+                )
     dispatched = state.get("dispatched")
     if dispatched is None:
         state["dispatched"] = []
-    elif not isinstance(dispatched, list) or any(not isinstance(x, str) for x in dispatched):
-        raise ValueError("Persisted readiness state is malformed: dispatched must be a list of check IDs.")
+        changed = True
+    elif (not isinstance(dispatched, list)
+          or any(not isinstance(x, str) or x not in seen_ids for x in dispatched)):
+        raise ValueError("Persisted readiness state is malformed: dispatched contains invalid check IDs.")
     history = state.get("history")
     if history is None:
         state["history"] = []
-    elif not isinstance(history, list):
-        raise ValueError("Persisted readiness state is malformed: history must be a list.")
-    migrated = bool(migrated_checks or state.get("schema_version") != 2)
-    if migrated:
+        changed = True
+    elif not isinstance(history, list) or any(not isinstance(x, dict) for x in history):
+        raise ValueError("Persisted readiness state is malformed: history must be a list of event objects.")
+    if changed:
         state["schema_version"] = 2
         state["history"].append({
             "event": "READINESS_STATE_SCHEMA_MIGRATED",
             "added_attempt_lists": migrated_checks,
             "at": now(),
         })
-    return state, migrated
+    return state, changed
 
 
 def _active_readiness(db):
