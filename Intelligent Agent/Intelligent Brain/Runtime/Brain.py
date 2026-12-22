@@ -781,9 +781,10 @@ READINESS_CHECKS = [
     },
     {
         "id": "file_ownership_cleanliness",
-        "title": "File ownership, project cleanliness and protected files",
-        "owner": "Intelligent Brain",
-        "action": "Verify workspace containment, single-writer ownership, approved artifact paths, clean project root, and unchanged AGENTS.md.",
+        "title": "Engineer-led project structure, file ownership and cleanliness audit",
+        "owner": "Architecture Engineer",
+        "supporting_owners": ["Governance Engineer", "Sustaining Engineer"],
+        "action": "Architecture Engineer inspects the actual VS Code project structure, source/configuration placement, file ownership, approved paths and root cleanliness. Governance Engineer independently verifies protected-file boundaries, including that AGENTS.md remains unchanged. Sustaining Engineer checks project hygiene and unnecessary/generated artifacts. The Engineers report findings and evidence; Intelligent Brain only validates report completeness, ownership metadata and evidence references. Brain must not browse, inspect, classify or repair project files.",
     },
     {
         "id": "qa_automation",
@@ -810,7 +811,7 @@ READINESS_DEPENDENCIES = {
     "engineer_team_activation": ["engineer_profiles"],
     "engineer_autonomous_evolution": ["engineer_team_activation"],
     "tool_management": ["engineer_team_activation"],
-    "file_ownership_cleanliness": ["workspace_environment"],
+    "file_ownership_cleanliness": ["engineer_team_activation"],
     "qa_automation": ["brain_runtime", "internal_verification"],
     "qa_testing_build": ["workspace_environment", "engineer_team_activation"],
 }
@@ -1303,6 +1304,60 @@ def record_runtime_check(check_id, result, evidence):
                 raise ValueError("All 25 Engineers must be dispatched through one parallel broadcast.")
             if not isinstance(evidence.get("broadcast_evidence"), list) or not evidence["broadcast_evidence"]:
                 raise ValueError("Parallel Engineer activation requires observable broadcast evidence.")
+            # Engineers, not Brain, discover project-specific readiness work.
+            # Every Engineer must explicitly return an empty or populated proposal list.
+            dynamic_checks = []
+            seen_dynamic_ids = set()
+            for report_item in reports:
+                engineer_name = report_item["engineer"]
+                engineer_slug = re.sub(r"[^a-z0-9]+", "_", engineer_name.lower()).strip("_")
+                expected_prefix = "domain_" + engineer_slug + "_"
+                proposals = report_item.get("domain_readiness_checks")
+                if not isinstance(proposals, list):
+                    raise ValueError(
+                        engineer_name + " must provide domain_readiness_checks, including [] when no extra check is needed."
+                    )
+                if len(proposals) > 10:
+                    raise ValueError(engineer_name + " may propose at most 10 additional readiness checks per run.")
+                for proposal in proposals:
+                    if not isinstance(proposal, dict):
+                        raise ValueError("Every domain readiness proposal must be an object.")
+                    proposal_id = proposal.get("id")
+                    title = proposal.get("title")
+                    action = proposal.get("action")
+                    refs = proposal.get("evidence_refs")
+                    if (not isinstance(proposal_id, str)
+                            or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,95}", proposal_id)
+                            or not proposal_id.startswith(expected_prefix)
+                            or not isinstance(title, str) or not title.strip()
+                            or not isinstance(action, str) or not action.strip()
+                            or not isinstance(refs, list) or not refs
+                            or any(not isinstance(ref, str) or not ref.strip() for ref in refs)):
+                        raise ValueError(
+                            engineer_name + " domain readiness check requires an owner-prefixed id, title, action and evidence_refs."
+                        )
+                    if proposal_id in seen_dynamic_ids or any(c["id"] == proposal_id for c in state["checks"]):
+                        raise ValueError("Duplicate readiness check ID: " + proposal_id)
+                    seen_dynamic_ids.add(proposal_id)
+                    dynamic_checks.append({
+                        "id": proposal_id,
+                        "title": title.strip(),
+                        "owner": engineer_name,
+                        "source_engineer": engineer_name,
+                        "dynamic": True,
+                        "evidence_refs": list(dict.fromkeys(refs)),
+                        "action": action.strip(),
+                        "depends_on": ["engineer_team_activation"],
+                        "status": "PENDING",
+                        "attempts": [],
+                    })
+            state["checks"].extend(dynamic_checks)
+            state["history"].append({
+                "event": "ENGINEER_DOMAIN_CHECKS_REGISTERED",
+                "count": len(dynamic_checks),
+                "check_ids": [item["id"] for item in dynamic_checks],
+                "at": now(),
+            })
         if check_id == "engineer_autonomous_evolution" and result == "PASS":
             reports = evidence.get("engineer_evolution_reports")
             if not isinstance(reports, list) or len(reports) != 25:
@@ -1439,6 +1494,10 @@ def readiness_status():
                 "status": status_value, "counts": counts,
                 "dispatched": list(state.get("dispatched", [])),
                 "checks": [{"id": c["id"], "title": c["title"], "owner": c["owner"],
+                            "supporting_owners": c.get("supporting_owners", []),
+                            "source_engineer": c.get("source_engineer"),
+                            "dynamic": c.get("dynamic", False),
+                            "evidence_refs": c.get("evidence_refs", []),
                             "action": c["action"], "depends_on": c.get("depends_on", []),
                             "status": c["status"], "dispatched": c["id"] in state.get("dispatched", []),
                             "attempts": c.get("attempts", []),
