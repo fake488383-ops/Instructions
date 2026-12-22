@@ -433,8 +433,19 @@ def verify_result(result, role=None):
                 target_kind = str(target.get("kind", target.get("type", ""))).lower()
                 if (isinstance(target_path, str) and target_path.lower().endswith(".exe")) or target_kind in ("desktop", "desktop_app", "windows_executable", "exe"):
                     desktop_targets.append(target_path)
-            if desktop_targets and not isinstance(application_validation, dict):
-                raise ValueError("A discovered desktop EXE must be launched and manually verified before QA Testing PASS.")
+            if desktop_targets:
+                if not isinstance(application_validation, dict) or application_validation.get("status") != "PASS":
+                    raise ValueError("A discovered desktop EXE must be launched and manually verified before QA Testing PASS.")
+                if application_validation.get("target_path") not in desktop_targets:
+                    raise ValueError("Desktop launch evidence must identify a discovered EXE target.")
+                command = application_validation.get("command")
+                if not isinstance(command, str) or not command.strip() or command not in (qa.get("commands") or []):
+                    raise ValueError("Actual desktop launch command must be included in QA Testing command evidence.")
+                if not _has_items(application_validation.get("checks")) or not _has_items(application_validation.get("evidence")):
+                    raise ValueError("Desktop launch PASS requires manual checks and inspectable launch evidence.")
+            elif application_validation is not None:
+                if not isinstance(application_validation, dict) or application_validation.get("status") not in ("PASS", "NOT_APPLICABLE"):
+                    raise ValueError("Application validation must have an explicit result.")
                 if application_validation.get("status") == "NOT_APPLICABLE" and not (
                     isinstance(application_validation.get("reason"), str)
                     and application_validation["reason"].strip()
