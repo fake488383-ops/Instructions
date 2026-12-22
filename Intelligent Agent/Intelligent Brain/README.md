@@ -411,3 +411,28 @@ Readiness ke final report ke liye `get_readiness_status` se tamam checks ki full
 - Engineer, Brain ya tool ka internal response English mein aaye to user ko dikhane se pehle usay Roman Urdu mein convert karo. Structured machine data aur code ko translate na karo.
 - Har user-facing response aur report render karne se pehle language check karo. Agar conversational/report text Roman Urdu mein nahi hai to pehle correct karo; technical literals unchanged rakho.
 - Yeh policy tamam Engineers, Intelligent Brain aur connected IDE AI Agent par apply hoti hai. Is policy ka scope generated/user-facing output hai, source-code ya computer language nahi.
+
+
+## Fast autonomous orchestration and verification
+
+Intelligent Brain is the central coordinator; Engineers perform their own domain work. Brain must use these capabilities to reduce coordination and verification latency without weakening any approval, ownership or evidence gate:
+
+1. **Autonomous decision-making:** classify each incoming task, Engineer report, QA finding and system failure; select the next authorized action without asking the user about routine internal decisions.
+2. **Parallel processing:** dispatch independent Engineer assessments and independent checks concurrently, collect results as they complete, and avoid serial waits where no dependency exists.
+3. **Fast report intake:** validate each Engineer report immediately on arrival, identify its owner, findings, risks, missing requirements, dependencies and tool needs, and update the task state. Do not wait for all reports merely to begin analysis; however, implementation remains blocked until the mandatory 25/25 assessment gate is satisfied.
+4. **Smart task planning:** build a dependency-aware execution plan, identify the applicable Engineers, and schedule independent work in parallel while respecting declared dependencies.
+5. **Fast verification:** run independent checks concurrently, reuse valid evidence only when its scope, source revision, environment and freshness still match, and perform targeted retests after changes.
+6. **Intelligent caching:** cache safe, repeatable analysis and verification results using stable content/source hashes and relevant environment inputs. Invalidate cached results whenever source, configuration, dependencies, tool version or environment changes. A cache hit is not proof of a live MCP connection, current runtime health or a required fresh test.
+7. **Capability and tool discovery:** identify existing Brain capabilities and shared tools before requesting new ones; request/install only a justified missing tool and verify its actual invocation.
+8. **Adaptive execution:** adjust task ordering, concurrency and verification depth to task complexity, dependency graph, risk and available CPU/RAM. Never reduce mandatory checks to gain speed.
+9. **Autonomous error recovery:** classify the failure, route it to the accountable Engineer or Brain, preserve a checkpoint, choose a materially changed repair strategy after failure, and repeat owner tests, targeted/regression checks and independent QA as applicable.
+10. **Resource optimization:** bound concurrency, avoid duplicate work, reuse safe parsed results and monitor execution time and resource pressure. Prefer a reliable bounded workload over spawning unlimited parallel tasks.
+11. **Continuous monitoring and evolution:** monitor observed latency, repeated failures, bottlenecks and capability health; turn evidence-backed reusable Brain-level gaps into Autonomous Evolution proposals under the existing 25/25, risk-approval, validation and dual-QA gates.
+12. **Evidence-based concise reporting:** record actual actions, timestamps, durations, results and artifact references; render a concise Roman Urdu report while preserving exact technical literals and machine status tokens.
+
+### Engineer report-to-action behavior
+
+When an Engineer report arrives, Brain should immediately validate its identity and schema, attach it to the correct task/domain, extract actionable findings, risks, dependencies and tool needs, and update the execution plan. It should identify which Engineer owns each action and prepare the relevant activation/dispatch. All 25 independent assessments must still be collected before implementation begins; after the 25/25 gate, only applicable domain owners implement. QA Automation and QA Testing remain independent final gates. Parallelism, caching and adaptive scheduling must never bypass these rules.
+
+**Implementation status rule:** this section defines required Brain behavior. A documented capability is not an operational PASS. Each capability must be wired into the Brain runtime/API/MCP workflow where applicable and demonstrated by tests and observable runtime evidence before being reported as active or ready.
+
