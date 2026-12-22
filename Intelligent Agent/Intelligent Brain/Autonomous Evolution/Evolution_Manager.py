@@ -93,6 +93,10 @@ def mark_implementation_started(request_id, execution_ref):
     with _connect() as db:
         item=_load(db,request_id)
         if item["status"]!="IMPLEMENTATION_READY": raise ValueError("25/25 assessment gate and owner applicability required.")
+        if item.get("qa"):
+            item.setdefault("qa_history",[]).append(item["qa"])
+        item["qa"]={}
+        item["validation"]=None
         item["status"]="IMPLEMENTATION_IN_PROGRESS"; item["implementation"]={"execution_ref":_text(execution_ref,"execution_ref"),"started_at":_now()}
         item["history"].append({"event":"IMPLEMENTATION_STARTED","at":_now()}); _save(db,item); db.commit(); return item
 
@@ -153,7 +157,7 @@ def integrate(request_id,manifest):
         if manifest["name"]!=item["capability"]: raise ValueError("Manifest identity mismatch.")
         REGISTRY_PATH.parent.mkdir(parents=True,exist_ok=True)
         registry=json.loads(REGISTRY_PATH.read_text(encoding="utf-8")) if REGISTRY_PATH.exists() else {"schema_version":1,"managed_by":"Intelligent Brain","capabilities":[]}
-        if any(x.get("name")==item["capability"] for x in registry["capabilities"]): raise ValueError("Capability already registered.")
+        if any(x.get("name")==item["capability"] and x.get("status")=="ACTIVE" for x in registry["capabilities"]): raise ValueError("An active capability with this name is already registered.")
         entry={**manifest,"status":"ACTIVE","request_id":request_id,"activated_at":_now()}
         registry["capabilities"].append(entry); temp=REGISTRY_PATH.with_suffix(".tmp")
         temp.write_text(json.dumps(registry,indent=2),encoding="utf-8"); temp.replace(REGISTRY_PATH)
