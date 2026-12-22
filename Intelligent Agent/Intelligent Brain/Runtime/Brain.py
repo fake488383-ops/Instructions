@@ -7,10 +7,7 @@ import importlib.util
 import json
 import os
 import re
-import shutil
 import sqlite3
-import subprocess
-import sys
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -1092,7 +1089,7 @@ def _tool_registry():
 
 
 def request_tool(tool_id, package, version, requested_by, reason):
-    """Create a Brain-owned request for a pinned Python package in the shared Tools library."""
+    """Validate and persist a tool request; never install packages inside Brain."""
     tool_id = _tool_id(tool_id)
     if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", package):
         raise ValueError("Only a valid PyPI package name is supported.")
@@ -1118,7 +1115,7 @@ def request_tool(tool_id, package, version, requested_by, reason):
 
 
 def install_tool(request_id):
-    """Install a requested, pinned Python wheel into an isolated shared tool directory."""
+    """Return a host-installation contract for Kilo Code; do not execute it."""
     if not isinstance(request_id, str) or not re.fullmatch(r"[0-9a-f]{32}", request_id):
         raise ValueError("Invalid tool request ID.")
     with connect() as db:
@@ -1127,73 +1124,124 @@ def install_tool(request_id):
             raise ValueError("Unknown tool request.")
         state = json.loads(row["state_json"])
         if state["status"] == "INSTALLED":
-            return {"status": "INSTALLED", "tool_id": state["tool_id"], "already_installed": True}
-        if state["status"] not in ("REQUESTED", "INSTALL_FAILED"):
-            raise ValueError("Tool request is not eligible for installation.")
+            return {"status": "INSTALLED", "request_id": request_id,
+                    "tool_id": state["tool_id"], "already_installed": True}
+        if state["status"] not in ("REQUESTED", "INSTALL_FAILED", "AWAITING_HOST_INSTALL"):
+            raise ValueError("Tool request is not eligible for host installation.")
         registry = _tool_registry()
         if any(item.get("tool_id") == state["tool_id"] for item in registry["tools"]):
             raise ValueError("Tool ID already exists in the shared registry.")
-        destination = TOOLS_DIR / state["tool_id"]
+        destination = (TOOLS_DIR / state["tool_id"]).resolve()
+        root = TOOLS_DIR.resolve()
+        if destination.parent != root:
+            raise ValueError("Tool destination escaped the shared Tools directory.")
         if destination.exists():
             raise ValueError("Destination already exists; refusing to overwrite existing tool files.")
-        staging = TOOLS_DIR / (".staging-" + request_id)
-        if staging.exists():
-            raise ValueError("Staging directory already exists; manual inspection required.")
-        staging.mkdir(parents=True)
         command = [
-            sys.executable, "-m", "pip", "install",
-            "--disable-pip-version-check", "--no-input", "--only-binary=:all:",
-            "--no-compile", "--target", str(staging),
-            state["package"] + "==" + state["version"]
+            "python", "-m", "pip", "install", "--disable-pip-version-check",
+            "--no-input", "--only-binary=:all:", "--no-compile",
+            "--target", str(destination), state["package"] + "==" + state["version"]
         ]
-        try:
-            result = subprocess.run(command, capture_output=True, text=True, timeout=300, check=False)
-            attempt = {
-                "at": now(), "command": command, "exit_code": result.returncode,
-                "stdout": (result.stdout or "")[-4000:], "stderr": (result.stderr or "")[-4000:]
-            }
-            state["attempts"].append(attempt)
-            if result.returncode != 0:
-                state["status"] = "INSTALL_FAILED"
-                state["last_error"] = (result.stderr or result.stdout or "pip returned non-zero exit code")[-2000:]
-                shutil.rmtree(staging, ignore_errors=True)
-                db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
-                           (state["status"], json.dumps(state, ensure_ascii=False), request_id))
-                return {"status": "INSTALL_FAILED", "request_id": request_id,
-                        "message": state["last_error"], "exit_code": result.returncode}
-            os.replace(staging, destination)
-            manifest = {
-                "tool_id": state["tool_id"], "package": state["package"],
-                "version": state["version"], "installer": "Intelligent Brain / pip",
-                "install_type": "python-package", "installed_at": now(),
-                "path": "Intelligent Agent/Tools/" + state["tool_id"]
-            }
-            (destination / "intelligent-tool.json").write_text(
-                json.dumps(manifest, indent=2), encoding="utf-8"
-            )
-            registry["tools"].append(manifest)
-            temp_registry = TOOLS_REGISTRY.with_suffix(".tmp")
-            temp_registry.write_text(json.dumps(registry, indent=2), encoding="utf-8")
-            os.replace(temp_registry, TOOLS_REGISTRY)
-            state["status"] = "INSTALLED"
-            state["installed_tool"] = manifest
-            db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
-                       ("INSTALLED", json.dumps(state, ensure_ascii=False), request_id))
-            return {"status": "INSTALLED", "request_id": request_id, "tool": manifest,
-                    "import_path": str(destination), "verification_required": True}
-        except subprocess.TimeoutExpired:
-            shutil.rmtree(staging, ignore_errors=True)
-            state["status"] = "INSTALL_FAILED"
-            state["last_error"] = "pip installation exceeded 300 seconds."
-            state["attempts"].append({"at": now(), "error": state["last_error"]})
-            db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
-                       ("INSTALL_FAILED", json.dumps(state, ensure_ascii=False), request_id))
-            return {"status": "INSTALL_FAILED", "request_id": request_id, "message": state["last_error"]}
-        except Exception:
-            shutil.rmtree(staging, ignore_errors=True)
-            raise
+        state["status"] = "AWAITING_HOST_INSTALL"
+        state["execution_contract"] = {
+            "executor": "Connected IDE AI Agent (Kilo Code)",
+            "install_type": "pinned-python-wheel",
+            "command": command,
+            "target_directory": str(destination),
+            "target_relative_path": "Intelligent Agent/Tools/" + state["tool_id"],
+            "required_verification": [
+                "Confirm command exit_code=0",
+                "Confirm installed package version matches the pinned version",
+                "Run a real import or package invocation and capture its result",
+                "Keep all installed package files inside the target_directory",
+                "Create intelligent-tool.json in the tool folder with package/version and evidence reference"
+            ],
+            "report_back_with": "submit_tool_install_result"
+        }
+        state["attempts"].append({"at": now(), "status": "AWAITING_HOST_INSTALL"})
+        db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
+                   (state["status"], json.dumps(state, ensure_ascii=False), request_id))
+        return {"status": state["status"], "request_id": request_id,
+                "tool_id": state["tool_id"], "execution_contract": state["execution_contract"],
+                "brain_executed_installation": False}
 
 
+def submit_tool_install_result(request_id, result, evidence):
+    """Record Kilo Code's observed install and invocation evidence, then register the tool."""
+    if not isinstance(request_id, str) or not re.fullmatch(r"[0-9a-f]{32}", request_id):
+        raise ValueError("Invalid tool request ID.")
+    result = result.upper() if isinstance(result, str) else ""
+    if result not in ("INSTALLED", "INSTALL_FAILED", "BLOCKED"):
+        raise ValueError("Tool installation result must be INSTALLED, INSTALL_FAILED or BLOCKED.")
+    if not isinstance(evidence, dict) or not isinstance(evidence.get("summary"), str) or not evidence["summary"].strip():
+        raise ValueError("Host installation evidence requires a non-empty summary.")
+    commands = evidence.get("commands")
+    artifacts = evidence.get("artifacts")
+    exit_code = evidence.get("exit_code")
+    if not isinstance(commands, list) or not commands or not all(isinstance(x, str) and x.strip() for x in commands):
+        raise ValueError("Host installation evidence requires actual executed commands.")
+    if not isinstance(artifacts, list) or not artifacts or not all(isinstance(x, str) and x.strip() for x in artifacts):
+        raise ValueError("Host installation evidence requires inspectable artifact paths or URLs.")
+    if type(exit_code) is not int:
+        raise ValueError("Host installation evidence requires an integer exit_code.")
+    details = evidence.get("details", {})
+    if not isinstance(details, dict):
+        raise ValueError("Host installation evidence details must be an object.")
+    with connect() as db:
+        row = db.execute("SELECT state_json FROM tool_requests WHERE request_id=?", (request_id,)).fetchone()
+        if row is None:
+            raise ValueError("Unknown tool request.")
+        state = json.loads(row["state_json"])
+        if state["status"] == "INSTALLED":
+            raise ValueError("Installed tool request cannot be overwritten.")
+        if state["status"] not in ("AWAITING_HOST_INSTALL", "INSTALL_FAILED", "REQUESTED"):
+            raise ValueError("Tool request is not awaiting host execution.")
+        attempt = {"at": now(), "result": result, "evidence": evidence}
+        state["attempts"].append(attempt)
+        if result != "INSTALLED":
+            if result == "INSTALLED":
+                raise ValueError("Invalid installation result.")
+            if exit_code == 0 and result == "INSTALL_FAILED":
+                raise ValueError("INSTALL_FAILED cannot report exit_code=0.")
+            state["status"] = result
+            state["last_error"] = evidence["summary"]
+            db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
+                       (state["status"], json.dumps(state, ensure_ascii=False), request_id))
+            return {"status": state["status"], "request_id": request_id, "evidence_recorded": True}
+        if exit_code != 0:
+            raise ValueError("INSTALLED requires installation command exit_code=0.")
+        expected_path = "Intelligent Agent/Tools/" + state["tool_id"]
+        if details.get("installed_path") != expected_path:
+            raise ValueError("Installed tool must be located inside its exact shared Tools/<tool-id> folder.")
+        if details.get("package_version") != state["version"]:
+            raise ValueError("Installed package version does not match the pinned requested version.")
+        invocation = details.get("invocation")
+        if not isinstance(invocation, dict) or invocation.get("status") != "PASS":
+            raise ValueError("INSTALLED requires a successful real package import or invocation.")
+        if not isinstance(invocation.get("command"), str) or not invocation["command"].strip():
+            raise ValueError("Invocation evidence requires the actual command.")
+        if not isinstance(invocation.get("result"), str) or not invocation["result"].strip():
+            raise ValueError("Invocation evidence requires an observed result.")
+        manifest = {
+            "tool_id": state["tool_id"], "package": state["package"],
+            "version": state["version"], "installer": "Connected IDE AI Agent",
+            "install_type": "python-package", "installed_at": now(),
+            "path": expected_path, "verification": "PASS",
+            "evidence_artifacts": artifacts, "invocation": invocation
+        }
+        registry = _tool_registry()
+        if any(item.get("tool_id") == state["tool_id"] for item in registry["tools"]):
+            raise ValueError("Tool ID already exists in the shared registry.")
+        registry["tools"].append(manifest)
+        temp_registry = TOOLS_REGISTRY.with_suffix(".tmp")
+        temp_registry.write_text(json.dumps(registry, indent=2), encoding="utf-8")
+        os.replace(temp_registry, TOOLS_REGISTRY)
+        state["status"] = "INSTALLED"
+        state["installed_tool"] = manifest
+        db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
+                   ("INSTALLED", json.dumps(state, ensure_ascii=False), request_id))
+        return {"status": "INSTALLED", "request_id": request_id, "tool": manifest,
+                "evidence_recorded": True, "brain_executed_installation": False}
 def tool_request_status(request_id):
     with connect() as db:
         row = db.execute("SELECT state_json FROM tool_requests WHERE request_id=?", (request_id,)).fetchone()
