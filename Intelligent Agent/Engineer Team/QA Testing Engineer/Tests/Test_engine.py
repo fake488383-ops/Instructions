@@ -184,7 +184,7 @@ def test_domain_engine_pass_requires_own_self_test():
             "evidence": ["artifacts/unit-test-results.txt"],
         },
     }
-    assert verify_result(result, "Backend Engineer")["valid"]
+    assert verify_result(result, "QA Testing Engineer")["valid"]
 
 
 def test_domain_engine_pass_without_self_test_is_rejected():
@@ -215,9 +215,9 @@ def test_manual_qa_requires_manual_final_qa():
         "final_qa": {
             "kind": "MANUAL_FINAL_QA", "outcome": "PASS",
             "checks": ["launch and UI workflow"], "evidence": ["artifacts/ui-test-notes.txt"],
-            "application_launch": {
-                "discovery_complete": True, "targets": [], "no_targets_confirmed": True,
-                "searched_paths": ["workspace/**"]
+            "scope_assessment": {
+                "decision": "APPLICABLE", "reason": "Project has user-visible behavior to validate.",
+                "evidence": ["artifacts/project-scope-review.txt"]
             }
         },
     }
