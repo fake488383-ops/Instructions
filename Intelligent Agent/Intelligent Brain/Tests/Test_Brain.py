@@ -262,6 +262,10 @@ class WorkflowTests(unittest.TestCase):
             }
             if check["id"] == "engineer_profiles":
                 evidence["engineer_profiles"] = list(brain.ENGINEERS)
+            if check["id"] == "brain_autonomous_evolution":
+                evidence["evolution_manager_status"] = "AVAILABLE"
+                evidence["test_suite_status"] = "PASS"
+                evidence["evolution_mcp_tools_verified"] = True
             if check["id"] == "engineer_team_activation":
                 evidence["dispatch_mode"] = "PARALLEL_BROADCAST"
                 evidence["broadcast_evidence"] = ["evidence/parallel-broadcast.log"]
