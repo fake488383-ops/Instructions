@@ -78,6 +78,15 @@ def load(db, task_id):
     return json.loads(row["state_json"])
 
 
+def _project_repair_owners(state):
+    """Return the independent project repair owners, migrating legacy single-owner state."""
+    owners = state.setdefault("repair_owners", {})
+    legacy_owner = state.get("repair_owner")
+    if legacy_owner in DOMAIN_ENGINEERS:
+        owners.setdefault(legacy_owner, {"status": "REPAIR_REQUIRED"})
+    return owners
+
+
 def save(db, state):
     state["updated_at"] = now()
     changed = db.execute(
@@ -176,7 +185,8 @@ def start(task, project_root=""):
         "clearances": {n: {"status": "NOT_READY"} for n in DOMAIN_ENGINEERS},
         "engineer_results": {},
         "qa": {n: {"status": "PENDING", "runs": []} for n in (QA_AUTO, QA_TEST)},
-        "repair_owner": None, "history": [{"event": "TASK_CREATED", "at": stamp}],
+        "repair_owner": None, "repair_owners": {},
+        "history": [{"event": "TASK_CREATED", "at": stamp}],
     }
     with connect() as db:
         db.execute("INSERT INTO tasks VALUES (?,?,?)",
@@ -322,18 +332,19 @@ def engineer_result(task_id, engineer, result, evidence):
         )
     with connect() as db:
         s = load(db, task_id)
+        owners = _project_repair_owners(s)
+        if s.get("repair_owner") == "Intelligent Brain":
+            raise ValueError("Brain-owned system recovery must finish before project Engineers resume.")
         if s["assessments"][engineer]["decision"] != "APPLICABLE":
             raise ValueError("Engineer is not APPLICABLE for implementation.")
         if s["clearances"][engineer]["status"] != "READY_TO_START":
             raise ValueError("Engineer has no READY_TO_START clearance. Check dependencies first.")
-        if s["repair_owner"] and s["repair_owner"] != engineer:
-            raise ValueError("Only the assigned repair owner may work while repair is open.")
+        if engineer in owners and s["clearances"][engineer]["status"] != "READY_TO_START":
+            raise ValueError("Assigned repair owner has no active repair clearance.")
         if s["status"] not in (
             "IMPLEMENTATION_READY", "IMPLEMENTATION_IN_PROGRESS", "REPAIR_REQUIRED"
         ):
             raise ValueError("Implementation gate is not open.")
-        if s["status"] == "REPAIR_REQUIRED" and s["repair_owner"] != engineer:
-            raise ValueError("Only the assigned repair owner may close this repair.")
         previous = s["engineer_results"].get(engineer, {})
         runs = list(previous.get("runs", []))
         if previous and not runs:
@@ -349,14 +360,19 @@ def engineer_result(task_id, engineer, result, evidence):
         }
         s["history"].append({"event": "ENGINEER_" + result, "engineer": engineer, "at": now()})
         if result == "FAIL":
-            s["repair_owner"], s["status"] = engineer, "REPAIR_REQUIRED"
+            owners[engineer] = {"status": "REPAIR_REQUIRED", "failure_at": now()}
+            s["repair_owner"] = engineer if len(owners) == 1 else None
+            s["status"] = "REPAIR_REQUIRED"
             s["clearances"][engineer] = {"status": "READY_TO_START", "repair": True, "at": now()}
         elif result == "IN_PROGRESS":
-            s["status"] = "REPAIR_REQUIRED" if s["repair_owner"] == engineer else "IMPLEMENTATION_IN_PROGRESS"
+            s["status"] = "REPAIR_REQUIRED" if owners else "IMPLEMENTATION_IN_PROGRESS"
         else:
-            s["repair_owner"] = None
+            owners.pop(engineer, None)
+            s["repair_owner"] = next(iter(owners)) if len(owners) == 1 else None
             applicable = [n for n in DOMAIN_ENGINEERS if s["assessments"][n]["decision"] == "APPLICABLE"]
-            if all(s["engineer_results"].get(n, {}).get("status") == "PASS" for n in applicable):
+            if owners:
+                s["status"] = "REPAIR_REQUIRED"
+            elif all(s["engineer_results"].get(n, {}).get("status") == "PASS" for n in applicable):
                 # Any repair invalidates both previous QA approvals.
                 for q in (QA_AUTO, QA_TEST):
                     s["qa"][q]["status"] = "PENDING"
@@ -366,7 +382,8 @@ def engineer_result(task_id, engineer, result, evidence):
         save(db, s)
         return {
             "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"] == "TASK_PASS" else "yellow"),
-            "repair_owner": s["repair_owner"], "badge": "🔴 REPAIR_REQUIRED" if s["status"] == "REPAIR_REQUIRED" else ("🟢 TASK_PASS" if s["status"] == "TASK_PASS" else "🟡 " + s["status"]),
+            "repair_owner": s["repair_owner"], "repair_owners": sorted(owners),
+            "badge": "🔴 REPAIR_REQUIRED" if s["status"] == "REPAIR_REQUIRED" else ("🟢 TASK_PASS" if s["status"] == "TASK_PASS" else "🟡 " + s["status"]),
             "next_required": QA_AUTO if s["status"] == "QA_AUTOMATION_PENDING" else None,
         }
 
@@ -381,6 +398,7 @@ def qa_result(task_id, engineer, result, evidence, defect_owner="", defect_scope
     )
     with connect() as db:
         s = load(db, task_id)
+        owners = _project_repair_owners(s)
         expected = QA_AUTO if s["status"] == "QA_AUTOMATION_PENDING" else (
             QA_TEST if s["status"] == "QA_TESTING_PENDING" else None
         )
@@ -412,6 +430,7 @@ def qa_result(task_id, engineer, result, evidence, defect_owner="", defect_scope
                     s["assessments"][defect_owner]["decision"] != "APPLICABLE"
                 ):
                     raise ValueError("Project QA FAIL requires an APPLICABLE Domain Engineer as repair owner.")
+                owners[defect_owner] = {"status": "REPAIR_REQUIRED", "failure_at": now(), "source": "QA"}
                 s["repair_owner"], s["status"] = defect_owner, "REPAIR_REQUIRED"
                 s["clearances"][defect_owner] = {"status": "READY_TO_START", "repair": True, "at": now()}
                 s["history"].append({
