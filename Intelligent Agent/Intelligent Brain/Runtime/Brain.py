@@ -512,13 +512,13 @@ READINESS_CHECKS = [
         "id": "qa_automation",
         "title": "QA Automation framework tests",
         "owner": "QA Automation Engineer",
-        "action": "Run the existing Intelligent Agent test suites, capture exact commands, exit codes, counts and inspectable logs; route failures for repair.",
+        "action": "Discover and run the complete relevant Intelligent Agent test suites. A PASS requires every executed suite to have exit_code=0, failed=0 and errors=0, with internally consistent test counts and inspectable logs. Diagnose and route every failure; never convert failed or errored tests into PASS.",
     },
     {
         "id": "qa_testing_build",
         "title": "QA Testing and existing application artifacts",
         "owner": "QA Testing Engineer",
-        "action": "Inventory existing EXE/application artifacts and build definitions. Launch only existing prebuilt artifacts; do not build or generate product files.",
+        "action": "Discover all existing EXE/application launch targets and build definitions. Launch every existing runnable prebuilt target, verify process startup, UI where applicable and real workflows, and record per-target evidence. If no target exists, prove complete discovery with searched paths; never silently skip a discovered target. Do not build or generate product files during READINESS_ONLY.",
     },
 ]
 
@@ -674,11 +674,55 @@ def record_runtime_check(check_id, result, evidence):
         expected_ids = failed_items or blocked_items or pending_items[:1]
         if check_id not in expected_ids:
             raise ValueError("Readiness dispatcher order violation; expected: " + ", ".join(expected_ids))
-        if result == "NOT_APPLICABLE":
-            if check_id != "qa_testing_build":
-                raise ValueError("Only the existing application-artifact check may be NOT_APPLICABLE.")
-            if not evidence.get("discovery_basis"):
-                raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+        if result == "NOT_APPLICABLE" and check_id != "qa_testing_build":
+            raise ValueError("Only the existing application-artifact check may be NOT_APPLICABLE.")
+        details = evidence.get("details", {})
+        if not isinstance(details, dict):
+            raise ValueError("Readiness evidence details must be an object.")
+        if check_id == "qa_automation" and result == "PASS":
+            suites = details.get("test_suites")
+            if not isinstance(suites, list) or not suites:
+                raise ValueError("QA Automation PASS requires per-suite execution results.")
+            for suite in suites:
+                if not isinstance(suite, dict):
+                    raise ValueError("QA Automation suite result must be an object.")
+                total, passed = suite.get("total"), suite.get("passed")
+                failed, errors, exit_code = suite.get("failed"), suite.get("errors"), suite.get("exit_code")
+                if (not isinstance(suite.get("suite"), str) or not suite["suite"].strip()
+                        or type(total) is not int or total <= 0
+                        or type(passed) is not int or type(failed) is not int or type(errors) is not int
+                        or type(exit_code) is not int or exit_code != 0
+                        or failed != 0 or errors != 0 or passed != total):
+                    raise ValueError("QA Automation PASS requires every test in every suite to pass with zero failures/errors.")
+        if check_id == "qa_testing_build" and result in ("PASS", "NOT_APPLICABLE"):
+            discovery = details.get("application_discovery")
+            if not isinstance(discovery, dict) or discovery.get("complete") is not True:
+                raise ValueError("QA Testing requires complete application/EXE discovery evidence.")
+            targets = discovery.get("targets")
+            searched = discovery.get("searched_paths")
+            if not isinstance(targets, list):
+                raise ValueError("Application discovery must include a targets list.")
+            if targets:
+                if result != "PASS":
+                    raise ValueError("Existing runnable application targets cannot be marked NOT_APPLICABLE.")
+                launches = discovery.get("launch_results")
+                if not isinstance(launches, list) or len(launches) != len(targets):
+                    raise ValueError("QA Testing must attempt every discovered runnable application target.")
+                launch_by_path = {x.get("path"): x for x in launches if isinstance(x, dict)}
+                for target in targets:
+                    path = target.get("path") if isinstance(target, dict) else None
+                    launch = launch_by_path.get(path)
+                    if (not path or not isinstance(launch, dict) or launch.get("status") != "PASS"
+                            or launch.get("process_started") is not True
+                            or launch.get("ui_verified") is not True
+                            or not isinstance(launch.get("workflow_checks"), list) or not launch["workflow_checks"]
+                            or not isinstance(launch.get("evidence"), list) or not launch["evidence"]):
+                        raise ValueError("QA Testing PASS requires successful launch, UI and workflow evidence for every target.")
+            else:
+                if result == "NOT_APPLICABLE" and not evidence.get("discovery_basis"):
+                    raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+                if discovery.get("no_targets_confirmed") is not True or not isinstance(searched, list) or not searched:
+                    raise ValueError("No-target result requires complete searched-path evidence and explicit confirmation.")
         if check_id == "brain_autonomous_evolution" and result == "PASS":
             if evidence.get("evolution_manager_status") != "AVAILABLE" or evidence.get("test_suite_status") != "PASS" or evidence.get("evolution_mcp_tools_verified") is not True:
                 raise ValueError("Autonomous Evolution PASS requires a READY manager, passing tests and verified MCP tools.")
