@@ -109,6 +109,14 @@ async def rollback_brain_capability(request_id: str, evidence: dict[str, Any]) -
     })
 
 @mcp.tool()
+async def invoke_brain_capability(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Invoke an ACTIVE Brain capability only after module identity and source-hash verification."""
+    return await forward("POST", "/evolution/invoke", {
+        "name": name, "arguments": arguments or {}
+    })
+
+
+@mcp.tool()
 async def get_brain_evolution_request(request_id: str) -> dict[str, Any]:
     """Retrieve a persisted Brain capability evolution request and its evidence."""
     return await forward("GET", "/evolution/requests/" + request_id.strip())
