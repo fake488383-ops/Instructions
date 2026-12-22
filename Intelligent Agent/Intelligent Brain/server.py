@@ -167,7 +167,10 @@ class Handler(BaseHTTPRequestHandler):
                     data.get("result", ""), data.get("evidence"))
             elif len(parts) == 3 and parts[0] == "tasks" and parts[2] == "qa-results":
                 result = Brain.qa_result(parts[1], data.get("engineer", ""),
-                    data.get("result", ""), data.get("evidence"), data.get("defect_owner", ""))
+                    data.get("result", ""), data.get("evidence"), data.get("defect_owner", ""),
+                    data.get("defect_scope", "PROJECT"))
+            elif len(parts) == 3 and parts[0] == "tasks" and parts[2] == "system-recovery-results":
+                result = Brain.system_recovery_result(parts[1], data.get("result", ""), data.get("evidence"))
             else:
                 self.send_json(404, {"status": "error", "message": "Not found"})
                 return
