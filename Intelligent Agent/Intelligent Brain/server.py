@@ -152,6 +152,12 @@ class Handler(BaseHTTPRequestHandler):
             elif parts == ["tools", "install-results"]:
                 result = Brain.submit_tool_install_result(
                     data.get("request_id", ""), data.get("result", ""), data.get("evidence", {}))
+            elif parts == ["tools", "usage"]:
+                result = Brain.record_tool_usage(data.get("tool_id", ""), data.get("used_by", ""), data.get("task_id", ""))
+            elif parts == ["tools", "cleanup", "plan"]:
+                result = Brain.tool_cleanup_plan()
+            elif parts == ["tools", "cleanup", "results"]:
+                result = Brain.submit_tool_cleanup_result(data.get("tool_id", ""), data.get("result", ""), data.get("evidence", {}))
             elif parts == ["readiness", "plan"]:
                 result = Brain.readiness_plan()
             elif parts == ["readiness", "checks"]:
