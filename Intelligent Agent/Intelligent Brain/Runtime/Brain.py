@@ -39,6 +39,20 @@ QA_AUTO, QA_TEST = ENGINEERS[23:]
 FOLDER_MAP = {"Geospatial Engineer": "Geospatial Systems Engineer"}
 
 
+def canonical_engineer_name(value):
+    """Normalize supported legacy display aliases to the fixed canonical roster."""
+    aliases = {"Geospatial Systems Engineer": "Geospatial Engineer"}
+    canonical = aliases.get(value, value) if isinstance(value, str) else ""
+    if canonical not in ENGINEERS:
+        raise ValueError("Unknown Engineer identity. Use one of the 25 canonical Engineer names.")
+    return canonical
+
+
+def engineer_folder_path(engineer):
+    canonical = canonical_engineer_name(engineer)
+    return TEAM_DIR / FOLDER_MAP.get(canonical, canonical)
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -215,9 +229,7 @@ def validate_brain_readiness_evidence(evidence, label, required_check_ids, requi
 def start(task, project_root=""):
     if not isinstance(task, str) or not task.strip():
         raise ValueError("Task cannot be empty.")
-    missing = [n for n in ENGINEERS if not (
-        TEAM_DIR / FOLDER_MAP.get(n, n)
-    ).is_dir()]
+    missing = [n for n in ENGINEERS if not engineer_folder_path(n).is_dir()]
     if missing:
         raise ValueError("25-Engineer inventory mismatch: " + ", ".join(missing))
     tid, stamp = uuid.uuid4().hex, now()
@@ -763,6 +775,22 @@ READINESS_CHECKS = [
 ]
 
 
+READINESS_DEPENDENCIES = {
+    "mcp_live_connection": [],
+    "workspace_environment": ["mcp_live_connection"],
+    "brain_runtime": ["mcp_live_connection"],
+    "internal_verification": ["brain_runtime"],
+    "brain_autonomous_evolution": ["internal_verification"],
+    "engineer_profiles": ["workspace_environment"],
+    "engineer_team_activation": ["engineer_profiles"],
+    "engineer_autonomous_evolution": ["engineer_team_activation"],
+    "tool_management": ["engineer_team_activation"],
+    "file_ownership_cleanliness": ["workspace_environment"],
+    "qa_automation": ["brain_runtime", "internal_verification"],
+    "qa_testing_build": ["workspace_environment", "engineer_team_activation"],
+}
+
+
 def readiness_plan():
     """Create a fresh persisted READINESS_ONLY run; never creates a development task."""
     run_id = uuid.uuid4().hex
@@ -774,9 +802,11 @@ def readiness_plan():
         "created_at": stamp,
         "updated_at": stamp,
         "checks": [
-            {**item, "status": "PENDING", "attempts": []}
+            {**item, "depends_on": READINESS_DEPENDENCIES.get(item["id"], []),
+             "status": "PENDING", "attempts": []}
             for item in READINESS_CHECKS
         ],
+        "dispatched": [],
         "history": [{"event": "READINESS_PLAN_GENERATED", "at": stamp}],
     }
     with connect() as db:
@@ -797,6 +827,24 @@ def readiness_plan():
             "protected_files": ["AGENTS.md"],
         },
     }
+
+
+def ensure_readiness_plan():
+    """Return the active incomplete readiness run, or create a fresh startup run."""
+    with connect() as db:
+        row = db.execute("SELECT state_json FROM readiness_runs WHERE run_id='ACTIVE'").fetchone()
+        if row is not None:
+            state = json.loads(row["state_json"])
+            if state.get("status") not in ("READY", "NOT_READY", "COMPLETE"):
+                return {
+                    "run_id": state["run_id"], "mode": "READINESS_ONLY",
+                    "status": state["status"], "execution_mode": "RESUME_EXISTING",
+                    "checks": state["checks"], "created": False,
+                }
+    result = readiness_plan()
+    result["created"] = True
+    result["execution_mode"] = "AUTO_START"
+    return result
 
 
 def _active_readiness(db):
@@ -831,25 +879,47 @@ def _autonomous_recovery_plan(checks):
 
 
 def readiness_next():
-    """Return one next action; failures remain gated for diagnosis and repair."""
+    """Return all dependency-ready checks as one parallel wave plus any required recovery work."""
     with connect() as db:
         state = _active_readiness(db)
         failed = [c for c in state["checks"] if c["status"] == "FAIL"]
         blocked = [c for c in state["checks"] if c["status"] == "BLOCKED"]
-        pending = [c for c in state["checks"] if c["status"] == "PENDING"]
+        dispatched = set(state.setdefault("dispatched", []))
+        check_map = {c["id"]: c for c in state["checks"]}
+
+        recovery_items = failed + blocked
+        for item in recovery_items:
+            dispatched.add(item["id"])
+
+        actions = []
+        for item in state["checks"]:
+            if item["status"] != "PENDING" or item["id"] in dispatched:
+                continue
+            dependencies = item.get("depends_on", [])
+            dependency_states = [check_map.get(dep, {}).get("status") for dep in dependencies]
+            if all(value in ("PASS", "NOT_APPLICABLE") for value in dependency_states):
+                actions.append({
+                    "check_id": item["id"], "title": item["title"],
+                    "owner": item["owner"], "action": item["action"],
+                    "depends_on": dependencies,
+                })
+                dispatched.add(item["id"])
+
+        state["dispatched"] = sorted(dispatched)
         if failed or blocked:
             recovery_inputs = []
-            for check in failed + blocked:
+            for check in recovery_items:
                 attempts = check.get("attempts", [])
                 latest = attempts[-1].get("evidence", {}) if attempts else {}
                 recovery_inputs.append({
-                    "check_id": check["id"],
-                    "owner": check["owner"],
-                    "result": check["status"],
-                    "attempts": attempts,
+                    "check_id": check["id"], "owner": check["owner"],
+                    "result": check["status"], "attempts": attempts,
                     "latest_evidence": latest,
                 })
-            recovery = _autonomous_recovery_plan(recovery_inputs)
+            recovery = _autonomous_recovery_plan(recovery_inputs) if failed else {
+                "status": "EXTERNAL_BLOCKER_REVIEW",
+                "blocked_checks": [c["id"] for c in blocked],
+            }
             state["status"] = "RECOVERY_REQUIRED" if failed else "BLOCKED"
             _save_readiness(db, state)
             return {
@@ -857,36 +927,43 @@ def readiness_next():
                 "failed_checks": [c["id"] for c in failed],
                 "blocked_checks": [c["id"] for c in blocked],
                 "autonomous_recovery": recovery,
+                "parallel_actions": actions,
+                "dispatch_mode": "PARALLEL_WAVE",
                 "instruction": (
-                    "Continue owner-routed diagnosis, repair, owner self-tests, targeted retest, regression and independent QA. "
-                    "After every attempt, persist fresh evidence and request the next Brain checkpoint. "
-                    "Pause only for a proven external blocker or an unsafe action requiring approval."
+                    "Repair only failed owners, preserve successful checks, and continue independent parallel actions. "
+                    "Retest failed/blocked checks with fresh evidence; do not reset unrelated PASS checks."
                     if failed else
-                    "Preserve the checkpoint and report the exact external authority, credential, permission or host capability required."
+                    "Continue independent actions. Recheck blocked items only after the exact external blocker is resolved."
                 ),
             }
-        if not pending:
+
+        if not actions:
+            pending = [c for c in state["checks"] if c["status"] == "PENDING"]
+            if pending:
+                state["status"] = "BLOCKED"
+                _save_readiness(db, state)
+                return {
+                    "status": "DEPENDENCY_BLOCKED",
+                    "pending_checks": [c["id"] for c in pending],
+                    "instruction": "No pending check is dependency-ready; inspect failed or missing prerequisite evidence.",
+                }
             state["status"] = "READY" if all(
                 c["status"] in ("PASS", "NOT_APPLICABLE") for c in state["checks"]
             ) else "NOT_READY"
             _save_readiness(db, state)
             return {"status": "COMPLETE" if state["status"] == "READY" else "NOT_READY",
-                    "readiness": state["status"], "next_action": None}
-        item = pending[0]
+                    "readiness": state["status"], "next_action": None,
+                    "dispatch_mode": "PARALLEL_WAVE"}
+
         state["status"] = "IN_PROGRESS"
         _save_readiness(db, state)
         return {
             "status": "ACTION_REQUIRED",
             "run_id": state["run_id"],
-            "check_id": item["id"],
-            "title": item["title"],
-            "owner": item["owner"],
-            "action": item["action"],
-            "required_evidence": {
-                "summary": "Observed result and exact outcome.",
-                "artifacts": "Real log/report/file paths or inspectable URLs.",
-                "details": "Relevant command, exit code, counts, paths, tool names or Engineer reports.",
-            },
+            "dispatch_mode": "PARALLEL_WAVE",
+            "actions": actions,
+            "action_count": len(actions),
+            "instruction": "Execute every returned independent action concurrently, then submit each result separately with its actual evidence.",
         }
 
 
@@ -896,8 +973,12 @@ def record_runtime_check(check_id, result, evidence):
     allowed = ("PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE")
     if result not in allowed:
         raise ValueError("Readiness result must be PASS, FAIL, BLOCKED or NOT_APPLICABLE.")
-    if not isinstance(evidence, dict) or not isinstance(evidence.get("summary"), str) or not evidence["summary"].strip():
-        raise ValueError("Readiness evidence requires a non-empty summary.")
+    if not isinstance(evidence, dict):
+        raise ValueError("Readiness evidence must be a JSON object with summary, artifacts and details.")
+    if not isinstance(evidence.get("summary"), str) or not evidence["summary"].strip():
+        raise ValueError("Readiness evidence field 'summary' is required and must be a non-empty string.")
+    if "details" in evidence and not isinstance(evidence["details"], dict):
+        raise ValueError("Readiness evidence field 'details' must be a JSON object; use {} when no extra details apply.")
     artifacts = evidence.get("artifacts")
     if not isinstance(artifacts, list) or not artifacts or not all(isinstance(x, str) and x.strip() for x in artifacts):
         raise ValueError("Readiness evidence requires real inspectable artifact paths or URLs.")
@@ -908,17 +989,39 @@ def record_runtime_check(check_id, result, evidence):
             raise ValueError("Unknown readiness check: " + str(check_id))
         if item["status"] in ("PASS", "NOT_APPLICABLE"):
             raise ValueError("Completed readiness check cannot be overwritten.")
-        failed_items = [x["id"] for x in state["checks"] if x["status"] == "FAIL"]
-        blocked_items = [x["id"] for x in state["checks"] if x["status"] == "BLOCKED"]
-        pending_items = [x["id"] for x in state["checks"] if x["status"] == "PENDING"]
-        expected_ids = failed_items or blocked_items or pending_items[:1]
-        if check_id not in expected_ids:
-            raise ValueError("Readiness dispatcher order violation; expected: " + ", ".join(expected_ids))
+        dispatched = set(state.setdefault("dispatched", []))
+        if check_id not in dispatched and item["status"] not in ("FAIL", "BLOCKED"):
+            eligible = []
+            check_map = {c["id"]: c for c in state["checks"]}
+            for candidate in state["checks"]:
+                if candidate["status"] != "PENDING":
+                    continue
+                if all(check_map.get(dep, {}).get("status") in ("PASS", "NOT_APPLICABLE")
+                       for dep in candidate.get("depends_on", [])):
+                    eligible.append(candidate["id"])
+            raise ValueError(
+                "Readiness check was not dispatched in the current parallel wave. "
+                "Eligible checks: " + (", ".join(eligible) if eligible else "none") +
+                ". Call get_readiness_next before submitting evidence."
+            )
         if result == "NOT_APPLICABLE" and check_id != "qa_testing_build":
             raise ValueError("Only the existing application-artifact check may be NOT_APPLICABLE.")
         details = evidence.get("details", {})
         if not isinstance(details, dict):
             raise ValueError("Readiness evidence details must be an object.")
+        if check_id in ("mcp_live_connection", "workspace_environment", "engineer_team_activation") and result == "PASS":
+            host = evidence.get("host_execution")
+            if (not isinstance(host, dict)
+                    or not isinstance(host.get("executor"), str) or not host["executor"].strip()
+                    or not isinstance(host.get("session_id"), str) or not host["session_id"].strip()
+                    or not isinstance(host.get("commands"), list) or not host["commands"]
+                    or any(not isinstance(command, str) or not command.strip() for command in host["commands"])
+                    or not isinstance(host.get("artifacts"), list) or not host["artifacts"]
+                    or any(not isinstance(path, str) or not path.strip() for path in host["artifacts"])):
+                raise ValueError(
+                    check_id + " PASS requires host_execution with executor, session_id, actual commands and inspectable artifacts. "
+                    "MCP tool discovery alone is not host execution proof."
+                )
         if check_id == "brain_runtime" and result == "PASS":
             evidence = validate_brain_readiness_evidence(
                 evidence, "Brain runtime",
@@ -994,10 +1097,12 @@ def record_runtime_check(check_id, result, evidence):
         if check_id == "engineer_team_activation" and result == "PASS":
             reports = evidence.get("engineer_reports")
             if not isinstance(reports, list) or len(reports) != 25:
-                raise ValueError("Engineer activation PASS requires exactly 25 individual reports.")
-            names = [x.get("engineer") for x in reports if isinstance(x, dict)]
+                raise ValueError("Engineer activation PASS requires engineer_reports: a list of exactly 25 objects.")
+            if any(not isinstance(x, dict) for x in reports):
+                raise ValueError("Each engineer_reports item must be an object containing engineer, engineer_name and execution_id.")
+            names = [canonical_engineer_name(x.get("engineer")) for x in reports]
             if len(names) != 25 or set(names) != set(ENGINEERS):
-                raise ValueError("Engineer activation reports must contain each canonical Engineer exactly once.")
+                raise ValueError("Engineer activation identity mismatch. Required canonical roster: " + ", ".join(ENGINEERS))
             if any(x.get("activation_status") != "ACTIVATED" for x in reports):
                 raise ValueError("All 25 Engineers must report ACTIVATED for PASS.")
             execution_ids = []
@@ -1023,7 +1128,7 @@ def record_runtime_check(check_id, result, evidence):
                     raise ValueError("Every Engineer activation report requires identity, domain inspection, findings, risks, missing requirements, proposals, evidence and no-product-change confirmation.")
                 execution_ids.append(item["execution_id"])
             if len(set(execution_ids)) != 25:
-                raise ValueError("Every Engineer activation report requires a unique execution_id.")
+                raise ValueError("Engineer activation execution_id values must be unique across all 25 reports.")
             if evidence.get("dispatch_mode") != "PARALLEL_BROADCAST":
                 raise ValueError("All 25 Engineers must be dispatched through one parallel broadcast.")
             if not isinstance(evidence.get("broadcast_evidence"), list) or not evidence["broadcast_evidence"]:
@@ -1077,6 +1182,8 @@ def record_runtime_check(check_id, result, evidence):
                 raise ValueError("Every reported tool need must have one matching verified invocation result; no unrequested tools may be installed.")
         attempt = {"result": result, "evidence": evidence, "at": now()}
         item["attempts"].append(attempt)
+        dispatched.discard(check_id)
+        state["dispatched"] = sorted(dispatched)
         item["status"] = result
         state["history"].append({"event": "READINESS_CHECK_" + result, "check_id": check_id, "at": now()})
         if result == "FAIL":
