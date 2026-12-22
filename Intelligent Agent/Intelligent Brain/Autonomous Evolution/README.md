@@ -31,6 +31,7 @@ Autonomous Evolution is the Brain-owned capability lifecycle. It enables evidenc
 
 ## Modules
 Evolution_Manager.py: persistent lifecycle and registry.
+Capability_Runtime.py: loads only ACTIVE capabilities after path, source-hash and module-identity verification; invokes the registered entrypoint.
 Capability_Discovery.py: evidence-based gap discovery.
 Capability_Development.py: 25-assessment development plan.
 Capability_Validation.py: acceptance and regression evidence.
