@@ -800,6 +800,75 @@ def tool_registry():
     return _tool_registry()
 
 
+
+def _evolution_manager():
+    """Load the Brain-owned evolution lifecycle from its protected subsystem path."""
+    path = BRAIN_DIR / "Autonomous Evolution" / "Evolution_Manager.py"
+    if not path.is_file():
+        raise RuntimeError("Autonomous Evolution Manager is missing.")
+    spec = importlib.util.spec_from_file_location("intelligent_brain_evolution_manager", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Autonomous Evolution Manager cannot be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if getattr(module, "CAPABILITY", None) != "Evolution_Manager" or getattr(module, "DOMAIN", None) != "Intelligent Brain":
+        raise RuntimeError("Evolution Manager identity validation failed.")
+    return module
+
+
+def evolution_status():
+    return _evolution_manager().capability_status()
+
+
+def evolution_discover(signals):
+    path = BRAIN_DIR / "Autonomous Evolution" / "Capability_Discovery.py"
+    spec = importlib.util.spec_from_file_location("intelligent_brain_capability_discovery", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Capability Discovery cannot be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.discover(signals)
+
+
+def evolution_propose(data):
+    if not isinstance(data, dict):
+        raise ValueError("Evolution proposal must be an object.")
+    return _evolution_manager().propose_capability(
+        data.get("name", ""), data.get("rationale", ""), data.get("expected_behavior", ""),
+        data.get("owner", ""), data.get("planned_files", []), data.get("acceptance_checks", []),
+        data.get("evidence_refs", []), data.get("risk_level", "LOW")
+    )
+
+
+def evolution_assessments(request_id, assessments):
+    return _evolution_manager().record_assessments(request_id, assessments)
+
+
+def evolution_implementation_started(request_id, execution_ref):
+    return _evolution_manager().mark_implementation_started(request_id, execution_ref)
+
+
+def evolution_validation(request_id, evidence):
+    return _evolution_manager().record_validation(request_id, evidence)
+
+
+def evolution_qa(request_id, engineer, result, evidence):
+    return _evolution_manager().record_qa(request_id, engineer, result, evidence)
+
+
+def evolution_integrate(request_id, manifest):
+    return _evolution_manager().integrate(request_id, manifest)
+
+
+def evolution_rollback(request_id, evidence):
+    return _evolution_manager().rollback(request_id, evidence)
+
+
+def evolution_request_status(request_id):
+    return _evolution_manager().get_request(request_id)
+
+
+
 def main():
     p = argparse.ArgumentParser(description="Intelligent Brain workflow controller")
     sub = p.add_subparsers(dest="cmd", required=False)
@@ -825,6 +894,7 @@ def main():
     x.add_argument("--defect-owner", default="")
     x = sub.add_parser("status")
     x.add_argument("--task-id", required=True)
+    p.add_argument("--evolution-status", action="store_true")
     p.add_argument("--readiness-plan", action="store_true")
     p.add_argument("--readiness-next", action="store_true")
     p.add_argument("--readiness-status", action="store_true")
@@ -834,6 +904,10 @@ def main():
     p.add_argument("--evidence", default="{}")
     a = p.parse_args()
     try:
+        if a.evolution_status:
+            out = evolution_status()
+            print(json.dumps(out, ensure_ascii=False, indent=2))
+            return
         if a.readiness_plan or a.readiness_next or a.readiness_status or a.record_runtime_check:
             if a.readiness_plan:
                 out = readiness_plan()
