@@ -75,7 +75,7 @@ async def submit_qa_result(
     task_id: str, engineer: str, result: str, evidence: dict[str, Any],
     defect_owner: str = ""
 ) -> dict[str, Any]:
-    """Record final QA result; FAIL routes to an ACCEPTed domain repair owner."""
+    """Record final QA result; FAIL routes to an APPLICABLE domain repair owner."""
     return await forward("POST", f"/tasks/{task_id.strip()}/qa-results", {
         "engineer": engineer, "result": result, "evidence": evidence,
         "defect_owner": defect_owner
