@@ -149,6 +149,9 @@ class Handler(BaseHTTPRequestHandler):
                     data.get("version", ""), data.get("requested_by", ""), data.get("reason", ""))
             elif parts == ["tools", "install"]:
                 result = Brain.install_tool(data.get("request_id", ""))
+            elif parts == ["tools", "install-results"]:
+                result = Brain.submit_tool_install_result(
+                    data.get("request_id", ""), data.get("result", ""), data.get("evidence", {}))
             elif parts == ["readiness", "plan"]:
                 result = Brain.readiness_plan()
             elif parts == ["readiness", "checks"]:
