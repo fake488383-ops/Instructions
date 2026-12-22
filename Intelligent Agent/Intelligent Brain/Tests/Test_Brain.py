@@ -143,6 +143,41 @@ class WorkflowTests(unittest.TestCase):
         state = brain.status(self.task_id)
         self.assertEqual(state["qa"][brain.QA_TEST]["status"], "PENDING")
 
+    def test_qa_system_failure_routes_to_brain_and_reopens_qa_after_recovery(self):
+        self.assess_all()
+        brain.authorize_deliverable(self.task_id, "Backend Engineer")
+        brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
+        result = brain.qa_result(
+            self.task_id, brain.QA_AUTO, "FAIL", proof("mcp integration failure"),
+            defect_scope="SYSTEM"
+        )
+        self.assertEqual(result["status"], "SYSTEM_RECOVERY_REQUIRED")
+        self.assertEqual(result["repair_owner"], "Intelligent Brain")
+        with self.assertRaises(ValueError):
+            brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("wrong owner"))
+        result = brain.system_recovery_result(
+            self.task_id, "PASS", proof("system recovery verified")
+        )
+        self.assertEqual(result["status"], "QA_AUTOMATION_PENDING")
+        self.assertIsNone(result["repair_owner"])
+        state = brain.status(self.task_id)
+        self.assertEqual(state["qa"][brain.QA_AUTO]["status"], "PENDING")
+        self.assertEqual(state["qa"][brain.QA_TEST]["status"], "PENDING")
+
+    def test_system_recovery_blocked_requires_proven_external_blocker(self):
+        self.assess_all()
+        brain.authorize_deliverable(self.task_id, "Backend Engineer")
+        brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
+        brain.qa_result(
+            self.task_id, brain.QA_AUTO, "FAIL", proof("system failure"),
+            defect_scope="SYSTEM"
+        )
+        with self.assertRaises(ValueError):
+            brain.system_recovery_result(
+                self.task_id, "BLOCKED",
+                {"summary": "MCP unavailable", "artifacts": ["evidence/mcp.log"]}
+            )
+
     def test_qa_failure_requires_applicable_repair_owner(self):
         self.assess_all()
         brain.authorize_deliverable(self.task_id, "Backend Engineer")
