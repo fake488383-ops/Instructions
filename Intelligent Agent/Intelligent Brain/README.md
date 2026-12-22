@@ -91,3 +91,10 @@ Brain creates dispatch instructions, persists decisions/plans/results and enforc
 - Both participate in the initial 25/25 assessment, then run their separate final QA stages in that order.
 
 Never claim live execution, PASS or completion without actual evidence. Do not modify repository-root `AGENTS.md`.
+
+
+## READINESS_ONLY dispatcher
+
+The runtime implements `--readiness-plan`, `--readiness-next`, `--readiness-status` and `--record-runtime-check`. A readiness plan is persisted separately from development tasks. It returns one action at a time, retains every evidence attempt, and refuses READY while any check is pending, failed or blocked.
+
+The connected IDE AI Agent executes the action and records real evidence through MCP tool `record_runtime_check`. The Engineer activation check cannot PASS unless evidence contains exactly one ACTIVATED report for each of the 25 canonical Engineers. NOT_APPLICABLE requires a concrete discovery_basis. The dispatcher never launches LLM sessions or runs host commands itself.
