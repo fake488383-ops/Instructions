@@ -1146,8 +1146,26 @@ def request_tool(tool_id, package, version, requested_by, reason):
     if not isinstance(reason, str) or not reason.strip():
         raise ValueError("A task-specific tool requirement reason is required.")
     registry = _tool_registry()
+    existing_package = next((
+        item for item in registry["tools"]
+        if str(item.get("package", "")).casefold() == package.casefold()
+        and item.get("version") == version
+    ), None)
+    if existing_package:
+        return {"status": "AVAILABLE", "already_installed": True, "tool": existing_package,
+                "message": "A verified matching package already exists in the shared Tools library."}
     if any(item.get("tool_id") == tool_id for item in registry["tools"]):
-        raise ValueError("tool_id is already registered.")
+        raise ValueError("tool_id is already registered for a different package/version.")
+    with connect() as db:
+        rows = db.execute("SELECT request_id, state_json FROM tool_requests").fetchall()
+        pending = next((
+            (row["request_id"], json.loads(row["state_json"])) for row in rows
+            if json.loads(row["state_json"]).get("package", "").casefold() == package.casefold()
+            and json.loads(row["state_json"]).get("version") == version
+            and json.loads(row["state_json"]).get("status") in ("REQUESTED", "AWAITING_HOST_INSTALL")
+        ), None)
+    if pending:
+        return install_tool(pending[0])
     request_id = uuid.uuid4().hex
     state = {
         "request_id": request_id, "tool_id": tool_id, "package": package,
@@ -1245,8 +1263,6 @@ def submit_tool_install_result(request_id, result, evidence):
         attempt = {"at": now(), "result": result, "evidence": evidence}
         state["attempts"].append(attempt)
         if result != "INSTALLED":
-            if result == "INSTALLED":
-                raise ValueError("Invalid installation result.")
             if exit_code == 0 and result == "INSTALL_FAILED":
                 raise ValueError("INSTALL_FAILED cannot report exit_code=0.")
             state["status"] = result
