@@ -100,3 +100,16 @@ Tool requests are routed to Intelligent Brain through `request_tool`. Brain vali
 - Engineer, Brain ya tool ka internal response English mein aaye to user ko dikhane se pehle usay Roman Urdu mein convert karo. Structured machine data aur code ko translate na karo.
 - Har user-facing response aur report render karne se pehle language check karo. Agar conversational/report text Roman Urdu mein nahi hai to pehle correct karo; technical literals unchanged rakho.
 - Yeh policy tamam Engineers, Intelligent Brain aur connected IDE AI Agent par apply hoti hai. Is policy ka scope generated/user-facing output hai, source-code ya computer language nahi.
+
+
+## Strict live progress-message language enforcement
+
+This rule applies to every message visibly streamed or displayed to the user while work is in progress, not only the final answer or Task Final Report.
+
+- Before emitting any user-visible progress narration, status explanation, reasoning summary, action description, tool-use explanation, QA update, recovery update, question or next-step message, write it in natural Roman Urdu.
+- Do not display English conversational narration such as “Let me gather more data”, “Some tests failed” or “Now I will…”. Express the same meaning in Roman Urdu.
+- Keep code, shell commands, file paths, filenames, API/tool names, identifiers, exact raw error/log excerpts and machine-readable status tokens unchanged. Add a Roman Urdu explanation around raw technical output when needed.
+- Internal Engineer, Brain, tool or subprocess text must not be forwarded verbatim as user-facing narration. Translate its explanatory meaning into Roman Urdu before displaying it; preserve exact technical literals and raw evidence separately.
+- Apply the check to streamed chunks and tool/action summaries before they are shown. If the client cannot intercept or rewrite a particular native IDE-generated reasoning/status surface, do not claim that surface is controlled; use Roman Urdu for every progress message the Agent itself authors and disclose the client limitation in the final report.
+- Treat a non-Roman-Urdu conversational progress message as a language-policy defect: correct the message immediately, record the occurrence, and fix the responsible prompt/template/renderer where the Agent has authorized control.
+- This requirement is mandatory during READINESS_ONLY, development, maintenance, recovery and Autonomous Evolution. It does not authorize changing protected `AGENTS.md`.
