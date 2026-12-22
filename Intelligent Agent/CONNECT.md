@@ -28,9 +28,9 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | get_tool_registry | List centrally installed tools. |
 | get_tool_request_status | Read a tool request and installation history. |
 
-## Automatic startup and readiness handoff
+## Explicit `Follow AGENTS.md` trigger and readiness handoff
 
-This startup is automatic whenever the connected IDE AI Agent opens/starts a session in this workspace or receives its first project task. The user must not need to say `Follow AGENTS.md` or another trigger phrase. The IDE Agent loads the protected workspace instructions, performs this connection procedure, and continues into READINESS_ONLY without asking the user whether to continue. If the client cannot automatically execute workspace startup, disclose the exact client limitation rather than claiming it happened.
+Run this complete startup and readiness workflow only when the user explicitly instructs the AI Agent to `Follow AGENTS.md` (or clearly asks it to follow the repository instructions). Do not start readiness merely because the workspace opens, a session begins, or an unrelated first task arrives. Once triggered, do not stop after reading instructions or after reporting MCP connection; continue through the complete READINESS_ONLY workflow without asking whether to proceed. This trigger contract applies to every compatible IDE AI client. If a client cannot configure/reload MCP, launch the required process, invoke MCP tools, or execute host checks, report the exact unsupported capability and evidence; never claim success.
 
 Use the active AI client's existing MCP configuration. It must point to this repository's `server.py` with the actual Python interpreter and absolute workspace path. The connected client is responsible for safe configuration discovery, preserving unrelated entries, reloading, and verifying a live MCP handshake.
 
