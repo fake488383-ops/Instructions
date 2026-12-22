@@ -126,7 +126,7 @@ def validate_evidence(value: Any, label: str, allow_failed_checks: bool = False,
 
 
 
-def validate_manual_application_launch(details, label):
+def validate_manual_application_launch(details, label, executed_commands=None):
     """Require actual manual launch evidence whenever a desktop EXE target is discovered."""
     discovery = details.get("application_discovery")
     if not isinstance(discovery, dict) or discovery.get("complete") is not True:
@@ -153,6 +153,8 @@ def validate_manual_application_launch(details, label):
         raise ValueError(label + " launch evidence must identify one of the discovered desktop EXE targets.")
     if not isinstance(launch.get("command"), str) or not launch["command"].strip():
         raise ValueError(label + " launch evidence requires the actual launch command.")
+    if not isinstance(executed_commands, list) or launch["command"] not in executed_commands:
+        raise ValueError(label + " actual launch command must also appear in the executed command evidence.")
     artifacts = launch.get("artifacts")
     if not isinstance(artifacts, list) or not artifacts or not all(isinstance(x, str) and x.strip() for x in artifacts):
         raise ValueError(label + " launch evidence requires inspectable application/log artifacts.")
@@ -437,7 +439,7 @@ def qa_result(task_id, engineer, result, evidence, defect_owner="", defect_scope
         details = evidence.get("details")
         if not isinstance(details, dict):
             raise ValueError("QA Testing PASS requires structured manual application discovery details.")
-        validate_manual_application_launch(details, "QA Testing")
+        validate_manual_application_launch(details, "QA Testing", evidence.get("commands"))
     with connect() as db:
         s = load(db, task_id)
         owners = _project_repair_owners(s)
@@ -961,7 +963,7 @@ def record_runtime_check(check_id, result, evidence):
             else:
                 if assessment.get("decision") != "APPLICABLE":
                     raise ValueError("PASS requires QA Testing to identify applicable verification.")
-                validate_manual_application_launch(details, "QA Testing readiness")
+                validate_manual_application_launch(details, "QA Testing readiness", evidence.get("commands"))
                 checks = details.get("qa_checks")
                 if not isinstance(checks, list) or not checks:
                     raise ValueError("QA Testing PASS requires relevant executed QA checks.")
@@ -1284,6 +1286,8 @@ def submit_tool_install_result(request_id, result, evidence):
             raise ValueError("Invocation evidence requires the actual command.")
         if not isinstance(invocation.get("result"), str) or not invocation["result"].strip():
             raise ValueError("Invocation evidence requires an observed result.")
+        if invocation["command"] not in commands:
+            raise ValueError("Actual package invocation must appear in the executed command evidence.")
         manifest = {
             "tool_id": state["tool_id"], "package": state["package"],
             "version": state["version"], "installer": "Connected IDE AI Agent",
