@@ -168,6 +168,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = Brain.submit_tool_cleanup_result(data.get("tool_id", ""), data.get("result", ""), data.get("evidence", {}))
             elif parts == ["readiness", "ensure"]:
                 result = Brain.ensure_readiness_plan()
+            elif parts == ["readiness", "cache", "reuse"]:
+                result = Brain.reuse_readiness_cache(
+                    data.get("check_id", ""), data.get("source_revision", ""),
+                    data.get("environment_fingerprint", ""))
             elif parts == ["readiness", "plan"]:
                 result = Brain.readiness_plan()
             elif parts == ["readiness", "checks"]:
