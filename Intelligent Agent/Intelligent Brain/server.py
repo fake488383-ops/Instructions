@@ -97,6 +97,7 @@ class Handler(BaseHTTPRequestHandler):
                 "assessment_gate": "25/25", "readiness_dispatcher": "available",
                 "readiness_check_count": len(Brain.READINESS_CHECKS),
                 "tool_management": "available", "tool_install_root": "Intelligent Agent/Tools",
+                "autonomous_evolution": Brain.evolution_status(),
                 "qa_sequence": [Brain.QA_AUTO, Brain.QA_TEST],
                 "execution_boundary": "connected IDE agent executes; Brain coordinates",
             })
