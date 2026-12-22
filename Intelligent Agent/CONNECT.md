@@ -9,7 +9,7 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | intelligent_brain_status | Verify Brain API health and fixed Engineer inventory. |
 | create_readiness_plan | Start a persisted READINESS_ONLY run without creating a development task. |
 | get_readiness_next | Return one next readiness action or recovery/blocker state. |
-| get_readiness_status | Read readiness gate and evidence history. |
+| get_readiness_status | Read readiness gate, all check attempts and full evidence history. |
 | record_runtime_check | Persist actual host-observed readiness evidence. |
 | submit_task | Create a normal development task and dispatch 25 assessments. |
 | submit_engineer_assessment | Record Engineer decision and Engineer-owned technical plan. |
@@ -46,7 +46,11 @@ After live MCP handshake, `tools/list`, and a successful `intelligent_brain_stat
 
 Then continuously call `get_readiness_next`, execute exactly the returned authorized host action, persist its actual observed result with `record_runtime_check`, and call `get_readiness_status` followed by `get_readiness_next` again. Continue through Brain verification, all 25 read-only Engineer inspections, tests, recoverable diagnosis/repair/retest and independent QA until Brain returns `READY`, a proven external blocker, or a genuine approval-required unsafe action. `ACTION_REQUIRED` and `RECOVERY_REQUIRED` are continuation states, not reasons to stop. Never start product development during `READINESS_ONLY`. A tool listing is not proof that Brain runtime or the host workflow is healthy.
 
-The 25-Engineer readiness check requires 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED before that check can PASS.
+The 25-Engineer readiness check requires one parallel-broadcast dispatch and 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED. A separate evolution probe requires all 25 Engineers to demonstrate capability-gap discovery and validation through a non-persistent dry run or evidence-backed NO_GAP result. Every Engineer also reports tool_needs, including an explicit empty list when no additional tool is needed.
+
+Tool readiness is Engineer-driven: Brain reuses available tools, installs only missing task-relevant requests into the shared Tools folder, and accepts PASS only when every installed/requested tool has an actual invocation result and inspectable evidence. Do not install a global preselected tool bundle.
+
+QA Automation and QA Testing independently decide what is relevant to the actual project. No particular EXE or mandatory launch of every discovered target is required. If the workspace has no testable product code or runnable application, QA Testing may return NOT_APPLICABLE only with complete discovery paths, a reason and evidence; framework tests remain separately required.
 
 ## Failure ownership and recovery
 
