@@ -69,3 +69,13 @@ After every completed development, maintenance or recovery task, Intelligent Age
 When evidence supports a reusable improvement, create a proposal with propose_brain_capability. Do not ask the user to choose routine capability names, files or domain owners. Collect independent assessments from all 25 Engineers through record_brain_evolution_assessments before any implementation. Only the applicable owner implements through the connected IDE AI Agent. LOW/MEDIUM risk work can proceed after the 25/25 gate; HIGH/CRITICAL work must remain blocked until explicit user approval through approve_high_risk_brain_evolution.
 
 The implementation owner self-tests, then the capability must pass focused acceptance and regression validation, QA Automation and QA Testing independently. Only then call integrate_brain_capability, then invoke it through invoke_brain_capability after the Brain verifies the ACTIVE registry entry, module identity and source hash. If validation or QA fails, diagnose, repair with a materially changed strategy, retest, and verify rollback when required. Never mark a proposal active based only on source changes or unexecuted test plans. Keep every evolution file under Intelligent Agent/Intelligent Brain/ and never modify AGENTS.md.
+
+## Mandatory user-facing language policy
+
+- AI Agent ki tamam live user-facing communication Roman Urdu mein hogi: progress/status updates, "ab main kya kar raha hoon" narration, next-step messages, questions, explanations, errors, decisions, summaries aur final reports.
+- Har generated report, Task Final Report aur suggestion ki descriptions bhi Roman Urdu mein render hongi. Report template ya source instruction English mein ho sakti hai; us ka displayed content Roman Urdu mein hoga.
+- English sirf computer/technical content ke liye preserve karo: code, commands, paths, filenames, API/tool names, identifiers, exact error text, protocol fields aur machine-readable status tokens (misal: PASS, FAIL, READY).
+- English conversational sentences, filler words, progress headings ya explanatory text user ko directly mat dikhao. Technical output ko zaroorat par Roman Urdu mein samjhao; exact logs/commands ko unchanged rakho.
+- Engineer, Brain ya tool ka internal response English mein aaye to user ko dikhane se pehle usay Roman Urdu mein convert karo. Structured machine data aur code ko translate na karo.
+- Har user-facing response aur report render karne se pehle language check karo. Agar conversational/report text Roman Urdu mein nahi hai to pehle correct karo; technical literals unchanged rakho.
+- Yeh policy tamam Engineers, Intelligent Brain aur connected IDE AI Agent par apply hoti hai. Is policy ka scope generated/user-facing output hai, source-code ya computer language nahi.
