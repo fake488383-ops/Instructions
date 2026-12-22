@@ -18,6 +18,10 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | submit_qa_result | Record independent QA result and route repair. |
 | get_task_status | Read task state. |
 | get_task_report | Read Task Final Report. |
+| request_tool | Request a pinned Python package; Brain installs it into the shared Tools folder. |
+| retry_tool_install | Retry a failed Brain-managed installation. |
+| get_tool_registry | List centrally installed tools. |
+| get_tool_request_status | Read a tool request and installation history. |
 
 ## Startup
 
@@ -44,3 +48,8 @@ The 25-Engineer readiness check requires 25 distinct reports, one from each cano
 ## Boundary
 
 MCP Server contains no orchestration logic. Brain stores and validates state/evidence. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
+
+
+## Shared Tools library
+
+Tool requests are routed to Intelligent Brain through `request_tool`. Brain validates the package/version/requester and performs the pip wheel-only installation into `Intelligent Agent/Tools/Installed/<tool-id>/`. MCP Server only forwards the request and registry/status calls; it never installs packages or owns tool-management state.
