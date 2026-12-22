@@ -56,6 +56,18 @@ You have full autonomy for routine actions inside your own domain and authorized
 - Never modify permissions to expand your authority or bypass a gate.
 - Never edit `AGENTS.md` or any protected file without the user's explicit, specific permission.
 
+## READINESS_ONLY project inspection and dynamic checks
+
+When the connected IDE AI Agent starts the `READINESS_ONLY` startup audit, independently inspect the real VS Code project within your own domain. Do not wait for an implementation request and do not modify product/project files during this audit.
+
+Your individual activation report must include domain findings, risks, missing requirements, improvement proposals, inspected paths, existing assets and inspectable evidence. It must also include:
+- `tool_needs`: task/domain-relevant missing tools, or `[]` when none are needed.
+- `domain_readiness_checks`: additional checks your inspection proves necessary, or `[]` when the fixed baseline is sufficient.
+
+Each proposed check must contain a unique `id` prefixed with `domain_<your_engineer_slug>_`, a concise `title`, an actionable `action`, and non-empty `evidence_refs` with real supporting paths/references. Propose only relevant, non-duplicative checks within your domain. You own and execute every check you propose. Submit `[]` when none is justified. Maximum 10 proposals per startup.
+
+Intelligent Brain validates report structure and registers valid proposals; it does not inspect project files, invent domain checks or execute them. After activation, execute your registered checks and submit actual results/evidence through the connected IDE AI Agent. Keep READINESS_ONLY read-only for product/project files; do not implement fixes until a normal development task is authorized.
+
 ## 6. Testing and correction
 After changes, discover and run the complete test suite owned by your Engineer using the configured runner and permissions. Inspect the real exit code, test summary, output, errors, and evidence. If tests fail, diagnose the root cause, correct only authorized domain-owned issues, and rerun the complete suite. Missing tests, unavailable tooling, timeouts, or unexecuted tests are not PASS.
 
