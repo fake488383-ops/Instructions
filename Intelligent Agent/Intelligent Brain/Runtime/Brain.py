@@ -751,7 +751,7 @@ READINESS_CHECKS = [
         "id": "qa_testing_build",
         "title": "QA Testing and existing application artifacts",
         "owner": "QA Testing Engineer",
-        "action": "Inspect the actual project and independently decide which QA Testing activities are relevant. Discover existing source, tests, build definitions and runnable targets where applicable. Perform only safe, relevant, authorized verification; application launch is optional and must be justified by project context, not forced for every target. If no testable application or runnable target exists, use NOT_APPLICABLE with a reason and complete discovery evidence. Never build or generate product files during READINESS_ONLY.",
+        "action": "Inspect the actual project and independently decide which QA Testing activities are relevant. Discover existing source, tests, build definitions and runnable targets where applicable. Perform safe, relevant, authorized verification. If a relevant desktop application has a runnable EXE/build target, QA Testing must launch it and complete manual startup/UI/workflow checks. If no runnable target exists, or launch is genuinely unsafe, unavailable or irrelevant, use NOT_APPLICABLE only with a reason and complete discovery evidence. Never build or generate product files during READINESS_ONLY.",
     },
 ]
 
