@@ -29,6 +29,30 @@ def failure_proof(label):
         "artifacts": ["artifacts/" + label.replace(" ", "_") + ".log"],
     }
 
+def manual_qa_proof(label, desktop_target=None):
+    evidence = proof(label)
+    details = {
+        "application_discovery": {
+            "complete": True,
+            "targets": ([{"kind": "desktop_app", "path": desktop_target}] if desktop_target else [{"kind": "api", "path": "Backend/api.py"}]),
+            "searched_paths": ["workspace/**"],
+        }
+    }
+    if desktop_target:
+        details["application_launch"] = {
+            "status": "PASS",
+            "target_path": desktop_target,
+            "command": desktop_target,
+            "artifacts": ["artifacts/application-launch.log"],
+            "manual_checks": [
+                {"name": "Application startup", "status": "PASS"},
+                {"name": "Main UI interaction", "status": "PASS"},
+            ],
+        }
+    evidence["details"] = details
+    return evidence
+
+
 
 def plan(files, dependencies=None):
     return {
@@ -107,10 +131,29 @@ class WorkflowTests(unittest.TestCase):
         result = brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
         self.assertEqual(result["status"], "QA_AUTOMATION_PENDING")
         with self.assertRaises(ValueError):
-            brain.qa_result(self.task_id, brain.QA_TEST, "PASS", proof("testing"))
+            brain.qa_result(self.task_id, brain.QA_TEST, "PASS", manual_qa_proof("testing"))
         result = brain.qa_result(self.task_id, brain.QA_AUTO, "PASS", proof("automation"))
         self.assertEqual(result["status"], "QA_TESTING_PENDING")
-        result = brain.qa_result(self.task_id, brain.QA_TEST, "PASS", proof("independent testing"))
+        result = brain.qa_result(self.task_id, brain.QA_TEST, "PASS", manual_qa_proof("independent testing", "dist/OmniXXCore.exe"))
+        self.assertEqual(result["status"], "TASK_PASS")
+
+    def test_qa_testing_rejects_desktop_exe_pass_without_manual_launch(self):
+        evidence = manual_qa_proof("desktop QA")
+        evidence["details"]["application_discovery"]["targets"] = [
+            {"kind": "desktop_app", "path": "dist/OmniXXCore.exe"}
+        ]
+        with self.assertRaises(ValueError):
+            brain.qa_result(self.task_id, brain.QA_TEST, "PASS", evidence)
+
+    def test_qa_testing_accepts_desktop_exe_only_with_manual_launch_evidence(self):
+        self.assess_all()
+        brain.authorize_deliverable(self.task_id, "Backend Engineer")
+        brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
+        brain.qa_result(self.task_id, brain.QA_AUTO, "PASS", proof("automation"))
+        result = brain.qa_result(
+            self.task_id, brain.QA_TEST, "PASS",
+            manual_qa_proof("desktop application", "dist/OmniXXCore.exe")
+        )
         self.assertEqual(result["status"], "TASK_PASS")
 
     def test_dependency_waits_then_receives_clearance(self):
@@ -246,7 +289,7 @@ class WorkflowTests(unittest.TestCase):
 
         brain.qa_result(self.task_id, brain.QA_AUTO, "PASS", proof("automation retest"))
         completed = brain.qa_result(
-            self.task_id, brain.QA_TEST, "PASS", proof("live conversation retest")
+            self.task_id, brain.QA_TEST, "PASS", manual_qa_proof("live conversation retest", "dist/OmniXXCore.exe")
         )
         self.assertEqual(completed["status"], "TASK_PASS")
 
