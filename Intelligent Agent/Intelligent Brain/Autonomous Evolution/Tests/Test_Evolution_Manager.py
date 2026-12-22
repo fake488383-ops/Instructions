@@ -45,6 +45,21 @@ class EvolutionManagerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             manager.record_assessments(self.proposal["request_id"], self._assessments()[:-1])
 
+    def test_high_risk_evolution_requires_explicit_approval(self):
+        proposal = manager.propose_capability(
+            "HighRiskCapability", "Evidence-backed high-risk gap", "Changes a sensitive Brain capability",
+            "Security Engineer", ["Intelligent Agent/Intelligent Brain/Autonomous Evolution/Capabilities/HighRiskCapability.py"],
+            ["unit_test"], ["security-review"], risk_level="HIGH"
+        )
+        result = manager.record_assessments(proposal["request_id"], [
+            {"engineer": name, "decision": "APPLICABLE" if name == "Security Engineer" else "NOT_APPLICABLE",
+             "reason": "Owns security implementation" if name == "Security Engineer" else "No direct implementation scope"}
+            for name in sorted(manager.DOMAIN_ENGINEERS | manager.QA_ENGINEERS)
+        ])
+        self.assertEqual(result["status"], "BLOCKED")
+        approved = manager.approve_high_risk(proposal["request_id"], "owner-approved-change-001")
+        self.assertEqual(approved["status"], "IMPLEMENTATION_READY")
+
     def test_protected_agents_file_is_rejected(self):
         with self.assertRaises(ValueError):
             manager.propose_capability("ProtectedChange", "reason", "behavior", "Backend Engineer",
