@@ -461,11 +461,12 @@ class WorkflowTests(unittest.TestCase):
 
         check_ids = [check["id"] for check in plan_result["checks"]]
         self.assertNotIn("brain_plan_generation_no_execution", check_ids)
-        action = brain.readiness_next()
-        self.assertEqual(action["check_id"], "mcp_live_connection")
+        first_wave = brain.readiness_next()
+        self.assertEqual(first_wave["dispatch_mode"], "PARALLEL_WAVE")
+        self.assertEqual([item["check_id"] for item in first_wave["actions"]], ["mcp_live_connection"])
         with self.assertRaises(ValueError):
             brain.record_runtime_check(
-                action["check_id"], "PASS",
+                "mcp_live_connection", "PASS",
                 {"summary": "No artifact supplied", "artifacts": []}
             )
 
@@ -549,6 +550,13 @@ class WorkflowTests(unittest.TestCase):
                     "suite": "Intelligent Agent framework", "total": 39,
                     "passed": 39, "failed": 0, "errors": 0, "exit_code": 0
                 }]
+            if check["id"] in ("mcp_live_connection", "workspace_environment", "engineer_team_activation"):
+                evidence["host_execution"] = {
+                    "executor": "Kilo Code",
+                    "session_id": "readiness-test-session",
+                    "commands": ["readiness host verification " + check["id"]],
+                    "artifacts": ["evidence/host-" + check["id"] + ".log"],
+                }
             result = "PASS"
             if check["id"] == "qa_testing_build":
                 evidence["details"]["application_discovery"] = {
@@ -560,6 +568,11 @@ class WorkflowTests(unittest.TestCase):
                 }
                 evidence["discovery_basis"] = "No application source or runnable target found."
                 result = "NOT_APPLICABLE"
+            current = brain.readiness_status()
+            if check["id"] not in current["dispatched"]:
+                brain.readiness_next()
+                current = brain.readiness_status()
+            self.assertIn(check["id"], current["dispatched"], check["id"] + " should be dispatched after its dependencies pass")
             brain.record_runtime_check(check["id"], result, evidence)
 
         self.assertEqual(brain.readiness_status()["status"], "READY")
@@ -567,12 +580,21 @@ class WorkflowTests(unittest.TestCase):
 
     def test_readiness_engineer_gate_rejects_incomplete_roster(self):
         brain.readiness_plan()
+        with brain.connect() as db:
+            state = brain._active_readiness(db)
+            state["dispatched"] = ["engineer_team_activation"]
+            brain._save_readiness(db, state)
         with self.assertRaises(ValueError):
             brain.record_runtime_check(
                 "engineer_team_activation", "PASS",
                 {
                     "summary": "Only one engineer responded",
                     "artifacts": ["evidence/engineer-team.log"],
+                    "host_execution": {
+                        "executor": "Kilo Code", "session_id": "incomplete-roster",
+                        "commands": ["parallel engineer activation"],
+                        "artifacts": ["evidence/host-engineer-team.log"],
+                    },
                     "dispatch_mode": "PARALLEL_BROADCAST",
                     "broadcast_evidence": ["evidence/partial-broadcast.log"],
                     "engineer_reports": [
@@ -624,7 +646,7 @@ class WorkflowTests(unittest.TestCase):
         brain.readiness_plan()
         action = brain.readiness_next()
         result = brain.record_runtime_check(
-            action["check_id"], "FAIL",
+            action["actions"][0]["check_id"], "FAIL",
             {"summary": "The runtime check failed", "artifacts": ["evidence/failure.log"]},
         )
         self.assertEqual(result["readiness_status"], "RECOVERY_REQUIRED")
