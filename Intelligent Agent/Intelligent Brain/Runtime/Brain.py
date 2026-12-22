@@ -273,7 +273,7 @@ def engineer_result(task_id, engineer, result, evidence):
                 s["status"] = "IMPLEMENTATION_IN_PROGRESS"
         save(db, s)
         return {
-            "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"].startswith("QA_") else "yellow"),
+            "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"] == "TASK_PASS" else "yellow"),
             "repair_owner": s["repair_owner"],
             "next_required": QA_AUTO if s["status"] == "QA_AUTOMATION_PENDING" else None,
         }
@@ -314,7 +314,7 @@ def qa_result(task_id, engineer, result, evidence, defect_owner=""):
             s["history"].append({"event": "TASK_PASS", "at": now()})
         save(db, s)
         return {
-            "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else "green",
+            "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"] == "TASK_PASS" else "yellow"),
             "repair_owner": s["repair_owner"],
             "next_required": QA_TEST if s["status"] == "QA_TESTING_PENDING" else None,
         }
@@ -338,8 +338,8 @@ def report(task_id):
         {"item": "NOT_APPLICABLE", "result": not_applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "grey"},
         {"item": "Implementation clearances", "result": state.get("clearances", {}), "status": "RECORDED"},
         {"item": "Engineer implementation", "result": state["engineer_results"], "status": "RECORDED"},
-        {"item": "QA Automation", "result": state["qa"][QA_AUTO]["status"], "status": state["qa"][QA_AUTO]["status"]},
-        {"item": "QA Testing", "result": state["qa"][QA_TEST]["status"], "status": state["qa"][QA_TEST]["status"]},
+        {"item": "QA Automation", "result": state["qa"][QA_AUTO]["status"], "status": state["qa"][QA_AUTO]["status"], "color": "green" if state["qa"][QA_AUTO]["status"] == "PASS" else ("red" if state["qa"][QA_AUTO]["status"] == "FAIL" else "yellow")},
+        {"item": "QA Testing", "result": state["qa"][QA_TEST]["status"], "status": state["qa"][QA_TEST]["status"], "color": "green" if state["qa"][QA_TEST]["status"] == "PASS" else ("red" if state["qa"][QA_TEST]["status"] == "FAIL" else "yellow")},
         {"item": "Repair owner", "result": state["repair_owner"], "status": "OPEN" if state["repair_owner"] else "NONE"},
         {"item": "Final task", "result": state["status"], "status": "PASS" if state["status"] == "TASK_PASS" else "NOT_PASS"},
     ]
