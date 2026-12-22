@@ -6,9 +6,9 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 
 | Tool | Purpose |
 |---|---|
-| intelligent_brain_status | Verify Brain API health and fixed Engineer inventory. |
+| intelligent_brain_status | Verify Brain API health and create/resume the READINESS_ONLY run. |
 | create_readiness_plan | Start a persisted READINESS_ONLY run without creating a development task. |
-| get_readiness_next | Return one next readiness action or recovery/blocker state. |
+| get_readiness_next | Return every dependency-ready action in the next parallel wave, including dynamic Engineer-discovered checks. |
 | get_readiness_status | Read readiness gate and evidence history. |
 | record_runtime_check | Persist actual host-observed readiness evidence. |
 | submit_task | Create a normal development task and dispatch 25 assessments. |
@@ -43,9 +43,9 @@ Install only declared dependencies when missing:
 
 ## Readiness tools
 
-After live MCP handshake and a successful `intelligent_brain_status` invocation, the client reads `Intelligent Agent/README.md`, creates a readiness plan, then repeatedly calls `get_readiness_next`, executes exactly the returned host action, persists the observed result with `record_runtime_check`, and checks `get_readiness_status`. The loop ends only at READY, a proven external blocker, or a repair-required state. A tool listing is not proof that Brain runtime or the host workflow is healthy.
+After live MCP handshake and a successful `intelligent_brain_status` invocation, Brain automatically creates/resumes the active READINESS_ONLY run. The client repeatedly calls `get_readiness_next`, executes every action returned in its parallel wave concurrently where dependencies permit, submits each observed result separately through `record_runtime_check`, and checks `get_readiness_status`. Continue through recoverable failures using owner-routed repair; stop only at READY or a proven external/approval-required blocker. A tool listing is not proof that Brain runtime or the host workflow is healthy.
 
-The 25-Engineer readiness check requires 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED before that check can PASS.
+The 25-Engineer readiness check requires 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED before that check can PASS. Every report must include `tool_needs` and `domain_readiness_checks` (explicitly `[]` when empty). Valid domain checks are registered dynamically with the proposing Engineer as owner and executed after activation. The project structure/file ownership/cleanliness audit belongs to Architecture Engineer, supported by Governance Engineer for protected-file boundaries and Sustaining Engineer for project hygiene; Brain only validates submitted metadata/evidence and never inspects project files. Dynamic check PASS requires matching owner, executor, session_id, actual commands, zero exit code, inspectable artifacts and named PASS checks.
 
 ## Failure ownership boundary
 
