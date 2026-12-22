@@ -118,6 +118,47 @@ def validate_evidence(value: Any, label: str, allow_failed_checks: bool = False,
     return value
 
 
+
+def validate_brain_readiness_evidence(evidence, label, required_check_ids, require_test_suites=False):
+    """Require executable command results and named evidence for Brain-owned readiness gates."""
+    evidence = validate_evidence(evidence, label)
+    details = evidence.get("details")
+    if not isinstance(details, dict):
+        raise ValueError(label + " requires structured details.")
+    checks = details.get("verification_checks")
+    if not isinstance(checks, list):
+        raise ValueError(label + " requires named verification_checks.")
+    indexed = {}
+    for item in checks:
+        if not isinstance(item, dict):
+            raise ValueError(label + " verification check must be an object.")
+        check_id = item.get("id")
+        if not isinstance(check_id, str) or not check_id.strip() or check_id in indexed:
+            raise ValueError(label + " verification check IDs must be unique and non-empty.")
+        proof_refs = item.get("evidence")
+        if (item.get("status") != "PASS" or not isinstance(proof_refs, list)
+                or not proof_refs or any(not isinstance(ref, str) or not ref.strip() for ref in proof_refs)):
+            raise ValueError(label + " check " + check_id + " requires PASS and inspectable evidence.")
+        indexed[check_id] = item
+    missing = [check_id for check_id in required_check_ids if check_id not in indexed]
+    if missing:
+        raise ValueError(label + " is missing verified checks: " + ", ".join(missing))
+    if require_test_suites:
+        suites = details.get("test_suites")
+        if not isinstance(suites, list) or not suites:
+            raise ValueError(label + " requires actual Brain test-suite results.")
+        for suite in suites:
+            if (not isinstance(suite, dict) or not isinstance(suite.get("suite"), str)
+                    or not suite["suite"].strip() or type(suite.get("total")) is not int
+                    or suite["total"] <= 0 or type(suite.get("passed")) is not int
+                    or type(suite.get("failed")) is not int or type(suite.get("errors")) is not int
+                    or type(suite.get("exit_code")) is not int or suite["exit_code"] != 0
+                    or suite["passed"] != suite["total"] or suite["failed"] != 0
+                    or suite["errors"] != 0):
+                raise ValueError(label + " requires every Brain test suite to pass with zero failures/errors.")
+    return evidence
+
+
 def start(task, project_root=""):
     if not isinstance(task, str) or not task.strip():
         raise ValueError("Task cannot be empty.")
@@ -805,6 +846,17 @@ def record_runtime_check(check_id, result, evidence):
         details = evidence.get("details", {})
         if not isinstance(details, dict):
             raise ValueError("Readiness evidence details must be an object.")
+        if check_id == "brain_runtime" and result == "PASS":
+            evidence = validate_brain_readiness_evidence(
+                evidence, "Brain runtime",
+                ["brain_imports", "api_health", "persistent_state", "readiness_state", "task_intake"]
+            )
+        if check_id == "internal_verification" and result == "PASS":
+            evidence = validate_brain_readiness_evidence(
+                evidence, "Brain internal verification",
+                ["evidence_validation", "state_persistence", "assessment_gate", "recovery_routing", "readiness_dispatcher"],
+                require_test_suites=True
+            )
         if check_id == "qa_automation" and result == "PASS":
             suites = details.get("test_suites")
             if not isinstance(suites, list) or not suites:
