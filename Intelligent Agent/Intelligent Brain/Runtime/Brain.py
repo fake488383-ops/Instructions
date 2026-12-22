@@ -1137,6 +1137,25 @@ def record_runtime_check(check_id, result, evidence):
         evidence = dict(evidence)
         details = dict(evidence.get("details", {}))
         evidence["details"] = details
+        if item.get("dynamic") and result == "PASS":
+            execution = details.get("domain_check_execution")
+            if (not isinstance(execution, dict)
+                    or execution.get("owner") != item.get("owner")
+                    or not isinstance(execution.get("executor"), str) or not execution["executor"].strip()
+                    or not isinstance(execution.get("session_id"), str) or not execution["session_id"].strip()
+                    or not isinstance(execution.get("commands"), list) or not execution["commands"]
+                    or any(not isinstance(command, str) or not command.strip() for command in execution["commands"])
+                    or type(execution.get("exit_code")) is not int or execution["exit_code"] != 0
+                    or not isinstance(execution.get("artifacts"), list) or not execution["artifacts"]
+                    or any(not isinstance(ref, str) or not ref.strip() for ref in execution["artifacts"])
+                    or not isinstance(execution.get("checks"), list) or not execution["checks"]
+                    or any(not isinstance(check, dict) or check.get("status") != "PASS"
+                           or not isinstance(check.get("name"), str) or not check["name"].strip()
+                           for check in execution["checks"])):
+                raise ValueError(
+                    "Dynamic domain readiness PASS requires details.domain_check_execution with matching owner, "
+                    "executor, session_id, actual commands, exit_code=0, inspectable artifacts and named PASS checks."
+                )
         # Accept both historical top-level and canonical details placement while
         # rejecting conflicting duplicate values.
         for field in ("evolution_manager_status", "test_suite_status",
