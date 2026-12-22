@@ -289,8 +289,18 @@ def engineer_result(task_id, engineer, result, evidence):
             raise ValueError("Implementation gate is not open.")
         if s["status"] == "REPAIR_REQUIRED" and s["repair_owner"] != engineer:
             raise ValueError("Only the assigned repair owner may close this repair.")
+        previous = s["engineer_results"].get(engineer, {})
+        runs = list(previous.get("runs", []))
+        if previous and not runs:
+            runs.append({
+                "status": previous.get("status", "UNKNOWN"),
+                "evidence": previous.get("evidence", {}),
+                "at": previous.get("at"),
+            })
+        current_run = {"status": result, "evidence": evidence, "at": now()}
+        runs.append(current_run)
         s["engineer_results"][engineer] = {
-            "status": result, "evidence": evidence, "at": now()
+            **current_run, "runs": runs
         }
         s["history"].append({"event": "ENGINEER_" + result, "engineer": engineer, "at": now()})
         if result == "FAIL":
@@ -332,7 +342,11 @@ def qa_result(task_id, engineer, result, evidence, defect_owner="", defect_scope
         if engineer != expected:
             raise ValueError("QA order/state violation; expected " + str(expected))
         s["qa"][engineer]["runs"].append({
-            "status": result, "evidence": evidence, "at": now()
+            "status": result, "evidence": evidence, "at": now(),
+            "defect_scope": defect_scope,
+            "defect_owner": ("Intelligent Brain" if result == "FAIL" and
+                             isinstance(defect_scope, str) and defect_scope.upper() == "SYSTEM"
+                             else defect_owner if result == "FAIL" else None),
         })
         s["qa"][engineer]["status"] = result
         if result == "FAIL":
@@ -467,15 +481,28 @@ def report(task_id):
     }
     execution_evidence = []
     problem_evidence = []
+    repair_evidence = []
     for name, result_record in state.get("engineer_results", {}).items():
         evidence = result_record.get("evidence", {})
-        if isinstance(evidence, dict):
-            metrics = evidence.get("execution_summary", [])
-            if isinstance(metrics, list):
-                execution_evidence.extend(metrics)
-            if result_record.get("status") == "FAIL":
+        runs = result_record.get("runs", []) or [{
+            "status": result_record.get("status"), "evidence": evidence,
+            "at": result_record.get("at")
+        }]
+        failed_before = False
+        for run in runs:
+            run_evidence = run.get("evidence", {})
+            if isinstance(run_evidence, dict):
+                metrics = run_evidence.get("execution_summary", [])
+                if isinstance(metrics, list):
+                    execution_evidence.extend(metrics)
+            if run.get("status") == "FAIL":
+                failed_before = True
                 problem_evidence.append({
-                    "owner": name, "source": "ENGINEER", "evidence": evidence
+                    "owner": name, "source": "ENGINEER", "evidence": run_evidence
+                })
+            elif failed_before and run.get("status") == "PASS":
+                repair_evidence.append({
+                    "owner": name, "source": "ENGINEER_REPAIR", "evidence": run_evidence
                 })
     for name, qa_record in qa_summary.items():
         for run in qa_record.get("runs", []):
@@ -486,8 +513,17 @@ def report(task_id):
                     execution_evidence.extend(metrics)
                 if run.get("status") == "FAIL":
                     problem_evidence.append({
-                        "owner": state.get("repair_owner") or "UNASSIGNED",
-                        "source": name, "evidence": evidence
+                        "owner": run.get("defect_owner") or state.get("repair_owner") or "UNASSIGNED",
+                        "source": name, "scope": run.get("defect_scope", "UNKNOWN"),
+                        "evidence": evidence
+                    })
+                elif run.get("status") == "PASS" and any(
+                    previous_run.get("status") == "FAIL"
+                    for previous_run in qa_record.get("runs", [])[:qa_record.get("runs", []).index(run)]
+                ):
+                    repair_evidence.append({
+                        "owner": run.get("defect_owner") or name,
+                        "source": name + "_RETEST", "evidence": evidence
                     })
     if state.get("system_recovery"):
         problem_evidence.append({
@@ -515,6 +551,7 @@ def report(task_id):
             "testing_summary": qa_summary,
             "execution_summary": execution_evidence,
             "problem_evidence": problem_evidence,
+            "repair_evidence": repair_evidence,
             "suggestion_sources": suggestion_sources,
             "raw_assessments": state["assessments"],
             "raw_engineer_results": state.get("engineer_results", {}),
