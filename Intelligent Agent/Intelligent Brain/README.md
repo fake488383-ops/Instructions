@@ -368,3 +368,8 @@ The Brain owns a persistent Autonomous Evolution subsystem under Autonomous Evol
 - READINESS_ONLY now includes brain_autonomous_evolution. It must verify the manager, test suite and live MCP tools before the framework can be declared ready.
 
 The lifecycle code and API/MCP wiring have been committed, but runtime tests, live Brain API calls and Kilo Code tool invocation have not yet been executed in the user's environment. Do not describe Autonomous Evolution as fully operational until that live verification passes.
+
+
+### Evolution trigger during normal work
+
+At the end of development, maintenance and readiness recovery, Intelligent Brain reviews verified outcomes for reusable capability gaps, repeated failures, manual bottlenecks and user feedback. Evidence-backed Brain-level improvements become autonomous evolution proposals; one-off task logic and duplicate capabilities do not. LOW/MEDIUM proposals proceed only after all 25 Engineer assessments and owner applicability. HIGH/CRITICAL changes require explicit user approval before implementation. All changes remain inside Intelligent Brain and require owner tests, regression checks, independent QA and a fresh Brain audit.
