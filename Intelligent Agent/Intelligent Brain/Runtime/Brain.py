@@ -513,6 +513,10 @@ def report(task_id):
     applicable = [n for n, x in state["assessments"].items() if x["decision"] == "APPLICABLE"]
     review_only = [n for n, x in state["assessments"].items() if x["decision"] == "REVIEW_ONLY"]
     not_applicable = [n for n, x in state["assessments"].items() if x["decision"] == "NOT_APPLICABLE"]
+    active_repair_owners = (
+        ["Intelligent Brain"] if state.get("repair_owner") == "Intelligent Brain"
+        else sorted(_project_repair_owners(state))
+    )
     rows = [
         {"item": "Assessment gate", "result": f"{received}/25", "status": "PASS" if received == 25 else "PENDING"},
         {"item": "APPLICABLE", "result": applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "green", "badge": "🟢 APPLICABLE"},
@@ -522,7 +526,7 @@ def report(task_id):
         {"item": "Engineer implementation", "result": state["engineer_results"], "status": "RECORDED"},
         {"item": "QA Automation", "result": state["qa"][QA_AUTO]["status"], "status": state["qa"][QA_AUTO]["status"], "color": "green" if state["qa"][QA_AUTO]["status"] == "PASS" else ("red" if state["qa"][QA_AUTO]["status"] == "FAIL" else "yellow")},
         {"item": "QA Testing", "result": state["qa"][QA_TEST]["status"], "status": state["qa"][QA_TEST]["status"], "color": "green" if state["qa"][QA_TEST]["status"] == "PASS" else ("red" if state["qa"][QA_TEST]["status"] == "FAIL" else "yellow")},
-        {"item": "Repair owner", "result": state["repair_owner"], "status": "OPEN" if state["repair_owner"] else "NONE"},
+        {"item": "Repair owners", "result": active_repair_owners, "status": "OPEN" if active_repair_owners else "NONE"},
         {"item": "Intelligent Brain system recovery", "result": state.get("system_recovery", {}).get("status", "NOT_REQUIRED"), "status": state.get("system_recovery", {}).get("status", "NOT_REQUIRED")},
         {"item": "Final task", "result": state["status"], "status": "PASS" if state["status"] == "TASK_PASS" else "NOT_PASS"},
     ]
@@ -619,6 +623,7 @@ def report(task_id):
             "update_feature_prompt": state["task"],
             "engineer_summary": engineer_summary,
             "testing_summary": qa_summary,
+            "repair_owners": active_repair_owners,
             "execution_summary": execution_evidence,
             "problem_evidence": problem_evidence,
             "repair_evidence": repair_evidence,
