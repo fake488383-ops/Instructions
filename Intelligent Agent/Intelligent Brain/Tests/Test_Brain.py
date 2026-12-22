@@ -1,7 +1,6 @@
 import importlib.util
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
@@ -320,18 +319,58 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("reporting_contract", result["report_data"])
 
 
-    def test_brain_installs_requested_pinned_tool_into_shared_folder(self):
-        completed = type("Completed", (), {"returncode": 0, "stdout": "installed", "stderr": ""})()
-        with patch.object(brain.subprocess, "run", return_value=completed) as run:
-            result = brain.request_tool(
-                "pytest-tool", "pytest", "8.3.5", "QA Automation Engineer",
-                "Required to run the project's automated test suite."
-            )
-        self.assertEqual(result["status"], "INSTALLED")
-        self.assertTrue((brain.TOOLS_DIR / "pytest-tool" / "intelligent-tool.json").is_file())
+    def test_tool_request_returns_host_contract_and_records_verified_installation(self):
+        result = brain.request_tool(
+            "pytest-tool", "pytest", "8.3.5", "QA Automation Engineer",
+            "Required to run the project's automated test suite."
+        )
+        self.assertEqual(result["status"], "AWAITING_HOST_INSTALL")
+        self.assertFalse(result["brain_executed_installation"])
+        contract = result["execution_contract"]
+        self.assertEqual(contract["executor"], "Connected IDE AI Agent (Kilo Code)")
+        self.assertIn(str(brain.TOOLS_DIR / "pytest-tool"), contract["command"])
+        self.assertEqual(brain.tool_request_status(result["request_id"])["status"], "AWAITING_HOST_INSTALL")
+
+        evidence = {
+            "summary": "Kilo Code installed and invoked pytest successfully.",
+            "commands": ["python -m pip install --only-binary=:all: --target Tools/pytest-tool pytest==8.3.5",
+                         "python -c 'import pytest; print(pytest.__version__)'"],
+            "exit_code": 0,
+            "artifacts": ["Intelligent Agent/Tools/pytest-tool/intelligent-tool.json",
+                          "Intelligent Agent/Tools/pytest-tool/install-verification.log"],
+            "details": {
+                "installed_path": "Intelligent Agent/Tools/pytest-tool",
+                "package_version": "8.3.5",
+                "invocation": {
+                    "status": "PASS",
+                    "command": "python -c 'import pytest; print(pytest.__version__)'",
+                    "result": "8.3.5"
+                }
+            }
+        }
+        installed = brain.submit_tool_install_result(result["request_id"], "INSTALLED", evidence)
+        self.assertEqual(installed["status"], "INSTALLED")
         self.assertEqual(brain.tool_registry()["tools"][0]["package"], "pytest")
-        self.assertEqual(run.call_args.kwargs["timeout"], 300)
+        self.assertEqual(brain.tool_registry()["tools"][0]["installer"], "Connected IDE AI Agent")
         self.assertEqual(brain.tool_request_status(result["request_id"])["status"], "INSTALLED")
+
+    def test_tool_install_result_rejects_outside_shared_tools_path(self):
+        result = brain.request_tool(
+            "pytest-tool", "pytest", "8.3.5", "QA Automation Engineer", "Need pytest"
+        )
+        evidence = {
+            "summary": "Installed outside shared tools.",
+            "commands": ["python -m pip install pytest==8.3.5"],
+            "exit_code": 0,
+            "artifacts": ["install.log"],
+            "details": {
+                "installed_path": "Somewhere/else",
+                "package_version": "8.3.5",
+                "invocation": {"status": "PASS", "command": "pytest --version", "result": "pytest 8.3.5"}
+            }
+        }
+        with self.assertRaises(ValueError):
+            brain.submit_tool_install_result(result["request_id"], "INSTALLED", evidence)
 
     def test_tool_request_requires_pinned_version_and_authorized_requester(self):
         with self.assertRaises(ValueError):
