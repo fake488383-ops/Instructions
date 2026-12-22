@@ -17,6 +17,20 @@ Yeh document Intelligent Agent domain ka **single system-wide authority** hai. I
 
 Connected IDE AI Agent model/host execution actor hai jo MCP tools invoke karta hai. Intelligent Brain task lifecycle aur Engineer orchestration manage karta hai. Intelligent Brain decisions, evidence, permissions aur quality gates verify karta hai. MCP Server sirf connection aur authorized host capabilities deta hai. Documentation live capability ka proof nahi; runtime evidence zaroori hai.
 
+## Autonomous Evolution — System Recovery
+
+Intelligent Brain owns the central capability at:
+
+`Intelligent Brain/Autonomous Evolution/Autonomous_System_Recovery.py`
+
+The capability classifies persisted readiness failures, prepares owner-routed repair plans, and defines the required retest sequence. When `--readiness-next` encounters FAIL or BLOCKED checks, the Brain loads this capability and returns its structured recovery plan with the actual check owner, attempt history and latest evidence.
+
+The recovery lifecycle is:
+
+`Evidence → Diagnosis → Owner Routing → Authorized Repair → Owner Self-Test → Targeted Retest → Regression Tests → Independent QA → Persist Fresh Evidence → Brain Re-Audit`
+
+The Brain decides, coordinates and audits; the connected IDE AI Agent performs authorized host-side file and command operations; MCP remains a gateway only. The capability never claims to have executed a repair or test. It does not bypass host permissions, modify protected `AGENTS.md`, or authorize destructive operations. Recoverable failures continue through materially changed repair strategies; a proven external blocker is preserved as a resumable checkpoint.
+
 ## Configuration and project tooling
 
 Runtime and test instructions live with their owning components. Run the Brain unit tests from the `Intelligent Agent/` directory with:
@@ -35,6 +49,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
 | Intelligent Brain ki orchestration, activation, report handling aur recovery | `Intelligent Brain/README.md` aur `Intelligent Brain/Runtime/Brain.py` |
+| Intelligent Brain ka autonomous failure diagnosis, repair routing aur retest planning | `Intelligent Brain/Autonomous Evolution/Autonomous_System_Recovery.py` |
 | Intelligent Brain ki central orchestration, monitoring, governance, verification aur audit responsibilities | `Intelligent Brain/README.md` aur `Intelligent Brain/Runtime/Brain.py` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
 | Universal autonomous execution, repair/retest aur readiness protocol | `Engineer Team/Instruction.md` aur `Engineer Team/REPORTING.md` |
