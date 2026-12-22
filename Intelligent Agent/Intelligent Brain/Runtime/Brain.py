@@ -877,6 +877,16 @@ def evolution_rollback(request_id, evidence):
     return _evolution_manager().rollback(request_id, evidence)
 
 
+def evolution_invoke(name, arguments=None):
+    path = BRAIN_DIR / "Autonomous Evolution" / "Capability_Runtime.py"
+    spec = importlib.util.spec_from_file_location("intelligent_brain_capability_runtime", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Capability Runtime cannot be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.invoke(name, arguments)
+
+
 def evolution_request_status(request_id):
     return _evolution_manager().get_request(request_id)
 
