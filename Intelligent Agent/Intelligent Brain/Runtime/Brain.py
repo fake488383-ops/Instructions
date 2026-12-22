@@ -204,10 +204,29 @@ def authorize_deliverable(task_id, engineer):
             raise ValueError("Only APPLICABLE Domain Engineers can receive clearance.")
         plan = assessment_record.get("technical_plan") or {}
         dependencies = plan.get("execution_dependencies", [])
+        applicable_names = [name for name in DOMAIN_ENGINEERS
+                             if s["assessments"][name]["decision"] == "APPLICABLE"]
         invalid_dependencies = [name for name in dependencies
                                if s["assessments"][name]["decision"] != "APPLICABLE"]
         if invalid_dependencies:
             raise ValueError("Dependencies must target APPLICABLE Engineers: " + ", ".join(invalid_dependencies))
+        graph = {name: (s["assessments"][name].get("technical_plan") or {}).get("execution_dependencies", [])
+                 for name in applicable_names}
+        visiting, visited = set(), set()
+        def visit(node):
+            if node in visiting:
+                raise ValueError("Execution dependency cycle detected at " + node)
+            if node in visited:
+                return
+            visiting.add(node)
+            for dependency in graph.get(node, []):
+                if dependency not in graph:
+                    raise ValueError("Dependency is not APPLICABLE: " + dependency)
+                visit(dependency)
+            visiting.remove(node)
+            visited.add(node)
+        for node in graph:
+            visit(node)
         waiting = [name for name in dependencies
                    if s["engineer_results"].get(name, {}).get("status") != "PASS"]
         if waiting:
