@@ -553,8 +553,15 @@ def record_runtime_check(check_id, result, evidence):
             raise ValueError("Unknown readiness check: " + str(check_id))
         if item["status"] in ("PASS", "NOT_APPLICABLE"):
             raise ValueError("Completed readiness check cannot be overwritten.")
-        if result == "NOT_APPLICABLE" and not evidence.get("discovery_basis"):
-            raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+        if result == "NOT_APPLICABLE":
+            if check_id != "qa_testing_build":
+                raise ValueError("Only the existing application-artifact check may be NOT_APPLICABLE.")
+            if not evidence.get("discovery_basis"):
+                raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+        if check_id == "engineer_profiles" and result == "PASS":
+            profiles = evidence.get("engineer_profiles")
+            if not isinstance(profiles, list) or len(profiles) != 25 or set(profiles) != set(ENGINEERS):
+                raise ValueError("Engineer profile PASS requires the exact 25 canonical profiles.")
         if check_id == "engineer_team_activation" and result == "PASS":
             reports = evidence.get("engineer_reports")
             if not isinstance(reports, list) or len(reports) != 25:
