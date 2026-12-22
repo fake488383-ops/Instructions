@@ -184,6 +184,6 @@ def list_requests():
     with _connect() as db: return [json.loads(x["payload"]) for x in db.execute("SELECT payload FROM evolution_requests ORDER BY rowid DESC").fetchall()]
 def capability_status():
     registry=json.loads(REGISTRY_PATH.read_text(encoding="utf-8")) if REGISTRY_PATH.exists() else {"capabilities":[]}
-    return {"capability":CAPABILITY,"domain":DOMAIN,"active_capabilities":[x for x in registry.get("capabilities",[]) if x.get("status")=="ACTIVE"],
+    return {"capability":CAPABILITY,"domain":DOMAIN,"status":"AVAILABLE","active_capabilities":[x for x in registry.get("capabilities",[]) if x.get("status")=="ACTIVE"],
       "pending_evolutions":[x for x in list_requests() if x["status"] not in {"ACTIVE","REJECTED","ROLLED_BACK"}],
       "execution_boundary":"Brain governs; connected IDE Agent executes."}
