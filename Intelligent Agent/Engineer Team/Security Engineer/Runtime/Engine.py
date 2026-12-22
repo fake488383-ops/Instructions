@@ -313,7 +313,7 @@ def build_assessment_request(task, role, domain, capabilities=None, configuratio
         "Choose and justify security approaches, component boundaries, interfaces, dependency direction and verification strategy.",
         "Use only actions explicitly listed in Governance/Permissions.json; requested_actions must contain exact permission action identifiers.",
         "The connected IDE AI Agent invokes MCP host tools; this module does not pretend to execute host operations itself.",
-        "Install or request a tool only when the task requires it, through configured tool-management capability and authorized project-local scope.",
+        "Check shared Intelligent Agent/Tools and compatible host installations first. For a missing managed Python package, request it through MCP request_tool; Intelligent Brain validates and returns a host-install contract, Kilo Code installs it into Intelligent Agent/Tools/<tool-id>/, verifies version and invocation, and submits evidence through submit_tool_install_result. Never create Engineer-local Tools folders or duplicate managed packages.",
         "Own implementation and quality within Security; coordinate cross-domain changes with the owning Engineer before any write.",
         "Discover the Engineer-owned test suite automatically; select and execute the full in-domain suite after changes because its contracts are interdependent.",
         "If tests fail, inspect actual failure output, correct only authorized Security issues and rerun the complete suite until it passes or a real blocker is identified.",
