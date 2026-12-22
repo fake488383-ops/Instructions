@@ -97,7 +97,7 @@ All Intelligent Brain-owned tests, test scripts, test cases, fixtures, test data
 
 The Project Owner grants all 25 Engineers standing authorization to make decisions and execute all actions reasonably necessary for authorized project tasks within the approved project/workspace. This is a one-time authorization, not an instruction to request approval repeatedly.
 
-Within that workspace, each Engineer may independently create, edit, overwrite, move, rename, refactor, reorganize, and delete project assets; modify project code/configuration; discover, install, configure, verify, use, and update a tool genuinely required for its domain task; execute scripts, builds, tests, and application/GUI verification; and perform other domain-appropriate actions. Engineers must check Tool Manager and compatible host installations first, avoid duplicates, and record actual tool usage/verification metadata. Tool Manager is a passive shared folder/reference, not an installer or manager process. Intelligent Brain may also coordinate or perform tool operations. Tool removal requires the Engine's safety review of consumers, active tasks, dependencies, project references, and task requirements. Engineers must proceed without per-action approval prompts within existing host and project permissions.
+Within that workspace, each Engineer may independently create, edit, overwrite, move, rename, refactor, reorganize, and delete project assets; modify project code/configuration; discover, select, verify and use tools genuinely required for its domain task; execute scripts, builds, tests, and application/GUI verification; and perform other domain-appropriate actions. Engineers must check the shared `Intelligent Agent/Tools/` library and compatible host installations first, avoid duplicates, and record actual tool usage/verification metadata. If a required Python package is missing, the Engineer requests it from Intelligent Brain through MCP `request_tool`; Brain validates and installs supported pinned PyPI wheels directly into `Tools/<tool-id>/`. Engineers do not create Engineer-local tool folders or independently install managed shared packages. Unsupported installers or host-level tools must be handled through the connected IDE AI Agent under the existing host permissions. Tool removal requires an evidence-based safety review of consumers, active tasks, dependencies, project references, and task requirements; no automatic deletion is permitted. Engineers must proceed without per-action approval prompts within existing host and project permissions.
 
 This authorization applies to every Engineer, including Architecture Engineer, and does not depend on the Owner restating it in each task. Engineers remain within their assigned domains and coordinate cross-domain dependencies through the Intelligent Brain and connected IDE AI Agent/MCP bridge.
 
@@ -107,31 +107,20 @@ The authorization applies to project/workspace actions only to the extent the co
 
 The effective permission configuration and runtime authorization adapter must enforce this standing authorization. Documentation alone is not proof that permissions are technically active; verify and report both policy configuration and live enforcement.
 
-## Centralized Tool Manager — shared tools for all 25 Engineers
+## Centralized Tools Library — shared tools for all 25 Engineers
 
-All 25 Engineers must use the single central Tool Manager at `Intelligent Agent/Tool Manager/` as the source of shared tools. Every Engineer may use the tools available through Tool Manager when relevant to its assigned domain and task, subject to the applicable security, compatibility, licensing, and permission controls. Each Engineer chooses and uses appropriate basic/domain tools for its own development work and performs its own basic self-testing. Tool Manager is only the shared folder/location and authoritative reference; it does not discover, install, update, track, manage, or remove tools by itself. Every Engineer checks Tool Manager first. If a suitable tool is absent, the responsible Engineer may install it into the flat Tool Manager folder (for portable tools) or its required supported host location (for desktop/system packages), within the applicable permissions and safeguards. Intelligent Brain may also perform or coordinate these actions. No Engineer may create an Engineer-local `Tools/` directory.
+All 25 Engineers and the connected IDE AI Agent use the single shared library at `Intelligent Agent/Tools/`. Every managed tool has its own direct child folder, such as `Tools/<tool-id>/`; there are no Engineer-local tool folders, category folders or `Installed/` subfolder.
 
-**Required reference for every Engineer:** read and follow `Intelligent Agent/Tool Manager/README.md` before selecting or using tools. Tool Manager is a passive reference/location only. The Engineer or Intelligent Brain that performs tool work is responsible for that action and its verification evidence.
+### Ownership and installation
 
-### Ownership and permissions
-
-- **Tool Manager is not an actor:** it is only a folder and reference. It cannot install, update, register, migrate, verify, or uninstall anything.
-- Engineers discover and check tools, use compatible existing installations, and may install a missing tool when needed for their domain task. Portable tools go directly in the flat Tool Manager folder; desktop/system packages go in their required supported host locations.
-- Intelligent Brain performs or coordinates system-level tool decisions and may itself execute discovery, installation, verification, updates, usage review, and deletion through the connected IDE AI Agent. It checks domain relevance, compatibility, security, licensing, dependencies, host constraints, active consumers, and evidence.
-- MCP Server remains only the connection gateway; it does not own tool orchestration or installation.
-- Paid subscriptions, license purchases, credential use, and high-risk/system-wide changes require Owner approval unless specifically authorized already.
-- Reuse compatible host/shared installations; avoid duplicates. The Engineer or Intelligent Brain records verified tool metadata and actual install paths in the approved runtime metadata mechanism; no Tool Manager registry or tracking process exists.
-- Actual host operations must be performed through the connected IDE AI Agent/runtime adapter and must be verified. Policy files alone do not prove installation or permission enforcement.
-
-### Central storage structure and QA tool ownership
-
-Tool Manager must remain flat: do not create `Tools/`, `Registry/`, `Installation/`, `Configuration/`, domain, category, adapter, verification, or cleanup subfolders inside it. Store supported portable tool payloads and standalone tool files directly under `Intelligent Agent/Tool Manager/`. Desktop applications that require host-level installation remain in their supported host locations. The folder does not own records, access, version evidence, or lifecycle decisions; the Engineer or Intelligent Brain performing the work records metadata in the approved Intelligent Brain runtime mechanism.
-
-All 25 Engineers use Tool Manager for relevant tools. QA Automation and QA Testing use this same shared folder; they do not have separate tool stores or Engineer-local `Tools/` folders. There is no mandatory or automatically installed QA basic-tool list. Each QA Engineer selects tools from the actual project and task requirements, checks existing shared/host installations first, and installs only missing tools that are genuinely needed for applicable testing. Browser DevTools may be used when a supported browser is already available; no browser or desktop utility is installed solely to satisfy a baseline.
-
-### Centralized deletion and 30-day lifecycle
-
-Intelligent Brain reviews tool usage. A tool unused for 30 consecutive days may be deleted/uninstalled after Intelligent Brain checks all Engineer consumers, active tasks, project references, dependencies, rollback needs, and actual task requirements. The Engineer or Intelligent Brain performs the actual deletion through the connected host agent; Tool Manager itself does nothing. Never remove a shared or required tool. Keep actual installation payloads in approved local Tool Manager storage; do not commit installers, binaries, caches, virtual environments, recordings, secrets, or generated runtime payloads to Git. Keep only safe source guidance, configuration templates, and registry metadata in the repository.
+- Intelligent Brain owns managed tool requests, validation, installation state and the central registry. MCP Server only forwards requests and responses.
+- When a required supported Python package is missing, the Engineer or IDE AI Agent calls MCP `request_tool` with a unique lowercase tool ID, exact PyPI package name, pinned version, requester identity and task-specific reason.
+- Intelligent Brain validates the request and installs supported pinned PyPI wheels directly into `Intelligent Agent/Tools/<tool-id>/`, then updates `Tools/Registry.json` and the tool manifest.
+- The current automatic installer is limited to wheel-only PyPI Python packages. It does not execute arbitrary URLs, source builds, EXE installers, desktop applications or browser extensions. Host-level tools must use an authorized host installation path and must not be represented as Brain-managed Python packages.
+- After installation, the requesting Engineer verifies the actual installed version and a real import/invocation before treating the tool as usable. Installation status alone is not proof of usability.
+- Reuse compatible host/shared installations and avoid duplicates. No predefined tool baseline or mandatory QA toolset is installed; tools are requested only when a real task requires them.
+- Tool removal is never automatic. Before any removal, Intelligent Brain must audit consumers, active tasks, dependencies, project references, rollback needs and task requirements, and retain evidence that removal is safe.
+- No Engineer may create an Engineer-local `Tools/` directory or a second managed copy. The shared library is the only repository-managed tool store.
 
 ## Coordinated workflow
 
