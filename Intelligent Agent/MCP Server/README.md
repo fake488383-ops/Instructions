@@ -60,6 +60,7 @@ Tool requests are routed to Intelligent Brain through `request_tool`. Brain vali
 The MCP Server remains a thin gateway. It forwards these Brain-owned lifecycle operations and contains no evolution decisions or state:
 
 - get_evolution_status
+- invoke_brain_capability (ACTIVE registry entries only; Brain verifies source hash and module identity)
 - discover_brain_capability_gaps
 - propose_brain_capability
 - record_brain_evolution_assessments
