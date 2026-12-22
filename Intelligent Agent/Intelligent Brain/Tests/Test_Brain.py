@@ -39,6 +39,7 @@ def manual_qa_proof(label, desktop_target=None):
         }
     }
     if desktop_target:
+        evidence["commands"].append(desktop_target)
         details["application_launch"] = {
             "status": "PASS",
             "target_path": desktop_target,
@@ -396,6 +397,29 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(brain.tool_registry()["tools"][0]["package"], "pytest")
         self.assertEqual(brain.tool_registry()["tools"][0]["installer"], "Connected IDE AI Agent")
         self.assertEqual(brain.tool_request_status(result["request_id"])["status"], "INSTALLED")
+
+    def test_matching_verified_tool_is_reused_instead_of_installed_twice(self):
+        first = brain.request_tool(
+            "pytest-tool", "pytest", "8.3.5", "QA Automation Engineer", "Need pytest"
+        )
+        invocation_command = "python -c \"import pytest; print(pytest.__version__)\""
+        evidence = {
+            "summary": "Installed and invoked pytest.",
+            "commands": ["python -m pip install pytest==8.3.5", invocation_command],
+            "exit_code": 0,
+            "artifacts": ["Intelligent Agent/Tools/pytest-tool/install.log"],
+            "details": {
+                "installed_path": "Intelligent Agent/Tools/pytest-tool",
+                "package_version": "8.3.5",
+                "invocation": {"status": "PASS", "command": invocation_command, "result": "8.3.5"}
+            }
+        }
+        brain.submit_tool_install_result(first["request_id"], "INSTALLED", evidence)
+        reused = brain.request_tool(
+            "pytest-copy", "pytest", "8.3.5", "QA Testing Engineer", "Same package already required"
+        )
+        self.assertEqual(reused["status"], "AVAILABLE")
+        self.assertEqual(reused["tool"]["tool_id"], "pytest-tool")
 
     def test_tool_install_result_rejects_outside_shared_tools_path(self):
         result = brain.request_tool(
