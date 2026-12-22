@@ -266,8 +266,20 @@ class WorkflowTests(unittest.TestCase):
                 evidence["dispatch_mode"] = "PARALLEL_BROADCAST"
                 evidence["broadcast_evidence"] = ["evidence/parallel-broadcast.log"]
                 evidence["engineer_reports"] = [
-                    {"engineer": name, "activation_status": "ACTIVATED"}
-                    for name in brain.ENGINEERS
+                    {
+                        "engineer": name, "engineer_name": name,
+                        "execution_id": "readiness-" + str(index),
+                        "activation_status": "ACTIVATED",
+                        "inspection": {
+                            "domain": name, "inspected_paths": ["workspace/"],
+                            "existing_assets": [], "missing_items": ["product source not present"]
+                        },
+                        "findings": ["Workspace inspection completed."],
+                        "risks": [], "missing_requirements": [],
+                        "improvement_proposals": [], "evidence": ["evidence/" + str(index) + ".log"],
+                        "no_product_changes": True
+                    }
+                    for index, name in enumerate(brain.ENGINEERS)
                 ]
             if check["id"] == "engineer_autonomous_evolution":
                 evidence["engineer_evolution_reports"] = [
