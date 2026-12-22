@@ -40,3 +40,10 @@ Capability_Recovery.py: owner-routed recovery.
 Autonomous_System_Recovery.py: system/readiness recovery.
 Capabilities/Registry.json: active capability registry, created on first integration.
 Tests/: lifecycle and safety tests.
+
+
+## Evolution during ordinary work
+
+At task completion and during scheduled/triggered health reviews, Brain should inspect actual task outcomes, repeated failure signatures, manual bottlenecks, user feedback and verified lessons. If the evidence indicates a reusable Brain-level capability gap, create a proposal without waiting for the user to name a file or capability. Do not create capabilities for one-off task logic, duplicate existing features or speculative improvements. Keep the change inside Intelligent Agent/Intelligent Brain/.
+
+LOW and MEDIUM risk proposals may proceed after the complete 25/25 assessment gate and owning Engineer applicability. HIGH and CRITICAL proposals remain BLOCKED until the user supplies an explicit approval reference. No proposal may skip owner self-tests, regression checks, independent QA or Brain re-audit.
