@@ -1212,6 +1212,18 @@ def record_runtime_check(check_id, result, evidence):
             searched = discovery.get("searched_paths")
             if not isinstance(targets, list):
                 raise ValueError("Application discovery must include a targets list.")
+            project_root = discovery.get("project_root")
+            if not isinstance(project_root, str) or not project_root.strip():
+                raise ValueError("Application discovery must identify the actual project_root.")
+            if discovery.get("project_root_scanned") is not True:
+                raise ValueError("QA Testing discovery must confirm recursive project-root scanning.")
+            if discovery.get("build_output_roots_scanned") is not True:
+                raise ValueError("QA Testing discovery must confirm build-output scanning, including Builds/ when present.")
+            if not isinstance(searched, list) or not searched or not all(
+                    isinstance(path, str) and path.strip() for path in searched):
+                raise ValueError("Application discovery must list every searched path.")
+            if not isinstance(discovery.get("excluded_paths", []), list):
+                raise ValueError("Application discovery excluded_paths must be a list with reasons recorded for exclusions.")
             assessment = details.get("qa_assessment")
             if not isinstance(assessment, dict) or assessment.get("decision") not in ("APPLICABLE", "NOT_APPLICABLE"):
                 raise ValueError("QA Testing must independently record APPLICABLE or NOT_APPLICABLE with a reason.")
