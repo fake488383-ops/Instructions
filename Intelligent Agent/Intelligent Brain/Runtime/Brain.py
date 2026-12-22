@@ -460,7 +460,7 @@ def readiness_plan():
     with connect() as db:
         db.execute("INSERT INTO readiness_runs VALUES (?,?,?)",
                    (run_id, state["status"], json.dumps(state, ensure_ascii=False)))
-        db.execute("INSERT OR REPLACE INTO readiness_runs VALUES ('ACTIVE',?,?,?)",
+        db.execute("INSERT OR REPLACE INTO readiness_runs VALUES ('ACTIVE',?,?)",
                    (state["status"], json.dumps(state, ensure_ascii=False)))
     return {
         "run_id": run_id,
@@ -489,7 +489,7 @@ def _save_readiness(db, state):
     raw = json.dumps(state, ensure_ascii=False)
     db.execute("UPDATE readiness_runs SET status=?, state_json=? WHERE run_id=?",
                (state["status"], raw, state["run_id"]))
-    db.execute("INSERT OR REPLACE INTO readiness_runs VALUES ('ACTIVE',?,?,?)",
+    db.execute("INSERT OR REPLACE INTO readiness_runs VALUES ('ACTIVE',?,?)",
                (state["status"], raw))
 
 
