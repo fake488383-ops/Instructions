@@ -3,6 +3,7 @@ The connected IDE AI Agent performs host-side dispatch and execution.
 Brain records decisions and enforces gates; it does not execute project code.
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -503,6 +504,21 @@ def _save_readiness(db, state):
                (state["status"], raw))
 
 
+def _autonomous_recovery_plan(checks):
+    """Load the Brain-owned recovery capability and analyze persisted failures."""
+    capability_path = BRAIN_DIR / "Autonomous Evolution" / "Autonomous_System_Recovery.py"
+    if not capability_path.is_file():
+        raise RuntimeError("Autonomous System Recovery capability is missing.")
+    spec = importlib.util.spec_from_file_location("intelligent_brain_autonomous_recovery", capability_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Autonomous System Recovery capability cannot be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if getattr(module, "CAPABILITY", None) != "Autonomous_System_Recovery" or getattr(module, "DOMAIN", None) != "Intelligent Brain":
+        raise RuntimeError("Autonomous System Recovery capability identity validation failed.")
+    return module.analyze_failure({"failed_checks": checks})
+
+
 def readiness_next():
     """Return one next action; failures remain gated for diagnosis and repair."""
     with connect() as db:
@@ -510,16 +526,34 @@ def readiness_next():
         failed = [c for c in state["checks"] if c["status"] == "FAIL"]
         blocked = [c for c in state["checks"] if c["status"] == "BLOCKED"]
         pending = [c for c in state["checks"] if c["status"] == "PENDING"]
-        if failed:
-            state["status"] = "RECOVERY_REQUIRED"
+        if failed or blocked:
+            recovery_inputs = []
+            for check in failed + blocked:
+                attempts = check.get("attempts", [])
+                latest = attempts[-1].get("evidence", {}) if attempts else {}
+                recovery_inputs.append({
+                    "check_id": check["id"],
+                    "owner": check["owner"],
+                    "result": check["status"],
+                    "attempts": attempts,
+                    "latest_evidence": latest,
+                })
+            recovery = _autonomous_recovery_plan(recovery_inputs)
+            state["status"] = "RECOVERY_REQUIRED" if failed else "BLOCKED"
             _save_readiness(db, state)
-            return {"status": "RECOVERY_REQUIRED", "failed_checks": [c["id"] for c in failed],
-                    "instruction": "Diagnose the root cause, repair through the owning component, then record a fresh PASS attempt."}
-        if blocked:
-            state["status"] = "BLOCKED"
-            _save_readiness(db, state)
-            return {"status": "EXTERNAL_BLOCKER", "blocked_checks": [c["id"] for c in blocked],
-                    "instruction": "Stop dependent work, preserve the checkpoint and report the exact missing permission, credential or host capability."}
+            return {
+                "status": "RECOVERY_REQUIRED" if failed else "EXTERNAL_BLOCKER",
+                "failed_checks": [c["id"] for c in failed],
+                "blocked_checks": [c["id"] for c in blocked],
+                "autonomous_recovery": recovery,
+                "instruction": (
+                    "Continue owner-routed diagnosis, repair, owner self-tests, targeted retest, regression and independent QA. "
+                    "After every attempt, persist fresh evidence and request the next Brain checkpoint. "
+                    "Pause only for a proven external blocker or an unsafe action requiring approval."
+                    if failed else
+                    "Preserve the checkpoint and report the exact external authority, credential, permission or host capability required."
+                ),
+            }
         if not pending:
             state["status"] = "READY" if all(
                 c["status"] in ("PASS", "NOT_APPLICABLE") for c in state["checks"]
