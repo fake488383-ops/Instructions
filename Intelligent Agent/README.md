@@ -38,6 +38,22 @@ Automatically prepare and verify the current compatible AI client's MCP connecti
 
 ## Failure ownership and recovery boundary
 
+## Standard development execution — Hybrid Parallel Workflow
+
+For a normal development task, use this fast dependency-aware lifecycle:
+
+1. Broadcast the same task brief to all 25 Engineers concurrently.
+2. Validate each concise independent assessment as it arrives; keep the mandatory 25/25 gate before any implementation.
+3. Once the gate closes, request READY_TO_START for all APPLICABLE Engineers with satisfied dependencies concurrently. Start independent, non-conflicting work together.
+4. Release dependent Engineers in waves immediately after their prerequisites PASS. Do not serialize unrelated work.
+5. Each Engineer owns its files, implementation and focused self-tests. Integrate safe completed deliverables as they finish.
+6. After all APPLICABLE work passes, run independent QA Automation and QA Testing gates.
+7. On a PROJECT failure, route only the affected deliverable to its owner. Keep unrelated cleared Engineers running; preserve successful work and retest only affected checks plus justified regression coverage. SYSTEM failures go to Brain recovery.
+8. Finish with one concise Task Final Report after all required evidence and QA gates pass, or report a proven external blocker.
+
+Do not create long per-step narratives, repeat successful work, reset task state or restart the full workflow for a localized failure. Use bounded concurrency, real dependency/file-conflict checks, independent repair ownership and no-progress detection. The 25/25 assessment gate, domain ownership, Engineer self-tests and independent QA are never bypassed.
+
+
 - Product/project source, product configuration, application behavior, project build and product-test defects belong to the exact responsible Domain Engineer. Intelligent Brain diagnoses, routes/reactivates that Engineer, coordinates and verifies; the Engineer implements and self-tests, then QA independently retests.
 - Intelligent Agent infrastructure defects belong to Intelligent Brain: MCP integration/server configuration, Brain runtime/API/dispatcher/state, Engineer discovery or activation, orchestration, readiness framework, evidence pipeline and shared tool-management framework. Brain owns diagnosis, repair decisions, coordination and re-audit. The connected IDE AI Agent executes authorized host/file/process/command operations; MCP remains a thin gateway.
 - Never send host/MCP/Brain infrastructure defects to product Engineers, and never let Brain replace the owning Domain Engineer for product implementation.
