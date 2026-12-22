@@ -20,6 +20,15 @@ Autonomous Evolution is the Brain-owned capability lifecycle. It enables evidenc
 7. Register the capability in Capability_Registry.json only after all gates pass.
 8. Monitor observed health. A regression triggers owner-routed recovery and verified rollback.
 
+## Project-vs-system recovery ownership
+
+Autonomous System Recovery applies the same mandatory ownership split as the Brain:
+
+- Product/project source, product configuration, application behavior, build and product-test defects route to the exact responsible Domain Engineer. Brain coordinates and verifies; that Engineer implements and self-tests.
+- MCP integration/server, Brain runtime/API/dispatcher/state, Engineer discovery/activation, orchestration, readiness/evidence framework and shared tool-management infrastructure route to Intelligent Brain for diagnosis, repair decisions, coordination and re-audit. The connected IDE AI Agent executes authorized host operations.
+- If MCP is disconnected, its Brain tools cannot be invoked through that connection. Use an already available authorized local/host channel for recovery. If Brain is down, restricted bootstrap recovery may be performed by the IDE AI Agent, then Brain resumes verification. No alternate authorized channel or permission means preserve the checkpoint and report the exact blocker.
+- BLOCKED is an external hard blocker only when evidence proves the missing credential, permission, administrator authority, hardware, external service or host capability. An ordinary MCP or Engineer activation failure remains recoverable.
+
 ## Safety
 - Brain governs and records; it does not edit its own source, run arbitrary shell commands or install arbitrary packages. Registered Python capabilities execute inside the Brain process only after approval gates, module identity and source-hash verification; they are not an OS sandbox and must remain within the Brain's granted permissions.
 - AGENTS.md is permanently protected.
