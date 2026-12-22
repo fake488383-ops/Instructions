@@ -852,18 +852,83 @@ def ensure_readiness_plan():
     return result
 
 
+def _normalize_readiness_state(state):
+    """Validate persisted readiness state and safely migrate missing legacy fields."""
+    if not isinstance(state, dict):
+        raise ValueError("Persisted readiness state is invalid: expected a JSON object.")
+    run_id = state.get("run_id")
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise ValueError("Persisted readiness state is invalid: run_id is missing.")
+    if state.get("mode") != "READINESS_ONLY":
+        raise ValueError("Persisted readiness state has an unsupported mode.")
+    checks = state.get("checks")
+    if not isinstance(checks, list) or not checks:
+        raise ValueError("Persisted readiness state is invalid: checks must be a non-empty list.")
+    allowed_statuses = {"PENDING", "PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE"}
+    seen_ids = set()
+    migrated_checks = []
+    for check in checks:
+        if not isinstance(check, dict):
+            raise ValueError("Persisted readiness state contains a non-object check.")
+        check_id = check.get("id")
+        if not isinstance(check_id, str) or not check_id.strip() or check_id in seen_ids:
+            raise ValueError("Persisted readiness state contains a missing or duplicate check ID.")
+        seen_ids.add(check_id)
+        if check.get("status") not in allowed_statuses:
+            raise ValueError("Persisted readiness state has an invalid status for check " + check_id + ".")
+        if "attempts" not in check:
+            check["attempts"] = []
+            migrated_checks.append(check_id)
+        elif not isinstance(check["attempts"], list):
+            raise ValueError(
+                "Persisted readiness state is malformed: attempts for " + check_id +
+                " must be a list; existing evidence was preserved."
+            )
+    dispatched = state.get("dispatched")
+    if dispatched is None:
+        state["dispatched"] = []
+    elif not isinstance(dispatched, list) or any(not isinstance(x, str) for x in dispatched):
+        raise ValueError("Persisted readiness state is malformed: dispatched must be a list of check IDs.")
+    history = state.get("history")
+    if history is None:
+        state["history"] = []
+    elif not isinstance(history, list):
+        raise ValueError("Persisted readiness state is malformed: history must be a list.")
+    migrated = bool(migrated_checks or state.get("schema_version") != 2)
+    if migrated:
+        state["schema_version"] = 2
+        state["history"].append({
+            "event": "READINESS_STATE_SCHEMA_MIGRATED",
+            "added_attempt_lists": migrated_checks,
+            "at": now(),
+        })
+    return state, migrated
+
+
 def _active_readiness(db):
     row = db.execute("SELECT state_json FROM readiness_runs WHERE run_id='ACTIVE'").fetchone()
     if row is None:
         raise ValueError("No active readiness run. Generate one with --readiness-plan.")
-    return json.loads(row["state_json"])
+    try:
+        state = json.loads(row["state_json"])
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ValueError("Persisted readiness state cannot be decoded; state was not overwritten.") from exc
+    state, migrated = _normalize_readiness_state(state)
+    if migrated:
+        _save_readiness(db, state)
+    return state
 
 
 def _save_readiness(db, state):
+    state, _ = _normalize_readiness_state(state)
     state["updated_at"] = now()
     raw = json.dumps(state, ensure_ascii=False)
-    db.execute("UPDATE readiness_runs SET status=?, state_json=? WHERE run_id=?",
-               (state["status"], raw, state["run_id"]))
+    changed = db.execute(
+        "UPDATE readiness_runs SET status=?, state_json=? WHERE run_id=?",
+        (state["status"], raw, state["run_id"]),
+    ).rowcount
+    if changed != 1:
+        raise ValueError("Readiness state persistence failed: the active run record is missing.")
     db.execute("INSERT OR REPLACE INTO readiness_runs VALUES ('ACTIVE',?,?)",
                (state["status"], raw))
 
@@ -1026,9 +1091,23 @@ def record_runtime_check(check_id, result, evidence):
             )
         if result == "NOT_APPLICABLE" and check_id != "qa_testing_build":
             raise ValueError("Only the existing application-artifact check may be NOT_APPLICABLE.")
-        details = evidence.get("details", {})
-        if not isinstance(details, dict):
-            raise ValueError("Readiness evidence details must be an object.")
+        evidence = dict(evidence)
+        details = dict(evidence.get("details", {}))
+        evidence["details"] = details
+        # Accept both historical top-level and canonical details placement while
+        # rejecting conflicting duplicate values.
+        for field in ("evolution_manager_status", "test_suite_status",
+                      "evolution_mcp_tools_verified", "brain_evolution_probe",
+                      "test_suites"):
+            if field in details:
+                if field in evidence and evidence[field] != details[field]:
+                    raise ValueError(
+                        "Conflicting readiness evidence for " + field +
+                        "; provide one consistent value (prefer evidence.details." + field + ")."
+                    )
+                evidence.setdefault(field, details[field])
+            elif field in evidence and field == "test_suites":
+                details[field] = evidence[field]
         if check_id in ("mcp_live_connection", "workspace_environment", "engineer_team_activation") and result == "PASS":
             host = evidence.get("host_execution")
             if (not isinstance(host, dict)
@@ -1041,6 +1120,26 @@ def record_runtime_check(check_id, result, evidence):
                 raise ValueError(
                     check_id + " PASS requires host_execution with executor, session_id, actual commands and inspectable artifacts. "
                     "MCP tool discovery alone is not host execution proof."
+                )
+        if check_id == "mcp_live_connection" and result == "PASS":
+            handshake = details.get("mcp_handshake")
+            required_handshake_fields = (
+                isinstance(handshake, dict)
+                and handshake.get("initialized") is True
+                and handshake.get("tools_list_verified") is True
+                and handshake.get("tool_invocation_verified") is True
+                and isinstance(handshake.get("transport"), str) and handshake["transport"].strip()
+                and isinstance(handshake.get("protocol_version"), str) and handshake["protocol_version"].strip()
+                and isinstance(handshake.get("session_id"), str)
+                and handshake.get("session_id") == evidence["host_execution"].get("session_id")
+                and isinstance(handshake.get("evidence"), list) and bool(handshake["evidence"])
+                and all(isinstance(ref, str) and ref.strip() for ref in handshake["evidence"])
+            )
+            if not required_handshake_fields:
+                raise ValueError(
+                    "MCP live connection PASS requires actual client handshake proof in "
+                    "details.mcp_handshake: initialized, tools_list_verified, "
+                    "tool_invocation_verified, transport, protocol_version, matching session_id and evidence."
                 )
         if check_id == "brain_runtime" and result == "PASS":
             evidence = validate_brain_readiness_evidence(
@@ -1216,8 +1315,14 @@ def record_runtime_check(check_id, result, evidence):
                         (cache_key, check_id, source_revision.lower(),
                          environment_fingerprint.lower(), json.dumps(evidence, ensure_ascii=False), now()),
                     )
+        attempts = item.get("attempts")
+        if not isinstance(attempts, list):
+            raise ValueError(
+                "Readiness state integrity error: attempts for " + check_id +
+                " are not a list. State was not modified; inspect the persisted run."
+            )
         attempt = {"result": result, "evidence": evidence, "at": now()}
-        item["attempts"].append(attempt)
+        attempts.append(attempt)
         dispatched.discard(check_id)
         state["dispatched"] = sorted(dispatched)
         item["status"] = result
