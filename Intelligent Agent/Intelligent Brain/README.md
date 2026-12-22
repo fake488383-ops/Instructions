@@ -142,6 +142,21 @@ After all checks, obtain the complete evidence history from `get_readiness_statu
 
 ## Separate DEVELOPMENT workflow
 
+## Normal development — Hybrid Parallel Workflow
+
+The development task lifecycle is parallel by default, not a sequential 25-Engineer queue:
+
+- Broadcast one task brief to all 25 Engineers concurrently. Validate concise independent reports immediately as they arrive, but preserve the mandatory 25/25 assessment gate before implementation.
+- After 25/25, concurrently request `authorize_engineer_implementation` for every APPLICABLE Engineer whose declared dependencies are already PASS. Launch all READY_TO_START non-conflicting deliverables concurrently.
+- Keep only genuine dependency chains waiting. Release dependent Engineers as soon as prerequisites PASS; unrelated deliverables continue.
+- Validate planned-file ownership before writes. Resolve overlapping file claims through revised Engineer-owned plans rather than concurrent edits to the same file.
+- Each Engineer self-tests its own deliverable. Brain integrates completed independent work as it becomes available and tracks compact progress/evidence rather than requiring long narrative updates.
+- QA Automation and QA Testing perform their independent final QA gates after all applicable implementation and self-tests pass.
+- A localized Engineer/QA failure must not globally lock unrelated in-flight work. Maintain independent project repair ownership per affected Engineer. Route PROJECT defects to the exact owner; route SYSTEM defects to Brain recovery. Preserve successful deliverables and evidence.
+- After repair, rerun the affected Engineer's self-tests, targeted tests and justified regression checks, then reopen the required independent QA gates. Do not restart the whole task or reset task state for a localized defect.
+- Use bounded concurrency, dependency/file-conflict checks, operation timeouts and no-progress detection. Never bypass the 25/25 gate or reduce required QA to gain speed.
+
+
 Only after READINESS_ONLY completes and the user supplies an actual development task does the normal development lifecycle begin: activate all 25 Engineers together, collect their independent assessments and domain-owned plans (25/25 gate), coordinate dependencies/file ownership, authorize only APPLICABLE Domain Engineers, require each implementation owner to self-test, then run independent QA Automation and QA Testing. Project defects route to the owning Engineer; Intelligent Agent infrastructure defects route to Brain. Brain consolidates the actual evidence and produces the same protected Task Final Report format.
 
 ## Required reading order
