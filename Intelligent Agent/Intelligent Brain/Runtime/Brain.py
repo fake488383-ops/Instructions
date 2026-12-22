@@ -553,6 +553,12 @@ def record_runtime_check(check_id, result, evidence):
             raise ValueError("Unknown readiness check: " + str(check_id))
         if item["status"] in ("PASS", "NOT_APPLICABLE"):
             raise ValueError("Completed readiness check cannot be overwritten.")
+        failed_items = [x["id"] for x in state["checks"] if x["status"] == "FAIL"]
+        blocked_items = [x["id"] for x in state["checks"] if x["status"] == "BLOCKED"]
+        pending_items = [x["id"] for x in state["checks"] if x["status"] == "PENDING"]
+        expected_ids = failed_items or blocked_items or pending_items[:1]
+        if check_id not in expected_ids:
+            raise ValueError("Readiness dispatcher order violation; expected: " + ", ".join(expected_ids))
         if result == "NOT_APPLICABLE":
             if check_id != "qa_testing_build":
                 raise ValueError("Only the existing application-artifact check may be NOT_APPLICABLE.")
