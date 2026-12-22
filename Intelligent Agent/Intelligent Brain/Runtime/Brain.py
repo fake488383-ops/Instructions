@@ -470,7 +470,9 @@ def report(task_id):
     for name, result_record in state.get("engineer_results", {}).items():
         evidence = result_record.get("evidence", {})
         if isinstance(evidence, dict):
-            execution_evidence.extend(evidence.get("execution_summary", []))
+            metrics = evidence.get("execution_summary", [])
+            if isinstance(metrics, list):
+                execution_evidence.extend(metrics)
             if result_record.get("status") == "FAIL":
                 problem_evidence.append({
                     "owner": name, "source": "ENGINEER", "evidence": evidence
@@ -479,7 +481,9 @@ def report(task_id):
         for run in qa_record.get("runs", []):
             evidence = run.get("evidence", {})
             if isinstance(evidence, dict):
-                execution_evidence.extend(evidence.get("execution_summary", []))
+                metrics = evidence.get("execution_summary", [])
+                if isinstance(metrics, list):
+                    execution_evidence.extend(metrics)
                 if run.get("status") == "FAIL":
                     problem_evidence.append({
                         "owner": state.get("repair_owner") or "UNASSIGNED",
