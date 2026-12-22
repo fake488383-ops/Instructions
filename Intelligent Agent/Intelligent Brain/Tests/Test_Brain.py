@@ -457,7 +457,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(plan_result["mode"], "READINESS_ONLY")
         self.assertEqual(plan_result["execution_mode"], "PLAN_ONLY")
         self.assertFalse(plan_result["safety"]["development_task_created"])
-        self.assertEqual(len(plan_result["checks"]), 12)
+        self.assertEqual(len(plan_result["checks"]), 14)
 
         check_ids = [check["id"] for check in plan_result["checks"]]
         self.assertNotIn("brain_plan_generation_no_execution", check_ids)
@@ -540,6 +540,42 @@ class WorkflowTests(unittest.TestCase):
                     {"engineer": name, "tool_needs": []} for name in brain.ENGINEERS
                 ]
                 evidence["details"]["tool_results"] = []
+            if check["id"] == "system_integration":
+                evidence["details"]["integration_verification"] = {
+                    "session_id": "readiness-test-session",
+                    "message_flows": [
+                        {"source": source, "target": target, "status": "PASS",
+                         "evidence": ["evidence/integration-" + str(index) + ".log"]}
+                        for index, (source, target) in enumerate([
+                            ("MCP Server", "Intelligent Brain"),
+                            ("Intelligent Brain", "Intelligent Agent"),
+                            ("Intelligent Agent", "25 Engineers"),
+                            ("25 Engineers", "Intelligent Brain"),
+                            ("QA Automation Engineer", "Intelligent Brain"),
+                            ("QA Testing Engineer", "Intelligent Brain"),
+                            ("Intelligent Brain", "Intelligent Agent (consolidated report)"),
+                        ])
+                    ]
+                }
+            if check["id"] == "failure_recovery":
+                evidence["details"]["recovery_drill"] = {
+                    "scenarios": [
+                        {
+                            "scenario": scenario,
+                            "failure_injected": True,
+                            "detected": True,
+                            "owner_routed_to": owner,
+                            "recovery_result": "PASS",
+                            "retest_result": "PASS",
+                            "isolated_test_fixture": True,
+                            "evidence": ["evidence/recovery-" + scenario.lower() + ".log"],
+                        }
+                        for scenario, owner in [
+                            ("PROJECT_DEFECT", "Backend Engineer"),
+                            ("SYSTEM_FAILURE", "Intelligent Brain"),
+                        ]
+                    ]
+                }
             if check["id"] == "qa_automation":
                 evidence["details"]["test_suites"] = [{
                     "suite": "Intelligent Agent framework", "total": 39,
