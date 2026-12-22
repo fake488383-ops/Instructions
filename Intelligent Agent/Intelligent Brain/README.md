@@ -19,11 +19,13 @@ Connected IDE AI Agent model/host execution actor hai jo MCP tools invoke karta 
 
 ## Configuration and project tooling
 
-System-wide execution configuration and test-runner settings are grouped under `Configuration/`:
+Runtime and test instructions live with their owning components. Run the Brain unit tests from the `Intelligent Agent/` directory with:
 
-- `Configuration/Autonomous Execution Protocol.md` — authoritative autonomous execution, dependency coordination, repair/retest and readiness protocol.
-- `Configuration/Failure Ownership and Autonomous Recovery Policy.md` — mandatory split between project/domain repairs owned by Domain Engineers and Intelligent Agent operational repairs owned by Intelligent Brain.
-- `Configuration/pyproject.toml` — pytest configuration for the Intelligent Agent test suites. Run tests from `Intelligent Agent/` with `pytest -c Configuration/pyproject.toml` so configured paths resolve correctly.
+```powershell
+python -m unittest discover -s "Intelligent Brain/Tests" -p "Test_*.py"
+```
+
+No separate `Configuration/` directory or custom pytest configuration is required by the current repository layout.
 
 ## Authoritative documentation map
 
@@ -32,11 +34,11 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Topic | Authoritative location |
 |---|---|
 | System architecture, system-wide Golden Rules, standing authorization, overall task lifecycle aur final report policy | This file |
-| Intelligent Brain ki orchestration, activation, report handling aur recovery | `Intelligent Brain/README.md` aur `Intelligent Brain/Identity/Instruction.md` |
-| Intelligent Brain ki central orchestration, monitoring, governance, verification aur audit responsibilities | `Intelligent Brain/Identity/Instruction.md` aur `Intelligent Brain/Identity/Capabilities.json` |
+| Intelligent Brain ki orchestration, activation, report handling aur recovery | `Intelligent Brain/README.md` aur `Intelligent Brain/Runtime/Brain.py` |
+| Intelligent Brain ki central orchestration, monitoring, governance, verification aur audit responsibilities | `Intelligent Brain/README.md` aur `Intelligent Brain/Runtime/Brain.py` |
 | MCP setup, connection, MCP tools aur readiness checks | `MCP Server/README.md` |
-| Universal autonomous execution, repair/retest aur readiness protocol | `Configuration/Autonomous Execution Protocol.md` |
-| Product-vs-framework failure ownership aur autonomous recovery lifecycle | `Configuration/Failure Ownership and Autonomous Recovery Policy.md` |
+| Universal autonomous execution, repair/retest aur readiness protocol | `Engineer Team/Instruction.md` aur `Engineer Team/REPORTING.md` |
+| Product-vs-framework failure ownership aur autonomous recovery lifecycle | `Engineer Team/REPORTING.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/Instruction.md` |
 | Shared tool storage aur usage policy | `Tools/` aur is README ka Tools Library section |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
