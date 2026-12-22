@@ -26,7 +26,7 @@
     "self_validate",
     "self_improve_own_instruction",
     "update_own_capabilities",
-    "project_local_install",
+    "request_shared_tool_installation",
     "coordinate_cross_domain",
     "report_results"
   ],
@@ -50,6 +50,8 @@
     "unapproved_destructive_or_production_operation",
     "modify_AGENTS.md_or_other_protected_files_without_explicit_user_permission",
     "modify_permissions.json_to_expand_own_authority",
+    "direct_managed_tool_installation",
+    "create_engineer_local_tools_folder",
     "false_test_or_completion_claim",
     "tampering_with_audit_or_evidence"
   ],
