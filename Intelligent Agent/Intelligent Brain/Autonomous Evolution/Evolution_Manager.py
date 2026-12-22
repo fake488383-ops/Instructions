@@ -73,8 +73,21 @@ def record_assessments(request_id, assessments):
         item=_load(db,request_id)
         if item["status"]!="PROPOSED": raise ValueError("Request is not awaiting assessment.")
         item["assessments"]={x["engineer"]:{"decision":x["decision"],"reason":x["reason"].strip()} for x in assessments}
-        item["status"]="IMPLEMENTATION_READY" if item["assessments"][item["owner"]]["decision"]=="APPLICABLE" else "REJECTED"
+        item["status"]=("IMPLEMENTATION_READY" if item["risk_level"] in {"LOW","MEDIUM"} else "BLOCKED") if item["assessments"][item["owner"]]["decision"]=="APPLICABLE" else "REJECTED"
         item["history"].append({"event":"25_ENGINEER_ASSESSMENTS_RECORDED","at":_now()}); _save(db,item); db.commit(); return item
+
+def approve_high_risk(request_id, approval_ref):
+    approval_ref=_text(approval_ref,"explicit approval reference")
+    with _connect() as db:
+        item=_load(db,request_id)
+        if item["status"]!="BLOCKED" or item["risk_level"] not in {"HIGH","CRITICAL"}:
+            raise ValueError("No high-risk approval is pending.")
+        if item["assessments"].get(item["owner"],{}).get("decision")!="APPLICABLE":
+            raise ValueError("The owning Engineer must assess APPLICABLE.")
+        item["risk_approval"]={"approval_ref":approval_ref,"approved_at":_now()}
+        item["status"]="IMPLEMENTATION_READY"
+        item["history"].append({"event":"HIGH_RISK_APPROVED","at":_now()})
+        _save(db,item); db.commit(); return item
 
 def mark_implementation_started(request_id, execution_ref):
     with _connect() as db:
