@@ -615,7 +615,7 @@ def record_runtime_check(check_id, result, evidence):
             if not evidence.get("discovery_basis"):
                 raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
         if check_id == "brain_autonomous_evolution" and result == "PASS":
-            if evidence.get("evolution_manager_status") != "READY" or evidence.get("test_suite_status") != "PASS" or evidence.get("evolution_mcp_tools_verified") is not True:
+            if evidence.get("evolution_manager_status") != "AVAILABLE" or evidence.get("test_suite_status") != "PASS" or evidence.get("evolution_mcp_tools_verified") is not True:
                 raise ValueError("Autonomous Evolution PASS requires a READY manager, passing tests and verified MCP tools.")
         if check_id == "engineer_profiles" and result == "PASS":
             profiles = evidence.get("engineer_profiles")
