@@ -43,9 +43,13 @@ It must inspect its own current state, capability interfaces, task evidence, and
 8. Require fresh evidence and re-audit after repair.
 9. Report completion only after every mandatory gate passes.
 
-### READINESS_ONLY
+### READINESS_ONLY — automatic startup
 
-Follow AGENTS.md and first-startup verification are READINESS_ONLY. Brain verifies MCP/Brain connectivity and internal communication, activates all 25 Engineers, receives their individual domain inspection/availability reports, and receives QA Engineer readiness reports. Engineers inspect the VS Code project and report all project-level findings themselves. Brain does not perform project architecture, dependency, security, source, build, or application analysis. Brain recovers only Intelligent Agent/system-internal failures; project findings go to the responsible Engineer. No product implementation occurs during READINESS_ONLY.
+READINESS_ONLY starts automatically when the connected IDE AI Agent opens/starts a workspace session or receives its first project task; the user does not need to say `Follow AGENTS.md` or another trigger phrase. The connected IDE AI Agent establishes the live MCP connection and invokes `intelligent_brain_status`, which idempotently creates or resumes the readiness run. Brain then coordinates the complete fixed readiness baseline plus Engineer-discovered domain checks.
+
+Brain verifies its own runtime, internal capabilities, gates, monitoring and recovery ownership. All 25 Engineers activate in parallel and independently inspect the actual VS Code project read-only within their own domains, then submit 25 individually attributable reports. QA Automation independently runs relevant automated suites; QA Testing independently discovers and manually verifies the actual runnable application/project target where one exists. Brain validates report identity, structure, evidence and gate state; it does not perform project architecture, dependency, security, source, build or application analysis. The readiness baseline also requires end-to-end integration evidence across MCP, Brain, Agent, all Engineer reports and both QA reports, plus isolated controlled recovery drills for a project defect and a system failure.
+
+No product source, tests, build outputs or deliverables may be created or modified during READINESS_ONLY. Project findings go to their responsible Engineer/QA owner; Brain recovers only Intelligent Agent/system-internal failures. After every check, QA report, integration handoff and recovery drill is evidenced, Brain provides the consolidated gate state for the connected IDE Agent to render the Task Final Report. `READY` is allowed only when all mandatory evidence passes and no critical blocker remains; otherwise the result is `NOT READY` with exact blockers. Passing readiness does not start development; the system waits for the user's actual task.
 
 ## Autonomous capability lifecycle
 
