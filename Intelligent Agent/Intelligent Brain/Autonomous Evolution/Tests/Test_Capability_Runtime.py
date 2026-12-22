@@ -20,7 +20,7 @@ class CapabilityRuntimeTests(unittest.TestCase):
         self.source = self.root / "Autonomous Evolution" / "Capabilities" / "RuntimeTest.py"
         self.source.parent.mkdir(parents=True)
         self.source.write_text(
-            'CAPABILITY = "RuntimeTest"\\nDOMAIN = "Intelligent Brain"\\ndef run(value):\\n    return {"value": value}\\n',
+            'CAPABILITY = "RuntimeTest"\nDOMAIN = "Intelligent Brain"\ndef run(value):\n    return {"value": value}\n',
             encoding="utf-8"
         )
         self.digest = hashlib.sha256(self.source.read_bytes()).hexdigest()
@@ -43,7 +43,7 @@ class CapabilityRuntimeTests(unittest.TestCase):
         self.assertEqual(result["result"], {"value": 7})
 
     def test_modified_source_is_rejected(self):
-        self.source.write_text(self.source.read_text(encoding="utf-8") + "# tampered\\n", encoding="utf-8")
+        self.source.write_text(self.source.read_text(encoding="utf-8") + "# tampered\n", encoding="utf-8")
         with self.assertRaises(ValueError):
             runtime.invoke("RuntimeTest", {"value": 7})
 
