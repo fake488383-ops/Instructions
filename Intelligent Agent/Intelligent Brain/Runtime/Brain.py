@@ -141,7 +141,7 @@ def validate_evidence(value: Any, label: str, allow_failed_checks: bool = False,
     if not isinstance(artifacts, list) or not artifacts or not all(
         isinstance(x, str) and x.strip() for x in artifacts
     ):
-        raise ValueError(label + " evidence requires real artifact/log paths or URLs.")
+        raise ValueError(label + " evidence requires real inspectable artifacts paths or URLs.")
     return value
 
 
@@ -1109,7 +1109,7 @@ def record_runtime_check(check_id, result, evidence):
         raise ValueError("Readiness evidence field 'details' must be a JSON object; use {} when no extra details apply.")
     artifacts = evidence.get("artifacts")
     if not isinstance(artifacts, list) or not artifacts or not all(isinstance(x, str) and x.strip() for x in artifacts):
-        raise ValueError("Readiness evidence requires real inspectable artifact paths or URLs.")
+        raise ValueError("Readiness evidence requires real inspectable artifacts paths or URLs.")
     with connect() as db:
         state = _active_readiness(db)
         item = next((c for c in state["checks"] if c["id"] == check_id), None)
@@ -1301,27 +1301,27 @@ def record_runtime_check(check_id, result, evidence):
             if any(x.get("activation_status") != "ACTIVATED" for x in reports):
                 raise ValueError("All 25 Engineers must report ACTIVATED for PASS.")
             execution_ids = []
-            for item in reports:
-                inspection = item.get("inspection")
+            for report_item in reports:
+                inspection = report_item.get("inspection")
                 required_lists = ("inspected_paths", "existing_assets", "missing_items")
-                if (not isinstance(item.get("engineer_name"), str)
-                        or item["engineer_name"] != item.get("engineer")
-                        or not isinstance(item.get("execution_id"), str) or not item["execution_id"].strip()
+                if (not isinstance(report_item.get("engineer_name"), str)
+                        or report_item["engineer_name"] != report_item.get("engineer")
+                        or not isinstance(report_item.get("execution_id"), str) or not report_item["execution_id"].strip()
                         or not isinstance(inspection, dict)
                         or not isinstance(inspection.get("domain"), str) or not inspection["domain"].strip()
                         or any(not isinstance(inspection.get(key), list) for key in required_lists)
                         or not inspection["inspected_paths"]
                         or any(not isinstance(path, str) or not path.strip() for path in inspection["inspected_paths"])
-                        or not isinstance(item.get("findings"), list) or not item["findings"]
-                        or any(not isinstance(finding, str) or not finding.strip() for finding in item["findings"])
-                        or any(not isinstance(item.get(key), list) for key in
+                        or not isinstance(report_item.get("findings"), list) or not report_item["findings"]
+                        or any(not isinstance(finding, str) or not finding.strip() for finding in report_item["findings"])
+                        or any(not isinstance(report_item.get(key), list) for key in
                                ("risks", "missing_requirements", "improvement_proposals", "evidence"))
                         or any(not isinstance(value, str) or not value.strip()
                                for key in ("risks", "missing_requirements", "improvement_proposals", "evidence")
-                               for value in item[key])
-                        or not item["evidence"] or item.get("no_product_changes") is not True):
+                               for value in report_item[key])
+                        or not report_item["evidence"] or report_item.get("no_product_changes") is not True):
                     raise ValueError("Every Engineer activation report requires identity, domain inspection, findings, risks, missing requirements, proposals, evidence and no-product-change confirmation.")
-                execution_ids.append(item["execution_id"])
+                execution_ids.append(report_item["execution_id"])
             if len(set(execution_ids)) != 25:
                 raise ValueError("Engineer activation execution_id values must be unique across all 25 reports.")
             if evidence.get("dispatch_mode") != "PARALLEL_BROADCAST":
@@ -1389,8 +1389,8 @@ def record_runtime_check(check_id, result, evidence):
             names = [x.get("engineer") for x in reports if isinstance(x, dict)]
             if len(names) != 25 or set(names) != set(ENGINEERS):
                 raise ValueError("Evolution probe reports must contain each canonical Engineer exactly once.")
-            for item in reports:
-                probe = item.get("evolution_probe") if isinstance(item, dict) else None
+            for report_item in reports:
+                probe = report_item.get("evolution_probe") if isinstance(report_item, dict) else None
                 if (not isinstance(probe, dict) or probe.get("status") not in ("PASS", "NO_GAP")
                         or not isinstance(probe.get("method"), str) or not probe["method"].strip()
                         or not isinstance(probe.get("evidence"), list) or not probe["evidence"]):

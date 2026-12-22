@@ -515,6 +515,7 @@ class WorkflowTests(unittest.TestCase):
                         "engineer": name, "engineer_name": name,
                         "execution_id": "readiness-" + str(index),
                         "activation_status": "ACTIVATED",
+                        "domain_readiness_checks": [],
                         "inspection": {
                             "domain": name, "inspected_paths": ["workspace/"],
                             "existing_assets": [], "missing_items": ["product source not present"]
@@ -550,6 +551,16 @@ class WorkflowTests(unittest.TestCase):
                     "suite": "Intelligent Agent framework", "total": 39,
                     "passed": 39, "failed": 0, "errors": 0, "exit_code": 0
                 }]
+            if check["id"] == "mcp_live_connection":
+                evidence["details"]["mcp_handshake"] = {
+                    "transport": "stdio",
+                    "protocol_version": "2024-11-05",
+                    "session_id": "readiness-test-session",
+                    "initialized": True,
+                    "tools_list_verified": True,
+                    "tool_invocation_verified": True,
+                    "evidence": ["evidence/mcp_live_connection.log"],
+                }
             if check["id"] in ("mcp_live_connection", "workspace_environment", "engineer_team_activation"):
                 evidence["host_execution"] = {
                     "executor": "Kilo Code",
@@ -561,7 +572,11 @@ class WorkflowTests(unittest.TestCase):
             if check["id"] == "qa_testing_build":
                 evidence["details"]["application_discovery"] = {
                     "complete": True, "targets": [], "searched_paths": ["workspace/**"],
-                    "no_targets_confirmed": True
+                    "no_targets_confirmed": True,
+                    "project_root": "/workspaces/Instructions",
+                    "project_root_scanned": True,
+                    "build_output_roots_scanned": True,
+                    "excluded_paths": []
                 }
                 evidence["details"]["qa_assessment"] = {
                     "decision": "NOT_APPLICABLE", "reason": "Fresh workspace has no testable application target."
