@@ -135,7 +135,7 @@ async def create_readiness_plan() -> dict[str, Any]:
 
 @mcp.tool()
 async def get_readiness_next() -> dict[str, Any]:
-    """Return the next single readiness action or recovery/blocker state."""
+    """Return all dependency-ready actions in the next parallel wave, including Engineer-discovered domain checks."""
     return await forward("GET", "/readiness/next")
 
 @mcp.tool()
