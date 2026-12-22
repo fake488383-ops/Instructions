@@ -286,6 +286,11 @@ class WorkflowTests(unittest.TestCase):
                 evidence["evolution_manager_status"] = "AVAILABLE"
                 evidence["test_suite_status"] = "PASS"
                 evidence["evolution_mcp_tools_verified"] = True
+                evidence["brain_evolution_probe"] = {
+                    "status": "PASS", "method": "Capability discovery and proposal-planning dry-run",
+                    "evidence": ["evidence/brain-evolution-probe.log"],
+                    "persistent_changes": []
+                }
             if check["id"] == "engineer_team_activation":
                 evidence["dispatch_mode"] = "PARALLEL_BROADCAST"
                 evidence["broadcast_evidence"] = ["evidence/parallel-broadcast.log"]
