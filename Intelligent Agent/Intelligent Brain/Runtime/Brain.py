@@ -313,7 +313,7 @@ def engineer_result(task_id, engineer, result, evidence):
         }
 
 
-def qa_result(task_id, engineer, result, evidence, defect_owner=""):
+def qa_result(task_id, engineer, result, evidence, defect_owner="", defect_scope="PROJECT"):
     result = result.upper() if isinstance(result, str) else ""
     if engineer not in (QA_AUTO, QA_TEST) or result not in ("PASS", "FAIL"):
         raise ValueError("Only the two QA Engineers submit QA PASS/FAIL.")
@@ -330,16 +330,31 @@ def qa_result(task_id, engineer, result, evidence, defect_owner=""):
         })
         s["qa"][engineer]["status"] = result
         if result == "FAIL":
-            if defect_owner not in DOMAIN_ENGINEERS or (
-                s["assessments"][defect_owner]["decision"] != "APPLICABLE"
-            ):
-                raise ValueError("QA FAIL requires an APPLICABLE domain Engineer as repair owner.")
-            s["repair_owner"], s["status"] = defect_owner, "REPAIR_REQUIRED"
-            s["clearances"][defect_owner] = {"status": "READY_TO_START", "repair": True, "at": now()}
-            s["history"].append({
-                "event": "QA_FAIL_REPAIR_ASSIGNED", "qa_engineer": engineer,
-                "repair_owner": defect_owner, "at": now()
-            })
+            defect_scope = defect_scope.upper() if isinstance(defect_scope, str) else ""
+            if defect_scope == "SYSTEM":
+                s["repair_owner"] = "Intelligent Brain"
+                s["status"] = "SYSTEM_RECOVERY_REQUIRED"
+                s["system_recovery"] = {
+                    "status": "PENDING", "failure_evidence": evidence,
+                    "attempts": [], "execution_actor": "Connected IDE AI Agent",
+                }
+                s["history"].append({
+                    "event": "QA_FAIL_SYSTEM_RECOVERY_ASSIGNED", "qa_engineer": engineer,
+                    "repair_owner": "Intelligent Brain", "execution_actor": "Connected IDE AI Agent", "at": now()
+                })
+            elif defect_scope == "PROJECT":
+                if defect_owner not in DOMAIN_ENGINEERS or (
+                    s["assessments"][defect_owner]["decision"] != "APPLICABLE"
+                ):
+                    raise ValueError("Project QA FAIL requires an APPLICABLE Domain Engineer as repair owner.")
+                s["repair_owner"], s["status"] = defect_owner, "REPAIR_REQUIRED"
+                s["clearances"][defect_owner] = {"status": "READY_TO_START", "repair": True, "at": now()}
+                s["history"].append({
+                    "event": "QA_FAIL_REPAIR_ASSIGNED", "qa_engineer": engineer,
+                    "repair_owner": defect_owner, "at": now()
+                })
+            else:
+                raise ValueError("defect_scope must be PROJECT or SYSTEM.")
         elif engineer == QA_AUTO:
             s["status"] = "QA_TESTING_PENDING"
             s["history"].append({"event": "QA_AUTOMATION_PASS", "at": now()})
@@ -351,6 +366,55 @@ def qa_result(task_id, engineer, result, evidence, defect_owner=""):
             "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"] == "TASK_PASS" else "yellow"),
             "repair_owner": s["repair_owner"], "badge": "🔴 REPAIR_REQUIRED" if s["status"] == "REPAIR_REQUIRED" else ("🟢 TASK_PASS" if s["status"] == "TASK_PASS" else "🟡 " + s["status"]),
             "next_required": QA_TEST if s["status"] == "QA_TESTING_PENDING" else None,
+        }
+
+
+def system_recovery_result(task_id, result, evidence):
+    """Record Brain-owned system recovery performed by the connected IDE AI Agent."""
+    result = result.upper() if isinstance(result, str) else ""
+    if result not in ("IN_PROGRESS", "PASS", "FAIL", "BLOCKED"):
+        raise ValueError("System recovery result must be IN_PROGRESS, PASS, FAIL or BLOCKED.")
+    if not isinstance(evidence, dict) or not isinstance(evidence.get("summary"), str) or not evidence["summary"].strip():
+        raise ValueError("System recovery evidence requires a non-empty summary.")
+    artifacts = evidence.get("artifacts")
+    if not isinstance(artifacts, list) or not artifacts or not all(isinstance(x, str) and x.strip() for x in artifacts):
+        raise ValueError("System recovery evidence requires inspectable artifact paths or URLs.")
+    if result == "PASS":
+        evidence = validate_evidence(evidence, "System recovery")
+    if result == "BLOCKED" and evidence.get("external_blocker_proven") is not True:
+        raise ValueError("BLOCKED requires evidence proving a genuine external blocker.")
+    with connect() as db:
+        state = load(db, task_id)
+        if state.get("repair_owner") != "Intelligent Brain" or state.get("status") not in (
+            "SYSTEM_RECOVERY_REQUIRED", "SYSTEM_RECOVERY_IN_PROGRESS", "SYSTEM_RECOVERY_BLOCKED"
+        ):
+            raise ValueError("No Brain-owned system recovery is currently open.")
+        recovery = state.setdefault("system_recovery", {"attempts": []})
+        recovery.setdefault("attempts", []).append({"result": result, "evidence": evidence, "at": now()})
+        recovery["status"] = result
+        if result == "IN_PROGRESS":
+            state["status"] = "SYSTEM_RECOVERY_IN_PROGRESS"
+        elif result == "FAIL":
+            state["status"] = "SYSTEM_RECOVERY_REQUIRED"
+        elif result == "BLOCKED":
+            state["status"] = "SYSTEM_RECOVERY_BLOCKED"
+        else:
+            state["repair_owner"] = None
+            for qa_engineer in (QA_AUTO, QA_TEST):
+                state["qa"][qa_engineer]["status"] = "PENDING"
+            state["status"] = "QA_AUTOMATION_PENDING"
+        state["history"].append({
+            "event": "SYSTEM_RECOVERY_" + result,
+            "repair_owner": "Intelligent Brain",
+            "execution_actor": "Connected IDE AI Agent",
+            "at": now(),
+        })
+        save(db, state)
+        return {
+            "status": state["status"],
+            "repair_owner": state.get("repair_owner"),
+            "system_recovery": recovery,
+            "next_required": QA_AUTO if result == "PASS" else "Intelligent Brain",
         }
 
 
@@ -375,6 +439,7 @@ def report(task_id):
         {"item": "QA Automation", "result": state["qa"][QA_AUTO]["status"], "status": state["qa"][QA_AUTO]["status"], "color": "green" if state["qa"][QA_AUTO]["status"] == "PASS" else ("red" if state["qa"][QA_AUTO]["status"] == "FAIL" else "yellow")},
         {"item": "QA Testing", "result": state["qa"][QA_TEST]["status"], "status": state["qa"][QA_TEST]["status"], "color": "green" if state["qa"][QA_TEST]["status"] == "PASS" else ("red" if state["qa"][QA_TEST]["status"] == "FAIL" else "yellow")},
         {"item": "Repair owner", "result": state["repair_owner"], "status": "OPEN" if state["repair_owner"] else "NONE"},
+        {"item": "Intelligent Brain system recovery", "result": state.get("system_recovery", {}).get("status", "NOT_REQUIRED"), "status": state.get("system_recovery", {}).get("status", "NOT_REQUIRED")},
         {"item": "Final task", "result": state["status"], "status": "PASS" if state["status"] == "TASK_PASS" else "NOT_PASS"},
     ]
     return {"task_id": task_id, "task": state["task"], "status": state["status"],
