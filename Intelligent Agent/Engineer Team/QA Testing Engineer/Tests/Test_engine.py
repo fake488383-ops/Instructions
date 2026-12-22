@@ -184,7 +184,7 @@ def test_domain_engine_pass_requires_own_self_test():
             "evidence": ["artifacts/unit-test-results.txt"],
         },
     }
-    assert verify_result(result, "QA Testing Engineer")["valid"]
+    assert verify_result(result, "Backend Engineer")["valid"]
 
 
 def test_domain_engine_pass_without_self_test_is_rejected():
@@ -193,7 +193,7 @@ def test_domain_engine_pass_without_self_test_is_rejected():
         "checks_executed": ["unit tests"], "evidence": ["artifacts/unit-test-results.txt"],
     }
     with pytest.raises(ValueError):
-        verify_result(result, "QA Testing Engineer")
+        verify_result(result, "Backend Engineer")
 
 
 def test_automation_qa_requires_automated_final_qa():
@@ -221,7 +221,7 @@ def test_manual_qa_requires_manual_final_qa():
             }
         },
     }
-    assert verify_result(result, "QA Testing Engineer")["valid"]
+    assert verify_result(result, "Backend Engineer")["valid"]
 
 
 
