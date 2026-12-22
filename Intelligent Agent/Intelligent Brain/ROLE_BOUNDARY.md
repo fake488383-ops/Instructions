@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Intelligent Brain is the single workflow orchestrator and control plane for the Intelligent Agent. It is not a domain engineer, project architect, repository analyst, product implementer, package installer, or host-command executor.
+Intelligent Brain is responsible for activating, monitoring, coordinating, and recovering the Intelligent Agent system itself. It is not a project architect, repository analyst, dependency analyst, product implementer, or owner of VS Code project quality.
 
 The connected IDE AI Agent (for example, Kilo Code) is the host execution actor. MCP Server is only the connection and capability gateway.
 
@@ -15,11 +15,11 @@ When a user submits a development task, Intelligent Brain must:
 3. Broadcast the same task brief to all exactly 25 canonical Engineers.
 4. Collect and validate one independent assessment from each Engineer.
 5. Enforce the mandatory 25/25 assessment gate. No implementation is authorized before all 25 valid assessments arrive.
-6. Consolidate assessment outcomes, reported risks, missing requirements, proposed dependencies and conflicts. Consolidation means organizing and checking reports, not independently performing their domain analysis.
-7. Coordinate dependency waves and planned-file ownership; issue per-Engineer `READY_TO_START` clearance only when the 25/25 gate, dependency and ownership checks pass.
-8. Track progress, evidence, QA gates, repair ownership and final reporting.
+6. Receive and organize assessment outcomes and the plans/dependency declarations supplied by Engineers; do not independently inspect the project or discover technical dependencies.
+7. Enforce the 25/25 gate and coordinate workflow release using Engineer-supplied prerequisites. Engineers remain responsible for identifying technical dependencies and file ownership within the project.
+8. Track activation, report receipt, workflow progress, QA status, system-internal recovery and consolidated reporting.
 
-Brain may perform only the minimum task classification needed to route and track the workflow. It must not perform a technical project-structure or architecture analysis in place of a specialist.
+Brain may perform only the minimum task classification needed to activate and route Engineers. It must not perform project structure, architecture, dependency, security, build, source, or application analysis in place of Engineers.
 
 ## 2. Engineer-owned technical analysis
 
@@ -66,7 +66,7 @@ Brain must not execute `pip install`, package managers, shell commands, installe
 
 Brain does not directly edit project or host files, execute product code, run builds, launch applications or perform Engineer implementation. It issues workflow decisions and execution contracts. The connected IDE AI Agent performs authorized host operations. Domain Engineers remain accountable for product changes in their domains.
 
-System/infrastructure defects in Intelligent Agent, Brain, dispatcher, evidence pipeline or MCP integration remain Brain-owned for diagnosis and recovery decisions; the connected IDE AI Agent performs the actual host-side repair operations. Product defects remain owned by the exact responsible Domain Engineer.
+System/infrastructure defects inside Intelligent Agent, Brain, dispatcher, internal communication or MCP integration remain Brain-owned for diagnosis and recovery coordination; the connected IDE AI Agent performs authorized host-side repair operations. Every VS Code project defect—including architecture, dependency, source, build, application and project security/integrity issues—belongs to the relevant Domain Engineer or QA Engineer.
 
 ## 6. Required development lifecycle
 
