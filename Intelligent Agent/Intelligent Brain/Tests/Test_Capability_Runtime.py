@@ -28,7 +28,7 @@ class CapabilityRuntimeTests(unittest.TestCase):
         runtime.REGISTRY_PATH.write_text(json.dumps({
             "schema_version": 1, "managed_by": "Intelligent Brain",
             "capabilities": [{
-                "name": "RuntimeTest", "module": "Autonomous Evolution/RuntimeTest.py",
+                "name": "RuntimeTest", "module": "Capabilities/RuntimeTest.py",
                 "version": "1.0.0", "entrypoint": "run", "test_command": "python -m unittest",
                 "source_hash": self.digest, "status": "ACTIVE"
             }]

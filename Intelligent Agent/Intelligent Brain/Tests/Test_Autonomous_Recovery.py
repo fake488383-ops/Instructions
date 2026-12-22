@@ -5,7 +5,7 @@ from pathlib import Path
 
 CAPABILITY_PATH = (
     Path(__file__).resolve().parents[1]
-    / "Autonomous Evolution"
+    / "Capabilities"
     / "Autonomous_System_Recovery.py"
 )
 SPEC = importlib.util.spec_from_file_location("autonomous_system_recovery", CAPABILITY_PATH)

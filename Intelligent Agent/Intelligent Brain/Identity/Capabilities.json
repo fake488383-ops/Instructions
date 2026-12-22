@@ -63,13 +63,13 @@
     },
     {
       "name": "Capability Discovery",
-      "path": "Autonomous Evolution/Capability_Discovery.py",
+      "path": "Capabilities/Capability_Discovery.py",
       "entrypoint": "discover",
       "status": "implemented_in_source_not_live_verified"
     },
     {
       "name": "Evolution Manager",
-      "path": "Autonomous Evolution/Evolution_Manager.py",
+      "path": "Capabilities/Evolution_Manager.py",
       "status": "implemented_in_source_not_live_verified",
       "owns": [
         "persistent capability proposals",
@@ -84,7 +84,7 @@
     },
     {
       "name": "Capability Runtime",
-      "path": "Autonomous Evolution/Capability_Runtime.py",
+      "path": "Capabilities/Capability_Runtime.py",
       "entrypoint": "invoke",
       "status": "implemented_in_source_not_live_verified",
       "owns": [
@@ -97,12 +97,12 @@
     },
     {
       "name": "Capability Registry",
-      "path": "Autonomous Evolution/Capability_Registry.json",
+      "path": "Capabilities/Capability_Registry.json",
       "status": "present_dynamic_registry"
     },
     {
       "name": "Autonomous System Recovery",
-      "path": "Autonomous Evolution/Autonomous_System_Recovery.py",
+      "path": "Capabilities/Autonomous_System_Recovery.py",
       "entrypoint": "analyze_failure",
       "status": "implemented_in_source_not_live_verified"
     }

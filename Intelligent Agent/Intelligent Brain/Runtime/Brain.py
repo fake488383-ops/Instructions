@@ -973,7 +973,7 @@ def _save_readiness(db, state):
 
 def _autonomous_recovery_plan(checks):
     """Load the Brain-owned recovery capability and analyze persisted failures."""
-    capability_path = BRAIN_DIR / "Autonomous Evolution" / "Autonomous_System_Recovery.py"
+    capability_path = BRAIN_DIR / "Capabilities" / "Autonomous_System_Recovery.py"
     if not capability_path.is_file():
         raise RuntimeError("Autonomous System Recovery capability is missing.")
     spec = importlib.util.spec_from_file_location("intelligent_brain_autonomous_recovery", capability_path)
@@ -1848,7 +1848,7 @@ def tool_registry():
 
 def _evolution_manager():
     """Load the Brain-owned evolution lifecycle from its protected subsystem path."""
-    path = BRAIN_DIR / "Autonomous Evolution" / "Evolution_Manager.py"
+    path = BRAIN_DIR / "Capabilities" / "Evolution_Manager.py"
     if not path.is_file():
         raise RuntimeError("Autonomous Evolution Manager is missing.")
     spec = importlib.util.spec_from_file_location("intelligent_brain_evolution_manager", path)
@@ -1866,7 +1866,7 @@ def evolution_status():
 
 
 def evolution_discover(signals):
-    path = BRAIN_DIR / "Autonomous Evolution" / "Capability_Discovery.py"
+    path = BRAIN_DIR / "Capabilities" / "Capability_Discovery.py"
     spec = importlib.util.spec_from_file_location("intelligent_brain_capability_discovery", path)
     if spec is None or spec.loader is None:
         raise RuntimeError("Capability Discovery cannot be loaded.")
@@ -1914,7 +1914,7 @@ def evolution_rollback(request_id, evidence):
 
 
 def evolution_invoke(name, arguments=None):
-    path = BRAIN_DIR / "Autonomous Evolution" / "Capability_Runtime.py"
+    path = BRAIN_DIR / "Capabilities" / "Capability_Runtime.py"
     spec = importlib.util.spec_from_file_location("intelligent_brain_capability_runtime", path)
     if spec is None or spec.loader is None:
         raise RuntimeError("Capability Runtime cannot be loaded.")

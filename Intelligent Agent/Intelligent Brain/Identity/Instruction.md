@@ -69,11 +69,11 @@ A first-startup or Follow AGENTS.md verification is READINESS_ONLY:
 
 Use these authoritative mechanisms:
 - Runtime/Brain.py: task workflow, readiness dispatcher, evidence gates, tool coordination, recovery state, and Brain API-facing operations.
-- Autonomous Evolution/Capability_Discovery.py: evidence-based identification of reusable capability gaps.
-- Autonomous Evolution/Evolution_Manager.py: persistent proposal lifecycle, Engineer assessments, risk approval, implementation evidence, validation, dual QA, integration, and rollback.
-- Autonomous Evolution/Capability_Runtime.py: invocation of registered ACTIVE capabilities only after path, identity, and SHA-256 checks.
-- Autonomous Evolution/Capability_Registry.json: registry for dynamically evolved capabilities.
-- Autonomous Evolution/Autonomous_System_Recovery.py: failure classification, repair ownership, retest sequence, and recovery contracts.
+- Capabilities/Capability_Discovery.py: evidence-based identification of reusable capability gaps.
+- Capabilities/Evolution_Manager.py: persistent proposal lifecycle, Engineer assessments, risk approval, implementation evidence, validation, dual QA, integration, and rollback.
+- Capabilities/Capability_Runtime.py: invocation of registered ACTIVE capabilities only after path, identity, and SHA-256 checks.
+- Capabilities/Capability_Registry.json: registry for dynamically evolved capabilities.
+- Capabilities/Autonomous_System_Recovery.py: failure classification, repair ownership, retest sequence, and recovery contracts.
 
 Do not create duplicate helper modules for functions already owned by the Brain runtime or Evolution_Manager. Do not promote a discovered capability merely because a file exists. A capability is eligible for ACTIVE registration only after the Evolution_Manager mandatory lifecycle passes, including 25 Engineer assessments, required risk approval, implementation evidence, validation, and independent PASS from both QA Engineers.
 

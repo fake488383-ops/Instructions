@@ -1,4 +1,4 @@
-# Intelligent Brain — Autonomous Evolution
+# Intelligent Brain — Capabilities
 
 ## Purpose
 

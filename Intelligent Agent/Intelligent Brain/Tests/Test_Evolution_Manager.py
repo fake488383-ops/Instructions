@@ -23,7 +23,7 @@ class EvolutionManagerTests(unittest.TestCase):
         self.source_hash = hashlib.sha256(self.capability_source.read_bytes()).hexdigest()
         self.proposal = manager.propose_capability(
             "TestCapability", "Evidence-backed gap", "Adds a verified test capability",
-            "Backend Engineer", ["Intelligent Agent/Intelligent Brain/Autonomous Evolution/TestCapability.py"],
+            "Backend Engineer", ["Intelligent Agent/Intelligent Brain/Capabilities/TestCapability.py"],
             ["unit_test", "regression_test"], ["test-log.txt"]
         )
 
@@ -54,7 +54,7 @@ class EvolutionManagerTests(unittest.TestCase):
     def test_high_risk_evolution_requires_explicit_approval(self):
         proposal = manager.propose_capability(
             "HighRiskCapability", "Evidence-backed high-risk gap", "Changes a sensitive Brain capability",
-            "Security Engineer", ["Intelligent Agent/Intelligent Brain/Autonomous Evolution/HighRiskCapability.py"],
+            "Security Engineer", ["Intelligent Agent/Intelligent Brain/Capabilities/HighRiskCapability.py"],
             ["unit_test"], ["security-review"], risk_level="HIGH"
         )
         result = manager.record_assessments(proposal["request_id"], [
@@ -91,7 +91,7 @@ class EvolutionManagerTests(unittest.TestCase):
 
     def test_cannot_integrate_before_both_qa_pass(self):
         request_id = self._advance_to_qa()
-        manifest = {"name": "TestCapability", "module": "Autonomous Evolution/TestCapability.py", "version": "1.0.0",
+        manifest = {"name": "TestCapability", "module": "Capabilities/TestCapability.py", "version": "1.0.0",
                     "entrypoint": "run", "test_command": "python -m unittest", "source_hash": self.source_hash}
         with self.assertRaises(ValueError):
             manager.integrate(request_id, manifest)
@@ -102,7 +102,7 @@ class EvolutionManagerTests(unittest.TestCase):
                     "checks": [{"name": "qa", "status": "PASS"}], "artifacts": ["qa.log"]}
         manager.record_qa(request_id, "QA Automation Engineer", "PASS", evidence)
         manager.record_qa(request_id, "QA Testing Engineer", "PASS", evidence)
-        manifest = {"name": "TestCapability", "module": "Autonomous Evolution/TestCapability.py", "version": "1.0.0",
+        manifest = {"name": "TestCapability", "module": "Capabilities/TestCapability.py", "version": "1.0.0",
                     "entrypoint": "run", "test_command": "python -m unittest", "source_hash": self.source_hash}
         result = manager.integrate(request_id, manifest)
         self.assertEqual(result["status"], "ACTIVE")

@@ -49,7 +49,7 @@ Follow AGENTS.md and first-startup verification are READINESS_ONLY. Brain verifi
 
 ## Autonomous capability lifecycle
 
-Brain's own reusable capability evolution is governed by Autonomous Evolution/Evolution_Manager.py:
+Brain's own reusable capability evolution is governed by Capabilities/Evolution_Manager.py:
 
 - Evidence-backed discovery and proposal.
 - Exactly 25 Engineer assessments.
@@ -58,11 +58,11 @@ Brain's own reusable capability evolution is governed by Autonomous Evolution/Ev
 - Actual validation evidence.
 - Independent PASS from QA Automation and QA Testing.
 - Source identity and SHA-256 verification.
-- Controlled registration in Autonomous Evolution/Capability_Registry.json.
+- Controlled registration in Capabilities/Capability_Registry.json.
 - Hash-verified invocation through Capability_Runtime.py.
 - Evidence-backed rollback when required.
 
-Do not add duplicate helper modules for lifecycle stages already owned by the Brain runtime or Evolution_Manager. Core runtime functions remain in Runtime/Brain.py; dynamically evolved capabilities live directly in Autonomous Evolution/.
+Do not add duplicate helper modules for lifecycle stages already owned by the Brain runtime or Evolution_Manager. Core runtime functions remain in Runtime/Brain.py; dynamically evolved capabilities live directly in Capabilities/.
 
 ## Runtime map
 
@@ -73,11 +73,11 @@ Do not add duplicate helper modules for lifecycle stages already owned by the Br
 | Runtime/Brain.py | Persistent task/readiness workflow, dispatch, gates, tool coordination, recovery state, and evolution API wrappers |
 | server.py | Authenticated HTTP interface to Brain runtime |
 | ROLE_BOUNDARY.md | Detailed ownership and execution boundary |
-| Autonomous Evolution/Capability_Discovery.py | Evidence-based capability-gap discovery |
-| Autonomous Evolution/Evolution_Manager.py | Persistent proposal, assessment, validation, QA, integration, and rollback lifecycle |
-| Autonomous Evolution/Capability_Runtime.py | Path-, identity-, and hash-verified invocation of registered capabilities |
-| Autonomous Evolution/Capability_Registry.json | Dynamic capability registry |
-| Autonomous Evolution/Autonomous_System_Recovery.py | Failure classification, repair ownership, retest planning, and recovery contract |
+| Capabilities/Capability_Discovery.py | Evidence-based capability-gap discovery |
+| Capabilities/Evolution_Manager.py | Persistent proposal, assessment, validation, QA, integration, and rollback lifecycle |
+| Capabilities/Capability_Runtime.py | Path-, identity-, and hash-verified invocation of registered capabilities |
+| Capabilities/Capability_Registry.json | Dynamic capability registry |
+| Capabilities/Autonomous_System_Recovery.py | Failure classification, repair ownership, retest planning, and recovery contract |
 | Tests/ | Brain, readiness, recovery, capability lifecycle, and runtime tests |
 
 ## Non-negotiable boundaries
