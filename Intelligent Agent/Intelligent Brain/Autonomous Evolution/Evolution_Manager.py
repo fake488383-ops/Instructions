@@ -46,7 +46,7 @@ def propose_capability(name, rationale, expected_behavior, owner, planned_files,
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{2,79}",name): raise ValueError("Invalid capability identifier.")
     if owner not in DOMAIN_ENGINEERS: raise ValueError("A domain Engineer must own implementation.")
     if not isinstance(planned_files,list) or not planned_files or not all(isinstance(x,str) and x.strip() for x in planned_files): raise ValueError("planned_files required.")
-    normalized_files = [x.replace("\\\\", "/") for x in planned_files]
+    normalized_files = [x.replace(chr(92), "/") for x in planned_files]
     if any(Path(x).name.lower()=="agents.md" for x in normalized_files): raise ValueError("AGENTS.md is protected.")
     if any(x.startswith("/") or ".." in Path(x).parts or not x.startswith("Intelligent Agent/Intelligent Brain/") for x in normalized_files):
         raise ValueError("Self-evolution file changes must remain inside Intelligent Agent/Intelligent Brain/.")
