@@ -19,7 +19,7 @@ class EvolutionManagerTests(unittest.TestCase):
         manager.REGISTRY_PATH = root / "Capabilities" / "Registry.json"
         self.capability_source = root / "Autonomous Evolution" / "Capabilities" / "TestCapability.py"
         self.capability_source.parent.mkdir(parents=True, exist_ok=True)
-        self.capability_source.write_text('CAPABILITY = "TestCapability"\\nDOMAIN = "Intelligent Brain"\\ndef run():\\n    return {"ok": True}\\n', encoding="utf-8")
+        self.capability_source.write_text('CAPABILITY = "TestCapability"\nDOMAIN = "Intelligent Brain"\ndef run():\n    return {"ok": True}\n', encoding="utf-8")
         self.source_hash = hashlib.sha256(self.capability_source.read_bytes()).hexdigest()
         self.proposal = manager.propose_capability(
             "TestCapability", "Evidence-backed gap", "Adds a verified test capability",
