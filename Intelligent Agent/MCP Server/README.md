@@ -47,7 +47,7 @@ The 25-Engineer readiness check requires 25 distinct reports, one from each cano
 
 ## Boundary
 
-MCP Server contains no orchestration logic. Brain stores and validates state/evidence. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
+MCP Server contains no orchestration or installation logic. Brain stores and validates workflow state/evidence and owns the supported shared-tool installation operation. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
 
 
 ## Shared Tools library
