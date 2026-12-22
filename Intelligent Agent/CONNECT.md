@@ -1,49 +1,55 @@
-# Connect Intelligent Agent
+# MCP Server
 
-## Trigger phrases
+MCP Server is the thin stdio gateway between a compatible IDE AI client and Intelligent Brain. It forwards requests only; readiness state, task orchestration, validation and recovery remain in Intelligent Brain.
 
-Treat either **Follow AGENTS.md**, **Follow Agent Roadmap**, or **Follow Agent Root** as the exact user instruction to bootstrap this repository. These phrases are user-level triggers, not universal built-in commands.
+## Exposed tools
 
-## Objective
+| Tool | Purpose |
+|---|---|
+| intelligent_brain_status | Verify Brain API health and fixed Engineer inventory. |
+| create_readiness_plan | Start a persisted READINESS_ONLY run without creating a development task. |
+| get_readiness_next | Return one next readiness action or recovery/blocker state. |
+| get_readiness_status | Read readiness gate and evidence history. |
+| record_runtime_check | Persist actual host-observed readiness evidence. |
+| submit_task | Create a normal development task and dispatch 25 assessments. |
+| submit_engineer_assessment | Record Engineer decision and Engineer-owned technical plan. |
+| authorize_engineer_implementation | Request per-Engineer READY_TO_START clearance. |
+| submit_engineer_result | Record Engineer progress/PASS/FAIL evidence. |
+| submit_qa_result | Record independent QA result and route repair. |
+| get_task_status | Read task state. |
+| get_task_report | Read Task Final Report. |
+| request_tool | Request a pinned Python package; Brain installs it into the shared Tools folder. |
+| retry_tool_install | Retry a failed Brain-managed installation. |
+| get_tool_registry | List centrally installed tools. |
+| get_tool_request_status | Read a tool request and installation history. |
 
-Automatically prepare and verify the current compatible AI client's MCP connection, then hand off to the system-wide startup sequence. Do not start product development during bootstrap.
+## Startup
 
-## Required bootstrap procedure
+Use the active AI client's existing MCP configuration. It must point to this repository's `server.py` with the actual Python interpreter and absolute workspace path. The connected client is responsible for safe configuration discovery, preserving unrelated entries, reloading, and verifying a live MCP handshake.
 
-1. Read the repository-root `AGENTS.md` as the protected discovery entry point. Never edit, move, rename or delete it.
-2. Identify the actual workspace root and locate:
-   - `Intelligent Agent/MCP Server/server.py`
-   - `Intelligent Agent/MCP Server/requirements.txt`
-   - `Intelligent Agent/Intelligent Brain/server.py`
-   - `Intelligent Agent/Intelligent Brain/Runtime/Brain.py`
-3. Identify the active AI client from the running environment. Inspect its documented MCP configuration location(s) and existing configuration before making changes. Do not guess a client or write multiple competing config files.
-4. Automatically resolve absolute paths from the actual workspace root and the active Python interpreter. Do not hardcode a user-specific drive, username or installation path.
-5. Reuse an existing correct MCP entry. Otherwise add exactly one entry for this repository's Intelligent Agent MCP server using the active client's supported stdio format. Preserve all unrelated entries/settings. Do not create duplicate entries, examples, templates or backups.
-6. Install only missing packages from `Intelligent Agent/MCP Server/requirements.txt`, using the selected Python interpreter and only where installation is permitted. If permission is denied, report the exact command and blocker; never bypass host policy.
-7. Start `Intelligent Agent/Intelligent Brain/server.py` as a managed local dependency when it is not already healthy, then launch/reload the MCP server using the active client's supported workflow. Keep the Brain API on loopback unless the owner has explicitly configured a secured remote deployment.
-8. Verify, in order:
-   - Brain API health response;
-   - MCP process launch;
-   - actual MCP initialize/handshake;
-   - tools/list response;
-   - successful invocation of `intelligent_brain_status`.
-   A saved config or running process alone is not a successful connection.
-9. Only after all checks above pass, read and execute `Intelligent Agent/README.md`. If any check fails or the client cannot expose live verification, stop and report the exact failure as `NOT CONNECTED` or `CONFIGURED — NOT VERIFIED`.
-10. Never claim automatic configuration, launch, handshake or tool invocation succeeded unless the current host returned observable evidence.
+Start the Brain API on loopback before connecting the MCP gateway:
 
-## Client and permission boundary
+    python "Intelligent Agent/Intelligent Brain/server.py"
 
-Automatic setup is supported only when the connected AI client can inspect and edit its own MCP configuration, resolve workspace paths, install permitted declared dependencies, launch/reload the server and expose live MCP handshake/tool results. If one of these host capabilities is unavailable, do not pretend it happened: report the missing capability and the exact manual action required. Never bypass approvals, OS permissions, authentication or security controls.
+Then launch the stdio gateway:
 
-## Connection completion report
+    python "Intelligent Agent/MCP Server/server.py"
 
-Report the detected AI client, config path reused/changed, resolved Python and server paths, dependency result, Brain health, MCP launch, handshake, discovered tool count, successful health-tool invocation and final connection status.
+Install only declared dependencies when missing:
 
-## Safety
+    python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"
 
-This file is connection/bootstrap logic only. Task orchestration, readiness dispatch, Engineer activation, evidence validation and recovery belong to Intelligent Brain. MCP Server remains a thin gateway. Do not create a development task during connection verification.
+## Readiness tools
+
+After live MCP handshake and a successful `intelligent_brain_status` invocation, the client reads `Intelligent Agent/README.md`, creates a readiness plan, then repeatedly calls `get_readiness_next`, executes exactly the returned host action, persists the observed result with `record_runtime_check`, and checks `get_readiness_status`. The loop ends only at READY, a proven external blocker, or a repair-required state. A tool listing is not proof that Brain runtime or the host workflow is healthy.
+
+The 25-Engineer readiness check requires 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED before that check can PASS.
+
+## Boundary
+
+MCP Server contains no orchestration or installation logic. Brain stores and validates workflow state/evidence and owns the supported shared-tool installation operation. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
 
 
-## Shared Tools
+## Shared Tools library
 
-All managed tools are shared from `Intelligent Agent/Tools/`. When an Engineer or the connected AI Agent needs a missing Python package, invoke MCP `request_tool` with a unique lowercase tool ID, exact package name, pinned version, requester identity and task-specific reason. Intelligent Brain installs it directly into `Tools/Installed/<tool-id>/` and updates the central registry. Use `get_tool_registry` and `get_tool_request_status` to inspect the result. Never install a second Engineer-local copy. A tool is not considered ready until its installed version and real invocation have been verified. Current automatic installer support is pinned PyPI Python wheels only.
+Tool requests are routed to Intelligent Brain through `request_tool`. Brain validates the package/version/requester and performs the pip wheel-only installation into `Intelligent Agent/Tools/<tool-id>/`. MCP Server only forwards the request and registry/status calls; it never installs packages or owns tool-management state.
