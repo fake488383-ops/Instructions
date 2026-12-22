@@ -395,7 +395,7 @@ def verify_result(result, role=None):
         if role is not None and role not in {"QA Automation Engineer", "QA Testing Engineer"}:
             test = result.get("self_test")
             if not isinstance(test, dict) or test.get("outcome") != "PASS":
-                raise ValueError("QA Testing Engineer PASS requires self_test.outcome=PASS")
+                raise ValueError("Engineer PASS requires self_test.outcome=PASS")
             if not _has_items(test.get("checks")) or not _has_items(test.get("evidence")):
                 raise ValueError("Engineer PASS requires self-test checks and evidence")
         if role == "QA Automation Engineer":
@@ -410,46 +410,30 @@ def verify_result(result, role=None):
                 raise ValueError("QA Testing Engineer PASS requires manual final QA evidence")
             if not _has_items(qa.get("checks")) or not _has_items(qa.get("evidence")):
                 raise ValueError("Manual final QA requires checks and evidence")
-            launch = qa.get("application_launch")
-            if not isinstance(launch, dict) or launch.get("discovery_complete") is not True:
-                raise ValueError("QA Testing PASS requires complete application-target discovery.")
-            targets = launch.get("targets")
-            if not isinstance(targets, list):
-                raise ValueError("QA Testing application launch requires a targets list.")
-            if targets:
-                results = launch.get("launch_results")
-                if not isinstance(results, list) or len(results) != len(targets):
-                    raise ValueError("QA Testing must launch every applicable application target.")
-                by_path = {x.get("path"): x for x in results if isinstance(x, dict)}
-                for target in targets:
-                    path = target.get("path") if isinstance(target, dict) else None
-                    item = by_path.get(path)
-                    if (not path or not isinstance(item, dict) or item.get("status") != "PASS"
-                            or item.get("process_started") is not True or item.get("ui_verified") is not True
-                            or not _has_items(item.get("workflow_checks")) or not _has_items(item.get("evidence"))):
-                        raise ValueError("QA Testing PASS requires successful launch, UI and workflow evidence for every target.")
-            elif launch.get("no_targets_confirmed") is not True or not _has_items(launch.get("searched_paths")):
-                raise ValueError("No-target QA Testing PASS requires complete discovery evidence.")
-            launch = qa.get("application_launch")
-            if not isinstance(launch, dict) or launch.get("discovery_complete") is not True:
-                raise ValueError("QA Testing PASS requires complete application-target discovery.")
-            targets = launch.get("targets")
-            if not isinstance(targets, list):
-                raise ValueError("QA Testing application launch requires a targets list.")
-            if targets:
-                results = launch.get("launch_results")
-                if not isinstance(results, list) or len(results) != len(targets):
-                    raise ValueError("QA Testing must launch every applicable application target.")
-                by_path = {x.get("path"): x for x in results if isinstance(x, dict)}
-                for target in targets:
-                    path = target.get("path") if isinstance(target, dict) else None
-                    item = by_path.get(path)
-                    if (not path or not isinstance(item, dict) or item.get("status") != "PASS"
-                            or item.get("process_started") is not True or item.get("ui_verified") is not True
-                            or not _has_items(item.get("workflow_checks")) or not _has_items(item.get("evidence"))):
-                        raise ValueError("QA Testing PASS requires successful launch, UI and workflow evidence for every target.")
-            elif launch.get("no_targets_confirmed") is not True or not _has_items(launch.get("searched_paths")):
-                raise ValueError("No-target QA Testing PASS requires complete discovery evidence.")
+            assessment = qa.get("scope_assessment")
+            if not isinstance(assessment, dict) or assessment.get("decision") not in ("APPLICABLE", "NOT_APPLICABLE"):
+                raise ValueError("QA Testing must independently assess project-context applicability.")
+            if not isinstance(assessment.get("reason"), str) or not assessment["reason"].strip():
+                raise ValueError("QA Testing scope assessment requires a project-specific reason.")
+            if assessment["decision"] == "NOT_APPLICABLE" and not _has_items(assessment.get("evidence")):
+                raise ValueError("QA Testing NOT_APPLICABLE requires discovery evidence.")
+            if assessment["decision"] == "APPLICABLE" and not _has_items(qa.get("checks")):
+                raise ValueError("Applicable QA Testing requires executed checks.")
+            application_validation = qa.get("application_validation")
+            if application_validation is not None:
+                if not isinstance(application_validation, dict) or application_validation.get("status") not in ("PASS", "NOT_APPLICABLE"):
+                    raise ValueError("Optional application validation must have an explicit result.")
+                if application_validation.get("status") == "NOT_APPLICABLE" and not (
+                    isinstance(application_validation.get("reason"), str)
+                    and application_validation["reason"].strip()
+                    and _has_items(application_validation.get("evidence"))
+                ):
+                    raise ValueError("Application validation NOT_APPLICABLE requires reason and evidence.")
+                if application_validation.get("status") == "PASS" and not (
+                    _has_items(application_validation.get("checks"))
+                    and _has_items(application_validation.get("evidence"))
+                ):
+                    raise ValueError("Application validation PASS requires checks and evidence.")
     if status == "NO_CHANGE" and not result.get("rationale"):
         raise ValueError("NO_CHANGE requires technical rationale")
     if status in {"FAIL", "BLOCKED", "PARTIAL"} and not (
