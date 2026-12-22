@@ -188,6 +188,7 @@ def assessment(task_id, engineer, decision, reason, scope="", findings=None, ris
             "status": s["status"],
             "implementation_dispatch": applicable if count == 25 else [],
             "decision_colors": {"APPLICABLE": "green", "REVIEW_ONLY": "blue", "NOT_APPLICABLE": "grey"},
+            "decision_badges": {"APPLICABLE": "🟢 APPLICABLE", "REVIEW_ONLY": "🔵 REVIEW_ONLY", "NOT_APPLICABLE": "⚪ NOT_APPLICABLE"},
         }
 
 
@@ -232,7 +233,7 @@ def authorize_deliverable(task_id, engineer):
         if waiting:
             s["clearances"][engineer] = {"status": "WAITING_DEPENDENCY", "waiting_for": waiting, "at": now()}
             save(db, s)
-            return {"status": "WAITING_DEPENDENCY", "waiting_for": waiting, "color": "yellow"}
+            return {"status": "WAITING_DEPENDENCY", "waiting_for": waiting, "color": "yellow", "badge": "🟡 WAITING_DEPENDENCY"}
         files = set(plan.get("planned_files", []))
         for other in DOMAIN_ENGINEERS:
             if other == engineer or s["assessments"][other]["decision"] != "APPLICABLE":
@@ -245,7 +246,7 @@ def authorize_deliverable(task_id, engineer):
         s["status"] = "IMPLEMENTATION_IN_PROGRESS"
         s["history"].append({"event": "READY_TO_START", "engineer": engineer, "at": now()})
         save(db, s)
-        return {"status": "READY_TO_START", "engineer": engineer, "color": "green"}
+        return {"status": "READY_TO_START", "engineer": engineer, "color": "green", "badge": "🟢 READY_TO_START"}
 
 
 def engineer_result(task_id, engineer, result, evidence):
@@ -293,7 +294,7 @@ def engineer_result(task_id, engineer, result, evidence):
         save(db, s)
         return {
             "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"] == "TASK_PASS" else "yellow"),
-            "repair_owner": s["repair_owner"],
+            "repair_owner": s["repair_owner"], "badge": "🔴 REPAIR_REQUIRED" if s["status"] == "REPAIR_REQUIRED" else ("🟢 TASK_PASS" if s["status"] == "TASK_PASS" else "🟡 " + s["status"]),
             "next_required": QA_AUTO if s["status"] == "QA_AUTOMATION_PENDING" else None,
         }
 
@@ -334,7 +335,7 @@ def qa_result(task_id, engineer, result, evidence, defect_owner=""):
         save(db, s)
         return {
             "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"] == "TASK_PASS" else "yellow"),
-            "repair_owner": s["repair_owner"],
+            "repair_owner": s["repair_owner"], "badge": "🔴 REPAIR_REQUIRED" if s["status"] == "REPAIR_REQUIRED" else ("🟢 TASK_PASS" if s["status"] == "TASK_PASS" else "🟡 " + s["status"]),
             "next_required": QA_TEST if s["status"] == "QA_TESTING_PENDING" else None,
         }
 
@@ -352,9 +353,9 @@ def report(task_id):
     not_applicable = [n for n, x in state["assessments"].items() if x["decision"] == "NOT_APPLICABLE"]
     rows = [
         {"item": "Assessment gate", "result": f"{received}/25", "status": "PASS" if received == 25 else "PENDING"},
-        {"item": "APPLICABLE", "result": applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "green"},
-        {"item": "REVIEW_ONLY", "result": review_only, "status": "RECORDED" if received == 25 else "PENDING", "color": "blue"},
-        {"item": "NOT_APPLICABLE", "result": not_applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "grey"},
+        {"item": "APPLICABLE", "result": applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "green", "badge": "🟢 APPLICABLE"},
+        {"item": "REVIEW_ONLY", "result": review_only, "status": "RECORDED" if received == 25 else "PENDING", "color": "blue", "badge": "🔵 REVIEW_ONLY"},
+        {"item": "NOT_APPLICABLE", "result": not_applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "grey", "badge": "⚪ NOT_APPLICABLE"},
         {"item": "Implementation clearances", "result": state.get("clearances", {}), "status": "RECORDED"},
         {"item": "Engineer implementation", "result": state["engineer_results"], "status": "RECORDED"},
         {"item": "QA Automation", "result": state["qa"][QA_AUTO]["status"], "status": state["qa"][QA_AUTO]["status"], "color": "green" if state["qa"][QA_AUTO]["status"] == "PASS" else ("red" if state["qa"][QA_AUTO]["status"] == "FAIL" else "yellow")},
