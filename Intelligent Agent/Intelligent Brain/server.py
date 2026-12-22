@@ -68,6 +68,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(200, {"status": "success", "action": Brain.readiness_next()})
             except ValueError as e:
                 self.send_json(404, {"status": "error", "message": str(e)})
+        elif path == "/tools/registry":
+            try:
+                self.send_json(200, {"status": "success", "registry": Brain.tool_registry()})
+            except ValueError as e:
+                self.send_json(409, {"status": "error", "message": str(e)})
+        elif path.startswith("/tools/requests/"):
+            try:
+                request_id = path.rsplit("/", 1)[-1]
+                self.send_json(200, {"status": "success", "request": Brain.tool_request_status(request_id)})
+            except ValueError as e:
+                self.send_json(404, {"status": "error", "message": str(e)})
         elif path == "/health":
             self.send_json(200, {
                 "status": "healthy", "service": "intelligent-brain",
@@ -99,7 +110,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         try:
-            if parts == ["readiness", "plan"]:
+            if parts == ["tools", "requests"]:
+                result = Brain.request_tool(data.get("tool_id", ""), data.get("package", ""),
+                    data.get("version", ""), data.get("requested_by", ""), data.get("reason", ""))
+            elif parts == ["tools", "install"]:
+                result = Brain.install_tool(data.get("request_id", ""))
+            elif parts == ["readiness", "plan"]:
                 result = Brain.readiness_plan()
             elif parts == ["readiness", "checks"]:
                 result = Brain.record_runtime_check(data.get("check_id", ""), data.get("result", ""), data.get("evidence"))
