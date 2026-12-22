@@ -218,10 +218,14 @@ def test_manual_qa_requires_manual_final_qa():
             "scope_assessment": {
                 "decision": "APPLICABLE", "reason": "Project has user-visible behavior to validate.",
                 "evidence": ["artifacts/project-scope-review.txt"]
+            },
+            "application_discovery": {
+                "complete": True, "targets": [{"kind": "api", "path": "Backend/api.py"}],
+                "searched_paths": ["workspace/**"]
             }
         },
     }
-    assert verify_result(result, "Backend Engineer")["valid"]
+    assert verify_result(result, "QA Testing Engineer")["valid"]
 
 
 def test_manual_qa_can_report_contextual_not_applicable_without_launch():
