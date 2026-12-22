@@ -629,6 +629,24 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(brain.readiness_status()["status"], "READY")
         self.assertEqual(brain.readiness_next()["status"], "COMPLETE")
 
+    def test_integration_and_recovery_readiness_reject_unproven_claims(self):
+        for check_id in ("system_integration", "failure_recovery"):
+            brain.readiness_plan()
+            with brain.connect() as db:
+                state = brain._active_readiness(db)
+                state["dispatched"] = [check_id]
+                brain._save_readiness(db, state)
+            with self.subTest(check_id=check_id):
+                with self.assertRaises(ValueError):
+                    brain.record_runtime_check(
+                        check_id, "PASS",
+                        {
+                            "summary": "Unsubstantiated readiness claim",
+                            "artifacts": ["evidence/" + check_id + ".log"],
+                            "details": {},
+                        },
+                    )
+
     def test_readiness_engineer_gate_rejects_incomplete_roster(self):
         brain.readiness_plan()
         with brain.connect() as db:
