@@ -82,3 +82,12 @@ The MCP Server remains a thin gateway. It forwards these Brain-owned lifecycle o
 - get_brain_evolution_request
 
 The Brain API owns persistence, 25/25 assessment enforcement, evidence validation, QA gates and capability registration. The connected IDE AI Agent performs authorized code changes and tests. These tools must be verified through a live MCP handshake and actual invocation; source definitions alone are not proof of connectivity.
+
+
+## READINESS_ONLY, Engineer broadcast aur contextual QA
+
+MCP Server sirf requests forward karta hai. Brain ke readiness loop mein 25 Engineers aik parallel broadcast se activate hote hain; unke individual inspection, evolution dry-run/NO_GAP aur tool-needs reports Brain ko submit hoti hain. Tool installation Brain ke shared Tools workflow ka hissa hai; MCP Server khud install nahi karta. Tool PASS ke liye actual invocation evidence zaroori hai.
+
+READINESS_ONLY product development nahi hai. Empty project par QA Testing complete discovery ke baad NOT_APPLICABLE de sakta hai. Kisi particular EXE ko launch karna ya tamam discovered targets launch karna mandatory nahi; QA Testing actual project context ke mutabiq verification select karta hai. QA Automation framework test suites ko independently run karta hai.
+
+Readiness complete hone ke baad hi user ka explicit development task normal 25/25 assessment, applicable-owner implementation, Engineer self-tests, independent QA Automation/QA Testing aur Brain final report workflow start karta hai.
