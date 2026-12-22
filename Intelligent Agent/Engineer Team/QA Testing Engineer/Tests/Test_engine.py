@@ -237,11 +237,55 @@ def test_manual_qa_can_report_contextual_not_applicable_without_launch():
                 "decision": "NOT_APPLICABLE",
                 "reason": "No product source, UI or runnable application target exists.",
                 "evidence": ["artifacts/workspace-discovery.txt"]
+            },
+            "application_discovery": {
+                "complete": True, "targets": [],
+                "searched_paths": ["workspace/**"]
             }
         }
     }
     assert verify_result(result, "QA Testing Engineer")["valid"]
 
+
+def test_manual_qa_rejects_desktop_exe_without_launch_evidence():
+    result = {
+        "status": "PASS", "summary": "Manual QA passed",
+        "checks_executed": ["manual checks"], "evidence": ["artifacts/manual.txt"],
+        "final_qa": {
+            "kind": "MANUAL_FINAL_QA", "outcome": "PASS",
+            "checks": ["manual checks"], "evidence": ["artifacts/manual.txt"],
+            "scope_assessment": {"decision": "APPLICABLE", "reason": "Desktop UI exists."},
+            "application_discovery": {
+                "complete": True, "targets": [{"kind": "desktop_app", "path": "dist/App.exe"}],
+                "searched_paths": ["workspace/**"]
+            }
+        }
+    }
+    with pytest.raises(ValueError):
+        verify_result(result, "QA Testing Engineer")
+
+
+def test_manual_qa_requires_exact_exe_launch_command_and_checks():
+    command = "dist/App.exe"
+    result = {
+        "status": "PASS", "summary": "Desktop manual QA passed",
+        "checks_executed": ["launch", "UI", "workflow"], "evidence": ["artifacts/manual.txt"],
+        "final_qa": {
+            "kind": "MANUAL_FINAL_QA", "outcome": "PASS",
+            "checks": ["launch", "UI", "workflow"], "evidence": ["artifacts/manual.txt"],
+            "scope_assessment": {"decision": "APPLICABLE", "reason": "Desktop app is in scope."},
+            "application_discovery": {
+                "complete": True, "targets": [{"kind": "desktop_app", "path": command}],
+                "searched_paths": ["workspace/**"]
+            },
+            "commands": [command],
+            "application_validation": {
+                "status": "PASS", "target_path": command, "command": command,
+                "checks": ["startup", "UI controls"], "evidence": ["artifacts/launch.log"]
+            }
+        }
+    }
+    assert verify_result(result, "QA Testing Engineer")["valid"]
 
 def test_manual_qa_rejects_missing_scope_assessment():
     result = {
