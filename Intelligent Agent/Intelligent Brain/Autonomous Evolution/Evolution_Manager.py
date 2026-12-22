@@ -1,6 +1,6 @@
 """Persistent, evidence-gated lifecycle for Intelligent Brain self-evolution."""
 from __future__ import annotations
-import json, re, sqlite3, uuid
+import hashlib, json, re, sqlite3, uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -151,6 +151,15 @@ def integrate(request_id,manifest):
     if not isinstance(manifest,dict) or not required.issubset(manifest): raise ValueError("Complete capability manifest required.")
     if any(not isinstance(manifest[key],str) or not manifest[key].strip() for key in required): raise ValueError("Manifest fields must be non-empty strings.")
     if not re.fullmatch(r"[A-Fa-f0-9]{64}", manifest["source_hash"].removeprefix("sha256:")): raise ValueError("source_hash must be a SHA-256 hex digest.")
+    module_path=Path(manifest["module"])
+    if module_path.is_absolute() or ".." in module_path.parts or not manifest["module"].replace(chr(92),"/").startswith("Autonomous Evolution/Capabilities/"):
+        raise ValueError("Registered capability module must remain inside Autonomous Evolution/Capabilities/.")
+    source_path=(BRAIN_DIR/module_path).resolve()
+    if not source_path.is_relative_to(BRAIN_DIR.resolve()) or not source_path.is_file():
+        raise ValueError("Capability source file must exist inside Intelligent Brain before integration.")
+    actual_hash=hashlib.sha256(source_path.read_bytes()).hexdigest()
+    if actual_hash.lower()!=manifest["source_hash"].removeprefix("sha256:").lower():
+        raise ValueError("Capability source hash does not match the integration manifest.")
     with _connect() as db:
         item=_load(db,request_id)
         if item["status"]!="INTEGRATION_READY" or any(item["qa"][q]["result"]!="PASS" for q in QA_ENGINEERS): raise ValueError("Validation and both independent QA PASS results required.")
