@@ -23,7 +23,9 @@
       "regression_automation": "automated regression and integration coverage",
       "test_data_management": "safe, deterministic test data management",
       "continuous_quality_gates": "CI quality gates and failure triage",
-      "automated_final_qa": "independent automated final quality assurance"
+      "automated_final_qa": "independent automated final quality assurance",
+      "automated_e2e_application_testing": "automated end-to-end application workflows, integration and regression verification",
+      "application_startup_validation": "automated application startup, process and UI readiness verification"
     },
     "capability_record_requirements": [
       "capability_name_and_domain_category",
