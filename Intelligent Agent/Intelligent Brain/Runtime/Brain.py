@@ -798,6 +798,18 @@ READINESS_CHECKS = [
         "owner": "QA Testing Engineer",
         "action": "Inspect the actual project and independently decide which QA Testing activities are relevant. Discover existing source, tests, build definitions and runnable targets where applicable. Perform safe, relevant, authorized verification. If a relevant desktop application has a runnable EXE/build target, QA Testing must launch it and complete manual startup/UI/workflow checks. If no runnable target exists, or launch is genuinely unsafe, unavailable or irrelevant, use NOT_APPLICABLE only with a reason and complete discovery evidence. Never build or generate product files during READINESS_ONLY.",
     },
+    {
+        "id": "system_integration",
+        "title": "End-to-end Intelligent System integration",
+        "owner": "Connected IDE AI Agent",
+        "action": "Execute a real, evidence-backed communication test across MCP Server, Intelligent Brain, Intelligent Agent, all 25 Engineer reports, QA Automation, QA Testing and consolidated reporting. Verify each required request/response handoff in one correlated session. This tests component-to-component communication, not merely that each component works alone. Do not modify product files.",
+    },
+    {
+        "id": "failure_recovery",
+        "title": "Controlled failure detection, ownership routing and retest",
+        "owner": "Intelligent Brain",
+        "action": "In an isolated Intelligent Agent test fixture only, run controlled simulations for a project QA defect and an Intelligent Agent system failure. Verify detection, correct owner routing, recovery handoff, successful retest and preserved unrelated PASS evidence. Do not inject faults into or modify the real product project; do not claim recovery from a simulation as proof of live host recovery.",
+    },
 ]
 
 
@@ -814,6 +826,11 @@ READINESS_DEPENDENCIES = {
     "file_ownership_cleanliness": ["engineer_team_activation"],
     "qa_automation": ["brain_runtime", "internal_verification"],
     "qa_testing_build": ["workspace_environment", "engineer_team_activation"],
+    "system_integration": [
+        "mcp_live_connection", "brain_runtime", "internal_verification",
+        "engineer_team_activation", "qa_automation", "qa_testing_build"
+    ],
+    "failure_recovery": ["system_integration"],
 }
 
 
@@ -1214,6 +1231,59 @@ def record_runtime_check(check_id, result, evidence):
                 ["evidence_validation", "state_persistence", "assessment_gate", "recovery_routing", "readiness_dispatcher"],
                 require_test_suites=True
             )
+        if check_id == "system_integration" and result == "PASS":
+            integration = details.get("integration_verification")
+            required_edges = {
+                ("MCP Server", "Intelligent Brain"),
+                ("Intelligent Brain", "Intelligent Agent"),
+                ("Intelligent Agent", "25 Engineers"),
+                ("25 Engineers", "Intelligent Brain"),
+                ("QA Automation Engineer", "Intelligent Brain"),
+                ("QA Testing Engineer", "Intelligent Brain"),
+                ("Intelligent Brain", "Intelligent Agent (consolidated report)"),
+            }
+            edges = integration.get("message_flows") if isinstance(integration, dict) else None
+            observed = set()
+            if (not isinstance(integration, dict)
+                    or not isinstance(integration.get("session_id"), str)
+                    or not integration["session_id"].strip()
+                    or not isinstance(edges, list)):
+                raise ValueError("System integration PASS requires details.integration_verification with a session_id and message_flows.")
+            for edge in edges:
+                if (not isinstance(edge, dict)
+                        or not isinstance(edge.get("source"), str)
+                        or not isinstance(edge.get("target"), str)
+                        or edge.get("status") != "PASS"
+                        or not isinstance(edge.get("evidence"), list) or not edge["evidence"]
+                        or any(not isinstance(ref, str) or not ref.strip() for ref in edge["evidence"])):
+                    raise ValueError("Every integration message flow requires source, target, PASS and inspectable evidence.")
+                observed.add((edge["source"], edge["target"]))
+            missing_edges = required_edges - observed
+            if missing_edges:
+                raise ValueError("System integration PASS is missing verified message flows: " +
+                                 ", ".join(source + " -> " + target for source, target in sorted(missing_edges)))
+        if check_id == "failure_recovery" and result == "PASS":
+            drill = details.get("recovery_drill")
+            required_scenarios = {"PROJECT_DEFECT", "SYSTEM_FAILURE"}
+            scenarios = drill.get("scenarios") if isinstance(drill, dict) else None
+            observed_scenarios = set()
+            if not isinstance(scenarios, list):
+                raise ValueError("Failure recovery PASS requires details.recovery_drill.scenarios.")
+            for scenario in scenarios:
+                if (not isinstance(scenario, dict)
+                        or scenario.get("failure_injected") is not True
+                        or scenario.get("detected") is not True
+                        or scenario.get("recovery_result") != "PASS"
+                        or scenario.get("retest_result") != "PASS"
+                        or scenario.get("isolated_test_fixture") is not True
+                        or not isinstance(scenario.get("owner_routed_to"), str)
+                        or not scenario["owner_routed_to"].strip()
+                        or not isinstance(scenario.get("evidence"), list) or not scenario["evidence"]
+                        or any(not isinstance(ref, str) or not ref.strip() for ref in scenario["evidence"])):
+                    raise ValueError("Each recovery scenario requires injected/detected failure, owner routing, PASS recovery/retest, isolated fixture and evidence.")
+                observed_scenarios.add(scenario.get("scenario"))
+            if not required_scenarios.issubset(observed_scenarios):
+                raise ValueError("Failure recovery PASS requires PROJECT_DEFECT and SYSTEM_FAILURE scenarios.")
         if check_id == "qa_automation" and result == "PASS":
             suites = details.get("test_suites")
             if not isinstance(suites, list) or not suites:
