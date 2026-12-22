@@ -129,6 +129,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = Brain.evolution_propose(data)
             elif parts == ["evolution", "assessments"]:
                 result = Brain.evolution_assessments(data.get("request_id", ""), data.get("assessments", []))
+            elif parts == ["evolution", "approve-high-risk"]:
+                result = Brain.evolution_approve_high_risk(data.get("request_id", ""), data.get("approval_ref", ""))
             elif parts == ["evolution", "implementation-started"]:
                 result = Brain.evolution_implementation_started(data.get("request_id", ""), data.get("execution_ref", ""))
             elif parts == ["evolution", "validation"]:
