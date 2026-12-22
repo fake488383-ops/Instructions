@@ -54,6 +54,22 @@ QA Automation and QA Testing independently decide what is relevant to the actual
 
 ## Failure ownership and recovery
 
+## Standard development execution — Hybrid Parallel Workflow
+
+For a normal development task, use this fast dependency-aware lifecycle:
+
+1. Broadcast the same task brief to all 25 Engineers concurrently.
+2. Validate each concise independent assessment as it arrives; keep the mandatory 25/25 gate before any implementation.
+3. Once the gate closes, request READY_TO_START for all APPLICABLE Engineers with satisfied dependencies concurrently. Start independent, non-conflicting work together.
+4. Release dependent Engineers in waves immediately after their prerequisites PASS. Do not serialize unrelated work.
+5. Each Engineer owns its files, implementation and focused self-tests. Integrate safe completed deliverables as they finish.
+6. After all APPLICABLE work passes, run independent QA Automation and QA Testing gates.
+7. On a PROJECT failure, route only the affected deliverable to its owner. Keep unrelated cleared Engineers running; preserve successful work and retest only affected checks plus justified regression coverage. SYSTEM failures go to Brain recovery.
+8. Finish with one concise Task Final Report after all required evidence and QA gates pass, or report a proven external blocker.
+
+Do not create long per-step narratives, repeat successful work, reset task state or restart the full workflow for a localized failure. Use bounded concurrency, real dependency/file-conflict checks, independent repair ownership and no-progress detection. The 25/25 assessment gate, domain ownership, Engineer self-tests and independent QA are never bypassed.
+
+
 - Product/project defect: the exact owning Domain Engineer implements the fix and self-tests. Intelligent Brain routes, coordinates and verifies; QA independently retests.
 - Intelligent Agent infrastructure defect: Intelligent Brain owns diagnosis, repair decisions, recovery coordination and re-audit for MCP integration/server configuration, Brain runtime/API/dispatcher/state, Engineer discovery/activation and readiness/evidence framework. The connected IDE AI Agent performs authorized host-side configuration, file, process and command operations. Do not assign these failures to product Engineers.
 - If MCP is disconnected, Brain tools cannot be invoked through that MCP connection. Use only an already available authorized local/host channel to restore the Brain API/MCP gateway. If Brain is down, the IDE AI Agent may perform restricted bootstrap recovery, then hand control back to Brain for verification. If no authorized alternate route or permission exists, preserve the checkpoint and report the exact blocker.
