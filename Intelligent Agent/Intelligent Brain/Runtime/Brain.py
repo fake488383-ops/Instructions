@@ -933,6 +933,10 @@ def readiness_next():
                 "blocked_checks": [c["id"] for c in blocked],
                 "autonomous_recovery": recovery,
                 "parallel_actions": actions,
+                "in_flight_checks": [
+                    c["id"] for c in state["checks"]
+                    if c["status"] == "PENDING" and c["id"] in dispatched
+                ],
                 "dispatch_mode": "PARALLEL_WAVE",
                 "instruction": (
                     "Repair only failed owners, preserve successful checks, and continue independent parallel actions. "
@@ -1279,8 +1283,10 @@ def readiness_status():
         _save_readiness(db, state)
         return {"run_id": state["run_id"], "mode": "READINESS_ONLY",
                 "status": status_value, "counts": counts,
+                "dispatched": list(state.get("dispatched", [])),
                 "checks": [{"id": c["id"], "title": c["title"], "owner": c["owner"],
-                            "action": c["action"], "status": c["status"],
+                            "action": c["action"], "depends_on": c.get("depends_on", []),
+                            "status": c["status"], "dispatched": c["id"] in state.get("dispatched", []),
                             "attempts": c.get("attempts", []),
                             "latest_evidence": c.get("attempts", [])[-1].get("evidence", {}) if c.get("attempts") else {}}
                            for c in state["checks"]],
