@@ -1,6 +1,8 @@
 import importlib.util
+import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
@@ -44,8 +46,19 @@ class ReadinessOrchestrationTests(unittest.TestCase):
                 "host_execution": {
                     "executor": "Kilo Code",
                     "session_id": "test-session",
-                    "commands": ["MCP tools/list", "intelligent_brain_status"],
+                    "commands": ["MCP initialize", "MCP tools/list", "intelligent_brain_status"],
                     "artifacts": ["artifacts/mcp-handshake.log"],
+                },
+                "details": {
+                    "mcp_handshake": {
+                        "transport": "stdio",
+                        "protocol_version": "2024-11-05",
+                        "session_id": "test-session",
+                        "initialized": True,
+                        "tools_list_verified": True,
+                        "tool_invocation_verified": True,
+                        "evidence": ["artifacts/mcp-handshake.log"],
+                    }
                 },
             },
         )
@@ -59,6 +72,111 @@ class ReadinessOrchestrationTests(unittest.TestCase):
         still_running = brain.readiness_next()
         self.assertEqual(still_running["status"], "ACTIONS_IN_PROGRESS")
         self.assertEqual(set(still_running["in_flight_checks"]), action_ids)
+
+
+    def test_missing_attempts_are_migrated_and_persisted_before_use(self):
+        brain.readiness_plan()
+        with brain.connect() as db:
+            row = db.execute(
+                "SELECT state_json FROM readiness_runs WHERE run_id='ACTIVE'"
+            ).fetchone()
+            state = json.loads(row["state_json"])
+            state["checks"][0].pop("attempts")
+            raw = json.dumps(state)
+            db.execute(
+                "UPDATE readiness_runs SET state_json=? WHERE run_id IN (?, 'ACTIVE')",
+                (raw, state["run_id"]),
+            )
+
+        status = brain.readiness_status()
+        self.assertEqual(status["status"], "IN_PROGRESS")
+        self.assertEqual(status["checks"][0]["attempts"], [])
+        self.assertTrue(any(
+            event.get("event") == "READINESS_STATE_SCHEMA_MIGRATED"
+            for event in status["history"]
+        ))
+
+    def test_malformed_attempts_fail_safely_without_overwriting_state(self):
+        brain.readiness_plan()
+        with brain.connect() as db:
+            row = db.execute(
+                "SELECT state_json FROM readiness_runs WHERE run_id='ACTIVE'"
+            ).fetchone()
+            state = json.loads(row["state_json"])
+            state["checks"][0]["attempts"] = "corrupt"
+            raw = json.dumps(state)
+            db.execute(
+                "UPDATE readiness_runs SET state_json=? WHERE run_id IN (?, 'ACTIVE')",
+                (raw, state["run_id"]),
+            )
+
+        with self.assertRaisesRegex(ValueError, "attempts.*must be a list"):
+            brain.readiness_status()
+        with brain.connect() as db:
+            row = db.execute(
+                "SELECT state_json FROM readiness_runs WHERE run_id='ACTIVE'"
+            ).fetchone()
+            persisted = json.loads(row["state_json"])
+        self.assertEqual(persisted["checks"][0]["attempts"], "corrupt")
+
+    def test_mcp_pass_requires_real_client_handshake_evidence(self):
+        brain.readiness_plan()
+        brain.readiness_next()
+        with self.assertRaisesRegex(ValueError, "mcp_handshake"):
+            brain.record_runtime_check(
+                "mcp_live_connection",
+                "PASS",
+                {
+                    "summary": "A local Brain API call succeeded, but no MCP handshake was performed.",
+                    "artifacts": ["artifacts/local-api.log"],
+                    "host_execution": {
+                        "executor": "Kilo Code",
+                        "session_id": "local-api-session",
+                        "commands": ["HTTP GET /health"],
+                        "artifacts": ["artifacts/local-api.log"],
+                    },
+                },
+            )
+
+    def test_concurrent_duplicate_submissions_cannot_overwrite_pass(self):
+        brain.readiness_plan()
+        brain.readiness_next()
+        evidence = {
+            "summary": "Concurrent MCP handshake verification.",
+            "artifacts": ["artifacts/mcp-handshake.log"],
+            "host_execution": {
+                "executor": "Kilo Code",
+                "session_id": "concurrent-session",
+                "commands": ["MCP initialize", "MCP tools/list", "intelligent_brain_status"],
+                "artifacts": ["artifacts/mcp-handshake.log"],
+            },
+            "details": {
+                "mcp_handshake": {
+                    "transport": "stdio",
+                    "protocol_version": "2024-11-05",
+                    "session_id": "concurrent-session",
+                    "initialized": True,
+                    "tools_list_verified": True,
+                    "tool_invocation_verified": True,
+                    "evidence": ["artifacts/mcp-handshake.log"],
+                }
+            },
+        }
+
+        def submit():
+            try:
+                return brain.record_runtime_check("mcp_live_connection", "PASS", evidence)
+            except ValueError as exc:
+                return str(exc)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _: submit(), range(2)))
+        self.assertEqual(sum(isinstance(item, dict) for item in results), 1)
+        self.assertEqual(sum(isinstance(item, str) for item in results), 1)
+        final = brain.readiness_status()
+        first = next(item for item in final["checks"] if item["id"] == "mcp_live_connection")
+        self.assertEqual(first["status"], "PASS")
+        self.assertEqual(len(first["attempts"]), 1)
 
     def test_profile_cache_requires_exact_revision_and_environment(self):
         brain.readiness_plan()
