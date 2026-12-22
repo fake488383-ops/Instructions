@@ -1,54 +1,46 @@
 # MCP Server
 
-MCP Server is the thin connection gateway between compatible AI clients and Intelligent Agent. It forwards requests to Intelligent Brain and contains no task orchestration or domain implementation logic.
+MCP Server is the thin stdio gateway between a compatible IDE AI client and Intelligent Brain. It forwards requests only; readiness state, task orchestration, validation and recovery remain in Intelligent Brain.
 
-## Request flow
-
-AI Agent → MCP Server → Intelligent Brain → 25 Engineers → QA → final task status.
-
-## Exposed MCP tools
+## Exposed tools
 
 | Tool | Purpose |
 |---|---|
-| intelligent_brain_status | Check Brain API and workflow-controller health. |
-| submit_task | Create a task and receive assessment dispatch instructions for all 25 Engineers. |
-| submit_engineer_assessment | Record APPLICABLE / REVIEW_ONLY / NOT_APPLICABLE, reason, scope and Engineer-owned technical plan. |
-| authorize_engineer_implementation | Request per-Engineer READY_TO_START clearance after dependency coordination. |
-| submit_engineer_result | Record a cleared domain Engineer's execution, self-test and PASS/FAIL evidence. |
-| submit_qa_result | Record final QA Automation or QA Testing result; route a defect to its owner. |
-| get_task_status | Retrieve assessments, plans, clearances, implementation results, QA gates and task status. |
-| get_task_report | Retrieve the structured Task Final Report. |
+| intelligent_brain_status | Verify Brain API health and fixed Engineer inventory. |
+| create_readiness_plan | Start a persisted READINESS_ONLY run without creating a development task. |
+| get_readiness_next | Return one next readiness action or recovery/blocker state. |
+| get_readiness_status | Read readiness gate and evidence history. |
+| record_runtime_check | Persist actual host-observed readiness evidence. |
+| submit_task | Create a normal development task and dispatch 25 assessments. |
+| submit_engineer_assessment | Record Engineer decision and Engineer-owned technical plan. |
+| authorize_engineer_implementation | Request per-Engineer READY_TO_START clearance. |
+| submit_engineer_result | Record Engineer progress/PASS/FAIL evidence. |
+| submit_qa_result | Record independent QA result and route repair. |
+| get_task_status | Read task state. |
+| get_task_report | Read Task Final Report. |
 
-## Workflow contract
+## Startup
 
-Intelligent Brain dispatches the task to all 25 Engineers. Every Engineer submits APPLICABLE, REVIEW_ONLY or NOT_APPLICABLE. No implementation is permitted until 25/25 assessments are recorded. APPLICABLE Domain Engineers submit their own planned_files and execution_dependencies. Intelligent Agent coordinates those plans and requests individual READY_TO_START clearances; independent deliverables may run in parallel, while dependent work waits for prerequisites to PASS. Only cleared APPLICABLE Domain Engineers implement and self-test. QA Automation then performs final automated verification, followed by QA Testing's independent verification. TASK_PASS requires both QA approvals with evidence. Performance Engineer assesses performance implications on every development task.
+Use the active AI client's existing MCP configuration. It must point to this repository's `server.py` with the actual Python interpreter and absolute workspace path. The connected client is responsible for safe configuration discovery, preserving unrelated entries, reloading, and verifying a live MCP handshake.
 
-## Requirements and setup
-
-Python 3.10+ is recommended. Install dependencies:
-
-    python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"
-
-Environment variables:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| INTELLIGENT_BRAIN_URL | http://127.0.0.1:8765 | Brain API base URL. |
-| INTELLIGENT_PROJECT_ROOT | Empty | Default project root for submitted tasks. |
-| INTELLIGENT_BRAIN_TIMEOUT | 30 | API request timeout in seconds. |
-
-Start Brain API first:
+Start the Brain API on loopback before connecting the MCP gateway:
 
     python "Intelligent Agent/Intelligent Brain/server.py"
 
-Then start the MCP gateway:
+Then launch the stdio gateway:
 
     python "Intelligent Agent/MCP Server/server.py"
 
-The MCP gateway uses stdio transport. Configure the AI client to launch this command using its existing MCP configuration; do not create duplicate MCP configuration files.
+Install only declared dependencies when missing:
 
-## Execution boundary
+    python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"
 
-MCP Server only forwards API requests. The Brain state controller records and validates workflow transitions. The connected IDE AI Agent performs authorized host-side dispatch, file edits, commands and tests, then submits actual evidence. MCP handshake or tool discovery alone does not prove task execution or development readiness.
+## Readiness tools
 
-Do not modify repository-root AGENTS.md.
+After live MCP handshake and a successful `intelligent_brain_status` invocation, the client reads `Intelligent Agent/README.md`, creates a readiness plan, then repeatedly calls `get_readiness_next`, executes exactly the returned host action, persists the observed result with `record_runtime_check`, and checks `get_readiness_status`. The loop ends only at READY, a proven external blocker, or a repair-required state. A tool listing is not proof that Brain runtime or the host workflow is healthy.
+
+The 25-Engineer readiness check requires 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED before that check can PASS.
+
+## Boundary
+
+MCP Server contains no orchestration logic. Brain stores and validates state/evidence. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
