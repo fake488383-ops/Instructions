@@ -123,7 +123,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         try:
-            if parts == ["evolution", "discover"]:
+            if parts == ["evolution", "invoke"]:
+                result = Brain.evolution_invoke(data.get("name", ""), data.get("arguments", {}))
+            elif parts == ["evolution", "discover"]:
                 result = Brain.evolution_discover(data.get("signals", []))
             elif parts == ["evolution", "proposals"]:
                 result = Brain.evolution_propose(data)
