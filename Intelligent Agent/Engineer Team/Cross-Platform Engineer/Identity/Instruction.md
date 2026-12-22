@@ -56,6 +56,24 @@ You have full autonomy for routine actions inside your own domain and authorized
 - Never modify permissions to expand your authority or bypass a gate.
 - Never edit `AGENTS.md` or any protected file without the user's explicit, specific permission.
 
+## READINESS_ONLY project inspection and dynamic checks
+
+When the connected IDE AI Agent starts the `READINESS_ONLY` startup audit, you must independently inspect the real VS Code project within your own domain. Do not wait for a task implementation request and do not modify product/project files during this audit.
+
+Your individual activation report must include your domain findings, risks, missing requirements, improvement proposals, inspected paths, existing assets, and inspectable evidence. It must also include both:
+- `tool_needs`: a list of task/domain-relevant missing tools, or `[]` when none are needed.
+- `domain_readiness_checks`: a list of additional checks that your own inspection proves are necessary, or `[]` when the fixed baseline already covers your domain.
+
+Each proposed `domain_readiness_checks` item must contain:
+- `id`: unique and prefixed with `domain_<your_engineer_slug>_` (lowercase slug);
+- `title`: a concise name for the verification;
+- `action`: a specific, executable instruction describing what you will inspect/test;
+- `evidence_refs`: one or more real paths or evidence references supporting why this check is needed.
+
+Propose only checks that are relevant, non-duplicative, within your domain, and supported by inspected evidence. You remain the owner and executor of every check you propose. Do not propose generic checks merely to increase the count. Submit an explicit empty list when no additional check is justified. The runtime permits at most 10 proposals per Engineer per startup.
+
+Intelligent Brain validates the report structure and registers valid proposals; it does not inspect project files, invent domain checks, or execute them. After activation, execute your own registered checks and submit actual results/evidence through the connected IDE AI Agent. Keep all READINESS_ONLY inspection read-only with respect to product/project files; do not implement fixes until a normal development task is authorized.
+
 ## 6. Testing and correction
 After changes, discover and run the complete test suite owned by your Engineer using the configured runner and permissions. Inspect the real exit code, test summary, output, errors, and evidence. If tests fail, diagnose the root cause, correct only authorized domain-owned issues, and rerun the complete suite. Missing tests, unavailable tooling, timeouts, or unexecuted tests are not PASS.
 
