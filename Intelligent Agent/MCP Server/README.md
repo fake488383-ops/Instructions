@@ -15,7 +15,8 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | submit_engineer_assessment | Record Engineer decision and Engineer-owned technical plan. |
 | authorize_engineer_implementation | Request per-Engineer READY_TO_START clearance. |
 | submit_engineer_result | Record Engineer progress/PASS/FAIL evidence. |
-| submit_qa_result | Record independent QA result and route repair. |
+| submit_qa_result | Record independent QA result; PROJECT routes to the Domain Engineer and SYSTEM routes to Brain recovery. |
+| submit_system_recovery_result | Record host-executed progress/result for Brain-owned infrastructure recovery. |
 | get_task_status | Read task state. |
 | get_task_report | Read Task Final Report. |
 | request_tool | Request a pinned Python package; Brain installs it into the shared Tools folder. |
