@@ -1,6 +1,7 @@
 import importlib.util
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
@@ -33,6 +34,9 @@ class WorkflowTests(unittest.TestCase):
         root = Path(self.tmp.name)
         brain.RUNTIME_DIR = root / "Runtime"
         brain.DB_PATH = brain.RUNTIME_DIR / "test.sqlite3"
+        brain.TOOLS_DIR = root / "Tools"
+        brain.TOOLS_INSTALLED_DIR = brain.TOOLS_DIR / "Installed"
+        brain.TOOLS_REGISTRY = brain.TOOLS_DIR / "Registry.json"
         brain.TEAM_DIR = root / "Engineer Team"
         brain.TEAM_DIR.mkdir(parents=True)
         for name in brain.ENGINEERS:
@@ -169,6 +173,25 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(colors["NOT_APPLICABLE"], "grey")
         self.assertEqual(result["status"], "IMPLEMENTATION_READY")
 
+
+    def test_brain_installs_requested_pinned_tool_into_shared_folder(self):
+        completed = type("Completed", (), {"returncode": 0, "stdout": "installed", "stderr": ""})()
+        with patch.object(brain.subprocess, "run", return_value=completed) as run:
+            result = brain.request_tool(
+                "pytest-tool", "pytest", "8.3.5", "QA Automation Engineer",
+                "Required to run the project's automated test suite."
+            )
+        self.assertEqual(result["status"], "INSTALLED")
+        self.assertTrue((brain.TOOLS_INSTALLED_DIR / "pytest-tool" / "intelligent-tool.json").is_file())
+        self.assertEqual(brain.tool_registry()["tools"][0]["package"], "pytest")
+        self.assertEqual(run.call_args.kwargs["timeout"], 300)
+        self.assertEqual(brain.tool_request_status(result["request_id"])["status"], "INSTALLED")
+
+    def test_tool_request_requires_pinned_version_and_authorized_requester(self):
+        with self.assertRaises(ValueError):
+            brain.request_tool("pytest-tool", "pytest", "", "QA Automation Engineer", "Need tests")
+        with self.assertRaises(ValueError):
+            brain.request_tool("pytest-tool", "pytest", "8.3.5", "Unknown Agent", "Need tests")
 
     def test_readiness_dispatcher_requires_real_checks_and_25_engineer_reports(self):
         plan_result = brain.readiness_plan()
