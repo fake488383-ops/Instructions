@@ -853,6 +853,10 @@ def evolution_assessments(request_id, assessments):
     return _evolution_manager().record_assessments(request_id, assessments)
 
 
+def evolution_approve_high_risk(request_id, approval_ref):
+    return _evolution_manager().approve_high_risk(request_id, approval_ref)
+
+
 def evolution_implementation_started(request_id, execution_ref):
     return _evolution_manager().mark_implementation_started(request_id, execution_ref)
 
