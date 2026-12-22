@@ -430,6 +430,26 @@ def verify_result(result, role=None):
                         raise ValueError("QA Testing PASS requires successful launch, UI and workflow evidence for every target.")
             elif launch.get("no_targets_confirmed") is not True or not _has_items(launch.get("searched_paths")):
                 raise ValueError("No-target QA Testing PASS requires complete discovery evidence.")
+            launch = qa.get("application_launch")
+            if not isinstance(launch, dict) or launch.get("discovery_complete") is not True:
+                raise ValueError("QA Testing PASS requires complete application-target discovery.")
+            targets = launch.get("targets")
+            if not isinstance(targets, list):
+                raise ValueError("QA Testing application launch requires a targets list.")
+            if targets:
+                results = launch.get("launch_results")
+                if not isinstance(results, list) or len(results) != len(targets):
+                    raise ValueError("QA Testing must launch every applicable application target.")
+                by_path = {x.get("path"): x for x in results if isinstance(x, dict)}
+                for target in targets:
+                    path = target.get("path") if isinstance(target, dict) else None
+                    item = by_path.get(path)
+                    if (not path or not isinstance(item, dict) or item.get("status") != "PASS"
+                            or item.get("process_started") is not True or item.get("ui_verified") is not True
+                            or not _has_items(item.get("workflow_checks")) or not _has_items(item.get("evidence"))):
+                        raise ValueError("QA Testing PASS requires successful launch, UI and workflow evidence for every target.")
+            elif launch.get("no_targets_confirmed") is not True or not _has_items(launch.get("searched_paths")):
+                raise ValueError("No-target QA Testing PASS requires complete discovery evidence.")
     if status == "NO_CHANGE" and not result.get("rationale"):
         raise ValueError("NO_CHANGE requires technical rationale")
     if status in {"FAIL", "BLOCKED", "PARTIAL"} and not (
