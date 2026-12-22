@@ -176,12 +176,12 @@ def integrate(request_id,manifest):
                     if isinstance(value,ast.Constant): identity[target.id]=value.value
         elif isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
             functions.add(node.name)
-    if identity.get("CAPABILITY")!=item["capability"] or identity.get("DOMAIN")!="Intelligent Brain":
-        raise ValueError("Capability source identity must match its name and Intelligent Brain domain.")
-    if manifest["entrypoint"] not in functions:
-        raise ValueError("Capability entrypoint must be a top-level function in the module.")
     with _connect() as db:
         item=_load(db,request_id)
+        if identity.get("CAPABILITY")!=item["capability"] or identity.get("DOMAIN")!="Intelligent Brain":
+            raise ValueError("Capability source identity must match its name and Intelligent Brain domain.")
+        if manifest["entrypoint"] not in functions:
+            raise ValueError("Capability entrypoint must be a top-level function in the module.")
         if item["status"]!="INTEGRATION_READY" or any(item["qa"][q]["result"]!="PASS" for q in QA_ENGINEERS): raise ValueError("Validation and both independent QA PASS results required.")
         if manifest["name"]!=item["capability"]: raise ValueError("Manifest identity mismatch.")
         REGISTRY_PATH.parent.mkdir(parents=True,exist_ok=True)
