@@ -244,7 +244,7 @@ Project root clean rahega; root par sirf `AGENTS.md` aur `Intelligent Agent/` al
 
 **Task Final Report file nahi hai.** Har task ke end/pause par connected AI Agent apne CLI/conversation output mein Markdown table render karega. Default taur par `TASK_FINAL_REPORT.md` ya kisi bhi naam ki report file create, save ya update nahi karni. Sirf user ki explicit file request par report ko file mein save kiya ja sakta hai.
 
-`Intelligent Agent/Tools/` shared flat tool location hai, autonomous service nahi. Har Engineer pehle existing shared/host installations check karega. Missing tool task ke liye zaroori ho to responsible Engineer apni permissions ke andar install karega; Intelligent Agent discovery aur installation coordination sambhalega; Intelligent Brain policy compliance aur evidence verify karega. MCP Server sirf connection aur authorized host-capability gateway hai.
+`Intelligent Agent/Tools/` tamam managed tools ka single shared store hai. Har Engineer ya connected AI Agent zaroorat par MCP `request_tool` se Intelligent Brain ko exact package aur pinned version request karega. Brain request validate karke supported Python package ko directly `Tools/Installed/<tool-id>/` mein install karega, manifest aur `Registry.json` update karega. MCP Server sirf request forward karega. Har Agent shared registry se tool discover karega aur isi managed installation ko use karega; Engineer-local duplicate tool folders allowed nahi. Current automated installer pinned PyPI wheels support karta hai; doosre installer types abhi supported nahi.
 
 
 ## AI Agent Discovery and Autonomous Engineering Intelligence
