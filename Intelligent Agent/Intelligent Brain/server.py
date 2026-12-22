@@ -66,6 +66,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(200, {"status": "success", "readiness": Brain.readiness_status()})
             except ValueError as e:
                 self.send_json(404, {"status": "error", "message": str(e)})
+        elif path == "/readiness/ensure":
+            try:
+                self.send_json(200, {"status": "success", "readiness": Brain.ensure_readiness_plan()})
+            except ValueError as e:
+                self.send_json(409, {"status": "error", "message": str(e)})
         elif path == "/readiness/next":
             try:
                 self.send_json(200, {"status": "success", "action": Brain.readiness_next()})
