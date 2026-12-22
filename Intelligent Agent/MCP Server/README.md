@@ -63,6 +63,7 @@ The MCP Server remains a thin gateway. It forwards these Brain-owned lifecycle o
 - discover_brain_capability_gaps
 - propose_brain_capability
 - record_brain_evolution_assessments
+- approve_high_risk_brain_evolution (HIGH/CRITICAL proposals only)
 - mark_brain_evolution_implementation_started
 - submit_brain_evolution_validation
 - submit_brain_evolution_qa
