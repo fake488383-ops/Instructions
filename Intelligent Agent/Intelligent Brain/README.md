@@ -364,7 +364,7 @@ The Brain owns a persistent Autonomous Evolution subsystem under Autonomous Evol
 - Brain does not directly edit its own source or execute host commands. The connected IDE AI Agent executes authorized changes; Brain governs the lifecycle and evidence.
 - Every self-evolution implementation request activates all 25 Engineers for independent assessment before implementation. Only relevant domain Engineers implement; both QA Engineers independently verify.
 - Capability changes remain inside Intelligent Agent/Intelligent Brain/. AGENTS.md is permanently protected.
-- The Brain API exposes /evolution/* routes and the MCP gateway forwards evolution tools without owning orchestration.
+- The Brain API exposes /evolution/* routes and the MCP gateway forwards evolution tools without owning orchestration. Capability_Runtime loads only ACTIVE registry entries after path, SHA-256 source and module identity checks, then invokes the registered entrypoint.
 - READINESS_ONLY now includes brain_autonomous_evolution. It must verify the manager, test suite and live MCP tools before the framework can be declared ready.
 
 The lifecycle code and API/MCP wiring have been committed, but runtime tests, live Brain API calls and Kilo Code tool invocation have not yet been executed in the user's environment. Do not describe Autonomous Evolution as fully operational until that live verification passes.
