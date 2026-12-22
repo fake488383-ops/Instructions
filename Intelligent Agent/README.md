@@ -50,7 +50,13 @@ Har project-root startup par AI Agent is order ko follow karega:
 3. Sirf successful live handshake aur tools discovery ke baad is `README.md` ko system-wide operating instructions ke taur par read kare aur neeche diya gaya required reading order follow kare.
 4. Agar MCP launch, handshake ya tools discovery fail ho, ya live verification available na ho, to task/development workflow start na kare. Exact status (`NOT CONNECTED` ya `CONFIGURED — NOT VERIFIED`) aur blocker report kare. MCP tool listing Brain runtime ya task execution ki health ka proof nahi hai; woh alag se verify hogi jab relevant workflow authorized ho.
 
-`Follow Agent Root` is bootstrap sequence ko start karne ke liye user ka trigger phrase hai; yeh kisi AI client ka universal built-in command nahi. Client ko workspace files read karne, MCP configuration update karne aur server reload/approval karne ki required access honi chahiye.
+`Follow AGENTS.md`, `Follow Agent Roadmap`, or `Follow Agent Root` is bootstrap sequence ko start karne ke liye user ka trigger phrase hai; yeh kisi AI client ka universal built-in command nahi. Client ko workspace files read karne, MCP configuration update karne aur server reload/approval karne ki required access honi chahiye.
+
+## Trigger behavior
+
+User ke `Follow AGENTS.md`, `Follow Agent Roadmap` ya `Follow Agent Root` kehne par bootstrap sequence start hota hai. Yeh phrase AI client ko khud se naya MCP protocol nahi deta; connected client ko workspace aur MCP settings access karni hoti hain. `CONNECT.md` client config ko inspect/reuse karta hai, actual workspace se absolute paths resolve karwata hai, Brain API aur MCP server launch/reload karwata hai, phir live handshake, tools/list aur Brain health-tool invocation verify karwata hai. Sirf in sab ke baad yeh README read aur execute hota hai.
+
+Pehli successful connection ke baad client `create_readiness_plan` invoke karta hai. Phir `get_readiness_next` → actual host action → `record_runtime_check` → `get_readiness_status` ka loop chalata hai. Brain har check aur har evidence attempt persist karta hai. 25 Engineers ki readiness activation tabhi PASS ho sakti hai jab 25 unique canonical Engineer reports milen aur sab `ACTIVATED` hon. Koi product development task create nahi hota; yeh pehla run READINESS_ONLY hota hai.
 
 ## Startup and execution ownership
 
@@ -62,7 +68,7 @@ The protected project-root `AGENTS.md` is the discovery entry point and must nev
 
 ### Mandatory execution-dispatch loop
 
-The first `Follow AGENTS.md` response is not complete when it only prints a readiness status or execution contract. The connected IDE AI Agent MUST execute the Brain dispatcher as a checkpoint loop:
+The first `Follow AGENTS.md` / `Follow Agent Roadmap` response is not complete when it only prints a readiness status or execution contract. The connected IDE AI Agent MUST execute the Brain dispatcher as a checkpoint loop:
 
 1. Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-plan` and capture the returned structured plan. Record the actual output with `record_runtime_check` under `brain_plan_generation_no_execution`; never submit a template as evidence.
 2. Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-next`. Execute the single returned action using the named MCP tool(s) or authorized host operation.
