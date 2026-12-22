@@ -212,6 +212,22 @@ def test_automation_qa_requires_automated_final_qa():
     assert verify_result(result, "Backend Engineer")["valid"]
 
 
+def test_automated_e2e_not_applicable_requires_reason_and_evidence():
+    result = {
+        "status": "PASS", "summary": "No automated product workflow exists in this empty workspace.",
+        "checks_executed": ["framework test suite"], "evidence": ["artifacts/framework-tests.xml"],
+        "final_qa": {
+            "kind": "AUTOMATED_FINAL_QA", "outcome": "PASS",
+            "checks": ["framework test suite"], "evidence": ["artifacts/framework-tests.xml"],
+            "automated_e2e": {
+                "status": "NOT_APPLICABLE", "reason": "No product code or user workflow exists.",
+                "evidence": ["artifacts/workspace-discovery.txt"]
+            }
+        },
+    }
+    assert verify_result(result, "QA Automation Engineer")["valid"]
+
+
 def test_manual_qa_requires_manual_final_qa():
     result = {
         "status": "PASS", "summary": "Manual final QA passed",
