@@ -21,7 +21,6 @@ TEAM_DIR = BRAIN_DIR.parent / "Engineer Team"
 RUNTIME_DIR = Path(__file__).resolve().parent
 DB_PATH = RUNTIME_DIR / "brain_tasks.sqlite3"
 TOOLS_DIR = BRAIN_DIR.parent / "Tools"
-TOOLS_INSTALLED_DIR = TOOLS_DIR / "Installed"
 TOOLS_REGISTRY = TOOLS_DIR / "Registry.json"
 
 ENGINEERS = [
@@ -638,11 +637,10 @@ def _tool_id(value):
 
 def _tool_registry():
     TOOLS_DIR.mkdir(parents=True, exist_ok=True)
-    TOOLS_INSTALLED_DIR.mkdir(parents=True, exist_ok=True)
     if not TOOLS_REGISTRY.exists():
         TOOLS_REGISTRY.write_text(json.dumps({
             "schema_version": 1, "managed_by": "Intelligent Brain",
-            "install_root": "Intelligent Agent/Tools/Installed", "tools": []
+            "install_root": "Intelligent Agent/Tools", "tools": []
         }, indent=2), encoding="utf-8")
     try:
         value = json.loads(TOOLS_REGISTRY.read_text(encoding="utf-8"))
@@ -695,11 +693,10 @@ def install_tool(request_id):
         registry = _tool_registry()
         if any(item.get("tool_id") == state["tool_id"] for item in registry["tools"]):
             raise ValueError("Tool ID already exists in the shared registry.")
-        TOOLS_INSTALLED_DIR.mkdir(parents=True, exist_ok=True)
-        destination = TOOLS_INSTALLED_DIR / state["tool_id"]
+        destination = TOOLS_DIR / state["tool_id"]
         if destination.exists():
             raise ValueError("Destination already exists; refusing to overwrite existing tool files.")
-        staging = TOOLS_INSTALLED_DIR / (".staging-" + request_id)
+        staging = TOOLS_DIR / (".staging-" + request_id)
         if staging.exists():
             raise ValueError("Staging directory already exists; manual inspection required.")
         staging.mkdir(parents=True)
@@ -729,7 +726,7 @@ def install_tool(request_id):
                 "tool_id": state["tool_id"], "package": state["package"],
                 "version": state["version"], "installer": "Intelligent Brain / pip",
                 "install_type": "python-package", "installed_at": now(),
-                "path": "Intelligent Agent/Tools/Installed/" + state["tool_id"]
+                "path": "Intelligent Agent/Tools/" + state["tool_id"]
             }
             (destination / "intelligent-tool.json").write_text(
                 json.dumps(manifest, indent=2), encoding="utf-8"
