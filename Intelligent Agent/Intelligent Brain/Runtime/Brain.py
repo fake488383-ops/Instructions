@@ -455,12 +455,6 @@ def report(task_id):
 
 READINESS_CHECKS = [
     {
-        "id": "brain_plan_generation_no_execution",
-        "title": "Brain readiness plan generation",
-        "owner": "Intelligent Brain",
-        "action": "Run the real --readiness-plan command and capture its complete structured output. Do not execute a project task.",
-    },
-    {
         "id": "mcp_live_connection",
         "title": "MCP live connection and tool invocation",
         "owner": "Connected IDE AI Agent",
