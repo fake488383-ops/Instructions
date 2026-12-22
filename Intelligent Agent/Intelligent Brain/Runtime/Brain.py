@@ -111,7 +111,7 @@ def start(task, project_root=""):
         raise ValueError("25-Engineer inventory mismatch: " + ", ".join(missing))
     tid, stamp = uuid.uuid4().hex, now()
     state = {
-        "schema_version": 2, "task_id": tid, "task": task.strip(),
+        "schema_version": 3, "task_id": tid, "task": task.strip(),
         "project_root": project_root if isinstance(project_root, str) else "",
         "status": "ASSESSMENT_PENDING", "created_at": stamp, "updated_at": stamp,
         "assessments": {n: {"decision": "PENDING"} for n in ENGINEERS},
@@ -299,7 +299,7 @@ def qa_result(task_id, engineer, result, evidence, defect_owner=""):
             if defect_owner not in DOMAIN_ENGINEERS or (
                 s["assessments"][defect_owner]["decision"] != "APPLICABLE"
             ):
-                raise ValueError("QA FAIL requires an ACCEPTed domain Engineer as repair owner.")
+                raise ValueError("QA FAIL requires an APPLICABLE domain Engineer as repair owner.")
             s["repair_owner"], s["status"] = defect_owner, "REPAIR_REQUIRED"
             s["clearances"][defect_owner] = {"status": "READY_TO_START", "repair": True, "at": now()}
             s["history"].append({
