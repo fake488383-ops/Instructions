@@ -64,6 +64,14 @@ async def record_brain_evolution_assessments(request_id: str, assessments: list[
     })
 
 @mcp.tool()
+async def approve_high_risk_brain_evolution(request_id: str, approval_ref: str) -> dict[str, Any]:
+    """Release a HIGH/CRITICAL evolution request only with explicit approval evidence."""
+    return await forward("POST", "/evolution/approve-high-risk", {
+        "request_id": request_id, "approval_ref": approval_ref
+    })
+
+
+@mcp.tool()
 async def mark_brain_evolution_implementation_started(request_id: str, execution_ref: str) -> dict[str, Any]:
     """Record the connected IDE Agent execution reference after the 25/25 gate."""
     return await forward("POST", "/evolution/implementation-started", {
