@@ -60,9 +60,7 @@ Brain may:
 - Receive and validate the actual installation result and invocation evidence.
 - Update workflow state only after real host evidence is supplied.
 
-Brain must not execute `pip install`, package managers, shell commands, installers or host processes itself. The connected IDE AI Agent performs the authorized installation in the approved shared Tools location. A request, recommendation or returned execution contract is not proof that a tool was installed. A tool is ready only after the host actor reports real installation evidence and a successful invocation.
-
-Legacy runtime functions that directly execute installation or host commands are non-compliant with this boundary and must be migrated to request → host execution → evidence submission before the system claims this boundary is enforced.
+Brain must not execute `pip install`, package managers, shell commands, installers or host processes itself. It validates the request and returns a pinned install contract to Kilo Code. Kilo Code executes the command and installs every package file directly into `Intelligent Agent/Tools/<tool-id>/`; Engineer-local tool folders and duplicate managed copies are forbidden. Kilo Code verifies the exact version and a real import/invocation, creates `intelligent-tool.json`, and submits command, exit code, target path, version, invocation and artifact evidence through `submit_tool_install_result`. Brain validates that evidence and only then records the verified tool in `Tools/Registry.json`. A request or execution contract is never proof of installation.
 
 ## 5. Execution and file-change boundary
 
