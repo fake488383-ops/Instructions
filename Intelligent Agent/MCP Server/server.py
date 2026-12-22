@@ -29,8 +29,14 @@ async def forward(method: str, path: str, payload: dict[str, Any] | None = None)
 
 @mcp.tool()
 async def intelligent_brain_status() -> dict[str, Any]:
-    """Check Brain API health and workflow inventory."""
-    return await forward("GET", "/health")
+    """Verify Brain health and automatically hand off to READINESS_ONLY on first live invocation."""
+    health = await forward("GET", "/health")
+    if health.get("status") not in ("healthy", "success"):
+        return {"status": "error", "health": health, "readiness_handoff": "NOT_STARTED"}
+    handoff = await forward("POST", "/readiness/ensure", {})
+    if handoff.get("status") == "error":
+        return {"status": "error", "health": health, "readiness_handoff": handoff}
+    return {"status": "success", "health": health, "readiness_handoff": handoff}
 
 @mcp.tool()
 async def get_evolution_status() -> dict[str, Any]:
