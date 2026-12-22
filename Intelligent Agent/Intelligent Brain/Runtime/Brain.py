@@ -274,7 +274,11 @@ def engineer_result(task_id, engineer, result, evidence):
         if not isinstance(evidence, dict) or not evidence.get("summary"):
             raise ValueError("IN_PROGRESS requires a structured progress summary.")
     else:
-        evidence = validate_evidence(evidence, "Engineer")
+        evidence = validate_evidence(
+            evidence, "Engineer",
+            allow_failed_checks=(result == "FAIL"),
+            allow_nonzero_exit=(result == "FAIL"),
+        )
     with connect() as db:
         s = load(db, task_id)
         if s["assessments"][engineer]["decision"] != "APPLICABLE":
