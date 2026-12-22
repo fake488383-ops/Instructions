@@ -6,9 +6,9 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 
 | Tool | Purpose |
 |---|---|
-| intelligent_brain_status | Verify Brain API health and fixed Engineer inventory. |
-| create_readiness_plan | Start a persisted READINESS_ONLY run without creating a development task. |
-| get_readiness_next | Return one next readiness action or recovery/blocker state. |
+| intelligent_brain_status | Verify Brain API health and automatically create/resume the READINESS_ONLY run. |
+| create_readiness_plan | Explicitly create a fresh READINESS_ONLY run when a deliberate reset is required. |
+| get_readiness_next | Return all dependency-ready actions in a parallel wave plus any owner-routed recovery state. |
 | get_readiness_status | Read readiness gate, all check attempts and full evidence history. |
 | record_runtime_check | Persist actual host-observed readiness evidence. |
 | submit_task | Create a normal development task and dispatch 25 assessments. |
@@ -22,6 +22,8 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | request_tool | Validate a pinned package request and return a Kilo Code host-installation contract for the shared Tools folder. |
 | retry_tool_install | Return a fresh host-installation contract after a failed or interrupted host attempt. |
 | submit_tool_install_result | Submit Kilo Code's actual installation, version, invocation and artifact evidence; Brain registers only verified results. |
+| record_tool_usage | Record an Engineer/Agent's actual invocation of a verified shared tool. |
+| get_tool_cleanup_plan | Run Brain-owned 30-day inactivity cleanup and report removed/retained tools. |
 | get_tool_registry | List centrally installed tools. |
 | get_tool_request_status | Read a tool request and installation history. |
 
@@ -43,15 +45,19 @@ Install only declared dependencies when missing:
 
 ## Readiness tools
 
-After live MCP handshake, `tools/list`, and a successful `intelligent_brain_status` invocation, the client MUST immediately call `create_readiness_plan` exactly once for this startup run. This is a mandatory automatic handoff, not an optional next step. Do not stop after printing the connection completion report, ask the user whether to continue, or wait for another prompt.
+After live MCP handshake and `tools/list`, the client MUST invoke `intelligent_brain_status`. That successful invocation automatically calls the Brain's idempotent `/readiness/ensure` endpoint and creates or resumes the active READINESS_ONLY run. Do not call `create_readiness_plan` again for the same startup. Do not stop after the connection report, ask the user whether to continue, or wait for another prompt.
 
-Then continuously call `get_readiness_next`, execute exactly the returned authorized host action, persist its actual observed result with `record_runtime_check`, and call `get_readiness_status` followed by `get_readiness_next` again. Continue through Brain verification, all 25 read-only Engineer inspections, tests, recoverable diagnosis/repair/retest and independent QA until Brain returns `READY`, a proven external blocker, or a genuine approval-required unsafe action. `ACTION_REQUIRED` and `RECOVERY_REQUIRED` are continuation states, not reasons to stop. Never start product development during `READINESS_ONLY`. A tool listing is not proof that Brain runtime or the host workflow is healthy.
+Then continuously call `get_readiness_next`. Execute every item in its `PARALLEL_WAVE` concurrently when its dependencies permit, and submit each result separately through `record_runtime_check`. The dispatcher tracks dispatched checks and rejects evidence for checks outside the current wave. Failed checks trigger owner-routed recovery while unrelated checks continue; successful checks remain preserved and are not rerun without a relevant change. Call `get_readiness_status` and `get_readiness_next` until Brain returns `READY`, a proven external blocker, or a genuine approval-required unsafe action. `ACTION_REQUIRED` and `RECOVERY_REQUIRED` are continuation states, not reasons to stop. Never start product development during `READINESS_ONLY`. A tool listing is not proof that Brain runtime or the host workflow is healthy.
 
-The 25-Engineer readiness check requires one parallel-broadcast dispatch and 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED. A separate evolution probe requires all 25 Engineers to demonstrate capability-gap discovery and validation through a non-persistent dry run or evidence-backed NO_GAP result. Every Engineer also reports tool_needs, including an explicit empty list when no additional tool is needed.
+The canonical identity `Geospatial Engineer` maps to the physical folder `Geospatial Systems Engineer`; reports and MCP identities always use the canonical name. The 25-Engineer readiness check requires one parallel-broadcast dispatch and 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED. A separate evolution probe requires all 25 Engineers to demonstrate capability-gap discovery and validation through a non-persistent dry run or evidence-backed NO_GAP result. Every Engineer also reports tool_needs, including an explicit empty list when no additional tool is needed.
 
 Tool readiness is Engineer-driven: Brain reuses available tools and validates only missing task-relevant requests. `request_tool` returns a persisted execution contract; Kilo Code executes the pinned wheel-only pip command and installs all package files directly into `Intelligent Agent/Tools/<tool-id>/`. Kilo Code verifies the installed version and a real import/invocation, creates the tool manifest, and calls `submit_tool_install_result` with actual command, exit code, path, version, invocation and artifact evidence. Brain never executes pip or host commands and registers the tool only after validating that evidence. Do not install a global preselected tool bundle.
 
-QA Automation runs relevant automated framework and product tests. QA Testing independently performs manual functional/application verification. If the project contains a relevant desktop application and a runnable EXE/build target, QA Testing must launch the actual application when safe and permitted, then manually verify startup, UI, key controls and task-relevant end-to-end user workflows. It records the exact executable/target, launch result, checks and evidence. If no desktop EXE exists but another relevant testable target is available, QA Testing verifies that target manually. `NOT_APPLICABLE` is reserved for cases with no relevant testable target; a discovered EXE that cannot safely or successfully launch must be reported with its exact blocker/failure evidence, never marked PASS. Framework tests remain separately required.
+For PASS on MCP connection, workspace environment and 25-Engineer activation, readiness evidence must include `host_execution` with the actual executor, session_id, commands and inspectable artifacts. Evidence uses a JSON object with non-empty `summary`, non-empty `artifacts` list and optional object-valued `details`; validation errors identify the missing field and expected shape. QA Automation runs relevant automated framework and product tests. QA Testing independently performs manual functional/application verification. If the project contains a relevant desktop application and a runnable EXE/build target, QA Testing must launch the actual application when safe and permitted, then manually verify startup, UI, key controls and task-relevant end-to-end user workflows. It records the exact executable/target, launch result, checks and evidence. If no desktop EXE exists but another relevant testable target is available, QA Testing verifies that target manually. `NOT_APPLICABLE` is reserved for cases with no relevant testable target; a discovered EXE that cannot safely or successfully launch must be reported with its exact blocker/failure evidence, never marked PASS. Framework tests remain separately required.
+
+## Parallelism, targeted recovery and evidence reuse
+
+Readiness checks are dependency-aware: checks with satisfied prerequisites are returned together in one parallel wave. The Brain never serializes unrelated checks. A failed check is retried only by its owner after diagnosis; successful unrelated checks remain PASS. A dependency failure holds only its downstream checks. Live MCP, host permissions, Engineer activation and QA execution evidence must be fresh for every startup and are never treated as cached PASS. Reusable intermediate analysis may be reused only when its source revision, environment fingerprint and relevant tool/dependency versions are identical; a cache hit never replaces a required live check.
 
 ## Failure ownership and recovery
 
