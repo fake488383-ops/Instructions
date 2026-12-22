@@ -680,7 +680,6 @@ def report(task_id):
         "task": state["task"],
         "status": state["status"],
         "completion_table": rows,
-        "history": state["history"],
         "final_report_requirement": {
             "required": True,
             "generator": "Intelligent Agent",
