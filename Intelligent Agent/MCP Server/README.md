@@ -19,7 +19,7 @@ AI Agent → MCP Server → Intelligent Brain → 25 Engineers → QA → final 
 
 ## Workflow contract
 
-Intelligent Brain dispatches the task to all 25 Engineers. No implementation is permitted until 25/25 assessments are recorded. Only accepting domain Engineers implement, execute and self-test. QA Automation then performs final automated verification, followed by QA Testing's independent verification. TASK_PASS requires both QA approvals with evidence.
+Intelligent Brain dispatches the task to all 25 Engineers. Every Engineer submits APPLICABLE, REVIEW_ONLY or NOT_APPLICABLE. No implementation is permitted until 25/25 assessments are recorded. APPLICABLE Domain Engineers submit their own planned_files and execution_dependencies. Intelligent Agent coordinates those plans and requests individual READY_TO_START clearances; independent deliverables may run in parallel, while dependent work waits for prerequisites to PASS. Only cleared APPLICABLE Domain Engineers implement and self-test. QA Automation then performs final automated verification, followed by QA Testing's independent verification. TASK_PASS requires both QA approvals with evidence. Performance Engineer assesses performance implications on every development task.
 
 ## Requirements and setup
 
