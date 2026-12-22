@@ -1,4 +1,5 @@
 """Unit tests for the evidence-gated Brain self-evolution lifecycle."""
+import hashlib
 import importlib.util
 import tempfile
 import unittest
@@ -13,8 +14,13 @@ class EvolutionManagerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         root = Path(self.temp.name)
-        manager.DB_PATH = root / "brain_evolution.sqlite3"
+        manager.BRAIN_DIR = root
+        manager.DB_PATH = root / "Runtime" / "brain_evolution.sqlite3"
         manager.REGISTRY_PATH = root / "Capabilities" / "Registry.json"
+        self.capability_source = root / "Autonomous Evolution" / "Capabilities" / "TestCapability.py"
+        self.capability_source.parent.mkdir(parents=True, exist_ok=True)
+        self.capability_source.write_text('CAPABILITY = "TestCapability"\\nDOMAIN = "Intelligent Brain"\\ndef run():\\n    return {"ok": True}\\n', encoding="utf-8")
+        self.source_hash = hashlib.sha256(self.capability_source.read_bytes()).hexdigest()
         self.proposal = manager.propose_capability(
             "TestCapability", "Evidence-backed gap", "Adds a verified test capability",
             "Backend Engineer", ["Intelligent Agent/Intelligent Brain/Autonomous Evolution/Capabilities/TestCapability.py"],
@@ -85,8 +91,8 @@ class EvolutionManagerTests(unittest.TestCase):
 
     def test_cannot_integrate_before_both_qa_pass(self):
         request_id = self._advance_to_qa()
-        manifest = {"name": "TestCapability", "module": "capability", "version": "1.0.0",
-                    "entrypoint": "run", "test_command": "python -m unittest", "source_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
+        manifest = {"name": "TestCapability", "module": "Autonomous Evolution/Capabilities/TestCapability.py", "version": "1.0.0",
+                    "entrypoint": "run", "test_command": "python -m unittest", "source_hash": self.source_hash}
         with self.assertRaises(ValueError):
             manager.integrate(request_id, manifest)
 
