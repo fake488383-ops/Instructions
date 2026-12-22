@@ -16,7 +16,7 @@ Also include `engineer_name`, unique `execution_id`, evidence, checks for profil
 Each of the 25 reports also carries two readiness-only fields:
 
 - `evolution_probe`: `status` is `PASS` or evidence-backed `NO_GAP`; include the discovery/validation `method`, inspectable `evidence`, and `persistent_changes: []`. This is a non-persistent dry-run proving the Engineer can inspect its own capability gaps and validate a proposed improvement path. Do not mutate product files, permanent capabilities, instructions or permissions during READINESS_ONLY.
-- `tool_needs`: an explicit list of genuinely required tools, or an empty list. For each need, include the Engineer requester, task/domain reason, exact package and pinned version when it is a managed Python package. Brain reuses existing tools and installs only missing justified tools in the shared Tools folder; the connected IDE Agent must verify actual invocation before the tool is considered ready.
+- `tool_needs`: an explicit list of genuinely required tools, or an empty list. Each need includes a unique `tool_id`, task/domain `reason`, and exact `package` plus pinned `version` for a managed Python package. Host tools identify their actual host capability and version where available. Brain deduplicates shared requests. Brain reuses existing tools and installs only missing justified tools in the shared Tools folder; the connected IDE Agent must verify actual invocation before the tool is considered ready.
 
 The 25 Engineer activation check, evolution-probe check and tool-needs check are separate evidence gates. All three require 25 unique canonical Engineer reports. A successful dispatch request alone does not prove activation; each individual report and observable broadcast evidence are required.
 
