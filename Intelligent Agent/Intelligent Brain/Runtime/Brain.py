@@ -115,6 +115,7 @@ def start(task, project_root=""):
         "project_root": project_root if isinstance(project_root, str) else "",
         "status": "ASSESSMENT_PENDING", "created_at": stamp, "updated_at": stamp,
         "assessments": {n: {"decision": "PENDING"} for n in ENGINEERS},
+        "clearances": {n: {"status": "NOT_READY"} for n in DOMAIN_ENGINEERS},
         "engineer_results": {},
         "qa": {n: {"status": "PENDING", "runs": []} for n in (QA_AUTO, QA_TEST)},
         "repair_owner": None, "history": [{"event": "TASK_CREATED", "at": stamp}],
@@ -128,22 +129,38 @@ def start(task, project_root=""):
         "dispatch": [{
             "engineer": n, "phase": "INDEPENDENT_ASSESSMENT",
             "instruction": (
-                "Assess independently within your domain. ACCEPT only in-domain work; "
-                "otherwise REJECT with reason. ACCEPT requires exact scope, risks and "
-                "dependencies. Do not implement during assessment."
+                "Assess independently. Submit exactly one decision: APPLICABLE, REVIEW_ONLY, "
+                "or NOT_APPLICABLE, with a clear reason. Every APPLICABLE Domain Engineer "
+                "must submit its own technical_plan containing non-empty planned_files and "
+                "execution_dependencies. Performance Engineer must assess performance on "
+                "every development task. QA Engineers assess QA scope but never implement "
+                "product code. Do not implement during assessment."
             )
         } for n in ENGINEERS],
     }
 
 
-def assessment(task_id, engineer, decision, reason, scope="", findings=None, risks=None, dependencies=None, recommendations=None):
+def assessment(task_id, engineer, decision, reason, scope="", findings=None, risks=None, dependencies=None, recommendations=None, technical_plan=None):
     decision = decision.upper() if isinstance(decision, str) else ""
-    if engineer not in ENGINEERS or decision not in ("ACCEPT", "REJECT"):
-        raise ValueError("Invalid Engineer or decision.")
+    if engineer not in ENGINEERS or decision not in ("APPLICABLE", "REVIEW_ONLY", "NOT_APPLICABLE"):
+        raise ValueError("Decision must be APPLICABLE, REVIEW_ONLY or NOT_APPLICABLE.")
     if not isinstance(reason, str) or not reason.strip():
         raise ValueError("Assessment reason is required.")
-    if decision == "ACCEPT" and (not isinstance(scope, str) or not scope.strip()):
-        raise ValueError("ACCEPT requires explicit in-domain scope.")
+    if decision in ("APPLICABLE", "REVIEW_ONLY") and (not isinstance(scope, str) or not scope.strip()):
+        raise ValueError(decision + " requires explicit in-domain scope.")
+    plan = None
+    if decision == "APPLICABLE" and engineer in DOMAIN_ENGINEERS:
+        if not isinstance(technical_plan, dict):
+            raise ValueError("APPLICABLE Domain Engineer requires its own technical_plan.")
+        files = technical_plan.get("planned_files")
+        deps = technical_plan.get("execution_dependencies")
+        if not isinstance(files, list) or not files or not all(isinstance(x, str) and x.strip() for x in files):
+            raise ValueError("technical_plan.planned_files must be a non-empty list.")
+        if not isinstance(deps, list) or any(not isinstance(x, str) or x not in DOMAIN_ENGINEERS for x in deps):
+            raise ValueError("technical_plan.execution_dependencies must list valid Domain Engineer names.")
+        if engineer in deps or len(set(deps)) != len(deps):
+            raise ValueError("Dependencies cannot include self or duplicates.")
+        plan = {"planned_files": list(dict.fromkeys(files)), "execution_dependencies": deps}
     details = {"findings": findings or [], "risks": risks or [], "dependencies": dependencies or [], "recommendations": recommendations or []}
     if any(not isinstance(v, list) or any(not isinstance(x, str) or not x.strip() for x in v) for v in details.values()):
         raise ValueError("Findings, risks, dependencies and recommendations must be lists of non-empty strings.")
@@ -158,17 +175,54 @@ def assessment(task_id, engineer, decision, reason, scope="", findings=None, ris
             "scope": scope.strip() if isinstance(scope, str) else "", **details, "at": now()
         }
         count = sum(x["decision"] != "PENDING" for x in s["assessments"].values())
-        accepted = [n for n, x in s["assessments"].items() if x["decision"] == "ACCEPT"]
+        applicable = [n for n in DOMAIN_ENGINEERS if s["assessments"][n]["decision"] == "APPLICABLE"]
+        if plan is not None:
+            s["assessments"][engineer]["technical_plan"] = plan
         if count == 25:
-            s["status"] = "IMPLEMENTATION_READY" if accepted else "BLOCKED_NO_APPLICABLE_ENGINEER"
+            s["status"] = "IMPLEMENTATION_READY" if applicable else "BLOCKED_NO_APPLICABLE_ENGINEER"
             s["history"].append({"event": "ASSESSMENT_GATE_CLOSED",
-                                 "accepted": accepted, "at": now()})
+                                 "applicable": applicable, "at": now()})
         save(db, s)
         return {
             "assessment_count": count, "required": 25, "remaining": 25-count,
             "status": s["status"],
-            "implementation_dispatch": accepted if count == 25 else [],
+            "implementation_dispatch": applicable if count == 25 else [],
+            "decision_colors": {"APPLICABLE": "green", "REVIEW_ONLY": "blue", "NOT_APPLICABLE": "grey"},
         }
+
+
+def authorize_deliverable(task_id, engineer):
+    """Record per-domain READY_TO_START only after all 25 assessments and dependency checks."""
+    if engineer not in DOMAIN_ENGINEERS:
+        raise ValueError("Only Domain Engineers can receive implementation clearance.")
+    with connect() as db:
+        s = load(db, task_id)
+        if sum(x["decision"] != "PENDING" for x in s["assessments"].values()) != 25:
+            raise ValueError("25/25 assessment gate is not complete.")
+        assessment_record = s["assessments"][engineer]
+        if assessment_record["decision"] != "APPLICABLE":
+            raise ValueError("Only APPLICABLE Domain Engineers can receive clearance.")
+        plan = assessment_record.get("technical_plan") or {}
+        dependencies = plan.get("execution_dependencies", [])
+        waiting = [name for name in dependencies
+                   if s["engineer_results"].get(name, {}).get("status") != "PASS"]
+        if waiting:
+            s["clearances"][engineer] = {"status": "WAITING_DEPENDENCY", "waiting_for": waiting, "at": now()}
+            save(db, s)
+            return {"status": "WAITING_DEPENDENCY", "waiting_for": waiting, "color": "yellow"}
+        files = set(plan.get("planned_files", []))
+        for other in DOMAIN_ENGINEERS:
+            if other == engineer or s["assessments"][other]["decision"] != "APPLICABLE":
+                continue
+            other_plan = s["assessments"][other].get("technical_plan") or {}
+            overlap = files.intersection(other_plan.get("planned_files", []))
+            if overlap:
+                raise ValueError("Planned file ownership conflict with " + other + ": " + ", ".join(sorted(overlap)))
+        s["clearances"][engineer] = {"status": "READY_TO_START", "at": now()}
+        s["status"] = "IMPLEMENTATION_IN_PROGRESS"
+        s["history"].append({"event": "READY_TO_START", "engineer": engineer, "at": now()})
+        save(db, s)
+        return {"status": "READY_TO_START", "engineer": engineer, "color": "green"}
 
 
 def engineer_result(task_id, engineer, result, evidence):
@@ -182,8 +236,10 @@ def engineer_result(task_id, engineer, result, evidence):
         evidence = validate_evidence(evidence, "Engineer")
     with connect() as db:
         s = load(db, task_id)
-        if s["assessments"][engineer]["decision"] != "ACCEPT":
-            raise ValueError("Engineer did not ACCEPT this domain assignment.")
+        if s["assessments"][engineer]["decision"] != "APPLICABLE":
+            raise ValueError("Engineer is not APPLICABLE for implementation.")
+        if s["clearances"][engineer]["status"] != "READY_TO_START":
+            raise ValueError("Engineer has no READY_TO_START clearance. Check dependencies first.")
         if s["status"] not in (
             "IMPLEMENTATION_READY", "IMPLEMENTATION_IN_PROGRESS", "REPAIR_REQUIRED"
         ):
@@ -196,12 +252,13 @@ def engineer_result(task_id, engineer, result, evidence):
         s["history"].append({"event": "ENGINEER_" + result, "engineer": engineer, "at": now()})
         if result == "FAIL":
             s["repair_owner"], s["status"] = engineer, "REPAIR_REQUIRED"
+            s["clearances"][engineer] = {"status": "READY_TO_START", "repair": True, "at": now()}
         elif result == "IN_PROGRESS":
             s["status"] = "IMPLEMENTATION_IN_PROGRESS"
         else:
             s["repair_owner"] = None
-            accepted = [n for n in DOMAIN_ENGINEERS if s["assessments"][n]["decision"] == "ACCEPT"]
-            if all(s["engineer_results"].get(n, {}).get("status") == "PASS" for n in accepted):
+            applicable = [n for n in DOMAIN_ENGINEERS if s["assessments"][n]["decision"] == "APPLICABLE"]
+            if all(s["engineer_results"].get(n, {}).get("status") == "PASS" for n in applicable):
                 # Any repair invalidates both previous QA approvals.
                 for q in (QA_AUTO, QA_TEST):
                     s["qa"][q]["status"] = "PENDING"
@@ -233,10 +290,11 @@ def qa_result(task_id, engineer, result, evidence, defect_owner=""):
         s["qa"][engineer]["status"] = result
         if result == "FAIL":
             if defect_owner not in DOMAIN_ENGINEERS or (
-                s["assessments"][defect_owner]["decision"] != "ACCEPT"
+                s["assessments"][defect_owner]["decision"] != "APPLICABLE"
             ):
                 raise ValueError("QA FAIL requires an ACCEPTed domain Engineer as repair owner.")
             s["repair_owner"], s["status"] = defect_owner, "REPAIR_REQUIRED"
+            s["clearances"][defect_owner] = {"status": "READY_TO_START", "repair": True, "at": now()}
             s["history"].append({
                 "event": "QA_FAIL_REPAIR_ASSIGNED", "qa_engineer": engineer,
                 "repair_owner": defect_owner, "at": now()
@@ -262,12 +320,15 @@ def status(task_id):
 def report(task_id):
     state = status(task_id)
     received = sum(x["decision"] != "PENDING" for x in state["assessments"].values())
-    accepted = [n for n, x in state["assessments"].items() if x["decision"] == "ACCEPT"]
-    rejected = [n for n, x in state["assessments"].items() if x["decision"] == "REJECT"]
+    applicable = [n for n, x in state["assessments"].items() if x["decision"] == "APPLICABLE"]
+    review_only = [n for n, x in state["assessments"].items() if x["decision"] == "REVIEW_ONLY"]
+    not_applicable = [n for n, x in state["assessments"].items() if x["decision"] == "NOT_APPLICABLE"]
     rows = [
         {"item": "Assessment gate", "result": f"{received}/25", "status": "PASS" if received == 25 else "PENDING"},
-        {"item": "Accepted domain Engineers", "result": accepted, "status": "RECORDED" if received == 25 else "PENDING"},
-        {"item": "Rejected Engineers", "result": rejected, "status": "RECORDED" if received == 25 else "PENDING"},
+        {"item": "APPLICABLE", "result": applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "green"},
+        {"item": "REVIEW_ONLY", "result": review_only, "status": "RECORDED" if received == 25 else "PENDING", "color": "blue"},
+        {"item": "NOT_APPLICABLE", "result": not_applicable, "status": "RECORDED" if received == 25 else "PENDING", "color": "grey"},
+        {"item": "Implementation clearances", "result": state.get("clearances", {}), "status": "RECORDED"},
         {"item": "Engineer implementation", "result": state["engineer_results"], "status": "RECORDED"},
         {"item": "QA Automation", "result": state["qa"][QA_AUTO]["status"], "status": state["qa"][QA_AUTO]["status"]},
         {"item": "QA Testing", "result": state["qa"][QA_TEST]["status"], "status": state["qa"][QA_TEST]["status"]},
@@ -290,6 +351,10 @@ def main():
     x.add_argument("--scope", default="")
     for k in ("findings", "risks", "dependencies", "recommendations"):
         x.add_argument("--" + k, default="[]")
+    x.add_argument("--technical-plan", default="null")
+    x = sub.add_parser("authorize")
+    x.add_argument("--task-id", required=True)
+    x.add_argument("--engineer", required=True)
     x = sub.add_parser("engineer-result")
     for k in ("task-id", "engineer", "result", "evidence"):
         x.add_argument("--" + k, required=True)
@@ -306,7 +371,9 @@ def main():
         elif a.cmd == "assessment":
             out = assessment(a.task_id, a.engineer, a.decision, a.reason, a.scope,
                 json.loads(a.findings), json.loads(a.risks), json.loads(a.dependencies),
-                json.loads(a.recommendations))
+                json.loads(a.recommendations), json.loads(a.technical_plan))
+        elif a.cmd == "authorize":
+            out = authorize_deliverable(a.task_id, a.engineer)
         elif a.cmd == "engineer-result":
             out = engineer_result(a.task_id, a.engineer, a.result, json.loads(a.evidence))
         elif a.cmd == "qa-result":
