@@ -43,9 +43,9 @@ It must inspect its own current state, capability interfaces, task evidence, and
 8. Require fresh evidence and re-audit after repair.
 9. Report completion only after every mandatory gate passes.
 
-### READINESS_ONLY — automatic startup
+### READINESS_ONLY — explicit `Follow AGENTS.md` trigger
 
-READINESS_ONLY starts automatically when the connected IDE AI Agent opens/starts a workspace session or receives its first project task; the user does not need to say `Follow AGENTS.md` or another trigger phrase. The connected IDE AI Agent establishes the live MCP connection and invokes `intelligent_brain_status`, which idempotently creates or resumes the readiness run. Brain then coordinates the complete fixed readiness baseline plus Engineer-discovered domain checks.
+READINESS_ONLY starts only after the user explicitly instructs the connected IDE AI Agent to `Follow AGENTS.md` (or clearly asks it to follow the repository instructions). Workspace open, session start, and unrelated first tasks do not trigger readiness. After the trigger, the IDE AI Agent establishes the live MCP connection and invokes `intelligent_brain_status`, which idempotently creates or resumes the readiness run. Brain then coordinates the complete fixed readiness baseline plus Engineer-discovered domain checks.
 
 Brain verifies its own runtime, internal capabilities, gates, monitoring and recovery ownership. All 25 Engineers activate in parallel and independently inspect the actual VS Code project read-only within their own domains, then submit 25 individually attributable reports. QA Automation independently runs relevant automated suites; QA Testing independently discovers and manually verifies the actual runnable application/project target where one exists. Brain validates report identity, structure, evidence and gate state; it does not perform project architecture, dependency, security, source, build or application analysis. The readiness baseline also requires end-to-end integration evidence across MCP, Brain, Agent, all Engineer reports and both QA reports, plus isolated controlled recovery drills for a project defect and a system failure.
 
