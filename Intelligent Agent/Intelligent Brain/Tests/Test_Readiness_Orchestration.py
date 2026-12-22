@@ -119,6 +119,35 @@ class ReadinessOrchestrationTests(unittest.TestCase):
             persisted = json.loads(row["state_json"])
         self.assertEqual(persisted["checks"][0]["attempts"], "corrupt")
 
+
+    def test_brain_evolution_accepts_canonical_nested_evidence_metadata(self):
+        brain.readiness_plan()
+        with brain.connect() as db:
+            state = brain._active_readiness(db)
+            state["dispatched"] = ["brain_autonomous_evolution"]
+            brain._save_readiness(db, state)
+
+        result = brain.record_runtime_check(
+            "brain_autonomous_evolution",
+            "PASS",
+            {
+                "summary": "Autonomous Evolution manager and dry-run probe verified.",
+                "artifacts": ["artifacts/evolution-probe.log"],
+                "details": {
+                    "evolution_manager_status": "AVAILABLE",
+                    "test_suite_status": "PASS",
+                    "evolution_mcp_tools_verified": True,
+                    "brain_evolution_probe": {
+                        "status": "PASS",
+                        "method": "Non-persistent discovery and proposal dry run",
+                        "evidence": ["artifacts/evolution-probe.log"],
+                        "persistent_changes": [],
+                    },
+                },
+            },
+        )
+        self.assertEqual(result["check_status"], "PASS")
+
     def test_mcp_pass_requires_real_client_handshake_evidence(self):
         brain.readiness_plan()
         brain.readiness_next()
