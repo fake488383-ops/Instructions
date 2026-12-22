@@ -93,7 +93,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = Brain.assessment(parts[1], data.get("engineer", ""),
                     data.get("decision", ""), data.get("reason", ""), data.get("scope", ""),
                     data.get("findings"), data.get("risks"), data.get("dependencies"),
-                    data.get("recommendations"))
+                    data.get("recommendations"), data.get("technical_plan"))
+            elif len(parts) == 3 and parts[0] == "tasks" and parts[2] == "authorize":
+                result = Brain.authorize_deliverable(parts[1], data.get("engineer", ""))
             elif len(parts) == 3 and parts[0] == "tasks" and parts[2] == "engineer-results":
                 result = Brain.engineer_result(parts[1], data.get("engineer", ""),
                     data.get("result", ""), data.get("evidence"))
