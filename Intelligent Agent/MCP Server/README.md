@@ -19,8 +19,9 @@ MCP Server is the thin stdio gateway between a compatible IDE AI client and Inte
 | submit_system_recovery_result | Record host-executed progress/result for Brain-owned infrastructure recovery. |
 | get_task_status | Read task state. |
 | get_task_report | Read Task Final Report and consolidated evidence needed for its exact sections. |
-| request_tool | Request a pinned Python package; Brain installs it into the shared Tools folder. |
-| retry_tool_install | Retry a failed Brain-managed installation. |
+| request_tool | Validate a pinned package request and return a Kilo Code host-installation contract for the shared Tools folder. |
+| retry_tool_install | Return a fresh host-installation contract after a failed or interrupted host attempt. |
+| submit_tool_install_result | Submit Kilo Code's actual install, version, invocation and artifact evidence; Brain registers only verified results. |
 | get_tool_registry | List centrally installed tools. |
 | get_tool_request_status | Read a tool request and installation history. |
 
@@ -56,12 +57,12 @@ MCP Server remains a passive gateway and never repairs, orchestrates or decides 
 
 ## Boundary
 
-MCP Server contains no orchestration or installation logic. Brain stores and validates workflow state/evidence and owns the supported shared-tool installation operation. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
+MCP Server contains no orchestration or installation logic. Brain validates tool requests, issues host-installation contracts, validates returned evidence and registers verified tools. Kilo Code performs package installation and all host commands. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
 
 
 ## Shared Tools library
 
-Tool requests are routed to Intelligent Brain through `request_tool`. Brain validates the package/version/requester and performs the pip wheel-only installation into `Intelligent Agent/Tools/<tool-id>/`. MCP Server only forwards the request and registry/status calls; it never installs packages or owns tool-management state.
+Tool requests are routed to Intelligent Brain through `request_tool`. Brain validates the package/version/requester and returns a pinned wheel-only host-install contract. Kilo Code executes the command and installs every package file directly into `Intelligent Agent/Tools/<tool-id>/`, verifies the installed version and a real invocation, creates `intelligent-tool.json`, and submits evidence through `submit_tool_install_result`. Brain registers only evidence-verified tools. MCP Server only forwards requests/results and registry/status calls; it never installs packages or owns tool-management state.
 
 
 ## Autonomous Evolution forwarding tools
@@ -86,9 +87,9 @@ The Brain API owns persistence, 25/25 assessment enforcement, evidence validatio
 
 ## READINESS_ONLY, Engineer broadcast aur contextual QA
 
-MCP Server sirf requests forward karta hai. Brain ke readiness loop mein 25 Engineers aik parallel broadcast se activate hote hain; unke individual inspection, evolution dry-run/NO_GAP aur tool-needs reports Brain ko submit hoti hain. Tool installation Brain ke shared Tools workflow ka hissa hai; MCP Server khud install nahi karta. Tool PASS ke liye actual invocation evidence zaroori hai.
+MCP Server sirf requests forward karta hai. Brain ke readiness loop mein 25 Engineers aik parallel broadcast se activate hote hain; unke individual inspection, evolution dry-run/NO_GAP aur tool-needs reports Brain ko submit hoti hain. Tool request Brain validate karta hai; Kilo Code shared `Tools/<tool-id>/` folder mein install aur invocation verify karta hai; Brain evidence ke baad registry update karta hai. MCP Server khud install nahi karta. Tool PASS ke liye actual invocation evidence zaroori hai.
 
-READINESS_ONLY product development nahi hai. Empty project par QA Testing complete discovery ke baad NOT_APPLICABLE de sakta hai. Kisi particular EXE ko launch karna ya tamam discovered targets launch karna mandatory nahi; QA Testing actual project context ke mutabiq verification select karta hai. QA Automation framework test suites ko independently run karta hai.
+READINESS_ONLY product development nahi hai. Empty project par QA Testing complete discovery ke baad NOT_APPLICABLE de sakta hai. Agar relevant desktop application ka runnable EXE/build target ho to QA Testing usay launch karke manually startup, UI aur relevant workflows verify karega jab safe aur permitted ho. Agar target na ho ya launch genuinely unsafe/unavailable/irrelevant ho to complete discovery evidence aur reason report karega. QA Automation framework test suites ko independently run karta hai.
 
 Readiness complete hone ke baad hi user ka explicit development task normal 25/25 assessment, applicable-owner implementation, Engineer self-tests, independent QA Automation/QA Testing aur Brain final report workflow start karta hai.
 
