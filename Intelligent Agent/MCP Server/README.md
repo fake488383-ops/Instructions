@@ -12,7 +12,7 @@ AI Agent → MCP Server → Intelligent Brain → 25 Engineers → QA → final 
 |---|---|
 | \`intelligent_brain_status\` | Check Brain API and workflow-controller health. |
 | \`submit_task\` | Create a task and receive assessment dispatch instructions for all 25 Engineers. |
-| \`submit_engineer_assessment\` | Record one Engineer's ACCEPT/REJECT decision, reason and scope. |
+| \`submit_engineer_assessment\` | Record APPLICABLE/REVIEW_ONLY/NOT_APPLICABLE, reason, scope and Engineer-owned technical plan. |
 | \`submit_engineer_result\` | Record a domain Engineer's execution, self-test and PASS/FAIL evidence. |
 | \`submit_qa_result\` | Record final QA Automation or QA Testing result; route a defect to its owner. |
 | \`get_task_status\` | Retrieve assessments, implementation results, QA gates and task status. |
