@@ -681,6 +681,27 @@ def report(task_id):
         "status": state["status"],
         "completion_table": rows,
         "history": state["history"],
+        "final_report_requirement": {
+            "required": True,
+            "generator": "Intelligent Agent",
+            "timing": "MANDATORY_FINAL_STEP_AFTER_TASK_EXECUTION",
+            "format": "ONE_CONSOLIDATED_TASK_FINAL_REPORT_TABLE",
+            "include_all_details_in_table": True,
+            "include_actual_status_and_evidence": True,
+            "preserve_unresolved_blockers": True,
+            "no_separate_narrative_report": True,
+            "instruction": (
+                "At the end of every task execution, after implementation, repairs, retests and "
+                "applicable QA have either completed or reached a genuine blocked/stopped state, "
+                "the Intelligent Agent MUST use this report data to generate exactly one complete "
+                "Task Final Report table. Put every relevant task detail, Engineer assessment and "
+                "implementation result, QA result, repair, test evidence, changed file, blocker and "
+                "final status inside that table. Generate the table for PASS, FAIL, BLOCKED and "
+                "incomplete/stopped outcomes; never omit it and never claim unresolved work passed. "
+                "The Intelligent Agent, not the Brain, renders the final user-facing table."
+            ),
+        },
+        "history": state["history"],
         "report_data": {
             "existing_feature_sources": {
                 name: state["assessments"].get(name, {}).get("findings", [])
@@ -698,7 +719,7 @@ def report(task_id):
             "raw_engineer_results": state.get("engineer_results", {}),
             "raw_qa_results": qa_summary,
             "system_recovery": state.get("system_recovery"),
-            "reporting_contract": "Render the exact Task Final Report sections and table required by protected AGENTS.md. Derive each feature row from the actual task and evidence; mark unavailable values; never invent metrics or claim unresolved problems are solved."
+            "reporting_contract": "MANDATORY: Intelligent Agent must render exactly one consolidated Task Final Report table as the final user-facing output at the end of every task, including PASS, FAIL, BLOCKED or incomplete/stopped outcomes. All relevant details belong inside that one table. Use actual evidence, mark unavailable values, preserve unresolved blockers, never invent metrics, and do not claim unresolved problems are solved. The Brain supplies structured report data; Intelligent Agent generates and renders the table. Follow the protected AGENTS.md report content requirements without modifying AGENTS.md."
         },
     }
 
