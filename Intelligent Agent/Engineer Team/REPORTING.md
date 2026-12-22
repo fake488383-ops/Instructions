@@ -76,3 +76,13 @@ There is no fixed retry-count limit for recoverable failures. Use backoff, per-o
 If Intelligent Brain cannot start, the connected IDE AI Agent enters restricted bootstrap recovery to restore the Brain runtime through already available authorized capabilities; once restored, the Brain resumes ownership and verifies the recovery. If a required MCP/host capability, credential, administrator permission, physical resource or external service is genuinely unavailable, or further action would be unsafe, mark the affected gate BLOCKED, state the exact intervention needed and preserve all remaining work/checkpoints. This is a genuine hard blocker, not a successful completion. Never fabricate PASS, hide a failure or silently abandon the recovery loop.
 
 Failure reports remain internal control/evidence records during recovery. The user receives the final Task Final Report after all mandatory checks pass, or a truthful BLOCKED report only when a genuine hard blocker prevents further authorized progress.
+
+## Mandatory user-facing language policy
+
+- AI Agent ki tamam live user-facing communication Roman Urdu mein hogi: progress/status updates, "ab main kya kar raha hoon" narration, next-step messages, questions, explanations, errors, decisions, summaries aur final reports.
+- Har generated report, Task Final Report aur suggestion ki descriptions bhi Roman Urdu mein render hongi. Report template ya source instruction English mein ho sakti hai; us ka displayed content Roman Urdu mein hoga.
+- English sirf computer/technical content ke liye preserve karo: code, commands, paths, filenames, API/tool names, identifiers, exact error text, protocol fields aur machine-readable status tokens (misal: PASS, FAIL, READY).
+- English conversational sentences, filler words, progress headings ya explanatory text user ko directly mat dikhao. Technical output ko zaroorat par Roman Urdu mein samjhao; exact logs/commands ko unchanged rakho.
+- Engineer, Brain ya tool ka internal response English mein aaye to user ko dikhane se pehle usay Roman Urdu mein convert karo. Structured machine data aur code ko translate na karo.
+- Har user-facing response aur report render karne se pehle language check karo. Agar conversational/report text Roman Urdu mein nahi hai to pehle correct karo; technical literals unchanged rakho.
+- Yeh policy tamam Engineers, Intelligent Brain aur connected IDE AI Agent par apply hoti hai. Is policy ka scope generated/user-facing output hai, source-code ya computer language nahi.
