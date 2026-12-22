@@ -748,6 +748,24 @@ def record_runtime_check(check_id, result, evidence):
                 raise ValueError("Engineer activation reports must contain each canonical Engineer exactly once.")
             if any(x.get("activation_status") != "ACTIVATED" for x in reports):
                 raise ValueError("All 25 Engineers must report ACTIVATED for PASS.")
+            execution_ids = []
+            for item in reports:
+                inspection = item.get("inspection")
+                required_lists = ("inspected_paths", "existing_assets", "missing_items")
+                if (not isinstance(item.get("engineer_name"), str)
+                        or item["engineer_name"] != item.get("engineer")
+                        or not isinstance(item.get("execution_id"), str) or not item["execution_id"].strip()
+                        or not isinstance(inspection, dict)
+                        or not isinstance(inspection.get("domain"), str) or not inspection["domain"].strip()
+                        or any(not isinstance(inspection.get(key), list) for key in required_lists)
+                        or not isinstance(item.get("findings"), list) or not item["findings"]
+                        or any(not isinstance(item.get(key), list) for key in
+                               ("risks", "missing_requirements", "improvement_proposals", "evidence"))
+                        or not item["evidence"] or item.get("no_product_changes") is not True):
+                    raise ValueError("Every Engineer activation report requires identity, domain inspection, findings, risks, missing requirements, proposals, evidence and no-product-change confirmation.")
+                execution_ids.append(item["execution_id"])
+            if len(set(execution_ids)) != 25:
+                raise ValueError("Every Engineer activation report requires a unique execution_id.")
             if evidence.get("dispatch_mode") != "PARALLEL_BROADCAST":
                 raise ValueError("All 25 Engineers must be dispatched through one parallel broadcast.")
             if not isinstance(evidence.get("broadcast_evidence"), list) or not evidence["broadcast_evidence"]:
@@ -782,7 +800,7 @@ def record_runtime_check(check_id, result, evidence):
             if not isinstance(results, list):
                 raise ValueError("Tool installation/invocation results must be a list.")
             for item in results:
-                if (not isinstance(item, dict) or item.get("status") not in ("INSTALLED_AND_VERIFIED", "ALREADY_AVAILABLE_AND_VERIFIED")
+                if (not isinstance(item, dict) or item.get("status") not in ("INSTALLED_AND_VERIFIED", "ALREADY_AVAILABLE_AND_VERIFIED", "HOST_TOOL_VERIFIED")
                         or item.get("invocation_verified") is not True
                         or not isinstance(item.get("evidence"), list) or not item["evidence"]):
                     raise ValueError("Every requested/installed tool must have actual invocation evidence.")
