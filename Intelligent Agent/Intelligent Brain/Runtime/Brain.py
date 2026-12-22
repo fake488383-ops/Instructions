@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sqlite3
+import sys
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -124,6 +125,45 @@ def validate_evidence(value: Any, label: str, allow_failed_checks: bool = False,
     return value
 
 
+
+def validate_manual_application_launch(details, label):
+    """Require actual manual launch evidence whenever a desktop EXE target is discovered."""
+    discovery = details.get("application_discovery")
+    if not isinstance(discovery, dict) or discovery.get("complete") is not True:
+        raise ValueError(label + " requires complete application discovery evidence.")
+    targets = discovery.get("targets")
+    searched = discovery.get("searched_paths")
+    if not isinstance(targets, list) or not isinstance(searched, list) or not searched:
+        raise ValueError(label + " requires discovered targets and searched paths.")
+    desktop_targets = []
+    for target in targets:
+        if not isinstance(target, dict):
+            continue
+        path = target.get("path") or target.get("executable") or target.get("target_path") or ""
+        kind = str(target.get("kind", target.get("type", ""))).lower()
+        if (isinstance(path, str) and path.lower().endswith(".exe")) or kind in ("desktop", "desktop_app", "windows_executable", "exe"):
+            desktop_targets.append(path)
+    if not desktop_targets:
+        return {"desktop_target_found": False, "launch_required": False}
+    launch = details.get("application_launch")
+    if not isinstance(launch, dict) or launch.get("status") != "PASS":
+        raise ValueError(label + " discovered a desktop EXE; QA Testing must launch it successfully before PASS.")
+    target_path = launch.get("target_path")
+    if target_path not in desktop_targets:
+        raise ValueError(label + " launch evidence must identify one of the discovered desktop EXE targets.")
+    if not isinstance(launch.get("command"), str) or not launch["command"].strip():
+        raise ValueError(label + " launch evidence requires the actual launch command.")
+    artifacts = launch.get("artifacts")
+    if not isinstance(artifacts, list) or not artifacts or not all(isinstance(x, str) and x.strip() for x in artifacts):
+        raise ValueError(label + " launch evidence requires inspectable application/log artifacts.")
+    checks = launch.get("manual_checks")
+    if not isinstance(checks, list) or not checks or any(
+        not isinstance(item, dict) or item.get("status") != "PASS"
+        or not isinstance(item.get("name"), str) or not item["name"].strip()
+        for item in checks
+    ):
+        raise ValueError(label + " requires named PASS manual checks for the launched application.")
+    return {"desktop_target_found": True, "launch_required": True, "target_path": target_path}
 
 def validate_brain_readiness_evidence(evidence, label, required_check_ids, require_test_suites=False):
     """Require executable command results and named evidence for Brain-owned readiness gates."""
@@ -393,6 +433,11 @@ def qa_result(task_id, engineer, result, evidence, defect_owner="", defect_scope
         evidence, "QA", allow_failed_checks=(result == "FAIL"),
         allow_nonzero_exit=(result == "FAIL")
     )
+    if engineer == QA_TEST and result == "PASS":
+        details = evidence.get("details")
+        if not isinstance(details, dict):
+            raise ValueError("QA Testing PASS requires structured manual application discovery details.")
+        validate_manual_application_launch(details, "QA Testing")
     with connect() as db:
         s = load(db, task_id)
         owners = _project_repair_owners(s)
@@ -916,6 +961,7 @@ def record_runtime_check(check_id, result, evidence):
             else:
                 if assessment.get("decision") != "APPLICABLE":
                     raise ValueError("PASS requires QA Testing to identify applicable verification.")
+                validate_manual_application_launch(details, "QA Testing readiness")
                 checks = details.get("qa_checks")
                 if not isinstance(checks, list) or not checks:
                     raise ValueError("QA Testing PASS requires relevant executed QA checks.")
@@ -1138,7 +1184,7 @@ def install_tool(request_id):
         if destination.exists():
             raise ValueError("Destination already exists; refusing to overwrite existing tool files.")
         command = [
-            "python", "-m", "pip", "install", "--disable-pip-version-check",
+            sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
             "--no-input", "--only-binary=:all:", "--no-compile",
             "--target", str(destination), state["package"] + "==" + state["version"]
         ]
