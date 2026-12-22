@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import sqlite3
 import sys
 import uuid
@@ -1162,12 +1163,12 @@ def record_tool_usage(tool_id, used_by, task_id=""):
 
 
 def tool_cleanup_plan():
-    """Find tools unused for 30 days and issue safe host-removal contracts."""
+    """Brain-owned cleanup: remove verified shared tool folders after 30 days of inactivity."""
     registry = _tool_registry()
     stamp = datetime.now(timezone.utc)
-    candidates = []
-    for item in registry["tools"]:
-        if item.get("verification") != "PASS" or item.get("lifecycle_status") == "REMOVAL_PENDING":
+    removed, retained = [], []
+    for item in list(registry["tools"]):
+        if item.get("verification") != "PASS":
             continue
         last_value = item.get("last_used_at") or item.get("installed_at")
         try:
@@ -1176,28 +1177,33 @@ def tool_cleanup_plan():
                 last_used = last_used.replace(tzinfo=timezone.utc)
         except (AttributeError, TypeError, ValueError):
             item["lifecycle_status"] = "REVIEW_REQUIRED"
+            retained.append({"tool_id": item.get("tool_id"), "reason": "Invalid usage timestamp"})
             continue
         inactive_days = (stamp - last_used.astimezone(timezone.utc)).total_seconds() / 86400
         if inactive_days < 30:
             continue
         if item.get("protected") is True or item.get("required") is True or item.get("active_tasks") or item.get("dependents") or item.get("project_references"):
             item["lifecycle_status"] = "RETAINED_IN_USE_OR_PROTECTED"
+            retained.append({"tool_id": item.get("tool_id"), "reason": "Protected or referenced by active work"})
             continue
-        item["lifecycle_status"] = "REMOVAL_PENDING"
-        item["removal_requested_at"] = now()
-        item["removal_contract"] = {
-            "executor": "Connected IDE AI Agent (Kilo Code)",
-            "action": "REMOVE_TOOL_DIRECTORY",
-            "tool_id": item.get("tool_id"),
-            "target_relative_path": "Intelligent Agent/Tools/" + item.get("tool_id", ""),
-            "safety_checks": ["Confirm no active task is using this tool", "Confirm no Engineer dependency or project reference exists", "Confirm target resolves directly inside Intelligent Agent/Tools", "Remove only this tool directory; never remove Registry.json or README.md"],
-            "report_back_with": "submit_tool_cleanup_result"
-        }
-        candidates.append(item["removal_contract"])
+        tool_id = _tool_id(item.get("tool_id"))
+        target = (TOOLS_DIR / tool_id).resolve()
+        if target.parent != TOOLS_DIR.resolve() or target == TOOLS_DIR.resolve() or target.is_symlink():
+            item["lifecycle_status"] = "REVIEW_REQUIRED"
+            retained.append({"tool_id": tool_id, "reason": "Unsafe tool directory path"})
+            continue
+        if target.exists():
+            if not target.is_dir():
+                item["lifecycle_status"] = "REVIEW_REQUIRED"
+                retained.append({"tool_id": tool_id, "reason": "Tool path is not a directory"})
+                continue
+            shutil.rmtree(target)
+        removed.append({"tool_id": tool_id, "removed_path": "Intelligent Agent/Tools/" + tool_id, "inactive_days": round(inactive_days, 2), "folder_removed": not target.exists()})
+        registry["tools"] = [entry for entry in registry["tools"] if entry.get("tool_id") != tool_id]
     temp_registry = TOOLS_REGISTRY.with_suffix(".tmp")
     temp_registry.write_text(json.dumps(registry, indent=2), encoding="utf-8")
     os.replace(temp_registry, TOOLS_REGISTRY)
-    return {"status": "CLEANUP_CHECKED", "inactive_threshold_days": 30, "cleanup_candidates": candidates, "candidate_count": len(candidates), "executor": "Connected IDE AI Agent (Kilo Code)"}
+    return {"status": "CLEANUP_COMPLETED", "inactive_threshold_days": 30, "removed_tools": removed, "removed_count": len(removed), "retained_tools": retained, "brain_executed_cleanup": True}
 
 
 def submit_tool_cleanup_result(tool_id, result, evidence):
