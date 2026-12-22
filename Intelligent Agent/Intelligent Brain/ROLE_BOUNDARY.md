@@ -44,10 +44,10 @@ Brain may inspect and validate workflow metadata that it owns:
 - Whether a plan includes valid file paths and dependency declarations.
 - Dependency cycles, unresolved prerequisites and overlapping planned-file claims.
 - Evidence shape, provenance fields and gate state.
-- QA result scope and repair-owner identity.
+- QA result scope and repair-owner identity.\n- Individual activation acknowledgements and report-receipt status for each of the 25 Engineers and both QA roles.
 - Tool request metadata and actual invocation evidence.
 
-This is workflow validation, not project architecture analysis. Any actual project source, folder layout, build definition, application behavior or architecture inspection belongs to the relevant Engineer or QA owner.
+This is workflow validation, not project architecture analysis. Any actual project source, folder layout, build definition, application behavior or architecture inspection belongs to the relevant Engineer or QA owner. QA Testing owns project/build/application discovery; QA Automation owns automation strategy and automated checks. Brain validates submitted evidence structure and consistency only, and returns incomplete/contradictory reports to their owners rather than performing the missing project inspection.
 
 ## 4. Tool discovery and installation boundary
 
@@ -86,10 +86,10 @@ Brain must not:
 - Claim a command, installation, test, repair or application launch happened without host-observed evidence.
 - Treat MCP tool discovery as proof that Brain runtime or the full system is healthy.
 
-## 8. Completion and audit
+## 8. Activation and recovery proof\n\nA dispatch request, Engineer folder, MCP tool listing, or aggregate response count is not proof that an Engineer is live and activated. Readiness requires one individually attributable activation acknowledgement and domain/readiness report from each of the exactly 25 Engineers, plus separate reports from QA Automation and QA Testing. Development assessment completion (25/25) is a separate gate from readiness activation.\n\nIf Brain or MCP becomes unavailable, the connected IDE AI Agent may use only an already available, authorized host-side bootstrap route to restore the internal service. Brain must verify the restored API, MCP handshake and actual tool invocation after it returns. If no alternate route or permission exists, preserve the checkpoint and report the exact blocker; do not claim self-recovery.\n\n## 9. Completion and audit
 
 Brain reports only persisted, inspectable evidence. It must distinguish completed, pending, failed, blocked and not-applicable work. It may declare task completion only after all required Engineer and QA gates pass. A static documentation update does not prove runtime enforcement; runtime tests and connected-host verification are still required.
 
-## 9. Protected files
+## 10. Protected files
 
 The project-root `AGENTS.md` is protected and must not be modified, moved, renamed or deleted without the owner's explicit, specific permission.
