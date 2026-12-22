@@ -20,7 +20,7 @@ Automatically prepare and verify the current compatible AI client's MCP connecti
 4. Automatically resolve absolute paths from the actual workspace root and the active Python interpreter. Do not hardcode a user-specific drive, username or installation path.
 5. Reuse an existing correct MCP entry. Otherwise add exactly one entry for this repository's Intelligent Agent MCP server using the active client's supported stdio format. Preserve all unrelated entries/settings. Do not create duplicate entries, examples, templates or backups.
 6. Install only missing packages from `Intelligent Agent/MCP Server/requirements.txt`, using the selected Python interpreter and only where installation is permitted. If permission is denied, report the exact command and blocker; never bypass host policy.
-7. Start `Intelligent Agent/Intelligent Brain/server.py` as a managed local dependency when it is not already healthy, then launch/reload the MCP server using the active client's supported workflow. Keep the Brain API on loopback unless the owner has explicitly configured a secured remote deployment.
+7. Start `Intelligent Agent/Intelligent Brain/server.py` as a managed local dependency when it is not already healthy, then launch/reload the MCP server using the active client's supported workflow. Keep the Brain API on loopback unless the owner has explicitly configured a secured remote deployment. A failure here is Intelligent Agent infrastructure recovery owned by Brain (host execution by the IDE Agent), not a product Engineer task.
 8. Verify, in order:
    - Brain API health response;
    - MCP process launch;
@@ -30,6 +30,14 @@ Automatically prepare and verify the current compatible AI client's MCP connecti
    A saved config or running process alone is not a successful connection.
 9. Only after all checks above pass, read and execute `Intelligent Agent/README.md`. If any check fails or the client cannot expose live verification, stop and report the exact failure as `NOT CONNECTED` or `CONFIGURED — NOT VERIFIED`.
 10. Never claim automatic configuration, launch, handshake or tool invocation succeeded unless the current host returned observable evidence.
+
+## Failure ownership and recovery boundary
+
+- Product/project source, product configuration, application behavior, project build and product-test defects belong to the exact responsible Domain Engineer. Intelligent Brain diagnoses, routes/reactivates that Engineer, coordinates and verifies; the Engineer implements and self-tests, then QA independently retests.
+- Intelligent Agent infrastructure defects belong to Intelligent Brain: MCP integration/server configuration, Brain runtime/API/dispatcher/state, Engineer discovery or activation, orchestration, readiness framework, evidence pipeline and shared tool-management framework. Brain owns diagnosis, repair decisions, coordination and re-audit. The connected IDE AI Agent executes authorized host/file/process/command operations; MCP remains a thin gateway.
+- Never send host/MCP/Brain infrastructure defects to product Engineers, and never let Brain replace the owning Domain Engineer for product implementation.
+- If MCP is disconnected, Brain's MCP tools are temporarily unreachable. Use an already available authorized local/host channel to restore connectivity. If Brain is down, the IDE AI Agent may perform restricted bootstrap recovery using available host capabilities, then hand control back to Brain for verification. If no alternate authorized channel or required permission exists, preserve the checkpoint and report the exact blocker.
+- Continue every recoverable failure through diagnosis → owner-routed repair → self-test → targeted/regression tests → independent QA → fresh evidence → Brain re-audit. Stop only after PASS or a proven external blocker.
 
 ## Client and permission boundary
 
