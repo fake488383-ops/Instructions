@@ -1140,6 +1140,93 @@ def _tool_registry():
     return value
 
 
+def record_tool_usage(tool_id, used_by, task_id=""):
+    """Update last-used metadata whenever a verified shared tool is actually invoked."""
+    tool_id = _tool_id(tool_id)
+    if not isinstance(used_by, str) or used_by not in ENGINEERS + ["IDE AI Agent", "Intelligent Brain"]:
+        raise ValueError("Tool usage reporter must be a known Engineer, Brain or IDE AI Agent.")
+    registry = _tool_registry()
+    item = next((entry for entry in registry["tools"] if entry.get("tool_id") == tool_id), None)
+    if item is None or item.get("verification") != "PASS":
+        raise ValueError("Only a verified registered shared tool can have usage recorded.")
+    stamp = now()
+    item["last_used_at"] = stamp
+    item["last_used_by"] = used_by
+    item["last_used_task_id"] = task_id.strip() if isinstance(task_id, str) else ""
+    item["usage_count"] = int(item.get("usage_count", 0)) + 1
+    item["lifecycle_status"] = "ACTIVE"
+    temp_registry = TOOLS_REGISTRY.with_suffix(".tmp")
+    temp_registry.write_text(json.dumps(registry, indent=2), encoding="utf-8")
+    os.replace(temp_registry, TOOLS_REGISTRY)
+    return {"status": "RECORDED", "tool_id": tool_id, "last_used_at": stamp, "usage_count": item["usage_count"]}
+
+
+def tool_cleanup_plan():
+    """Find tools unused for 30 days and issue safe host-removal contracts."""
+    registry = _tool_registry()
+    stamp = datetime.now(timezone.utc)
+    candidates = []
+    for item in registry["tools"]:
+        if item.get("verification") != "PASS" or item.get("lifecycle_status") == "REMOVAL_PENDING":
+            continue
+        last_value = item.get("last_used_at") or item.get("installed_at")
+        try:
+            last_used = datetime.fromisoformat(last_value.replace("Z", "+00:00"))
+            if last_used.tzinfo is None:
+                last_used = last_used.replace(tzinfo=timezone.utc)
+        except (AttributeError, TypeError, ValueError):
+            item["lifecycle_status"] = "REVIEW_REQUIRED"
+            continue
+        inactive_days = (stamp - last_used.astimezone(timezone.utc)).total_seconds() / 86400
+        if inactive_days < 30:
+            continue
+        if item.get("protected") is True or item.get("required") is True or item.get("active_tasks") or item.get("dependents") or item.get("project_references"):
+            item["lifecycle_status"] = "RETAINED_IN_USE_OR_PROTECTED"
+            continue
+        item["lifecycle_status"] = "REMOVAL_PENDING"
+        item["removal_requested_at"] = now()
+        item["removal_contract"] = {
+            "executor": "Connected IDE AI Agent (Kilo Code)",
+            "action": "REMOVE_TOOL_DIRECTORY",
+            "tool_id": item.get("tool_id"),
+            "target_relative_path": "Intelligent Agent/Tools/" + item.get("tool_id", ""),
+            "safety_checks": ["Confirm no active task is using this tool", "Confirm no Engineer dependency or project reference exists", "Confirm target resolves directly inside Intelligent Agent/Tools", "Remove only this tool directory; never remove Registry.json or README.md"],
+            "report_back_with": "submit_tool_cleanup_result"
+        }
+        candidates.append(item["removal_contract"])
+    temp_registry = TOOLS_REGISTRY.with_suffix(".tmp")
+    temp_registry.write_text(json.dumps(registry, indent=2), encoding="utf-8")
+    os.replace(temp_registry, TOOLS_REGISTRY)
+    return {"status": "CLEANUP_CHECKED", "inactive_threshold_days": 30, "cleanup_candidates": candidates, "candidate_count": len(candidates), "executor": "Connected IDE AI Agent (Kilo Code)"}
+
+
+def submit_tool_cleanup_result(tool_id, result, evidence):
+    """Remove registry entry only after Kilo Code proves the exact tool folder was removed."""
+    tool_id = _tool_id(tool_id)
+    result = result.upper() if isinstance(result, str) else ""
+    if result not in ("REMOVED", "BLOCKED", "FAILED"):
+        raise ValueError("Cleanup result must be REMOVED, BLOCKED or FAILED.")
+    if not isinstance(evidence, dict) or not isinstance(evidence.get("summary"), str) or not evidence["summary"].strip():
+        raise ValueError("Cleanup requires a non-empty evidence summary.")
+    registry = _tool_registry()
+    item = next((entry for entry in registry["tools"] if entry.get("tool_id") == tool_id), None)
+    if item is None:
+        raise ValueError("Tool is not registered.")
+    if item.get("lifecycle_status") != "REMOVAL_PENDING":
+        raise ValueError("Tool has no pending Brain-authorized cleanup request.")
+    if result == "REMOVED":
+        if evidence.get("removed_path") != "Intelligent Agent/Tools/" + tool_id or evidence.get("target_absent") is not True:
+            raise ValueError("Removal requires evidence that the exact shared tool directory is absent.")
+        registry["tools"] = [entry for entry in registry["tools"] if entry.get("tool_id") != tool_id]
+    else:
+        item["lifecycle_status"] = "RETAINED_REVIEW_REQUIRED"
+        item["cleanup_result"] = result
+        item["cleanup_evidence"] = evidence
+    temp_registry = TOOLS_REGISTRY.with_suffix(".tmp")
+    temp_registry.write_text(json.dumps(registry, indent=2), encoding="utf-8")
+    os.replace(temp_registry, TOOLS_REGISTRY)
+    return {"status": result, "tool_id": tool_id, "registry_updated": True}
+
 def request_tool(tool_id, package, version, requested_by, reason):
     """Validate and persist a tool request; never install packages inside Brain."""
     tool_id = _tool_id(tool_id)
@@ -1312,6 +1399,7 @@ def submit_tool_install_result(request_id, result, evidence):
             "tool_id": state["tool_id"], "package": state["package"],
             "version": state["version"], "installer": "Connected IDE AI Agent",
             "install_type": "python-package", "installed_at": now(),
+            "last_used_at": now(), "usage_count": 0, "lifecycle_status": "ACTIVE",
             "path": expected_path, "verification": "PASS",
             "evidence_artifacts": artifacts, "invocation": invocation
         }
