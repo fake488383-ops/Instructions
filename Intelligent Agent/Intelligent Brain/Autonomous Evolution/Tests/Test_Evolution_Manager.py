@@ -65,6 +65,24 @@ class EvolutionManagerTests(unittest.TestCase):
             manager.propose_capability("ProtectedChange", "reason", "behavior", "Backend Engineer",
                 ["AGENTS.md"], ["test"], ["evidence"])
 
+    def test_failed_validation_can_be_repaired_and_retested(self):
+        request_id = self.proposal["request_id"]
+        manager.record_assessments(request_id, self._assessments())
+        manager.mark_implementation_started(request_id, "ide-agent-run-001")
+        failed = manager.record_validation(request_id, {
+            "result": "FAIL", "commands": ["python -m unittest"], "exit_code": 1,
+            "checks": [{"name": "unit_test", "status": "FAIL"}, {"name": "regression_test", "status": "PASS"}],
+            "artifacts": ["failed-test-log.txt"]
+        })
+        self.assertEqual(failed["status"], "IMPLEMENTATION_IN_PROGRESS")
+        passed = manager.record_validation(request_id, {
+            "result": "PASS", "commands": ["python -m unittest"], "exit_code": 0,
+            "checks": [{"name": "unit_test", "status": "PASS"}, {"name": "regression_test", "status": "PASS"}],
+            "artifacts": ["passed-test-log.txt"]
+        })
+        self.assertEqual(passed["status"], "QA_PENDING")
+        self.assertEqual(len(passed["validation_attempts"]), 2)
+
     def test_cannot_integrate_before_both_qa_pass(self):
         request_id = self._advance_to_qa()
         manifest = {"name": "TestCapability", "module": "capability", "version": "1.0.0",
