@@ -82,7 +82,7 @@ For CLI assessment submissions, `--technical-plan` accepts the plan object as JS
 
 ## Execution boundary
 
-Brain creates dispatch instructions, persists decisions/plans/results and enforces workflow gates. It does not start 25 LLM sessions, edit product code, run shell commands or install tools. The connected IDE AI Agent performs actual parallel assessment dispatch, plan coordination, scoped implementation, commands and tests, then submits results. MCP Server remains a thin connection gateway and contains no orchestration logic.
+Brain creates dispatch instructions, persists decisions/plans/results and enforces workflow gates. It does not start 25 LLM sessions or edit product code. Tool installation is a dedicated Brain-owned operation: an Engineer or IDE AI Agent requests a pinned Python package, Brain validates the request and installs it into the shared `Intelligent Agent/Tools/Installed/<tool-id>/` directory using an isolated pip target. The connected IDE AI Agent still performs parallel Engineer dispatch, scoped implementation, ordinary project commands and tests. MCP Server remains a thin connection gateway and contains no orchestration logic.
 
 ## QA responsibilities
 
@@ -98,3 +98,10 @@ Never claim live execution, PASS or completion without actual evidence. Do not m
 The runtime implements `--readiness-plan`, `--readiness-next`, `--readiness-status` and `--record-runtime-check`. A readiness plan is persisted separately from development tasks. It returns one action at a time, retains every evidence attempt, and refuses READY while any check is pending, failed or blocked.
 
 The connected IDE AI Agent executes the action and records real evidence through MCP tool `record_runtime_check`. The Engineer activation check cannot PASS unless evidence contains exactly one ACTIVATED report for each of the 25 canonical Engineers. NOT_APPLICABLE requires a concrete discovery_basis. The dispatcher never launches LLM sessions or runs host commands itself.
+
+
+## Central Tools library
+
+The single shared tool store is `Intelligent Agent/Tools/`. Any Engineer or connected AI Agent that needs a missing Python package requests it through MCP tool `request_tool`. The request must include a lowercase tool ID, exact PyPI package name, pinned version, authorized requester and task-specific reason. Intelligent Brain then performs the installation itself into `Tools/Installed/<tool-id>/`, writes the tool manifest and updates `Tools/Registry.json`. No Engineer-local tool folders or duplicate private installations are allowed for managed tools.
+
+Installation is isolated per tool, uses a pinned package version, wheel-only pip resolution (no source builds), a 300-second timeout and a staging directory. A failed install is retained as `INSTALL_FAILED` with output evidence and can be retried through `retry_tool_install`. Installed tools still require a real version/invocation verification before an Agent claims they are usable. This initial installer supports Python packages from PyPI; arbitrary EXE installers, desktop applications, browser extensions and untrusted URLs are not silently executed or treated as supported.
