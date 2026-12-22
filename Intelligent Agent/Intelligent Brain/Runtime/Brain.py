@@ -676,10 +676,7 @@ def request_tool(tool_id, package, version, requested_by, reason):
     with connect() as db:
         db.execute("INSERT INTO tool_requests VALUES (?,?,?)",
                    (request_id, "REQUESTED", json.dumps(state, ensure_ascii=False)))
-    return {"status": "REQUESTED", "request_id": request_id, "tool_id": tool_id,
-            "package": package, "version": version,
-            "install_root": "Intelligent Agent/Tools/Installed/" + tool_id,
-            "next_action": "Intelligent Brain will install this pinned package into the shared Tools library."}
+    return install_tool(request_id)
 
 
 def install_tool(request_id):
