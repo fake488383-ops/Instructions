@@ -184,7 +184,7 @@ def test_domain_engine_pass_requires_own_self_test():
             "evidence": ["artifacts/unit-test-results.txt"],
         },
     }
-    assert verify_result(result, "Backend Engineer")["valid"]
+    assert verify_result(result, "QA Automation Engineer")["valid"]
 
 
 def test_domain_engine_pass_without_self_test_is_rejected():
@@ -204,12 +204,8 @@ def test_automation_qa_requires_automated_final_qa():
             "kind": "AUTOMATED_FINAL_QA", "outcome": "PASS",
             "checks": ["pytest regression suite"], "evidence": ["artifacts/pytest.xml"],
             "automated_e2e": {
-                "status": "PASS", "workflows": ["application startup and primary user journey"],
-                "evidence": ["artifacts/automated-e2e.xml"],
-                "application_launch": {
-                    "discovery_complete": True, "targets": [], "no_targets_confirmed": True,
-                    "searched_paths": ["workspace/**"]
-                }
+                "status": "PASS", "workflows": ["project-relevant automated workflow"],
+                "evidence": ["artifacts/automated-e2e.xml"]
             }
         },
     }
