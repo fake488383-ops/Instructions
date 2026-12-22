@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "name": "Intelligent Brain",
+    "component_type": "autonomous_workflow_control_plane",
+    "parent": "Intelligent Agent",
+    "mission": "Autonomously coordinate, monitor, verify, recover, and improve the Intelligent Agent workflow without replacing domain Engineers or executing host operations."
+  },
+  "autonomy": {
+    "mode": "autonomous_with_evidence_and_governance_gates",
+    "self_analysis": true,
+    "on_demand_capability_discovery": true,
+    "evidence_based_capability_evaluation": true,
+    "persistent_evolution_history": true,
+    "automatic_permission_expansion": false,
+    "direct_host_command_execution": false,
+    "autonomous_routine_decisions": true,
+    "user_facing_language": "Roman Urdu"
+  },
+  "responsibilities": [
+    "task_intake_and_lifecycle_state",
+    "parallel_activation_of_exactly_25_engineers",
+    "independent_assessment_collection_and_25_of_25_gate",
+    "report_validation_and_dependency_coordination",
+    "file_ownership_conflict_validation",
+    "readiness_only_dispatch_and_evidence_verification",
+    "progress_monitoring_and_state_tracking",
+    "qa_gate_coordination",
+    "project_vs_system_failure_ownership_routing",
+    "system_recovery_coordination_and_re_audit",
+    "shared_tool_request_validation_and_registry_coordination",
+    "brain_capability_discovery_evaluation_and_controlled_evolution",
+    "evidence_based_reporting"
+  ],
+  "capability_interfaces": [
+    {
+      "name": "Core Workflow Runtime",
+      "path": "Runtime/Brain.py",
+      "status": "implemented_in_source_not_live_verified",
+      "owns": [
+        "task lifecycle",
+        "25/25 assessment gate",
+        "engineer clearance",
+        "QA gates",
+        "readiness dispatch",
+        "evidence validation",
+        "tool requests",
+        "recovery state"
+      ]
+    },
+    {
+      "name": "Brain API",
+      "path": "server.py",
+      "status": "implemented_in_source_not_live_verified",
+      "owns": [
+        "HTTP interface",
+        "health and status",
+        "task endpoints",
+        "readiness endpoints",
+        "evolution endpoints",
+        "tool endpoints"
+      ]
+    },
+    {
+      "name": "Capability Discovery",
+      "path": "Autonomous Evolution/Capability_Discovery.py",
+      "entrypoint": "discover",
+      "status": "implemented_in_source_not_live_verified"
+    },
+    {
+      "name": "Evolution Manager",
+      "path": "Autonomous Evolution/Evolution_Manager.py",
+      "status": "implemented_in_source_not_live_verified",
+      "owns": [
+        "persistent capability proposals",
+        "25 Engineer assessments",
+        "risk approval",
+        "implementation evidence",
+        "validation",
+        "dual QA",
+        "integration",
+        "rollback"
+      ]
+    },
+    {
+      "name": "Capability Runtime",
+      "path": "Autonomous Evolution/Capability_Runtime.py",
+      "entrypoint": "invoke",
+      "status": "implemented_in_source_not_live_verified",
+      "owns": [
+        "registered ACTIVE capability loading",
+        "path validation",
+        "identity validation",
+        "SHA-256 verification",
+        "entrypoint invocation"
+      ]
+    },
+    {
+      "name": "Capability Registry",
+      "path": "Autonomous Evolution/Capability_Registry.json",
+      "status": "present_dynamic_registry"
+    },
+    {
+      "name": "Autonomous System Recovery",
+      "path": "Autonomous Evolution/Autonomous_System_Recovery.py",
+      "entrypoint": "analyze_failure",
+      "status": "implemented_in_source_not_live_verified"
+    }
+  ],
+  "workflow_gates": {
+    "development_assessment": "exactly_25_of_25_valid_independent_engineer_assessments_before_implementation",
+    "implementation": "only_applicable_domain_engineers_after_ready_to_start",
+    "final_qa": [
+      "QA Automation Engineer",
+      "QA Testing Engineer"
+    ],
+    "capability_evolution": "25_engineer_assessments_plus_required_risk_approval_plus_validation_plus_both_independent_qa_pass",
+    "readiness_only": "read_only_product_scope_no_development_or_product_source_changes"
+  },
+  "ownership_boundaries": {
+    "brain": [
+      "workflow coordination",
+      "monitoring",
+      "evidence validation",
+      "governance gates",
+      "system recovery coordination",
+      "capability evolution"
+    ],
+    "domain_engineers": [
+      "domain analysis",
+      "technical plans",
+      "domain implementation",
+      "domain self-tests"
+    ],
+    "connected_ide_ai_agent": [
+      "authorized host-side file/process/command execution and observed evidence submission"
+    ],
+    "mcp_server": [
+      "connection and gateway only"
+    ]
+  },
+  "safety": {
+    "protected_paths": [
+      "AGENTS.md"
+    ],
+    "never_modify_protected_files_without_explicit_specific_user_permission": true,
+    "no_cross_domain_implementation": true,
+    "no_25_of_25_gate_bypass": true,
+    "no_fabricated_execution_or_test_evidence": true,
+    "no_self_granted_permissions": true,
+    "destructive_or_external_side_effects_require_applicable_approval": true
+  },
+  "verification": {
+    "repository_presence_is_not_runtime_proof": true,
+    "required_live_checks": [
+      "MCP handshake",
+      "Brain API health",
+      "real tool invocation",
+      "runtime tests",
+      "evidence-gate tests",
+      "capability lifecycle tests"
+    ],
+    "current_verification_status": "source_tree_inspected_runtime_tests_not_executed_in_connected_user_environment"
+  }
+}
