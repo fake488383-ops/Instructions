@@ -1164,7 +1164,7 @@ def request_tool(tool_id, package, version, requested_by, reason):
             (row["request_id"], json.loads(row["state_json"])) for row in rows
             if json.loads(row["state_json"]).get("package", "").casefold() == package.casefold()
             and json.loads(row["state_json"]).get("version") == version
-            and json.loads(row["state_json"]).get("status") in ("REQUESTED", "AWAITING_HOST_INSTALL")
+            and json.loads(row["state_json"]).get("status") in ("REQUESTED", "AWAITING_HOST_INSTALL", "INSTALL_FAILED")
         ), None)
     if pending:
         return install_tool(pending[0])
