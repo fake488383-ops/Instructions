@@ -79,6 +79,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(200, {"status": "success", "request": Brain.tool_request_status(request_id)})
             except ValueError as e:
                 self.send_json(404, {"status": "error", "message": str(e)})
+        elif path == "/evolution/status":
+            try:
+                self.send_json(200, {"status": "success", "evolution": Brain.evolution_status()})
+            except (ValueError, RuntimeError) as e:
+                self.send_json(409, {"status": "error", "message": str(e)})
+        elif path.startswith("/evolution/requests/"):
+            try:
+                request_id = path.rsplit("/", 1)[-1]
+                self.send_json(200, {"status": "success", "request": Brain.evolution_request_status(request_id)})
+            except ValueError as e:
+                self.send_json(404, {"status": "error", "message": str(e)})
         elif path == "/health":
             self.send_json(200, {
                 "status": "healthy", "service": "intelligent-brain",
@@ -111,7 +122,24 @@ class Handler(BaseHTTPRequestHandler):
             return
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         try:
-            if parts == ["tools", "requests"]:
+            if parts == ["evolution", "discover"]:
+                result = Brain.evolution_discover(data.get("signals", []))
+            elif parts == ["evolution", "proposals"]:
+                result = Brain.evolution_propose(data)
+            elif parts == ["evolution", "assessments"]:
+                result = Brain.evolution_assessments(data.get("request_id", ""), data.get("assessments", []))
+            elif parts == ["evolution", "implementation-started"]:
+                result = Brain.evolution_implementation_started(data.get("request_id", ""), data.get("execution_ref", ""))
+            elif parts == ["evolution", "validation"]:
+                result = Brain.evolution_validation(data.get("request_id", ""), data.get("evidence", {}))
+            elif parts == ["evolution", "qa"]:
+                result = Brain.evolution_qa(data.get("request_id", ""), data.get("engineer", ""),
+                    data.get("result", ""), data.get("evidence", {}))
+            elif parts == ["evolution", "integrate"]:
+                result = Brain.evolution_integrate(data.get("request_id", ""), data.get("manifest", {}))
+            elif parts == ["evolution", "rollback"]:
+                result = Brain.evolution_rollback(data.get("request_id", ""), data.get("evidence", {}))
+            elif parts == ["tools", "requests"]:
                 result = Brain.request_tool(data.get("tool_id", ""), data.get("package", ""),
                     data.get("version", ""), data.get("requested_by", ""), data.get("reason", ""))
             elif parts == ["tools", "install"]:
