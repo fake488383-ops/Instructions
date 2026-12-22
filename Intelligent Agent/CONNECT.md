@@ -42,7 +42,9 @@ Install only declared dependencies when missing:
 
 ## Readiness tools
 
-After live MCP handshake and a successful `intelligent_brain_status` invocation, the client reads `Intelligent Agent/README.md`, creates a readiness plan, then repeatedly calls `get_readiness_next`, executes exactly the returned host action, persists the observed result with `record_runtime_check`, and checks `get_readiness_status`. The loop ends only at READY, a proven external blocker, or a repair-required state. A tool listing is not proof that Brain runtime or the host workflow is healthy.
+After live MCP handshake, `tools/list`, and a successful `intelligent_brain_status` invocation, the client MUST immediately call `create_readiness_plan` exactly once for this startup run. This is a mandatory automatic handoff, not an optional next step. Do not stop after printing the connection completion report, ask the user whether to continue, or wait for another prompt.
+
+Then continuously call `get_readiness_next`, execute exactly the returned authorized host action, persist its actual observed result with `record_runtime_check`, and call `get_readiness_status` followed by `get_readiness_next` again. Continue through Brain verification, all 25 read-only Engineer inspections, tests, recoverable diagnosis/repair/retest and independent QA until Brain returns `READY`, a proven external blocker, or a genuine approval-required unsafe action. `ACTION_REQUIRED` and `RECOVERY_REQUIRED` are continuation states, not reasons to stop. Never start product development during `READINESS_ONLY`. A tool listing is not proof that Brain runtime or the host workflow is healthy.
 
 The 25-Engineer readiness check requires 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED before that check can PASS.
 
