@@ -1,0 +1,42 @@
+# Intelligent Brain — Autonomous Evolution
+
+Autonomous Evolution is the Brain-owned capability lifecycle. It enables evidence-backed discovery, proposal, development coordination, validation, integration, monitoring and recovery of Brain capabilities over time.
+
+## Ownership
+- Intelligent Brain / Evolution Manager owns proposal state, policy gates, evidence checks, registry and activation decision.
+- Intelligent Agent coordinates the work.
+- All 25 Engineers independently assess every Brain self-evolution implementation request before implementation (25/25 gate). Only applicable domain owners implement.
+- QA Automation Engineer and QA Testing Engineer independently verify every completed capability change.
+- Connected IDE AI Agent performs authorized host-side file edits, commands, tests and rollback.
+- MCP Server remains a connection gateway only.
+
+## Lifecycle
+1. Discover a gap from observed failures, missing functions, performance gaps, user requirements, manual bottlenecks or security findings. Every signal requires evidence.
+2. Record a proposal with rationale, expected behavior, owner, planned files, acceptance checks, evidence references and risk.
+3. Collect all 25 independent assessments. Implementation is blocked until 25/25 are present and the owning Engineer is APPLICABLE.
+4. Connected IDE AI Agent executes the approved plan; the owner performs self-tests.
+5. Validate actual commands, exit code zero, acceptance/regression checks and inspectable artifacts.
+6. Require independent PASS from both QA Engineers.
+7. Register the capability in Capabilities/Registry.json only after all gates pass.
+8. Monitor observed health. A regression triggers owner-routed recovery and verified rollback.
+
+## Safety
+- Brain governs and records; it does not edit its own source, run arbitrary shell commands, install arbitrary packages or claim host actions.
+- AGENTS.md is permanently protected.
+- No permission self-escalation, security bypass or unrestricted OS access.
+- Every active capability requires version, module, entrypoint, test command and source hash.
+- Failed validation or either QA failure blocks integration.
+- Evolution requests persist in Runtime/brain_evolution.sqlite3.
+- These modules are Python interfaces, not yet exposed as MCP tools or automatically invoked by every Brain task. Live IDE Agent testing and MCP integration are still required before claiming operational readiness.
+
+## Modules
+Evolution_Manager.py: persistent lifecycle and registry.
+Capability_Discovery.py: evidence-based gap discovery.
+Capability_Development.py: 25-assessment development plan.
+Capability_Validation.py: acceptance and regression evidence.
+Capability_Integration.py: QA and manifest gate.
+Capability_Monitoring.py: observed health.
+Capability_Recovery.py: owner-routed recovery.
+Autonomous_System_Recovery.py: system/readiness recovery.
+Capabilities/Registry.json: active capability registry, created on first integration.
+Tests/: lifecycle and safety tests.
