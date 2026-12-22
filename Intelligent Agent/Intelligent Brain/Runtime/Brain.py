@@ -74,6 +74,11 @@ def connect():
         db.execute("""CREATE TABLE IF NOT EXISTS tool_requests (
             request_id TEXT PRIMARY KEY, status TEXT NOT NULL, state_json TEXT NOT NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS readiness_cache (
+            cache_key TEXT PRIMARY KEY, check_id TEXT NOT NULL,
+            source_revision TEXT NOT NULL, environment_fingerprint TEXT NOT NULL,
+            evidence_json TEXT NOT NULL, created_at TEXT NOT NULL
+        )""")
         db.execute("BEGIN IMMEDIATE")
         yield db
         db.commit()
@@ -1193,6 +1198,20 @@ def record_runtime_check(check_id, result, evidence):
                 result_tool_ids.add(tool_result["tool_id"])
             if requested_tool_ids != result_tool_ids:
                 raise ValueError("Every reported tool need must have one matching verified invocation result; no unrequested tools may be installed.")
+        if check_id == "engineer_profiles" and result == "PASS":
+            cache_context = evidence.get("cache_context")
+            if isinstance(cache_context, dict):
+                source_revision = cache_context.get("source_revision")
+                environment_fingerprint = cache_context.get("environment_fingerprint")
+                if (isinstance(source_revision, str) and re.fullmatch(r"[0-9a-fA-F]{7,64}", source_revision)
+                        and isinstance(environment_fingerprint, str)
+                        and re.fullmatch(r"[0-9a-fA-F]{16,128}", environment_fingerprint)):
+                    cache_key = source_revision.lower() + ":" + environment_fingerprint.lower() + ":" + check_id
+                    db.execute(
+                        "INSERT OR REPLACE INTO readiness_cache VALUES (?,?,?,?,?,?)",
+                        (cache_key, check_id, source_revision.lower(),
+                         environment_fingerprint.lower(), json.dumps(evidence, ensure_ascii=False), now()),
+                    )
         attempt = {"result": result, "evidence": evidence, "at": now()}
         item["attempts"].append(attempt)
         dispatched.discard(check_id)
@@ -1212,6 +1231,35 @@ def record_runtime_check(check_id, result, evidence):
                 "check_status": result, "readiness_status": state["status"],
                 "next_action": "Diagnose and repair before continuing." if result == "FAIL" else
                     ("Resolve external blocker before continuing." if result == "BLOCKED" else "Run --readiness-next.")}
+
+
+def reuse_readiness_cache(check_id, source_revision, environment_fingerprint):
+    """Reuse only revision- and environment-matched static Engineer profile inventory evidence."""
+    if check_id != "engineer_profiles":
+        raise ValueError("Only the static engineer_profiles inventory check is cache-eligible.")
+    if not isinstance(source_revision, str) or not re.fullmatch(r"[0-9a-fA-F]{7,64}", source_revision):
+        raise ValueError("source_revision must be a Git commit SHA (7-64 hexadecimal characters).")
+    if not isinstance(environment_fingerprint, str) or not re.fullmatch(r"[0-9a-fA-F]{16,128}", environment_fingerprint):
+        raise ValueError("environment_fingerprint must be a stable SHA-256-derived hexadecimal fingerprint.")
+    cache_key = source_revision.lower() + ":" + environment_fingerprint.lower() + ":" + check_id
+    with connect() as db:
+        row = db.execute(
+            "SELECT evidence_json FROM readiness_cache WHERE cache_key=? AND check_id=?",
+            (cache_key, check_id),
+        ).fetchone()
+    if row is None:
+        return {"status": "CACHE_MISS", "check_id": check_id, "cache_key": cache_key}
+    evidence = json.loads(row["evidence_json"])
+    evidence["cache_reuse"] = {
+        "source_revision": source_revision.lower(),
+        "environment_fingerprint": environment_fingerprint.lower(),
+        "cache_key": cache_key,
+        "reused": True,
+    }
+    result = record_runtime_check(check_id, "PASS", evidence)
+    result["cache_status"] = "CACHE_HIT"
+    result["cache_key"] = cache_key
+    return result
 
 
 def readiness_status():
