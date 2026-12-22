@@ -280,6 +280,26 @@ class WorkflowTests(unittest.TestCase):
                 "artifacts": ["evidence/" + check["id"] + ".log"],
                 "details": {"observed": True},
             }
+            if check["id"] == "brain_runtime":
+                evidence["commands"] = ["python -m compileall", "Brain API smoke checks"]
+                evidence["exit_code"] = 0
+                evidence["checks"] = [{"name": "Brain runtime checks", "status": "PASS"}]
+                evidence["details"]["verification_checks"] = [
+                    {"id": check_id, "status": "PASS", "evidence": ["evidence/" + check_id + ".log"]}
+                    for check_id in ("brain_imports", "api_health", "persistent_state", "readiness_state", "task_intake")
+                ]
+            if check["id"] == "internal_verification":
+                evidence["commands"] = ["python -m unittest"]
+                evidence["exit_code"] = 0
+                evidence["checks"] = [{"name": "Brain internal verification", "status": "PASS"}]
+                evidence["details"]["verification_checks"] = [
+                    {"id": check_id, "status": "PASS", "evidence": ["evidence/" + check_id + ".log"]}
+                    for check_id in ("evidence_validation", "state_persistence", "assessment_gate", "recovery_routing", "readiness_dispatcher")
+                ]
+                evidence["details"]["test_suites"] = [{
+                    "suite": "Intelligent Brain internal tests", "total": 10,
+                    "passed": 10, "failed": 0, "errors": 0, "exit_code": 0
+                }]
             if check["id"] == "engineer_profiles":
                 evidence["engineer_profiles"] = list(brain.ENGINEERS)
             if check["id"] == "brain_autonomous_evolution":
@@ -364,6 +384,45 @@ class WorkflowTests(unittest.TestCase):
                         {"engineer": brain.ENGINEERS[0], "activation_status": "ACTIVATED"}
                     ],
                 },
+            )
+
+    def test_brain_runtime_readiness_rejects_claim_without_named_execution_evidence(self):
+        weak = {
+            "summary": "Brain runtime seems ready",
+            "commands": ["python -m compileall"],
+            "exit_code": 0,
+            "checks": [{"name": "compile", "status": "PASS"}],
+            "artifacts": ["evidence/brain-runtime.log"],
+            "details": {"observed": True},
+        }
+        with self.assertRaises(ValueError):
+            brain.validate_brain_readiness_evidence(
+                weak, "Brain runtime",
+                ["brain_imports", "api_health", "persistent_state", "readiness_state", "task_intake"]
+            )
+
+    def test_brain_internal_readiness_requires_all_self_test_gates(self):
+        incomplete = {
+            "summary": "Brain tests executed",
+            "commands": ["python -m unittest"],
+            "exit_code": 0,
+            "checks": [{"name": "unit tests", "status": "PASS"}],
+            "artifacts": ["evidence/brain-tests.log"],
+            "details": {
+                "verification_checks": [
+                    {"id": "evidence_validation", "status": "PASS", "evidence": ["evidence/validation.log"]}
+                ],
+                "test_suites": [{
+                    "suite": "Brain", "total": 5, "passed": 5,
+                    "failed": 0, "errors": 0, "exit_code": 0
+                }],
+            },
+        }
+        with self.assertRaises(ValueError):
+            brain.validate_brain_readiness_evidence(
+                incomplete, "Brain internal verification",
+                ["evidence_validation", "state_persistence", "assessment_gate", "recovery_routing", "readiness_dispatcher"],
+                require_test_suites=True
             )
 
     def test_readiness_fail_requires_recovery_before_next_action(self):
