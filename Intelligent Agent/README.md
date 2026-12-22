@@ -51,7 +51,7 @@ For a normal development task, use this fast dependency-aware lifecycle:
 5. Each Engineer owns its files, implementation and focused self-tests. Integrate safe completed deliverables as they finish.
 6. After all APPLICABLE work passes, run independent QA Automation and QA Testing gates.
 7. On a PROJECT failure, route only the affected deliverable to its owner. Keep unrelated cleared Engineers running; preserve successful work and retest only affected checks plus justified regression coverage. SYSTEM failures go to Brain recovery.
-8. Finish with one concise Task Final Report after all required evidence and QA gates pass, or report a proven external blocker.
+8. Finish every task with exactly one **Task Final Report** Markdown table, regardless of success, partial completion, failure, blocker, cancellation or pause. Put all user-facing task-result values (work, Engineer contributions, tests, both QA outcomes, evidence, changed files, blockers, remaining work and next action/owner) inside the table; never substitute prose-only reporting or put result details outside it. Follow the mandatory table schema in `Engineer Team/Instruction.md`. Do not create a report file unless the user explicitly requests one.
 
 Do not create long per-step narratives, repeat successful work, reset task state or restart the full workflow for a localized failure. Use bounded concurrency, real dependency/file-conflict checks, independent repair ownership and no-progress detection. The 25/25 assessment gate, domain ownership, Engineer self-tests and independent QA are never bypassed.
 
