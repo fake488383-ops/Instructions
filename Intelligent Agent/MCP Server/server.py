@@ -45,14 +45,21 @@ async def submit_task(task: str, project_root: str = "") -> dict[str, Any]:
 async def submit_engineer_assessment(
     task_id: str, engineer: str, decision: str, reason: str, scope: str = "",
     findings: list[str] | None = None, risks: list[str] | None = None,
-    dependencies: list[str] | None = None, recommendations: list[str] | None = None
+    dependencies: list[str] | None = None, recommendations: list[str] | None = None,
+    technical_plan: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    """Record ACCEPT/REJECT; no implementation until all 25 assessments arrive."""
+    """Record APPLICABLE/REVIEW_ONLY/NOT_APPLICABLE and an Engineer-owned plan."""
     return await forward("POST", f"/tasks/{task_id.strip()}/assessments", {
         "engineer": engineer, "decision": decision, "reason": reason, "scope": scope,
         "findings": findings or [], "risks": risks or [],
-        "dependencies": dependencies or [], "recommendations": recommendations or []
+        "dependencies": dependencies or [], "recommendations": recommendations or [],
+        "technical_plan": technical_plan
     })
+
+@mcp.tool()
+async def authorize_engineer_implementation(task_id: str, engineer: str) -> dict[str, Any]:
+    """Request per-domain READY_TO_START clearance after plan/dependency coordination."""
+    return await forward("POST", f"/tasks/{task_id.strip()}/authorize", {"engineer": engineer})
 
 @mcp.tool()
 async def submit_engineer_result(
