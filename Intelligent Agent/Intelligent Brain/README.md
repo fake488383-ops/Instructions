@@ -2,22 +2,22 @@
 
 ## Purpose
 
-Intelligent Brain is the autonomous workflow-control and assurance core of Intelligent Agent. It receives work, coordinates the fixed 25-Engineer team, enforces workflow gates, monitors execution evidence, coordinates recovery, verifies outcomes, and reports the actual state.
+Intelligent Brain is the activation, monitoring, workflow-coordination, and system-recovery core of Intelligent Agent. It keeps the Intelligent Agent infrastructure operational, activates the fixed 25-Engineer team, receives their reports, monitors workflow progress, and coordinates recovery of Intelligent Agent internal failures.
 
-Brain is autonomous within its own responsibilities. It does not replace domain Engineers, perform their technical analysis, implement product features, or execute host commands directly.
+The complete VS Code project is the responsibility of the Engineers. Brain does not inspect or analyze project architecture, source files, dependencies, build structure, application behavior, security, or project integrity, and it does not repair project-level defects.
 
 ## Component boundaries
 
 | Component | Responsibility |
 |---|---|
-| Intelligent Brain | Task lifecycle, 25/25 assessment gate, coordination, monitoring, governance, verification, recovery, capability evolution, reporting |
-| 25 Domain Engineers | Independent domain analysis, technical plans, domain implementation, domain self-tests |
-| QA Automation Engineer | Independent automation/framework verification |
-| QA Testing Engineer | Independent project-contextual QA |
+| Intelligent Brain | Intelligent Agent component activation, internal communication monitoring, 25 Engineer activation/report collection, workflow gates, system-internal recovery, consolidated status |
+| 23 Domain Engineers | Complete project/domain inspection, architecture and dependency analysis, technical decisions, implementation, domain self-tests |
+| QA Automation Engineer | Project-specific automation analysis and automated quality verification |
+| QA Testing Engineer | Project/build discovery and actual application/manual quality verification when a testable target exists |
 | Connected IDE AI Agent | Authorized host-side file, process, command, and application execution; submits observed evidence |
 | MCP Server | Connection/gateway only; no orchestration or domain logic |
 
-The Brain decides and coordinates. The connected IDE AI Agent executes authorized host operations. MCP only connects the AI Agent to the Intelligent Agent system.
+Brain coordinates Intelligent Agent system operation and recovers its own infrastructure failures. Engineers own all project-level technical decisions and work. The connected IDE AI Agent executes authorized host operations. MCP only connects the AI Agent to the Intelligent Agent system.
 
 ## Autonomous operating model
 
@@ -36,16 +36,16 @@ It must inspect its own current state, capability interfaces, task evidence, and
 1. Broadcast the same task brief to all exactly 25 canonical Engineers.
 2. Collect 25/25 valid independent assessments.
 3. Block implementation until the 25/25 gate passes.
-4. Consolidate reports, validate dependencies and file ownership, and issue READY_TO_START only to applicable Engineers.
-5. Let each applicable Engineer implement only its own domain and run its domain tests.
+4. Receive and organize Engineer-supplied plans and dependency declarations; do not independently analyze the project. Issue READY_TO_START only to applicable Engineers after the 25/25 gate and declared workflow prerequisites.
+5. Let each applicable Engineer own project inspection, domain analysis, implementation, required project tools/dependencies, and domain tests.
 6. Require independent QA Automation and QA Testing results.
-7. Route product defects to the owning Domain Engineer and Intelligent Agent infrastructure defects to Brain-owned recovery coordination.
+7. Route every project-level defect to the responsible Engineer. Route Intelligent Agent/MCP/Brain internal infrastructure defects to Brain-owned recovery coordination.
 8. Require fresh evidence and re-audit after repair.
 9. Report completion only after every mandatory gate passes.
 
 ### READINESS_ONLY
 
-Follow AGENTS.md and first-startup verification are READINESS_ONLY. Brain verifies the live connection, runtime, all 25 Engineer profiles/reports, readiness checks, tool behavior, and QA evidence without creating a development task or changing product source. Recoverable failures continue through owner-routed recovery. A genuine external blocker must be supported by evidence.
+Follow AGENTS.md and first-startup verification are READINESS_ONLY. Brain verifies MCP/Brain connectivity and internal communication, activates all 25 Engineers, receives their individual domain inspection/availability reports, and receives QA Engineer readiness reports. Engineers inspect the VS Code project and report all project-level findings themselves. Brain does not perform project architecture, dependency, security, source, build, or application analysis. Brain recovers only Intelligent Agent/system-internal failures; project findings go to the responsible Engineer. No product implementation occurs during READINESS_ONLY.
 
 ## Autonomous capability lifecycle
 
@@ -86,7 +86,7 @@ Do not add duplicate helper modules for lifecycle stages already owned by the Br
 - No implementation before 25/25 independent assessments.
 - Only applicable Engineers implement product work in their own domains.
 - QA Automation and QA Testing remain independent final gates.
-- Brain coordinates and audits; it does not directly perform host-side execution.
+- Brain activates, monitors, coordinates, and reports on Intelligent Agent system operation; it does not own project analysis or project repair.
 - MCP Server remains a gateway only.
 - No fabricated test, tool, installation, repair, or live-connection claims.
 - No automatic permission expansion or cross-domain authority.
