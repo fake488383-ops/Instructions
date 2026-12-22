@@ -45,6 +45,12 @@ After live MCP handshake and a successful `intelligent_brain_status` invocation,
 
 The 25-Engineer readiness check requires 25 distinct reports, one from each canonical Engineer, with every activation marked ACTIVATED before that check can PASS.
 
+## Failure ownership and recovery
+
+- Product/project defect: the exact owning Domain Engineer implements the fix and self-tests. Intelligent Brain routes, coordinates and verifies; QA independently retests.
+- Intelligent Agent infrastructure defect: Intelligent Brain owns diagnosis, repair decisions, recovery coordination and re-audit for MCP integration/server configuration, Brain runtime/API/dispatcher/state, Engineer discovery/activation and readiness/evidence framework. The connected IDE AI Agent performs authorized host-side configuration, file, process and command operations. Do not assign these failures to product Engineers.
+- If MCP is disconnected, Brain tools cannot be invoked through that MCP connection. Use only an already available authorized local/host channel to restore the Brain API/MCP gateway. If Brain is down, the IDE AI Agent may perform restricted bootstrap recovery, then hand control back to Brain for verification. If no authorized alternate route or permission exists, preserve the checkpoint and report the exact blocker.
+
 ## Boundary
 
 MCP Server contains no orchestration or installation logic. Brain stores and validates workflow state/evidence and owns the supported shared-tool installation operation. The connected IDE AI client performs workspace inspection, configuration changes, command execution, Engineer dispatch, file operations and tests. No readiness result may be fabricated. Do not edit the protected root `AGENTS.md`.
