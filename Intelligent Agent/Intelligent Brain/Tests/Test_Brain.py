@@ -328,7 +328,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse(result["brain_executed_installation"])
         contract = result["execution_contract"]
         self.assertEqual(contract["executor"], "Connected IDE AI Agent (Kilo Code)")
-        self.assertIn(str(brain.TOOLS_DIR / "pytest-tool"), contract["command"])
+        self.assertIn(str(brain.TOOLS_DIR / "pytest-tool"), " ".join(contract["command"]))
         self.assertEqual(brain.tool_request_status(result["request_id"])["status"], "AWAITING_HOST_INSTALL")
 
         evidence = {
