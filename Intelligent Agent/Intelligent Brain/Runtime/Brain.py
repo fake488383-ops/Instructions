@@ -505,6 +505,7 @@ def report(task_id):
                     "owner": name, "source": "ENGINEER_REPAIR", "evidence": run_evidence
                 })
     for name, qa_record in qa_summary.items():
+        qa_failure_seen = False
         for run in qa_record.get("runs", []):
             evidence = run.get("evidence", {})
             if isinstance(evidence, dict):
@@ -512,25 +513,30 @@ def report(task_id):
                 if isinstance(metrics, list):
                     execution_evidence.extend(metrics)
                 if run.get("status") == "FAIL":
+                    qa_failure_seen = True
                     problem_evidence.append({
                         "owner": run.get("defect_owner") or state.get("repair_owner") or "UNASSIGNED",
                         "source": name, "scope": run.get("defect_scope", "UNKNOWN"),
                         "evidence": evidence
                     })
-                elif run.get("status") == "PASS" and any(
-                    previous_run.get("status") == "FAIL"
-                    for previous_run in qa_record.get("runs", [])[:qa_record.get("runs", []).index(run)]
-                ):
+                elif run.get("status") == "PASS" and qa_failure_seen:
                     repair_evidence.append({
                         "owner": run.get("defect_owner") or name,
                         "source": name + "_RETEST", "evidence": evidence
                     })
     if state.get("system_recovery"):
+        recovery = state["system_recovery"]
         problem_evidence.append({
             "owner": "Intelligent Brain",
             "source": "SYSTEM_RECOVERY",
-            "evidence": state["system_recovery"],
+            "evidence": recovery.get("failure_evidence", recovery),
         })
+        if recovery.get("status") == "PASS" and recovery.get("attempts"):
+            repair_evidence.append({
+                "owner": "Intelligent Brain",
+                "source": "SYSTEM_RECOVERY_RETEST",
+                "evidence": recovery["attempts"][-1],
+            })
     suggestion_sources = []
     for name, assessment_record in state["assessments"].items():
         for suggestion in assessment_record.get("recommendations", []):
