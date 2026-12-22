@@ -166,6 +166,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = Brain.tool_cleanup_plan()
             elif parts == ["tools", "cleanup", "results"]:
                 result = Brain.submit_tool_cleanup_result(data.get("tool_id", ""), data.get("result", ""), data.get("evidence", {}))
+            elif parts == ["readiness", "ensure"]:
+                result = Brain.ensure_readiness_plan()
             elif parts == ["readiness", "plan"]:
                 result = Brain.readiness_plan()
             elif parts == ["readiness", "checks"]:
