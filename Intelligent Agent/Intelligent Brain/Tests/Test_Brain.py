@@ -222,6 +222,35 @@ class WorkflowTests(unittest.TestCase):
         state = brain.status(self.task_id)
         self.assertEqual(state["qa"][brain.QA_TEST]["status"], "PENDING")
 
+    def test_qa_testing_failure_repairs_only_owner_then_reopens_both_qa_gates(self):
+        self.assess_all()
+        brain.authorize_deliverable(self.task_id, "Backend Engineer")
+        brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
+        brain.qa_result(self.task_id, brain.QA_AUTO, "PASS", proof("automation"))
+
+        failed = brain.qa_result(
+            self.task_id, brain.QA_TEST, "FAIL",
+            failure_proof("live conversation flow failure"),
+            "Backend Engineer"
+        )
+        self.assertEqual(failed["status"], "REPAIR_REQUIRED")
+        self.assertEqual(failed["repair_owner"], "Backend Engineer")
+
+        repaired = brain.engineer_result(
+            self.task_id, "Backend Engineer", "PASS",
+            proof("backend conversation flow repaired")
+        )
+        self.assertEqual(repaired["status"], "QA_AUTOMATION_PENDING")
+        state = brain.status(self.task_id)
+        self.assertEqual(state["qa"][brain.QA_AUTO]["status"], "PENDING")
+        self.assertEqual(state["qa"][brain.QA_TEST]["status"], "PENDING")
+
+        brain.qa_result(self.task_id, brain.QA_AUTO, "PASS", proof("automation retest"))
+        completed = brain.qa_result(
+            self.task_id, brain.QA_TEST, "PASS", proof("live conversation retest")
+        )
+        self.assertEqual(completed["status"], "TASK_PASS")
+
     def test_qa_system_failure_routes_to_brain_and_reopens_qa_after_recovery(self):
         self.assess_all()
         brain.authorize_deliverable(self.task_id, "Backend Engineer")
