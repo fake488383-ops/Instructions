@@ -23,7 +23,9 @@
       "exploratory_testing": "exploratory and edge-case testing",
       "acceptance_validation": "requirements and acceptance validation",
       "defect_reproduction": "defect isolation and reproducible evidence",
-      "manual_final_qa": "independent manual final quality assurance"
+      "manual_final_qa": "independent manual final quality assurance",
+      "application_launch_verification": "independent launch, process startup, UI and application workflow verification",
+      "manual_e2e_acceptance": "manual end-to-end user journey and acceptance validation"
     },
     "capability_record_requirements": [
       "capability_name_and_domain_category",
