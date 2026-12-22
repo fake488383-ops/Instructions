@@ -42,3 +42,8 @@ Report the detected AI client, config path reused/changed, resolved Python and s
 ## Safety
 
 This file is connection/bootstrap logic only. Task orchestration, readiness dispatch, Engineer activation, evidence validation and recovery belong to Intelligent Brain. MCP Server remains a thin gateway. Do not create a development task during connection verification.
+
+
+## Shared Tools
+
+All managed tools are shared from `Intelligent Agent/Tools/`. When an Engineer or the connected AI Agent needs a missing Python package, invoke MCP `request_tool` with a unique lowercase tool ID, exact package name, pinned version, requester identity and task-specific reason. Intelligent Brain installs it directly into `Tools/Installed/<tool-id>/` and updates the central registry. Use `get_tool_registry` and `get_tool_request_status` to inspect the result. Never install a second Engineer-local copy. A tool is not considered ready until its installed version and real invocation have been verified. Current automatic installer support is pinned PyPI Python wheels only.
