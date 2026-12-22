@@ -88,7 +88,7 @@ def save(db, state):
         raise ValueError("Task state persistence failed.")
 
 
-def validate_evidence(value: Any, label: str):
+def validate_evidence(value: Any, label: str, allow_failed_checks: bool = False, allow_nonzero_exit: bool = False):
     if not isinstance(value, dict):
         raise ValueError(label + " evidence must be a structured JSON object.")
     if not isinstance(value.get("summary"), str) or not value["summary"].strip():
@@ -98,15 +98,18 @@ def validate_evidence(value: Any, label: str):
         isinstance(x, str) and x.strip() for x in commands
     ):
         raise ValueError(label + " evidence requires actual executed commands.")
-    if type(value.get("exit_code")) is not int or value.get("exit_code") != 0:
-        raise ValueError(label + " evidence requires exit_code=0.")
+    if type(value.get("exit_code")) is not int or (
+        value.get("exit_code") != 0 and not allow_nonzero_exit
+    ):
+        raise ValueError(label + " evidence requires a valid exit code; PASS evidence requires exit_code=0.")
     checks = value.get("checks")
     if not isinstance(checks, list) or not checks:
         raise ValueError(label + " evidence requires checks.")
-    if any(not isinstance(x, dict) or x.get("status") != "PASS"
+    allowed_check_statuses = {"PASS", "FAIL"} if allow_failed_checks else {"PASS"}
+    if any(not isinstance(x, dict) or x.get("status") not in allowed_check_statuses
            or not isinstance(x.get("name"), str) or not x["name"].strip()
            for x in checks):
-        raise ValueError(label + " evidence contains a missing/non-PASS check.")
+        raise ValueError(label + " evidence contains a missing or disallowed check status.")
     artifacts = value.get("artifacts")
     if not isinstance(artifacts, list) or not artifacts or not all(
         isinstance(x, str) and x.strip() for x in artifacts
@@ -317,7 +320,10 @@ def qa_result(task_id, engineer, result, evidence, defect_owner="", defect_scope
     result = result.upper() if isinstance(result, str) else ""
     if engineer not in (QA_AUTO, QA_TEST) or result not in ("PASS", "FAIL"):
         raise ValueError("Only the two QA Engineers submit QA PASS/FAIL.")
-    evidence = validate_evidence(evidence, "QA")
+    evidence = validate_evidence(
+        evidence, "QA", allow_failed_checks=(result == "FAIL"),
+        allow_nonzero_exit=(result == "FAIL")
+    )
     with connect() as db:
         s = load(db, task_id)
         expected = QA_AUTO if s["status"] == "QA_AUTOMATION_PENDING" else (
