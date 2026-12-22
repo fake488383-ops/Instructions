@@ -35,7 +35,6 @@ class WorkflowTests(unittest.TestCase):
         brain.RUNTIME_DIR = root / "Runtime"
         brain.DB_PATH = brain.RUNTIME_DIR / "test.sqlite3"
         brain.TOOLS_DIR = root / "Tools"
-        brain.TOOLS_INSTALLED_DIR = brain.TOOLS_DIR / "Installed"
         brain.TOOLS_REGISTRY = brain.TOOLS_DIR / "Registry.json"
         brain.TEAM_DIR = root / "Engineer Team"
         brain.TEAM_DIR.mkdir(parents=True)
@@ -182,7 +181,7 @@ class WorkflowTests(unittest.TestCase):
                 "Required to run the project's automated test suite."
             )
         self.assertEqual(result["status"], "INSTALLED")
-        self.assertTrue((brain.TOOLS_INSTALLED_DIR / "pytest-tool" / "intelligent-tool.json").is_file())
+        self.assertTrue((brain.TOOLS_DIR / "pytest-tool" / "intelligent-tool.json").is_file())
         self.assertEqual(brain.tool_registry()["tools"][0]["package"], "pytest")
         self.assertEqual(run.call_args.kwargs["timeout"], 300)
         self.assertEqual(brain.tool_request_status(result["request_id"])["status"], "INSTALLED")
