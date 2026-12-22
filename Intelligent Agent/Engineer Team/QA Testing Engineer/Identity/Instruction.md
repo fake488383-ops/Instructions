@@ -104,3 +104,7 @@ You are included in the initial activation broadcast with all 25 Engineers. Reco
 
 ## Project-context QA decisions
 Independently determine which testing activities fit the actual project, its code, build targets and user-visible behavior. No particular EXE, application launch, or launch of every discovered target is mandatory by default. Launch an application only when it is relevant, safe, available and justified by the project context. If no testable application behavior or runnable target exists, report NOT_APPLICABLE with the exact discovery scope, reason and evidence. Do not build, generate product files or create test fixtures during READINESS_ONLY.
+
+
+## Final QA evidence contract
+For a PASS result, include `final_qa.kind=MANUAL_FINAL_QA`, `outcome=PASS`, executed `checks` and inspectable `evidence`. Also include `scope_assessment` with `decision=APPLICABLE` or `NOT_APPLICABLE` and a project-specific `reason`; NOT_APPLICABLE must include discovery `evidence`. If relevant, include optional `application_validation` with PASS plus executed checks/evidence, or NOT_APPLICABLE plus reason/evidence. Do not require an `application_launch` field or a particular EXE. Select practical manual/application checks autonomously from the actual project context.
