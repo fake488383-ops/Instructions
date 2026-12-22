@@ -21,7 +21,7 @@ Autonomous Evolution is the Brain-owned capability lifecycle. It enables evidenc
 8. Monitor observed health. A regression triggers owner-routed recovery and verified rollback.
 
 ## Safety
-- Brain governs and records; it does not edit its own source, run arbitrary shell commands, install arbitrary packages or claim host actions.
+- Brain governs and records; it does not edit its own source, run arbitrary shell commands or install arbitrary packages. Registered Python capabilities execute inside the Brain process only after approval gates, module identity and source-hash verification; they are not an OS sandbox and must remain within the Brain's granted permissions.
 - AGENTS.md is permanently protected.
 - No permission self-escalation, security bypass or unrestricted OS access.
 - Every active capability requires version, module, entrypoint, test command and source hash.
@@ -40,7 +40,7 @@ Capability_Monitoring.py: observed health.
 Capability_Recovery.py: owner-routed recovery.
 Autonomous_System_Recovery.py: system/readiness recovery.
 Capabilities/Registry.json: active capability registry, created on first integration.
-Tests/Test_Evolution_Manager.py and Tests/Test_Evolution_Capabilities.py: lifecycle and safety tests.
+Tests/Test_Evolution_Manager.py, Tests/Test_Evolution_Capabilities.py and Tests/Test_Capability_Runtime.py: lifecycle, safety and hash-verified invocation tests.
 
 
 ## Evolution during ordinary work
