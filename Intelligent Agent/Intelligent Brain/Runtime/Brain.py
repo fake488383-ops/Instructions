@@ -801,6 +801,7 @@ def readiness_plan():
     run_id = uuid.uuid4().hex
     stamp = now()
     state = {
+        "schema_version": 2,
         "run_id": run_id,
         "mode": "READINESS_ONLY",
         "status": "IN_PROGRESS",
