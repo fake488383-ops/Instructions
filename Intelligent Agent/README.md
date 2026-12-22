@@ -11,7 +11,7 @@ Yeh document Intelligent Agent domain ka **single system-wide authority** hai. I
 | Intelligent Agent | Main domain/container for the system's operational components |
 | Intelligent Brain | Single central brain: task analysis, all-25 activation, Engineer-plan coordination, monitoring, governance, verification, QA gates, recovery and reporting |
 | Engineer Team | Fixed 25 specialist Engineers; har Engineer apne domain ka owner |
-| Shared tools | `Intelligent Agent/Tool Manager/`; tools discover/install hon jab kisi Engineer ki real task need ho |
+| Shared tools | `Intelligent Agent/Tools/`; tools discover/install hon jab kisi Engineer ki real task need ho |
 
 **Intelligent Agent main domain hai aur Intelligent Brain iska aik hi central brain hai.** Task analysis, Engineer activation, unke independent technical plans ki coordination, monitoring, governance, evidence verification, auditing, QA gates, recovery aur final reporting sab Intelligent Brain ke andar hotay hain. Technical domain planning har relevant Engineer khud karta hai. Koi separate Monitor ya Evaluation Engine nahi.
 
@@ -38,7 +38,7 @@ Har topic ki detailed information usi ke owner document mein rakhi jayegi. Doosr
 | Universal autonomous execution, repair/retest aur readiness protocol | `Configuration/Autonomous Execution Protocol.md` |
 | Product-vs-framework failure ownership aur autonomous recovery lifecycle | `Configuration/Failure Ownership and Autonomous Recovery Policy.md` |
 | 25 Engineer roles, canonical order, autonomy aur domain ownership | `Engineer Team/Instruction.md` |
-| Shared tool storage aur usage policy | `Tool Manager/` aur is README ka Tool Manager section |
+| Shared tool storage aur usage policy | `Tools/` aur is README ka Tools Library section |
 | Har Engineer ki detailed domain responsibilities aur apne artifacts | Respective Engineer folder |
 
 ## Mandatory bootstrap order
@@ -123,7 +123,7 @@ READINESS_ONLY is not a development task. No product test task, implementation, 
 3. `Intelligent Brain/README.md` aur `Intelligent Brain/Identity/Instruction.md`.
 4. `Intelligent Brain/Identity/Instruction.md` aur `Intelligent Brain/Identity/Capabilities.json`.
 5. `MCP Server/README.md` — jab MCP connection ya readiness workflow relevant ho.
-6. `Tool Manager/` — jab kisi Engineer ko shared tool ki zaroorat ho.
+6. `Tools/` — jab kisi Engineer ko shared tool ki zaroorat ho.
 7. Relevant Engineer ke folder ki instructions.
 
 Root `AGENTS.md` sirf repository entry point hai. Is guide ke baad har component apni authoritative documentation se operate karega.
@@ -244,7 +244,7 @@ Project root clean rahega; root par sirf `AGENTS.md` aur `Intelligent Agent/` al
 
 **Task Final Report file nahi hai.** Har task ke end/pause par connected AI Agent apne CLI/conversation output mein Markdown table render karega. Default taur par `TASK_FINAL_REPORT.md` ya kisi bhi naam ki report file create, save ya update nahi karni. Sirf user ki explicit file request par report ko file mein save kiya ja sakta hai.
 
-`Intelligent Agent/Tool Manager/` shared flat tool location hai, autonomous service nahi. Har Engineer pehle existing shared/host installations check karega. Missing tool task ke liye zaroori ho to responsible Engineer apni permissions ke andar install karega; Intelligent Agent discovery aur installation coordination sambhalega; Intelligent Brain policy compliance aur evidence verify karega. MCP Server sirf connection aur authorized host-capability gateway hai.
+`Intelligent Agent/Tools/` shared flat tool location hai, autonomous service nahi. Har Engineer pehle existing shared/host installations check karega. Missing tool task ke liye zaroori ho to responsible Engineer apni permissions ke andar install karega; Intelligent Agent discovery aur installation coordination sambhalega; Intelligent Brain policy compliance aur evidence verify karega. MCP Server sirf connection aur authorized host-capability gateway hai.
 
 
 ## AI Agent Discovery and Autonomous Engineering Intelligence
@@ -271,10 +271,10 @@ The system may make routine, reversible decisions and changes within the assigne
 - When the user says `follow agent.md`, `follow agents.md`, `follow AGENTS.md`, `follow agent roadmap`, or `follow agile roadmap`, discover and activate the workflow documented here.
 - If Intelligent Agent is newly added to a project, or MCP connection/readiness is not verified, follow `MCP Server/README.md` and `Configuration/Autonomous Execution Protocol.md` to run the Development Readiness Gate. Readiness mode is verification/setup only: do not implement product features or modify application source code. Safe repairs required to make Intelligent Agent, MCP, host connectivity, QA setup and readiness operational are allowed.
 - Start development only after every mandatory readiness check independently has evidence-backed `PASS`. A `FAIL`, `BLOCKED`, `NOT VERIFIED`, skipped check, timeout or missing evidence means Development Ready must not be declared.
-- Initial readiness mein har Engineer ki domain inspection aur findings record hongi; normal development task mein task-specific APPLICABLE/NOT_APPLICABLE assessments alag workflow hain. Sirf genuinely required aur missing tools managed Tool Manager scope mein install honge, phir version/invocation verify hogi. Cleanup audit unused candidates aur consumers/dependencies check karega; removal tabhi jab safety evidence complete ho. Koi arbitrary tool baseline install nahi hoga.
+- Initial readiness mein har Engineer ki domain inspection aur findings record hongi; normal development task mein task-specific APPLICABLE/NOT_APPLICABLE assessments alag workflow hain. Sirf genuinely required aur missing tools managed Tools folder mein install honge, phir version/invocation verify hogi. Cleanup audit unused candidates aur consumers/dependencies check karega; removal tabhi jab safety evidence complete ho. Koi arbitrary tool baseline install nahi hoga.
 - Normal task sequence: User Prompt → Intelligent Brain analyzes and broadcasts the same brief to all 25 Engineers → independent assessments and Engineer-owned technical plans with explicit execution_dependencies → Intelligent Agent coordinates plans, builds dependency graph and issues per-deliverable READY_TO_START clearance → independent deliverables execute in parallel and dependent deliverables wait for prerequisites → Engineer self-tests and evidence → all 25 assessments validated → QA Automation + QA Testing independently verify → responsible Engineer repair and QA retest loop → Intelligent Brain evidence gate → CLI Task Final Report.
 - Intelligent Brain coordinates implementation workflow and Engineer dispatch; connected IDE AI Agent performs authorized host-side operations; MCP Server provides the connection; Intelligent Brain internally verifies and verifies. Do not assume a specific vendor or IDE. If MCP or host capability is unavailable, report the exact blocker and do not claim a successful connection.
-- Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, parallel activation and individual inspection reports from all 25 Engineers, verification-only plan generation, required Tool Manager installation/invocation and cleanup audit, QA Automation framework tests, QA Testing inspection and applicable existing build/launch checks, plus evidence/reporting. If no runnable project target exists, the QA Engineer reports an empty target inventory with discovery evidence; any runtime check that cannot run is recorded using the runtime-check contract. Only framework/runtime/verification infrastructure may be repaired; never modify product/application source code during this run. After recovery, rerun failed checks. Base every result on actual evidence.
+- Readiness verification must establish MCP server launch, live tool discovery/invocation, request-response handshake, host capabilities, parallel activation and individual inspection reports from all 25 Engineers, verification-only plan generation, required Tools Library installation/invocation and cleanup audit, QA Automation framework tests, QA Testing inspection and applicable existing build/launch checks, plus evidence/reporting. If no runnable project target exists, the QA Engineer reports an empty target inventory with discovery evidence; any runtime check that cannot run is recorded using the runtime-check contract. Only framework/runtime/verification infrastructure may be repaired; never modify product/application source code during this run. After recovery, rerun failed checks. Base every result on actual evidence.
 - Detailed component procedures remain authoritative in their respective README/configuration files. Follow the documentation map and do not create conflicting duplicate policies.
 
 ## OmniXX application technology baseline
@@ -292,7 +292,7 @@ Completed development task ki report connected AI Agent ke CLI/conversation outp
 
 
 
-Readiness-only report mein MCP connection proof, 25 individual Engineer activation results, verification-only plan evidence, Tool Manager installation/invocation, unused-tool cleanup audit aur safe-removal planning, QA Automation tests, QA Testing build/launch or NOT_APPLICABLE evidence, framework-only repairs/retests, confirmation of no product source changes, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
+Readiness-only report mein MCP connection proof, 25 individual Engineer activation results, verification-only plan evidence, Tools Library installation/invocation, unused-tool cleanup audit aur safe-removal planning, QA Automation tests, QA Testing build/launch or NOT_APPLICABLE evidence, framework-only repairs/retests, confirmation of no product source changes, blockers aur final readiness gate report karo. Kisi unperformed operation ko completed na likho.
 
 
 ## Execution ownership and autonomous verification
@@ -307,11 +307,11 @@ Readiness-only report mein MCP connection proof, 25 individual Engineer activati
 - **Task report is mandatory for every task:** Readiness, repairs, development, maintenance, failures, blocked aur interrupted work ke baad controlled pause/stop se pehle connected AI Agent ki CLI/conversation mein canonical Task Final Report Markdown table directly render karo. Koi report file create/save/update na karo jab tak user explicitly na kahe. Table mein task status, actual work, all 23 Domain Engineers, verification evidence, dono QA outcomes, blockers, remaining work aur next action include hon. Abrupt host termination sirf tab report ho sakti hai jab host recovery/termination callback provide kare.
 
 
-## Central Tool Manager — authoritative ownership
+## Central Tools Library — authoritative ownership
 
-`Tool Manager/` shared folder hai, autonomous service nahi. Tamam 25 Engineers relevant shared tools use kar sakte hain. Har Engineer pehle existing shared/host installations check karega; missing aur genuinely required tool ko responsible Engineer apni permissions ke andar install kar sakta hai. Intelligent Brain tool discovery aur installation coordination karta hai; Intelligent Brain policy compliance, usage evidence aur safe-removal decisions verify karta hai. MCP Server connection aur authorized capability gateway hi rahega.
+`Tools/` tamam managed tools ka single shared store hai. Har Engineer aur connected AI Agent zaroorat par Intelligent Brain ko `request_tool` MCP tool se request bhejega. Brain requester, task reason, package identity aur pinned version validate karke supported Python package ko khud `Tools/Installed/<tool-id>/` mein isolated install karega; `Registry.json` aur manifest update karega. Har tool ki apni directory hogi, lekin koi Engineer-local Tools folder ya Engineer-specific duplicate copy nahi hogi. MCP Server sirf request/response forward karega.
 
-QA Automation aur QA Testing ki responsibilities alag hain, lekin dono same flat Tool Manager folder aur compatible host installations use karte hain; koi Engineer-local `Tools/` folder ya Tool Manager subfolder nahi hoga. Koi mandatory QA tool baseline nahi. 30 din unused rehne wala managed tool sirf candidate hoga; Intelligent Brain responsible Engineer ke saath consumers, active tasks, dependencies aur project references check karke removal coordinate karega; Intelligent Brain decision aur evidence audit karega. Desktop applications apni supported host locations mein install rahengi.
+Initial installer pinned PyPI Python wheels ko `--only-binary=:all:` ke saath install karta hai; source builds, arbitrary URLs, EXE installers aur desktop applications automatically execute nahi hote. Failed installs ka evidence retain hota hai aur retry supported hai. Installation ke baad responsible Engineer actual version aur invocation verify karega. Koi predefined tool baseline nahi; sirf task/domain need par install hoga. Unused-tool cleanup se pehle consumers, active tasks, dependencies aur project references inspect honge; automatic deletion nahi hogi.
 
 ## Strict Engineer domain ownership — mandatory
 
