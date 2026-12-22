@@ -148,17 +148,37 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(failed["status"], "REPAIR_REQUIRED")
         self.assertEqual(failed["repair_owners"], ["Backend Engineer"])
 
-        # An unrelated Engineer with an existing clearance must not be blocked.
+        # An unrelated Engineer with an existing clearance can continue while
+        # another Engineer has an open repair.
         progress = brain.engineer_result(
-            self.task_id, "Frontend Engineer", "PASS", proof("frontend complete")
+            self.task_id, "Frontend Engineer", "IN_PROGRESS",
+            {"summary": "Frontend implementation continues independently."}
         )
         self.assertEqual(progress["status"], "REPAIR_REQUIRED")
 
-        repaired = brain.engineer_result(
+        second_failure = brain.engineer_result(
+            self.task_id, "Frontend Engineer", "FAIL",
+            failure_proof("frontend independent failure")
+        )
+        self.assertEqual(
+            second_failure["repair_owners"],
+            ["Backend Engineer", "Frontend Engineer"]
+        )
+
+        backend_repaired = brain.engineer_result(
             self.task_id, "Backend Engineer", "PASS", proof("backend repaired")
         )
-        self.assertEqual(repaired["status"], "QA_AUTOMATION_PENDING")
-        self.assertEqual(repaired["repair_owners"], [])
+        self.assertEqual(backend_repaired["status"], "REPAIR_REQUIRED")
+        self.assertEqual(backend_repaired["repair_owners"], ["Frontend Engineer"])
+
+        frontend_repaired = brain.engineer_result(
+            self.task_id, "Frontend Engineer", "PASS", proof("frontend repaired")
+        )
+        self.assertEqual(frontend_repaired["status"], "QA_AUTOMATION_PENDING")
+        self.assertEqual(frontend_repaired["repair_owners"], [])
+        self.assertEqual(
+            brain.report(self.task_id)["report_data"]["repair_owners"], []
+        )
 
     def test_overlapping_planned_files_rejected(self):
         plans = {
