@@ -424,6 +424,8 @@ def verify_result(result, role=None):
                     or not isinstance(discovery.get("targets"), list)
                     or not _has_items(discovery.get("searched_paths"))):
                 raise ValueError("QA Testing PASS requires complete application/target discovery evidence.")
+            if assessment["decision"] == "NOT_APPLICABLE" and discovery["targets"]:
+                raise ValueError("QA Testing NOT_APPLICABLE requires no relevant discovered target.")
             application_validation = qa.get("application_validation")
             desktop_targets = []
             for target in discovery["targets"]:
