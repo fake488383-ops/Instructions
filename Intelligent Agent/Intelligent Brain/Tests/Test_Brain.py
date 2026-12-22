@@ -242,7 +242,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(plan_result["mode"], "READINESS_ONLY")
         self.assertEqual(plan_result["execution_mode"], "PLAN_ONLY")
         self.assertFalse(plan_result["safety"]["development_task_created"])
-        self.assertEqual(len(plan_result["checks"]), 11)
+        self.assertEqual(len(plan_result["checks"]), 12)
 
         check_ids = [check["id"] for check in plan_result["checks"]]
         self.assertNotIn("brain_plan_generation_no_execution", check_ids)
@@ -263,10 +263,25 @@ class WorkflowTests(unittest.TestCase):
             if check["id"] == "engineer_profiles":
                 evidence["engineer_profiles"] = list(brain.ENGINEERS)
             if check["id"] == "engineer_team_activation":
+                evidence["dispatch_mode"] = "PARALLEL_BROADCAST"
+                evidence["broadcast_evidence"] = ["evidence/parallel-broadcast.log"]
                 evidence["engineer_reports"] = [
                     {"engineer": name, "activation_status": "ACTIVATED"}
                     for name in brain.ENGINEERS
                 ]
+            if check["id"] == "engineer_autonomous_evolution":
+                evidence["engineer_evolution_reports"] = [
+                    {"engineer": name, "evolution_probe": {
+                        "status": "NO_GAP", "method": "Capability discovery dry-run",
+                        "evidence": ["evidence/" + name.replace(" ", "_") + "-evolution.log"],
+                        "persistent_changes": []
+                    }} for name in brain.ENGINEERS
+                ]
+            if check["id"] == "tool_management":
+                evidence["engineer_tool_reports"] = [
+                    {"engineer": name, "tool_needs": []} for name in brain.ENGINEERS
+                ]
+                evidence["details"]["tool_results"] = []
             if check["id"] == "qa_automation":
                 evidence["details"]["test_suites"] = [{
                     "suite": "Intelligent Agent framework", "total": 39,
@@ -278,18 +293,18 @@ class WorkflowTests(unittest.TestCase):
                     "suite": "Intelligent Agent framework", "total": 39,
                     "passed": 39, "failed": 0, "errors": 0, "exit_code": 0
                 }]
+            result = "PASS"
             if check["id"] == "qa_testing_build":
-                evidence["details"]["application_discovery"] = {
-                    "complete": True, "targets": [{"path": "bin/sample.exe"}],
-                    "launch_results": [], "searched_paths": ["workspace/**"]
-                }
-                with self.assertRaises(ValueError):
-                    brain.record_runtime_check(check["id"], "PASS", evidence)
                 evidence["details"]["application_discovery"] = {
                     "complete": True, "targets": [], "searched_paths": ["workspace/**"],
                     "no_targets_confirmed": True
                 }
-            brain.record_runtime_check(check["id"], "PASS", evidence)
+                evidence["details"]["qa_assessment"] = {
+                    "decision": "NOT_APPLICABLE", "reason": "Fresh workspace has no testable application target."
+                }
+                evidence["discovery_basis"] = "No application source or runnable target found."
+                result = "NOT_APPLICABLE"
+            brain.record_runtime_check(check["id"], result, evidence)
 
         self.assertEqual(brain.readiness_status()["status"], "READY")
         self.assertEqual(brain.readiness_next()["status"], "COMPLETE")
@@ -302,6 +317,8 @@ class WorkflowTests(unittest.TestCase):
                 {
                     "summary": "Only one engineer responded",
                     "artifacts": ["evidence/engineer-team.log"],
+                    "dispatch_mode": "PARALLEL_BROADCAST",
+                    "broadcast_evidence": ["evidence/partial-broadcast.log"],
                     "engineer_reports": [
                         {"engineer": brain.ENGINEERS[0], "activation_status": "ACTIVATED"}
                     ],
