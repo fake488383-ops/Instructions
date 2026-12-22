@@ -19,7 +19,7 @@ There is no `Installed/` subfolder and no Engineer-local Tools directory.
 
 ## Installation ownership
 
-Request a missing supported Python package through the MCP `request_tool` action. Intelligent Brain validates the requester, package identity and pinned version, then installs wheel-only PyPI packages into `Tools/<tool-id>/` and updates `Registry.json`.
+Request a missing supported Python package through the MCP `request_tool` action. Intelligent Brain validates the requester, task-specific reason, package identity and pinned version, checks the shared registry, and returns a persisted host-installation contract. The connected IDE AI Agent (Kilo Code) executes the exact install command and places every package file inside `Intelligent Agent/Tools/<tool-id>/`. Kilo Code then verifies the installed version and performs a real import/invocation, creates `intelligent-tool.json` in that tool folder, and submits actual command, path, version, invocation and artifact evidence through `submit_tool_install_result`. Brain records the verified tool in `Registry.json`; it never runs pip, shell commands or installers.
 
 The automatic installer does not support source builds, arbitrary URLs, EXE installers, desktop applications or browser extensions. After installation, the requesting Engineer must verify the actual version and a real import/invocation before treating the tool as usable.
 
