@@ -53,3 +53,21 @@ MCP Server contains no orchestration or installation logic. Brain stores and val
 ## Shared Tools library
 
 Tool requests are routed to Intelligent Brain through `request_tool`. Brain validates the package/version/requester and performs the pip wheel-only installation into `Intelligent Agent/Tools/<tool-id>/`. MCP Server only forwards the request and registry/status calls; it never installs packages or owns tool-management state.
+
+
+## Autonomous Evolution forwarding tools
+
+The MCP Server remains a thin gateway. It forwards these Brain-owned lifecycle operations and contains no evolution decisions or state:
+
+- get_evolution_status
+- discover_brain_capability_gaps
+- propose_brain_capability
+- record_brain_evolution_assessments
+- mark_brain_evolution_implementation_started
+- submit_brain_evolution_validation
+- submit_brain_evolution_qa
+- integrate_brain_capability
+- rollback_brain_capability
+- get_brain_evolution_request
+
+The Brain API owns persistence, 25/25 assessment enforcement, evidence validation, QA gates and capability registration. The connected IDE AI Agent performs authorized code changes and tests. These tools must be verified through a live MCP handshake and actual invocation; source definitions alone are not proof of connectivity.
