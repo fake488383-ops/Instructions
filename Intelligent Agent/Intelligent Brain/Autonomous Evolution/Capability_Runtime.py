@@ -25,9 +25,9 @@ def load_capability(name):
     if len(matches)!=1:
         raise ValueError("Capability is not uniquely registered as ACTIVE.")
     manifest=matches[0]
-    relative=Path(manifest.get("module",""))
-    if relative.is_absolute() or ".." in relative.parts:
-        raise ValueError("Capability module path is unsafe.")
+    relative=Path(str(manifest.get("module","")).replace(chr(92),"/"))
+    if relative.is_absolute() or ".." in relative.parts or relative.parent!=Path("Autonomous Evolution"):
+        raise ValueError("Capability module must be a direct file inside Autonomous Evolution/.")
     source=(BRAIN_DIR/relative).resolve()
     if not source.is_relative_to(BRAIN_DIR.resolve()) or not source.is_file():
         raise ValueError("Capability source is missing or outside Intelligent Brain.")
