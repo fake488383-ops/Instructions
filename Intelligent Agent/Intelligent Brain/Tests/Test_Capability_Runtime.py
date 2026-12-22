@@ -24,7 +24,7 @@ class CapabilityRuntimeTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.digest = hashlib.sha256(self.source.read_bytes()).hexdigest()
-        runtime.REGISTRY_PATH.parent.mkdir(parents=True)
+        runtime.REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
         runtime.REGISTRY_PATH.write_text(json.dumps({
             "schema_version": 1, "managed_by": "Intelligent Brain",
             "capabilities": [{
