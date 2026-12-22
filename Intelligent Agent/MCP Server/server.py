@@ -139,6 +139,17 @@ async def get_readiness_next() -> dict[str, Any]:
     return await forward("GET", "/readiness/next")
 
 @mcp.tool()
+async def reuse_readiness_cache(
+    check_id: str, source_revision: str, environment_fingerprint: str
+) -> dict[str, Any]:
+    """Reuse only exact-revision and exact-environment Engineer profile inventory evidence."""
+    return await forward("POST", "/readiness/cache/reuse", {
+        "check_id": check_id,
+        "source_revision": source_revision,
+        "environment_fingerprint": environment_fingerprint,
+    })
+
+@mcp.tool()
 async def get_readiness_status() -> dict[str, Any]:
     """Return persisted readiness checks, evidence attempt counts and final gate."""
     return await forward("GET", "/readiness/status")
