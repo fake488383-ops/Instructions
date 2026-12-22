@@ -97,19 +97,31 @@ def mark_implementation_started(request_id, execution_ref):
         item["history"].append({"event":"IMPLEMENTATION_STARTED","at":_now()}); _save(db,item); db.commit(); return item
 
 def record_validation(request_id,evidence):
-    if not isinstance(evidence,dict) or evidence.get("exit_code")!=0: raise ValueError("Validation requires exit_code=0.")
+    if not isinstance(evidence,dict): raise ValueError("Validation evidence object required.")
+    result=evidence.get("result","PASS")
+    if result not in {"PASS","FAIL"}: raise ValueError("Validation result must be PASS or FAIL.")
     commands=evidence.get("commands"); artifacts=evidence.get("artifacts")
     if not isinstance(commands,list) or not commands or not all(isinstance(x,str) and x.strip() for x in commands): raise ValueError("Actual command evidence required.")
     if not isinstance(artifacts,list) or not artifacts or not all(isinstance(x,str) and x.strip() for x in artifacts): raise ValueError("Inspectable validation artifacts required.")
     checks=evidence.get("checks")
-    if not isinstance(checks,list) or not checks or any(not isinstance(x,dict) or x.get("status")!="PASS" for x in checks): raise ValueError("All validation checks must PASS.")
+    if not isinstance(checks,list) or not checks or any(not isinstance(x,dict) for x in checks): raise ValueError("Validation check evidence required.")
+    if result=="PASS" and (evidence.get("exit_code")!=0 or any(x.get("status")!="PASS" for x in checks)):
+        raise ValueError("Validation PASS requires exit_code=0 and all checks PASS.")
+    if result=="FAIL" and not any(x.get("status")=="FAIL" for x in checks):
+        raise ValueError("Validation FAIL requires at least one explicit failing check.")
     with _connect() as db:
         item=_load(db,request_id)
         if item["status"]!="IMPLEMENTATION_IN_PROGRESS": raise ValueError("Implementation must be started before validation.")
         expected=set(item["acceptance_checks"])
         observed={x.get("name") for x in checks}
         if expected-observed: raise ValueError("Missing acceptance checks: "+", ".join(sorted(expected-observed)))
-        item["validation"]=evidence; item["status"]="QA_PENDING"; item["history"].append({"event":"FOCUSED_VALIDATION_PASS","at":_now()})
+        item.setdefault("validation_attempts",[]).append({"result":result,"evidence":evidence,"at":_now()})
+        if result=="FAIL":
+            item["status"]="IMPLEMENTATION_IN_PROGRESS"
+            item["history"].append({"event":"VALIDATION_FAILED_REPAIR_REQUIRED","at":_now()})
+        else:
+            item["validation"]=evidence; item["status"]="QA_PENDING"
+            item["history"].append({"event":"FOCUSED_VALIDATION_PASS","at":_now()})
         _save(db,item); db.commit(); return item
 
 def record_qa(request_id,engineer,result,evidence):
@@ -158,7 +170,8 @@ def rollback(request_id,evidence):
             for entry in registry["capabilities"]:
                 if entry.get("request_id")==request_id: entry.update({"status":"ROLLED_BACK","rolled_back_at":_now()})
             temp=REGISTRY_PATH.with_suffix(".tmp"); temp.write_text(json.dumps(registry,indent=2),encoding="utf-8"); temp.replace(REGISTRY_PATH)
-        item["status"]="ROLLED_BACK"; item["rollback"]=evidence; item["history"].append({"event":"ROLLBACK_VERIFIED","at":_now()})
+        item["status"]="IMPLEMENTATION_READY"; item["rollback"]=evidence
+        item["history"].append({"event":"ROLLBACK_VERIFIED_RETRY_ALLOWED","at":_now()})
         _save(db,item); db.commit(); return item
 
 def get_request(request_id):
