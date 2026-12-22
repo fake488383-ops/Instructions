@@ -216,6 +216,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(colors["REVIEW_ONLY"], "blue")
         self.assertEqual(colors["NOT_APPLICABLE"], "grey")
         self.assertEqual(result["status"], "IMPLEMENTATION_READY")
+        self.assertEqual(len(result["report_data"]["engineer_summary"]), 25)
+        self.assertIn("testing_summary", result["report_data"])
+        self.assertIn("problem_evidence", result["report_data"])
+        self.assertIn("reporting_contract", result["report_data"])
 
 
     def test_brain_installs_requested_pinned_tool_into_shared_folder(self):
