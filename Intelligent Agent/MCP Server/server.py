@@ -33,6 +33,28 @@ async def intelligent_brain_status() -> dict[str, Any]:
     return await forward("GET", "/health")
 
 @mcp.tool()
+async def create_readiness_plan() -> dict[str, Any]:
+    """Start a persisted READINESS_ONLY verification run; does not create a development task."""
+    return await forward("POST", "/readiness/plan", {})
+
+@mcp.tool()
+async def get_readiness_next() -> dict[str, Any]:
+    """Return the next single readiness action or recovery/blocker state."""
+    return await forward("GET", "/readiness/next")
+
+@mcp.tool()
+async def get_readiness_status() -> dict[str, Any]:
+    """Return persisted readiness checks, evidence attempt counts and final gate."""
+    return await forward("GET", "/readiness/status")
+
+@mcp.tool()
+async def record_runtime_check(check_id: str, result: str, evidence: dict[str, Any]) -> dict[str, Any]:
+    """Persist actual host-observed readiness evidence; never marks an unexecuted action PASS."""
+    return await forward("POST", "/readiness/checks", {
+        "check_id": check_id, "result": result, "evidence": evidence
+    })
+
+@mcp.tool()
 async def submit_task(task: str, project_root: str = "") -> dict[str, Any]:
     """Create a task and receive independent assessment dispatch for all 25 Engineers."""
     if not task.strip():
