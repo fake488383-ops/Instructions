@@ -136,6 +136,22 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             brain.authorize_deliverable(self.task_id, "Backend Engineer")
 
+    def test_engineer_failure_is_accepted_routed_and_preserved_in_final_report(self):
+        self.assess_all()
+        brain.authorize_deliverable(self.task_id, "Backend Engineer")
+        result = brain.engineer_result(
+            self.task_id, "Backend Engineer", "FAIL", failure_proof("backend self-test failure")
+        )
+        self.assertEqual(result["status"], "REPAIR_REQUIRED")
+        self.assertEqual(result["repair_owner"], "Backend Engineer")
+        result = brain.engineer_result(
+            self.task_id, "Backend Engineer", "PASS", proof("backend repair verified")
+        )
+        self.assertEqual(result["status"], "QA_AUTOMATION_PENDING")
+        report = brain.report(self.task_id)["report_data"]
+        self.assertTrue(any(x["source"] == "ENGINEER" for x in report["problem_evidence"]))
+        self.assertTrue(any(x["source"] == "ENGINEER_REPAIR" for x in report["repair_evidence"]))
+
     def test_qa_failure_assigns_repair_and_resets_both_qa_gates(self):
         self.assess_all()
         brain.authorize_deliverable(self.task_id, "Backend Engineer")
