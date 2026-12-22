@@ -4,7 +4,12 @@ Brain records decisions and enforces gates; it does not execute project code.
 """
 import argparse
 import json
+import os
+import re
+import shutil
 import sqlite3
+import subprocess
+import sys
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -15,6 +20,9 @@ BRAIN_DIR = Path(__file__).resolve().parents[1]
 TEAM_DIR = BRAIN_DIR.parent / "Engineer Team"
 RUNTIME_DIR = Path(__file__).resolve().parent
 DB_PATH = RUNTIME_DIR / "brain_tasks.sqlite3"
+TOOLS_DIR = BRAIN_DIR.parent / "Tools"
+TOOLS_INSTALLED_DIR = TOOLS_DIR / "Installed"
+TOOLS_REGISTRY = TOOLS_DIR / "Registry.json"
 
 ENGINEERS = [
     "Architecture Engineer", "UI-UX Engineer", "AI-ML Engineer",
@@ -49,6 +57,9 @@ def connect():
         )""")
         db.execute("""CREATE TABLE IF NOT EXISTS readiness_runs (
             run_id TEXT PRIMARY KEY, status TEXT NOT NULL, state_json TEXT NOT NULL
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS tool_requests (
+            request_id TEXT PRIMARY KEY, status TEXT NOT NULL, state_json TEXT NOT NULL
         )""")
         db.execute("BEGIN IMMEDIATE")
         yield db
@@ -617,6 +628,148 @@ def readiness_status():
                             "status": c["status"], "attempts": len(c["attempts"])}
                            for c in state["checks"]],
                 "history": state["history"]}
+
+
+def _tool_id(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{1,63}", value):
+        raise ValueError("tool_id must be a lowercase slug (2-64 characters).")
+    return value
+
+
+def _tool_registry():
+    TOOLS_DIR.mkdir(parents=True, exist_ok=True)
+    TOOLS_INSTALLED_DIR.mkdir(parents=True, exist_ok=True)
+    if not TOOLS_REGISTRY.exists():
+        TOOLS_REGISTRY.write_text(json.dumps({
+            "schema_version": 1, "managed_by": "Intelligent Brain",
+            "install_root": "Intelligent Agent/Tools/Installed", "tools": []
+        }, indent=2), encoding="utf-8")
+    try:
+        value = json.loads(TOOLS_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("Tools registry is unreadable: " + str(exc))
+    if not isinstance(value, dict) or not isinstance(value.get("tools"), list):
+        raise ValueError("Tools registry schema is invalid.")
+    return value
+
+
+def request_tool(tool_id, package, version, requested_by, reason):
+    """Create a Brain-owned request for a pinned Python package in the shared Tools library."""
+    tool_id = _tool_id(tool_id)
+    if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", package):
+        raise ValueError("Only a valid PyPI package name is supported.")
+    if not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.!+_-]{0,63}", version):
+        raise ValueError("A pinned package version is required.")
+    if not isinstance(requested_by, str) or requested_by not in ENGINEERS + ["IDE AI Agent"]:
+        raise ValueError("Requester must be one of the 25 Engineers or IDE AI Agent.")
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("A task-specific tool requirement reason is required.")
+    registry = _tool_registry()
+    if any(item.get("tool_id") == tool_id for item in registry["tools"]):
+        raise ValueError("tool_id is already registered.")
+    request_id = uuid.uuid4().hex
+    state = {
+        "request_id": request_id, "tool_id": tool_id, "package": package,
+        "version": version, "requested_by": requested_by, "reason": reason.strip(),
+        "status": "REQUESTED", "created_at": now(), "attempts": []
+    }
+    with connect() as db:
+        db.execute("INSERT INTO tool_requests VALUES (?,?,?)",
+                   (request_id, "REQUESTED", json.dumps(state, ensure_ascii=False)))
+    return {"status": "REQUESTED", "request_id": request_id, "tool_id": tool_id,
+            "package": package, "version": version,
+            "install_root": "Intelligent Agent/Tools/Installed/" + tool_id,
+            "next_action": "Intelligent Brain will install this pinned package into the shared Tools library."}
+
+
+def install_tool(request_id):
+    """Install a requested, pinned Python wheel into an isolated shared tool directory."""
+    if not isinstance(request_id, str) or not re.fullmatch(r"[0-9a-f]{32}", request_id):
+        raise ValueError("Invalid tool request ID.")
+    with connect() as db:
+        row = db.execute("SELECT state_json FROM tool_requests WHERE request_id=?", (request_id,)).fetchone()
+        if row is None:
+            raise ValueError("Unknown tool request.")
+        state = json.loads(row["state_json"])
+        if state["status"] == "INSTALLED":
+            return {"status": "INSTALLED", "tool_id": state["tool_id"], "already_installed": True}
+        if state["status"] not in ("REQUESTED", "INSTALL_FAILED"):
+            raise ValueError("Tool request is not eligible for installation.")
+        registry = _tool_registry()
+        if any(item.get("tool_id") == state["tool_id"] for item in registry["tools"]):
+            raise ValueError("Tool ID already exists in the shared registry.")
+        TOOLS_INSTALLED_DIR.mkdir(parents=True, exist_ok=True)
+        destination = TOOLS_INSTALLED_DIR / state["tool_id"]
+        if destination.exists():
+            raise ValueError("Destination already exists; refusing to overwrite existing tool files.")
+        staging = TOOLS_INSTALLED_DIR / (".staging-" + request_id)
+        if staging.exists():
+            raise ValueError("Staging directory already exists; manual inspection required.")
+        staging.mkdir(parents=True)
+        command = [
+            sys.executable, "-m", "pip", "install",
+            "--disable-pip-version-check", "--no-input", "--only-binary=:all:",
+            "--no-compile", "--target", str(staging),
+            state["package"] + "==" + state["version"]
+        ]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=300, check=False)
+            attempt = {
+                "at": now(), "command": command, "exit_code": result.returncode,
+                "stdout": (result.stdout or "")[-4000:], "stderr": (result.stderr or "")[-4000:]
+            }
+            state["attempts"].append(attempt)
+            if result.returncode != 0:
+                state["status"] = "INSTALL_FAILED"
+                state["last_error"] = (result.stderr or result.stdout or "pip returned non-zero exit code")[-2000:]
+                shutil.rmtree(staging, ignore_errors=True)
+                db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
+                           (state["status"], json.dumps(state, ensure_ascii=False), request_id))
+                return {"status": "INSTALL_FAILED", "request_id": request_id,
+                        "message": state["last_error"], "exit_code": result.returncode}
+            os.replace(staging, destination)
+            manifest = {
+                "tool_id": state["tool_id"], "package": state["package"],
+                "version": state["version"], "installer": "Intelligent Brain / pip",
+                "install_type": "python-package", "installed_at": now(),
+                "path": "Intelligent Agent/Tools/Installed/" + state["tool_id"]
+            }
+            (destination / "intelligent-tool.json").write_text(
+                json.dumps(manifest, indent=2), encoding="utf-8"
+            )
+            registry["tools"].append(manifest)
+            temp_registry = TOOLS_REGISTRY.with_suffix(".tmp")
+            temp_registry.write_text(json.dumps(registry, indent=2), encoding="utf-8")
+            os.replace(temp_registry, TOOLS_REGISTRY)
+            state["status"] = "INSTALLED"
+            state["installed_tool"] = manifest
+            db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
+                       ("INSTALLED", json.dumps(state, ensure_ascii=False), request_id))
+            return {"status": "INSTALLED", "request_id": request_id, "tool": manifest,
+                    "import_path": str(destination), "verification_required": True}
+        except subprocess.TimeoutExpired:
+            shutil.rmtree(staging, ignore_errors=True)
+            state["status"] = "INSTALL_FAILED"
+            state["last_error"] = "pip installation exceeded 300 seconds."
+            state["attempts"].append({"at": now(), "error": state["last_error"]})
+            db.execute("UPDATE tool_requests SET status=?, state_json=? WHERE request_id=?",
+                       ("INSTALL_FAILED", json.dumps(state, ensure_ascii=False), request_id))
+            return {"status": "INSTALL_FAILED", "request_id": request_id, "message": state["last_error"]}
+        except Exception:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
+
+
+def tool_request_status(request_id):
+    with connect() as db:
+        row = db.execute("SELECT state_json FROM tool_requests WHERE request_id=?", (request_id,)).fetchone()
+        if row is None:
+            raise ValueError("Unknown tool request.")
+        return json.loads(row["state_json"])
+
+
+def tool_registry():
+    return _tool_registry()
 
 
 def main():
