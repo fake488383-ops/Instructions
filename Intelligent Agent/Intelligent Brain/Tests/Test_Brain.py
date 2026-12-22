@@ -127,6 +127,39 @@ class WorkflowTests(unittest.TestCase):
         result = brain.authorize_deliverable(self.task_id, "Database Engineer")
         self.assertEqual(result["status"], "READY_TO_START")
 
+    def test_independent_engineers_can_work_in_parallel_and_recover_independently(self):
+        plans = {
+            "Backend Engineer": plan(["Backend/api.py"]),
+            "Frontend Engineer": plan(["Frontend/app.js"]),
+        }
+        self.assess_all(
+            applicable=("Backend Engineer", "Frontend Engineer"),
+            plans=plans
+        )
+        backend = brain.authorize_deliverable(self.task_id, "Backend Engineer")
+        frontend = brain.authorize_deliverable(self.task_id, "Frontend Engineer")
+        self.assertEqual(backend["status"], "READY_TO_START")
+        self.assertEqual(frontend["status"], "READY_TO_START")
+
+        failed = brain.engineer_result(
+            self.task_id, "Backend Engineer", "FAIL",
+            failure_proof("backend isolated failure")
+        )
+        self.assertEqual(failed["status"], "REPAIR_REQUIRED")
+        self.assertEqual(failed["repair_owners"], ["Backend Engineer"])
+
+        # An unrelated Engineer with an existing clearance must not be blocked.
+        progress = brain.engineer_result(
+            self.task_id, "Frontend Engineer", "PASS", proof("frontend complete")
+        )
+        self.assertEqual(progress["status"], "REPAIR_REQUIRED")
+
+        repaired = brain.engineer_result(
+            self.task_id, "Backend Engineer", "PASS", proof("backend repaired")
+        )
+        self.assertEqual(repaired["status"], "QA_AUTOMATION_PENDING")
+        self.assertEqual(repaired["repair_owners"], [])
+
     def test_overlapping_planned_files_rejected(self):
         plans = {
             "Backend Engineer": plan(["shared/config.json"]),
