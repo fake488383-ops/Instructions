@@ -58,7 +58,17 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(401, {"status": "error", "message": "Unauthorized"})
             return
         path = urlparse(self.path).path.rstrip("/") or "/"
-        if path == "/health":
+        if path == "/readiness/status":
+            try:
+                self.send_json(200, {"status": "success", "readiness": Brain.readiness_status()})
+            except ValueError as e:
+                self.send_json(404, {"status": "error", "message": str(e)})
+        elif path == "/readiness/next":
+            try:
+                self.send_json(200, {"status": "success", "action": Brain.readiness_next()})
+            except ValueError as e:
+                self.send_json(404, {"status": "error", "message": str(e)})
+        elif path == "/health":
             self.send_json(200, {
                 "status": "healthy", "service": "intelligent-brain",
                 "workflow_controller": "ready", "engineer_count": len(Brain.ENGINEERS),
@@ -87,7 +97,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         try:
-            if parts == ["tasks"]:
+            if parts == ["readiness", "plan"]:
+                result = Brain.readiness_plan()
+            elif parts == ["readiness", "checks"]:
+                result = Brain.record_runtime_check(data.get("check_id", ""), data.get("result", ""), data.get("evidence"))
+            elif parts == ["tasks"]:
                 result = Brain.start(data.get("task", ""), data.get("project_root", ""))
             elif len(parts) == 3 and parts[0] == "tasks" and parts[2] == "assessments":
                 result = Brain.assessment(parts[1], data.get("engineer", ""),
