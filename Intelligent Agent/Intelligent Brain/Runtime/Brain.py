@@ -47,6 +47,9 @@ def connect():
         db.execute("""CREATE TABLE IF NOT EXISTS tasks (
             task_id TEXT PRIMARY KEY, status TEXT NOT NULL, state_json TEXT NOT NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS readiness_runs (
+            run_id TEXT PRIMARY KEY, status TEXT NOT NULL, state_json TEXT NOT NULL
+        )""")
         db.execute("BEGIN IMMEDIATE")
         yield db
         db.commit()
@@ -367,9 +370,245 @@ def report(task_id):
             "completion_table": rows, "history": state["history"]}
 
 
+
+READINESS_CHECKS = [
+    {
+        "id": "brain_plan_generation_no_execution",
+        "title": "Brain readiness plan generation",
+        "owner": "Intelligent Brain",
+        "action": "Run the real --readiness-plan command and capture its complete structured output. Do not execute a project task.",
+    },
+    {
+        "id": "mcp_live_connection",
+        "title": "MCP live connection and tool invocation",
+        "owner": "Connected IDE AI Agent",
+        "action": "Verify the MCP process, live handshake, discovered tool list, and invoke the Brain health tool successfully.",
+    },
+    {
+        "id": "workspace_environment",
+        "title": "Workspace identity, paths and permissions",
+        "owner": "Connected IDE AI Agent",
+        "action": "Verify the actual workspace root, expected Intelligent Agent paths, Python runtime, read/write scope and protected-file boundaries.",
+    },
+    {
+        "id": "brain_runtime",
+        "title": "Intelligent Brain runtime and API",
+        "owner": "Intelligent Brain",
+        "action": "Verify Brain imports, API health, persistent state initialization, task intake and readiness state/report paths without creating a development task.",
+    },
+    {
+        "id": "internal_verification",
+        "title": "Brain internal verification and governance",
+        "owner": "Intelligent Brain",
+        "action": "Exercise the real runtime checks for configuration, evidence validation, state persistence, workflow gates and recovery ownership.",
+    },
+    {
+        "id": "engineer_profiles",
+        "title": "All 25 Engineer profiles",
+        "owner": "Connected IDE AI Agent",
+        "action": "Verify exactly 25 canonical Engineer profiles and each profile's instruction/capability entry points.",
+    },
+    {
+        "id": "engineer_team_activation",
+        "title": "Parallel READINESS_ONLY inspection by all 25 Engineers",
+        "owner": "Connected IDE AI Agent",
+        "action": "Dispatch all 25 Engineers concurrently for read-only domain inspections. Collect 25 distinct reports; no product implementation.",
+    },
+    {
+        "id": "tool_management",
+        "title": "Tool discovery and managed tool readiness",
+        "owner": "Intelligent Agent",
+        "action": "Inventory available tools, identify only task-critical missing tools, install only when authorized, and verify actual invocation.",
+    },
+    {
+        "id": "file_ownership_cleanliness",
+        "title": "File ownership, project cleanliness and protected files",
+        "owner": "Intelligent Brain",
+        "action": "Verify workspace containment, single-writer ownership, approved artifact paths, clean project root, and unchanged AGENTS.md.",
+    },
+    {
+        "id": "qa_automation",
+        "title": "QA Automation framework tests",
+        "owner": "QA Automation Engineer",
+        "action": "Run the existing Intelligent Agent test suites, capture exact commands, exit codes, counts and inspectable logs; route failures for repair.",
+    },
+    {
+        "id": "qa_testing_build",
+        "title": "QA Testing and existing application artifacts",
+        "owner": "QA Testing Engineer",
+        "action": "Inventory existing EXE/application artifacts and build definitions. Launch only existing prebuilt artifacts; do not build or generate product files.",
+    },
+]
+
+
+def readiness_plan():
+    """Create a fresh persisted READINESS_ONLY run; never creates a development task."""
+    run_id = uuid.uuid4().hex
+    stamp = now()
+    state = {
+        "run_id": run_id,
+        "mode": "READINESS_ONLY",
+        "status": "IN_PROGRESS",
+        "created_at": stamp,
+        "updated_at": stamp,
+        "checks": [
+            {**item, "status": "PENDING", "attempts": []}
+            for item in READINESS_CHECKS
+        ],
+        "history": [{"event": "READINESS_PLAN_GENERATED", "at": stamp}],
+    }
+    with connect() as db:
+        db.execute("INSERT INTO readiness_runs VALUES (?,?,?)",
+                   (run_id, state["status"], json.dumps(state, ensure_ascii=False)))
+        db.execute("INSERT OR REPLACE INTO readiness_runs VALUES ('ACTIVE',?,?,?)",
+                   (state["status"], json.dumps(state, ensure_ascii=False)))
+    return {
+        "run_id": run_id,
+        "mode": "READINESS_ONLY",
+        "status": state["status"],
+        "execution_mode": "PLAN_ONLY",
+        "checks": state["checks"],
+        "next_command": "python \"Intelligent Agent/Intelligent Brain/Runtime/Brain.py\" --readiness-next",
+        "safety": {
+            "development_task_created": False,
+            "product_source_changes_allowed": False,
+            "protected_files": ["AGENTS.md"],
+        },
+    }
+
+
+def _active_readiness(db):
+    row = db.execute("SELECT state_json FROM readiness_runs WHERE run_id='ACTIVE'").fetchone()
+    if row is None:
+        raise ValueError("No active readiness run. Generate one with --readiness-plan.")
+    return json.loads(row["state_json"])
+
+
+def _save_readiness(db, state):
+    state["updated_at"] = now()
+    raw = json.dumps(state, ensure_ascii=False)
+    db.execute("UPDATE readiness_runs SET status=?, state_json=? WHERE run_id=?",
+               (state["status"], raw, state["run_id"]))
+    db.execute("INSERT OR REPLACE INTO readiness_runs VALUES ('ACTIVE',?,?,?)",
+               (state["status"], raw))
+
+
+def readiness_next():
+    """Return one next action; failures remain gated for diagnosis and repair."""
+    with connect() as db:
+        state = _active_readiness(db)
+        failed = [c for c in state["checks"] if c["status"] == "FAIL"]
+        blocked = [c for c in state["checks"] if c["status"] == "BLOCKED"]
+        pending = [c for c in state["checks"] if c["status"] == "PENDING"]
+        if failed:
+            state["status"] = "RECOVERY_REQUIRED"
+            _save_readiness(db, state)
+            return {"status": "RECOVERY_REQUIRED", "failed_checks": [c["id"] for c in failed],
+                    "instruction": "Diagnose the root cause, repair through the owning component, then record a fresh PASS attempt."}
+        if blocked:
+            state["status"] = "BLOCKED"
+            _save_readiness(db, state)
+            return {"status": "EXTERNAL_BLOCKER", "blocked_checks": [c["id"] for c in blocked],
+                    "instruction": "Stop dependent work, preserve the checkpoint and report the exact missing permission, credential or host capability."}
+        if not pending:
+            state["status"] = "READY" if all(
+                c["status"] in ("PASS", "NOT_APPLICABLE") for c in state["checks"]
+            ) else "NOT_READY"
+            _save_readiness(db, state)
+            return {"status": "COMPLETE" if state["status"] == "READY" else "NOT_READY",
+                    "readiness": state["status"], "next_action": None}
+        item = pending[0]
+        state["status"] = "IN_PROGRESS"
+        _save_readiness(db, state)
+        return {
+            "status": "ACTION_REQUIRED",
+            "run_id": state["run_id"],
+            "check_id": item["id"],
+            "title": item["title"],
+            "owner": item["owner"],
+            "action": item["action"],
+            "required_evidence": {
+                "summary": "Observed result and exact outcome.",
+                "artifacts": "Real log/report/file paths or inspectable URLs.",
+                "details": "Relevant command, exit code, counts, paths, tool names or Engineer reports.",
+            },
+        }
+
+
+def record_runtime_check(check_id, result, evidence):
+    """Persist an actual host-observed readiness result and retain every attempt."""
+    result = result.upper() if isinstance(result, str) else ""
+    allowed = ("PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE")
+    if result not in allowed:
+        raise ValueError("Readiness result must be PASS, FAIL, BLOCKED or NOT_APPLICABLE.")
+    if not isinstance(evidence, dict) or not isinstance(evidence.get("summary"), str) or not evidence["summary"].strip():
+        raise ValueError("Readiness evidence requires a non-empty summary.")
+    artifacts = evidence.get("artifacts")
+    if not isinstance(artifacts, list) or not artifacts or not all(isinstance(x, str) and x.strip() for x in artifacts):
+        raise ValueError("Readiness evidence requires real inspectable artifact paths or URLs.")
+    with connect() as db:
+        state = _active_readiness(db)
+        item = next((c for c in state["checks"] if c["id"] == check_id), None)
+        if item is None:
+            raise ValueError("Unknown readiness check: " + str(check_id))
+        if item["status"] in ("PASS", "NOT_APPLICABLE"):
+            raise ValueError("Completed readiness check cannot be overwritten.")
+        if result == "NOT_APPLICABLE" and not evidence.get("discovery_basis"):
+            raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+        if check_id == "engineer_team_activation" and result == "PASS":
+            reports = evidence.get("engineer_reports")
+            if not isinstance(reports, list) or len(reports) != 25:
+                raise ValueError("Engineer activation PASS requires exactly 25 individual reports.")
+            names = [x.get("engineer") for x in reports if isinstance(x, dict)]
+            if len(names) != 25 or set(names) != set(ENGINEERS):
+                raise ValueError("Engineer activation reports must contain each canonical Engineer exactly once.")
+            if any(x.get("activation_status") != "ACTIVATED" for x in reports):
+                raise ValueError("All 25 Engineers must report ACTIVATED for PASS.")
+        attempt = {"result": result, "evidence": evidence, "at": now()}
+        item["attempts"].append(attempt)
+        item["status"] = result
+        state["history"].append({"event": "READINESS_CHECK_" + result, "check_id": check_id, "at": now()})
+        if result == "FAIL":
+            state["status"] = "RECOVERY_REQUIRED"
+        elif result == "BLOCKED":
+            state["status"] = "BLOCKED"
+        elif all(c["status"] in ("PASS", "NOT_APPLICABLE") for c in state["checks"]):
+            state["status"] = "READY"
+        else:
+            state["status"] = "IN_PROGRESS"
+        _save_readiness(db, state)
+        return {"run_id": state["run_id"], "check_id": check_id,
+                "check_status": result, "readiness_status": state["status"],
+                "next_action": "Diagnose and repair before continuing." if result == "FAIL" else
+                    ("Resolve external blocker before continuing." if result == "BLOCKED" else "Run --readiness-next.")}
+
+
+def readiness_status():
+    with connect() as db:
+        state = _active_readiness(db)
+        counts = {key: sum(c["status"] == key for c in state["checks"])
+                  for key in ("PENDING", "PASS", "FAIL", "BLOCKED", "NOT_APPLICABLE")}
+        if counts["FAIL"]:
+            status_value = "RECOVERY_REQUIRED"
+        elif counts["BLOCKED"]:
+            status_value = "BLOCKED"
+        elif counts["PENDING"]:
+            status_value = "IN_PROGRESS"
+        else:
+            status_value = "READY"
+        state["status"] = status_value
+        _save_readiness(db, state)
+        return {"run_id": state["run_id"], "mode": "READINESS_ONLY",
+                "status": status_value, "counts": counts,
+                "checks": [{"id": c["id"], "title": c["title"], "owner": c["owner"],
+                            "status": c["status"], "attempts": len(c["attempts"])}
+                           for c in state["checks"]],
+                "history": state["history"]}
+
+
 def main():
     p = argparse.ArgumentParser(description="Intelligent Brain workflow controller")
-    sub = p.add_subparsers(dest="cmd", required=True)
+    sub = p.add_subparsers(dest="cmd", required=False)
     x = sub.add_parser("start")
     x.add_argument("--task", required=True)
     x.add_argument("--project-root", default="")
@@ -392,8 +631,25 @@ def main():
     x.add_argument("--defect-owner", default="")
     x = sub.add_parser("status")
     x.add_argument("--task-id", required=True)
+    p.add_argument("--readiness-plan", action="store_true")
+    p.add_argument("--readiness-next", action="store_true")
+    p.add_argument("--readiness-status", action="store_true")
+    p.add_argument("--record-runtime-check", action="store_true")
+    p.add_argument("--check-id", default="")
+    p.add_argument("--result", default="")
+    p.add_argument("--evidence", default="{}")
     a = p.parse_args()
     try:
+        if a.readiness_plan:
+            out = readiness_plan()
+        elif a.readiness_next:
+            out = readiness_next()
+        elif a.readiness_status:
+            out = readiness_status()
+        elif a.record_runtime_check:
+            out = record_runtime_check(a.check_id, a.result, json.loads(a.evidence))
+        elif not a.cmd:
+            p.error("Choose a workflow command or a readiness flag.")
         if a.cmd == "start":
             out = start(a.task, a.project_root)
         elif a.cmd == "assessment":
