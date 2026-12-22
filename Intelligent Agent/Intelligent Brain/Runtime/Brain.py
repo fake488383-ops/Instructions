@@ -1156,6 +1156,7 @@ def request_tool(tool_id, package, version, requested_by, reason):
         item for item in registry["tools"]
         if str(item.get("package", "")).casefold() == package.casefold()
         and item.get("version") == version
+        and item.get("verification") == "PASS"
     ), None)
     if existing_package:
         return {"status": "AVAILABLE", "already_installed": True, "tool": existing_package,
