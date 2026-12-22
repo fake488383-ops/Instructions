@@ -17,7 +17,7 @@ Autonomous Evolution is the Brain-owned capability lifecycle. It enables evidenc
 4. Connected IDE AI Agent executes the approved plan; the owner performs self-tests.
 5. Validate actual commands, exit code zero, acceptance/regression checks and inspectable artifacts.
 6. Require independent PASS from both QA Engineers.
-7. Register the capability in Capabilities/Registry.json only after all gates pass.
+7. Register the capability in Capability_Registry.json only after all gates pass.
 8. Monitor observed health. A regression triggers owner-routed recovery and verified rollback.
 
 ## Safety
@@ -39,8 +39,8 @@ Capability_Integration.py: QA and manifest gate.
 Capability_Monitoring.py: observed health.
 Capability_Recovery.py: owner-routed recovery.
 Autonomous_System_Recovery.py: system/readiness recovery.
-Capabilities/Registry.json: active capability registry, created on first integration.
-Tests/Test_Evolution_Manager.py, Tests/Test_Evolution_Capabilities.py and Tests/Test_Capability_Runtime.py: lifecycle, safety and hash-verified invocation tests.
+Capability_Registry.json: active capability registry, created on first integration.
+Intelligent Brain/Tests/Test_Evolution_Manager.py, Test_Evolution_Capabilities.py and Test_Capability_Runtime.py: lifecycle, safety and hash-verified invocation tests.
 
 
 ## Evolution during ordinary work
@@ -48,3 +48,8 @@ Tests/Test_Evolution_Manager.py, Tests/Test_Evolution_Capabilities.py and Tests/
 At task completion and during scheduled/triggered health reviews, Brain should inspect actual task outcomes, repeated failure signatures, manual bottlenecks, user feedback and verified lessons. If the evidence indicates a reusable Brain-level capability gap, create a proposal without waiting for the user to name a file or capability. Do not create capabilities for one-off task logic, duplicate existing features or speculative improvements. Keep the change inside Intelligent Agent/Intelligent Brain/.
 
 LOW and MEDIUM risk proposals may proceed after the complete 25/25 assessment gate and owning Engineer applicability. HIGH and CRITICAL proposals remain BLOCKED until the user supplies an explicit approval reference through approve_high_risk_brain_evolution. No proposal may skip owner self-tests, regression checks, independent QA or Brain re-audit.
+
+
+## Flat folder layout
+
+All Brain evolution capability modules live directly in this folder. Newly approved capabilities are created as direct `.py` files here; do not create a nested `Capabilities/` directory. The active registry is `Capability_Registry.json` in this same folder. All Brain tests, including evolution tests, live centrally in `../Tests/`; do not create a nested `Tests/` directory here.
