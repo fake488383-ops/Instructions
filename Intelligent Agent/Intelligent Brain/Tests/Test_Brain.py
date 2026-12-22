@@ -21,6 +21,16 @@ def proof(label):
     }
 
 
+def failure_proof(label):
+    return {
+        "summary": label,
+        "commands": ["python -m unittest"],
+        "exit_code": 1,
+        "checks": [{"name": label + " checks", "status": "FAIL"}],
+        "artifacts": ["artifacts/" + label.replace(" ", "_") + ".log"],
+    }
+
+
 def plan(files, dependencies=None):
     return {
         "planned_files": files,
@@ -131,7 +141,7 @@ class WorkflowTests(unittest.TestCase):
         brain.authorize_deliverable(self.task_id, "Backend Engineer")
         brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
         result = brain.qa_result(
-            self.task_id, brain.QA_AUTO, "FAIL", proof("automation failure"), "Backend Engineer"
+            self.task_id, brain.QA_AUTO, "FAIL", failure_proof("automation failure"), "Backend Engineer"
         )
         self.assertEqual(result["status"], "REPAIR_REQUIRED")
         with self.assertRaises(ValueError):
@@ -148,7 +158,7 @@ class WorkflowTests(unittest.TestCase):
         brain.authorize_deliverable(self.task_id, "Backend Engineer")
         brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
         result = brain.qa_result(
-            self.task_id, brain.QA_AUTO, "FAIL", proof("mcp integration failure"),
+            self.task_id, brain.QA_AUTO, "FAIL", failure_proof("mcp integration failure"),
             defect_scope="SYSTEM"
         )
         self.assertEqual(result["status"], "SYSTEM_RECOVERY_REQUIRED")
@@ -169,7 +179,7 @@ class WorkflowTests(unittest.TestCase):
         brain.authorize_deliverable(self.task_id, "Backend Engineer")
         brain.engineer_result(self.task_id, "Backend Engineer", "PASS", proof("backend"))
         brain.qa_result(
-            self.task_id, brain.QA_AUTO, "FAIL", proof("system failure"),
+            self.task_id, brain.QA_AUTO, "FAIL", failure_proof("system failure"),
             defect_scope="SYSTEM"
         )
         with self.assertRaises(ValueError):
