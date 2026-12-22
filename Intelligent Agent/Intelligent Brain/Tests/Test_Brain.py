@@ -36,6 +36,10 @@ def manual_qa_proof(label, desktop_target=None):
             "complete": True,
             "targets": ([{"kind": "desktop_app", "path": desktop_target}] if desktop_target else [{"kind": "api", "path": "Backend/api.py"}]),
             "searched_paths": ["workspace/**"],
+        },
+        "qa_assessment": {
+            "decision": "APPLICABLE",
+            "reason": "A relevant testable project target exists."
         }
     }
     if desktop_target:
