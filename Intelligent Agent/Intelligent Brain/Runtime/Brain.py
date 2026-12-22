@@ -758,9 +758,15 @@ def record_runtime_check(check_id, result, evidence):
                         or not isinstance(inspection, dict)
                         or not isinstance(inspection.get("domain"), str) or not inspection["domain"].strip()
                         or any(not isinstance(inspection.get(key), list) for key in required_lists)
+                        or not inspection["inspected_paths"]
+                        or any(not isinstance(path, str) or not path.strip() for path in inspection["inspected_paths"])
                         or not isinstance(item.get("findings"), list) or not item["findings"]
+                        or any(not isinstance(finding, str) or not finding.strip() for finding in item["findings"])
                         or any(not isinstance(item.get(key), list) for key in
                                ("risks", "missing_requirements", "improvement_proposals", "evidence"))
+                        or any(not isinstance(value, str) or not value.strip()
+                               for key in ("risks", "missing_requirements", "improvement_proposals", "evidence")
+                               for value in item[key])
                         or not item["evidence"] or item.get("no_product_changes") is not True):
                     raise ValueError("Every Engineer activation report requires identity, domain inspection, findings, risks, missing requirements, proposals, evidence and no-product-change confirmation.")
                 execution_ids.append(item["execution_id"])
@@ -792,18 +798,31 @@ def record_runtime_check(check_id, result, evidence):
             names = [x.get("engineer") for x in reports if isinstance(x, dict)]
             if len(names) != 25 or set(names) != set(ENGINEERS):
                 raise ValueError("Tool-needs reports must contain each canonical Engineer exactly once.")
-            for item in reports:
-                needs = item.get("tool_needs") if isinstance(item, dict) else None
+            requested_tool_ids = set()
+            for report_item in reports:
+                needs = report_item.get("tool_needs") if isinstance(report_item, dict) else None
                 if not isinstance(needs, list):
                     raise ValueError("Every Engineer must report tool_needs, including an empty list.")
+                for need in needs:
+                    if (not isinstance(need, dict)
+                            or not isinstance(need.get("tool_id"), str) or not need["tool_id"].strip()
+                            or not isinstance(need.get("reason"), str) or not need["reason"].strip()):
+                        raise ValueError("Each tool need requires a tool_id and task/domain-specific reason.")
+                    requested_tool_ids.add(need["tool_id"])
             results = details.get("tool_results", [])
             if not isinstance(results, list):
                 raise ValueError("Tool installation/invocation results must be a list.")
-            for item in results:
-                if (not isinstance(item, dict) or item.get("status") not in ("INSTALLED_AND_VERIFIED", "ALREADY_AVAILABLE_AND_VERIFIED", "HOST_TOOL_VERIFIED")
-                        or item.get("invocation_verified") is not True
-                        or not isinstance(item.get("evidence"), list) or not item["evidence"]):
+            result_tool_ids = set()
+            for tool_result in results:
+                if (not isinstance(tool_result, dict)
+                        or not isinstance(tool_result.get("tool_id"), str) or not tool_result["tool_id"].strip()
+                        or tool_result.get("status") not in ("INSTALLED_AND_VERIFIED", "ALREADY_AVAILABLE_AND_VERIFIED", "HOST_TOOL_VERIFIED")
+                        or tool_result.get("invocation_verified") is not True
+                        or not isinstance(tool_result.get("evidence"), list) or not tool_result["evidence"]):
                     raise ValueError("Every requested/installed tool must have actual invocation evidence.")
+                result_tool_ids.add(tool_result["tool_id"])
+            if requested_tool_ids != result_tool_ids:
+                raise ValueError("Every reported tool need must have one matching verified invocation result; no unrequested tools may be installed.")
         attempt = {"result": result, "evidence": evidence, "at": now()}
         item["attempts"].append(attempt)
         item["status"] = result
