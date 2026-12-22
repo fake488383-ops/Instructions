@@ -640,15 +640,18 @@ def main():
     p.add_argument("--evidence", default="{}")
     a = p.parse_args()
     try:
-        if a.readiness_plan:
-            out = readiness_plan()
-        elif a.readiness_next:
-            out = readiness_next()
-        elif a.readiness_status:
-            out = readiness_status()
-        elif a.record_runtime_check:
-            out = record_runtime_check(a.check_id, a.result, json.loads(a.evidence))
-        elif not a.cmd:
+        if a.readiness_plan or a.readiness_next or a.readiness_status or a.record_runtime_check:
+            if a.readiness_plan:
+                out = readiness_plan()
+            elif a.readiness_next:
+                out = readiness_next()
+            elif a.readiness_status:
+                out = readiness_status()
+            else:
+                out = record_runtime_check(a.check_id, a.result, json.loads(a.evidence))
+            print(json.dumps(out, ensure_ascii=False, indent=2))
+            return
+        if not a.cmd:
             p.error("Choose a workflow command or a readiness flag.")
         if a.cmd == "start":
             out = start(a.task, a.project_root)
