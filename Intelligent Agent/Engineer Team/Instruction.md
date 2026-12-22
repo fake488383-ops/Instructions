@@ -120,34 +120,9 @@ The final result is issued only after all 25 roles acknowledge activation, all 2
 
 ## Mandatory Task Final Report after every pause or stop
 
-Whenever the Intelligent Agent completes **any task**, it must generate and display exactly one **Task Final Report** Markdown table as the final task output. This is unconditional for successful, partially successful, failed, blocked, cancelled, interrupted, paused, maintenance, recovery, and `Follow AGENTS.md` readiness tasks. Never finish or yield control without this table. A prose-only summary is not an acceptable substitute.
+Whenever the Intelligent Brain finishes a work segment and pauses, stops, or yields control—including after `Follow AGENTS.md` readiness verification, development work, QA, a failed/blocked attempt, or an interrupted task—it must render a **Task Final Report** Markdown table directly in the connected AI Agent's CLI/conversation output. This is mandatory every time; never omit it because work is incomplete or blocked, and never substitute a prose-only summary. This is display-only: do not create or save a report file unless the user explicitly requests one.
 
-**All user-facing task-result values belong inside this table.** Do not put findings, completion claims, QA results, blockers, remaining work, evidence summaries or next steps in separate paragraphs outside it. The only text outside the table may be the exact heading `Task Final Report`; place any explanation for unavailable data in the relevant table cell. Do not fabricate unknown values: write `Not available`, `Not run`, `Not applicable` (with reason), or `Blocked` as appropriate.
-
-Use this fixed table structure (add rows when needed; do not remove required categories):
-
-| Category | Item | Value / Result | Status | Owner | Evidence / Reference |
-|---|---|---|---|---|---|
-| Task | Task ID / verification ID | Actual identifier | ... | Intelligent Agent | ... |
-| Overall | Final outcome | COMPLETED / PARTIALLY COMPLETED / FAILED / BLOCKED / IN PROGRESS / PAUSED | ... | Intelligent Agent | ... |
-| Scope | Requested work | Roman Urdu mein mukhtasar task scope | ... | ... | ... |
-| Execution | Completed work | Actual implemented/verified work only | ... | Relevant Engineer(s) | ... |
-| Execution | Not completed / remaining work | Exact remaining items or `None` | ... | ... | ... |
-| Engineers | Assessment gate | Actual count, expected 25/25, and exceptions | ... | Intelligent Agent | ... |
-| Engineers | Implementation contributions | Engineer-wise actual contribution; `Assessment only` where applicable | ... | Named Engineer(s) | ... |
-| Tests | Engineer self-tests | Actual commands/checks and observed results | ... | Implementing Engineer(s) | ... |
-| QA Automation | Independent QA result | PASS / FAIL / BLOCKED / NOT RUN / NOT APPLICABLE + reason | ... | QA Automation Engineer | ... |
-| QA Testing | Independent manual/application result | PASS / FAIL / BLOCKED / NOT RUN / NOT APPLICABLE + reason | ... | QA Testing Engineer | ... |
-| Integration | Integration checks | Actual tested handoffs/checks and outcomes | ... | ... | ... |
-| Evidence | Test/build/runtime evidence | Actual exit codes, logs, artifacts, paths or references | ... | ... | ... |
-| Changes | Files changed | Exact paths, or `None` | ... | ... | ... |
-| Safety | Protected scope / side effects | Confirm only what was actually verified; include `AGENTS.md` unchanged where relevant | ... | ... | ... |
-| Blockers | Blockers and risks | Exact blocker, impact and owner, or `None` | ... | ... | ... |
-| Next step | Next action | One concrete next action or `No further action` | ... | Named owner | ... |
-
-Every cell must contain a real value or an explicit unavailable/not-run reason; use `—` only when a field genuinely does not apply. Keep explanatory values in natural Roman Urdu while preserving technical literals, paths, commands, identifiers and machine status tokens. Include actual evidence references; planned or inferred checks must never be presented as executed. For readiness reports, include live MCP connection, Brain health, 25 individual Engineer reports, capability checks, integration and recovery outcomes. For development reports, include the 25/25 assessment gate, relevant Engineer work, self-tests and both independent QA outcomes.
-
-Render the table directly in the connected AI Agent's CLI/conversation output before yielding control. This is display-only: do not create or save `TASK_FINAL_REPORT.md` or any report file unless the user explicitly requests one. Do not claim PASS or completion without evidence.
+The table must include the task/verification identity, overall status, work performed and responsible Engineer(s), actual checks and evidence, separate QA Automation and QA Testing outcomes (or NOT RUN / NOT APPLICABLE with a reason), blockers, remaining work, and the next concrete action/owner. Render it in the CLI before yielding control; do not write `TASK_FINAL_REPORT.md` or any report file by default. Use evidence-based statuses such as COMPLETED, PARTIALLY COMPLETED, BLOCKED, FAILED, or IN PROGRESS / PAUSED. The report heading must be exactly **Task Final Report**, and the table must be presented before yielding control. During initial Follow Agent verification, include live MCP/Engine/profile-inventory and routing checks. Do not install or report a predefined QA tool baseline. Do not claim PASS or completion without evidence.
 
 ## Test and artifact location rule
 
