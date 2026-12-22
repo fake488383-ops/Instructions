@@ -414,6 +414,12 @@ READINESS_CHECKS = [
         "action": "Exercise the real runtime checks for configuration, evidence validation, state persistence, workflow gates and recovery ownership.",
     },
     {
+        "id": "brain_autonomous_evolution",
+        "title": "Brain Autonomous Evolution lifecycle",
+        "owner": "Intelligent Brain",
+        "action": "Run the Autonomous Evolution unit suite, verify the persistent Evolution Manager, validate the 25/25 assessment gate and both QA gates, and confirm the evolution MCP tools are discoverable and callable. Do not evolve or modify product/application source code during READINESS_ONLY.",
+    },
+    {
         "id": "engineer_profiles",
         "title": "All 25 Engineer profiles",
         "owner": "Connected IDE AI Agent",
@@ -608,6 +614,9 @@ def record_runtime_check(check_id, result, evidence):
                 raise ValueError("Only the existing application-artifact check may be NOT_APPLICABLE.")
             if not evidence.get("discovery_basis"):
                 raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+        if check_id == "brain_autonomous_evolution" and result == "PASS":
+            if evidence.get("evolution_manager_status") != "READY" or evidence.get("test_suite_status") != "PASS" or evidence.get("evolution_mcp_tools_verified") is not True:
+                raise ValueError("Autonomous Evolution PASS requires a READY manager, passing tests and verified MCP tools.")
         if check_id == "engineer_profiles" and result == "PASS":
             profiles = evidence.get("engineer_profiles")
             if not isinstance(profiles, list) or len(profiles) != 25 or set(profiles) != set(ENGINEERS):
