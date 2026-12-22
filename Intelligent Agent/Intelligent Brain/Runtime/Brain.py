@@ -497,10 +497,16 @@ READINESS_CHECKS = [
         "action": "Dispatch all 25 Engineers concurrently for read-only domain inspections. Collect 25 distinct reports; no product implementation.",
     },
     {
+        "id": "engineer_autonomous_evolution",
+        "title": "Autonomous capability discovery and safe evolution probe by all 25 Engineers",
+        "owner": "Connected IDE AI Agent",
+        "action": "Collect one independent evolution probe from every Engineer. Each Engineer must inspect its own capability gaps, decide whether a genuine improvement is needed, and demonstrate its discovery/validation workflow through a non-persistent dry run or evidence-backed NO_GAP result. Do not change product files, permissions or permanent Engineer capabilities during READINESS_ONLY.",
+    },
+    {
         "id": "tool_management",
-        "title": "Tool discovery and managed tool readiness",
-        "owner": "Intelligent Agent",
-        "action": "Inventory available tools, identify only task-critical missing tools, install only when authorized, and verify actual invocation.",
+        "title": "Engineer-driven shared tool discovery and verification",
+        "owner": "Intelligent Brain",
+        "action": "Collect tool needs independently from all 25 Engineers. Reuse available tools; install only missing task-relevant tools requested by an Engineer into the shared Tools folder, then verify each installed tool through an actual invocation. No global mandatory tool list.",
     },
     {
         "id": "file_ownership_cleanliness",
@@ -518,7 +524,7 @@ READINESS_CHECKS = [
         "id": "qa_testing_build",
         "title": "QA Testing and existing application artifacts",
         "owner": "QA Testing Engineer",
-        "action": "Discover all existing EXE/application launch targets and build definitions. Launch every existing runnable prebuilt target, verify process startup, UI where applicable and real workflows, and record per-target evidence. If no target exists, prove complete discovery with searched paths; never silently skip a discovered target. Do not build or generate product files during READINESS_ONLY.",
+        "action": "Inspect the actual project and independently decide which QA Testing activities are relevant. Discover existing source, tests, build definitions and runnable targets where applicable. Perform only safe, relevant, authorized verification; application launch is optional and must be justified by project context, not forced for every target. If no testable application or runnable target exists, use NOT_APPLICABLE with a reason and complete discovery evidence. Never build or generate product files during READINESS_ONLY.",
     },
 ]
 
@@ -697,32 +703,35 @@ def record_runtime_check(check_id, result, evidence):
         if check_id == "qa_testing_build" and result in ("PASS", "NOT_APPLICABLE"):
             discovery = details.get("application_discovery")
             if not isinstance(discovery, dict) or discovery.get("complete") is not True:
-                raise ValueError("QA Testing requires complete application/EXE discovery evidence.")
+                raise ValueError("QA Testing requires complete project-context discovery evidence.")
             targets = discovery.get("targets")
             searched = discovery.get("searched_paths")
             if not isinstance(targets, list):
                 raise ValueError("Application discovery must include a targets list.")
-            if targets:
-                if result != "PASS":
-                    raise ValueError("Existing runnable application targets cannot be marked NOT_APPLICABLE.")
-                launches = discovery.get("launch_results")
-                if not isinstance(launches, list) or len(launches) != len(targets):
-                    raise ValueError("QA Testing must attempt every discovered runnable application target.")
-                launch_by_path = {x.get("path"): x for x in launches if isinstance(x, dict)}
-                for target in targets:
-                    path = target.get("path") if isinstance(target, dict) else None
-                    launch = launch_by_path.get(path)
-                    if (not path or not isinstance(launch, dict) or launch.get("status") != "PASS"
-                            or launch.get("process_started") is not True
-                            or launch.get("ui_verified") is not True
-                            or not isinstance(launch.get("workflow_checks"), list) or not launch["workflow_checks"]
-                            or not isinstance(launch.get("evidence"), list) or not launch["evidence"]):
-                        raise ValueError("QA Testing PASS requires successful launch, UI and workflow evidence for every target.")
-            else:
-                if result == "NOT_APPLICABLE" and not evidence.get("discovery_basis"):
-                    raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+            assessment = details.get("qa_assessment")
+            if not isinstance(assessment, dict) or assessment.get("decision") not in ("APPLICABLE", "NOT_APPLICABLE"):
+                raise ValueError("QA Testing must independently record APPLICABLE or NOT_APPLICABLE with a reason.")
+            if not isinstance(assessment.get("reason"), str) or not assessment["reason"].strip():
+                raise ValueError("QA Testing assessment requires a project-specific reason.")
+            if result == "NOT_APPLICABLE":
+                if targets or assessment.get("decision") != "NOT_APPLICABLE":
+                    raise ValueError("NOT_APPLICABLE is allowed only when no relevant runnable/testable application target exists.")
                 if discovery.get("no_targets_confirmed") is not True or not isinstance(searched, list) or not searched:
                     raise ValueError("No-target result requires complete searched-path evidence and explicit confirmation.")
+                if not evidence.get("discovery_basis"):
+                    raise ValueError("NOT_APPLICABLE requires concrete discovery_basis evidence.")
+            else:
+                if assessment.get("decision") != "APPLICABLE":
+                    raise ValueError("PASS requires QA Testing to identify applicable verification.")
+                checks = details.get("qa_checks")
+                if not isinstance(checks, list) or not checks:
+                    raise ValueError("QA Testing PASS requires relevant executed QA checks.")
+                if any(not isinstance(x, dict) or x.get("status") != "PASS"
+                       or not isinstance(x.get("name"), str) or not x["name"].strip()
+                       for x in checks):
+                    raise ValueError("QA Testing checks must contain named PASS results.")
+                if not targets and not searched:
+                    raise ValueError("No-target PASS requires searched-path evidence.")
         if check_id == "brain_autonomous_evolution" and result == "PASS":
             if evidence.get("evolution_manager_status") != "AVAILABLE" or evidence.get("test_suite_status") != "PASS" or evidence.get("evolution_mcp_tools_verified") is not True:
                 raise ValueError("Autonomous Evolution PASS requires a READY manager, passing tests and verified MCP tools.")
@@ -739,6 +748,44 @@ def record_runtime_check(check_id, result, evidence):
                 raise ValueError("Engineer activation reports must contain each canonical Engineer exactly once.")
             if any(x.get("activation_status") != "ACTIVATED" for x in reports):
                 raise ValueError("All 25 Engineers must report ACTIVATED for PASS.")
+            if evidence.get("dispatch_mode") != "PARALLEL_BROADCAST":
+                raise ValueError("All 25 Engineers must be dispatched through one parallel broadcast.")
+            if not isinstance(evidence.get("broadcast_evidence"), list) or not evidence["broadcast_evidence"]:
+                raise ValueError("Parallel Engineer activation requires observable broadcast evidence.")
+        if check_id == "engineer_autonomous_evolution" and result == "PASS":
+            reports = evidence.get("engineer_evolution_reports")
+            if not isinstance(reports, list) or len(reports) != 25:
+                raise ValueError("Evolution probe requires one individual report from each Engineer.")
+            names = [x.get("engineer") for x in reports if isinstance(x, dict)]
+            if len(names) != 25 or set(names) != set(ENGINEERS):
+                raise ValueError("Evolution probe reports must contain each canonical Engineer exactly once.")
+            for item in reports:
+                probe = item.get("evolution_probe") if isinstance(item, dict) else None
+                if (not isinstance(probe, dict) or probe.get("status") not in ("PASS", "NO_GAP")
+                        or not isinstance(probe.get("method"), str) or not probe["method"].strip()
+                        or not isinstance(probe.get("evidence"), list) or not probe["evidence"]):
+                    raise ValueError("Every Engineer must prove capability discovery/validation or evidence-backed NO_GAP.")
+                if probe.get("persistent_changes") not in ([], None):
+                    raise ValueError("READINESS_ONLY evolution probes cannot persistently change Engineer or product files.")
+        if check_id == "tool_management" and result == "PASS":
+            reports = evidence.get("engineer_tool_reports")
+            if not isinstance(reports, list) or len(reports) != 25:
+                raise ValueError("Tool readiness requires one tool-needs report from each Engineer.")
+            names = [x.get("engineer") for x in reports if isinstance(x, dict)]
+            if len(names) != 25 or set(names) != set(ENGINEERS):
+                raise ValueError("Tool-needs reports must contain each canonical Engineer exactly once.")
+            for item in reports:
+                needs = item.get("tool_needs") if isinstance(item, dict) else None
+                if not isinstance(needs, list):
+                    raise ValueError("Every Engineer must report tool_needs, including an empty list.")
+            results = details.get("tool_results", [])
+            if not isinstance(results, list):
+                raise ValueError("Tool installation/invocation results must be a list.")
+            for item in results:
+                if (not isinstance(item, dict) or item.get("status") not in ("INSTALLED_AND_VERIFIED", "ALREADY_AVAILABLE_AND_VERIFIED")
+                        or item.get("invocation_verified") is not True
+                        or not isinstance(item.get("evidence"), list) or not item["evidence"]):
+                    raise ValueError("Every requested/installed tool must have actual invocation evidence.")
         attempt = {"result": result, "evidence": evidence, "at": now()}
         item["attempts"].append(attempt)
         item["status"] = result
@@ -776,7 +823,9 @@ def readiness_status():
         return {"run_id": state["run_id"], "mode": "READINESS_ONLY",
                 "status": status_value, "counts": counts,
                 "checks": [{"id": c["id"], "title": c["title"], "owner": c["owner"],
-                            "status": c["status"], "attempts": len(c["attempts"])}
+                            "action": c["action"], "status": c["status"],
+                            "attempts": c.get("attempts", []),
+                            "latest_evidence": c.get("attempts", [])[-1].get("evidence", {}) if c.get("attempts") else {}}
                            for c in state["checks"]],
                 "history": state["history"]}
 
