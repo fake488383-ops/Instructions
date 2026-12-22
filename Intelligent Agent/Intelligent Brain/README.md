@@ -17,13 +17,27 @@ Yeh document Intelligent Agent domain ka **single system-wide authority** hai. I
 
 Connected IDE AI Agent model/host execution actor hai jo MCP tools invoke karta hai. Intelligent Brain task lifecycle aur Engineer orchestration manage karta hai. Intelligent Brain decisions, evidence, permissions aur quality gates verify karta hai. MCP Server sirf connection aur authorized host capabilities deta hai. Documentation live capability ka proof nahi; runtime evidence zaroori hai.
 
+## Mandatory failure ownership boundary
+
+This rule applies to every development task, readiness check, repair cycle and QA finding:
+
+| Failure location | Accountable repair owner | Execution actor |
+|---|---|---|
+| Product/project source, product configuration, application behavior, project build or product tests | Exact responsible Domain Engineer | Connected IDE AI Agent performs authorized changes |
+| Intelligent Agent infrastructure: MCP integration/server, Brain runtime/API/dispatcher/state, Engineer discovery/activation, orchestration, readiness framework, evidence pipeline or shared tool-management framework | Intelligent Brain | Connected IDE AI Agent performs authorized host/file/process/command operations |
+| Proven external blocker: missing credential, permission, administrator authority, hardware, external service or host capability | Intelligent Brain owns diagnosis and checkpoint; no component may claim a repair | Authorized actor only after the blocker is resolved |
+
+Project defects must never be repaired by Brain in place of the owning Domain Engineer. System/infrastructure defects must never be misrouted to product Engineers. Brain remains accountable for system recovery even when the connected IDE AI Agent must execute host operations. If MCP is down, MCP tools are unreachable; use an already available authorized local/host channel for bootstrap repair. If Brain is down, the IDE AI Agent may perform restricted bootstrap recovery, then hand control back to Brain for verification. If no alternate authorized channel exists, preserve the checkpoint and report a genuine blocker.
+
+For every recoverable failure, continue diagnosis → owner routing → repair → owner self-test → targeted/regression retest → independent QA where applicable → fresh evidence → Brain re-audit. A failure report is not a terminal result. Stop only after mandatory checks pass or a genuinely external blocker is proven.
+
 ## Autonomous Evolution — System Recovery
 
 Intelligent Brain owns the central capability at:
 
 `Intelligent Brain/Autonomous Evolution/Autonomous_System_Recovery.py`
 
-The capability classifies persisted readiness failures, prepares owner-routed repair plans, and defines the required retest sequence. When `--readiness-next` encounters FAIL or BLOCKED checks, the Brain loads this capability and returns its structured recovery plan with the actual check owner, attempt history and latest evidence.
+The capability classifies persisted readiness failures by the ownership boundary, prepares owner-routed repair plans, and defines the required retest sequence. Product checks route to the exact Domain Engineer; Intelligent Agent infrastructure checks route to Intelligent Brain, with the connected IDE AI Agent as host execution actor. BLOCKED is a hard external blocker only when evidence explicitly proves a missing external authority, credential, permission, hardware, service or host capability; otherwise it remains eligible for diagnosis and recovery.
 
 The recovery lifecycle is:
 
@@ -90,7 +104,7 @@ The first `Follow AGENTS.md` / `Follow Agent Roadmap` response is not complete w
 1. Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-plan` and capture the returned structured plan. Record the actual output with `record_runtime_check` under `brain_plan_generation_no_execution`; never submit a template as evidence.
 2. Run `python "Intelligent Agent/Intelligent Brain/Runtime/Brain.py" --readiness-next`. Execute the single returned action using the named MCP tool(s) or authorized host operation.
 3. Persist the real result through the specified MCP evidence tool. Then run `--readiness-next` again. Repeat until the dispatcher returns `COMPLETE` or a genuine external hard blocker is proven.
-4. For `RECOVERY_REQUIRED`, first classify the demonstrated root cause. Product/application defect → exact owning Domain Engineer repairs and self-tests. Intelligent Agent/MCP connection, Engineer discovery/activation, Brain dispatcher/state, evidence schema or readiness-framework defect → Intelligent Brain owns diagnosis, repair decisions, dispatch and re-audit; the connected IDE AI Agent executes authorized host operations through MCP. QA independently retests as applicable. Follow the mandatory `Engineer Team/REPORTING.md`; change strategy after an unsuccessful attempt and never replay the same failed action blindly.
+4. For RECOVERY_REQUIRED, first classify the demonstrated root cause. Product/application defect → exact owning Domain Engineer repairs and self-tests. Intelligent Agent/MCP connection, Engineer discovery/activation, Brain dispatcher/state, evidence schema or readiness-framework defect → Intelligent Brain owns diagnosis, repair decisions, dispatch and re-audit; the connected IDE AI Agent executes authorized host operations. If MCP is unavailable, use only an already available authorized alternate local/host channel to restore it; if Brain is unavailable, use restricted bootstrap recovery and hand control back to Brain for verification. QA independently retests as applicable. Follow the mandatory Engineer Team/REPORTING.md; change strategy after an unsuccessful attempt and never replay the same failed action blindly.
 5. After each checkpoint, use `--readiness-status` to verify the gate. Missing action results, missing MCP records, stale evidence or unexecuted recommendations are not completion.
 
 The Brain dispatcher chooses and sequences actions; it does not impersonate the connected IDE agent or directly edit files. The IDE agent performs host operations and invokes MCP. MCP remains a passive connection/capability/evidence gateway. Keep READINESS_ONLY product-source restrictions and protected `AGENTS.md` intact.
