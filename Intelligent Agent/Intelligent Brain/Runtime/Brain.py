@@ -1219,6 +1219,14 @@ def install_tool(request_id):
             "command": command,
             "target_directory": str(destination),
             "target_relative_path": "Intelligent Agent/Tools/" + state["tool_id"],
+            "verification_environment": {
+                "python_executable": sys.executable,
+                "python_path": str(destination)
+            },
+            "manifest_fields": [
+                "tool_id", "package", "version", "installer", "installed_at",
+                "path", "verification", "evidence_artifacts"
+            ],
             "required_verification": [
                 "Confirm command exit_code=0",
                 "Confirm installed package version matches the pinned version",
