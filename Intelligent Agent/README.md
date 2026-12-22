@@ -47,3 +47,12 @@ This file is connection/bootstrap logic only. Task orchestration, readiness disp
 ## Shared Tools
 
 All managed tools are shared from `Intelligent Agent/Tools/`. When an Engineer or the connected AI Agent needs a missing Python package, invoke MCP `request_tool` with a unique lowercase tool ID, exact package name, pinned version, requester identity and task-specific reason. Intelligent Brain installs it directly into `Tools/<tool-id>/` and updates the central registry. Use `get_tool_registry` and `get_tool_request_status` to inspect the result. Never install a second Engineer-local copy. A tool is not considered ready until its installed version and real invocation have been verified. Current automatic installer support is pinned PyPI Python wheels only.
+
+
+## Intelligent Brain — continuous Autonomous Evolution
+
+After every completed development, maintenance or recovery task, Intelligent Agent must review the actual Brain/framework-related findings, repeated failures, manual bottlenecks and verified lessons for reusable capability gaps. Use the Brain MCP tools discover_brain_capability_gaps and get_evolution_status. This review concerns Intelligent Brain capabilities only; do not turn ordinary product feature requests into Brain capabilities.
+
+When evidence supports a reusable improvement, create a proposal with propose_brain_capability. Do not ask the user to choose routine capability names, files or domain owners. Collect independent assessments from all 25 Engineers through record_brain_evolution_assessments before any implementation. Only the applicable owner implements through the connected IDE AI Agent. LOW/MEDIUM risk work can proceed after the 25/25 gate; HIGH/CRITICAL work must remain blocked until explicit user approval through approve_high_risk_brain_evolution.
+
+The implementation owner self-tests, then the capability must pass focused acceptance and regression validation, QA Automation and QA Testing independently. Only then call integrate_brain_capability. If validation or QA fails, diagnose, repair with a materially changed strategy, retest, and verify rollback when required. Never mark a proposal active based only on source changes or unexecuted test plans. Keep every evolution file under Intelligent Agent/Intelligent Brain/ and never modify AGENTS.md.
