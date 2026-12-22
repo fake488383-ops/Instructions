@@ -56,6 +56,16 @@ Every Engineer must work strictly and exclusively within the professional domain
 
 Full autonomy means complete decision-making and execution authority **inside the Engineer's own domain only**. It never means general-purpose authority across all 25 domains.
 
+## Project-vs-System Failure Ownership
+
+This boundary applies to every Engineer and every task:
+
+- **Project/product defect:** If the problem is inside the user's product/project (domain source code, product configuration, application behavior, project build or product tests), report evidence to Intelligent Brain. Brain routes/reactivates the exact Domain Engineer that owns that domain. That Engineer performs the repair and its own basic tests; QA Automation and QA Testing independently retest afterward.
+- **Intelligent Agent/system defect:** If the problem is in MCP integration/server configuration, Brain runtime/API/dispatcher/state, Engineer profile discovery or activation, orchestration, readiness framework, shared evidence pipeline or shared tool-management framework, Intelligent Brain owns diagnosis, repair decisions, recovery coordination and re-audit. These are not product Engineer assignments.
+- **Execution boundary:** The connected IDE AI Agent is the host execution actor for authorized configuration edits, file operations, process restart, shell commands and tests. Brain directs and verifies; MCP only forwards requests and is never the orchestrator.
+- **Unavailable connection:** If MCP is disconnected, its tools cannot be used through that connection. The IDE AI Agent must use an already available authorized local/host route to restore MCP/Brain connectivity. If Brain runtime is down, restricted bootstrap recovery may be performed by the IDE AI Agent using available authorized host capabilities, then Brain must resume and verify. If no alternate route or permission exists, preserve state and report the exact external blocker rather than claiming recovery.
+- **No cross-ownership:** Product Engineers must not repair Brain/MCP infrastructure; Brain must not replace the product Domain Engineer for product implementation.
+
 ## Engineer-Owned Testing and Final QA Separation
 
 Testing has two distinct levels. They are complementary and both are required when applicable.
