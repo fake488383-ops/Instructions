@@ -224,6 +224,38 @@ def test_manual_qa_requires_manual_final_qa():
     assert verify_result(result, "Backend Engineer")["valid"]
 
 
+def test_manual_qa_can_report_contextual_not_applicable_without_launch():
+    result = {
+        "status": "PASS", "summary": "No testable application exists in this workspace.",
+        "checks_executed": ["workspace and target discovery"],
+        "evidence": ["artifacts/workspace-discovery.txt"],
+        "final_qa": {
+            "kind": "MANUAL_FINAL_QA", "outcome": "PASS",
+            "checks": ["workspace and target discovery"],
+            "evidence": ["artifacts/workspace-discovery.txt"],
+            "scope_assessment": {
+                "decision": "NOT_APPLICABLE",
+                "reason": "No product source, UI or runnable application target exists.",
+                "evidence": ["artifacts/workspace-discovery.txt"]
+            }
+        }
+    }
+    assert verify_result(result, "QA Testing Engineer")["valid"]
+
+
+def test_manual_qa_rejects_missing_scope_assessment():
+    result = {
+        "status": "PASS", "summary": "Manual QA passed",
+        "checks_executed": ["manual checks"], "evidence": ["artifacts/manual.txt"],
+        "final_qa": {
+            "kind": "MANUAL_FINAL_QA", "outcome": "PASS",
+            "checks": ["manual checks"], "evidence": ["artifacts/manual.txt"]
+        }
+    }
+    with pytest.raises(ValueError):
+        verify_result(result, "QA Testing Engineer")
+
+
 
 def _capability_record(**overrides):
     record = {
