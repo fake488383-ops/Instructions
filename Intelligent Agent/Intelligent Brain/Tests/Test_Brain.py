@@ -191,6 +191,8 @@ class WorkflowTests(unittest.TestCase):
                 "artifacts": ["evidence/" + check["id"] + ".log"],
                 "details": {"observed": True},
             }
+            if check["id"] == "engineer_profiles":
+                evidence["engineer_profiles"] = list(brain.ENGINEERS)
             if check["id"] == "engineer_team_activation":
                 evidence["engineer_reports"] = [
                     {"engineer": name, "activation_status": "ACTIVATED"}
