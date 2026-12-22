@@ -33,6 +33,80 @@ async def intelligent_brain_status() -> dict[str, Any]:
     return await forward("GET", "/health")
 
 @mcp.tool()
+async def get_evolution_status() -> dict[str, Any]:
+    """Return active Brain capabilities and pending self-evolution requests."""
+    return await forward("GET", "/evolution/status")
+
+@mcp.tool()
+async def discover_brain_capability_gaps(signals: list[dict[str, Any]]) -> dict[str, Any]:
+    """Analyze evidence-backed signals for missing or improvable Brain capabilities."""
+    return await forward("POST", "/evolution/discover", {"signals": signals})
+
+@mcp.tool()
+async def propose_brain_capability(
+    name: str, rationale: str, expected_behavior: str, owner: str,
+    planned_files: list[str], acceptance_checks: list[str], evidence_refs: list[str],
+    risk_level: str = "LOW"
+) -> dict[str, Any]:
+    """Persist a Brain capability proposal; does not begin implementation."""
+    return await forward("POST", "/evolution/proposals", {
+        "name": name, "rationale": rationale, "expected_behavior": expected_behavior,
+        "owner": owner, "planned_files": planned_files,
+        "acceptance_checks": acceptance_checks, "evidence_refs": evidence_refs,
+        "risk_level": risk_level
+    })
+
+@mcp.tool()
+async def record_brain_evolution_assessments(request_id: str, assessments: list[dict[str, Any]]) -> dict[str, Any]:
+    """Record exactly 25 independent Engineer assessments before any evolution implementation."""
+    return await forward("POST", "/evolution/assessments", {
+        "request_id": request_id, "assessments": assessments
+    })
+
+@mcp.tool()
+async def mark_brain_evolution_implementation_started(request_id: str, execution_ref: str) -> dict[str, Any]:
+    """Record the connected IDE Agent execution reference after the 25/25 gate."""
+    return await forward("POST", "/evolution/implementation-started", {
+        "request_id": request_id, "execution_ref": execution_ref
+    })
+
+@mcp.tool()
+async def submit_brain_evolution_validation(request_id: str, evidence: dict[str, Any]) -> dict[str, Any]:
+    """Submit actual focused-test and regression evidence for a Brain capability change."""
+    return await forward("POST", "/evolution/validation", {
+        "request_id": request_id, "evidence": evidence
+    })
+
+@mcp.tool()
+async def submit_brain_evolution_qa(
+    request_id: str, engineer: str, result: str, evidence: dict[str, Any]
+) -> dict[str, Any]:
+    """Record independent QA Automation or QA Testing result for a capability change."""
+    return await forward("POST", "/evolution/qa", {
+        "request_id": request_id, "engineer": engineer, "result": result, "evidence": evidence
+    })
+
+@mcp.tool()
+async def integrate_brain_capability(request_id: str, manifest: dict[str, Any]) -> dict[str, Any]:
+    """Register a capability only after focused validation and both independent QA PASS results."""
+    return await forward("POST", "/evolution/integrate", {
+        "request_id": request_id, "manifest": manifest
+    })
+
+@mcp.tool()
+async def rollback_brain_capability(request_id: str, evidence: dict[str, Any]) -> dict[str, Any]:
+    """Record a verified rollback for a failed or regressed Brain capability."""
+    return await forward("POST", "/evolution/rollback", {
+        "request_id": request_id, "evidence": evidence
+    })
+
+@mcp.tool()
+async def get_brain_evolution_request(request_id: str) -> dict[str, Any]:
+    """Retrieve a persisted Brain capability evolution request and its evidence."""
+    return await forward("GET", "/evolution/requests/" + request_id.strip())
+
+
+@mcp.tool()
 async def create_readiness_plan() -> dict[str, Any]:
     """Start a persisted READINESS_ONLY verification run; does not create a development task."""
     return await forward("POST", "/readiness/plan", {})
