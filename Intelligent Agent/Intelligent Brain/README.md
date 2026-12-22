@@ -401,3 +401,13 @@ At the end of development, maintenance and readiness recovery, Intelligent Brain
 **Development workflow sirf user ke actual development task ke baad shuru hota hai:** Brain all 25 Engineers se independent assessment leta hai; 25/25 gate ke baad sirf APPLICABLE domain owners implementation karte hain; har owner self-tests; phir QA Automation aur QA Testing independent final QA karte hain. Product defects owning Engineer ko aur Intelligent Agent infrastructure defects Brain ko route hote hain. Brain final evidence consolidate karke protected `AGENTS.md` ke exact Task Final Report format mein report karwata hai.
 
 Readiness ke final report ke liye `get_readiness_status` se tamam checks ki full attempts/evidence history use karo. Report mein actual Engineer contributions, tests, tool invocations, applicable executions, Problem & Solution aur 7 suggestions do; unavailable values ko unavailable mark karo. Readiness evidence ko development implementation ke taur par present na karo.
+
+## Mandatory user-facing language policy
+
+- AI Agent ki tamam live user-facing communication Roman Urdu mein hogi: progress/status updates, "ab main kya kar raha hoon" narration, next-step messages, questions, explanations, errors, decisions, summaries aur final reports.
+- Har generated report, Task Final Report aur suggestion ki descriptions bhi Roman Urdu mein render hongi. Report template ya source instruction English mein ho sakti hai; us ka displayed content Roman Urdu mein hoga.
+- English sirf computer/technical content ke liye preserve karo: code, commands, paths, filenames, API/tool names, identifiers, exact error text, protocol fields aur machine-readable status tokens (misal: PASS, FAIL, READY).
+- English conversational sentences, filler words, progress headings ya explanatory text user ko directly mat dikhao. Technical output ko zaroorat par Roman Urdu mein samjhao; exact logs/commands ko unchanged rakho.
+- Engineer, Brain ya tool ka internal response English mein aaye to user ko dikhane se pehle usay Roman Urdu mein convert karo. Structured machine data aur code ko translate na karo.
+- Har user-facing response aur report render karne se pehle language check karo. Agar conversational/report text Roman Urdu mein nahi hai to pehle correct karo; technical literals unchanged rakho.
+- Yeh policy tamam Engineers, Intelligent Brain aur connected IDE AI Agent par apply hoti hai. Is policy ka scope generated/user-facing output hai, source-code ya computer language nahi.
