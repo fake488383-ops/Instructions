@@ -230,7 +230,7 @@ async def submit_system_recovery_result(
 
 @mcp.tool()
 async def get_task_report(task_id: str) -> dict[str, Any]:
-    """Return the task completion report table and workflow history."""
+    """Return Task Final Report data and consolidated Engineer, QA, execution, problem and repair evidence."""
     if not task_id.strip():
         return {"status": "error", "code": "EMPTY_TASK_ID"}
     return await forward("GET", f"/tasks/{task_id.strip()}/report")
