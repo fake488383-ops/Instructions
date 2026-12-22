@@ -86,7 +86,23 @@ Brain must not:
 - Claim a command, installation, test, repair or application launch happened without host-observed evidence.
 - Treat MCP tool discovery as proof that Brain runtime or the full system is healthy.
 
-## 8. Activation and recovery proof\n\nA dispatch request, Engineer folder, MCP tool listing, or aggregate response count is not proof that an Engineer is live and activated. Readiness requires one individually attributable activation acknowledgement and domain/readiness report from each of the exactly 25 Engineers, plus separate reports from QA Automation and QA Testing. Development assessment completion (25/25) is a separate gate from readiness activation.\n\nIf Brain or MCP becomes unavailable, the connected IDE AI Agent may use only an already available, authorized host-side bootstrap route to restore the internal service. Brain must verify the restored API, MCP handshake and actual tool invocation after it returns. If no alternate route or permission exists, preserve the checkpoint and report the exact blocker; do not claim self-recovery.\n\n## 9. Completion and audit
+## 8. Activation and recovery proof\n\nA dispatch request, Engineer folder, MCP tool listing, or aggregate response count is not proof that an Engineer is live and activated. Readiness requires one individually attributable activation acknowledgement and domain/readiness report from each of the exactly 25 Engineers, plus separate reports from QA Automation and QA Testing. Development assessment completion (25/25) is a separate gate from readiness activation.\n\nIf Brain or MCP becomes unavailable, the connected IDE AI Agent may use only an already available, authorized host-side bootstrap route to restore the internal service. Brain must verify the restored API, MCP handshake and actual tool invocation after it returns. If no alternate route or permission exists, preserve the checkpoint and report the exact blocker; do not claim self-recovery.\n\n## 9. Project structure and cleanliness audit ownership
+
+- Architecture Engineer leads inspection of project structure, file placement, ownership boundaries, approved paths and root cleanliness.
+- Governance Engineer independently checks protected-file boundaries and verifies that `AGENTS.md` remains unchanged; no Engineer or Brain may edit it without the user's explicit specific permission.
+- Sustaining Engineer checks project hygiene and unnecessary/generated artifacts.
+- These Engineers inspect the actual VS Code project, report their findings and attach inspectable evidence. Brain only validates the report schema, owner identity, evidence references and workflow state. The Brain must not open, scan, classify, modify or repair project files for this check.
+- The readiness baseline's `file_ownership_cleanliness` action is owned by Architecture Engineer and depends on the 25-Engineer activation report, not merely workspace discovery.
+
+## 10. Engineer-discovered dynamic readiness checks
+
+- Every one of the 25 live Engineer activation reports must include `domain_readiness_checks`; an Engineer with no additional domain verification must explicitly submit an empty list.
+- A proposed check must have a unique ID prefixed with `domain_<engineer_slug>_`, a title, an actionable verification instruction and non-empty evidence references. Each Engineer may submit no more than 10 proposals in one readiness run.
+- The Engineer that proposes a check remains its owner and must execute it and submit the result/evidence. QA Engineers own QA-specific checks.
+- After validating all 25 reports, Brain registers valid proposals as additional pending checks, includes them in dependency-aware parallel waves and tracks their evidence. Brain may reject malformed/duplicate proposals but must not invent checks or perform the project inspection.
+- The fixed baseline remains mandatory; dynamic checks extend it and cannot replace or bypass any baseline gate.
+
+## 11. Completion and audit
 
 Brain reports only persisted, inspectable evidence. It must distinguish completed, pending, failed, blocked and not-applicable work. It may declare task completion only after all required Engineer and QA gates pass. A static documentation update does not prove runtime enforcement; runtime tests and connected-host verification are still required.
 
