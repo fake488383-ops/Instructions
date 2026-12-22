@@ -204,6 +204,10 @@ def authorize_deliverable(task_id, engineer):
             raise ValueError("Only APPLICABLE Domain Engineers can receive clearance.")
         plan = assessment_record.get("technical_plan") or {}
         dependencies = plan.get("execution_dependencies", [])
+        invalid_dependencies = [name for name in dependencies
+                               if s["assessments"][name]["decision"] != "APPLICABLE"]
+        if invalid_dependencies:
+            raise ValueError("Dependencies must target APPLICABLE Engineers: " + ", ".join(invalid_dependencies))
         waiting = [name for name in dependencies
                    if s["engineer_results"].get(name, {}).get("status") != "PASS"]
         if waiting:
@@ -267,7 +271,8 @@ def engineer_result(task_id, engineer, result, evidence):
                 s["status"] = "IMPLEMENTATION_IN_PROGRESS"
         save(db, s)
         return {
-            "status": s["status"], "repair_owner": s["repair_owner"],
+            "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else ("green" if s["status"].startswith("QA_") else "yellow"),
+            "repair_owner": s["repair_owner"],
             "next_required": QA_AUTO if s["status"] == "QA_AUTOMATION_PENDING" else None,
         }
 
@@ -307,7 +312,8 @@ def qa_result(task_id, engineer, result, evidence, defect_owner=""):
             s["history"].append({"event": "TASK_PASS", "at": now()})
         save(db, s)
         return {
-            "status": s["status"], "repair_owner": s["repair_owner"],
+            "status": s["status"], "color": "red" if s["status"] == "REPAIR_REQUIRED" else "green",
+            "repair_owner": s["repair_owner"],
             "next_required": QA_TEST if s["status"] == "QA_TESTING_PENDING" else None,
         }
 
