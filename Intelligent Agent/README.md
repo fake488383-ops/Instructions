@@ -28,7 +28,7 @@ Automatically prepare and verify the current compatible AI client's MCP connecti
    - tools/list response;
    - successful invocation of `intelligent_brain_status`.
    A saved config or running process alone is not a successful connection.
-9. Only after all checks above pass, read and execute `Intelligent Agent/README.md`. If any check fails or the client cannot expose live verification, stop and report the exact failure as `NOT CONNECTED` or `CONFIGURED — NOT VERIFIED`.
+9. If any check fails, do not start product development. Trigger Intelligent Agent infrastructure recovery: use an already available authorized local/host route to repair Brain/MCP startup or configuration, retry the failed checks, and continue until the live Brain health invocation and MCP handshake pass. If no alternate authorized route, required permission or external dependency is available, preserve the checkpoint and report `NOT CONNECTED` or `CONFIGURED — NOT VERIFIED` with the exact proven blocker. Only after all checks pass, read and execute `Intelligent Agent/README.md`.
 10. Never claim automatic configuration, launch, handshake or tool invocation succeeded unless the current host returned observable evidence.
 
 ## Failure ownership and recovery boundary
