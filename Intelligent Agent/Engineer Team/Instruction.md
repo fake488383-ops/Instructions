@@ -194,3 +194,8 @@ This lifecycle policy applies to the Intelligent Brain's own operational data an
 - Engineer, Brain ya tool ka internal response English mein aaye to user ko dikhane se pehle usay Roman Urdu mein convert karo. Structured machine data aur code ko translate na karo.
 - Har user-facing response aur report render karne se pehle language check karo. Agar conversational/report text Roman Urdu mein nahi hai to pehle correct karo; technical literals unchanged rakho.
 - Yeh policy tamam Engineers, Intelligent Brain aur connected IDE AI Agent par apply hoti hai. Is policy ka scope generated/user-facing output hai, source-code ya computer language nahi.
+
+
+## Shared tool usage and lifecycle
+
+Whenever an Engineer actually invokes a managed tool from `Intelligent Agent/Tools/<tool-id>/`, it must immediately report that use through MCP `record_tool_usage`, providing the exact `tool_id`, its own canonical Engineer name as `used_by`, and the current `task_id` when available. Do not report tools merely inspected or considered. Intelligent Brain tracks `last_used_at` and usage count. Brain checks the registry at startup and every 24 hours; a verified tool with no recorded use for 30 days is automatically removed from its exact shared tool folder and registry, unless it is protected, required, referenced by an active task, has dependents, or has project references. Invalid timestamps and unsafe paths are retained for review. Engineers must never delete shared tool folders themselves.
