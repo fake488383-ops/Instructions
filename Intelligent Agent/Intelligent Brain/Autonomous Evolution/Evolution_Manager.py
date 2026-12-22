@@ -1,6 +1,6 @@
 """Persistent, evidence-gated lifecycle for Intelligent Brain self-evolution."""
 from __future__ import annotations
-import hashlib, json, re, sqlite3, uuid
+import ast, hashlib, json, re, sqlite3, uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -160,6 +160,25 @@ def integrate(request_id,manifest):
     actual_hash=hashlib.sha256(source_path.read_bytes()).hexdigest()
     if actual_hash.lower()!=manifest["source_hash"].removeprefix("sha256:").lower():
         raise ValueError("Capability source hash does not match the integration manifest.")
+    try:
+        syntax_tree=ast.parse(source_path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError) as exc:
+        raise ValueError("Capability source must be readable and syntactically valid.") from exc
+    identity={}
+    functions=set()
+    for node in syntax_tree.body:
+        if isinstance(node,(ast.Assign,ast.AnnAssign)):
+            targets=node.targets if isinstance(node,ast.Assign) else [node.target]
+            for target in targets:
+                if isinstance(target,ast.Name) and target.id in {"CAPABILITY","DOMAIN"}:
+                    value=node.value
+                    if isinstance(value,ast.Constant): identity[target.id]=value.value
+        elif isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
+            functions.add(node.name)
+    if identity.get("CAPABILITY")!=item["capability"] or identity.get("DOMAIN")!="Intelligent Brain":
+        raise ValueError("Capability source identity must match its name and Intelligent Brain domain.")
+    if manifest["entrypoint"] not in functions:
+        raise ValueError("Capability entrypoint must be a top-level function in the module.")
     with _connect() as db:
         item=_load(db,request_id)
         if item["status"]!="INTEGRATION_READY" or any(item["qa"][q]["result"]!="PASS" for q in QA_ENGINEERS): raise ValueError("Validation and both independent QA PASS results required.")
