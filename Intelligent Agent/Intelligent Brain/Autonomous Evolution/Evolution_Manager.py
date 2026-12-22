@@ -1,6 +1,7 @@
 """Persistent, evidence-gated lifecycle for Intelligent Brain self-evolution."""
 from __future__ import annotations
 import json, re, sqlite3, uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -14,12 +15,21 @@ DOMAIN_ENGINEERS = {"Architecture Engineer","UI-UX Engineer","AI-ML Engineer","B
 QA_ENGINEERS = {"QA Automation Engineer","QA Testing Engineer"}
 
 def _now(): return datetime.now(timezone.utc).isoformat()
+@contextmanager
 def _connect():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db=sqlite3.connect(DB_PATH, timeout=20); db.row_factory=sqlite3.Row
-    db.execute("PRAGMA busy_timeout=20000")
-    db.execute("CREATE TABLE IF NOT EXISTS evolution_requests (request_id TEXT PRIMARY KEY, state TEXT NOT NULL, payload TEXT NOT NULL)")
-    return db
+    try:
+        db.execute("PRAGMA busy_timeout=20000")
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("CREATE TABLE IF NOT EXISTS evolution_requests (request_id TEXT PRIMARY KEY, state TEXT NOT NULL, payload TEXT NOT NULL)")
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 def _load(db, rid):
     row=db.execute("SELECT payload FROM evolution_requests WHERE request_id=?",(rid,)).fetchone()
     if row is None: raise ValueError("Unknown evolution request.")
@@ -36,7 +46,10 @@ def propose_capability(name, rationale, expected_behavior, owner, planned_files,
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{2,79}",name): raise ValueError("Invalid capability identifier.")
     if owner not in DOMAIN_ENGINEERS: raise ValueError("A domain Engineer must own implementation.")
     if not isinstance(planned_files,list) or not planned_files or not all(isinstance(x,str) and x.strip() for x in planned_files): raise ValueError("planned_files required.")
-    if any(Path(x).name.lower()=="agents.md" for x in planned_files): raise ValueError("AGENTS.md is protected.")
+    normalized_files = [x.replace("\\\\", "/") for x in planned_files]
+    if any(Path(x).name.lower()=="agents.md" for x in normalized_files): raise ValueError("AGENTS.md is protected.")
+    if any(x.startswith("/") or ".." in Path(x).parts or not x.startswith("Intelligent Agent/Intelligent Brain/") for x in normalized_files):
+        raise ValueError("Self-evolution file changes must remain inside Intelligent Agent/Intelligent Brain/.")
     if not isinstance(acceptance_checks,list) or not acceptance_checks or not all(isinstance(x,str) and x.strip() for x in acceptance_checks): raise ValueError("Acceptance checks required.")
     if not isinstance(evidence_refs,list) or not evidence_refs or not all(isinstance(x,str) and x.strip() for x in evidence_refs): raise ValueError("Evidence references required.")
     if risk_level not in {"LOW","MEDIUM","HIGH","CRITICAL"}: raise ValueError("Invalid risk level.")
@@ -82,9 +95,13 @@ def record_validation(request_id,evidence):
 
 def record_qa(request_id,engineer,result,evidence):
     if engineer not in QA_ENGINEERS or result not in {"PASS","FAIL"}: raise ValueError("Only the two QA Engineers can submit PASS/FAIL.")
-    if not isinstance(evidence,dict) or evidence.get("exit_code")!=0 or not evidence.get("commands") or not evidence.get("artifacts"): raise ValueError("QA requires actual commands, exit_code=0 and artifacts.")
+    if not isinstance(evidence,dict) or not evidence.get("commands") or not evidence.get("artifacts"): raise ValueError("QA requires actual commands and inspectable artifacts.")
     checks=evidence.get("checks")
-    if not isinstance(checks,list) or not checks or any(x.get("status")!="PASS" for x in checks): raise ValueError("QA checks must all PASS.")
+    if not isinstance(checks,list) or not checks: raise ValueError("QA check evidence is required.")
+    if result=="PASS" and (evidence.get("exit_code")!=0 or any(not isinstance(x,dict) or x.get("status")!="PASS" for x in checks)):
+        raise ValueError("QA PASS requires exit_code=0 and all checks PASS.")
+    if result=="FAIL" and not any(isinstance(x,dict) and x.get("status")=="FAIL" for x in checks):
+        raise ValueError("QA FAIL requires at least one explicit failing check.")
     with _connect() as db:
         item=_load(db,request_id)
         if item["status"]!="QA_PENDING": raise ValueError("QA is not pending.")
