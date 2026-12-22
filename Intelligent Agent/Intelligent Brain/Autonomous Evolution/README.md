@@ -62,3 +62,13 @@ LOW and MEDIUM risk proposals may proceed after the complete 25/25 assessment ga
 ## Flat folder layout
 
 All Brain evolution capability modules live directly in this folder. Newly approved capabilities are created as direct `.py` files here; do not create a nested `Capabilities/` directory. The active registry is `Capability_Registry.json` in this same folder. All Brain tests, including evolution tests, live centrally in `../Tests/`; do not create a nested `Tests/` directory here.
+
+
+## Brain execution-speed and coordination capabilities
+
+Autonomous Evolution must improve the Brain's ability to coordinate work quickly and reliably. Reusable Brain-level gaps may include autonomous decision-making, parallel dispatch/check execution, immediate Engineer-report intake and classification, dependency-aware planning, fast evidence verification, safe hash-based caching with strict invalidation, capability/tool discovery, adaptive bounded concurrency, owner-routed recovery, resource optimization, continuous performance monitoring and concise evidence-backed reporting.
+
+The intended operating behavior is that Brain reads and validates each Engineer report as soon as it arrives, extracts findings/risks/dependencies/tool needs, updates its plan and prepares the correct next Engineer action without waiting unnecessarily. Independent work should run in parallel. The mandatory 25/25 assessment gate remains absolute: early report analysis and planning are allowed, but no implementation starts before all 25 independent assessments are collected. After that gate, only applicable domain Engineers implement, followed by independent QA Automation and QA Testing.
+
+Evolution proposals for these capabilities must include measurable acceptance criteria such as report-ingestion latency, dispatch latency, verification duration, cache-hit validity/invalidation, bounded concurrency, resource use and recovery success. Record actual baseline and post-change measurements; never invent speed improvements. These capabilities are not ACTIVE merely because they are described here: runtime/API/MCP wiring, focused tests, regression tests, both independent QA PASS results and Brain re-audit are required before activation.
+
