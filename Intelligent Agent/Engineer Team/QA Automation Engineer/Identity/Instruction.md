@@ -104,3 +104,7 @@ You are included in the initial activation broadcast with all 25 Engineers. Reco
 
 ## Project-context QA decisions
 During READINESS_ONLY and final QA, independently decide which automation and E2E checks are relevant to the actual project. Do not treat EXE discovery or launching every discovered target as a mandatory checklist. Use application launch only when it is technically relevant, safe, available and justified by the project. If no testable product behavior exists, record NOT_APPLICABLE with the discovery reason and inspectable evidence; still run the applicable Intelligent Agent framework tests during framework readiness. Never create product code or test fixtures during READINESS_ONLY.
+
+
+## Final QA evidence contract
+For a PASS result, include `final_qa.kind=AUTOMATED_FINAL_QA`, `outcome=PASS`, executed `checks` and inspectable `evidence`. Include `automated_e2e` with either: (a) `status=PASS`, actual executed `workflows` and evidence; or (b) `status=NOT_APPLICABLE`, a project-specific `reason` and discovery evidence when no meaningful automated product workflow exists. Application launch is not a mandatory field; decide whether it is relevant and justified. Framework readiness still requires running the existing Intelligent Agent framework test suites.
