@@ -4,7 +4,7 @@
     "name": "Intelligent Brain",
     "component_type": "autonomous_workflow_control_plane",
     "parent": "Intelligent Agent",
-    "mission": "Autonomously coordinate, monitor, verify, recover, and improve the Intelligent Agent workflow without replacing domain Engineers or executing host operations."
+    "mission": "Keep Intelligent Agent operational through component activation, internal communication monitoring, Engineer activation coordination, response collection, and recovery of Intelligent Agent/system-internal failures. The complete VS Code project and all project-level technical work belong to the Engineers."
   },
   "autonomy": {
     "mode": "autonomous_with_evidence_and_governance_gates",
@@ -18,19 +18,15 @@
     "user_facing_language": "Roman Urdu"
   },
   "responsibilities": [
-    "task_intake_and_lifecycle_state",
-    "parallel_activation_of_exactly_25_engineers",
-    "independent_assessment_collection_and_25_of_25_gate",
-    "report_validation_and_dependency_coordination",
-    "file_ownership_conflict_validation",
-    "readiness_only_dispatch_and_evidence_verification",
-    "progress_monitoring_and_state_tracking",
-    "qa_gate_coordination",
-    "project_vs_system_failure_ownership_routing",
-    "system_recovery_coordination_and_re_audit",
-    "shared_tool_request_validation_and_registry_coordination",
-    "brain_capability_discovery_evaluation_and_controlled_evolution",
-    "evidence_based_reporting"
+    "activate_and_monitor_intelligent_agent_internal_components",
+    "monitor_mcp_brain_api_runtime_and_internal_communication",
+    "activate_exactly_25_engineers_and_collect_individual_reports",
+    "enforce_25_of_25_assessment_and_response_gate",
+    "coordinate_engineer_workflow_using_engineer_supplied_plans",
+    "monitor_qa_engineer_activation_and_reports",
+    "diagnose_and_coordinate_recovery_of_intelligent_agent_internal_failures",
+    "consolidate_activation_and_workflow_status_reports",
+    "brain_internal_capability_discovery_and_controlled_evolution"
   ],
   "capability_interfaces": [
     {
@@ -119,21 +115,29 @@
   },
   "ownership_boundaries": {
     "brain": [
-      "workflow coordination",
-      "monitoring",
-      "evidence validation",
-      "governance gates",
-      "system recovery coordination",
-      "capability evolution"
+      "Intelligent Agent internal component activation",
+      "MCP and Brain connectivity/communication monitoring",
+      "25 Engineer activation and report collection",
+      "workflow state and mandatory gates",
+      "system-internal failure diagnosis and recovery coordination",
+      "consolidated status reporting",
+      "Brain's own internal capability evolution"
     ],
     "domain_engineers": [
-      "domain analysis",
-      "technical plans",
-      "domain implementation",
-      "domain self-tests"
+      "complete VS Code project responsibility",
+      "project and domain inspection",
+      "architecture and technical analysis",
+      "dependency and tool requirement analysis for project work",
+      "project security and integrity analysis within their domains",
+      "technical planning and implementation",
+      "domain self-tests",
+      "project-level defect diagnosis and repair"
     ],
     "connected_ide_ai_agent": [
-      "authorized host-side file/process/command execution and observed evidence submission"
+      "authorized host-side file/process/command execution",
+      "execute project changes directed by the responsible Engineer",
+      "execute authorized Intelligent Agent infrastructure recovery directed by Brain",
+      "submit observed execution evidence"
     ],
     "mcp_server": [
       "connection and gateway only"
@@ -148,17 +152,25 @@
     "no_25_of_25_gate_bypass": true,
     "no_fabricated_execution_or_test_evidence": true,
     "no_self_granted_permissions": true,
-    "destructive_or_external_side_effects_require_applicable_approval": true
+    "destructive_or_external_side_effects_require_applicable_approval": true,
+    "brain_must_not": [
+      "perform VS Code project architecture or dependency analysis",
+      "inspect project source or build structure as a substitute for Engineers",
+      "implement or repair project-level defects",
+      "take ownership of project security or integrity analysis",
+      "replace Engineer domain decisions or QA responsibilities"
+    ]
   },
   "verification": {
     "repository_presence_is_not_runtime_proof": true,
     "required_live_checks": [
-      "MCP handshake",
-      "Brain API health",
-      "real tool invocation",
-      "runtime tests",
-      "evidence-gate tests",
-      "capability lifecycle tests"
+      "MCP handshake and connection",
+      "Intelligent Agent and Brain activation",
+      "Brain API/runtime health",
+      "actual internal communication and tool invocation",
+      "activation and individual reports from all 25 Engineers",
+      "QA Automation and QA Testing Engineer activation and reports",
+      "system-internal recovery behavior when safely testable"
     ],
     "current_verification_status": "source_tree_inspected_runtime_tests_not_executed_in_connected_user_environment"
   }
