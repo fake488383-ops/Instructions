@@ -455,3 +455,16 @@ When an Engineer report arrives, Brain should immediately validate its identity 
 
 **Implementation status rule:** this section defines required Brain behavior. A documented capability is not an operational PASS. Each capability must be wired into the Brain runtime/API/MCP workflow where applicable and demonstrated by tests and observable runtime evidence before being reported as active or ready.
 
+
+
+## Strict live progress-message language enforcement
+
+This rule applies to every message visibly streamed or displayed to the user while work is in progress, not only the final answer or Task Final Report.
+
+- Before emitting any user-visible progress narration, status explanation, reasoning summary, action description, tool-use explanation, QA update, recovery update, question or next-step message, write it in natural Roman Urdu.
+- Do not display English conversational narration such as “Let me gather more data”, “Some tests failed” or “Now I will…”. Express the same meaning in Roman Urdu.
+- Keep code, shell commands, file paths, filenames, API/tool names, identifiers, exact raw error/log excerpts and machine-readable status tokens unchanged. Add a Roman Urdu explanation around raw technical output when needed.
+- Internal Engineer, Brain, tool or subprocess text must not be forwarded verbatim as user-facing narration. Translate its explanatory meaning into Roman Urdu before displaying it; preserve exact technical literals and raw evidence separately.
+- Apply the check to streamed chunks and tool/action summaries before they are shown. If the client cannot intercept or rewrite a particular native IDE-generated reasoning/status surface, do not claim that surface is controlled; use Roman Urdu for every progress message the Agent itself authors and disclose the client limitation in the final report.
+- Treat a non-Roman-Urdu conversational progress message as a language-policy defect: correct the message immediately, record the occurrence, and fix the responsible prompt/template/renderer where the Agent has authorized control.
+- This requirement is mandatory during READINESS_ONLY, development, maintenance, recovery and Autonomous Evolution. It does not authorize changing protected `AGENTS.md`.
