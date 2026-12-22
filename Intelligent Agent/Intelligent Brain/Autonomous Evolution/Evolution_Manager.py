@@ -10,7 +10,7 @@ CAPABILITY = "Evolution_Manager"
 DOMAIN = "Intelligent Brain"
 BRAIN_DIR = Path(__file__).resolve().parents[1]
 DB_PATH = BRAIN_DIR / "Runtime" / "brain_evolution.sqlite3"
-REGISTRY_PATH = Path(__file__).resolve().parent / "Capabilities" / "Registry.json"
+REGISTRY_PATH = Path(__file__).resolve().parent / "Capability_Registry.json"
 DOMAIN_ENGINEERS = {"Architecture Engineer","UI-UX Engineer","AI-ML Engineer","Backend Engineer","Blockchain Engineer","Cross-Platform Engineer","Database Engineer","DevOps Engineer","Digital Twin Engineer","Frontend Engineer","Geospatial Engineer","Governance Engineer","Knowledge Engineer","Networking Engineer","Observability Engineer","Performance Engineer","Privacy Engineer","Quantum Computing Engineer","Release Engineer","Reliability Engineer","Robotics Engineer","Security Engineer","Sustaining Engineer"}
 QA_ENGINEERS = {"QA Automation Engineer","QA Testing Engineer"}
 
@@ -152,8 +152,8 @@ def integrate(request_id,manifest):
     if any(not isinstance(manifest[key],str) or not manifest[key].strip() for key in required): raise ValueError("Manifest fields must be non-empty strings.")
     if not re.fullmatch(r"[A-Fa-f0-9]{64}", manifest["source_hash"].removeprefix("sha256:")): raise ValueError("source_hash must be a SHA-256 hex digest.")
     module_path=Path(manifest["module"])
-    if module_path.is_absolute() or ".." in module_path.parts or not manifest["module"].replace(chr(92),"/").startswith("Autonomous Evolution/Capabilities/"):
-        raise ValueError("Registered capability module must remain inside Autonomous Evolution/Capabilities/.")
+    if module_path.is_absolute() or ".." in module_path.parts or not manifest["module"].replace(chr(92),"/").startswith("Autonomous Evolution/"):
+        raise ValueError("Registered capability module must remain directly inside Autonomous Evolution/.")
     source_path=(BRAIN_DIR/module_path).resolve()
     if not source_path.is_relative_to(BRAIN_DIR.resolve()) or not source_path.is_file():
         raise ValueError("Capability source file must exist inside Intelligent Brain before integration.")
