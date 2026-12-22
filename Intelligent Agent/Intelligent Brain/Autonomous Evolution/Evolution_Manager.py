@@ -84,12 +84,18 @@ def mark_implementation_started(request_id, execution_ref):
         item["history"].append({"event":"IMPLEMENTATION_STARTED","at":_now()}); _save(db,item); db.commit(); return item
 
 def record_validation(request_id,evidence):
-    if not isinstance(evidence,dict) or evidence.get("exit_code")!=0 or not evidence.get("commands") or not evidence.get("artifacts"): raise ValueError("Actual commands, exit_code=0 and inspectable artifacts required.")
+    if not isinstance(evidence,dict) or evidence.get("exit_code")!=0: raise ValueError("Validation requires exit_code=0.")
+    commands=evidence.get("commands"); artifacts=evidence.get("artifacts")
+    if not isinstance(commands,list) or not commands or not all(isinstance(x,str) and x.strip() for x in commands): raise ValueError("Actual command evidence required.")
+    if not isinstance(artifacts,list) or not artifacts or not all(isinstance(x,str) and x.strip() for x in artifacts): raise ValueError("Inspectable validation artifacts required.")
     checks=evidence.get("checks")
     if not isinstance(checks,list) or not checks or any(not isinstance(x,dict) or x.get("status")!="PASS" for x in checks): raise ValueError("All validation checks must PASS.")
     with _connect() as db:
         item=_load(db,request_id)
         if item["status"]!="IMPLEMENTATION_IN_PROGRESS": raise ValueError("Implementation must be started before validation.")
+        expected=set(item["acceptance_checks"])
+        observed={x.get("name") for x in checks}
+        if expected-observed: raise ValueError("Missing acceptance checks: "+", ".join(sorted(expected-observed)))
         item["validation"]=evidence; item["status"]="QA_PENDING"; item["history"].append({"event":"FOCUSED_VALIDATION_PASS","at":_now()})
         _save(db,item); db.commit(); return item
 
@@ -97,7 +103,7 @@ def record_qa(request_id,engineer,result,evidence):
     if engineer not in QA_ENGINEERS or result not in {"PASS","FAIL"}: raise ValueError("Only the two QA Engineers can submit PASS/FAIL.")
     if not isinstance(evidence,dict) or not evidence.get("commands") or not evidence.get("artifacts"): raise ValueError("QA requires actual commands and inspectable artifacts.")
     checks=evidence.get("checks")
-    if not isinstance(checks,list) or not checks: raise ValueError("QA check evidence is required.")
+    if not isinstance(checks,list) or not checks or any(not isinstance(x,dict) for x in checks): raise ValueError("QA check evidence is required.")
     if result=="PASS" and (evidence.get("exit_code")!=0 or any(not isinstance(x,dict) or x.get("status")!="PASS" for x in checks)):
         raise ValueError("QA PASS requires exit_code=0 and all checks PASS.")
     if result=="FAIL" and not any(isinstance(x,dict) and x.get("status")=="FAIL" for x in checks):
@@ -114,6 +120,8 @@ def record_qa(request_id,engineer,result,evidence):
 def integrate(request_id,manifest):
     required={"name","module","version","entrypoint","test_command","source_hash"}
     if not isinstance(manifest,dict) or not required.issubset(manifest): raise ValueError("Complete capability manifest required.")
+    if any(not isinstance(manifest[key],str) or not manifest[key].strip() for key in required): raise ValueError("Manifest fields must be non-empty strings.")
+    if not re.fullmatch(r"[A-Fa-f0-9]{64}", manifest["source_hash"].removeprefix("sha256:")): raise ValueError("source_hash must be a SHA-256 hex digest.")
     with _connect() as db:
         item=_load(db,request_id)
         if item["status"]!="INTEGRATION_READY" or any(item["qa"][q]["result"]!="PASS" for q in QA_ENGINEERS): raise ValueError("Validation and both independent QA PASS results required.")
