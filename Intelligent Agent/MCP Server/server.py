@@ -149,7 +149,7 @@ async def record_runtime_check(check_id: str, result: str, evidence: dict[str, A
 async def request_tool(
     tool_id: str, package: str, version: str, requested_by: str, reason: str
 ) -> dict[str, Any]:
-    """Ask Intelligent Brain to install a pinned Python package into the shared Tools folder."""
+    """Validate and record a pinned package request; returns a Kilo Code host-install contract."""
     return await forward("POST", "/tools/requests", {
         "tool_id": tool_id, "package": package, "version": version,
         "requested_by": requested_by, "reason": reason
@@ -157,8 +157,18 @@ async def request_tool(
 
 @mcp.tool()
 async def retry_tool_install(request_id: str) -> dict[str, Any]:
-    """Retry a previously failed Brain-managed tool installation."""
+    """Return a fresh host-install contract for a failed or pending tool request."""
     return await forward("POST", "/tools/install", {"request_id": request_id})
+
+@mcp.tool()
+async def submit_tool_install_result(
+    request_id: str, result: str, evidence: dict[str, Any]
+) -> dict[str, Any]:
+    """Submit Kilo Code actual installation, version and invocation evidence."""
+    return await forward("POST", "/tools/install-results", {
+        "request_id": request_id, "result": result, "evidence": evidence
+    })
+
 
 @mcp.tool()
 async def get_tool_registry() -> dict[str, Any]:
