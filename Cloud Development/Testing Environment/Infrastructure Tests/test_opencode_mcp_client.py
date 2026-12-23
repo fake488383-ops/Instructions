@@ -68,15 +68,13 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             "$schema": "https://opencode.ai/config.json",
             "mcp": {
                 "intelligent-agent": {
-                    "intelligent-agent": {
-                        "type": "local",
-                        "command": [
-                            str(Path(os.sys.executable).resolve()),
-                            str(workspace_server),
-                        ],
-                        "cwd": str(workspace),
-                        "enabled": True,
-                    }
+                    "type": "local",
+                    "command": [
+                        str(Path(os.sys.executable).resolve()),
+                        str(workspace_server),
+                    ],
+                    "cwd": str(workspace),
+                    "enabled": True,
                 }
             },
         }
