@@ -64,11 +64,13 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         config = {
             "$schema": "https://opencode.ai/config.json",
             "mcp": {
-                "intelligent-agent": {
+                "servers": {
+                    "intelligent-agent": {
                     "type": "local",
                     "command": [str(Path(os.sys.executable).resolve()), str(workspace_server)],
                     "cwd": str(workspace),
                     "enabled": True,
+                    }
                 }
             },
         }
@@ -80,7 +82,7 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         # Confirm the generated config is valid and points only to the isolated
         # server copy, not to a machine-specific or repository-root path.
         loaded = json.loads(config_file.read_text(encoding="utf-8"))
-        entry = loaded["mcp"]["intelligent-agent"]
+        entry = loaded["mcp"]["servers"]["intelligent-agent"]
         assert entry["type"] == "local"
         assert entry["enabled"] is True
         assert entry["command"][1] == str(workspace_server)
