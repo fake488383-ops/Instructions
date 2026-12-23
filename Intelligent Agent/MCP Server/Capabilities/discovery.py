@@ -17,7 +17,7 @@ def discover_server() -> dict:
         "capabilities": [
             "discovery", "bootstrap", "connection_status", "handshake",
             "error_handling", "reconnection_guidance", "security_policy",
-            "compatibility_info", "performance_snapshot"
+            "compatibility_info", "performance_snapshot", "health_snapshot"
         ],
         "client_configuration": "Use the active AI client's documented MCP stdio configuration; formats and reload methods differ by client.",
         "configuration_write_performed": False,
