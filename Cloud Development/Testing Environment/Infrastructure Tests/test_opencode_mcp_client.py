@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,9 @@ SERVER_NAME = "intelligent-agent"
 
 def test_real_opencode_cli_connects_to_intelligent_agent_mcp() -> None:
     assert SERVER.is_file(), f"MCP server missing: {SERVER}"
+
+    opencode = shutil.which("opencode.cmd") or shutil.which("opencode")
+    assert opencode, "OpenCode CLI executable was not found on PATH."
 
     config = {
         "$schema": "https://opencode.ai/config.json",
@@ -37,8 +41,20 @@ def test_real_opencode_cli_connects_to_intelligent_agent_mcp() -> None:
 
         env = os.environ.copy()
         env["NO_COLOR"] = "1"
+        if os.name == "nt":
+            command = [
+                os.environ.get("ComSpec", "cmd.exe"),
+                "/d",
+                "/c",
+                opencode,
+                "mcp",
+                "list",
+            ]
+        else:
+            command = [opencode, "mcp", "list"]
+
         result = subprocess.run(
-            ["opencode", "mcp", "list"],
+            command,
             cwd=workspace,
             env=env,
             text=True,
@@ -47,7 +63,7 @@ def test_real_opencode_cli_connects_to_intelligent_agent_mcp() -> None:
             check=False,
         )
 
-        output = (result.stdout or "") + "\n" + (result.stderr or "")
+        output = (result.stdout or "") + "\\n" + (result.stderr or "")
         print(output)
 
         assert result.returncode == 0, (
