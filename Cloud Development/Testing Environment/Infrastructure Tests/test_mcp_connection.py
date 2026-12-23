@@ -37,7 +37,9 @@ def test_stdio_mcp_bridge_reaches_intelligent_agent_runtime() -> None:
                 assert not status_result.isError
                 status = json.loads(status_result.content[0].text)
                 assert status["runtime"] == "Intelligent Agent"
-                assert status["state"] == "READY"
+                assert status["runtime_state"] == "READY"
+                assert status["runtime_status"]["state"] == "READY"
+                assert status["connection_verified"] is True
                 assert status["engineers_activated"] == 0
                 assert status["engineers_required"] == 25
 
