@@ -8,7 +8,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --shell /bin/bash tester
 
-RUN pip install --no-cache-dir "mcp[cli]>=1.2.0"
+RUN pip install --no-cache-dir "mcp[cli]>=1.2.0,<2"
 
 WORKDIR /workspace
 
