@@ -27,7 +27,7 @@ def test_real_opencode_cli_connects_to_intelligent_agent_mcp() -> None:
                     "type": "local",
                     "command": [sys.executable, str(SERVER)],
                     "cwd": str(ROOT),
-                    "timeout": 30000,
+                    "timeout": 30000,\n                    "protocol": "legacy",\n                    "codemode": False,
                 }
             }
         },
@@ -35,7 +35,7 @@ def test_real_opencode_cli_connects_to_intelligent_agent_mcp() -> None:
 
     with tempfile.TemporaryDirectory(prefix="opencode-mcp-ci-") as temp_dir:
         workspace = Path(temp_dir)
-        (workspace / "opencode.json").write_text(
+        (workspace / "opencode.jsonc").write_text(
             json.dumps(config, indent=2), encoding="utf-8"
         )
 
