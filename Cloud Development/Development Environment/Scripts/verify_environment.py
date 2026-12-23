@@ -27,7 +27,7 @@ def verify() -> dict:
     agents = ROOT / "AGENTS.md"
     if agents.is_file():
         data = agents.read_bytes()
-        digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+        digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
         checks.append({"check": "AGENTS.md protected SHA", "status": "PASS" if digest == EXPECTED_AGENTS_SHA else "FAIL"})
     checks.append({"check": "Python >= 3.11", "status": "PASS" if sys.version_info >= (3, 11) else "FAIL"})
     for module in ("pytest", "yaml", "mcp"):
