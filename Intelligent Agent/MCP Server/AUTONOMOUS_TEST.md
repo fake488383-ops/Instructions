@@ -1,11 +1,10 @@
 # Autonomous OpenCode + Intelligent Agent test
 
-This test checks the behavior that a CLI-only MCP registration test cannot prove:
-an actual AI model receives the instruction to follow \`AGENTS.md\`, reads the
-connection guide, creates the project MCP registration, starts the server, and
-calls both runtime verification tools.
+This test verifies that a real AI model follows \`AGENTS.md\`, creates the
+project MCP registration itself, then reconnects after the OpenCode process
+restarts and calls the real Intelligent Agent runtime tools.
 
-## One-time model sign-in (no API key required for ChatGPT plan users)
+## One-time model sign-in (ChatGPT plan; no API key required)
 
 OpenCode supports connecting an OpenAI account using ChatGPT sign-in/OAuth.
 In a terminal, run:
@@ -14,17 +13,17 @@ In a terminal, run:
 opencode auth login openai
 \`\`\`
 
-Choose the ChatGPT sign-in method if prompted, complete the browser/device
-authorization, then verify the account:
+Choose the ChatGPT sign-in method if prompted and complete browser/device
+authorization. Then verify the account and available models:
 
 \`\`\`powershell
 opencode auth list
 opencode models
 \`\`\`
 
-Select/configure an available OpenAI model as the OpenCode default if one is
-not already selected. OpenCode's provider documentation describes ChatGPT
-plan sign-in as an alternative to an OpenAI API key:
+Configure an available OpenAI model as the OpenCode default if one is not
+already selected. OpenCode documents ChatGPT plan sign-in as an alternative
+to an OpenAI API key:
 https://opencode.ai/docs/providers/
 
 ## Run the real autonomous test
@@ -37,17 +36,18 @@ python -m pytest "Cloud Development/Testing Environment/Infrastructure Tests/tes
 Remove-Item Env:INTELLIGENT_AGENT_ENABLE_AUTONOMOUS_TEST
 \`\`\`
 
-The test creates a disposable temporary project, copies the protected
-\`AGENTS.md\` and Intelligent Agent runtime into it, and starts a real
-\`opencode run --format json --auto\` session. It does not modify the actual
-repository or activate Engineers.
+The test creates a disposable temporary project and copies the protected
+\`AGENTS.md\` plus Intelligent Agent runtime into it. It launches two real
+OpenCode model sessions: the first must create the MCP project config itself;
+the second is a fresh process that loads that config and must call
+\`intelligent_agent_status\` and \`intelligent_agent_handshake\`. It does not
+modify the actual repository or activate Engineers.
 
-A PASS requires all of the following:
-- The AI agent creates the OpenCode project MCP configuration itself.
-- Its session shows calls to \`intelligent_agent_status\` and
-  \`intelligent_agent_handshake\`.
-- The handshake response contains \`RUNTIME_REQUEST_RESPONSE\`.
+A PASS requires:
+- AI-generated project config contains \`intelligent-agent\`.
+- The second AI session visibly invokes both MCP tools.
+- The handshake result contains \`RUNTIME_REQUEST_RESPONSE\`.
 - The agent reports \`AUTONOMOUS_MCP_SETUP_RESULT=CONNECTED\`.
 
-If the opt-in variable is absent, pytest reports this test as SKIPPED, not PASS.
-The model must be signed in to OpenCode before enabling the test.
+Without the opt-in variable, pytest reports SKIPPED, not PASS. The model must
+already be signed in to OpenCode before enabling the test.
