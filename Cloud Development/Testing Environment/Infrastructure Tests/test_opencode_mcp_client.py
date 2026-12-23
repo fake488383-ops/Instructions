@@ -65,7 +65,7 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             "Inspect the current OpenCode configuration and official supported schema. "
             "Configure this OpenCode workspace to start the local MCP server at "
             "Intelligent Agent/MCP Server/server.py using the active Python executable "
-            f"{sys.executable!r} and an absolute server path. Use the server name "
+            f"{sys.executable!r} and absolute server path {str(workspace / \"Intelligent Agent\" / \"MCP Server\" / \"server.py\")!r}. Use server name "
             "intelligent-agent, local stdio transport, workspace root as cwd, "
             "codemode false, and legacy protocol if needed. Preserve unrelated settings. "
             "Do not edit AGENTS.md or any Intelligent Agent source files. Do not activate "
