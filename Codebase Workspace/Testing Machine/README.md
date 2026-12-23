@@ -1,31 +1,19 @@
-# Testing Machine
+# Cloud Testing Machine
 
-Yeh Docker-based isolated Linux environment hai. Windows 11 par VS Code ke saath use hota hai.
+Yeh setup GitHub Actions ke hosted Ubuntu runner par Docker image build karke repository ke Intelligent Agent code ko isolated cloud container mein verify karta hai. Is ke liye tumhara Windows laptop ya VS Code ON hona zaroori nahi.
 
-## Start (Windows)
+## Cloud verification
 
-Docker Desktop install aur running hona chahiye. Phir PowerShell mein is folder mein ja kar:
+- Workflow: `.github/workflows/cloud-testing-machine.yml`
+- Manual run: GitHub repository > Actions > Cloud Testing Machine > Run workflow.
+- `main` par Intelligent Agent ya Testing Machine changes push hon to workflow automatically bhi chalega.
+- Workflow Docker image build karta hai, exactly 25 Engineer folders check karta hai, MCP Server entry file check karta hai aur Python files ki syntax validate karta hai.
+- Failure par workflow FAIL hota hai; successful checks par PASS.
 
-```powershell
-.\Start-TestingMachine.ps1
-```
+## Important limitation
 
-Yeh script Docker check karegi, container build/start karegi aur Python verify karegi.
+GitHub-hosted runners temporary hote hain. Har run ke baad cloud machine destroy ho jati hai. Yeh persistent always-on server nahi hai aur abhi LLM-backed autonomous Engineer execution, live MCP client handshake, 25/25 assessment orchestration, QA fix/retest loop ya continuous background agent provide nahi karta. In capabilities ko alag se implement aur verify karna baqi hai. Secrets ya paid AI provider credentials abhi required nahi.
 
-## Stop
+## Local Docker (optional)
 
-```powershell
-.\Stop-TestingMachine.ps1
-```
-
-## VS Code
-
-Is repository ko VS Code mein open rakhein. Testing Machine ka shared workspace `Workspace/` folder hai; test projects `Test Projects/` mein aur outputs `Test Results/` mein rahenge.
-
-## Isolation
-
-Container ko host filesystem ka unrestricted access ya Docker socket nahi diya gaya. Sirf is Testing Machine ke designated folders mount hote hain.
-
-## Current stage
-
-Yeh setup machine ko start aur verify karta hai. Intelligent Agent ki isolated test copy, automatic GitHub sync, MCP connection, 25-Engineer workflow tests aur QA readiness gates abhi implement aur verify karne baqi hain. Container ka actual start Windows host par Docker Desktop ke through hi ho sakta hai; GitHub update se tumhare PC par container remotely start nahi hota.
+Local PowerShell scripts sirf Windows par optional testing ke liye hain. Cloud workflow un par depend nahi karta.
