@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import platform
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,9 +27,17 @@ def verify() -> dict:
         checks.append({"check": f"required:{relative.as_posix()}", "status": "PASS" if (ROOT / relative).is_file() else "FAIL"})
     agents = ROOT / "AGENTS.md"
     if agents.is_file():
-        data = agents.read_bytes()
-        digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-        checks.append({"check": "AGENTS.md protected SHA", "status": "PASS" if digest == EXPECTED_AGENTS_SHA else "FAIL"})
+        try:
+            digest = subprocess.check_output(
+                ["git", "rev-parse", "HEAD:AGENTS.md"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.STDOUT,
+            ).strip()
+            hash_status = "PASS" if digest == EXPECTED_AGENTS_SHA else "FAIL"
+        except (OSError, subprocess.CalledProcessError):
+            hash_status = "FAIL"
+        checks.append({"check": "AGENTS.md protected Git blob SHA", "status": hash_status})
     checks.append({"check": "Python >= 3.11", "status": "PASS" if sys.version_info >= (3, 11) else "FAIL"})
     for module in ("pytest", "yaml", "mcp"):
         checks.append({"check": f"Python module:{module}", "status": "PASS" if importlib.util.find_spec(module) else "FAIL"})
