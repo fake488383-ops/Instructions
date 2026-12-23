@@ -18,7 +18,7 @@ When the user says `Follow AGENTS.md`, treat it as an execution request, not a r
 9. Report `CONNECTED` only after the real handshake response confirms success. Otherwise report the exact failed stage and error.
 
 ## OpenCode configuration
-Detect the installed OpenCode major version before writing configuration. OpenCode v2 uses `mcp.servers` and `disabled`; do not use the v1 `mcp.<name>` layout or `enabled` field with v2. Do not rely on `OPENCODE_CONFIG` to select a custom config file in OpenCode v2; v2.0.x has a regression where this variable may be ignored. Create or update the workspace `opencode.json` for project configuration, preserving all unrelated entries. For isolated automated tests only, `OPENCODE_CONFIG_CONTENT` can supply inline JSON configuration.
+Detect the installed OpenCode major version before writing configuration. OpenCode v2 uses `mcp.servers` and `disabled`; do not use the v1 `mcp.<name>` layout or `enabled` field with v2. Do not rely on `OPENCODE_CONFIG` or undocumented inline-config environment variables to select a custom config file. Create or update the workspace `opencode.json` (or `opencode.jsonc`) for project configuration, preserving all unrelated entries. When testing configuration discovery in an isolated temporary directory, initialize that directory as a project (for example, with `git init`) before invoking the OpenCode CLI; otherwise the CLI may not resolve the project config.
 
 OpenCode v2 example (replace both paths with the resolved absolute paths):
 ```json
