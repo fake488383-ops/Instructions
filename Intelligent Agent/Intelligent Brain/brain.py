@@ -19,6 +19,10 @@ ENGINEERS = (
     "Performance", "Privacy", "Quantum Computing", "Release", "Reliability",
     "Robotics", "Security", "Sustaining", "QA Automation", "QA Testing",
 )
+ENGINEER_FOLDER_NAMES = tuple(
+    "Geospatial Systems Engineer" if domain == "Geospatial" else f"{domain} Engineer"
+    for domain in ENGINEERS
+)
 
 class BrainActivationError(RuntimeError):
     """Raised when the complete canonical team cannot be activated."""
@@ -37,14 +41,14 @@ def activate_all() -> dict[str, Any]:
     pretend to invoke 25 separate LLMs; the connected host AI performs reasoning.
     """
     folders = {p.name for p in ENGINEER_ROOT.iterdir() if p.is_dir()}
-    expected = {f"{name} Engineer" for name in ENGINEERS}
+    expected = set(ENGINEER_FOLDER_NAMES)
     if folders != expected:
         missing, extra = sorted(expected - folders), sorted(folders - expected)
         raise BrainActivationError(f"Engineer roster mismatch; missing={missing}; extra={extra}")
 
     activated = []
-    for domain in ENGINEERS:
-        folder = ENGINEER_ROOT / f"{domain} Engineer"
+    for domain, engineer_name in zip(ENGINEERS, ENGINEER_FOLDER_NAMES):
+        folder = ENGINEER_ROOT / engineer_name
         instruction = folder / "Identity" / "Instruction.md"
         capabilities = folder / "Identity" / "Capabilities.json"
         config = folder / "Governance" / "Configuration.json"
@@ -57,12 +61,12 @@ def activate_all() -> dict[str, Any]:
         policy = _load_json(permissions)
         if cfg.get("enabled") is not True:
             raise BrainActivationError(f"{domain} Engineer is disabled")
-        if cfg.get("role") != f"{domain} Engineer" or caps.get("role") != f"{domain} Engineer":
+        if cfg.get("role") != engineer_name or caps.get("role") != engineer_name:
             raise BrainActivationError(f"{domain} Engineer identity mismatch")
         if not isinstance(policy.get("allow"), list) or not isinstance(policy.get("deny"), list):
             raise BrainActivationError(f"{domain} Engineer permission policy is invalid")
         activated.append({
-            "engineer": f"{domain} Engineer",
+            "engineer": engineer_name,
             "domain": domain,
             "activation": "ACTIVE",
             "instruction_path": str(instruction.relative_to(AGENT_ROOT)),
@@ -89,9 +93,9 @@ def validate_assessment_gate(assessments: list[dict[str, Any]]) -> dict[str, Any
         if not isinstance(item, dict):
             continue
         name = item.get("engineer")
-        if name in {f"{domain} Engineer" for domain in ENGINEERS}:
+        if name in set(ENGINEER_FOLDER_NAMES):
             submitted[name] = item
-    missing = [f"{domain} Engineer" for domain in ENGINEERS if f"{domain} Engineer" not in submitted]
+    missing = [name for name in ENGINEER_FOLDER_NAMES if name not in submitted]
     complete = all(
         all(isinstance(item.get(field), str) and item[field].strip()
             for field in ("findings", "risks", "requirements", "recommendations"))
