@@ -1,5 +1,9 @@
-# Development Environment
+# Windows Development Environment
 
-Reproducible Python toolchain for cloud development. The canonical interactive environment is GitHub Codespaces using the repository `.devcontainer` configuration. Ubuntu is the primary development host; Windows is covered by CI compatibility validation.
+The canonical development environment is the user's Windows laptop with VS Code. GitHub Actions uses a Windows hosted runner to validate the same Python toolchain and infrastructure test suite.
 
-See `requirements-dev.txt` for tools and `Scripts/verify_environment.py` for the non-destructive preflight.
+## Setup
+
+Use Python 3.12 and the PowerShell commands in `Cloud Development/README.md`.
+
+See `requirements-dev.txt` for development dependencies and `Scripts/verify_environment.py` for the non-destructive preflight.
