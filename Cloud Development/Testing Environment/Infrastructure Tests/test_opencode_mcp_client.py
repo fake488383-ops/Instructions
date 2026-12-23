@@ -123,8 +123,13 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             "OpenCode did not load the project MCP config source."
         )
 
+        list_help = _run_opencode(
+            opencode, ["mcp", "list", "--help"], workspace, timeout=120
+        )
+        print("=== OPENCODE MCP LIST HELP ===")
+        print((list_help.stdout or "") + (list_help.stderr or ""))
         listing = _run_opencode(
-            opencode, ["--standalone", "mcp", "list"], workspace, timeout=120
+            opencode, ["mcp", "list", "--standalone", "--print-logs"], workspace, timeout=120
         )
         output = (listing.stdout or "") + "\\n" + (listing.stderr or "")
         print("=== OPENCODE MCP CLIENT CONNECTION ===")
