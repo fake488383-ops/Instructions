@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[3]
 AGENTS = ROOT / "AGENTS.md"
@@ -123,15 +124,34 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             "OpenCode did not load the project MCP config source."
         )
 
-        list_help = _run_opencode(
-            opencode, ["mcp", "list", "--help"], workspace, timeout=120
+        # OpenCode 2.6.x has a cold-location race: mcp list can read an
+        # empty MCP registry before the location's config plugins register it.
+        # Prime the exact project location through the documented API, then
+        # poll until the local stdio server has completed its connection.
+        location = quote(str(workspace), safe="")
+        api_path = f"/api/mcp?location[directory]={location}"
+        warm = _run_opencode(
+            opencode, ["api", "get", api_path], workspace, timeout=120
         )
-        print("=== OPENCODE MCP LIST HELP ===")
-        print((list_help.stdout or "") + (list_help.stderr or ""))
-        listing = _run_opencode(
-            opencode, ["mcp", "list", "--standalone", "--print-logs"], workspace, timeout=120
+        warm_output = (warm.stdout or "") + "\\n" + (warm.stderr or "")
+        print("=== OPENCODE MCP LOCATION INITIALIZATION ===")
+        print(warm_output[-12000:])
+        assert warm.returncode == 0, (
+            f"OpenCode could not initialize the project MCP location: {warm_output[-4000:]}"
         )
-        output = (listing.stdout or "") + "\\n" + (listing.stderr or "")
+
+        listing = None
+        output = ""
+        for attempt in range(12):
+            listing = _run_opencode(
+                opencode, ["mcp", "list"], workspace, timeout=120
+            )
+            output = (listing.stdout or "") + "\\n" + (listing.stderr or "")
+            print(f"OpenCode MCP list attempt {attempt + 1}: {output.strip()}")
+            if "intelligent-agent" in output.lower() and "connected" in output.lower():
+                break
+            time.sleep(1)
+
         print("=== OPENCODE MCP CLIENT CONNECTION ===")
         print(output[-12000:])
         assert listing.returncode == 0, (
