@@ -1,11 +1,11 @@
 # MCP Server Capabilities
 
-This folder contains focused capabilities exposed through the MCP bridge.
+Each module exposes one connection-focused capability:
 
-Initial capability areas:
-- Discovery: provide client-neutral connection and setup information.
-- Bootstrap: explain the supported steps a client needs to configure this MCP server; never modify a client's files without that client's explicit capability and permission.
-- Connection: support connection-level checks.
-- Handshake: verify a real request/response with the Intelligent Agent runtime.
+- `discovery.py`: returns server identity, paths, transport, and available tools.
+- `bootstrap.py`: returns safe setup steps for the active AI client; it does not edit client configuration.
+- `connection.py`: reads Intelligent Agent runtime status without activating Engineers.
+- `handshake.py`: verifies a real request/response with the runtime.
+- `__init__.py`: marks Capabilities as a Python package.
 
-These capabilities are connection utilities only. They must not orchestrate work or activate Engineers.
+These capabilities are limited to MCP discovery, setup guidance, and connectivity. Operational orchestration remains in Intelligent Agent.
