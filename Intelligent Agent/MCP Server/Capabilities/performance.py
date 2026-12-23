@@ -1,15 +1,11 @@
-"""Measure lightweight local bridge capability overhead."""
+"""Measure actual runtime handshake latency for this capability invocation."""
 from time import perf_counter
-from .discovery import discover_server
+from .handshake import perform_handshake
 
 def performance_snapshot() -> dict:
     started = perf_counter()
-    info = discover_server()
+    result = perform_handshake(client="performance-probe", protocol="MCP")
     elapsed_ms = (perf_counter() - started) * 1000
-    return {
-        "measurement": "discovery_capability_execution",
-        "duration_ms": round(elapsed_ms, 3),
-        "server_entry_point_available": bool(info.get("entry_point")),
-        "startup_time_measured": False,
-        "note": "This measures this capability call only, not full MCP process startup or client latency.",
-    }
+    return {"measurement": "runtime_handshake_round_trip", "duration_ms": round(elapsed_ms, 3),
+        "request_response_success": bool(result.get("success")), "startup_time_measured": False,
+        "client_network_latency_measured": False, "engineers_activated": 0}
