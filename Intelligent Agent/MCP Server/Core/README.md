@@ -1,5 +1,8 @@
 # MCP Server Core
 
-This folder contains only the MCP bridge's foundational server code: server lifecycle, MCP protocol setup, tool registration, and shared connection-level utilities.
+Core contains the MCP server construction and tool registration layer.
 
-Boundary: Core must not perform task orchestration, domain routing, Engineer activation, coding, or QA. Those responsibilities belong to the Intelligent Agent.
+- `__init__.py`: marks Core as a Python package.
+- `server_factory.py`: creates the FastMCP server and registers the capability functions.
+
+Core does not orchestrate tasks, activate Engineers, route domains, code, or perform QA.
