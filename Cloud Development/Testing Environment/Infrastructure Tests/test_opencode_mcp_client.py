@@ -42,7 +42,7 @@ def _run_opencode(
 
 
 def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
-    """Verify OpenCode's real MCP client without depending on LLM-generated setup."""
+    """Verify OpenCode v2 discovers and starts the real MCP server."""
     assert AGENTS.is_file(), "Protected AGENTS.md is missing."
     assert (AGENT_DIR / "MCP Server" / "CONNECT.md").is_file(), (
         "MCP connection guide is missing."
@@ -62,35 +62,34 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             workspace / "Intelligent Agent" / "MCP Server" / "server.py"
         )
 
-        # Generate deterministic client configuration in the isolated test
-        # workspace. An LLM must not be responsible for writing test fixtures.
+        # OpenCode v2 nests MCP registrations under mcp.servers and uses
+        # disabled=false; the v1 mcp.<name>/enabled schema is not v2 config.
         config = {
             "$schema": "https://opencode.ai/config.json",
             "mcp": {
-                "intelligent-agent": {
-                    "type": "local",
-                    "command": [
-                        str(Path(os.sys.executable).resolve()),
-                        str(workspace_server),
-                    ],
-                    "cwd": str(workspace),
-                    "enabled": True,
+                "servers": {
+                    "intelligent-agent": {
+                        "type": "local",
+                        "command": [
+                            str(Path(os.sys.executable).resolve()),
+                            str(workspace_server),
+                        ],
+                        "cwd": str(workspace),
+                        "disabled": False,
+                        "timeout": 30000,
+                    }
                 }
             },
         }
-        # Point OpenCode directly at this isolated project config. This avoids
-        # relying on implicit project discovery in a temporary Windows path.
         config_file = workspace / "opencode.json"
         config_file.write_text(
             json.dumps(config, indent=2) + "\n", encoding="utf-8"
         )
 
-        # Confirm the generated config is valid and points only to the isolated
-        # server copy, not to a machine-specific or repository-root path.
         loaded = json.loads(config_file.read_text(encoding="utf-8"))
-        entry = loaded["mcp"]["intelligent-agent"]
+        entry = loaded["mcp"]["servers"]["intelligent-agent"]
         assert entry["type"] == "local"
-        assert entry["enabled"] is True
+        assert entry["disabled"] is False
         assert entry["command"][1] == str(workspace_server)
         assert entry["cwd"] == str(workspace)
 
@@ -108,8 +107,8 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             f"OpenCode MCP listing failed with exit code {listing.returncode}."
         )
         assert "intelligent-agent" in output.lower(), (
-            "OpenCode did not list the intelligent-agent MCP server."
+            "OpenCode did not load the intelligent-agent MCP registration."
         )
         assert "connected" in output.lower(), (
-            "OpenCode did not report intelligent-agent as connected."
+            "OpenCode did not establish the intelligent-agent MCP connection."
         )
