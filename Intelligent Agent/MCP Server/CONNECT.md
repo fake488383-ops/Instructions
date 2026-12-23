@@ -2,34 +2,36 @@
 
 ## Goal
 
-Connect the current AI coding client to this workspace's MCP Server and verify a real request/response with the local Intelligent Agent runtime. This guide is client-neutral at the workflow level; each MCP client has its own configuration format, process lifecycle, and reload mechanism.
+Connect the current AI coding client to this workspace's MCP Server and verify a real request/response with the local Intelligent Agent runtime. The workflow is client-neutral, but each MCP client has its own configuration format and reload mechanism.
 
-## Required sequence
+## Discovery and setup
 
-1. Resolve the repository root and confirm these paths exist:
-   - `Intelligent Agent/MCP Server/server.py`
-   - `Intelligent Agent/Runtime/agent_runtime.py`
-2. Identify the active AI client and inspect its documented MCP configuration format and supported reload mechanism.
-3. Inspect the existing client configuration. Preserve all unrelated settings and MCP entries. Add or update only the `intelligent-agent` entry using the client's actual supported schema. Preserve JSONC comments where applicable. Never guess a config path or overwrite an unknown format.
-4. Use the workspace's active Python interpreter. Install only the dependency declared in `Intelligent Agent/MCP Server/requirements.txt` if it is missing.
-5. Register a stdio process using the absolute Python executable and absolute path to `Intelligent Agent/MCP Server/server.py`. Set the working directory to the repository root. Do not configure `INTELLIGENT_AGENT_URL`; this implementation uses a local in-process runtime.
-6. Use only the client's supported reload/restart mechanism. Editing a config file does not prove the client loaded it.
-7. From the actual AI client, verify:
-   - MCP initialization succeeds.
-   - `intelligent_agent_status` and `intelligent_agent_handshake` are discovered.
-   - Invoke `intelligent_agent_handshake` and inspect its returned runtime response.
-8. Report `CONNECTED` only if all client-side steps and the runtime response are verified. Otherwise report the exact stage as `CONFIGURED — NOT VERIFIED` or `NOT CONNECTED`.
+1. Read this guide and inspect `README.md`.
+2. Call `intelligent_agent_discover` to obtain the server entry point, working directory, requirements file, and supported capabilities.
+3. Call `intelligent_agent_bootstrap` for safe setup steps.
+4. Identify the active AI client and consult its documented MCP configuration format and reload mechanism.
+5. Inspect the existing client configuration. Preserve unrelated settings and MCP entries. Add or update only the `intelligent-agent` entry using the client's actual supported schema. Never guess a config path or overwrite an unknown format.
+6. Use the workspace's active Python interpreter. Install only the dependency declared in `requirements.txt` if it is missing.
+7. Register a stdio process using the absolute Python executable and absolute path to `server.py`. Set the working directory to the repository root.
+8. Use only the client's supported reload or restart mechanism. Editing a config file does not prove the client loaded it.
 
-## Scope boundary
+## Verification
 
-The MCP Server is only a connection bridge. It must not activate Engineers, orchestrate tasks, route domains, code, or perform QA during connection verification. The runtime handshake must leave Engineer activation untouched.
+From the actual AI client:
 
-Do not claim that a universal config/reload mechanism exists. If the current client does not expose a supported way to register or reload MCP servers, report that precise limitation rather than claiming success or attempting unsupported UI automation.
+- Confirm MCP initialization succeeds.
+- Discover `intelligent_agent_discover`, `intelligent_agent_bootstrap`, `intelligent_agent_status`, and `intelligent_agent_handshake`.
+- Invoke `intelligent_agent_status` and confirm the runtime is reachable.
+- Invoke `intelligent_agent_handshake` and inspect its returned runtime response.
 
-## Safety
+Report `CONNECTED` only when the actual client has loaded the configuration, discovered the tools, and received a successful handshake response. Otherwise report the exact stage as `CONFIGURED — NOT VERIFIED` or `NOT CONNECTED`.
 
+## Scope boundary and safety
+
+- The MCP Server is only a connection bridge; it must not orchestrate work, route domains, activate Engineers, code, or perform project QA.
+- Do not configure `INTELLIGENT_AGENT_URL`; this implementation uses the local in-process runtime.
 - Do not modify `AGENTS.md`.
 - Do not create duplicate MCP registrations.
 - Preserve existing client configuration entries and comments.
 - Do not create generated files in the repository root.
-- Do not activate any Engineer during this connection test.
+- Do not activate any Engineer during connection-only verification.
