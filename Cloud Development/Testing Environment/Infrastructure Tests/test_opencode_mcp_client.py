@@ -78,7 +78,6 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         add = _run_opencode(
             opencode,
             [
-                "--standalone",
                 "mcp",
                 "add",
                 "intelligent-agent",
