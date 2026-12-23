@@ -1,0 +1,7 @@
+# Local virtual environments and generated reports
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+Test Reports/*.json
+Test Reports/*.txt
