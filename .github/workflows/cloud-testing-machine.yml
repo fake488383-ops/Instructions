@@ -25,11 +25,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Build isolated testing image
         run: |
           docker build \
@@ -41,5 +36,6 @@ jobs:
         run: |
           docker run --rm \
             -v "${{ github.workspace }}/Intelligent Agent:/source:ro" \
+            -v "${{ github.workspace }}/Codebase Workspace/Testing Machine:/verification:ro" \
             intelligent-agent-testing-machine:ci \
-            python /source/../Codebase\ Workspace/Testing\ Machine/verify_cloud.py
+            python /verification/verify_cloud.py
