@@ -18,6 +18,9 @@ def _run_opencode(
 ) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["NO_COLOR"] = "1"
+    explicit_config = env.get("INTELLIGENT_AGENT_OPENCODE_CONFIG")
+    if explicit_config:
+        env["OPENCODE_CONFIG"] = explicit_config
     command = (
         [os.environ.get("ComSpec", "cmd.exe"), "/d", "/c", opencode, *args]
         if os.name == "nt"
@@ -77,9 +80,9 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
                 }
             },
         }
-        config_dir = workspace / ".opencode"
-        config_dir.mkdir()
-        config_file = config_dir / "opencode.json"
+        # Point OpenCode directly at this isolated project config. This avoids
+        # relying on implicit project discovery in a temporary Windows path.
+        config_file = workspace / "opencode.json"
         config_file.write_text(
             json.dumps(config, indent=2) + "\n", encoding="utf-8"
         )
@@ -93,9 +96,13 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         assert entry["command"][1] == str(workspace_server)
         assert entry["cwd"] == str(workspace)
 
-        listing = _run_opencode(
-            opencode, ["mcp", "list"], workspace, timeout=120
-        )
+        os.environ["INTELLIGENT_AGENT_OPENCODE_CONFIG"] = str(config_file)
+        try:
+            listing = _run_opencode(
+                opencode, ["mcp", "list"], workspace, timeout=120
+            )
+        finally:
+            os.environ.pop("INTELLIGENT_AGENT_OPENCODE_CONFIG", None)
         output = (listing.stdout or "") + "\n" + (listing.stderr or "")
         print("=== OPENCODE MCP CLIENT CONNECTION ===")
         print(output[-12000:])
