@@ -1,15 +1,20 @@
 from Capabilities.bootstrap import bootstrap_instructions
+from Capabilities.compatibility import compatibility_info
 from Capabilities.connection import connection_status
 from Capabilities.discovery import discover_server
+from Capabilities.error_handling import diagnose_error
 from Capabilities.handshake import perform_handshake
+from Capabilities.performance import performance_snapshot
+from Capabilities.reconnection import reconnection_guidance
+from Capabilities.security import security_policy
 
 
-def test_discovery_returns_stdio_server_paths():
+def test_discovery_lists_all_nine_capabilities():
     result = discover_server()
     assert result["server_name"] == "intelligent-agent"
     assert result["transport"] == "stdio"
     assert result["entry_point"].endswith("server.py")
-    assert "handshake" in result["capabilities"]
+    assert len(result["capabilities"]) == 9
     assert result["configuration_write_performed"] is False
 
 
@@ -32,3 +37,31 @@ def test_handshake_returns_runtime_success():
     assert result["success"] is True
     assert result["client"] == "pytest"
     assert result["engineer_activation"] == "NOT_STARTED"
+
+
+def test_error_diagnostics_classify_common_errors():
+    assert diagnose_error("connection closed")["category"] == "CONNECTION"
+    assert diagnose_error("timed out")["category"] == "TIMEOUT"
+    assert diagnose_error("ModuleNotFoundError")["category"] == "DEPENDENCY"
+
+
+def test_reconnection_is_owned_by_ai_client():
+    result = reconnection_guidance()
+    assert result["reconnect_owner"] == "AI_CLIENT"
+    assert result["automatic_server_reconnect"] is False
+
+
+def test_security_policy_keeps_bridge_scoped():
+    result = security_policy()
+    assert result["configuration_write"] is False
+    assert result["engineer_activation"] is False
+
+
+def test_compatibility_reports_stdio():
+    assert compatibility_info()["transport"] == "stdio"
+
+
+def test_performance_snapshot_is_explicit_about_scope():
+    result = performance_snapshot()
+    assert result["duration_ms"] >= 0
+    assert result["startup_time_measured"] is False

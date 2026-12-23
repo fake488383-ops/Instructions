@@ -14,7 +14,11 @@ def discover_server() -> dict:
         "requirements_file": str(SERVER_ROOT / "requirements.txt"),
         "connection_guide": str(SERVER_ROOT / "CONNECT.md"),
         "runtime_entry_point": str(AGENT_ROOT / "Runtime" / "agent_runtime.py"),
-        "capabilities": ["discovery", "bootstrap", "connection_status", "handshake"],
+        "capabilities": [
+            "discovery", "bootstrap", "connection_status", "handshake",
+            "error_handling", "reconnection_guidance", "security_policy",
+            "compatibility_info", "performance_snapshot"
+        ],
         "client_configuration": "Use the active AI client's documented MCP stdio configuration; formats and reload methods differ by client.",
         "configuration_write_performed": False,
     }

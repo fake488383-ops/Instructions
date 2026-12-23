@@ -1,11 +1,15 @@
 # MCP Server Capabilities
 
-Each module exposes one connection-focused capability:
+The MCP Server exposes connection-only capabilities:
 
-- `discovery.py`: returns server identity, paths, transport, and available tools.
-- `bootstrap.py`: returns safe setup steps for the active AI client; it does not edit client configuration.
+- `discovery.py`: server identity, paths, transport and capability discovery.
+- `bootstrap.py`: safe client setup guidance; never edits client configuration.
 - `connection.py`: reads Intelligent Agent runtime status without activating Engineers.
 - `handshake.py`: verifies a real request/response with the runtime.
-- `__init__.py`: marks Capabilities as a Python package.
+- `error_handling.py`: classifies common bridge errors and suggests safe diagnostics.
+- `reconnection.py`: gives recovery steps; the AI client owns stdio process restart.
+- `security.py`: publishes the bridge security boundary and safe-use rules.
+- `compatibility.py`: describes the client-neutral MCP stdio interface.
+- `performance.py`: measures lightweight capability-call overhead, not full startup latency.
 
-These capabilities are limited to MCP discovery, setup guidance, and connectivity. Operational orchestration remains in Intelligent Agent.
+These capabilities do not orchestrate tasks, activate Engineers, execute project work, or perform QA. Reconnection is client-owned because the client manages the stdio process lifecycle.
