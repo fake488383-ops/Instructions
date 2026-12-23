@@ -1,44 +1,33 @@
 # Intelligent Agent MCP Server
 
-This folder contains a connection gateway only. Engineer activation, task planning, orchestration, routing, and QA remain owned by the Intelligent Agent.
+This directory contains a connection-only MCP bridge.
 
-## Components
+## Architecture
 
-- `server.py`: MCP stdio server exposing status, handshake, and request-forwarding tools.
-- `bootstrap.py`: setup/report entry point for the connected IDE agent.
-- `environment_detector.py`: read-only host and config discovery.
-- `config_manager.py`: idempotently adds the gateway to an explicitly supplied, plain-JSON Kilo config. It refuses JSONC/unknown formats and never overwrites an unrecognized config.
-- `connection_verifier.py`: checks service health and performs a live handshake.
-- `requirements.txt`: Python dependencies.
+- `server.py`: MCP stdio entry point. It imports the local Intelligent Agent runtime and exposes connection tools.
+- `../Runtime/agent_runtime.py`: minimal in-process runtime identity, status, and handshake contract.
+- `requirements.txt`: MCP SDK dependency.
 
-## Required Intelligent Agent service contract
+The MCP Server does not orchestrate work, activate Engineers, route domains, code, or run QA. Those responsibilities are not part of this connection test.
 
-The Intelligent Agent runtime must expose:
+## Tools
 
-- `GET /health` returning JSON health information.
-- `POST /mcp/handshake` accepting a JSON object and returning `{"status":"PASS"}` (or `OK` / `READY`) only after validating the gateway.
-- `POST /mcp/requests/{action}` accepting the forwarded JSON payload and returning a JSON object.
+- `intelligent_agent_status`: calls the local Intelligent Agent runtime and returns its status.
+- `intelligent_agent_handshake`: sends a request through the MCP tool into the runtime and returns the runtime's response.
 
-The gateway does not implement these endpoints and does not contain orchestration logic. Until the Intelligent Agent runtime implements this contract and is reachable, verification correctly reports NOT_READY/FAIL.
+A successful MCP protocol handshake alone is not sufficient. The AI client must also discover these tools and successfully invoke `intelligent_agent_handshake`. The returned response is evidence that the MCP bridge reached the local runtime. It does not mean Engineers were activated.
 
-## Setup
+## Install and launch
 
-From this directory, install dependencies with `python -m pip install -r requirements.txt`.
-
-Set `INTELLIGENT_AGENT_URL` to the actual reachable base URL of the Intelligent Agent service. Then run:
+From the repository root:
 
 ```powershell
-python bootstrap.py --config "FULL_PATH_TO_SUPPORTED_KILO_JSON_CONFIG"
+python -m pip install -r "Intelligent Agent/MCP Server/requirements.txt"
+python "Intelligent Agent/MCP Server/server.py"
 ```
 
-The config manager only supports a plain JSON file with a top-level `mcp.servers` object. JSONC and unsupported Kilo config layouts are left untouched. It does not claim to reload Kilo; use only a host-supported reload mechanism.
+For an IDE MCP registration, use the absolute path to the current workspace's Python executable and this `server.py`, with `cwd` set to the MCP Server directory or repository root. Use the client's documented MCP configuration and reload mechanism; do not assume all clients share one configuration format.
 
-Start the MCP server with:
+## Scope and truthful status
 
-```powershell
-python server.py
-```
-
-## Truthful readiness rule
-
-A config entry or running MCP process alone is not proof of connection. Report CONNECTED/PASS only after the real IDE MCP client connects and a request/response succeeds through this gateway to the Intelligent Agent. The bootstrap HTTP handshake is a service-level check, not proof of IDE registration or IDE-to-server connectivity.
+Report `CONNECTED` only after the actual IDE client starts this stdio server, completes MCP initialization, discovers both tools, and receives a successful response from `intelligent_agent_handshake`. A manually launched server or a standalone Python test is not proof of IDE connectivity.
