@@ -164,6 +164,30 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             "OpenCode did not establish the intelligent-agent MCP connection."
         )
 
+        catalog = _run_opencode(
+            opencode, ["api", "get", api_path], workspace, timeout=120
+        )
+        catalog_output = (catalog.stdout or "") + "\\n" + (catalog.stderr or "")
+        print("=== OPENCODE MCP REGISTRY AFTER CONNECTION ===")
+        print(catalog_output[-12000:])
+        assert catalog.returncode == 0, (
+            f"OpenCode MCP registry query failed: {catalog_output[-4000:]}"
+        )
+        registry = json.loads(catalog.stdout)
+        server_entry = next(
+            (
+                item for item in registry.get("data", [])
+                if item.get("name") == "intelligent-agent"
+            ),
+            None,
+        )
+        assert server_entry is not None, (
+            "OpenCode MCP registry does not contain intelligent-agent after connection."
+        )
+        assert server_entry.get("status", {}).get("status") == "connected", (
+            f"OpenCode MCP registry reports an unexpected status: {server_entry.get('status')}"
+        )
+
         # Release OpenCode and its stdio child before the temporary workspace is removed.
         stopped = _run_opencode(
             opencode, ["service", "stop"], workspace, timeout=30
