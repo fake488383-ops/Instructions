@@ -11,5 +11,6 @@ The MCP Server exposes connection-only capabilities:
 - `security.py`: publishes the bridge security boundary and safe-use rules.
 - `compatibility.py`: describes the client-neutral MCP stdio interface.
 - `performance.py`: measures lightweight capability-call overhead, not full startup latency.
+- `health_monitoring.py`: provides read-only bridge/runtime health status without activating Engineers.
 
 These capabilities do not orchestrate tasks, activate Engineers, execute project work, or perform QA. Reconnection is client-owned because the client manages the stdio process lifecycle.
