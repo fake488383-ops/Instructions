@@ -37,7 +37,18 @@ OpenCode v2 example (replace both paths with the resolved absolute paths):
 }
 ```
 
-After creating the file, run `opencode mcp list` from the workspace and confirm the server is connected. Then invoke the real handshake tool through OpenCode. A config parse or server listing alone is not sufficient proof of a successful handshake.
+For a new registration, prefer OpenCode's supported project command:
+```powershell
+opencode mcp add intelligent-agent -- "C:/absolute/path/python.exe" "C:/absolute/path/Intelligent Agent/MCP Server/server.py"
+```
+Run it from the repository root. If the registration already exists, inspect and update that entry instead of adding a duplicate. The command writes the project `opencode.json`.
+
+After registration, run `opencode debug config` and confirm the project config source contains `mcp.servers.intelligent-agent`. OpenCode 2.x has a cold-location registry race: the first `opencode mcp list` can report no servers or `pending` before the MCP registry is ready, even when the config is valid. Initialize the exact workspace location, then retry the list until the server reports `connected`:
+```powershell
+opencode api get "/api/mcp?location[directory]=<URL-encoded-absolute-repository-path>"
+opencode mcp list
+```
+Do not treat the first empty result as proof that configuration is missing. A config parse or `connected` listing alone is not sufficient proof of the Intelligent Agent runtime handshake; invoke `intelligent_agent_status` and `intelligent_agent_handshake` through the connected MCP tools before reporting `CONNECTED`.
 
 ## Server tools
 After the client has registered and started this server, it can discover and invoke:
