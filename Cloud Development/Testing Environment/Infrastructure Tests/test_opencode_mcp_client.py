@@ -42,7 +42,7 @@ def _run_opencode(
 
 
 def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
-    """Verify OpenCode v2 discovers and starts the real MCP server."""
+    """Verify OpenCode's own MCP setup command registers and starts the server."""
     assert AGENTS.is_file(), "Protected AGENTS.md is missing."
     assert (AGENT_DIR / "MCP Server" / "CONNECT.md").is_file(), (
         "MCP connection guide is missing."
@@ -62,28 +62,6 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             workspace / "Intelligent Agent" / "MCP Server" / "server.py"
         )
 
-        # OpenCode v2 nests MCP registrations under mcp.servers and uses
-        # disabled=false; the v1 mcp.<name>/enabled schema is not v2 config.
-        config = {
-            "$schema": "https://opencode.ai/config.json",
-            "mcp": {
-                "servers": {
-                    "intelligent-agent": {
-                        "type": "local",
-                        "command": [
-                            str(Path(os.sys.executable).resolve()),
-                            str(workspace_server),
-                        ],
-                        "cwd": str(workspace),
-                        "disabled": False,
-                        "timeout": 30000,
-                    }
-                }
-            },
-        }
-        # OpenCode discovers project configuration from the detected project
-        # root. A plain temporary directory is not a project; initialize an
-        # isolated Git workspace so the CLI resolves opencode.json reliably.
         git_init = subprocess.run(
             ["git", "init", "--quiet", str(workspace)],
             text=True,
@@ -95,22 +73,45 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             f"Could not initialize isolated OpenCode project: {git_init.stderr}"
         )
 
-        config_file = workspace / "opencode.json"
-        config_file.write_text(
-            json.dumps(config, indent=2) + "\n", encoding="utf-8"
+        # Let OpenCode create its own project configuration. This exercises
+        # the supported CLI setup path instead of testing a hand-written file.
+        add = _run_opencode(
+            opencode,
+            [
+                "mcp",
+                "add",
+                "intelligent-agent",
+                "--",
+                str(Path(os.sys.executable).resolve()),
+                str(workspace_server),
+            ],
+            workspace,
+            timeout=120,
+        )
+        add_output = (add.stdout or "") + "\\n" + (add.stderr or "")
+        print("=== OPENCODE MCP ADD ===")
+        print(add_output[-12000:])
+        assert add.returncode == 0, (
+            f"OpenCode MCP registration command failed: {add_output[-4000:]}"
         )
 
-        loaded = json.loads(config_file.read_text(encoding="utf-8"))
-        entry = loaded["mcp"]["servers"]["intelligent-agent"]
-        assert entry["type"] == "local"
-        assert entry["disabled"] is False
-        assert entry["command"][1] == str(workspace_server)
-        assert entry["cwd"] == str(workspace)
+        config_candidates = [
+            workspace / "opencode.json",
+            workspace / "opencode.jsonc",
+        ]
+        config_file = next((p for p in config_candidates if p.is_file()), None)
+        assert config_file is not None, (
+            "OpenCode mcp add did not create a project configuration file."
+        )
+        config_text = config_file.read_text(encoding="utf-8")
+        assert "intelligent-agent" in config_text.lower(), (
+            "OpenCode-generated config does not contain intelligent-agent."
+        )
 
         listing = _run_opencode(
             opencode, ["mcp", "list"], workspace, timeout=120
         )
-        output = (listing.stdout or "") + "\n" + (listing.stderr or "")
+        output = (listing.stdout or "") + "\\n" + (listing.stderr or "")
         print("=== OPENCODE MCP CLIENT CONNECTION ===")
         print(output[-12000:])
         assert listing.returncode == 0, (
