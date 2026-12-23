@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 AGENTS = ROOT / "AGENTS.md"
 AGENT_DIR = ROOT / "Intelligent Agent"
 CONNECT = AGENT_DIR / "MCP Server" / "CONNECT.md"
-MODEL = "ollama/qwen3:1.7b"
+MODEL = "ollama/qwen3:4b"
 CLIENT_ID = "OpenCode-Autonomous-Test"
 
 
@@ -47,8 +47,8 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
     models = subprocess.run(
         [ollama, "list"], text=True, capture_output=True, timeout=60, check=False
     )
-    assert models.returncode == 0 and "qwen3:1.7b" in models.stdout, (
-        "Local test model qwen3:1.7b is not available in temporary cloud Ollama."
+    assert models.returncode == 0 and "qwen3:4b" in models.stdout, (
+        "Local test model qwen3:4b is not available in temporary cloud Ollama."
     )
 
     with tempfile.TemporaryDirectory(prefix="opencode-agents-live-") as temp_dir:
@@ -57,9 +57,8 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
         shutil.copytree(AGENT_DIR, workspace / "Intelligent Agent")
         workspace_server = workspace / "Intelligent Agent" / "MCP Server" / "server.py"
 
-        # Deliberately use the user's exact minimal instruction. All discovery,
-        # client-specific configuration, reload, and verification steps must come
-        # from AGENTS.md and CONNECT.md, not from this test prompt.
+        # Keep the user's minimal first-run instruction. The connection guide
+        # contains the exact OpenCode schema and execution requirements.
         setup_prompt = "Follow AGENTS.md"
         setup = _run_opencode(
             opencode,
@@ -83,6 +82,9 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             "OpenCode agent did not create an MCP configuration file after following AGENTS.md."
         )
         config_text = config_file.read_text(encoding="utf-8")
+        assert '"mcp"' in config_text and '"type": "local"' in config_text, (
+            "OpenCode MCP configuration is missing the required local MCP schema."
+        )
         assert "intelligent-agent" in config_text, (
             "OpenCode agent did not register intelligent-agent."
         )
