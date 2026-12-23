@@ -14,10 +14,6 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
 
 - **Project Root Cleanliness:** Keep the project root limited to the existing `AGENTS.md` and `Intelligent Agent/` entry points. Never create task reports, test files, scripts, logs, caches, temporary files, or other generated artifacts in the project root. All Intelligent Agent-owned files and test-related artifacts must remain inside `Intelligent Agent/` and its designated subfolders.
 
-## 4 Intelligent Agent — Discovery and Connection Order
-
-After reading this file, discover the `Intelligent Agent/` directory in the project root. First read and follow `Intelligent Agent/MCP Server/CONNECT.md` to discover, configure, launch or reload, and verify the project's MCP Server connection to the current AI client. Follow that guide's safety rules and report only evidence-backed connection status. Do not proceed to system instructions or task execution until the connection is verified. If the client cannot perform live verification, report `CONFIGURED — NOT VERIFIED` or `NOT CONNECTED` accurately and do not claim a successful connection. Only after successful connection verification, read `Intelligent Agent/README.md` and follow its instructions.
-
 ## 5 Task Final Report
 
 - **RENDERING:** Use a GFM table in Kilo Code, a GFM Markdown pipe table in OpenCode, and `output.md` in CLINE's designated report folder.
