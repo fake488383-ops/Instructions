@@ -78,6 +78,7 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         add = _run_opencode(
             opencode,
             [
+                "--standalone",
                 "mcp",
                 "add",
                 "intelligent-agent",
@@ -104,12 +105,14 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             "OpenCode mcp add did not create a project configuration file."
         )
         config_text = config_file.read_text(encoding="utf-8")
+        print("=== OPENCODE GENERATED PROJECT CONFIG ===")
+        print(config_text)
         assert "intelligent-agent" in config_text.lower(), (
             "OpenCode-generated config does not contain intelligent-agent."
         )
 
         listing = _run_opencode(
-            opencode, ["mcp", "list"], workspace, timeout=120
+            opencode, ["--standalone", "mcp", "list"], workspace, timeout=120
         )
         output = (listing.stdout or "") + "\\n" + (listing.stderr or "")
         print("=== OPENCODE MCP CLIENT CONNECTION ===")
