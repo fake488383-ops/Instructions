@@ -1,4 +1,4 @@
-name: Cloud Development Environment
+name: Windows Development Environment
 
 on:
   push:
@@ -12,12 +12,8 @@ permissions:
 
 jobs:
   infrastructure-validation:
-    name: Infrastructure validation (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    name: Infrastructure validation (Windows)
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,7 +25,7 @@ jobs:
           cache-dependency-path: 'Cloud Development/Development Environment/requirements-dev.txt'
       - name: Install development dependencies
         run: python -m pip install -r 'Cloud Development/Development Environment/requirements-dev.txt'
-      - name: Verify cloud development environment
+      - name: Verify Windows development environment
         run: python 'Cloud Development/Development Environment/Scripts/verify_environment.py'
       - name: Run infrastructure tests only
         run: python -m pytest 'Cloud Development/Testing Environment/Infrastructure Tests' -q
@@ -37,6 +33,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: environment-report-${{ matrix.os }}
+          name: environment-report-windows
           path: 'Cloud Development/Test Reports/environment-report.json'
           if-no-files-found: warn
