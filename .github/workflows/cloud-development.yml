@@ -32,7 +32,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.ollama/models
-          key: windows-ollama-qwen3-4b-v1
+          key: windows-ollama-qwen3-1.7b-v2
       - name: Install OpenCode CLI
         run: npm install --global @opencode/cli
       - name: Verify OpenCode CLI installation
@@ -44,6 +44,9 @@ jobs:
           $ollama = Join-Path $env:LOCALAPPDATA 'Programs/Ollama/ollama.exe'
           if (!(Test-Path $ollama)) { throw "Ollama executable not found: $ollama" }
           "OLLAMA_EXE=$ollama" | Out-File -FilePath $env:GITHUB_ENV -Append
+          # Keep the model resident across both OpenCode calls; avoid reload latency.
+          $env:OLLAMA_KEEP_ALIVE = '-1'
+          $env:OLLAMA_NUM_PARALLEL = '1'
           Start-Process -FilePath $ollama -ArgumentList 'serve' -WindowStyle Hidden
           $ready = $false
           for ($i = 0; $i -lt 60; $i++) {
@@ -55,11 +58,11 @@ jobs:
           }
           if (!$ready) { throw 'Ollama server did not become ready.' }
           $models = & $ollama list
-          if ($models -notmatch 'qwen3:4b') {
-            & $ollama pull qwen3:4b
-            if ($LASTEXITCODE -ne 0) { throw 'Failed to pull qwen3:4b.' }
+          if ($models -notmatch 'qwen3:1.7b') {
+            & $ollama pull qwen3:1.7b
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to pull qwen3:1.7b.' }
           } else {
-            Write-Host 'Cached qwen3:4b model is already available; skipping download.'
+            Write-Host 'Cached qwen3:1.7b model is already available; skipping download.'
           }
       - name: Install development dependencies
         run: python -m pip install -r 'Cloud Development/Development Environment/requirements-dev.txt'
