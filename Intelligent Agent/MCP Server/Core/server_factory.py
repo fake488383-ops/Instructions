@@ -7,6 +7,7 @@ from Capabilities.connection import connection_status
 from Capabilities.discovery import discover_server
 from Capabilities.error_handling import diagnose_error
 from Capabilities.handshake import perform_handshake
+from Capabilities.health_monitoring import health_snapshot
 from Capabilities.performance import performance_snapshot
 from Capabilities.reconnection import reconnection_guidance
 from Capabilities.security import security_policy
@@ -23,4 +24,5 @@ def create_server() -> FastMCP:
     server.tool(name="intelligent_agent_security_policy")(security_policy)
     server.tool(name="intelligent_agent_compatibility")(compatibility_info)
     server.tool(name="intelligent_agent_performance")(performance_snapshot)
+    server.tool(name="intelligent_agent_health")(health_snapshot)
     return server
