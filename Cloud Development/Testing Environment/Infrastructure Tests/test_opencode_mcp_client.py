@@ -66,15 +66,20 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             "mcp": {
                 "servers": {
                     "intelligent-agent": {
-                    "type": "local",
-                    "command": [str(Path(os.sys.executable).resolve()), str(workspace_server)],
-                    "cwd": str(workspace),
-                    "enabled": True,
+                        "type": "local",
+                        "command": [
+                            str(Path(os.sys.executable).resolve()),
+                            str(workspace_server),
+                        ],
+                        "cwd": str(workspace),
+                        "disabled": False,
                     }
                 }
             },
         }
-        config_file = workspace / "opencode.json"
+        config_dir = workspace / ".opencode"
+        config_dir.mkdir()
+        config_file = config_dir / "opencode.json"
         config_file.write_text(
             json.dumps(config, indent=2) + "\n", encoding="utf-8"
         )
@@ -84,7 +89,7 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         loaded = json.loads(config_file.read_text(encoding="utf-8"))
         entry = loaded["mcp"]["servers"]["intelligent-agent"]
         assert entry["type"] == "local"
-        assert entry["enabled"] is True
+        assert entry["disabled"] is False
         assert entry["command"][1] == str(workspace_server)
         assert entry["cwd"] == str(workspace)
 
