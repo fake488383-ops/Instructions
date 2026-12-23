@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[3]
 AGENTS = ROOT / "AGENTS.md"
 AGENT_DIR = ROOT / "Intelligent Agent"
 CONNECT = AGENT_DIR / "MCP Server" / "CONNECT.md"
-MODEL = "ollama/qwen3:4b"
+MODEL = "ollama/qwen3:1.7b"
 CLIENT_ID = "OpenCode-Autonomous-Test"
 
 
-def _run_opencode(opencode: str, args: list[str], cwd: Path, timeout: int = 600) -> subprocess.CompletedProcess[str]:
+def _run_opencode(opencode: str, args: list[str], cwd: Path, timeout: int = 360) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["NO_COLOR"] = "1"
     command = (
@@ -47,8 +47,8 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
     models = subprocess.run(
         [ollama, "list"], text=True, capture_output=True, timeout=60, check=False
     )
-    assert models.returncode == 0 and "qwen3:4b" in models.stdout, (
-        "Local test model qwen3:4b is not available in temporary cloud Ollama."
+    assert models.returncode == 0 and "qwen3:1.7b" in models.stdout, (
+        "Local test model qwen3:1.7b is not available in temporary cloud Ollama."
     )
 
     with tempfile.TemporaryDirectory(prefix="opencode-agents-live-") as temp_dir:
@@ -66,7 +66,7 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             ["run", "--model", MODEL, "--format", "json",
              "--dangerously-skip-permissions", setup_prompt],
             workspace,
-            timeout=600,
+            timeout=360,
         )
         setup_output = (setup.stdout or "") + "\n" + (setup.stderr or "")
         print("=== AUTONOMOUS AGENTS.MD SETUP RUN ===")
@@ -90,7 +90,7 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             "OpenCode agent did not use the absolute MCP server path."
         )
 
-        listing = _run_opencode(opencode, ["mcp", "list"], workspace, timeout=120)
+        listing = _run_opencode(opencode, ["mcp", "list"], workspace, timeout=90)
         listing_output = (listing.stdout or "") + "\n" + (listing.stderr or "")
         print("=== OPENCODE MCP STATUS ===")
         print(listing_output)
@@ -110,7 +110,7 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             ["run", "--model", MODEL, "--format", "json",
              "--dangerously-skip-permissions", handshake_prompt],
             workspace,
-            timeout=600,
+            timeout=360,
         )
         handshake_output = (handshake.stdout or "") + "\n" + (handshake.stderr or "")
         print("=== LIVE MCP TOOL INVOCATION ===")
