@@ -110,6 +110,19 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
             "OpenCode-generated config does not contain intelligent-agent."
         )
 
+        debug_config = _run_opencode(
+            opencode, ["debug", "config"], workspace, timeout=120
+        )
+        debug_output = (debug_config.stdout or "") + "\\n" + (debug_config.stderr or "")
+        print("=== OPENCODE RESOLVED CONFIG SOURCES ===")
+        print(debug_output[-12000:])
+        assert debug_config.returncode == 0, (
+            f"OpenCode could not inspect resolved config: {debug_output[-4000:]}"
+        )
+        assert "intelligent-agent" in debug_output.lower(), (
+            "OpenCode did not load the project MCP config source."
+        )
+
         listing = _run_opencode(
             opencode, ["--standalone", "mcp", "list"], workspace, timeout=120
         )
