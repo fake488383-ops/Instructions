@@ -18,9 +18,9 @@ def _run_opencode(
 ) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["NO_COLOR"] = "1"
-    explicit_config = env.get("INTELLIGENT_AGENT_OPENCODE_CONFIG")
-    if explicit_config:
-        env["OPENCODE_CONFIG"] = explicit_config
+    inline_config = env.get("INTELLIGENT_AGENT_OPENCODE_CONFIG_CONTENT")
+    if inline_config:
+        env["OPENCODE_CONFIG_CONTENT"] = inline_config
     command = (
         [os.environ.get("ComSpec", "cmd.exe"), "/d", "/c", opencode, *args]
         if os.name == "nt"
@@ -93,13 +93,13 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         assert entry["command"][1] == str(workspace_server)
         assert entry["cwd"] == str(workspace)
 
-        os.environ["INTELLIGENT_AGENT_OPENCODE_CONFIG"] = str(config_file)
+        os.environ["INTELLIGENT_AGENT_OPENCODE_CONFIG_CONTENT"] = json.dumps(config)
         try:
             listing = _run_opencode(
                 opencode, ["mcp", "list"], workspace, timeout=120
             )
         finally:
-            os.environ.pop("INTELLIGENT_AGENT_OPENCODE_CONFIG", None)
+            os.environ.pop("INTELLIGENT_AGENT_OPENCODE_CONFIG_CONTENT", None)
         output = (listing.stdout or "") + "\n" + (listing.stderr or "")
         print("=== OPENCODE MCP CLIENT CONNECTION ===")
         print(output[-12000:])
