@@ -81,6 +81,20 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
                 }
             },
         }
+        # OpenCode discovers project configuration from the detected project
+        # root. A plain temporary directory is not a project; initialize an
+        # isolated Git workspace so the CLI resolves opencode.json reliably.
+        git_init = subprocess.run(
+            ["git", "init", "--quiet", str(workspace)],
+            text=True,
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        assert git_init.returncode == 0, (
+            f"Could not initialize isolated OpenCode project: {git_init.stderr}"
+        )
+
         config_file = workspace / "opencode.json"
         config_file.write_text(
             json.dumps(config, indent=2) + "\n", encoding="utf-8"
@@ -93,13 +107,9 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         assert entry["command"][1] == str(workspace_server)
         assert entry["cwd"] == str(workspace)
 
-        os.environ["INTELLIGENT_AGENT_OPENCODE_CONFIG_CONTENT"] = json.dumps(config)
-        try:
-            listing = _run_opencode(
-                opencode, ["mcp", "list"], workspace, timeout=120
-            )
-        finally:
-            os.environ.pop("INTELLIGENT_AGENT_OPENCODE_CONFIG_CONTENT", None)
+        listing = _run_opencode(
+            opencode, ["mcp", "list"], workspace, timeout=120
+        )
         output = (listing.stdout or "") + "\n" + (listing.stderr or "")
         print("=== OPENCODE MCP CLIENT CONNECTION ===")
         print(output[-12000:])
