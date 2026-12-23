@@ -1,37 +1,42 @@
 # MCP Server Connection Guide
 
 ## Goal
+Connect the current AI coding client to this workspace's MCP Server and verify a real request/response with the local Intelligent Agent runtime. The AI client initiates and owns the connection setup. The Intelligent Agent does not connect outward to the MCP Server.
 
-Connect the current AI coding client to this workspace's MCP Server and verify a real request/response with the local Intelligent Agent runtime. The workflow is client-neutral, but each MCP client has its own configuration format and reload mechanism.
+## Autonomous client setup
+When the user says `Follow AGENTS.md`:
 
-## Discovery and setup
+1. Read `AGENTS.md`, then discover and read this `CONNECT.md`.
+2. Identify the active AI client (for example OpenCode, Kilo Code, or Claude Code) and its actual MCP configuration format.
+3. Resolve the repository root and the absolute paths to the active Python interpreter and `Intelligent Agent/MCP Server/server.py`.
+4. Inspect the existing client MCP configuration. Preserve unrelated settings and entries; add or update only the `intelligent-agent` registration. Do not create duplicate registrations.
+5. Ensure the dependency in `Intelligent Agent/MCP Server/requirements.txt` is installed in the selected Python environment. Do not reinstall it when it is already available.
+6. Register the server as a local `stdio` MCP process using the absolute Python executable and absolute server path. Use the repository root as the working directory.
+7. Reload or restart the client using its supported mechanism. A written config file alone does not prove the server is connected.
+8. Verify MCP initialization, discover the tools, call `intelligent_agent_status`, then invoke `intelligent_agent_handshake`.
+9. Report `CONNECTED` only after the real handshake response confirms success. Otherwise report the exact failed stage and error.
 
-1. Read this guide and inspect `README.md`.
-2. Call `intelligent_agent_discover` to obtain the server entry point, working directory, requirements file, and supported capabilities.
-3. Call `intelligent_agent_bootstrap` for safe setup steps.
-4. Identify the active AI client and consult its documented MCP configuration format and reload mechanism.
-5. Inspect the existing client configuration. Preserve unrelated settings and MCP entries. Add or update only the `intelligent-agent` entry using the client's actual supported schema. Never guess a config path or overwrite an unknown format.
-6. Use the workspace's active Python interpreter. Install only the dependency declared in `requirements.txt` if it is missing.
-7. Register a stdio process using the absolute Python executable and absolute path to `server.py`. Set the working directory to the repository root.
-8. Use only the client's supported reload or restart mechanism. Editing a config file does not prove the client loaded it.
+## Server tools
+After the client has registered and started this server, it can discover and invoke:
 
-## Verification
+- `intelligent_agent_discover`: server paths and supported connection capabilities.
+- `intelligent_agent_bootstrap`: safe setup guidance; it does not edit client configuration.
+- `intelligent_agent_status`: actual Intelligent Agent runtime status.
+- `intelligent_agent_handshake`: real runtime request/response verification.
 
-From the actual AI client:
+Important: MCP tools are available only after the client has configured and started the MCP Server. The client must use this guide for the initial setup; it cannot call the server's bootstrap tool before connecting to it.
 
-- Confirm MCP initialization succeeds.
-- Discover `intelligent_agent_discover`, `intelligent_agent_bootstrap`, `intelligent_agent_status`, and `intelligent_agent_handshake`.
-- Invoke `intelligent_agent_status` and confirm the runtime is reachable.
-- Invoke `intelligent_agent_handshake` and inspect its returned runtime response.
-
-Report `CONNECTED` only when the actual client has loaded the configuration, discovered the tools, and received a successful handshake response. Otherwise report the exact stage as `CONFIGURED — NOT VERIFIED` or `NOT CONNECTED`.
+## Startup performance
+- Reuse the active Python environment and installed MCP dependency.
+- Do not run package installation on every connection when the dependency is already present.
+- Use the direct `stdio` process; do not add an unnecessary HTTP service or background daemon.
+- Keep standard output reserved for MCP protocol traffic. Diagnostics must go to standard error.
+- Start the server once per client-managed MCP process and let the client manage its lifecycle.
 
 ## Scope boundary and safety
-
-- The MCP Server is only a connection bridge; it must not orchestrate work, route domains, activate Engineers, code, or perform project QA.
+- The MCP Server is only a communication bridge; it must not orchestrate work, route domains, activate Engineers, code, or perform project QA.
 - Do not configure `INTELLIGENT_AGENT_URL`; this implementation uses the local in-process runtime.
 - Do not modify `AGENTS.md`.
-- Do not create duplicate MCP registrations.
 - Preserve existing client configuration entries and comments.
 - Do not create generated files in the repository root.
 - Do not activate any Engineer during connection-only verification.

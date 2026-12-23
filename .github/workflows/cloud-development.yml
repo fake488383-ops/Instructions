@@ -14,6 +14,7 @@ jobs:
   infrastructure-validation:
     name: Infrastructure validation (Windows)
     runs-on: windows-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,6 +28,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Cache Ollama model
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: windows-ollama-qwen3-4b-v1
       - name: Install OpenCode CLI
         run: npm install --global @opencode/cli
       - name: Verify OpenCode CLI installation
@@ -48,10 +54,17 @@ jobs:
             } catch { Start-Sleep -Seconds 2 }
           }
           if (!$ready) { throw 'Ollama server did not become ready.' }
-          & $ollama pull qwen3:4b
-          if ($LASTEXITCODE -ne 0) { throw 'Failed to pull qwen3:4b.' }
+          $models = & $ollama list
+          if ($models -notmatch 'qwen3:4b') {
+            & $ollama pull qwen3:4b
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to pull qwen3:4b.' }
+          } else {
+            Write-Host 'Cached qwen3:4b model is already available; skipping download.'
+          }
       - name: Install development dependencies
         run: python -m pip install -r 'Cloud Development/Development Environment/requirements-dev.txt'
+      - name: Run MCP Server unit tests
+        run: python -m pytest 'Intelligent Agent/MCP Server/Tests' -q
       - name: Verify Windows development environment
         run: python 'Cloud Development/Development Environment/Scripts/verify_environment.py'
       - name: Run infrastructure and real AI-client MCP tests

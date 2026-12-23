@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -22,10 +23,15 @@ def _run_opencode(opencode: str, args: list[str], cwd: Path, timeout: int = 600)
         if os.name == "nt"
         else [opencode, *args]
     )
-    return subprocess.run(
-        command, cwd=cwd, env=env, text=True, capture_output=True,
-        timeout=timeout, check=False,
-    )
+    started = time.monotonic()
+    try:
+        result = subprocess.run(
+            command, cwd=cwd, env=env, text=True, capture_output=True,
+            timeout=timeout, check=False,
+        )
+    finally:
+        print(f"OpenCode command duration: {time.monotonic() - started:.1f}s")
+    return result
 
 
 def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> None:
@@ -60,7 +66,7 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             ["run", "--model", MODEL, "--format", "json",
              "--dangerously-skip-permissions", setup_prompt],
             workspace,
-            timeout=900,
+            timeout=600,
         )
         setup_output = (setup.stdout or "") + "\n" + (setup.stderr or "")
         print("=== AUTONOMOUS AGENTS.MD SETUP RUN ===")
@@ -84,7 +90,7 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             "OpenCode agent did not use the absolute MCP server path."
         )
 
-        listing = _run_opencode(opencode, ["mcp", "list"], workspace, timeout=180)
+        listing = _run_opencode(opencode, ["mcp", "list"], workspace, timeout=120)
         listing_output = (listing.stdout or "") + "\n" + (listing.stderr or "")
         print("=== OPENCODE MCP STATUS ===")
         print(listing_output)
@@ -104,7 +110,7 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
             ["run", "--model", MODEL, "--format", "json",
              "--dangerously-skip-permissions", handshake_prompt],
             workspace,
-            timeout=900,
+            timeout=600,
         )
         handshake_output = (handshake.stdout or "") + "\n" + (handshake.stderr or "")
         print("=== LIVE MCP TOOL INVOCATION ===")
