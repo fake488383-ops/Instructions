@@ -48,6 +48,8 @@ def test_ai_agent_autonomously_follows_agents_and_connects_mcp() -> None:
 
     opencode = shutil.which("opencode.cmd") or shutil.which("opencode")
     assert opencode, "OpenCode CLI executable was not found on PATH."
+    model = os.environ.get("INTELLIGENT_AGENT_TEST_MODEL")
+    model_args = ["--model", model] if model else []
 
     with tempfile.TemporaryDirectory(prefix="intelligent-agent-autonomous-") as temp:
         workspace = Path(temp)
@@ -72,7 +74,7 @@ def test_ai_agent_autonomously_follows_agents_and_connects_mcp() -> None:
             "Report the exact config path and say SETUP_READY_FOR_RESTART."
         )
         setup = _run(
-            [opencode, "run", "--format", "json", "--auto", setup_prompt],
+            [opencode, *model_args, "run", "--format", "json", "--auto", setup_prompt],
             workspace,
             timeout=900,
         )
@@ -109,7 +111,7 @@ def test_ai_agent_autonomously_follows_agents_and_connects_mcp() -> None:
             "AUTONOMOUS_MCP_SETUP_RESULT=FAILED and explain the failed stage."
         )
         verify = _run(
-            [opencode, "run", "--format", "json", "--auto", verify_prompt],
+            [opencode, *model_args, "run", "--format", "json", "--auto", verify_prompt],
             workspace,
             timeout=900,
         )
