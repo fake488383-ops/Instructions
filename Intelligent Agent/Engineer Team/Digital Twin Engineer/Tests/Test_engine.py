@@ -111,7 +111,7 @@ def test_denied_action_never_passes_even_with_approval(policy):
         authorize_action("credential_exfiltration_or_disclosure", policy, approve, {})
 
 
-def test_capability_catalogue_has_digital twin_domain_categories(capabilities):
+def test_capability_catalogue_has_domain_categories(capabilities):
     domain = _validate_capabilities(capabilities)
     assert len(domain["starter_capability_categories"]) >= 5
     assert "digital twin_analysis" in domain["starter_capability_categories"]
