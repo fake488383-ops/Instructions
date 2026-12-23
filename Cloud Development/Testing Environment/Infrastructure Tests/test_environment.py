@@ -6,10 +6,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_cloud_environment_integrations_exist() -> None:
-    assert (ROOT / ".devcontainer/devcontainer.json").is_file()
+def test_windows_ci_integration_exists_without_linux_devcontainer() -> None:
     assert (ROOT / ".github/workflows/cloud-development.yml").is_file()
-    assert (ROOT / "Cloud Development/Development Environment/requirements-dev.txt").is_file()
+    assert not (ROOT / ".devcontainer").exists()
+    workflow = (ROOT / ".github/workflows/cloud-development.yml").read_text(encoding="utf-8")
+    assert "runs-on: windows-latest" in workflow
+    assert "ubuntu-latest" not in workflow
 
 
 def test_agent_entrypoints_are_present_without_invoking_them() -> None:
