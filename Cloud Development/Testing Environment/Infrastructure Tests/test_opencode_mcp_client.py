@@ -163,3 +163,14 @@ def test_opencode_cli_connects_to_intelligent_agent_mcp_server() -> None:
         assert "connected" in output.lower(), (
             "OpenCode did not establish the intelligent-agent MCP connection."
         )
+
+        # Release OpenCode and its stdio child before the temporary workspace is removed.
+        stopped = _run_opencode(
+            opencode, ["service", "stop"], workspace, timeout=30
+        )
+        stop_output = (stopped.stdout or "") + "\\n" + (stopped.stderr or "")
+        print("=== OPENCODE SERVICE CLEANUP ===")
+        print(stop_output[-4000:])
+        assert stopped.returncode == 0, (
+            f"OpenCode service did not stop cleanly: {stop_output[-2000:]}"
+        )
