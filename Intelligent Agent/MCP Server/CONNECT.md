@@ -8,7 +8,7 @@ When the user says `Follow AGENTS.md`, treat it as an execution request, not a r
 
 ## Autonomous client setup
 1. Read `AGENTS.md`, then discover and read this `CONNECT.md`.
-2. Identify the active AI client (for example OpenCode, Kilo Code, or Claude Code) and its actual MCP configuration format.
+2. Identify the active AI client (for example OpenCode, Kilo Code, or Claude Code) and its actual MCP configuration format and version.
 3. Resolve the repository root and the absolute paths to the active Python interpreter and `Intelligent Agent/MCP Server/server.py`.
 4. Inspect the existing client MCP configuration. Preserve unrelated settings and entries; add or update only the `intelligent-agent` registration. Do not create duplicate registrations.
 5. Ensure the dependency in `Intelligent Agent/MCP Server/requirements.txt` is installed in the selected Python environment. Do not reinstall it when it is already available.
@@ -18,24 +18,26 @@ When the user says `Follow AGENTS.md`, treat it as an execution request, not a r
 9. Report `CONNECTED` only after the real handshake response confirms success. Otherwise report the exact failed stage and error.
 
 ## OpenCode configuration
-For OpenCode, create or update `opencode.json` in the workspace root. Its local MCP entry uses `type: "local"`, a single `command` array containing the Python executable followed by the absolute `server.py` path, `enabled: true`, and `cwd` set to the repository root. The top-level key is `mcp`; do not use `mcpServers`, `servers`, or separate `args`.
+Detect the installed OpenCode major version before writing configuration. OpenCode v2 uses `mcp.servers` and `disabled`; do not use the v1 `mcp.<name>` layout or `enabled` field with v2. The `OPENCODE_CONFIG` environment variable can point OpenCode to an explicit config file. Create or update the workspace `opencode.json` when using project configuration, preserving all unrelated entries.
 
-Example structure (replace both paths with the resolved absolute paths):
+OpenCode v2 example (replace both paths with the resolved absolute paths):
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "intelligent-agent": {
-      "type": "local",
-      "command": ["C:/absolute/path/python.exe", "C:/absolute/path/Intelligent Agent/MCP Server/server.py"],
-      "cwd": "C:/absolute/path/workspace",
-      "enabled": true
+    "servers": {
+      "intelligent-agent": {
+        "type": "local",
+        "command": ["C:/absolute/path/python.exe", "C:/absolute/path/Intelligent Agent/MCP Server/server.py"],
+        "cwd": "C:/absolute/path/workspace",
+        "disabled": false
+      }
     }
   }
 }
 ```
 
-After creating the file, run `opencode mcp list` from the workspace and confirm the server is connected. Then invoke the real handshake tool through OpenCode.
+After creating the file, run `opencode mcp list` from the workspace and confirm the server is connected. Then invoke the real handshake tool through OpenCode. A config parse or server listing alone is not sufficient proof of a successful handshake.
 
 ## Server tools
 After the client has registered and started this server, it can discover and invoke:
