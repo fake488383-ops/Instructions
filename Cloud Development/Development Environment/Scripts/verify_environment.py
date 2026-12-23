@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import json
 import platform
@@ -16,7 +15,6 @@ REQUIRED_PATHS = (
     Path("Intelligent Agent/Runtime/agent_runtime.py"),
     Path("Intelligent Agent/MCP Server/server.py"),
     Path("Cloud Development/README.md"),
-    Path(".devcontainer/devcontainer.json"),
     Path(".github/workflows/cloud-development.yml"),
 )
 
@@ -25,6 +23,10 @@ def verify() -> dict:
     checks: list[dict[str, str]] = []
     for relative in REQUIRED_PATHS:
         checks.append({"check": f"required:{relative.as_posix()}", "status": "PASS" if (ROOT / relative).is_file() else "FAIL"})
+    if platform.system() != "Windows":
+        checks.append({"check": "Windows development platform", "status": "FAIL"})
+    else:
+        checks.append({"check": "Windows development platform", "status": "PASS"})
     agents = ROOT / "AGENTS.md"
     if agents.is_file():
         try:
@@ -42,14 +44,14 @@ def verify() -> dict:
     for module in ("pytest", "yaml", "mcp"):
         checks.append({"check": f"Python module:{module}", "status": "PASS" if importlib.util.find_spec(module) else "FAIL"})
     return {
-        "environment": "Cloud Development",
+        "environment": "Windows Development",
         "status": "READY" if all(item["status"] == "PASS" for item in checks) else "NOT_READY",
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "checks_passed": sum(item["status"] == "PASS" for item in checks),
         "checks_total": len(checks),
         "checks": checks,
-        "scope": "Infrastructure preflight only; no Intelligent Agent feature tests were run.",
+        "scope": "Windows infrastructure preflight only; no Intelligent Agent feature tests were run.",
     }
 
 
