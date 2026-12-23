@@ -1,26 +1,22 @@
-# Cloud Development & Testing Environment
+# Windows Development & Testing Environment
 
-This directory is the controlled workspace for developing, validating, and improving the Intelligent Agent without using the user's local Windows project as the primary test machine.
+This directory contains the Windows-focused development validation and testing setup for the Intelligent Agent. The user's Windows laptop and VS Code are the primary development environment.
 
 ## Environment model
 
-- **GitHub Codespaces:** interactive cloud development workspace (Linux container with VS Code experience).
-- **GitHub Actions:** repeatable CI validation on Ubuntu and Windows hosted runners.
+- **Local development:** Windows 11 + VS Code on the user's laptop.
+- **GitHub Actions:** a Windows hosted runner validates the development setup and infrastructure tests on each push, pull request to main, or manual run.
 - **Testing harness:** infrastructure checks run automatically; Intelligent Agent functional tests are selected explicitly only after the user defines the target and acceptance criteria.
-- **Reports:** every CI run publishes a machine-readable environment report as an artifact.
+- **Reports:** each CI run publishes a machine-readable Windows environment report as an artifact.
 
-## Start in Codespaces
+## Local Windows setup
 
-Open the repository on GitHub, choose **Code → Codespaces → Create codespace on main**. The repository's `.devcontainer/devcontainer.json` selects the environment. Once ready, run:
+Install Python 3.12, then open this repository in VS Code on Windows. In the VS Code terminal (PowerShell), run:
 
-```bash
-python "Cloud Development/Development Environment/Scripts/verify_environment.py"
-python -m pytest "Cloud Development/Testing Environment/Infrastructure Tests" -q
-```
-
-## Local-equivalent commands
-
-```bash
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r "Cloud Development/Development Environment/requirements-dev.txt"
 python "Cloud Development/Development Environment/Scripts/verify_environment.py"
 python -m pytest "Cloud Development/Testing Environment/Infrastructure Tests" -q
@@ -28,15 +24,11 @@ python -m pytest "Cloud Development/Testing Environment/Infrastructure Tests" -q
 
 ## Target testing is deliberately gated
 
-Do not run Intelligent Agent feature suites, modify Intelligent Agent code, or claim product readiness merely because the cloud environment is healthy. After the user names the target, add/select its test plan and acceptance criteria. Use `Testing Environment/Test Plans/TEMPLATE.md` as the starting point. Functional test selection must be explicit and reported separately from infrastructure validation.
-
-## Platform limits
-
-Codespaces is a Linux cloud workspace, not a full Windows desktop. The CI workflow also uses a GitHub-hosted Windows runner for Windows compatibility checks. Interactive Windows-only GUI/desktop testing would require a separately provisioned Windows VM or self-hosted runner.
+Do not run Intelligent Agent feature suites, modify Intelligent Agent code, or claim product readiness merely because the Windows environment is healthy. After the user names the target, add/select its test plan and acceptance criteria. Use `Testing Environment/Test Plans/TEMPLATE.md` as the starting point. Functional test selection must be explicit and reported separately from infrastructure validation.
 
 ## Protected boundaries
 
 - Never modify `AGENTS.md` without explicit, specific user permission.
-- Keep environment-owned files here, except the minimal root `.devcontainer/` and `.github/workflows/` integration files required by GitHub.
+- Keep environment-owned files here, except the minimal `.github/workflows/` integration file required by GitHub Actions.
 - Never commit credentials. Add GitHub Actions Secrets only when a future test genuinely requires them.
 - Do not claim real external AI-agent integration until a real client/runner and authorized credentials have been configured and exercised.
