@@ -16,7 +16,7 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
 
 ## 4 Intelligent Agent — Discovery and Connection Order
 
-After reading this file, discover the `Intelligent Agent/` directory in the project root. First read and follow `Intelligent Agent/CONNECT.md` to configure the current AI client's MCP connection to the project's `Intelligent Agent/MCP Server/server.py`, launch or reload the server, and verify a live MCP handshake and tool discovery. Do not proceed to system instructions or task execution until the connection is verified. If the client cannot perform live verification, report `CONFIGURED — NOT VERIFIED` or `NOT CONNECTED` accurately and do not claim a successful connection. Only after successful connection verification, read `Intelligent Agent/README.md` and follow its instructions.
+After reading this file, discover the `Intelligent Agent/` directory in the project root. First read and follow `Intelligent Agent/MCP Server/CONNECT.md` to discover, configure, launch or reload, and verify the project's MCP Server connection to the current AI client. Follow that guide's safety rules and report only evidence-backed connection status. Do not proceed to system instructions or task execution until the connection is verified. If the client cannot perform live verification, report `CONFIGURED — NOT VERIFIED` or `NOT CONNECTED` accurately and do not claim a successful connection. Only after successful connection verification, read `Intelligent Agent/README.md` and follow its instructions.
 
 ## 5 Task Final Report
 
