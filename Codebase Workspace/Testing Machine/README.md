@@ -1,26 +1,31 @@
 # Testing Machine
 
-Is folder mein Docker-based isolated Linux environment ki configuration hai.
+Yeh Docker-based isolated Linux environment hai. Windows 11 par VS Code ke saath use hota hai.
 
-## Start
+## Start (Windows)
 
-Is directory mein terminal khol kar chalayein:
+Docker Desktop install aur running hona chahiye. Phir PowerShell mein is folder mein ja kar:
 
-```bash
-docker compose up -d --build
+```powershell
+.\Start-TestingMachine.ps1
 ```
 
-## Check
-
-```bash
-docker compose ps
-docker compose exec testing-machine python --version
-```
+Yeh script Docker check karegi, container build/start karegi aur Python verify karegi.
 
 ## Stop
 
-```bash
-docker compose down
+```powershell
+.\Stop-TestingMachine.ps1
 ```
 
-Machine abhi sirf sandbox environment provide karti hai. Intelligent Agent ki test copy, MCP connection, automated test runner aur readiness gates aglay implementation steps mein add honge. Container ko host filesystem ka unrestricted access ya Docker socket nahi diya gaya.
+## VS Code
+
+Is repository ko VS Code mein open rakhein. Testing Machine ka shared workspace `Workspace/` folder hai; test projects `Test Projects/` mein aur outputs `Test Results/` mein rahenge.
+
+## Isolation
+
+Container ko host filesystem ka unrestricted access ya Docker socket nahi diya gaya. Sirf is Testing Machine ke designated folders mount hote hain.
+
+## Current stage
+
+Yeh setup machine ko start aur verify karta hai. Intelligent Agent ki isolated test copy, automatic GitHub sync, MCP connection, 25-Engineer workflow tests aur QA readiness gates abhi implement aur verify karne baqi hain. Container ka actual start Windows host par Docker Desktop ke through hi ho sakta hai; GitHub update se tumhare PC par container remotely start nahi hota.
