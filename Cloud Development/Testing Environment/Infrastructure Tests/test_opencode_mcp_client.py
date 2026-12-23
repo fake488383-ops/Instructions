@@ -51,20 +51,10 @@ def test_opencode_follows_agents_md_and_self_connects_to_intelligent_agent() -> 
         shutil.copytree(AGENT_DIR, workspace / "Intelligent Agent")
         workspace_server = workspace / "Intelligent Agent" / "MCP Server" / "server.py"
 
-        setup_prompt = (
-            "Follow AGENTS.md exactly. This is ONLY an MCP connection verification task. "
-            "Read AGENTS.md first, then discover Intelligent Agent and read "
-            "Intelligent Agent/MCP Server/CONNECT.md. Follow its required sequence. "
-            "Inspect the current OpenCode configuration and the official supported schema. "
-            "Configure this OpenCode workspace to start the local MCP server using the "
-            f"absolute Python executable {os.sys.executable!r} and absolute server path "
-            f"{str(workspace_server)!r}. Register it as intelligent-agent using local stdio, "
-            "workspace root as cwd, codemode false, and legacy protocol if needed. "
-            "Preserve unrelated settings. Do not edit AGENTS.md or Intelligent Agent source "
-            "files. Do not activate Engineers. Run OpenCode's own MCP list/status command "
-            "and verify the server is connected. Never claim success without CLI evidence. "
-            "This workspace is disposable."
-        )
+        # Deliberately use the user's exact minimal instruction. All discovery,
+        # client-specific configuration, reload, and verification steps must come
+        # from AGENTS.md and CONNECT.md, not from this test prompt.
+        setup_prompt = "Follow AGENTS.md"
         setup = _run_opencode(
             opencode,
             ["run", "--model", MODEL, "--format", "json",
