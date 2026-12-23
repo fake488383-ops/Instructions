@@ -26,7 +26,8 @@ def verify() -> dict:
         checks.append({"check": f"required:{relative.as_posix()}", "status": "PASS" if (ROOT / relative).is_file() else "FAIL"})
     agents = ROOT / "AGENTS.md"
     if agents.is_file():
-        digest = hashlib.sha1(agents.read_bytes()).hexdigest()
+        data = agents.read_bytes()
+        digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
         checks.append({"check": "AGENTS.md protected SHA", "status": "PASS" if digest == EXPECTED_AGENTS_SHA else "FAIL"})
     checks.append({"check": "Python >= 3.11", "status": "PASS" if sys.version_info >= (3, 11) else "FAIL"})
     for module in ("pytest", "yaml", "mcp"):
