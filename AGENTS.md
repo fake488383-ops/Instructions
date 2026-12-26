@@ -145,7 +145,6 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
     <col width="0.8333%"/>
   </colgroup>
   <thead style="text-align:center">
-    <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
   </thead>
   <tbody>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
