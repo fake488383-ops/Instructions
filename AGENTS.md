@@ -17,9 +17,6 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
 
 - **RENDERING:** Use a GFM table in Kilo Code, a GFM Markdown pipe table in OpenCode, and `output.md` in CLINE's designated report folder.
 - **MANDATORY REPORT:** After every task, produce a complete report using actual, verified data. Clearly mark any unavailable values.
-- **BEFORE / AFTER:** In `Existing Feature`, show the name of each pre-existing feature (or `missing` if absent). In `Update Feature`, show every feature from the task prompt in a separate row. Do not combine multiple features in one cell.
-- **TESTING SUMMARY:** For each test, show the child feature, latency with its unit, test count, and actual PASS/FAIL status.
-- **EXECUTION SUMMARY:** Create a separate row for every launched EXE (Debug/Release). In `Execution Type`, show the actual EXE name. In `MATRIX`, show the Startup, CPU, RAM, and GPU values under their respective headings. In `Status`, show the actual PASS/FAIL result.
 - **PROBLEM & SOLUTION:** List each problem and its short solution using matching numbers (`1.`, `2.`...). If there are no problems, write `None` in both fields. Never mark an unresolved problem as solved.
 - **SUGGESTION SUMMARY:** Provide 7 suggestions. Replace the `Feature Name` and `Feature Description` placeholders with actual feature names and benefit descriptions of 1–1.5 lines in English. Number 8 must always be `Apply All`.
 
@@ -151,13 +148,6 @@ This project is an AI-agent-driven software engineering framework. Use Qt 6 with
     <tr><th colspan="60" style="text-align:center;text-align:center !important">BEFORE</th><th colspan="60" style="text-align:center;text-align:center !important">AFTER</th></tr>
   </thead>
   <tbody>
-    <tr><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Existing Feature</td><td colspan="60" align="center" style="vertical-align:middle;text-align:center !important">Update Feature</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">TESTING SUMMARY</th></tr>
-    <tr><td colspan="30" style="text-align:center;text-align:center !important" align="center">Testing Feature</td><td colspan="30" style="text-align:center;text-align:center !important" align="center">MATRIX</td><td colspan="30" style="text-align:center;text-align:center !important" align="center">TEST</td><td colspan="30" style="text-align:center;text-align:center !important" align="center">STATUS</td></tr>
-    <tr><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Target Feature</td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Latency</td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Count</td><td colspan="30" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
-    <tr><th colspan="120" style="text-align:center;text-align:center !important">EXECUTION SUMMARY</th></tr>
-    <tr><td colspan="40" style="text-align:center;text-align:center !important" align="center">Execution Type</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">MATRIX</td><td colspan="40" style="text-align:center;text-align:center !important" align="center">Status</td></tr>
-    <tr><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Debug/Release + EXE Name</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">Startup · CPU · RAM · GPU</td><td colspan="40" style="text-align:center;vertical-align:top;text-align:center !important" align="center">PASS / FAIL</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">PROBLEM &amp; SOLUTION</th></tr>
     <tr><td colspan="60" style="text-align:center;text-align:center !important" align="center">Problem</td><td colspan="60" style="text-align:center;text-align:center !important" align="center">Solution</td></tr>
     <tr><th colspan="120" style="text-align:center;text-align:center !important">SUGGESTION SUMMARY</th></tr>
